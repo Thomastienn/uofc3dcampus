@@ -14,14 +14,14 @@
    "name": "City of Calgary, Impervious Surface 1995 to 2023",
    "url": "https://data.calgary.ca/d/7yr5-d2ns",
    "licence": "City of Calgary Open Data Terms of Use (https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa)",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "made": "1995, 2010, 2016, 2018, 2021 and 2023"
   },
   "parcels": {
    "name": "City of Calgary, Current Year Property Assessments (Parcel)",
    "url": "https://data.calgary.ca/d/4bsw-nn7w",
    "licence": "City of Calgary Open Data Terms of Use (https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa)",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "made": "2026"
   },
   "osm": {

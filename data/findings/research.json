@@ -14,14 +14,14 @@
    "name": "OpenAlex",
    "url": "https://api.openalex.org/institutions/I168635309",
    "licence": "CC0",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": null
   },
   "chairs": {
    "name": "Canada Research Chairs, chairholders",
    "url": "https://www.chairs-chaires.gc.ca/chairholders-titulaires/index-eng.aspx",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "2026-05-13"
   }
  },
@@ -2575,19 +2575,19 @@
    {
     "key": "works",
     "label": "Papers, theses and other works by its researchers",
-    "value": 210706,
+    "value": 211019,
     "mark": "fact",
     "sources": [
      "openalex"
     ],
-    "asOf": "2026-12-21",
+    "asOf": "2026-12-28",
     "note": "All campuses, all years, as OpenAlex counts them. Medicine is the largest field.",
     "series": [
      {
       "points": [
        [
         1966,
-        128
+        129
        ],
        [
         1967,
@@ -2599,11 +2599,11 @@
        ],
        [
         1969,
-        304
+        306
        ],
        [
         1970,
-        369
+        370
        ],
        [
         1971,
@@ -2611,7 +2611,7 @@
        ],
        [
         1972,
-        535
+        537
        ],
        [
         1973,
@@ -2627,11 +2627,11 @@
        ],
        [
         1976,
-        552
+        561
        ],
        [
         1977,
-        624
+        626
        ],
        [
         1978,
@@ -2639,7 +2639,7 @@
        ],
        [
         1979,
-        700
+        702
        ],
        [
         1980,
@@ -2659,7 +2659,7 @@
        ],
        [
         1984,
-        972
+        973
        ],
        [
         1985,
@@ -2671,159 +2671,159 @@
        ],
        [
         1987,
-        1256
+        1260
        ],
        [
         1988,
-        1432
+        1465
        ],
        [
         1989,
-        1531
+        1562
        ],
        [
         1990,
-        1599
+        1646
        ],
        [
         1991,
-        1650
+        1677
        ],
        [
         1992,
-        1678
+        1712
        ],
        [
         1993,
-        1869
+        1919
        ],
        [
         1994,
-        1891
+        1938
        ],
        [
         1995,
-        1880
+        1936
        ],
        [
         1996,
-        1930
+        2000
        ],
        [
         1997,
-        1910
+        1954
        ],
        [
         1998,
-        1968
+        2005
        ],
        [
         1999,
-        2130
+        2175
        ],
        [
         2000,
-        2375
+        2472
        ],
        [
         2001,
-        2451
+        2532
        ],
        [
         2002,
-        3144
+        2803
        ],
        [
         2003,
-        3192
+        3101
        ],
        [
         2004,
-        3611
+        3571
        ],
        [
         2005,
-        3650
+        3615
        ],
        [
         2006,
-        3920
+        3843
        ],
        [
         2007,
-        4137
+        4152
        ],
        [
         2008,
-        4475
+        4478
        ],
        [
         2009,
-        4937
+        4949
        ],
        [
         2010,
-        5135
+        5158
        ],
        [
         2011,
-        5302
+        5312
        ],
        [
         2012,
-        6055
+        6057
        ],
        [
         2013,
-        6751
+        6753
        ],
        [
         2014,
-        6784
+        6785
        ],
        [
         2015,
-        7225
+        7232
        ],
        [
         2016,
-        7564
+        7528
        ],
        [
         2017,
-        8104
+        8072
        ],
        [
         2018,
-        8851
+        8852
        ],
        [
         2019,
-        8995
+        9008
        ],
        [
         2020,
-        9705
+        9658
        ],
        [
         2021,
-        9989
+        9991
        ],
        [
         2022,
-        8951
+        8964
        ],
        [
         2023,
-        9061
+        9071
        ],
        [
         2024,
-        9165
+        9151
        ],
        [
         2025,
-        10093
+        10098
        ]
       ]
      }
@@ -2832,12 +2832,12 @@
    {
     "key": "works-fields",
     "label": "Largest fields by works",
-    "value": "Medicine: 67,771; Social Sciences: 19,932; Engineering: 16,480; Biochemistry, Genetics and Molecular Biology: 12,749; Computer Science: 11,161; Earth and Planetary Sciences: 8,941; Psychology: 7,892; Environmental Science: 7,180",
+    "value": "Medicine: 67,831; Social Sciences: 19,989; Engineering: 16,495; Biochemistry, Genetics and Molecular Biology: 12,756; Computer Science: 11,204; Earth and Planetary Sciences: 8,949; Psychology: 7,914; Environmental Science: 7,198",
     "mark": "fact",
     "sources": [
      "openalex"
     ],
-    "asOf": "2026-12-21"
+    "asOf": "2026-12-28"
    },
    {
     "key": "works-open",
@@ -2848,7 +2848,7 @@
     "sources": [
      "openalex"
     ],
-    "asOf": "2026-12-21"
+    "asOf": "2026-12-28"
    },
    {
     "key": "awards-funders",
@@ -2858,7 +2858,7 @@
     "sources": [
      "openalex"
     ],
-    "asOf": "2026-12-21"
+    "asOf": "2026-12-28"
    },
    {
     "key": "research-chairs",

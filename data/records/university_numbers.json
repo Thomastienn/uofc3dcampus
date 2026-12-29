@@ -1,5 +1,5 @@
 {
- "read": "2026-12-21",
+ "read": "2026-12-28",
  "sources": {"statcan": "https://www150.statcan.gc.ca/n1/tbl/csv/{}-eng.zip", "alberta": "https://open.alberta.ca/opendata/9d5b3f25-3fa5-4600-a48c-ba200ca6c4a8", "statements": "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-{}-mda.pdf", "annualReport": "https://www.ucalgary.ca/sites/default/files/teams/strategies-plans/2019-20-Annual-Report.pdf"},
  "enrolment": [
   {"year": "2009/2010", "value": 30423},

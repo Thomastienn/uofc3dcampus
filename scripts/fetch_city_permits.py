@@ -108,7 +108,9 @@ def main():
             else:
                 off.add(street(r["originaladdress"])[1])
         doc[name] = sorted(found, key=lambda p: (p["applieddate"], p["permitnum"]))
-        print(f"{name}: {len(found)} permits on campus; addresses not in works_manual.json: {sorted(off)}")
+        print(f"{name}: {len(found)} permits on campus")
+        if new := sorted(off - set(manual["offCampus"])):
+            print(f"NOTE: works_manual.json does not have these addresses, so their {name} permits are left out: {', '.join(new)}")
     doc["trades"] = []
     for trade, (dataset, issued, completed) in TRADES.items():
         doc["sets"][trade] = {"name": f"{trade.capitalize()} permits", "url": f"{HOST}/d/{dataset}"}

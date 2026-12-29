@@ -21,35 +21,35 @@
    "name": "Statistics Canada, table 37-10-0232",
    "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710023201",
    "licence": "Statistics Canada Open Licence",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "2009/2010 to 2024/2025"
   },
   "statcan-graduates": {
    "name": "Statistics Canada, table 37-10-0278",
    "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710027801",
    "licence": "Statistics Canada Open Licence",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "2009 to 2024"
   },
   "statcan-teachers": {
    "name": "Statistics Canada, table 37-10-0108",
    "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3710010801",
    "licence": "Statistics Canada Open Licence",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "2011/2012 to 2025/2026"
   },
   "alberta": {
    "name": "Government of Alberta, enrolment by institution",
    "url": "https://open.alberta.ca/opendata/9d5b3f25-3fa5-4600-a48c-ba200ca6c4a8",
    "licence": "Open Government Licence - Alberta",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "2015-2016 to 2024-2025"
   },
   "report-2020": {
    "name": "University of Calgary annual report 2019-20",
    "url": "https://www.ucalgary.ca/sites/default/files/teams/strategies-plans/2019-20-Annual-Report.pdf",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": "2019-20"
   }
  },

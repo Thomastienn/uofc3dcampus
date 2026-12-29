@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from build_environment import weather  # noqa: E402
 from build_people_and_money import latest, named  # noqa: E402
-from fetch_environment import generation, hourly_mean, species  # noqa: E402
+from fetch_environment import hourly_mean, species  # noqa: E402
 from fetch_university_numbers import deferred  # noqa: E402
 
 
@@ -20,11 +20,6 @@ def finding(name, key, place="campus"):
 
 def test_an_hour_read_many_times_counts_once():
     assert hourly_mean([("2025-01-01T00:00", 1), ("2025-01-01T00:05", 3), ("2025-01-01T01:00", 8)]) == {2025: (5, 2)}
-
-
-def test_generation_reads_both_ways_of_writing_the_time_by_local_year():
-    assert generation(["Date_Begin_GMT,Date_Begin_Local,UOC1\n1/1/2020 6:00,12/31/2019 23:00,10\n", "2020-01-01 7:00,2020-01-01 0:00,0\n2020-01-01 8:00,2020-01-01 1:00,\n"]) == {
-        2019: [10, 1, 0], 2020: [0, 1, 1]}
 
 
 def test_a_year_short_of_a_month_has_no_mean():

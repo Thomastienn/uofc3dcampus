@@ -986,7 +986,7 @@
    ],
    "script": "scripts/fetch_city_trees.py",
    "licence": "City of Calgary Open Data Terms of Use",
-   "fetched": null
+   "fetched": "2026-12-29"
   },
   {
    "name": "The City of Calgary, EagleView (Pictometry)",
@@ -1717,7 +1717,7 @@
    ],
    "script": "scripts/fetch_lamps.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-23"
+   "fetched": "2026-12-29"
   },
   {
    "name": "Esri World Imagery (Esri, Maxar, Earthstar Geographics, and the GIS User Community)",
@@ -1979,7 +1979,7 @@
    ],
    "script": "scripts/fetch_environment.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "City of Calgary, tree canopy 2015",
@@ -1989,7 +1989,7 @@
    ],
    "script": "scripts/fetch_environment.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "City of Calgary, tree canopy 2017",
@@ -1999,7 +1999,7 @@
    ],
    "script": "scripts/fetch_environment.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "City of Calgary, tree canopy 2020",
@@ -2009,7 +2009,7 @@
    ],
    "script": "scripts/fetch_environment.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "City of Calgary, tree canopy 2022",
@@ -2019,7 +2019,7 @@
    ],
    "script": "scripts/fetch_environment.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "Environment Canada, station University of Calgary",
@@ -2029,7 +2029,7 @@
    ],
    "script": "scripts/fetch_environment.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "Environment Canada, Calgary International Airport",
@@ -2039,7 +2039,7 @@
    ],
    "script": "scripts/fetch_environment.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "University of Calgary Fact Book 1997-98, space by building",
@@ -2069,7 +2069,7 @@
    ],
    "script": "scripts/fetch_environment.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "City of Calgary, traffic count studies (CalTRACS)",
@@ -2089,7 +2089,7 @@
    ],
    "script": "scripts/fetch_counts.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "City of Calgary, Bicycle and Pedestrian Counts",
@@ -2099,7 +2099,7 @@
    ],
    "script": "scripts/fetch_counts.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "City of Calgary, Business Licences",
@@ -2109,7 +2109,7 @@
    ],
    "script": "scripts/fetch_counts.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "Olympic Oval annual report 2023/24",
@@ -2119,7 +2119,7 @@
    ],
    "script": "scripts/fetch_counts.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "Olympic Oval annual report 2024/25",
@@ -2129,7 +2129,7 @@
    ],
    "script": "scripts/fetch_counts.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "Olympic Oval annual report 2025/26",
@@ -2139,7 +2139,7 @@
    ],
    "script": "scripts/fetch_counts.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "University of Calgary, Energy Demand Management Plan, Appendices D and E",
@@ -2939,7 +2939,7 @@
    ],
    "script": "scripts/fetch_hard_surface.py",
    "licence": "City of Calgary Open Data Terms of Use (https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa)",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "City of Calgary, Current Year Property Assessments (Parcel)",
@@ -2949,7 +2949,7 @@
    ],
    "script": "scripts/fetch_hard_surface.py",
    "licence": "City of Calgary Open Data Terms of Use (https://data.calgary.ca/d/Open-Data-Terms/u45n-7awa)",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "University of Calgary Fact Books, 1997-98 to 2012-13",
@@ -2979,7 +2979,7 @@
    ],
    "script": "scripts/fetch_university_numbers.py",
    "licence": "Statistics Canada Open Licence",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "Statistics Canada, table 37-10-0278",
@@ -2989,7 +2989,7 @@
    ],
    "script": "scripts/fetch_university_numbers.py",
    "licence": "Statistics Canada Open Licence",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "Statistics Canada, table 37-10-0108",
@@ -2999,7 +2999,7 @@
    ],
    "script": "scripts/fetch_university_numbers.py",
    "licence": "Statistics Canada Open Licence",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "Government of Alberta, enrolment by institution",
@@ -3009,7 +3009,7 @@
    ],
    "script": "scripts/fetch_university_numbers.py",
    "licence": "Open Government Licence - Alberta",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "University of Calgary annual report 2019-20",
@@ -3019,7 +3019,7 @@
    ],
    "script": "scripts/fetch_university_numbers.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "University of Calgary, Management Discussion and Analysis 2023",
@@ -3029,7 +3029,7 @@
    ],
    "script": "scripts/fetch_capital_projects.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "University of Calgary, Management Discussion and Analysis 2026",
@@ -3039,7 +3039,7 @@
    ],
    "script": "scripts/fetch_capital_projects.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "Alberta Major Projects",
@@ -3049,7 +3049,7 @@
    ],
    "script": "scripts/fetch_capital_projects.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "City of Calgary, development permits",
@@ -3059,7 +3059,7 @@
    ],
    "script": "scripts/fetch_city_permits.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "University of Calgary, Board of Governors open minutes",
@@ -3069,7 +3069,7 @@
    ],
    "script": "scripts/fetch_capital_projects.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "University of Calgary, Comprehensive Institutional Plan 2019, Appendix H",
@@ -3119,7 +3119,7 @@
    ],
    "script": "scripts/fetch_environment.py",
    "licence": "Open Government Licence - Canada",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "Government of Canada, National Pollutant Release Inventory",
@@ -3129,7 +3129,7 @@
    ],
    "script": "scripts/fetch_environment.py",
    "licence": "Open Government Licence - Canada",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "University of Calgary greenhouse gas inventory 2024/25",
@@ -3169,7 +3169,7 @@
    ],
    "script": "scripts/fetch_research_totals.py",
    "licence": "CC0",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "Canada Research Chairs, chairholders",
@@ -3179,7 +3179,7 @@
    ],
    "script": "scripts/fetch_research_totals.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "University of Calgary Campus Security, AED locations",
@@ -3189,7 +3189,7 @@
    ],
    "script": "scripts/fetch_safety.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "University of Calgary Campus Security, Help Phones",
@@ -3199,7 +3199,7 @@
    ],
    "script": "scripts/fetch_safety.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "University of Calgary Campus Security, Safewalk",
@@ -3219,7 +3219,7 @@
    ],
    "script": "scripts/fetch_safety.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "UCalgary Map For All, Exterior_Door layer",
@@ -3229,7 +3229,7 @@
    ],
    "script": "scripts/fetch_safety.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "UCalgary Map For All, Washrooms layer",
@@ -3239,7 +3239,7 @@
    ],
    "script": "scripts/fetch_safety.py",
    "licence": null,
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "University of Calgary Fact Books, 1997-98 to 2008-09",
@@ -4029,7 +4029,7 @@
    ],
    "script": "scripts/fetch_environment.py",
    "licence": "CC0, CC BY and CC BY-NC, by record",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "City of Calgary, building permits",
@@ -4039,7 +4039,7 @@
    ],
    "script": "scripts/fetch_city_permits.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "City of Calgary, tenancy change permits",
@@ -4049,7 +4049,7 @@
    ],
    "script": "scripts/fetch_city_permits.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "City of Calgary, electrical permits",
@@ -4059,7 +4059,7 @@
    ],
    "script": "scripts/fetch_city_permits.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "City of Calgary, plumbing permits",
@@ -4069,7 +4069,7 @@
    ],
    "script": "scripts/fetch_city_permits.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "City of Calgary, heating and ventilation permits",
@@ -4079,7 +4079,7 @@
    ],
    "script": "scripts/fetch_city_permits.py",
    "licence": "Open Government Licence - City of Calgary",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-28"
   },
   {
    "name": "Natural Sciences and Engineering Research Council of Canada, NSERC's Awards Data",
@@ -4089,7 +4089,7 @@
    ],
    "script": "scripts/fetch_awards.py",
    "licence": "Open Government Licence - Canada",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "Canadian Institutes of Health Research, CIHR Grants and Awards",
@@ -4099,7 +4099,7 @@
    ],
    "script": "scripts/fetch_awards.py",
    "licence": "Open Government Licence - Canada",
-   "fetched": "2026-12-21"
+   "fetched": "2026-12-29"
   },
   {
    "name": "Faculty of Arts, How to apply",

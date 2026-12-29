@@ -56,8 +56,10 @@ function terms(d: Data, today: string) {
   const open = all.filter((t) => t.to >= today);
   return open.length ? open : all.slice(-1);
 }
-/** One folder for both people sources, so that the second asks for no page the first has; a new one each month, as a page in it is never read again. */
-const people = (today: string) => `${tmpdir()}/campusfinder-people-${today.slice(0, 7)}`;
+/** The folder a fetcher keeps its pages in; a new one each month, as a page in it is never read again. */
+const asked = (what: string, today: string) => `${tmpdir()}/campusfinder-${what}-${today.slice(0, 7)}`;
+/** One folder for both people sources, so that the second asks for no page the first has. */
+const people = (today: string) => asked("people", today);
 const credited = (d: Data, file: string): string[] => d.read(file).credits.flatMap((c: { read?: string }) => c.read ?? []).sort();
 
 /** In the order they run: the class search is slow and often down, so it comes last of its group. */
@@ -104,6 +106,22 @@ export const SOURCES: Source[] = [
   { id: "osm_paths", group: "map", files: ["osm_paths.json"], days: 90, run: ["python3 scripts/fetch_osm.py paths"], minutes: 15 },
   { id: "osm_ground", group: "map", files: ["osm_ground.json"], days: 90, run: ["python3 scripts/fetch_osm.py ground"], minutes: 15 },
 
+  { id: "city_trees", group: "map", files: ["city_trees.json", "trees.json"], days: 180, run: ["python3 scripts/fetch_city_trees.py"], minutes: 10 },
+  { id: "lamps", group: "map", files: ["lamps.json"], days: 180, run: ["python3 scripts/fetch_lamps.py"], minutes: 10 },
+
+  // public records, in the weekly group so that one that fails is asked for again within days. Those that have ended are in docs/auto-refresh.md
+  { id: "city_permits", group: "map", files: ["records/city_permits.json"], days: 30, run: ["python3 scripts/fetch_city_permits.py"], minutes: 15 },
+  { id: "capital_projects", group: "map", files: ["records/capital_projects.json"], days: 30, run: ["python3 scripts/fetch_capital_projects.py"], minutes: 15 },
+  { id: "safety_lists", group: "map", files: ["records/aeds.json", "records/{help_phones,assembly_points,exterior_doors,washrooms_map_for_all}.json"], days: 90, run: ["python3 scripts/fetch_safety.py"], minutes: 5 },
+  { id: "counts", group: "map", files: ["records/business_licences.json", "records/{traffic_volumes,bike_foot_counts,oval_reports}.json"], days: 90, run: ["python3 scripts/fetch_counts.py"], minutes: 10 },
+  { id: "environment", group: "map", files: ["records/climate.json", "records/{air_and_rain,power_plant,tree_cover,wildlife}.json"], days: 90, run: ["python3 scripts/fetch_environment.py"], minutes: 45 },
+  { id: "university_numbers", group: "map", files: ["records/university_numbers.json"], days: 90, run: ["python3 scripts/fetch_university_numbers.py"], minutes: 20 },
+  { id: "research_totals", group: "map", files: ["records/openalex_ucalgary.json", "records/canada_research_chairs.json"], days: 90, run: (_, today) => [`python3 scripts/fetch_research_totals.py ${asked("research", today)}`], minutes: 10 },
+  { id: "awards", group: "map", files: ["awards.json"], days: 180, run: ["python3 scripts/fetch_awards.py"], minutes: 15 },
+  { id: "nserc", group: "map", files: ["records/nserc_ucalgary.json"], days: 180, run: (_, today) => [`python3 scripts/fetch_nserc.py ${asked("nserc", today)}`], minutes: 60 },
+  { id: "hard_surface", group: "map", files: ["records/campus_parcels.json", "records/city_impervious.json"], days: 180, run: ["python3 scripts/fetch_hard_surface.py"], minutes: 30 },
+  { id: "landsat", group: "map", files: ["records/landsat_greenness.json"], days: 180, run: ["python3 scripts/fetch_landsat.py"], minutes: 100 },
+
   { id: "facilities", group: "slow", files: ["facilities.json"], days: 90, run: ["python3 scripts/fetch_facilities.py"], minutes: 15 },
   { id: "student_awards", group: "slow", files: ["student_awards.json"], days: 90, run: ["python3 scripts/fetch_student_awards.py"], minutes: 120 },
   { id: "instructor_offices", group: "slow", files: ["instructor_offices.json"], days: 90, run: (_, today) => [`python3 scripts/fetch_instructor_offices.py ${people(today)}`], minutes: 90,
@@ -117,9 +135,14 @@ export const DERIVED: Derived[] = [
   { id: "building_info", from: ["hours.json", "facilities.json"], files: ["building_info.json"], run: "python3 scripts/build_building_info.py" },
   { id: "history", from: ["building_info.json"], files: ["findings/history.json"], run: "python3 scripts/build_history.py" },
   { id: "osm_facts", from: ["osm_all.json", "osm.json", "layout.json", "places.json", "amenities.json", "parking.json"], files: ["osm_facts.json"], run: "python3 scripts/osm_facts.py" },
-  { id: "safety", from: ["osm_all.json", "osm.json", "layout.json", "parking.json"], files: ["findings/safety.json"], run: "python3 scripts/build_safety.py" },
-  { id: "land", from: ["osm_all.json"], files: ["findings/land.json"], run: "python3 scripts/build_land.py" },
-  { id: "research", from: ["instructor_offices.json"], files: ["findings/research.json"], run: "python3 scripts/build_research.py" },
+  { id: "safety", from: ["osm_all.json", "osm.json", "layout.json", "parking.json", "records/{aeds,help_phones,assembly_points,exterior_doors,washrooms_map_for_all}.json"], files: ["findings/safety.json"], run: "python3 scripts/build_safety.py" },
+  { id: "land", from: ["osm_all.json", "records/{landsat_greenness,city_impervious,campus_parcels}.json"], files: ["findings/land.json"], run: "python3 scripts/build_land.py" },
+  { id: "works", from: ["records/city_permits.json"], files: ["findings/works.json"], run: "python3 scripts/build_works.py" },
+  { id: "planned", from: ["records/{capital_projects,city_permits}.json"], files: ["findings/planned.json"], run: "python3 scripts/build_planned.py" },
+  { id: "street_counts", from: ["records/{business_licences,traffic_volumes,bike_foot_counts,oval_reports}.json"], files: ["findings/counts.json"], run: "python3 scripts/build_counts.py" },
+  { id: "environment_lines", from: ["records/{climate,air_and_rain,power_plant,tree_cover,wildlife}.json"], files: ["findings/{climate-and-air,power,canopy,wildlife}.json"], run: "python3 scripts/build_environment.py" },
+  { id: "people_and_money", from: ["records/university_numbers.json"], files: ["findings/people-and-money.json"], run: "python3 scripts/build_people_and_money.py" },
+  { id: "research", from: ["instructor_offices.json", "records/{nserc_ucalgary,openalex_ucalgary,canada_research_chairs}.json"], files: ["findings/research.json"], run: "python3 scripts/build_research.py" },
   { id: "sources", from: ["**"], files: ["sources.json"], run: "python3 scripts/build_sources.py" },
 ];
 
@@ -132,7 +155,7 @@ export interface State { source: Source; why?: string; due: Reading[]; read?: st
 function state(source: Source, d: Data, today: string): State {
   if (source.own) return { source, due: [], why: "made on every run", days: 0, late: false };
   const f = source.files[0];
-  const day = () => { const x = d.read(f); return (x.fetched ?? x.fetchedAt ?? OSM_DAY).slice(0, 10) as string; };
+  const day = () => { const x = d.read(f); return (x.fetched ?? x.fetchedAt ?? x.read ?? OSM_DAY).slice(0, 10) as string; };
   const readings: Reading[] = !f.includes("*") && !d.has(f) ? [{}] : source.reads?.(d, today) ?? [{ read: day() }];
   const parts = readings.map((r) => ({ ...r, days: r.days ?? source.days, age: r.read === undefined ? undefined : age(r.read, today) }));
   const over = (r: (typeof parts)[number]) => (r.age === undefined ? Infinity : r.age - r.days);

@@ -19,13 +19,13 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from osint_web import CACHE, get  # noqa: E402
+from osint_web import CACHE, get, years_out  # noqa: E402
 
 RECORDS = Path(__file__).resolve().parent.parent / "data" / "records"
 MDA = "https://www.ucalgary.ca/finance/sites/default/files/teams/5/fr-{}-mda.pdf"
 MINUTES = "https://www.ucalgary.ca/secretariat/board-governors/board-governors-open-minutes"
 ALBERTA = "https://majorprojects.alberta.ca/api/MajorProjects?years=1"
-YEARS = range(2010, 2027)
+YEARS = range(2010, 2027)  # those known to be out; newer ones are asked for
 FIELDS = ("id", "name", "cost", "schedule", "scheduleEnd", "sector", "type", "developer", "architect", "contractor", "StageWithSubStage", "ReviewDate", "website")
 BARRED = re.compile(r"vivarium|animal|CL3|laboratory expansion", re.I)
 
@@ -67,7 +67,7 @@ def motions(text):
 
 def main():
     reports = []
-    for y in YEARS:
+    for y, _ in years_out(YEARS, MDA.format, "capital/mda-{}.pdf".format):
         text = pdf_text(MDA.format(y), f"mda-{y}.pdf")
         now, last = put_off(text)
         reports.append({"year": y, "url": MDA.format(y), "projects": project_table(text), "maintenancePutOff": now, "yearBefore": last})

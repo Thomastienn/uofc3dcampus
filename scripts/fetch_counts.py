@@ -13,17 +13,17 @@ import html
 import json
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date
 
+import osint_web
 from build_caltracs import BOX, OUT
 
 RECORDS = OUT.parent
 SOCRATA = "https://data.calgary.ca/resource/{}.json"
-VOLUMES = {2016: ("6wve-2ets", "the_geom"), 2017: ("nvuz-qykn", "the_geom"), 2018: ("wwf6-cpsg", "multilinestring"),
-           2019: ("qeqv-tb2c", "multilinestring"), 2022: ("57me-rcwr", "multilinestring"), 2023: ("bjag-w7zi", "multilinestring"),
-           2024: ("cauu-7hnw", "multilinestring")}
+VOLUMES = {2016: "6wve-2ets", 2017: "nvuz-qykn", 2018: "wwf6-cpsg", 2019: "qeqv-tb2c", 2022: "57me-rcwr", 2023: "bjag-w7zi", 2024: "cauu-7hnw"}
 # the university's own streets and numbers; the point is the City's, so it cannot tell a unit from its neighbour
 ADDRESS = re.compile(r"\b((?:402|424) COLLEGIATE BV|2500 UNIVERSITY DR|3500 24 AV|\d+ CAMPUS (?:PL|DR|LN)|\d+ UNIVERSITY (?:CO|GA|WY)) NW$")
 # the seasons come from the page addresses; the third is dated by its place in the Oval's list of reports
@@ -57,6 +57,20 @@ def oval_figures(page):
     return {k: int(m[1].replace(",", "")) for k, p in FIGURES.items() if (m := re.search(p, text))}
 
 
+def oval_reports():
+    """[(season, address, page)]: the seasons of OVAL, and the newer ones whose report is at the address the last two had."""
+    out = [(season, url, get(url)) for season, url in OVAL.items()]
+    for y in range(int(max(OVAL)[:4]) + 1, date.today().year):
+        url = f"https://oval.ucalgary.ca/ar{y % 100}{(y + 1) % 100}"
+        try:
+            out.append((f"{y}/{(y + 1) % 100}", url, get(url)))
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            break
+    return out
+
+
 def write(name, source, note, found):
     doc = {"source": source, "read": str(date.today()), "note": note}
     body = ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in found)
@@ -67,16 +81,17 @@ def write(name, source, note, found):
 def main():
     s, w, n, e = BOX
     box = f"'POLYGON(({w} {s},{e} {s},{e} {n},{w} {n},{w} {s}))'"
-    volumes = [volume_row(r, year, geom) for year, (d, geom) in VOLUMES.items() for r in rows(d, f"intersects({geom}, {box})")]
+    sets = osint_web.city_sets("Traffic Volumes for", VOLUMES)
+    volumes = [volume_row(r, year, geom) for year, (d, geom) in sets.items() for r in rows(d, f"intersects({geom}, {box})")]
     write("traffic_volumes", "https://data.calgary.ca/browse?q=traffic+volumes",
-          "Average weekday vehicles in 24 hours, both ways, adjusted for season. Datasets: " + ", ".join(f"{y} {d}" for y, (d, _) in VOLUMES.items()), volumes)
+          "Average weekday vehicles in 24 hours, both ways, adjusted for season. Datasets: " + ", ".join(f"{y} {d}" for y, (d, _) in sets.items()), volumes)
     counts = rows("ybd2-54bg", f"within_box(location, {n}, {w}, {s}, {e})")
     write("bike_foot_counts", "https://data.calgary.ca/d/ybd2-54bg", "One count a year; the City does not say which hours.", counts)
     licences = [r for r in rows("vdjc-pybd", f"within_box(point, {n}, {w}, {s}, {e})") if ADDRESS.search(r["address"]) and r["homeoccind"] == "N"]
     write("business_licences", "https://data.calgary.ca/d/vdjc-pybd",
           "Current licences at the university's addresses. first_iss_dt can be a new owner or a moved licence.", licences)
     write("oval_reports", "https://oval.ucalgary.ca/", "Figures as the annual reports print them.",
-          [{"season": season, "url": url, **oval_figures(get(url))} for season, url in OVAL.items()])
+          [{"season": season, "url": url, **oval_figures(page)} for season, url, page in oval_reports()])
 
 
 if __name__ == "__main__":

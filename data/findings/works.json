@@ -7,35 +7,35 @@
    "name": "City of Calgary, building permits",
    "url": "https://data.calgary.ca/d/c2es-76ed",
    "licence": "Open Government Licence - City of Calgary",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": null
   },
   "tenancy": {
    "name": "City of Calgary, tenancy change permits",
    "url": "https://data.calgary.ca/d/wrtt-2nqs",
    "licence": "Open Government Licence - City of Calgary",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": null
   },
   "electrical": {
    "name": "City of Calgary, electrical permits",
    "url": "https://data.calgary.ca/d/vxgy-id5s",
    "licence": "Open Government Licence - City of Calgary",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": null
   },
   "plumbing": {
    "name": "City of Calgary, plumbing permits",
    "url": "https://data.calgary.ca/d/5pvv-k7hn",
    "licence": "Open Government Licence - City of Calgary",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": null
   },
   "heating": {
    "name": "City of Calgary, heating and ventilation permits",
    "url": "https://data.calgary.ca/d/cdrc-r4u8",
    "licence": "Open Government Licence - City of Calgary",
-   "read": "2026-12-21",
+   "read": "2026-12-28",
    "made": null
   }
  },
@@ -2958,12 +2958,12 @@
    {
     "key": "last-trade-work",
     "label": "Last wiring, plumbing, gas or heating job",
-    "value": "2026-08-21",
+    "value": "2026-12-21",
     "mark": "fact",
     "sources": [
-     "heating"
+     "electrical"
     ],
-    "asOf": "2026-08-21",
+    "asOf": "2026-12-21",
     "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
    }
   ],
@@ -7534,12 +7534,12 @@
    {
     "key": "last-trade-work",
     "label": "Last wiring, plumbing, gas or heating job",
-    "value": "2026-10-13",
+    "value": "2026-12-21",
     "mark": "fact",
     "sources": [
-     "electrical"
+     "heating"
     ],
-    "asOf": "2026-10-13",
+    "asOf": "2026-12-21",
     "note": "The day the City closed the permit. Its lists start in 2018 or 2019."
    }
   ],

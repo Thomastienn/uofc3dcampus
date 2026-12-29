@@ -1,5 +1,5 @@
 {
- "read": "2026-12-21",
+ "read": "2026-12-29",
  "source": "https://dd.weather.gc.ca/today/climate/observations/monthly/csv/AB/climate_monthly_AB_{}_{}_P1M.csv",
  "stations": {"3036652": "UNIVERSITY OF CALGARY, 51.08 -114.13", "3031093": "Calgary International Airport to 2012", "3031092": "Calgary International Airport from 2012"},
  "columns": [

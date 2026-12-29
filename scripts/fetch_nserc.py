@@ -55,10 +55,15 @@ def plain(text):
     return (half[1] if half else text) or "Not stated"
 
 
-def department(text, table):
-    """The one department in the hand-made table that NSERC's text names; a joint, unknown or empty text is OTHER."""
+def named(text, table):
+    """The departments in the hand-made table that NSERC's text names."""
     text = re.sub(r"\s*(-|,) *Un\w*( of Calgary.*)?$", "", text).lower()
-    hits = [d["department"] for d in table if re.search(d["match"], text)]
+    return [d["department"] for d in table if re.search(d["match"], text)]
+
+
+def department(text, table):
+    """The one department that a text names; a joint, unknown or empty text is OTHER."""
+    hits = named(text, table)
     return hits[0] if len(hits) == 1 else OTHER
 
 
@@ -105,6 +110,8 @@ def read_year(year, cache, ask):
         try:
             body = urllib.request.urlopen(urllib.request.Request(url(year), headers=AGENT), timeout=60).read()
         except urllib.error.HTTPError as e:
+            if e.code == 404 and year > YEARS[-1]:
+                return None  # not out yet
             if e.code in (401, 403, 429):
                 (cache / "refused").write_text(f"{e.code} {url(year)}\n")
             print(year, e, flush=True)
@@ -135,8 +142,12 @@ def table(years, by):
 
 def main(cache, ask):
     cache.mkdir(parents=True, exist_ok=True)
-    years = {y: rows for y in YEARS if (rows := read_year(y, cache, ask)) is not None}
+    years = {y: rows for y in range(YEARS[0], date.today().year + 1) if (rows := read_year(y, cache, ask)) is not None}
+    if OUT.exists() and (gone := set(json.loads(OUT.read_text())["years"]) - set(map(str, years))):
+        raise SystemExit(f"could not read {sorted(gone)}, which {OUT.name} has: left as it was")
     joins = json.loads(MANUAL.read_text())["departments"]
+    if new := {r["department"] for r in years[max(years)] if r["department"] != "Not stated" and not named(r["department"], joins)}:
+        print(f"NOTE: nserc_manual.json does not have these departments, so their money counts for the campus only: {', '.join(sorted(new))}")
     for rows in years.values():
         for r in rows:
             r["department"] = department(r["department"], joins)

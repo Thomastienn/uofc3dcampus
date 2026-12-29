@@ -127,15 +127,16 @@ def main():
     rest = {r[0].split(" (")[0].removeprefix("Total ") for t in book["tables"] if t["kind"] == "staff-by-faculty" for r in t["rows"] if is_total(r[0])}
     print("faculties with no place in the app:", sorted(rest - known))
     statcan = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid={}"
-    source = lambda name, url, licence, made: {"name": name, "url": url, "licence": licence, "read": READ, "made": made}  # noqa: E731
+    source = lambda name, url, licence, made, read=now["read"]: {"name": name, "url": url, "licence": licence, "read": read, "made": made}  # noqa: E731
+    span = lambda key: f"{min(r['year'] for r in now[key])} to {max(r['year'] for r in now[key])}"  # noqa: E731
     open_canada, crown = "Statistics Canada Open Licence", "Open Government Licence - Alberta"
     findings.write("people-and-money", "People and money", {
-        "factbook": source("University of Calgary Fact Books, 1997-98 to 2012-13", book["editions"]["2012-13"], "May be reproduced with acknowledgment", "1997 to 2013"),
-        "enrolment-1960": source("University of Calgary enrolment table", old["source"], None, "1960 to 2003"),
-        "statcan-students": source("Statistics Canada, table 37-10-0232", statcan.format("3710023201"), open_canada, "2009/2010 to 2024/2025"),
-        "statcan-graduates": source("Statistics Canada, table 37-10-0278", statcan.format("3710027801"), open_canada, "2009 to 2024"),
-        "statcan-teachers": source("Statistics Canada, table 37-10-0108", statcan.format("3710010801"), open_canada, "2011/2012 to 2025/2026"),
-        "alberta": source("Government of Alberta, enrolment by institution", now["sources"]["alberta"], crown, "2015-2016 to 2024-2025"),
+        "factbook": source("University of Calgary Fact Books, 1997-98 to 2012-13", book["editions"]["2012-13"], "May be reproduced with acknowledgment", "1997 to 2013", READ),
+        "enrolment-1960": source("University of Calgary enrolment table", old["source"], None, "1960 to 2003", READ),
+        "statcan-students": source("Statistics Canada, table 37-10-0232", statcan.format("3710023201"), open_canada, span("enrolment")),
+        "statcan-graduates": source("Statistics Canada, table 37-10-0278", statcan.format("3710027801"), open_canada, span("graduates")),
+        "statcan-teachers": source("Statistics Canada, table 37-10-0108", statcan.format("3710010801"), open_canada, span("teachers")),
+        "alberta": source("Government of Alberta, enrolment by institution", now["sources"]["alberta"], crown, span("alberta")),
         "report-2020": source("University of Calgary annual report 2019-20", now["sources"]["annualReport"], None, "2019-20"),
     }, {}, {"campus": campus(book, old, now), **{f"faculty:{f}": got for f, names in FACULTIES.items() if (got := faculty(book, now, names))}})
 

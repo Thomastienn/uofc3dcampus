@@ -1,5 +1,9 @@
 {
- "about": "Hand-made parts of data/findings/planned.json. projects: a project's name in each source, and the places it belongs to. facilities: what the Facilities page of a building not standing yet says. plan2019: the ranked projects of the 2019 Comprehensive Institutional Plan, Appendix H, in dollars; none of these says the project went ahead.",
+ "about": "Hand-made parts of data/findings/planned.json. read: the day the pages of facilities, told and plan2019 were read. otherCampuses: projects the reports name that are not on the main campus. projects: a project's name in each source, and the places it belongs to. facilities: what the Facilities page of a building not standing yet says. plan2019: the ranked projects of the 2019 Comprehensive Institutional Plan, Appendix H, in dollars; none of these says the project went ahead.",
+ "read": "2026-12-21",
+ "otherCampuses": [
+  "Veterinary Medicine Expansion Project"
+ ],
  "projects": [
   {
    "key": "science-hub",

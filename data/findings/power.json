@@ -14,14 +14,14 @@
    "name": "Government of Canada, Greenhouse Gas Reporting Program",
    "url": "https://data-donnees.az.ec.gc.ca",
    "licence": "Open Government Licence - Canada",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "made": "2012 to 2024"
   },
   "npri": {
    "name": "Government of Canada, National Pollutant Release Inventory",
    "url": "https://data-donnees.az.ec.gc.ca",
    "licence": "Open Government Licence - Canada",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "made": "to 2025"
   },
   "inventory": {
@@ -203,6 +203,10 @@
     "series": [
      {
       "points": [
+       [
+        2008,
+        37.3
+       ],
        [
         2009,
         37.842

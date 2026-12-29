@@ -7,14 +7,14 @@
    "name": "Environment Canada, station University of Calgary",
    "url": "https://dd.weather.gc.ca/today/climate/observations/monthly/csv/AB/climate_monthly_AB_3036652_1989_P1M.csv",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "made": "1964 to 1990"
   },
   "airport": {
    "name": "Environment Canada, Calgary International Airport",
    "url": "https://dd.weather.gc.ca/today/climate/observations/monthly/csv/AB/climate_monthly_AB_3031092_2025_P1M.csv",
    "licence": null,
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "made": "1960 to 2025"
   },
   "factbook": {
@@ -35,15 +35,15 @@
    "name": "City of Calgary, air quality",
    "url": "https://data.calgary.ca/d/g9s5-qhu5",
    "licence": "Open Government Licence - City of Calgary",
-   "read": "2026-12-21",
+   "read": "2026-12-29",
    "made": "2021 to now"
   },
   "rain": {
    "name": "City of Calgary, rain gauges",
    "url": "https://data.calgary.ca/d/d9kv-swk3",
    "licence": "Open Government Licence - City of Calgary",
-   "read": "2026-12-21",
-   "made": "1988 to 2025"
+   "read": "2026-12-29",
+   "made": "1988 to 2026"
   }
  },
  "methods": {
@@ -2426,13 +2426,13 @@
    {
     "key": "summer-rain",
     "label": "Rain from May to September",
-    "value": 271.2,
+    "value": 285.4,
     "unit": "mm",
     "mark": "fact",
     "sources": [
      "rain"
     ],
-    "asOf": "2024",
+    "asOf": "2026",
     "note": "The City's gauge at 3740 32 Avenue NW. Years it did not run the whole season are left out.",
     "series": [
      {
@@ -2568,6 +2568,10 @@
        [
         2024,
         271.2
+       ],
+       [
+        2026,
+        285.4
        ]
       ]
      }

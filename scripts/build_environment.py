@@ -17,7 +17,7 @@ from yearly import load
 CAMPUS, AIRPORT = ("3036652",), ("3031093", "3031092")
 CITY = "Open Government Licence - City of Calgary"
 MONTHS = calendar.month_name
-THIS_YEAR = int(READ[:4])  # not over yet, so it has no yearly mean
+THIS_YEAR = int(load("air_and_rain")["read"][:4])  # not over yet, so it has no yearly mean
 # the records carry only the scientific name
 COMMON = {"Pica hudsonia": "black-billed magpie", "Poecile atricapillus": "black-capped chickadee", "Passer domesticus": "house sparrow",
           "Columba livia": "rock pigeon", "Corvus brachyrhynchos": "American crow", "Lepus townsendii": "white-tailed jackrabbit",
@@ -26,8 +26,8 @@ COMMON = {"Pica hudsonia": "black-billed magpie", "Poecile atricapillus": "black
           "Maianthemum stellatum": "star-flowered false Solomon's seal", "Populus tremuloides": "trembling aspen"}
 
 
-def source(name, url, licence, made):
-    return {"name": name, "url": url, "licence": licence, "read": READ, "made": made}
+def source(name, url, licence, made, read=READ):
+    return {"name": name, "url": url, "licence": licence, "read": read, "made": made}
 
 
 def weather(rows, stations):
@@ -78,13 +78,14 @@ def climate(doc, air):
     out.append(fact("summer-rain", "Rain from May to September", {y: round(v, 1) for y, v in sorted(rain.items())}, "rain", "mm",
                     "The City's gauge at 3740 32 Avenue NW. Years it did not run the whole season are left out."))
     shared = [abs(here["mean"][y] - there["mean"][y]) for y in here["mean"] if y in there["mean"]]
+    newest = max(r[1] for r in doc["rows"])
     findings.write("climate-and-air", "Weather and air", {
-        "campus-station": source("Environment Canada, station University of Calgary", doc["source"].format("3036652", 1989), None, "1964 to 1990"),
-        "airport": source("Environment Canada, Calgary International Airport", doc["source"].format("3031092", 2025), None, "1960 to 2025"),
+        "campus-station": source("Environment Canada, station University of Calgary", doc["source"].format("3036652", 1989), None, "1964 to 1990", doc["read"]),
+        "airport": source("Environment Canada, Calgary International Airport", doc["source"].format("3031092", newest), None, f"1960 to {newest}", doc["read"]),
         "factbook": source("University of Calgary Fact Book 1997-98, space by building", load("factbook")["editions"]["1997-98"], "May be reproduced with acknowledgment", "1997-98"),
         "air-then": source("City of Calgary, historical air quality", air["northwest"]["source"], CITY, "1982 to 2018"),
-        "air-now": source("City of Calgary, air quality", air["varsity"]["source"], CITY, "2021 to now"),
-        "rain": source("City of Calgary, rain gauges", air["rain"]["source"], CITY, "1988 to 2025"),
+        "air-now": source("City of Calgary, air quality", air["varsity"]["source"], CITY, "2021 to now", air["read"]),
+        "rain": source("City of Calgary, rain gauges", air["rain"]["source"], CITY, f"1988 to {air['rain']['rows'][-1]['year']}", air["read"]),
     }, {"station-place": {
         "formula": "Environment Canada names the station for the university and gives its place to two decimals (51.08, -114.13), about 1 km. The Fact Book lists a Meteorological Station among the campus buildings.",
         "check": f"Its yearly mean and the airport's differ by {max(shared):.1f} °C at most over {len(shared)} shared years, so it stood in Calgary; that does not prove the campus.",
@@ -104,8 +105,8 @@ def power(doc, hand):
     fiscal = "Years run April to March and are shown by the year they start."
     findings.write("power", "Power, gas and water", {
         "aeso": source("Alberta Electric System Operator, hourly metered volumes", doc["sources"]["electricity"], None, "2011 to July 2025"),
-        "ghgrp": source("Government of Canada, Greenhouse Gas Reporting Program", doc["sources"]["gas"], "Open Government Licence - Canada", "2012 to 2024"),
-        "npri": source("Government of Canada, National Pollutant Release Inventory", doc["sources"]["pollutants"], "Open Government Licence - Canada", "to 2025"),
+        "ghgrp": source("Government of Canada, Greenhouse Gas Reporting Program", doc["sources"]["gas"], "Open Government Licence - Canada", f"{min(gas)} to {max(gas)}", doc["read"]),
+        "npri": source("Government of Canada, National Pollutant Release Inventory", doc["sources"]["pollutants"], "Open Government Licence - Canada", f"to {max(nox)}", doc["read"]),
         "inventory": source("University of Calgary greenhouse gas inventory 2024/25", "https://www.ucalgary.ca/sites/default/files/teams/693/UCalgary%202024%202025%20GHG%20Inventory%20Exec%20Sum%20-%202Feb2026.pdf", None, "2024/25"),
         "report": source("University of Calgary sustainability report 2024", "https://www.ucalgary.ca/sites/default/files/teams/138/24-OPV-458250-Sustainability%20progress%20report-final.pdf", None, "2023-24"),
     }, {"uoc1": {
@@ -123,7 +124,7 @@ def power(doc, hand):
 
 def canopy(doc):
     rows = doc["rows"]
-    findings.write("canopy", "Tree cover", {str(r["year"]): source(f"City of Calgary, tree canopy {r['year']}", r["source"], CITY, str(r["year"])) for r in rows}, {"overlay": {
+    findings.write("canopy", "Tree cover", {str(r["year"]): source(f"City of Calgary, tree canopy {r['year']}", r["source"], CITY, str(r["year"]), doc["read"]) for r in rows}, {"overlay": {
         "formula": f"The City's tree outlines cut to the main campus and its edge roads ({rows[0]['boxHectares']:.0f} ha), over that area.", "check": None,
         "wrongIf": "the City drew the outlines in another way from one survey to the next, which it did: a point or so of change may be method, not trees"}},
         {"campus": [{"key": "tree-cover", "label": "Ground under trees", "value": rows[-1]["treeCoverPercent"], "unit": "%", "mark": "guess", "method": "overlay",
@@ -141,7 +142,7 @@ def wildlife(doc):
     look = "Shows who looked and wrote it down, not how many live here."
     since = lambda c: {y: c[y] for y in range(1984, THIS_YEAR)}  # noqa: E731
     signal = lambda key, label, value, **more: {"key": key, "label": label, "value": value, "mark": "signal", "sources": ["gbif"], **more}  # noqa: E731
-    findings.write("wildlife", "Plants and animals", {"gbif": source("GBIF occurrence records (eBird, iNaturalist, museums and others)", doc["source"], "CC0, CC BY and CC BY-NC, by record", "1932 to 2026")}, {}, {"campus": [
+    findings.write("wildlife", "Plants and animals", {"gbif": source("GBIF occurrence records (eBird, iNaturalist, museums and others)", doc["source"], "CC0, CC BY and CC BY-NC, by record", f"{min(years)} to {max(years)}", doc["read"])}, {}, {"campus": [
         signal("species", "Species recorded on campus", len(kinds), note=f"From {sum(years.values()):,} records. {look}"),
         signal("most-recorded-birds", "Birds recorded most", top(lambda s: s["class"] == "Aves"), note=look),
         signal("most-recorded-animals", "Other animals recorded most", top(lambda s: s["kingdom"] == "Animalia" and s["class"] != "Aves"), note=look),

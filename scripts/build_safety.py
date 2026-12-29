@@ -122,8 +122,10 @@ def device_spots(kind, name, source, doc, manual, plan, where):
         b = manual["lines"].get(text, {}).get("building") or manual["headings"].get(head)
         lot = re.match(r"(Lot \d+) - (.*)", text)
         if not b:
-            if head not in manual["unplaced"]:
-                groups[lot[1] if lot else head].append(lot[2] if lot else text)
+            if (at := lot[1] if lot else head) in where:
+                groups[at].append(lot[2] if lot else text)
+            elif head not in manual["unplaced"]:
+                print(f"NOTE: safety_manual.json does not have the heading {head}: its {name} is left out")
             continue
         for lev, room, add, note in line_places(b, text, plan):
             if note and note.startswith("Room"):
@@ -188,8 +190,20 @@ def middles():
     return out
 
 
+def drill_time(points):
+    """("September", "2026") of the drills listed, whose days come without a year: the newest one in which most fall on their weekday."""
+    read = int(points["read"][:4])
+    days = [m.groups() for r in points["rows"] if (m := re.match(r"(\w+day), (\w{3})\w*\.? (\d+)", r["drill"]))]
+    if not days:
+        return None, str(read)
+    fits = lambda y: sum(datetime.strptime(f"{m} {d} {y}", "%b %d %Y").strftime("%A") == weekday for weekday, m, d in days)  # noqa: E731
+    year = max(range(read, read - 5, -1), key=fits)
+    return datetime.strptime(days[0][1], "%b").strftime("%B"), str(year)
+
+
 def main():
     aeds, phones, points = records("aeds"), records("help_phones"), records("assembly_points")
+    month, year = drill_time(points)
     doors, rooms, manual, plan = records("exterior_doors"), records("washrooms_map_for_all"), records("safety_manual"), plans()
     shapes, where = footprints(json.loads((DATA / "campus.json").read_text())["buildings"]), middles()
 
@@ -202,21 +216,21 @@ def main():
     sources = {
         "aeds": source("University of Calgary Campus Security, AED locations", aeds, dates(aeds)),
         "phones": source("University of Calgary Campus Security, Help Phones", phones, dates(phones)),
-        "safewalk": source("University of Calgary Campus Security, Safewalk", {**phones, "source": SAFEWALK}, "Page last changed 2022-03-01 by the site map"),
-        "assembly": source("University of Calgary Emergency Management, Assembly Points and Evacuation Maps", points, "Lists the September 2026 drills"),
+        "safewalk": source("University of Calgary Campus Security, Safewalk", {"source": SAFEWALK, "read": "2026-12-21"}, "Page last changed 2022-03-01 by the site map"),
+        "assembly": source("University of Calgary Emergency Management, Assembly Points and Evacuation Maps", points, f"Lists the {month} {year} drills" if month else None),
         "doors": source("UCalgary Map For All, Exterior_Door layer", doors, "Surveyed February to April 2024"),
         "washrooms": source("UCalgary Map For All, Washrooms layer", rooms, None),
     }
     places, missing = washroom_places(rooms["rows"], shapes, plan)
     by_code = {manual["assembly"].get(r["building"], {}).get("building", r["code"]): r["point"] for r in points["rows"]}
     for b in plan:
-        places[b] = [fact("assembly-point", "Where to gather when it is evacuated", by_code.get(b), "assembly", asOf="2026" if b in by_code else None)]
+        places[b] = [fact("assembly-point", "Where to gather when it is evacuated", by_code.get(b), "assembly", asOf=year if b in by_code else None)]
     places["campus"] = [
         fact("safewalk", "Safewalk", "Free, 24 hours a day: call 403-220-5333 or use any campus help phone", "safewalk", asOf="2022-03-01"),
         fact("help-phone-use", "Using a help phone", "Push the button to reach the Security Operations Centre. They can tell where you are calling from",
              "phones", asOf=phones["siteMapDate"]),
-        fact("aed-pad-recall", "AED pad recall", "The AED page warns of a fault in Philips M5071A and M5072A pads, and says every emergency box holds instructions",
-             "aeds", asOf=aeds["siteMapDate"], note="The page does not say when the warning was written or whether it is over."),
+        *([fact("aed-pad-recall", "AED pad recall", "The AED page warns of a fault in Philips M5071A and M5072A pads, and says every emergency box holds instructions",
+                "aeds", asOf=aeds["siteMapDate"], note="The page does not say when the warning was written or whether it is over.")] if aeds["padWarning"] else []),
     ]
 
     def beside(row):

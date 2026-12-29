@@ -69,7 +69,7 @@ def main(cache):
     write("openalex_ucalgary", {
         "formatVersion": 1, "read": day,
         "credits": [{"what": "Counts of works and awards", "source": "OpenAlex", "url": f"{API}/institutions/{UNIVERSITY}", "licence": "CC0"}],
-        "note": "Works by anyone at the University of Calgary or one of its institutes, all campuses. OpenAlex's page for the university gives another total (223,990 on the same day); this is the total of its works list.",
+        "note": "Works by anyone at the University of Calgary or one of its institutes, all campuses. OpenAlex's page for the university gives another, higher total; this is the total of its works list.",
         "works": answers["worksByYear"]["meta"]["count"], "awards": answers["awardsByFunder"]["meta"]["count"],
         **{k: groups(a, k.startswith("awards")) for k, a in answers.items()}})
     tier, agency, made = chairs(read("chairs.html", CHAIRS, cache))

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { DERIVED, reminders, SOURCES, states, type Data, type Source } from "./due.ts";
+import { DERIVED, inFiles, reminders, SOURCES, states, type Data, type Source } from "./due.ts";
 
 const data = (files: Record<string, unknown>): Data => ({
   has: (f) => f in files,
@@ -66,6 +66,13 @@ test("the pages facts were copied from are read weekly, and one not confirmed fo
 
 test("the dining list is a reminder", () => {
   assert.deepEqual(reminders(data({ "dining.json": { fetched: "2026-11-01" } }), "2026-12-28").map((r) => r.split(" was ")[0]), ["data/dining.json"]);
+});
+
+test("every public record is read again, or docs/auto-refresh.md says why not", () => {
+  const root = new URL("../../", import.meta.url), doc = readFileSync(new URL("docs/auto-refresh.md", root), "utf8");
+  const records = readdirSync(new URL("data/records", root)).filter((f) => !f.endsWith("_manual.json"));
+  assert.ok(records.length > 20);
+  assert.deepEqual(records.filter((f) => !SOURCES.some((s) => inFiles(`records/${f}`, s.files)) && !doc.includes(`\`${f}\``)), []);
 });
 
 test("the table names no term, its needs come first in the same group, and its scripts are there", () => {

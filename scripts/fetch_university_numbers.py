@@ -13,7 +13,8 @@ import re
 import subprocess
 import zipfile
 
-from yearly import CACHE, get, record
+from osint_web import years_out
+from yearly import CACHE, day, get, record
 
 STATCAN = "https://www150.statcan.gc.ca/n1/tbl/csv/{}-eng.zip"
 ALBERTA = "https://open.alberta.ca/dataset/{}/resource/{}/download/{}-enrolment-within-the-alberta-post-secondary-education-system.xlsx"
@@ -98,10 +99,11 @@ def faculty_loads(report):
 
 def main():
     owed = {}
-    for year in range(2019, 2027):
+    for year, _ in years_out(range(2019, 2027), MDA.format, lambda y: CACHE / f"mda_{y}.pdf"):
         for y, v in deferred(text(MDA.format(year), f"mda_{year}")).items():
             assert owed.setdefault(y, v) == v, f"{y}: two statements disagree"
-    doc = {"read": "2026-12-21", "sources": {"statcan": STATCAN, "alberta": f"https://open.alberta.ca/opendata/{HEADCOUNT}", "statements": MDA, "annualReport": REPORT}}
+    statcan(TABLES["enrolment"][0])
+    doc = {"read": day(f"{TABLES['enrolment'][0]}_calgary.csv"), "sources": {"statcan": STATCAN, "alberta": f"https://open.alberta.ca/opendata/{HEADCOUNT}", "statements": MDA, "annualReport": REPORT}}
     for name, (table, cols) in TABLES.items():
         rows = statcan(table)
         doc[name] = splits(rows, cols, 3 if name == "teachers" else 2 if name == "enrolment" else 1)

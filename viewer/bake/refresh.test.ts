@@ -21,6 +21,7 @@ appendFileSync("log", what + " " + name + "\\n");
 const put = (rows, more = {}) => writeFileSync(path, JSON.stringify({ formatVersion: 1, fetched: "${TODAY}", note: "new", rows: Array.from({ length: rows }, (_, id) => ({ id })), ...more }));
 if (what === "ok") put(30);
 if (what === "short") put(10);
+if (what === "note") { put(30); console.log("read 30\\nNOTE: no such place: Hall 9"); }
 if (what === "version") put(30, { formatVersion: 2 });
 if (what === "text") writeFileSync(path, "<html>down for maintenance");
 if (what === "gone") rmSync(path);
@@ -67,6 +68,11 @@ test("a source that fails, hangs or comes back wrong is put back, and the next o
   assert.equal(git("diff", "--cached", "--name-only"), "data/ok.json\n"); // staged whole, nothing else left behind
   assert.equal(git("diff", "--name-only"), "");
   assert.deepEqual([lines[0].age, lines.at(-1)!.age], [9, 0]);
+});
+
+test("what a script notes is on its source's line of the report, and on no other", (t) => {
+  const { run } = repo(t, ["note", "ok"]);
+  assert.deepEqual(run([source("note", "note"), source("ok", "ok")]).map((l) => l.notes), [["no such place: Hall 9"], undefined]);
 });
 
 test("a second run does nothing, and one after a stop halfway ends as if there had been none", (t) => {
