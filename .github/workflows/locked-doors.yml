@@ -21,6 +21,7 @@ on:
       - data/ramps.json
       - data/graph_manual.json
       - data/map_layers.json
+      - data/worksites_manual.json
       - data/ref/indoor_routes.json
       - data/terrain.json
       - .claude/skills/verify-locked-doors/check.mjs

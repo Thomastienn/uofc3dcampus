@@ -328,6 +328,15 @@ def test_check_names_inputs_changed_in_content_not_timestamps(tmp_path, monkeypa
     assert bg.stale() == ["AA.json", "graph/campus.json missing"]
 
 
+def test_ci_keys_its_kept_graph_on_every_input():
+    """An input left out of the key brings back a graph --check calls stale, and the build of a data refresh fails."""
+    import re
+    from fnmatch import fnmatchcase
+    keyed = re.search(r"hashFiles\((.*?)\)", (bg.ROOT / ".github/actions/setup/action.yml").read_text()).group(1)
+    names = [p.rsplit("/", 1)[-1] for p in re.findall(r"'([^']+)'", keyed)]
+    assert [f for f in bg.input_hashes() if not any(fnmatchcase(f, n) for n in names)] == []
+
+
 def test_links_and_exits_climbing_past_flat_record_the_rise_and_are_not_step_free():
     """Same storey on paper, but B stands 4.6 m higher (ICT-ES): the link stays, with its rise, and is not step-free;
     A's exit is 2 m above the walkway's ground. A confirmed ramp keeps an edge step-free."""
