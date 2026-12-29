@@ -169,7 +169,7 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
     project(bare = false) {
       const down = -camera.getWorldDirection(fwd).y, a = Math.min(1, Math.acos(Math.min(1, down)) / FLAT);
       flat.t = ui.get().topDown || tween ? 1 - a * a * (3 - 2 * a) : 0;
-      drawnFlat.value = isFlat(bare, controls.enabled, flat.t);
+      drawnFlat.value = isFlat(bare, controls.enabled || ui.get().walk?.view === "follow", flat.t);
       if (flat.t) flat.d = (camera.position.y - controls.target.y) / down; // along the view to the target's height
       camera.updateProjectionMatrix();
       flatten(camera);

@@ -8,7 +8,7 @@ export const flat = { t: 0, d: 1 };
 
 /** Straight down, t is a hair under 1 (topDown.ts TOP). Short of it by this much no wall is a pixel wide yet, and the last frame of an ease counts. */
 const SETTLED = 0.9999;
-/** Whether the map is drawn flat: `bare`: the graphics are the bare map (quality.ts), `map`: the map camera has the view, not a walk, the drone or Explore. */
+/** Whether the map is drawn flat: `bare`: the graphics are the bare map (quality.ts), `map`: the map camera or follow view has the view, not a walk, the drone or Explore. */
 export const isFlat = (bare: boolean, map: boolean, t: number) => bare && map && t > SETTLED;
 /** The frame being drawn is flat: a plan of campus, with no shadows, hills or roof shapes. Also a uniform. Set by topDown.ts before each frame. */
 export const drawnFlat = { value: false };

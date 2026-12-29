@@ -117,6 +117,8 @@ export function App() {
   /** The route's preview was opened by its button; a new route, or one more stop, starts without it. */
   const [previewed, setPreviewed] = useState(false), preview = previewing(s, previewed);
   useEffect(() => setPreviewed(false), [!s.route, !!over, edit]);
+  /** On the 2D map it starts close on the walker: with the whole route in view, a phone's rooms are too small to walk by. */
+  const openPreview = () => (setPreviewed(true), !preview && s.topDown && !s.walk?.live && actions.setView("follow"));
   // a GPS start is where you were then: route on from where you are now
   const start = (r: NonNullable<UIState["route"]>) => ("kind" in r.from && r.from.kind === "here" ? actions.here() ?? r.from : r.from);
   /** The place as one more stop of the route, where it takes one. */
@@ -162,7 +164,7 @@ export function App() {
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route && edit ? <DirectionsPanel edit={edit} to={s.route.to} onBack={() => setEdit(null)} onStart={editRoute} />
-    : s.route ? <RoutePanel s={s} narrow={narrow} player={preview} onPreview={() => setPreviewed(true)} onEdit={setEdit} />
+    : s.route ? <RoutePanel s={s} narrow={narrow} player={preview} onPreview={openPreview} onEdit={setEdit} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => setOff(from, dirTo)} />
     : near ? <NearestPanel s={s} asking={nearFrom} onAsk={setNearFrom} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />

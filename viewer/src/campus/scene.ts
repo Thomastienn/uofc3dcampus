@@ -62,6 +62,7 @@ export function campusScene(ground: (x: number, z: number) => number) {
   let hidden: THREE.Object3D[] = [];
   /** The parts under the shown floor, dimmed (plan/floorBatch.ts), until the next. */
   let dimmed: THREE.Object3D[] = [];
+  let shown: ReadonlySet<string> = new Set();
   const of = (floorId: string) => floorIn(built, floorId);
 
   return {
@@ -110,9 +111,9 @@ export function campusScene(ground: (x: number, z: number) => number) {
       return (current = id ? built.get(id) ?? null : null);
     },
     /** Show one floor of the selected building with the floors above cut away and only its room tags. Null shows the stack without overlapping numbers.
-     *  `also`: other open buildings (a route's next one), cut away above that floor's height too.
+     *  `also`: a route's other open buildings, each cut away above its own floor, or with none above that floor's height.
      *  Returns the floor, undefined when it is not in the selected building. */
-    showFloor(floorId: string | null, also: Iterable<Built> = []) {
+    showFloor(floorId: string | null, also: ReadonlyMap<Built, BuiltFloor | undefined> = new Map()) {
       for (const o of hidden) o.visible = true;
       for (const o of dimmed) delete o.userData.below;
       hidden = [];
@@ -120,17 +121,26 @@ export function campusScene(ground: (x: number, z: number) => number) {
       const f = current?.floors.find((x) => x.id === floorId);
       // the picked floor's room tags only: floors below it stay drawn, and tags show through floors
       for (const b of built.values()) for (const o of b.floors) if (o.tags) o.tags.visible = b === current && o === f;
-      if (!current || !f) return undefined;
       const hide = (o: THREE.Object3D) => {
         if (o.visible) hidden.push(o);
         o.visible = false;
       };
-      for (const o of current.floors) if (o.order > f.order) hide(o.group); // cut away floors above
-      const top = floorY(current, f, explode) + 1; // m: a neighbour's floor level with this one, give or take, stays
-      for (const b of also) if (b !== current) for (const o of b.floors) if (floorY(b, o, explode) > top) hide(o.group);
-      dimmed = current.floors.flatMap((o) => (o.order < f.order ? o.group.children : []));
+      const tops = new Map([...also].flatMap(([b, o]) => (o ? [[b, o] as const] : [])));
+      if (current && f) tops.set(current, f);
+      shown = new Set([...tops.values()].map((o) => o.id));
+      for (const [b, top] of tops) for (const o of b.floors) {
+        if (o.order > top.order) hide(o.group); // cut away floors above
+        else if (o.order < top.order) dimmed.push(...o.group.children);
+      }
       for (const o of dimmed) o.userData.below = true;
+      if (!current || !f) return undefined;
+      const top = floorY(current, f, explode) + 1; // m: a neighbour's floor level with this one, give or take, stays
+      for (const b of also.keys()) if (!tops.has(b)) for (const o of b.floors) if (floorY(b, o, explode) > top) hide(o.group);
       return f;
+    },
+    /** Ids of the floors showFloor last cut buildings down to; a new set each time. */
+    get shown(): ReadonlySet<string> {
+      return shown;
     },
   };
 }
