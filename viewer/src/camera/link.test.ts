@@ -4,7 +4,8 @@ import type { CampusScene } from "../campus/scene";
 import { campusSearch } from "../search.ts";
 import type { Actions } from "../ui/actions.ts";
 import { bind, spotName, ui, type PoiRef, type RoomRef, type Spot } from "../ui/store.ts";
-import { camHash, camOffset, findFloor, findRoute, placeQuery, readCam, readOff, readRoute, routeQuery, viewLink, viewOf } from "./link.ts";
+import { reach } from "../route/reach/live.ts";
+import { camHash, camOffset, findFloor, findQuery, findRoute, placeQuery, reachQuery, readCam, readMin, readOff, readRoute, routeQuery, viewLink, viewOf } from "./link.ts";
 import { findPlace } from "./placeText.ts";
 
 test("#cam reads 3 to 5 numbers, pitch and bearing defaulting to a look()'s; junk gives none", () => {
@@ -221,4 +222,61 @@ test("a route link holds the map and the models back until its route is found, a
   assert.equal(await state(hall.first), "in", "no way to the building: a miss");
   assert.equal(await state(link("?place=ES 162").first), "in");
   assert.equal(await state(link("?off=trees&from=ES 162&to=ES 162").first), "in", "a screenshot link opens its route last: nothing to wait for");
+});
+
+/** Opens the link with every search source in, on the campus above: what it pins, picks and misses. */
+async function opened(search: string) {
+  Object.assign(globalThis, { location: { search, hash: "" }, addEventListener() {} });
+  const picked: string[] = [];
+  ui.set({ linkMiss: "", shown: null }), reach.close();
+  bind({ search: s.search, find: s.find, pickRoom: (p: Spot) => picked.push(spotName(p)), clearShown: () => ui.set({ shown: null }),
+    showAll: (q: string, guess?: boolean) => ui.set({ shown: { q, guess, spots: s.closest(q, true, true) as Spot[] } }) } as unknown as Actions);
+  const link = viewLink({ go() {}, redraw() {}, dev: false } as unknown as Parameters<typeof viewLink>[0]);
+  await link.open(Promise.resolve());
+  const { shown, linkMiss } = ui.get();
+  return { link, picked, shown: shown && { q: shown.q, guess: shown.guess, spots: shown.spots.map(spotName) }, miss: linkMiss, from: reach.get().from, max: reach.get().max };
+}
+
+test("a search's link pins what it pinned; found by nothing, it is a miss", async () => {
+  assert.equal(findQuery({ q: " public art " }), "?find=public+art");
+  const { link, shown, miss } = await opened(findQuery({ q: "straddle" }));
+  assert.deepEqual([shown, miss], [{ q: "straddle", guess: false, spots: ["L-Straddle"] }, ""]);
+  assert.deepEqual([link.whole, link.linked], [false, true], "its loading screen waits for the pins, not for the whole campus");
+  ui.set({ wording: { phrases: null, vectors: null } });
+  for (const guess of [false, true]) {
+    const r = await opened(findQuery({ q: "qqzzx", guess }));
+    assert.deepEqual([r.shown, r.miss], [null, "qqzzx"]);
+  }
+  assert.equal((await opened("?find=+")).link.linked, false, "no words, no link");
+});
+
+test("a guess's link waits for what words mean, then pins guesses", async () => {
+  const q = findQuery({ q: "straddle", guess: true });
+  assert.equal(q, "?find=straddle&guess");
+  ui.set({ wording: null });
+  let done = false;
+  const all = opened(q).then((r) => ((done = true), r));
+  await new Promise((r) => setTimeout(r));
+  assert.equal(done, false);
+  ui.set({ wording: { phrases: null, vectors: null } });
+  assert.deepEqual((await all).shown, { q: "straddle", guess: true, spots: ["L-Straddle"] });
+});
+
+test("a reach map's link opens it from the same place at the same minutes; a building or junk is a miss", async () => {
+  assert.equal(reachQuery(es, 10), "?reach=ES+162");
+  assert.equal(reachQuery(art, 5), "?reach=L-Straddle+%4030%2C0&min=5");
+  const room = await opened(reachQuery(es, 10)), place = await opened(reachQuery(art, 5));
+  assert.deepEqual([room.from, room.max, room.picked, room.link.linked], [es, 10, ["ES 162"], true]);
+  assert.deepEqual([place.from && spotName(place.from), place.max], ["L-Straddle", 5]);
+  for (const q of ["MacEwan Hall", "qqzzx"]) {
+    const r = await opened(`?reach=${q}`);
+    assert.deepEqual([r.from, r.miss, r.picked], [null, q, []]);
+  }
+  for (const m of ["0", "21", "2.5", "x", "", "-3"]) assert.equal(readMin(`?min=${m}`), 10, m);
+  assert.deepEqual([readMin("?min=1"), readMin("?min=20"), readMin("")], [1, 20, 10]);
+});
+
+test("a reach map from the user's location, or from a building's door, has no link", () => {
+  assert.equal(reachQuery({ kind: "here", name: "Your location", sub: "GPS", x: 1, z: 2 }, 5), "");
+  assert.equal(reachQuery({ kind: "entrance", name: "Earth Sciences", sub: "Way in", x: 100, z: 0, floorId: "ES/F01" }, 5), "");
 });
