@@ -23,8 +23,9 @@ test("a club is found by a word of its name, and the general words find none", (
   assert.deepEqual(findClubs(clubs, "zzzz"), { hits: [], asked: false });
 });
 
-test("search lists a few, and leaves a club with a room to the places", () => {
-  assert.ok(clubRows(clubs, "engineering").hits.length <= 4);
+test("search lists a few and counts them all, and leaves a club with a room to the places", () => {
+  const six = ["A", "B", "C", "D", "E", "F"].map((x) => ({ name: `Chess ${x}`, seen: "2026-09" })), few = clubRows(six, "chess");
+  assert.deepEqual([few.hits.length, few.all, clubRows(six.slice(2), "chess").all], [4, 6, undefined]);
   assert.deepEqual(clubRows(clubs, "ch").hits, []);
   assert.deepEqual(clubRows(clubs, "gauntlet").hits, []);
 });

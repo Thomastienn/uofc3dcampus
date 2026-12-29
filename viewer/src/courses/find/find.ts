@@ -19,7 +19,7 @@ const TOPIC = 0.7;
  *  (3+ letters: shorter is a building code), "courses" every subject, "cpsc courses" every CPSC course. A subject's name does as well:
  *  "computer science courses", "psych 200". Then by title: "algorithms", "calculus 2", and by title only with "courses about". "no prerequisites" or "no prereqs"
  *  with any of these lists from ix.free only. first: the query names courses, so they list above places. subject: it is a subject's code and nothing
- *  more, which may be a place too ("art", "law"). more: how many titles match, when hits has the first few. all: it asks for every subject.
+ *  more, which may be a place too ("art", "law"). more: how many titles match, when hits has the first few; subjects: how many subjects do. all: it asks for every subject.
  *  free: it asks for no prerequisites. alone: no place matches, so a word may be shorter or have a typo, or else they may be found by what q means,
  *  or with topics by a word of their descriptions; weak: all of them were found so. meant: some were found by what q means; asked: it asks for classes about that. */
 export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: Topics | null, meanings?: ReturnType<typeof courseMeanings>): Courses {
@@ -37,7 +37,15 @@ export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: 
   if (said && words(q).filter((w) => w.length > 2).length > 1) return { hits: [], first: false };
   return { ...c, first: false, weak: true };
 }
-interface Courses { hits: CourseHit[]; first: boolean; subject?: boolean; weak?: boolean; more?: number; all?: boolean; free?: boolean; meant?: Meant }
+/** What the Courses card lists for what is typed in it, half a word too: as a search for courses, or else the subjects with a word that starts so, or else by a looser match. */
+export function listCourses(ix: CourseIndex, q: string): Courses {
+  const said = /\bcourses?\b/i.test(q) ? q : `${q} courses`, start = /^\s*([a-z]+)\s*$/i.exec(q)?.[1].toLowerCase();
+  const typed = start && start.length < 3 ? null : findCourses(ix, said);
+  if (typed?.hits.length) return typed;
+  const starting = start ? findCourses(ix, "courses").hits.filter(({ subject: s }) => [s.toLowerCase(), ...words(ix.names[s] ?? "")].some((w) => w.startsWith(start))) : [];
+  return starting.length ? { hits: starting, first: true } : findCourses(ix, said, true);
+}
+interface Courses { hits: CourseHit[]; first: boolean; subject?: boolean; weak?: boolean; more?: number; subjects?: number; all?: boolean; free?: boolean; meant?: Meant }
 function byWords(ix: CourseIndex, q: string, alone: boolean, topics?: Topics | null): Courses {
   const codes = q.toUpperCase().replace(/\b(NO|WITHOUT)[\s-]+PRE-?REQ(UISITE)?S?\b/, " COURSES "), free = codes !== q.toUpperCase();
   const from = free ? ix.free?.subjects ?? {} : ix.subjects, is = free ? { free } : {};
@@ -70,5 +78,6 @@ function byWords(ix: CourseIndex, q: string, alone: boolean, topics?: Topics | n
   if (asked && whole.length) return { hits: whole.flatMap((s) => listed(s)), first: true, ...is };
   const courses = alone && topics && !named.length && !titles.length ? byTopic(titlesOf(from, ix.names), queries[0], topics) : titles.map(({ subject, number, title }): CourseHit => ({ subject, number, title }));
   if (asked) return { hits: [...named.map(row), ...courses], first: true, ...(weak && { weak }), ...is };
-  return { hits: [...(whole.length ? whole : named).slice(0, FEW_SUBJECTS).map(row), ...courses.slice(0, FEW)], first: false, ...(weak && { weak }), ...(courses.length > FEW && { more: courses.length }) };
+  const of = whole.length ? whole : named;
+  return { hits: [...of.slice(0, FEW_SUBJECTS).map(row), ...courses.slice(0, FEW)], first: false, ...(weak && { weak }), ...(courses.length > FEW && { more: courses.length }), ...(of.length > FEW_SUBJECTS && { subjects: of.length }) };
 }

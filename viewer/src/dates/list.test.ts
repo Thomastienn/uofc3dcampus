@@ -75,6 +75,10 @@ test("search finds a date by the words people use", () => {
   assert.equal(found("deadlines")[0], "Alberta Student Aid Awards application closes");
 });
 
+test("dates past the few listed are told of", () => {
+  assert.deepEqual([findDates(ROWS, "deadline", TODAY).more, findDates(ROWS, "photo day", TODAY).more], [true, undefined]);
+});
+
 test("a search for something else gets no dates", () => {
   for (const q of ["", "ms", "ICT 121", "mac hall", "winter", "2027", "washroom"]) assert.deepEqual(findDates(ROWS, q, TODAY), { hits: [], asked: false }, q);
   for (const q of ["dates pizza", "when does the library open", "math 211 date"]) assert.deepEqual(findDates(ROWS, q, TODAY), { hits: [], asked: false }, q);

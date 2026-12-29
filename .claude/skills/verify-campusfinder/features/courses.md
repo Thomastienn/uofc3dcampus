@@ -12,7 +12,7 @@ Courses are found by code and read on a card: requirements, the courses that nam
 ## How to get to it (user POV)
 
 - Type a course code in the search field, pick the course.
-- Type `courses`, or tap `Courses` under the empty field, then `No prerequisites, seats open`.
+- Tap `Courses` under the empty field, or type `courses` and tap its row, then `No prerequisites, seats open`.
 
 ## Driving it with ui.sh
 
@@ -22,7 +22,7 @@ Preconditions: baseline. Counts change with each data fetch: read them with `$U 
 - **Open one.** `$U click button 'CPSC 411 Compiler Construction'`. Its card's prerequisites hold a `CPSC 331` button.
 - **Past.** On the same card, `$U see 'Ran before in'`: how many terms and the last one. Open the section for all of them.
 - **Outlines.** Open `MATH 211`, `$U see 'Course outlines, '`: a closed section. Click it: whether the newest term is past, its links, then `Older terms`, each with its sections as links. `ACCT 217` has no such block.
-- **Free.** `$U open ''`, `$U fill "$SB" 'courses'`, click the row that starts `No prerequisites, seats open`, `$U see 'The calendar lists no prerequisites'`. A subject row then lists its courses.
+- **Free.** `$U open ''`, `$U click button Courses`, click the row that starts `No prerequisites, seats open`, `$U see 'The calendar lists no prerequisites'`. A subject row then lists its courses.
 
 ## Gotchas
 

@@ -13,14 +13,14 @@ export function useDateHits(q: string, dates: AcademicDates | null) {
   return useMemo(() => ({ ...findDates(rows, q, today), today }), [rows, q, today]);
 }
 
-export function DateHits({ hits, asked, today, onDates }: ReturnType<typeof useDateHits> & { onDates: (k: Kind | null) => void }) {
+export function DateHits({ hits, asked, more, today, onDates }: ReturnType<typeof useDateHits> & { onDates: (k: Kind | null) => void }) {
   return (
     <>
       {hits.map((r, i) => (
         <ListItem key={i} label={r.text} description={[whenText(r), leftText(r, today), r.term].filter(Boolean).join(" · ")}
           startContent={<Disc icon={CalendarClock} hue="red" />} onClick={() => onDates(r.kind)} />
       ))}
-      {asked && <ListItem label="All university dates" startContent={<Disc icon={CalendarClock} hue="red" />} onClick={() => onDates(null)} />}
+      {(asked || more) && <ListItem label="All university dates" startContent={<Disc icon={CalendarClock} hue="red" />} onClick={() => onDates(null)} />}
     </>
   );
 }

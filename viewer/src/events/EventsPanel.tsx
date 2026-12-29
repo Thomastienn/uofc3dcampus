@@ -1,5 +1,6 @@
-// What's on, opened from the Events button: today's events, then the week's, a tap opening the event's card. While it is open the soonest ones
+// What's on, opened from the Events button: today's events, then the week's and every later one, a tap opening the event's card. While it is open the soonest ones
 // are pinned on the map (notes/marks.ts); closed, the map has none.
+import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -7,15 +8,18 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { CalendarDays } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Disc } from "../ui/card/Disc";
-import { Header } from "../ui/Header";
+import { Header, size } from "../ui/Header";
 import { clock, readWeek } from "./around";
 import { placeText, timeText, type Listed } from "./events";
 import { pinsOf } from "./locate";
 import { soon } from "./soon";
 import type { Week } from "./week";
 
+/** Later events shown at first and added by each tap on Show more. */
+const ROWS = 30;
+
 export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; onClose: () => void; onOpen: (e: Listed) => void }) {
-  const [week, setWeek] = useState<Week | "failed" | null>(null), now = clock();
+  const [week, setWeek] = useState<Week | "failed" | null>(null), [more, setMore] = useState(ROWS), now = clock();
   useEffect(() => {
     let on = true;
     void readWeek().then((w) => on && setWeek(w ?? "failed"));
@@ -23,10 +27,10 @@ export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; 
   }, []);
   useEffect(() => {
     // rooms are found once search has them all
-    if (week && week !== "failed" && allFound) soon.set({ pins: pinsOf([...week.today, ...week.week, ...week.next], onOpen) });
+    if (week && week !== "failed" && allFound) soon.set({ pins: pinsOf(week.today.length || week.week.length ? [...week.today, ...week.week] : week.later, onOpen) });
   }, [week, allFound]);
   useEffect(() => () => soon.set({ pins: null }), []);
-  const parts: [string, Listed[]][] = week && week !== "failed" ? [["Today", week.today], ["In the next 7 days", week.week], ["Coming up", week.next], ["Running for a while", week.running]] : [];
+  const parts: [string, Listed[]][] = week && week !== "failed" ? [["Today", week.today], ["In the next 7 days", week.week], ["Later", week.later], ["Running for a while", week.running]] : [];
   const shown = parts.filter(([, es]) => es.length);
   return (
     <VStack gap={4}>
@@ -37,14 +41,15 @@ export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; 
           <VStack gap={1} key={title}>
             <Heading level={3}>{title}</Heading>
             <List density="compact" edge="flush">
-              {es.map((e, j) => (
+              {es.slice(0, title === "Later" ? more : undefined).map((e, j) => (
                 <ListItem key={`${e.feed}/${e.start}/${e.title}`} data-peek={i === 0 && j === Math.min(2, es.length - 1) ? "open" : undefined} label={e.title}
                   description={`${timeText(e, now)} · ${placeText(e)}`} startContent={<Disc icon={CalendarDays} hue="pink" />} onClick={() => onOpen(e)} />
               ))}
             </List>
+            {title === "Later" && es.length > more && <Button size={size} label={`Show more (${es.length - more})`} onClick={() => setMore(more + ROWS)} />}
           </VStack>
         ))}
-      <Text type="supporting">Later ones are in search: type “events”, or a club’s name.</Text>
+      <Text type="supporting">To find one, search for its name, club or place.</Text>
     </VStack>
   );
 }

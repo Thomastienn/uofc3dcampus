@@ -91,7 +91,7 @@ export function timeText(e: CampusEvent, now: number): string {
 /** Words that ask for events as such, and for when; with no other word they list every event. */
 const ASK = new Set(["event", "events", "happening", "happenings"]), NOW = new Set(["now"]), TODAY = new Set(["today", "tonight"]);
 const FILL = new Set(["what", "whats", "s", "is", "on", "at", "in", "the", "near", "club", "clubs", "campus"]);
-/** Rows listed at most, and under a search that did not ask for events. */
+/** Rows listed when a search asks for events and says no more, as What's on has them all, and under a search that did not ask for them. */
 const MOST = 50, FEW = 3;
 
 /** Priced free, or with the word in its own title or categories ("Film night – Free"); most feeds give no price, so
@@ -116,7 +116,7 @@ export function findEvents(events: Listed[], q: string, now: number): { hits: Li
     const names = [words(e.host), words(e.place)];
     return terms.every((t) => all.some((w) => w === t || (t.length > 1 && w.startsWith(t))) || names.some((n) => termScore(t, n) > 0));
   })).sort((a, b) => +isOn(b, now) - +isOn(a, now) || (isOn(a, now) ? goneAt(a) - goneAt(b) : a.start - b.start));
-  const hits = found.slice(0, asked ? MOST : FEW);
+  const hits = found.slice(0, !asked ? FEW : terms.length || when.length || free ? undefined : MOST);
   return { hits, more: found.length - hits.length, asked };
 }
 

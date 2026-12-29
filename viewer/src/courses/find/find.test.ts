@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { CourseIndex, Topics } from "../courses.ts";
 import { courseMeanings, topicOf } from "./about.ts";
-import { findCourses } from "./find.ts";
+import { findCourses, listCourses } from "./find.ts";
 
 const ix: CourseIndex = {
   credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
@@ -24,6 +24,13 @@ test("a subject alone is one row; its start lists subjects under places", () => 
   assert.deepEqual([findCourses(ix, "art").first, findCourses(ix, "art").subject], [false, true], "may be a place too");
   assert.deepEqual(labels("cps"), ["CPSC:4"]);
   assert.equal(findCourses(ix, "cps").first, false);
+});
+
+test("a start that more subjects share than are listed says how many", () => {
+  const three = { ...ix, subjects: { ...ix.subjects, ARTX: ix.subjects.ART } };
+  assert.deepEqual([findCourses(three, "art").subjects, findCourses(three, "arts").subjects], [undefined, undefined]);
+  const four = { ...ix, subjects: { ENCH: ix.subjects.ART, ENCI: ix.subjects.ART, ENCM: ix.subjects.ART } };
+  assert.deepEqual([findCourses(four, "enc").hits.length, findCourses(four, "enc").subjects, findCourses(four, "enc courses").hits.length], [2, 3, 3]);
 });
 
 test("'courses' lists every subject, with a subject its courses", () => {
@@ -64,6 +71,12 @@ test("a word of a title lists its courses under the first places: those with cla
   assert.deepEqual(found("algorithm"), ["CPSC319", "CPSC413", "CPSC617", "CPSC619"]);
   assert.deepEqual(found("courses about algorithm"), ["CPSC319", "CPSC413", "CPSC617", "CPSC619", "CPSC518"], "every one, those with no classes last");
   assert.deepEqual(found("algorithm design"), ["CPSC413"], "every word");
+});
+
+test("the Courses card lists something for half a word", () => {
+  const of = (q: string) => listCourses(many, q).hits.map((h) => ("count" in h ? h.subject : h.subject + h.number));
+  assert.deepEqual([of("").length, of("s"), of("ma"), of("cps")], [4, ["CPSC", "DATA"], ["MATH"], ["CPSC"]]);
+  assert.deepEqual([of("data"), of("cpsc 319"), of("CPSC courses").length, of("zzzz")], [["DATA211"], ["CPSC319"], 7, []]);
 });
 
 test("a numeral is a number, and how far a course goes ranks but does not have to match", () => {

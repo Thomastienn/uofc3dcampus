@@ -46,6 +46,18 @@ export function findItems(d: Bookable, q: string): Item[] {
   return hits.sort((a, b) => b[1] - a[1]).map((h) => h[0]); // stable: equal matches keep the library's order
 }
 
+/** What the Book a room card lists for q, all with nothing typed: search's items, but words may also be the building's code or name (nameOf), alone too, and
+ *  "study room" is no name of any, so it leaves none out. */
+export function listItems(d: Bookable, q: string, nameOf: (b: string) => string): Item[] {
+  const c = readConditions(q), terms = words(c.q), fits = d.items.filter((i) => !c.seats || (i.capacity ?? 0) >= c.seats);
+  const by = (ts: string[]) => fits.filter((i) => {
+    const ws = words(`${i.name} ${d.groups[i.gid]?.name ?? ""} ${i.b ?? ""} ${i.b ? nameOf(i.b) : ""} ${i.label ?? ""}`);
+    return ts.every((t) => ws.some((w) => w.startsWith(t)));
+  });
+  const named = by(terms);
+  return named.length ? named : by(terms.filter((t) => !ROOM.has(t) && !FILLER.has(t)));
+}
+
 /** ring moved d inwards: each corner along the bisector of its two edges' inward normals (the ring is not closed by a repeat of its first point). */
 export function inset(ring: [number, number][], d: number): [number, number][] {
   const n = ring.length, area = ring.reduce((a, [x, z], i) => a + x * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * z, 0);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findStaff, jobLine, staffSources, type Person } from "./staff.ts";
+import { findStaff, jobLine, listStaff, staffSources, type Person } from "./staff.ts";
 
 const person = (name: string, title: string, unit?: string): Person => ({ name, jobs: [{ title, unit }], url: name, source: "profiles" });
 const ann = person("Ann Lee", "Professor", "Faculty of Science, Department of Chemistry"), bo = person("Bo Leeson", "Advisor", "Student Services"), mac = person("Zoë Mac Ewan", "Dean");
@@ -18,7 +18,7 @@ test("asking for staff finds a unit's people too", () => {
   assert.deepEqual(names("chemistry staff"), ["Ann Lee"]);
   assert.deepEqual(names("lee staff"), ["Ann Lee", "Bo Leeson"]);
   assert.equal(findStaff([ann], "chemistry staff").asked, true);
-  for (const q of ["staff", "staff ", "professors"]) assert.deepEqual(findStaff([ann], q), { hits: [], asked: true, hint: true });
+  for (const q of ["staff", "staff ", "professors"]) assert.deepEqual(findStaff([ann], q), { hits: [], asked: true, browse: true });
 });
 
 test("staff are asked for only when there is something to show, and a whole name says so", () => {
@@ -45,6 +45,22 @@ test("a unit's professors leave out its other staff", () => {
 
 test("a subject's code asks for its unit", () => {
   assert.deepEqual(findStaff([ann, bo], "chm staff", { CHM: "Chemistry" }).hits, [ann]);
+});
+
+test("a search says how many people its few rows leave out, by name and by unit", () => {
+  const many = Array.from({ length: 70 }, (_, i) => person(`Ann Lee${"abcdefghij"[i % 10]}`, "Professor", "Department of Chemistry"));
+  for (const [q, few] of [["ann", 8], ["chemistry staff", 60]] as const) {
+    const { hits, all } = findStaff(many, q);
+    assert.deepEqual([hits.length, all], [few, 70], q);
+  }
+  assert.equal(findStaff([ann, bo], "ann lee").all, undefined, "nothing left out");
+});
+
+test("the directory's own list has everyone, by the letter of a last name or by words", () => {
+  const all = [ann, bo, mac, person("Flo St-Amand", "Advisor"), person("Lu Dino (Away)", "Advisor"), person("Ed Abel Jr.", "Advisor")], of = (q: string, letter: string | null = null) => listStaff(all, q, letter).map((p) => p.name);
+  assert.equal(of("").length, 6);
+  assert.deepEqual([of("", "l"), of("", "e"), of("", "a"), of("", "s"), of("", "d"), of("", "j")], [["Ann Lee", "Bo Leeson"], ["Zoë Mac Ewan"], ["Ed Abel Jr.", "Flo St-Amand"], ["Flo St-Amand"], ["Lu Dino (Away)"], []]);
+  assert.deepEqual([of("le"), of("chemistry"), of("chemistry staff"), of("staff").length, of("nobody")], [["Ann Lee", "Bo Leeson"], ["Ann Lee"], ["Ann Lee"], 6, []]);
 });
 
 test("a card names the directory each fact came from", () => {

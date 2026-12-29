@@ -10,7 +10,7 @@ import { LOCATE_H, LocateMe } from "./LocateMe";
 import { Apart } from "./later/Apart";
 import { useSettled } from "./later/later";
 import { PanelGuard } from "./later/PanelGuard";
-import { AwardsPanel, BottomSheet, BuildingPanel, ClubsPanel, CoursePanel, DatesPanel, DegreePanel, DevPanel, DirectionsPanel, EventPanel, EventsPanel, ExplorerHUD, FloorSwitcher, InstallCard, MeetAsk, MeetChip, MeetPanel, NearestPanel, NotesPanel, NoticesPanel, NumbersPanel, OsmNote, OsmPanel, PlacePanel, ProgramsPanel, PulsePanel, ReachPanel, ReportDialog, RoutePanel, SettingsScreen, SheetPanel, ShownPanel, StaffPanel, Switching, WhereToPark, WorkPanel, YearNote } from "./later/parts";
+import { AwardsPanel, BookPanel, BottomSheet, BuildingPanel, ClubsPanel, CoursePanel, CoursesPanel, DatesPanel, DegreePanel, DevPanel, DirectionsPanel, DirectoryPanel, EventPanel, EventsPanel, ExplorerHUD, FloorSwitcher, InstallCard, MeetAsk, MeetChip, MeetPanel, NearestPanel, NotesPanel, NoticesPanel, NumbersPanel, OsmNote, OsmPanel, PlacePanel, ProgramsPanel, PulsePanel, ReachPanel, ReportDialog, RoutePanel, SettingsScreen, SheetPanel, ShownPanel, StaffPanel, Switching, WhereToPark, WorkPanel, YearNote } from "./later/parts";
 import { subscribe } from "./paced";
 import { sheetStop } from "./sheetStop";
 import { SearchBar } from "./search/SearchBar";
@@ -22,12 +22,14 @@ import { play } from "../campus/years/play";
 import { install } from "../offline/install";
 import { OfflineNotice } from "../offline/OfflineNotice";
 import type { CourseRef } from "../courses/courses";
+import type { CoursesAt } from "../courses/CoursesPanel";
 import { busy } from "../courses/pulse/live";
 import type { OpenDegree } from "../courses/degrees/DegreeHits";
 import type { Browse } from "../courses/degrees/ProgramsPanel";
 import type { Kind } from "../dates/list";
 import type { Listed } from "../events/events";
 import { NUMBERS } from "../findings/found";
+import type { StaffAt } from "../staff/DirectoryPanel";
 import type { Person } from "../staff/staff";
 import { osm } from "../osm/live";
 import { report } from "../report/live";
@@ -89,8 +91,8 @@ export function App() {
   const { open: pulse } = useSyncExternalStore(busy.subscribe, busy.get), setPulse = busy.show;
   /** A degree picked in search, the same way, and the plan and year shown in it; a course picked in it shows over it, and Directions from that course over both. */
   const [chosen, setDegree] = useState<OpenDegree | null>(null), degree = dirTo ? null : chosen;
-  /** The university's dates, opened the same way, and the kind shown; or its notices; or the student clubs, and what they are searched for; or what's on, an event picked in it showing over it; or the latest notes; or the programs, the awards and what they are searched for, or co-op and internships. */
-  const [listing, setDates] = useState<{ kind: Kind | null } | { club: string } | { programs: Browse } | { awards: string } | "work" | "notices" | "events" | "notes" | null>(null), dates = dirTo ? null : listing;
+  /** The university's dates, opened the same way, and the kind shown; or its notices; or the student clubs, and what they are searched for; or what's on, an event picked in it showing over it; or the latest notes; or the programs, the awards and what they are searched for, or co-op and internships; or every course, the rooms to book, or the staff directory. */
+  const [listing, setDates] = useState<{ kind: Kind | null } | { club: string } | { programs: Browse; from?: CoursesAt } | { awards: string } | { courses: CoursesAt } | { staff: StaffAt } | "book" | "work" | "notices" | "events" | "notes" | null>(null), dates = dirTo ? null : listing;
   useEffect(() => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null)), [s.place, s.building?.id, !s.route, s.shown]);
   /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState(false);
@@ -157,8 +159,11 @@ export function App() {
     : dates === "events" ? <EventsPanel allFound={s.allFound} onClose={() => setDates(null)} onOpen={setPicked} />
     : dates === "notes" ? <NotesPanel allFound={s.allFound} onClose={() => setDates(null)} />
     : dates === "work" ? <WorkPanel onClose={() => setDates(null)} />
+    : dates === "book" ? <BookPanel onClose={() => setDates(null)} />
+    : dates && "courses" in dates ? <CoursesPanel at={dates.courses} onAt={(courses) => setDates({ courses })} onCourse={setCourse} onPrograms={(from) => setDates({ programs: { kind: null }, from })} onClose={() => setDates(null)} />
+    : dates && "staff" in dates ? <DirectoryPanel at={dates.staff} onAt={(staff) => setDates({ staff })} onPerson={setPerson} onClose={() => setDates(null)} />
     : dates && "club" in dates ? <ClubsPanel key={dates.club} find={dates.club} routed={!!s.route} onClose={() => setDates(null)} />
-    : dates && "programs" in dates ? <ProgramsPanel at={dates.programs} onAt={(programs) => setDates({ programs })} onDegree={setDegree} onClose={() => setDates(null)} />
+    : dates && "programs" in dates ? <ProgramsPanel at={dates.programs} onAt={(programs) => setDates({ ...dates, programs })} onDegree={setDegree} onBack={dates.from && (() => setDates({ courses: dates.from! }))} onClose={() => setDates(null)} />
     : dates && "awards" in dates ? <AwardsPanel key={dates.awards} find={dates.awards} onDates={() => setDates({ kind: "awards" })} onClose={() => setDates(null)} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
@@ -252,7 +257,7 @@ export function App() {
           onNotices={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notices"))}
           onNotes={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notes"))}
           onEvents={onEvents}
-          onClubs={(club) => onList({ club })} onPrograms={(kind) => onList({ programs: { kind } })} onAwards={(awards) => onList({ awards })} onWork={() => onList("work")}
+          onClubs={(club) => onList({ club })} onPrograms={(kind) => onList({ programs: { kind } })} onAwards={(awards) => onList({ awards })} onWork={() => onList("work")} onCourses={() => onList({ courses: { q: "" } })} onBook={() => onList("book")} onStaff={(q) => onList({ staff: { q } })}
           onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(true))}
           onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(false), setParkTo(null), reach.close(), actions.clearPlace(), actions.clearShown(), s.building && actions.selectBuilding(null), meet.start())} rowRef={searchRef} />
         {(s.loading || s.error || missed > 0 || (wanted && !panel)) && <Status error={s.error || (missed > 0 && "This did not open. Check your connection and try again.")} loading={s.loading || "Loading…"} />}
