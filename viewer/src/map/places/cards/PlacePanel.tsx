@@ -26,8 +26,8 @@ import { heardLongAgo } from "../places";
 import { exactSpot } from "../poi";
 import { spotSub } from "./SpotItem";
 
-/** onBack: picked while a route is on, so Directions keeps the route's start. */
-export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAdd, onBack }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onSheet?: () => void; onAdd?: () => void; onBack?: () => void }) {
+/** onBack: picked while a route is on, so Directions keeps the route's start. onReturn: to the card it was opened from. */
+export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAdd, onBack, onReturn }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onSheet?: () => void; onAdd?: () => void; onBack?: () => void; onReturn?: () => void }) {
   const { canExplore, campus, drone, credits } = ui.get();
   const read = "kind" in place && credits.find((c) => c.what === place.credit)?.read;
   const seen = "kind" in place && place.kind === "closed" && closedAt(place.x, place.z)?.seen;
@@ -35,7 +35,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   return (
     <VStack gap={4}>
-      <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} onClose={actions.clearPlace} share={placeQuery(place)} />
+      <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} back={onReturn} onClose={actions.clearPlace} share={placeQuery(place)} />
       <VStack gap={3} data-peek="open">
         {"kind" in place && place.kind === "closed" ? <>
           <Text>Routes go around this area, unless there is no other way.</Text>
@@ -48,7 +48,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
           !!onPark && !!parking && !("kind" in place && place.kind === "lot") && { label: "Parking", hint: "Find parking", icon: SquareParking, onClick: onPark },
           exactSpot(place) && { label: "I'm here", hint: "Set your position to this place", icon: MapPinCheck, onClick: () => actions.imHere(place) },
           !onBack && !("kind" in place && place.within && !place.floorId) && { label: "Reach", hint: "See how far you can walk from here", icon: Waypoints, onClick: () => reach.open(place) },
-          onBack && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },
+          onBack && !onReturn && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },
         ]} />}
         {tip && <VStack gap={0}>
           <Text>{tip.text}</Text>

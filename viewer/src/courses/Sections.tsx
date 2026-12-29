@@ -14,7 +14,7 @@ import type { Office } from "../findings/found";
 import { OfficeLine } from "../findings/OfficeLine";
 import { Guess as Guessed } from "../ui/card/Guess";
 import { size } from "../ui/Header";
-import { ui, type RoomRef } from "../ui/store";
+import { ui } from "../ui/store";
 import { aside, instructors, MAIN, rateUrl, WEEK, weekdays, weekOf, when, type Meeting, type Section } from "./courses";
 import { seatLines } from "./seats";
 import { guessOf, named, odds, type Guess, type Where } from "./where";
@@ -65,11 +65,11 @@ function Place({ kind, g: { at: [best] } }: { kind: string; g: Guess }) {
   );
 }
 
-interface Props { where: Where | null; cleared: string | undefined; today: string; offices: Record<string, Office> | undefined; onRoom: (r: RoomRef) => void }
+interface Props { where: Where | null; cleared: string | undefined; today: string; offices: Record<string, Office> | undefined }
 
 const teacher = (n: string) => <Link href={rateUrl(n)} isExternalLink color="primary" tooltip={RATE}>{n}</Link>;
 
-function Row({ s, week, cleared, today, offices, onRoom }: Props & { s: Section; week: string[] }) {
+function Row({ s, week, cleared, today, offices }: Props & { s: Section; week: string[] }) {
   const status = s.seats?.status ?? s.status, [word, color] = STATUS[status ?? ""] ?? [status, "gray" as const], who = instructors(s);
   // a big lab has 16 teachers: only one with an office takes a line
   const rest = who.filter((n) => !offices?.[n]), lines = [aside(s), ...(s.seats ? seatLines(s.seats, cleared, today) : [])].filter(Boolean);
@@ -77,7 +77,7 @@ function Row({ s, week, cleared, today, offices, onRoom }: Props & { s: Section;
     <ListItem align="first-line" label={<VStack gap={1}>{[...new Map(s.meetings.map((m) => [when(m), m]))].map(([k, m]) => <Meets key={k} m={m} week={week} />)}</VStack>}
       description={lines.length || who.length ? (
         <VStack>
-          {who.map((n) => offices?.[n] && <Text key={n} color="secondary">{teacher(n)}<OfficeLine office={offices[n]} onRoom={onRoom} /></Text>)}
+          {who.map((n) => offices?.[n] && <Text key={n} color="secondary">{teacher(n)}<OfficeLine office={offices[n]} /></Text>)}
           {rest.length > 0 && <Text color="secondary">{rest.map((n, i) => <Fragment key={n}>{i > 0 && ", "}{teacher(n)}</Fragment>)}</Text>}
           {lines.map((l, i) => <Text key={i} color="secondary" hasTabularNumbers>{l}</Text>)}
         </VStack>) : undefined}

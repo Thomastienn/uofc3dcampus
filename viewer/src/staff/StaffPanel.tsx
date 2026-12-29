@@ -24,7 +24,6 @@ export function StaffPanel({ person: p, onClose }: { person: Person; onClose: ()
   const show = (o: NonNullable<Person["offices"]>[number]) => {
     const room = roomOf(o);
     room ? actions.pickRoom(room) : actions.selectBuilding(o.building);
-    onClose();
   };
   return (
     <VStack gap={4}>

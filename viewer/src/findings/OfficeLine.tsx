@@ -13,8 +13,8 @@ export function roomOf({ building, room }: Pick<Office, "building" | "room">): R
   return hit && isSpot(hit) && !("kind" in hit) && hit.b === building && hit.room.toUpperCase() === room!.toUpperCase() ? hit : undefined;
 }
 const officesOf = (o: Office | undefined) => (o ? [o, ...(o.also ?? [])].filter((x) => x.building) : []);
-/** Follows the name on its line. */
-export function OfficeLine({ office, onRoom }: { office: Office; onRoom: (r: RoomRef) => void }) {
+/** Follows the name on its line; a tap shows the room on the map. */
+export function OfficeLine({ office }: { office: Office }) {
   const all = officesOf(office);
   if (!all.length) return null;
   return (
@@ -24,7 +24,7 @@ export function OfficeLine({ office, onRoom }: { office: Office; onRoom: (r: Roo
         {"office "}
         {all.map((o, i) => {
           const at = [o.building, o.room].filter(Boolean).join(" "), to = roomOf(o);
-          return <Fragment key={i}>{i > 0 && " or "}{to ? <Link href={`?${new URLSearchParams({ place: at })}`} onClick={(e) => (e.preventDefault(), onRoom(to))}>{at}</Link> : at}</Fragment>;
+          return <Fragment key={i}>{i > 0 && " or "}{to ? <Link href={`?${new URLSearchParams({ place: at })}`} onClick={(e) => (e.preventDefault(), actions.pickRoom(to))}>{at}</Link> : at}</Fragment>;
         })}
       </Text>
     </>
