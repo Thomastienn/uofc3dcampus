@@ -156,6 +156,8 @@ test("a building site is bare earth over the path it took, and nothing old stand
 test("a building site is drawn while the university lists its ground as closed", () => {
   const ring = [[-10, -10], [10, -10], [10, 10], [-10, 10], [-10, -10]], box = (lon: number) => ({ earth: [[[51.07799, lon], [51.07801, lon], [51.078, lon + 0.00001]]] }), here = box(-114.13), there = box(-114.12);
   assert.deepEqual([sitesNow([here, there], [{ ring }]), sitesNow([here, there], [])], [[here], []]);
+  const both = { earth: [...here.earth, ...there.earth] }, far = ring.map(([x, z]) => [x + project([51.078, -114.12])[0], z]); // one site, fenced in two pieces
+  assert.deepEqual([sitesNow([both], [{ ring }, { ring: far }]), sitesNow([both], [{ ring }])], [[both], []]);
 });
 
 test("every building site still closed is on ground at its floor", () => {

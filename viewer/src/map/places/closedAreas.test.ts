@@ -6,7 +6,7 @@ import type { Stage } from "../../stage.ts";
 import type { Amenities } from "./amenities.ts";
 import type { CampusScene } from "../../campus/scene";
 import { campusSearch } from "../../search.ts";
-import { closedAreas, closedAt, closedRef, hatch } from "./closedAreas.ts";
+import { closedAreas, closedAt, closedRef, hatch, whole } from "./closedAreas.ts";
 import { exactSpot } from "./poi.ts";
 
 const square: [number, number][] = [[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]];
@@ -20,6 +20,11 @@ test("a closed area is drawn and found by a tap inside it; once the data no long
   assert.equal(closedAt(50, 50)?.note, "Lot 1 closed");
   layer.set([]);
   assert.deepEqual([group.children.length, tap(50, 50), closedAt(50, 50)], [0, undefined, undefined]);
+});
+
+test("search lists an area fenced in pieces once, and two areas with the same note both", () => {
+  const piece = { note: "No entry", ring: square, listed: square }, plain = { note: "No entry", ring: square };
+  assert.deepEqual(whole([piece, { ...piece }, plain, plain]), [piece, plain, plain]);
 });
 
 test("hatch lines stay inside the outline, a notch in it left out", () => {
@@ -36,7 +41,9 @@ test("hatch lines stay inside the outline, a notch in it left out", () => {
 test("each area in the data names its card by the source's note, credits the source with a day, and is no exact spot", () => {
   const a: Amenities = JSON.parse(readFileSync(new URL("../../../../data/amenities.json", import.meta.url), "utf8"));
   const layers = JSON.parse(readFileSync(new URL("../../../../data/map_layers.json", import.meta.url), "utf8")).layers;
-  assert.deepEqual(a.closed, layers.constructionAreas.features.map((f: { attrs: { Note: string }; path: number[][] }) => ({ note: f.attrs.Note.trim(), ring: f.path })), "run fetch_amenities.py --points");
+  // where the fences are known, each fenced piece names the outline it stands in for
+  const outlines = new Set(a.closed!.map(({ note, ring, listed }) => JSON.stringify([note, listed ?? ring])));
+  assert.deepEqual([...outlines], layers.constructionAreas.features.map((f: { attrs: { Note: string }; path: number[][] }) => JSON.stringify([f.attrs.Note.trim(), f.path])), "run fetch_amenities.py --points");
   for (const ref of a.closed!.map(closedRef)) {
     assert.ok(a.credits.find((c) => c.what === ref.credit)?.read, ref.name);
     assert.equal(exactSpot(ref), false);

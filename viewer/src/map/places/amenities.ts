@@ -17,8 +17,9 @@ export interface Amenities {
   /** Outdoor points of data/map_layers.json (oid: OBJECTID there), and bike racks only OpenStreetMap has (osm: its id there). b: the building it stands on; near: else the one
    *  within 10 m; note: the source's remark. Missing in a file cached before they came. */
   points?: { kind: PointKind; x: number; z: number; oid?: number; osm?: string; b?: string; near?: string; note?: string }[];
-  /** Areas the university lists as closed for construction (closedAreas.ts): its note and outline, the last point the first. Missing in a file cached before they came. */
-  closed?: { note: string; ring: [number, number][] }[];
+  /** Areas the university lists as closed for construction (closedAreas.ts): its note and outline, the last point the first. Missing in a file cached before they came.
+   *  Where the fences are known (data/worksites_manual.json) each fenced piece is one, `listed` the university's outline they stand in for and `seen` the month of the photo they are on. */
+  closed?: { note: string; ring: [number, number][]; listed?: [number, number][]; seen?: string }[];
 }
 export const POINT_LABELS = { door: "Automatic door", bench: "Bench", bike: "Bike rack" } as const;
 export type PointKind = keyof typeof POINT_LABELS;

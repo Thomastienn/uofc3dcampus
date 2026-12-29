@@ -242,9 +242,20 @@ def map_points(layers, shapes):
     return out
 
 
-def closed_areas(layers):
-    """map_layers.json layers -> [{note, ring}], world metres."""
-    return [{"note": f["attrs"]["Note"].strip(), "ring": f["path"]} for f in layers["constructionAreas"]["features"]]
+def listed(layers, site):
+    """Whether the university still lists a site of worksites_manual.json by the outline its fences were drawn against."""
+    return any(f["attrs"]["Note"].strip() == site["note"] and f["path"] == site.get("listed") for f in layers["constructionAreas"]["features"])
+
+
+def closed_areas(layers, sites=()):
+    """map_layers.json layers -> [{note, ring}], world metres. One whose fences are known (worksites_manual.json sites) is given by
+    them, a row for each fenced piece, with the university's own outline as `listed` and the month they were seen."""
+    out = []
+    for f in layers["constructionAreas"]["features"]:
+        note, ring = f["attrs"]["Note"].strip(), f["path"]
+        site = next((s for s in sites if s["note"] == note and s.get("listed") == ring), None)
+        out += [{"note": note, "ring": [[round(float(v), 1) for v in p] for p in to_world(r)], "listed": ring, "seen": site["seen"]} for r in site["fenced"]] if site else [{"note": note, "ring": ring}]
+    return out
 
 
 def water_point(name, lat, lon, source, level_ref, shapes):
@@ -272,7 +283,7 @@ def main():
     campus = json.loads((DATA / "campus.json").read_text())["buildings"]
     shapes = footprints(campus)
     map_layers = json.loads((DATA / "map_layers.json").read_text())
-    points, closed = map_points(map_layers["layers"], shapes), closed_areas(map_layers["layers"])
+    points, closed = map_points(map_layers["layers"], shapes), closed_areas(map_layers["layers"], json.loads((DATA / "worksites_manual.json").read_text())["sites"])
     osm = json.loads((DATA / "osm_pois.json").read_text())
     points += osm_racks(osm["pois"], points, shapes)
     if "--points" in sys.argv:

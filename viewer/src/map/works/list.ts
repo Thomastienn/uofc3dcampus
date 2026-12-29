@@ -10,14 +10,20 @@ import type { Closed } from "./read.ts";
 export const loadAmenities = once<Amenities>("/amenities.json");
 const WAIT = 4000; // ms: the map does not wait longer for the live list
 
-/** Null: no answer. A pinned ?date= has no live list, as it has no live weather. */
+/** Null: no answer, or one with no list in it. A pinned ?date= has no live list, as it has no live weather. */
 const live = async (): Promise<Closed | null> => new URLSearchParams(globalThis.location?.search).has("date") ? null
-  : fetch("/api/closed", { signal: AbortSignal.timeout(WAIT) }).then((r) => (r.ok ? (r.json() as Promise<Closed>) : null)).catch(() => null);
+  : fetch("/api/closed", { signal: AbortSignal.timeout(WAIT) }).then((r) => (r.ok ? (r.json() as Promise<Closed>) : null)).then((l) => (Array.isArray(l?.areas) ? l : null)).catch(() => null);
+
+/** The live list with the fences the built-in one knows in place of the outlines they were drawn against; an outline drawn anew counts as it is. */
+export const fenced = (areas: Area[], built: Area[]): Area[] => areas.flatMap((a) => {
+  const known = built.filter((b) => b.note === a.note && b.listed?.length === a.ring.length && b.listed.every(([x, z], i) => Math.hypot(x - a.ring[i][0], z - a.ring[i][1]) < 0.3));
+  return known.length ? known : [a];
+});
 
 type List = { areas: Area[]; read?: string };
 let now: Promise<List> | undefined;
 /** Never fails: with neither list nothing is closed. `read`: the day of the live list. */
-export const closedNow = () => (now ??= live().then((l): List | Promise<List> => l ?? loadAmenities().then((a) => ({ areas: a.closed ?? [] }), () => ({ areas: [] }))));
+export const closedNow = () => (now ??= Promise.all([live(), loadAmenities().then((a) => a.closed ?? [], () => [])]).then(([l, built]): List => (l ? { ...l, areas: fenced(l.areas, built) } : { areas: built })));
 
 /** Whether the line p-q goes into the ring: an end in it, or a side crossed. */
 export function enters(p: number[], q: number[], ring: [number, number][]): boolean {
