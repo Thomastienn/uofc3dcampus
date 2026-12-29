@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isPlace, placeRef, tagged, type Place, type Places } from "./places.ts";
+import { heardLongAgo, isPlace, placeRef, tagged, type Place, type Places } from "./places.ts";
 
 const place = (o: Partial<Place>): Place => ({ id: "a-w", name: "A&W", kind: "food", b: "MSC", floorId: "MSC/F02", room: null, x: 0, z: 0, precision: "point", ...o });
 
@@ -61,6 +61,11 @@ test("every tip names a credit, and a student's word its month", () => {
     assert.ok(c, t.text);
     assert.equal(/reddit\.com/.test(c.url), !!t.heard, t.text);
   }
+});
+
+test("a student's word is old once it is over 2 years old", () => {
+  const now = new Date(2026, 11, 29);
+  assert.deepEqual(["2023-01", "2024-11", "2024-12", "2026-09"].map((m) => heardLongAgo(m, now)), [true, true, false, false]);
 });
 
 test("a place known only by its building says so: a walk there ends at a way in", () => {

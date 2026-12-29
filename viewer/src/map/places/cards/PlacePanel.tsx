@@ -22,6 +22,7 @@ import { actions, spotKey, spotName, ui, type Spot, type UIState } from "../../.
 import { closedAt } from "../closedAreas";
 import { lotOf } from "../parking/parking";
 import { LotDetails, LotFacts } from "../parking/ParkingPanel";
+import { heardLongAgo } from "../places";
 import { exactSpot } from "../poi";
 import { spotSub } from "./SpotItem";
 
@@ -51,7 +52,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
         ]} />}
         {tip && <VStack gap={0}>
           <Text>{tip.text}</Text>
-          {heard && <Text type="supporting" color="secondary">{`${heard}. We have not checked it.`}</Text>}
+          {heard && <Text type="supporting" color="secondary">{`${heard}. We have not checked it${heardLongAgo(tip.heard!) ? ", and it is over 2 years old, so it may have changed" : ""}.`}</Text>}
         </VStack>}
         <PlaceFacts place={place} />
         <PlaceNotices place={place} />
