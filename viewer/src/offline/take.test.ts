@@ -24,7 +24,7 @@ test("a page the phone had put to sleep does not reload as the person comes back
 test("what a link opened and the person closed does not open again", () => {
   assert.equal(closed("https://x/?place=MS+211&map=3D#cam=1,2,3"), "https://x/?map=3D#cam=1,2,3");
   assert.equal(closed("https://x/?from=A&to=B&to=C&loop="), "https://x/");
-  for (const q of ["event=Chess+night&at=1&by=Go", "degree=ACSCBSC&plan=B", "list=clubs&q=go&kind=arts", "find=coffee", "reach=MS+211"]) assert.equal(closed(`https://x/?${q}`), "https://x/");
+  for (const q of ["event=Chess+night&at=1&by=Go", "degree=ACSCBSC&plan=B", "list=clubs&q=go&kind=arts", "find=free+food&guess", "reach=MS+211&min=5"]) assert.equal(closed(`https://x/?${q}`), "https://x/");
 });
 
 test("anything open, a location, a map mode, a past year or a download is something to lose", () => {
