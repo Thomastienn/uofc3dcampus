@@ -58,13 +58,19 @@ export async function clearAll() {
   location.reload();
 }
 
-/** Keeps the page on the newest build: looks for one when the page opens, comes or goes and every hour. It waits, and is what the next visit or refresh opens,
- *  so that nobody loads the app twice. Only a page left open out of sight reloads into it, when mayTake() says so. */
+const HOUR = 3600_000;
+/** The build this page runs: the worker opened it into the newest there is (sw.ts), so it can be newer than the worker. */
+const version = () => fetch(MANIFEST).then((r) => r.json()).then((m: Manifest) => m.version, () => null);
+let build: Promise<string | null> | undefined;
+
+/** Keeps a page that stays open on the newest build: looks for one when it comes or goes and every hour, and reloads into it when mayTake() says so:
+ *  never on screen, so that nobody loads the app twice. */
 function keepNew(r: ServiceWorkerRegistration) {
-  const HOUR = 3600_000;
   let looked = Date.now();
-  const take = () => {
-    if (!r.waiting || !sw!.controller || !mayTake({ away: document.hidden ? Date.now() - left : 0, idle: idle(history.state?.layers, ui.get()), touched, opened: !back })) return;
+  const take = (away = document.hidden ? Date.now() - left : 0) => {
+    if (!r.waiting || !sw!.controller) return;
+    void build?.then((v) => r.waiting?.postMessage(v)); // the worker of the build this page runs takes over with no reload
+    if (!mayTake({ away, idle: idle(history.state?.layers, ui.get()), touched, opened: !back })) return;
     if (touched || back) history.replaceState(history.state, "", closed(location.href));
     r.waiting.postMessage("skipWaiting");
   };
@@ -73,13 +79,18 @@ function keepNew(r: ServiceWorkerRegistration) {
     looked = Date.now();
     r.update().catch(() => {}); // no network: asked again in an hour
   };
-  const watch = () => r.installing?.addEventListener("statechange", take);
+  const watch = () => r.installing?.addEventListener("statechange", () => take());
   watch();
   r.addEventListener("updatefound", watch);
   const later = () => setTimeout(() => onTime(Date.now() - left) && take(), AWAY + 100);
-  document.addEventListener("visibilitychange", () => (document.hidden && later(), look()));
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) later();
+    else if (Date.now() - left > HOUR) take(Date.now() - left); // back to a page a phone kept asleep: like opening it
+    look();
+  });
   setInterval(look, HOUR);
   if (document.hidden) later();
+  take();
 }
 
 /** loaded: the campus is in. A first visit's worker starts after it, as its install downloads the whole shell over the line the page is loading
@@ -93,9 +104,14 @@ export function startOffline(loaded: Promise<unknown>) {
   if (!sw || import.meta.env.DEV) return;
   performance.setResourceTimingBufferSize(5000); // the first visit's fetches, saved once the worker takes over
   let first = !sw.controller;
-  sw.addEventListener("controllerchange", () => {
-    if (!first) return location.reload(); // at once, even if just touched: the old build's files are gone, so a panel not opened yet would not open
+  if (!first) build = version();
+  sw.addEventListener("controllerchange", async () => {
+    if (!first) {
+      const now = await version();
+      return now && now === (await build) ? refresh() : location.reload(); // at once, even if just touched: the old build's files are gone, so a panel not opened yet would not open
+    }
     first = false;
+    build = version();
     void saveLoaded();
   });
   for (const e of ["pointerdown", "keydown", "wheel"]) addEventListener(e, () => (touched = true), { capture: true, passive: true });
