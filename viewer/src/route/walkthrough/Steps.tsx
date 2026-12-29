@@ -6,7 +6,7 @@ import { ArrowUpDown, DoorOpen, ListOrdered, LogOut, MapPin, StairsArrowDownLeft
 import { useState, useSyncExternalStore } from "react";
 import { Disc, type Hue } from "../../ui/card/Disc";
 import { Fold } from "../../ui/card/Fold";
-import { actions, ui, type UIState } from "../../ui/store";
+import { actions, openWalk, ui, type UIState } from "../../ui/store";
 import { stepAt, type Step } from "../steps";
 import { WayFacts } from "./Notes";
 
@@ -22,9 +22,9 @@ export const metres = (w: Walk, d: number) => Math.round((d / (w.max || 1)) * w.
 /** The walk as it goes on. App and RoutePanel draw with w, from before its latest steps (store.ts still), so that only what shows them draws again. */
 export const useWalk = (w: Walk): Walk => useSyncExternalStore(ui.subscribe, () => ui.get().walk) ?? w;
 
-/** Closed, the first step is read without a tap. `walking`: the step the walker is on is marked, and WalkCard says the next. A tap on a step moves the preview to it (`onOpen` opens it).
+/** Closed, the first step is read without a tap. `walking`: the step the walker is on is marked, and WalkCard says the next. A tap on a step opens the walk there.
  *  What else the way is like comes under the list; with a single step that is all there is to show, and no fold. */
-export function Steps({ r, w, walking, onOpen }: { r: NonNullable<UIState["route"]>; w: Walk; walking: boolean; onOpen: () => void }) {
+export function Steps({ r, w, walking }: { r: NonNullable<UIState["route"]>; w: Walk; walking: boolean }) {
   w = useWalk(w);
   const steps = r.steps ?? [], { now } = stepAt(steps, w.cum, w.s), [open, setOpen] = useState(false);
   if (steps.length < 2) return <WayFacts r={r} />;
@@ -38,7 +38,7 @@ export function Steps({ r, w, walking, onOpen }: { r: NonNullable<UIState["route
             {steps.map((x, k) => {
               const [icon, hue] = lookOf(x), after = metres(w, w.cum[x.i] - (k ? w.cum[steps[k - 1].end] : 0));
               return <ListItem key={k} label={<Text type="large">{x.text}</Text>} description={after >= 10 && x.kind !== "walk" ? `After ${after} m` : undefined} isSelected={walking && k === now}
-                startContent={<Disc icon={icon} hue={hue} />} onClick={() => (onOpen(), actions.scrub(w.cum[x.i]))} />;
+                startContent={<Disc icon={icon} hue={hue} />} onClick={() => (openWalk(), actions.scrub(w.cum[x.i]))} />;
             })}
           </List>
           <WayFacts r={r} />

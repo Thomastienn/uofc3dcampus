@@ -14,7 +14,7 @@ import { AwardsPanel, BookPanel, BottomSheet, BuildingPanel, ClubsPanel, CourseP
 import { subscribe } from "./paced";
 import { sheetStop } from "./sheetStop";
 import { SearchBar } from "./search/SearchBar";
-import { actions, leavePreview, previewing, spotKey, still, ui, type Building, type BuildingRef, type Spot, type UIState } from "./store";
+import { actions, leaveWalk, spotKey, still, ui, walking, type Building, type BuildingRef, type Spot, type UIState } from "./store";
 import { MAX_STOPS } from "../route/tour";
 import { cardOver, meet } from "../route/meet/live";
 import { reach } from "../route/reach/live";
@@ -116,17 +116,14 @@ export function App() {
 
   /** A place picked while a route is on: its card shows over the route, to route there instead or go back. */
   const over = s.route && s.place && spotKey(s.place) !== spotKey(s.route.to) ? s.route : null;
-  /** The route's preview was opened by its button; a new route, or one more stop, starts without it. */
-  const [previewed, setPreviewed] = useState(false), preview = previewing(s, previewed);
-  useEffect(() => setPreviewed(false), [!s.route, !!over, edit]);
-  /** On the 2D map it starts close on the walker: with the whole route in view, a phone's rooms are too small to walk by. */
-  const openPreview = () => (setPreviewed(true), !preview && s.topDown && !s.walk?.live && actions.setView("follow"));
-  const closePreview = () => (setPreviewed(false), leavePreview());
+  /** The route's walk shows. A route to somewhere else, or one more stop, starts with its plan; found again to the same place, the walk goes on. */
+  const walk = walking(s);
+  useEffect(() => ui.set({ going: false }), [s.route && spotKey(s.route.to), edit]);
   // a GPS start is where you were then: route on from where you are now
   const start = (r: NonNullable<UIState["route"]>) => ("kind" in r.from && r.from.kind === "here" ? actions.here() ?? r.from : r.from);
   /** The place as one more stop of the route, where it takes one. */
   const addStop = over && over.stops.length < MAX_STOPS && !over.stops.some((x) => spotKey(x) === spotKey(s.place!))
-    ? () => (actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
+    ? () => (ui.set({ going: false }), actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
   /** Route between two places, a building by its best way in; false when there is no way. Nothing starts if Directions closed meanwhile. */
   const dirNow = useRef(dirTo), editNow = useRef(edit);
   dirNow.current = dirTo;
@@ -170,7 +167,7 @@ export function App() {
     : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} />
     : s.route && edit ? <DirectionsPanel edit={edit} to={s.route.to} onBack={() => setEdit(null)} onStart={editRoute} />
-    : s.route ? <RoutePanel s={s} player={preview} onPreview={openPreview} onLeave={closePreview} onEdit={setEdit} />
+    : s.route ? <RoutePanel s={s} onEdit={setEdit} />
     : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => setOff(from, dirTo)} />
     : near ? <NearestPanel s={s} asking={nearFrom} onAsk={setNearFrom} onClose={() => setNear(false)} onPick={(from, to) => (actions.route(from, to), setNear(false))} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => (actions.route(lot, end), setParkTo(null))} />
@@ -185,8 +182,8 @@ export function App() {
   // a panel opens once its code is in, with all it shows: opened empty, the card or sheet would jump to its size
   const cardIn = useSettled(wanted?.type), sheetIn = useSettled(narrow && wanted ? BottomSheet : null), panel = cardIn && sheetIn ? wanted : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
-  /** What the sheet shows: a new one opens at its own height again. A preview is one too, so a raised route card gives the map back. */
-  const card = useMemo(() => ({}), [panel?.type, person, degree?.program, s.place, s.building?.id, preview]);
+  /** What the sheet shows: a new one opens at its own height again. The walk is one too, so a raised route card gives the map back. */
+  const card = useMemo(() => ({}), [panel?.type, person, degree?.program, s.place, s.building?.id, walk]);
   /** Phones: the sheet's stops (px), 0 for none. `open`: down to the panel's last [data-peek="open"] part, the height it opens at, so
    *  the map stays readable. `fold`: down to its first [data-peek] part (a route's header and summary). */
   const [stops, setStops] = useState({ card, open: 0, fold: 0 });
@@ -222,7 +219,7 @@ export function App() {
   /** What is open, the top layer first, each with what closes it. */
   const cards: [open: unknown, close: () => void][] = [
     [spot, osm.close], [course, () => setCourse(null)], [person, () => setPerson(null)], [pulse, () => setPulse(false)], [degree, () => setDegree(null)], [event, () => setPicked(null)], [dates, () => setDates(null)], [numbers, () => setNumbers(false)], [over, actions.clearPlace],
-    [s.route && edit, () => setEdit(null)], [preview, closePreview], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
+    [s.route && edit, () => setEdit(null)], [walk && s.walk?.live && s.walk.playing, leaveWalk], [walk, leaveWalk], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
     [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], [dirTo && chosen, () => setDegree(null)], [dirTo && listing, () => setDates(null)], // under their Directions
     [near && nearFrom, () => setNearFrom(false)], [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [sheet, () => setSheet(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
     [s.shown, actions.clearShown], [atMeet, () => actions.selectBuilding(null)], [party.on, meet.close], [s.building, () => actions.selectBuilding(null)],

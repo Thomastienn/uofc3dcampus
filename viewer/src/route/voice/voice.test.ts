@@ -53,6 +53,8 @@ test("GPS goes on reading with the page hidden, and a route found again under wa
   assert.deepEqual(heard(), ["(silent)", "device: Spoken steps on"]);
   ui.set({ route });
   move(15, { playing: false, live: true });
+  assert.deepEqual(heard(), [], "its plan shows");
+  ui.set({ going: true });
   assert.deepEqual(heard(), ["(silent)", "device: Ahead, take the stairs up to floor 2"]);
   doc.hidden = true, doc.dispatchEvent(new Event("visibilitychange")), (doc.hidden = false);
   ui.set({ route: { ...route, busy: true }, walk: null });
@@ -60,6 +62,8 @@ test("GPS goes on reading with the page hidden, and a route found again under wa
   ui.set({ route: { ...route, steps: [...route.steps!] } });
   move(16, { playing: false, live: true });
   assert.deepEqual(heard(), []);
+  ui.set({ going: false });
+  assert.deepEqual(heard(), ["(silent)"], "back to its plan");
 });
 
 test("a page loaded again is silent until the speaker is pressed, though it was on before, in the preview and with GPS", async () => {

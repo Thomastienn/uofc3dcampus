@@ -136,7 +136,9 @@ export interface UIState {
   pace: Pace;
   /** When the user plans to leave (ms since 1970), null for now; see routeClock (campus/facts/hours/spotHours.ts). */
   leaveAt: number | null;
-  /** `live`: GPS has put the walker on this route (route/walkthrough/follow.ts), so the panel shows where you are, not the preview player. */
+  /** "Show me the way" was pressed: the walk shows, not the plan (walking()). A new destination or a change of the route's ends starts without it (App.tsx). */
+  going: boolean;
+  /** `live`: GPS has put the walker on this route (route/walkthrough/follow.ts), so the walk shows where you are, not the preview player. */
   /** `here`: where the walker is; `cum`: metres along the walk at each node of its path, which `steps` count by. */
   walk: { playing: boolean; s: number; max: number; cum: number[]; speed: number; view: View; here: Stage; walked: number; meters: number; live: boolean } | null;
   drone: boolean;
@@ -238,6 +240,7 @@ let state: UIState = {
   outdoorMode: "weather",
   pace: "normal",
   leaveAt: null,
+  going: false,
   walk: null,
   drone: false,
   canExplore: false,
@@ -297,13 +300,13 @@ export const ui = {
     return () => void subs.delete(f);
   },
 };
-/** The route's preview is open: its player shows, and Back leaves it before the route. `opened`: by its button. The walk can also move
- *  without the button (Walk view scroll, keys), and goes away while the route is found again. Where GPS has the walker is no preview,
- *  unless one is played over it. */
-export const previewing = ({ route, walk: w }: Pick<UIState, "route" | "walk">, opened: boolean) =>
-  !!route && (w ? w.playing || (!w.live && (opened || w.s !== 0 || w.view !== "map")) : opened && route.busy);
+/** The route's walk shows (route/walkthrough/WalkCard.tsx), and Back leaves it before the route. A preview can also move without the
+ *  button (Walk view scroll, keys), and the walk goes away while the route is found again. GPS alone opens nothing: the route may be
+ *  planned for later, or from elsewhere and pass by the user. */
+export const walking = ({ route, walk: w, going }: Pick<UIState, "route" | "walk" | "going">) =>
+  !!route && (w ? going || w.playing || (!w.live && (w.s !== 0 || w.view !== "map")) : going && route.busy);
 /** `was` again while the walker only goes on along the route (10 times a second in a preview), else `now`: for all of the
- *  overlay but the few parts that show it (walkthrough/Steps.tsx useWalk). Its start counts, as previewing() asks for it. */
+ *  overlay but the few parts that show it (walkthrough/Steps.tsx useWalk). Its start counts, as walking() asks for it. */
 export function still(was: UIState, now: UIState): UIState {
   const a = was.walk, b = now.walk, same = <T extends object>(x: T, y: T, but: string[]) => (Object.keys(y) as (keyof T & string)[]).every((k) => x[k] === y[k] || but.includes(k));
   const onward = a === b || (!!a && !!b && (a.s === 0) === (b.s === 0) && same(a, b, ["s", "walked", "here"]));
@@ -326,10 +329,18 @@ export const addCredits = (c: Credit[]) => ui.set({ credits: [...ui.get().credit
 /** Set by main.ts before the overlay mounts. */
 export let actions: Actions;
 export const bind = (a: Actions) => void (actions = a);
-/** Back to the route's summary, at its start. Played over a GPS walk, the preview only stops: the next fix puts the walker back. */
-export function leavePreview() {
+/** From the route's plan to its walk. On the 2D map it starts close on the walker: with the whole route in view, a phone's rooms are too
+ *  small to walk by. */
+export function openWalk() {
+  if (!walking(state) && state.topDown) actions.setView("follow");
+  ui.set({ going: true });
+}
+/** Back to the route's plan, a preview at its start. Played over a GPS walk, the preview only stops: the next fix puts the walker back. */
+export function leaveWalk() {
+  const live = state.walk?.live, over = live && state.walk!.playing;
   actions.setPlaying(false);
-  if (state.walk?.live) return;
+  if (over) return;
+  ui.set({ going: false });
   actions.setView("map"); // before the start: Follow would pick its floor
-  actions.scrub(0);
+  if (!live) actions.scrub(0);
 }

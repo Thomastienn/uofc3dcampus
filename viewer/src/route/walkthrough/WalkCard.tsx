@@ -1,5 +1,5 @@
 // The route while it is walked, by GPS (`live`) or in a preview: the next step first, then the player or the time left, then the map's
-// views with the speaker, and the rest in a More menu. The whole route's steps are folded under them.
+// views with the speaker, and the rest in a More menu. The whole route's steps are folded under them. Its X goes back to the plan (RoutePanel.tsx).
 // On phones the sheet folds to the first [data-peek] part and opens down to the views.
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -18,7 +18,7 @@ import { routeQuery } from "../../camera/link";
 import { report } from "../../report/live";
 import { Disc } from "../../ui/card/Disc";
 import { size, touch, useShare } from "../../ui/Header";
-import { actions, spotName, ui, type UIState, type View } from "../../ui/store";
+import { actions, leaveWalk, openWalk, spotName, ui, type UIState, type View } from "../../ui/store";
 import { minutes } from "../prefs";
 import { stepAt } from "../steps";
 import { MAX_STOPS } from "../tour";
@@ -35,10 +35,10 @@ const VIEW_HINT: Partial<Record<View, string>> = {
   walk: "Right-drag to look around, scroll to move along the route, Esc for the map.",
 };
 
-export function WalkCard({ s, live, onOpen, onLeave, onAddStop }: { s: UIState; live: boolean; onOpen: () => void; onLeave: () => void; onAddStop: () => void }) {
-  const r = s.route!, w = s.walk, title = r.loop ? "Round trip" : spotName(r.to), query = routeQuery(r), { said, share } = useShare(title, query);
+export function WalkCard({ s, onAddStop }: { s: UIState; onAddStop: () => void }) {
+  const r = s.route!, w = s.walk, live = !!w?.live && !w.playing, title = r.loop ? "Round trip" : spotName(r.to), query = routeQuery(r), { said, share } = useShare(title, query);
   const arrived = useSyncExternalStore(ui.subscribe, () => { const w = ui.get().walk; return !!w && leftOf(w).arrived; });
-  const close = <IconButton size={size} label={live ? "Close" : "Close preview"} icon={<X size={18} />} variant="ghost" onClick={live ? actions.clearRoute : onLeave} />;
+  const close = <IconButton size={size} label="Back to the route" icon={<X size={18} />} variant="ghost" onClick={leaveWalk} />;
   if (!w) return (
     <HStack gap={2} vAlign="center" data-peek="open">
       <Spinner size="sm" />
@@ -46,7 +46,7 @@ export function WalkCard({ s, live, onOpen, onLeave, onAddStop }: { s: UIState; 
       {close}
     </HStack>
   );
-  const avoid = () => (live || onOpen(), actions.avoidAhead()), hint = touch ? undefined : VIEW_HINT[w.view];
+  const avoid = () => (openWalk(), actions.avoidAhead()), hint = touch ? undefined : VIEW_HINT[w.view];
   return (
     <VStack gap={3}>
       <VStack gap={3} data-peek>
@@ -74,7 +74,7 @@ export function WalkCard({ s, live, onOpen, onLeave, onAddStop }: { s: UIState; 
           </StackItem>
           <VoiceButton />
           <MoreMenu size={size} label="More" alignment="end" items={[
-            ...(live ? [{ label: "Show me the way", icon: <Play size={16} />, onClick: () => (onOpen(), actions.setPlaying(true)) }]
+            ...(live ? [{ label: "Play the way ahead", icon: <Play size={16} />, onClick: () => actions.setPlaying(true) }]
               : arrived ? [] : [{ label: "Avoid the way ahead", icon: <RouteOff size={16} />, onClick: avoid }]),
             { label: "Add stop", icon: <MapPinPlus size={16} />, isDisabled: r.stops.length >= MAX_STOPS, onClick: onAddStop },
             { label: "Share link", icon: <Share2 size={16} />, onClick: () => void share() },
@@ -87,7 +87,7 @@ export function WalkCard({ s, live, onOpen, onLeave, onAddStop }: { s: UIState; 
       {r.stuck && <Note icon={RouteOff} text="No detour found. This route still includes the section you avoided." />}
       {live && <Warnings r={r} />}
       <Caveats r={r} />
-      <Steps r={r} w={w} walking onOpen={onOpen} />
+      <Steps r={r} w={w} walking />
     </VStack>
   );
 }
@@ -118,7 +118,7 @@ function Next({ s, w, live }: { s: UIState; w: Walk; live: boolean }) {
 
 const Left = ({ s, w }: { s: UIState; w: Walk }) => <Answer s={s} left={leftOf(useWalk(w), s.route!.seconds)} />;
 
-/** Play, scrub, speed (store.ts previewing). */
+/** Play, scrub, speed. */
 function Player({ w }: { w: Walk }) {
   w = useWalk(w);
   const replay = !w.playing && w.s >= w.max;

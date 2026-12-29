@@ -125,7 +125,9 @@ export function playback(st: Stage, campus: CampusScene, { cam, route, mini, cli
     inside.leave(); // another route cuts other openings
     const t = track(nodes.map((n) => [n.point[0], campus.nodeY(n), n.point[1]]));
     walk = { nodes, meters, track: t, s: 0, playing: false, yaw: heading(t, 0) ?? 0, turn: 0, pitch: 0, eye: 0 };
-    ui.set({ walk: { playing: false, s: 0, max: t.length, cum: t.cum, speed, view: "map", here: stageOf(nodes[0]), walked: 0, meters, live: false } });
+    const { route, gps } = ui.get(), from = route?.from;
+    const live = gps.on && !!from && "kind" in from && from.sub === "GPS"; // from their own place they are at its start: no wait for the next fix
+    ui.set({ walk: { playing: false, s: 0, max: t.length, cum: t.cum, speed, view: "map", here: stageOf(nodes[0]), walked: 0, meters, live } });
     mini.view("map");
     scene.add(marker);
     setPlaying(false);

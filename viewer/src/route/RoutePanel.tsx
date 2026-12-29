@@ -1,4 +1,4 @@
-// The route on screen, one card at a time: planned here, or walked (walkthrough/WalkCard.tsx) once a preview is open or GPS has the walker.
+// The route on screen, one card at a time: planned here, or walked (walkthrough/WalkCard.tsx) once "Show me the way" is pressed.
 // The plan, top to bottom: where from and when (a tap changes them; App.tsx picks the start), warnings, the time, length and arrival, the
 // way as a strip (walkthrough/WayStrip.tsx), one "Show me the way" button with the add-stop button beside it (App.tsx searches for the
 // stop), then folded: the steps in words (walkthrough/Steps.tsx), the stops of a route with several, other routes, and Route options
@@ -32,7 +32,7 @@ import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
 import { Header, size } from "../ui/Header";
 import { routeQuery } from "../camera/link";
-import { actions, spotName, type Spot, type UIState } from "../ui/store";
+import { actions, openWalk, spotName, walking, type Spot, type UIState } from "../ui/store";
 import "./route.css";
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
@@ -40,18 +40,11 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const facts = (outside: number, stairs: number, locked = 0, unsure = 0, emergency = 0) =>
   [locked > 0 ? "card needed" : unsure > 0 && "may need a card", emergency > 0 && "emergency exit", outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`].filter(Boolean).join(" · ");
 
-export function RoutePanel({ s, player, onPreview, onLeave, onEdit }: { s: UIState; player: boolean; onPreview: () => void; onLeave: () => void; onEdit: (what: "start" | "stop") => void }) {
-  const r = s.route!, live = !player && !r.busy && r.meters !== undefined && !!s.walk?.live;
-  return (
-    <VStack gap={1}>
-      {player || live ? <WalkCard s={s} live={live} onOpen={onPreview} onLeave={onLeave} onAddStop={() => onEdit("stop")} /> : <Plan s={s} onPreview={onPreview} onEdit={onEdit} />}
-      {/* last on both cards, and here so that it stays open from one to the other: a changed option finds the route again, and GPS takes a moment to have the walker on it */}
-      {!player && <RouteOptions s={s} />}
-    </VStack>
-  );
+export function RoutePanel({ s, onEdit }: { s: UIState; onEdit: (what: "start" | "stop") => void }) {
+  return walking(s) ? <WalkCard s={s} onAddStop={() => onEdit("stop")} /> : <Plan s={s} onEdit={onEdit} />;
 }
 
-function Plan({ s, onPreview, onEdit }: { s: UIState; onPreview: () => void; onEdit: (what: "start" | "stop") => void }) {
+function Plan({ s, onEdit }: { s: UIState; onEdit: (what: "start" | "stop") => void }) {
   const r = s.route!, found = !r.busy && r.meters !== undefined, full = r.stops.length >= MAX_STOPS;
   return (
     <VStack gap={3}>
@@ -74,18 +67,18 @@ function Plan({ s, onPreview, onEdit }: { s: UIState; onPreview: () => void; onE
       {found && s.walk && (
         <HStack gap={2} vAlign="center" data-peek="open">
           <StackItem size="fill">
-            <Button size={size} label="Show me the way" variant="primary" width="100%" icon={<Play size={16} />} onClick={() => (onPreview(), actions.setPlaying(true))} />
+            {/* by GPS where it has the walker on the route, else played */}
+            <Button size={size} label="Show me the way" variant="primary" width="100%" icon={<Play size={16} />} onClick={() => (openWalk(), s.walk?.live || actions.setPlaying(true))} />
           </StackItem>
           <IconButton size={size} label="Add stop" tooltip={full ? `A route takes at most ${MAX_STOPS} stops` : "Add stop"} isDisabled={full} icon={<MapPinPlus size={18} />} onClick={() => onEdit("stop")} />
         </HStack>
       )}
-      {(found || r.stops.length > 1) && (
-        <VStack gap={1}>
-          {found && s.walk && <Steps r={r} w={s.walk} walking={false} onOpen={onPreview} />}
-          {r.stops.length > 1 && <Stops r={r} />}
-          {found && <Alternatives s={s} />}
-        </VStack>
-      )}
+      <VStack gap={1}>
+        {found && s.walk && <Steps r={r} w={s.walk} walking={false} />}
+        {r.stops.length > 1 && <Stops r={r} />}
+        {found && <Alternatives s={s} />}
+        <RouteOptions s={s} />
+      </VStack>
     </VStack>
   );
 }

@@ -57,7 +57,7 @@ import { playback } from "./route/walkthrough/playback";
 import { voice } from "./route/voice/voice";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
-import { bind, spotKey, ui, type Layer, type Spot } from "./ui/store";
+import { bind, leaveWalk, spotKey, ui, walking, type Layer, type Spot } from "./ui/store";
 import { applySettings } from "./ui/settings/apply";
 import { COMFORT, COMFORT_KEY, readComfort } from "./ui/settings/comfort";
 import { allLabels, recall, remember } from "./ui/settings/labels";
@@ -101,7 +101,7 @@ const explore = exploreView(st, () => ({
   refresh: () => { buildings.showExteriors(); tags.zoom(); st.invalidateAO(); },
 }));
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved), explore },
-  { pick, esc: () => walker.current && route.clear(), changed: viewChanged, redraw, offset: top.offset });
+  { pick, esc: () => (walking(ui.get()) ? leaveWalk() : walker.current && route.clear()), changed: viewChanged, redraw, offset: top.offset });
 const { look } = cam;
 const framing = campusFraming(st, look), frame = framer(camera, look, top.offset);
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
@@ -361,8 +361,9 @@ bind({
     gps.off();
     track.stop();
     follow.reset();
-    const { walk } = ui.get();
-    if (walk?.live) ui.set({ walk: { ...walk, live: false } }); // the route stays, to play from here on; Locate me goes on with it
+    if (!ui.get().walk?.live) return;
+    if (!walking(ui.get())) walker.scrub(0); // its plan shows: a walk moved along would open
+    ui.set({ walk: { ...ui.get().walk!, live: false } }); // the route stays, to play from here on; Locate me goes on with it
   },
   findMe: () => (gps.locate(false), track.start()),
   imHere: (place) => (void track.here(place), gps.locate()), // the place first, for locate() to centre on; both in the tap, for the prompts
