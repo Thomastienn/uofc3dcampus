@@ -27,6 +27,7 @@ import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
 import { Guess } from "../ui/card/Guess";
 import { Header, size } from "../ui/Header";
+import type { Person } from "../staff/staff";
 import { ui, type RoomRef } from "../ui/store";
 import { CourseOutlines, outlineSource } from "./CourseOutlines";
 import { instructors, loadCourses, loadSubject, openTerms, seasons, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
@@ -37,7 +38,7 @@ import { loadPass, sessionsOf, type Pass } from "./pass/pass";
 import { Requirement } from "./Requirement";
 import { splitDescription } from "./requisites";
 import { asOf, seatsRead } from "./seats";
-import { guessed, KINDS, RATE, Sections } from "./Sections";
+import { guessed, KINDS, NAMES, Sections } from "./Sections";
 import { loadWhere, named, odds, rest, usualTimes, whereSource, why, whyUsual, type Guess as Place, type Where } from "./where";
 
 /** The calendar, the class search for the term shown, and the past lists behind a guessed building.
@@ -49,7 +50,7 @@ function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, wher
     ...(calendar ? [{ what: "Description, units and requirements", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched) }] : []),
     ...(calendar && leads ? [{ what: "Courses that name this one", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched), note: "Found by reading the prerequisites of every course. An unusual wording can hide one, so the list may miss some." }] : []),
     ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
-    ...(term && search ? [{ what: `Times${sections.every((s) => s.seats) ? "" : ", seats"} and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched), ...(sections.some((s) => instructors(s).length) && { note: RATE }) }] : []),
+    ...(term && search ? [{ what: `Times${sections.every((s) => s.seats) ? "" : ", seats"} and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched), ...(sections.some((s) => instructors(s).length) && { note: NAMES }) }] : []),
     ...(seats && search ? [{ what: `Seats and waitlists, ${term!.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(seats), note: "Classes taught together share their seats, so only how many wait for each is shown." }] : []),
     ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, `${likely(g)} ${why(g, sections[0].subject)} The university does not publish where classes meet.`)),
   ];
@@ -64,8 +65,8 @@ function likely(g: Place) {
 /** What it needs before or with it: always in sight. The other labels (antirequisites, notes) are folded. */
 const NEEDS = /^(Pre|Coreq)/;
 
-/** onOpen: another course, or this one in another term; onRoom: directions to a study session's room. */
-export function CoursePanel({ course, onClose, onOpen: open, onRoom }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void; onRoom: (r: RoomRef) => void }) {
+/** onOpen: another course, or this one in another term; onRoom: directions to a study session's room; onPerson: a teacher's staff card, over this one. */
+export function CoursePanel({ course, onClose, onOpen: open, onRoom, onPerson }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void; onRoom: (r: RoomRef) => void; onPerson: (p: Person) => void }) {
   const { subject, number, title, term: termId } = course, onOpen = (c: CourseRef) => open({ ...c, term: termId });
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
@@ -133,7 +134,7 @@ export function CoursePanel({ course, onClose, onOpen: open, onRoom }: { course:
                   {asked && <Text type="supporting">{asked}</Text>}
                 </VStack>
                 {/* keyed so a long list closes on the next pick */}
-                <Sections key={code + term.id} sections={sections} where={where} cleared={term.cleared} today={today} offices={offices} />
+                <Sections key={code + term.id} sections={sections} where={where} cleared={term.cleared} today={today} offices={offices} staff={inHand(found)?.staff} onPerson={onPerson} />
                 {deadline && (
                   <HStack gap={3} vAlign="center">
                     <Disc icon={CalendarClock} hue="red" />

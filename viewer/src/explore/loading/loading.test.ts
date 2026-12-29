@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Built, BuiltFloor } from "../../campus/scene";
 import type { Door } from "../doors";
+import { paced } from "../../paced.ts";
 import type { Opened } from "../indoor/floor";
 import type { Well } from "../stairs/wells";
 import { ahead, flights } from "./ahead.ts";
@@ -39,7 +40,8 @@ test("only the nearest stair each way is looked into, and a floor drawn stays un
 /** Floors that open when told to. `joined`: whether an open way joins two of them. */
 function rooms(joined = (_a: string, _b: string) => true) {
   const log: string[] = [], waiting = new Map<string, { done(): void; fail(e: Error): void }>();
-  const turn = () => new Promise((r) => setTimeout(r, 30)); // paced.ts takes a turn first
+  // paced.ts takes a turn first, and gives them out in the order asked: once ours came, so did those before it, however busy the machine
+  const turn = async () => { for (let i = 0; i < 3; i++) await new Promise((r) => setImmediate(r)), await paced(function* () {}(), {}, "test"); };
   const near = around({
     load: async () => [{ join: (a: Opened, b: Opened) => ({ count: +joined(a.f.id, b.f.id), dispose() {} }) }] as never,
     open: (_b: Built, f: BuiltFloor) => new Promise<Opened>((done, fail) => {

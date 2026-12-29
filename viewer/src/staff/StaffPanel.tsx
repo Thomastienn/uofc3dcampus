@@ -3,22 +3,24 @@ import { Link } from "@astryxdesign/core/Link";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { BriefcaseBusiness, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
+import { BriefcaseBusiness, ExternalLink, Mail, MapPin, Phone, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
+import { rateUrl } from "../courses/courses";
 import { roomOf } from "../findings/OfficeLine";
 import { ActionRow } from "../ui/card/ActionRow";
 import { Fold } from "../ui/card/Fold";
 import { Header } from "../ui/Header";
 import { actions, ui } from "../ui/store";
-import { loadStaff, officeText, personId, staffSources, type Person, type StaffFile } from "./staff";
+import { isTeacher, loadStaff, officeText, personId, plainName, staffSources, type Person, type StaffFile } from "./staff";
 
 const Row = ({ icon: Icon, children }: { icon: typeof Mail; children: React.ReactNode }) => (
   <HStack gap={2} vAlign="start"><Icon size={16} aria-hidden className="ui-fact-icon" /><VStack gap={0}>{children}</VStack></HStack>
 );
 
-export function StaffPanel({ person: p, onClose }: { person: Person; onClose: () => void }) {
+/** teaches: opened from a course they teach, so also for a title that does not say so ("Department Head"). */
+export function StaffPanel({ person: p, teaches, onClose }: { person: Person; teaches: boolean; onClose: () => void }) {
   const [file, setFile] = useState<StaffFile | null>(null);
   useEffect(() => void loadStaff().then(setFile), []);
   const show = (o: NonNullable<Person["offices"]>[number]) => {
@@ -45,6 +47,7 @@ export function StaffPanel({ person: p, onClose }: { person: Person; onClose: ()
           {!p.offices && <Row icon={MapPin}><Text color="secondary">No office known on our map.</Text></Row>}
           {p.email && <Row icon={Mail}><Link href={`mailto:${p.email}`}>{p.email}</Link></Row>}
           {p.phone && <Row icon={Phone}><Link href={`tel:+1-${p.phone}`}>{p.phone}</Link></Row>}
+          {(teaches || isTeacher(p)) && <Row icon={Star}><Link href={rateUrl(plainName(p))} isExternalLink>Search Rate My Professors</Link></Row>}
         </VStack>
       </VStack>
       {p.jobs.length > 1 && (

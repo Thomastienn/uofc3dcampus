@@ -82,7 +82,8 @@ export const SOURCES: Source[] = [
   { id: "programs", group: "daily", files: ["programs.json"], days: 30, run: ["python3 scripts/fetch_programs.py"], minutes: 15, needs: ["courses"], mayEmpty: ["unread"] },
   { id: "sections", group: "daily", files: ["sections/*.json", "offered.json", "enrolment/*.json", "seats/*.json"], days: 7, run: ["python3 scripts/fetch_sections.py --open"], minutes: 90,
     reads: (d, today) => terms(d, today).map((t) => ({ of: t.name, read: t.read, days: between(today, t.start, 21, 21) ? 1 : undefined })),
-    mayGo: (file, d) => stem(file) in d.read("offered.json").terms }, // a term that is over
+    mayGo: (file, d) => stem(file) in d.read("offered.json").terms, // a term that is over
+    mayShrink: ["people"] }, // instructor_staff.json: that term's teachers go with it
   { id: "enrolment", group: "daily", files: ["enrolment/*.json", "seats/*.json"], days: 14, minutes: 150, needs: ["sections"], mayEmpty: ["gone"],
     reads: (d, today) => terms(d, today).map((t) => ({ of: t.name, id: t.id, read: d.has(`enrolment/${t.id}.json`) ? d.read(`enrolment/${t.id}.json`).from.slice(0, 10) : undefined, days: between(today, t.start, 7, 14) ? 1 : undefined })),
     run: (due, today) => due.map((t) => `python3 scripts/fetch_enrolment.py ${t.id} --before ${today}`) },
@@ -134,6 +135,7 @@ export const SOURCES: Source[] = [
 
 /** In order: a build comes after those whose files it reads. */
 export const DERIVED: Derived[] = [
+  { id: "instructor_staff", from: ["sections/*.json", "staff.json"], files: ["instructor_staff.json"], run: "python3 scripts/build_instructor_staff.py" },
   { id: "building_info", from: ["hours.json", "facilities.json"], files: ["building_info.json"], run: "python3 scripts/build_building_info.py" },
   { id: "history", from: ["building_info.json"], files: ["findings/history.json"], run: "python3 scripts/build_history.py" },
   { id: "osm_facts", from: ["osm_all.json", "osm.json", "layout.json", "places.json", "amenities.json", "parking.json"], files: ["osm_facts.json"], run: "python3 scripts/osm_facts.py" },
