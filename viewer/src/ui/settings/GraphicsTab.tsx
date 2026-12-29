@@ -12,13 +12,14 @@ import { Drone, Footprints, Gauge, SlidersHorizontal, Sun, Trees } from "lucide-
 import { useState } from "react";
 import { asked, SEASONS, SKIES, THEMES, TIMES, type Clock } from "../../life/clock";
 import type { Traffic } from "../../life/movers/cars/rush";
-import { PRESETS, type Graphics, type Quality } from "../../quality";
+import type { Graphics, Quality } from "../../quality";
 import { dedicated } from "../../ultra/gpu";
 import { UltraNotice } from "../../ultra/UltraNotice";
 import { size, touch } from "../Header";
 import { actions, type UIState } from "../store";
 import { LOOK_SPEEDS, VIEWS } from "./comfort";
 import { Details, DiscRow, NEEDS_SCENERY, Pick, Toggle } from "./rows";
+import { AMOUNT, amountOf, SHARES, withScenery } from "./scenery";
 
 /** What each Graphics preset does, under the preset control. */
 const PRESET_HINT: Record<Quality, string> = {
@@ -31,10 +32,6 @@ const PRESET_HINT: Record<Quality, string> = {
   custom: "Your own mix of the settings below.",
 };
 const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["ultra", "Ultra (experimental)"], ["custom", "Custom"]];
-/** How many trees and parked cars, by the share drawn. */
-const AMOUNT = { none: "None", few: "Few", some: "Some", all: "All" };
-const SHARES = { trees: { none: 0, few: 0.35, some: 0.6, all: 1 }, cars: { none: 0, few: 0.25, some: 0.5, all: 1 } };
-const amountOf = (k: keyof typeof SHARES, share: number) => (Object.keys(AMOUNT) as (keyof typeof AMOUNT)[]).find((a) => SHARES[k][a] === share)!;
 /** The Graphics settings a preset sets, as segmented choices (value: label) or switches with what they do. */
 const CHOICES: [keyof Graphics, string, [unknown, string][]][] = [
   ["resolution", "Resolution", [[1, "Low"], [1.5, "Medium"], [2, "High"]]],
@@ -64,8 +61,6 @@ export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void })
   const noSky = g.sky ? undefined : "Turn on Sky and seasons.", noScenery = g.scenery ? undefined : NEEDS_SCENERY;
   const [asking, setAsking] = useState(false);
   const set = (k: keyof Graphics, v: Graphics[keyof Graphics]) => actions.setGraphics({ ...g, [k]: v });
-  /** Scenery on shows some trees and cars at once, where the settings had none. */
-  const setScenery = (scenery: boolean) => actions.setGraphics({ ...g, scenery, ...(scenery && !g.trees && !g.cars && { trees: PRESETS.low.trees, cars: PRESETS.low.cars }) });
   /** Why k does nothing now, if so. */
   const idle = (k: keyof Graphics) => (g.ultra && ["satellite", "lighting", "shadows"].includes(k) ? "Part of Ultra" : k === "fps" && !g.motion ? "Needs Moving scenery on" : undefined);
   return (
@@ -97,7 +92,7 @@ export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void })
       </VStack>
       <Divider />
       <DiscRow icon={Trees} hue="green">
-        <Toggle label="Scenery" description="Trees, cars, animals and street furniture. Pick more in Models." value={g.scenery} onChange={setScenery} isDisabled={busy} />
+        <Toggle label="Scenery" description="Trees, cars, animals and street furniture. Pick more in Models." value={g.scenery} onChange={(on) => actions.setGraphics(withScenery(g, on))} isDisabled={busy} />
       </DiscRow>
       <VStack gap={2} paddingBlockStart={1} paddingBlockEnd={3}>
         <Pick label="Trees" names={AMOUNT} value={amountOf("trees", g.trees)} onChange={(a) => set("trees", SHARES.trees[a])} off={noScenery ?? (busy ? switching : undefined)} />
