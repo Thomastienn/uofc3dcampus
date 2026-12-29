@@ -97,11 +97,11 @@ Built on 2026-12-19: `data/seats/<TERM>.json`, shown by `viewer/src/courses/seat
 
 ### 4. Course outlines
 
-Built on 2026-12-19 for all ten Science departments: `scripts/fetch_outlines.py`. Run it again once the Winter 2027 pages are up. The other faculties and the years before 2024 followed the same day: `scripts/fetch_past_outlines.py`, see `past-outlines.md`.
+Built on 2026-12-19 for all ten Science departments: `scripts/fetch_outlines.py`. The other faculties and the years before 2024 followed the same day: `scripts/fetch_past_outlines.py`, see `past-outlines.md`.
 
 - Source: <https://science.ucalgary.ca/mathematics-statistics/courses-and-outlines/fall-2026> links 54 outline PDFs, and the `winter-2026` page links 61. Course, term and section are in the file name, such as `MATH211-W2026-ALL-LEC-outline.pdf`.
 - The MATH 211 outline gives grade weights, midterm dates and the textbook.
-- The `winter-2027` page answered 403. The likely reason is that it is not posted yet. Look again in January.
+- The `winter-2027` page answers 403: from that term on the outlines are on another site, see `past-outlines.md`.
 - Only Mathematics and Statistics was counted. Start from <https://science.ucalgary.ca/courses-and-outlines> for the other science departments. `class-schedule.md` found other faculties' outlines scattered.
 - Link to the PDF and do not copy it. The site's terms do not allow compiling its content.
 
