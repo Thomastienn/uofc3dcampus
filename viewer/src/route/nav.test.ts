@@ -245,6 +245,15 @@ test("a corridor not mapped as public costs double on a floor where others are",
   assert.equal(navigator(nav)(at("A"), at("C"), best)!.cost, 19);
 });
 
+test("the sidewalk is taken over the road beside it, and the road where the sidewalk is much the longer way or there is none", () => {
+  const nodes = ["A", "S", "B"].map((id, i) => node(id, "outdoor", i * 50, "outdoor")), ways = { 1: { highway: "tertiary" }, 2: { highway: "footway", footway: "sidewalk" } };
+  const road = edge("A", "B", 100, { way: 1 }), beside = (m: number) => [edge("A", "S", m / 2, { way: 2 }), edge("S", "B", m / 2, { way: 2 })];
+  const ids = (edges: NavEdge[]) => navigator({ nodes, edges, ways })(at("A", "outdoor"), at("B", "outdoor"), best)!.nodes.map((n) => n.id).join("");
+  assert.equal(ids([road, ...beside(120)]), "ASB");
+  assert.equal(ids([road, ...beside(200)]), "AB");
+  assert.equal(ids([road]), "AB");
+});
+
 test("a locked door is walked round, and still taken when the destination is behind it", () => {
   const c = (id: string, x: number) => node(id, "F1", x, "corridor");
   const nav: NavGraph = {
