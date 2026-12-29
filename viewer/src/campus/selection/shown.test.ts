@@ -20,7 +20,7 @@ test("an opened building's floors are fetched, tried again after a failure, and 
   const now = (): string | false => model; // the compiler does not see show() change it
   const exteriors = { visible: () => now() === "whole", cut: () => now() === "cut", show: (as: (code: string) => typeof model) => { const was = model; model = as("AB"); return model !== was; } };
   const b = shownBuildings({ renderer: { shadowMap: {} }, redraw() {} } as never, campus, {
-    exteriors, props: { ensure() {}, restack() {} }, cam: { mode: "map" }, walker: () => ({ walls() {}, near: new Set() }), dev: false,
+    exteriors, props: { ensure() {}, restack() {} }, cam: { mode: "map" }, walker: () => ({ walls() {}, open: () => new Map() }), dev: false,
   } as unknown as Parameters<typeof shownBuildings>[2]);
   b.modelsDone();
   b.showExteriors();
