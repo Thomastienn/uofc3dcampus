@@ -35,14 +35,18 @@ function bakes(root: string): { command: string[]; cwd: string; path: string }[]
     ...[scripts.bake, scripts.models].flatMap((s?: string) => s?.split(" && ") ?? []).map((c) => ({ command: c.split(" "), cwd: viewer, path: join(viewer, c.split(" ")[1]) }))];
 }
 
-/** The tests that read a file of one of these names, from the root. */
-export function testsOf(root: string, changed: string[]): string[] {
+/** The tests that read a file of one of these names, and those that failed before (as failing() names them), from the root. */
+export function testsOf(root: string, changed: string[], failed: string[] = []): string[] {
   const files = ["viewer/src", "viewer/bake", "tests"].flatMap((d) => (existsSync(join(root, d)) ? readdirSync(join(root, d), { recursive: true, encoding: "utf8" }).map((f) => `${d}/${f}`) : []));
-  return files.filter((f) => /\.test\.ts$|\/test_\w+\.py$/.test(f)).filter((f) => { const text = textOf(join(root, f)); return changed.some((n) => names(text, n)); }).sort();
+  return files.filter((f) => /\.test\.ts$|\/test_\w+\.py$/.test(f)).filter((f) => {
+    if (failed.some((t) => t.startsWith(`${basename(f)}: `) || t.startsWith(`${f}::`))) return true;
+    const text = textOf(join(root, f));
+    return changed.some((n) => names(text, n));
+  }).sort();
 }
 
-/** The tests, and bakes, that fail with these files (data/...) as they now are, by name. */
-export function failing(root: string, files: string[]): string[] {
+/** The tests, and bakes, that fail with these files (data/...) as they now are, by name. Those that failed before are run in any case. */
+export function failing(root: string, files: string[], failed: string[] = []): string[] {
   const env: NodeJS.ProcessEnv = { ...process.env };
   delete env.NODE_TEST_CONTEXT; // set under node --test: a run in it would report to that one
   const run = ([name, ...args]: string[], cwd: string) => {
@@ -65,7 +69,7 @@ export function failing(root: string, files: string[]): string[] {
     for (const f of new Set([...was.keys(), ...now.keys()])) if (was.get(f) !== now.get(f)) changed.add(nameOf(f.slice("data/".length)));
     was = now;
   }
-  const tests = testsOf(root, [...changed]), ts = tests.filter((f) => f.endsWith(".ts")), py = tests.filter((f) => f.endsWith(".py")), between = Date.now();
+  const tests = testsOf(root, [...changed], failed), ts = tests.filter((f) => f.endsWith(".ts")), py = tests.filter((f) => f.endsWith(".py")), between = Date.now();
   if (ts.length) {
     const r = run(["node", "--test", "--test-reporter=tap", ...ts.map((f) => f.slice("viewer/".length))], join(root, "viewer"));
     const found = [...r.out.matchAll(/^\s*not ok \d+ - (.*)\n[^]*?location: '(.*?):\d+:\d+'/gm)].map(([, name, file]) => `${basename(file)}: ${name}`);

@@ -50,7 +50,7 @@ jobs:
           token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           account: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Bake what the derived files are made from
-        run: npm run bake
+        run: npm run bake && npm run models
         working-directory: viewer
       # with a limit of its own, so that what was read by then is still committed
       - name: Read what is due
@@ -80,9 +80,20 @@ jobs:
         # refresh.ts has staged the sources that came through whole, and only those
         run: |
           git diff --cached --quiet && exit 0
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Data read again ($GROUP), $(TZ=America/Edmonton date +%F)"
-          git push --force origin "HEAD:refs/heads/data/refresh-$GROUP"
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          message="Data read again ($GROUP), $(TZ=America/Edmonton date +%F)"
+          git commit -qm "$message"
+          sha=$(git rev-parse HEAD)
+          # onto main as it is now: GitHub refuses a push with a workflow file that main has changed since
+          git fetch -q --depth=1 origin main
+          main=$(git rev-parse FETCH_HEAD)
+          if [ "$main" != "$(git rev-parse HEAD^)" ]; then
+            tree=$(git merge-tree --write-tree --merge-base=HEAD^ "$main" HEAD)
+            sha=$(git commit-tree "$tree" -p "$main" -m "$message")
+          fi
+          git push --force origin "$sha:refs/heads/data/refresh-$GROUP"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
   test:
     needs: fetch
     # also when the reading ran out of time: what came through whole is committed

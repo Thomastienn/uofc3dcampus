@@ -21,8 +21,8 @@ import { failing } from "./refresh_tests.ts";
 /** age, limit: in days, of the data left in place; age null: never read. late: over twice the limit or 10 days past it, whichever is longer. */
 export interface Line { id: string; status: "refreshed" | "unchanged" | "failed"; why: string; age: number | null; limit: number; late: boolean }
 export interface Report { ran: string; group: string | null; sources: Line[] }
-/** failing: the tests that fail with these files as they now are, by name (scripts/refresh_tests.ts). */
-interface Job { root: string; table: Source[]; derived: Derived[]; failing: (files: string[]) => string[]; group?: string; only?: string[]; today: string; report?: string }
+/** failing: the tests that fail with these files as they now are, by name; those that failed before are run in any case (scripts/refresh_tests.ts). */
+interface Job { root: string; table: Source[]; derived: Derived[]; failing: (files: string[], failed?: string[]) => string[]; group?: string; only?: string[]; today: string; report?: string }
 
 class Failed extends Error {}
 
@@ -97,7 +97,7 @@ export function refresh({ root, table, derived, failing, group, only, today, rep
     if (!bad.length) return;
     const kept = files.map((f) => [join(root, f), existsSync(join(root, f)) ? readFileSync(join(root, f)) : null] as const);
     restore();
-    const before = failing(files), broken = bad.filter((t) => !before.includes(t));
+    const before = failing(files, bad), broken = bad.filter((t) => !before.includes(t));
     if (broken.length) throw new Failed(`with its new files a test fails, ${broken.slice(0, 3).join("; ")}${broken.length > 3 ? ` and ${broken.length - 3} more` : ""}`);
     for (const [path, text] of kept) if (text) writeFileSync(path, text); else rmSync(path);
     failing(files); // bakes them again
@@ -157,5 +157,5 @@ if (import.meta.main) {
       console.log(`${s.source.id}: ${s.why ? `due, ${s.why}` : `not due, read ${s.age} days ago, limit ${s.days}`}${s.late ? " (LATE)" : ""}`);
       if (isDue(s, only)) for (const c of commands(s, today)) console.log(`  $ ${c}`);
     }
-  } else refresh({ root, table: SOURCES, derived: DERIVED, failing: (files) => failing(root, files), group, only, today, report });
+  } else refresh({ root, table: SOURCES, derived: DERIVED, failing: (files, failed) => failing(root, files, failed), group, only, today, report });
 }

@@ -38,6 +38,8 @@ test("bakes what a file feeds and runs the tests that read it or what came of it
   assert.deepEqual(testsOf(root, ["places"]), ["viewer/src/direct.test.ts"]); // a module's folder of that name is no data
   assert.deepEqual(testsOf(root, ["hours"]), ["tests/test_hours.py", "viewer/src/app.test.ts"]);
   assert.deepEqual(testsOf(root, ["pass"]), []);
+  // the old files are asked about what failed with the new ones, also when their bake changes less
+  assert.deepEqual(testsOf(root, ["pass"], ["app.test.ts: hours", "tests/test_hours.py::test_few", "bake.ts: Error"]), ["tests/test_hours.py", "viewer/src/app.test.ts"]);
   assert.deepEqual([places(), ran("one.txt"), ran("two.txt"), ran("other.txt")], [[], true, true, false]);
   put("data/places.json", "8");
   assert.deepEqual(places(), ["baked.test.ts: two.txt is at most 4", "direct.test.ts: places.json is at most 7"]);
