@@ -24,13 +24,17 @@ test("presets are found again from slider values, anything else is custom", () =
 });
 
 test("labels and alternatives", () => {
-  assert.equal(insideSay(0), "No preference: shortest way, inside or out");
-  assert.equal(insideSay(toK(0.5)), "Stays inside, even when that's up to 3× longer");
-  assert.equal(insideSay(toK(SLIDER_MIN)), "Goes outside, even when that's up to 9× longer");
-  assert.equal(insideSay(toK(-0.5)), "Goes outside, even when that's up to 3× longer");
-  assert.equal(insideSay(Infinity), "Never goes outside");
-  assert.equal(roomsSay(Infinity), "Through rooms only when there's no other way");
-  assert.equal(stairsSay(toK(0.5)), "Takes stairs only if they save 63 m of walking a floor");
+  assert.equal(insideSay(0), "No preference");
+  assert.equal(insideSay(toK(0.5)), "Inside, up to 3× longer");
+  assert.equal(insideSay(toK(SLIDER_MIN)), "Outside, up to 9× longer");
+  assert.equal(insideSay(toK(-0.5)), "Outside, up to 3× longer");
+  assert.equal(insideSay(Infinity), "Never outside");
+  assert.equal(roomsSay(Infinity), "Only if no other way");
+  assert.equal(roomsSay(0), "When shorter");
+  assert.equal(roomsSay(toK(0.5)), "Corridors, up to 3× longer");
+  assert.equal(stairsSay(Infinity), "Never");
+  assert.equal(stairsSay(0), "When shorter");
+  assert.equal(stairsSay(toK(0.5)), "Only to save 63 m a floor");
   assert.deepEqual(harder(BEST, "outdoor"), { ...BEST, outdoor: toK(1) });
   assert.equal(harder({ ...BEST, stairs: Infinity }, "stairs"), null);
   assert.equal(minutes(400, "normal"), 5);
