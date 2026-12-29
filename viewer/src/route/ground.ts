@@ -15,6 +15,8 @@ const LOOSE = new Set(["dirt", "earth", "grass", "gravel", "ground", "mud", "peb
 const BUMPY = new Set(["bad", "very_bad", "horrible", "very_horrible", "impassable"]);
 /** Ways people walk along: a kerb on a node shared with a road is in the way of those crossing, not of the road. */
 const WALKWAY = new Set(["footway", "path", "cycleway", "pedestrian", "steps"]);
+/** Roads cars drive on: OSM draws the sidewalk beside one as a way of its own. */
+export const CARS = new Set(["primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link", "unclassified", "residential", "service"]);
 
 export interface Barrier { grade: "no" | "limited"; why: string }
 /** What stops or hinders a wheelchair at a place with these tags; null when nothing is said. A wheelchair tag wins over the kerb's. */

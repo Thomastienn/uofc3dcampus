@@ -42,6 +42,7 @@ route-phone-ICT ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=I
 route-phone-ENA ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
 route-ICT ?quality=verylow&time=13:00&date=07-15&weather=20&from=ICT%20102&to=KNB%20126 the same routes on a desktop: both ends show beside the panel
 route-ENA ?quality=verylow&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
+route-sidewalk ?quality=verylow&time=12:57&date=12-29&weather=-5&from=MS%20160&to=Crowsnest%20Hall a route walked the middle of Collegiate Boulevard, in by a hook at TI; it follows the sidewalk south of the road, and is on the road only beside the fence of the closed area
 room-phone-ST148 ?quality=verylow&phone=1&map=3D&time=13:00&date=07-15&weather=20&place=ST%20148 a picked room filled a phone screen with no building edge or way in to place it by (issue 24); 40 m around it show, the building edge and the automatic doors too, and SS does not stand in front
 route-2d-SB ?quality=verylow&map=2D&time=13:00&date=11-16&weather=10&from=SB%20142&to=MS%20160 a route in 2D ran over blank buildings: no rooms, halls or floor to walk by; SB and MS are open at the floors the route uses, the line in their halls
 route-phone-2d-SB ?quality=verylow&phone=1&map=2D&time=13:00&date=11-16&weather=10&from=SB%20142&to=MS%20160 the same on a phone
