@@ -26,6 +26,13 @@ test("a subject alone is one row; its start lists subjects under places", () => 
   assert.equal(findCourses(ix, "cps").first, false);
 });
 
+test("a start that more subjects share than are listed says how many", () => {
+  const three = { ...ix, subjects: { ...ix.subjects, ARTX: ix.subjects.ART } };
+  assert.deepEqual([findCourses(three, "art").subjects, findCourses(three, "arts").subjects], [undefined, undefined]);
+  const four = { ...ix, subjects: { ENCH: ix.subjects.ART, ENCI: ix.subjects.ART, ENCM: ix.subjects.ART } };
+  assert.deepEqual([findCourses(four, "enc").hits.length, findCourses(four, "enc").subjects, findCourses(four, "enc courses").hits.length], [2, 3, 3]);
+});
+
 test("'courses' lists every subject, with a subject its courses", () => {
   assert.deepEqual(labels("courses"), ["ART:1", "ARTS:1", "CPSC:4"]);
   assert.deepEqual(["courses", "cpsc courses"].map((q) => findCourses(ix, q).all), [true, undefined]);
