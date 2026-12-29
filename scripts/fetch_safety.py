@@ -116,7 +116,8 @@ def main(folder):
 
     for name, page, bullets in (("aeds", "aed.html", False), ("help_phones", "help.html", True)):
         rows, dropped = device_lines(raw[page], bullets)
-        write(name, page, note="Lines that name a room we do not list are left out and counted in leftOut.", rows=rows, leftOut=dropped)
+        write(name, page, note="Lines that name a room we do not list are left out and counted in leftOut.", rows=rows, leftOut=dropped,
+              **({"padWarning": "M5071A" in raw[page]} if name == "aeds" else {}))
     write("assembly_points", "evacmaps.html", rows=assembly_rows(raw["evacmaps.html"]))
     write("exterior_doors", "doors.json", note="In_Working_Order is what the survey saw in 2024, not today's state.",
           rows=features(json.loads(raw["doors.json"])))

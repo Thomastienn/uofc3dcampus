@@ -179,6 +179,8 @@ jobs:
           name: report
       - run: |
           [ -f report.json ] || echo '{"sources":[]}' > report.json
+          # no reason to open an issue: the build did without them
+          jq -r '.sources[] | .id as $id | .notes[]? | "- `\($id)`: \(.)"' report.json >> "$GITHUB_STEP_SUMMARY"
           failed=$(jq -r 'to_entries[] | select(.value.result | IN("failure", "cancelled")) | "- The step `\(.key)` failed or ran out of time."' <<<"$JOBS")
           late=$(jq -r '.sources[] | select(.late) | "- `\(.id)` was last read \(.age) days ago: \(.why)"' report.json)
           title="Data refresh needs a look: $GROUP"

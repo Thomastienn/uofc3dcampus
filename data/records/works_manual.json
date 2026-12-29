@@ -1,5 +1,6 @@
 {
  "about": "Hand-made joins and wording for scripts/fetch_city_permits.py and scripts/build_works.py. addresses: City address to building codes; one with several codes, or none, goes to the campus under its group. alone: the only building there until that day. permits: a permit whose text names another place than its address, or one block of a shared address; the text wins. rooms: rooms a permit's text names. words: what a permit was for, in our own short words.",
+ "offCampus": [],
  "check": "Of 36 addresses the university gives for one building and the City gives a building or door point for, 34 points fall in that building's outline or within 12 m of it (2026-12-21). The other two are 410 University Court, whose point is on Craigie Hall, and 750 Campus Drive, whose point is outside every outline.",
  "addresses": {
   "107 COLLEGIATE PL NW": {

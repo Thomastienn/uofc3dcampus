@@ -6,7 +6,7 @@ Source: City of Calgary Open Data (data.calgary.ca), Open Data Terms of Use. Its
 Downloads are kept in local/city_land/; delete it to read them again.
 - campus_parcels.json: the parcels of the current assessment roll that a building with a floor plan stands on, inside OSM's campus
   outline, with their shapes. The Research Park (land use S-URP) is left out: a site of its own, mostly outside the outline.
-- city_impervious.json: every polygon of the seven surveys that touches those parcels, all its fields and its area on them, without
+- city_impervious.json: every polygon of the surveys that touches those parcels, all its fields and its area on them, without
   its shape. totals: m2 by group (GROUPS) for each area of land_area.py. redrawn: ground that stopped or started being drawn as
   hard from one survey to the next.
 """
@@ -23,6 +23,7 @@ from shapely.geometry import Point, shape
 from shapely.ops import unary_union
 
 import land_area
+import osint_web
 
 DATA = land_area.DATA
 CACHE = DATA.parent / "local" / "city_land"
@@ -121,8 +122,8 @@ def main():
 
     areas = {k: land_area.metres(g) for k, g in land_area.areas().items()}
     rows, surveys, hard, roads = [], {}, {}, {}
-    for year, dataset in SURVEYS.items():
-        geo = "the_geom" if year == 2023 else "multipolygon"
+    sets = osint_web.city_sets("Impervious Surface", SURVEYS)
+    for year, (dataset, geo) in sets.items():
         got = get(f"impervious_{year}", dataset, f"intersects({geo},'{ring}')")
         records, totals, hard[year], roads[year] = measure(got["rows"], areas)
         surveys[year] = {"source": f"{HOST}/d/{dataset}", "read": got["read"], "polygonsOnCampus": len(records), "totals": totals}
@@ -131,11 +132,11 @@ def main():
     osm = [land_area.metres(land_area.polygon(e)) for e in land_area.elements().values()
            if e.get("tags", {}).get("building", "roof") != "roof" and (len(e.get("line", [])) > 3 or "members" in e)]
     write("city_impervious.json", {
-        "formatVersion": 1, "name": "City of Calgary, Impervious Surface 1995 to 2023", "licence": TERMS,
+        "formatVersion": 1, "name": f"City of Calgary, Impervious Surface 1995 to {max(sets)}", "licence": TERMS,
         "note": __doc__.split("- city_impervious.json: ")[1].strip().replace("\n  ", " "),
         "areaM2": {k: round(g.area) for k, g in areas.items()}, "surveys": surveys,
         "redrawn": [{"from": a, "to": b, "stoppedM2": round(hard[a].difference(hard[b]).area), "startedM2": round(hard[b].difference(hard[a]).area)}
-                    for a, b in pairwise(y for y in SURVEYS if y != 2014)],
+                    for a, b in pairwise(y for y in sets if y != 2014)],
         "roads2014": {"roadIn2010And2016M2": round(lasting.area), "notDrawnIn2014M2": round(lasting.difference(hard[2014]).area)},
         "osmBuildingsM2": round(unary_union(osm).intersection(areas["campus"]).area), "rows": rows}, "rows")
 

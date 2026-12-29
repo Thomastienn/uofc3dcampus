@@ -15,9 +15,10 @@ from scipy.stats import theilslopes
 
 import findings
 
-YEARS = range(1984, 2027)
+NEWEST = int(json.loads((findings.DATA / "records" / "landsat_greenness.json").read_text())["pictures"][-1]["date"][:4])
+YEARS = range(1984, NEWEST + 1)
 CLEAR = 0.9  # share of an area's pixels a picture needs for its value to count there
-FIRST, LAST = (1984, 1993), (2017, 2026)
+FIRST, LAST = (1984, 1993), (NEWEST - 9, NEWEST)
 SHARES = {"buildings": "Under buildings", "paving": "Paved lots, plazas and concrete", "roads": "Under roads", "paths": "Paths, sidewalks and curbs"}
 
 
@@ -160,11 +161,12 @@ def main():
     osm = json.loads((findings.DATA / "osm_all.json").read_text())["fetched"]
     green, m1 = greenness(landsat)
     hard, m2 = hard_surface(city)
+    surveys = [y for y in city["surveys"] if y != "2014"]
     sources = {
         "landsat": {"name": "Landsat satellites (USGS and NASA), read from Microsoft Planetary Computer", "url": landsat["source"],
                     "licence": landsat["licence"], "read": landsat["read"], "made": f"{landsat['pictures'][0]['date']} to {landsat['pictures'][-1]['date']}"},
-        "impervious": {"name": city["name"], "url": city["surveys"]["2023"]["source"], "licence": city["licence"],
-                       "read": max(s["read"] for s in city["surveys"].values()), "made": "1995, 2010, 2016, 2018, 2021 and 2023"},
+        "impervious": {"name": city["name"], "url": city["surveys"][surveys[-1]]["source"], "licence": city["licence"],
+                       "read": max(s["read"] for s in city["surveys"].values()), "made": f"{', '.join(surveys[:-1])} and {surveys[-1]}"},
         "parcels": {"name": parcels["name"], "url": parcels["source"], "licence": parcels["licence"], "read": parcels["read"],
                     "made": parcels["parcels"][0]["roll_year"]},
         "osm": {"name": "OpenStreetMap contributors", "url": "https://www.openstreetmap.org/way/4814074", "licence": "ODbL", "read": osm, "made": None}}

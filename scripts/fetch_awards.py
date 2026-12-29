@@ -23,9 +23,7 @@ from fetch_nserc import YEARS, column, decode, department, plain, url
 
 OUT = findings.DATA / "awards.json"
 CIHR_PAGE = "https://open.canada.ca/data/en/dataset/49edb1d7-5cb4-4fa7-897c-515d1aad5da3"
-# The last whole fiscal year in that dataset; its newer files cover part of a year.
-CIHR_YEAR = "2025-26"
-CIHR_FILE = "https://open.canada.ca/data/dataset/49edb1d7-5cb4-4fa7-897c-515d1aad5da3/resource/c7b21862-428e-4107-aa32-0b4a41d368cf/download/"
+CIHR_LIST = "https://open.canada.ca/data/api/3/action/package_show?id=49edb1d7-5cb4-4fa7-897c-515d1aad5da3"
 NSERC_PAGE = "https://open.canada.ca/data/en/dataset/c1b0f627-8c29-427c-ab73-33968ad9176e"
 OURS = {"University of Calgary", "Hotchkiss Brain Institute (University of Calgary)"}
 # What NSERC's training group pays to staff; everything else in it goes to students and fellows.
@@ -34,6 +32,13 @@ STAFF_TRAINING = re.compile(r"collaborative research and training experience|pro
 
 def nserc_kept(group, program):
     return "TRAINING" not in group.upper() or bool(STAFF_TRAINING.search(program))
+
+
+def cihr_newest(files):
+    """("2025-26", address) of the newest whole fiscal year in the dataset; a file of part of a year has more behind its year."""
+    whole = {m[1]: f["url"] for f in files if (m := re.search(r"_irsc_(20\d{4})\.xlsx$", f["url"]))}
+    year = max(whole)
+    return f"{year[:4]}-{year[4:]}", whole[year]
 
 
 def cihr_kept(kind, program):
@@ -93,16 +98,16 @@ def award(funder, ref, name, who, program, dep, dollars, joins):
 
 def main():
     joins = json.loads((findings.DATA / "records" / "nserc_manual.json").read_text())["departments"]
-    year = YEARS[-1]
-    science = nserc(decode(osint_web.get(url(year), f"awards/nserc{year}.csv")), joins)
-    name = f"cihr_investments_investissements_irsc_{CIHR_YEAR.replace('-', '')}.xlsx"
-    book = openpyxl.load_workbook(io.BytesIO(osint_web.get(CIHR_FILE + name, f"awards/cihr{CIHR_YEAR}.xlsx")), read_only=True)
+    year, body = osint_web.years_out(YEARS[-1:], url, "awards/nserc{}.csv".format)[-1]
+    science = nserc(decode(body), joins)
+    cihr_year, link = cihr_newest(json.loads(osint_web.get(CIHR_LIST, "awards/cihr.json"))["result"]["resources"])
+    book = openpyxl.load_workbook(io.BytesIO(osint_web.get(link, f"awards/cihr{cihr_year}.xlsx")), read_only=True)
     health = cihr(book.worksheets[0].iter_rows(values_only=True), joins)
     licence, read = "Open Government Licence - Canada", date.today().isoformat()
     doc = {"formatVersion": 1, "read": read,
            "sources": {
                "NSERC": {"name": "Natural Sciences and Engineering Research Council of Canada, NSERC's Awards Data", "url": NSERC_PAGE, "licence": licence, "read": read, "made": f"fiscal year {year}"},
-               "CIHR": {"name": "Canadian Institutes of Health Research, CIHR Grants and Awards", "url": CIHR_PAGE, "licence": licence, "read": read, "made": f"fiscal year {CIHR_YEAR}"}},
+               "CIHR": {"name": "Canadian Institutes of Health Research, CIHR Grants and Awards", "url": CIHR_PAGE, "licence": licence, "read": read, "made": f"fiscal year {cihr_year}"}},
            "note": "Dollars are what was paid in that fiscal year, not the whole award. Awards to students, fellows and other trainees are left out.",
            "awards": sorted(science + health, key=lambda a: (-a["dollars"], a["funder"], a["id"]))}
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=0) + "\n")

@@ -2,6 +2,7 @@
 
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import osint_web
@@ -11,9 +12,14 @@ CACHE = ROOT / "local" / "years"
 RECORDS = ROOT / "data" / "records"
 
 
-def get(url, name):
+def get(url, name, word=None):
     """The body of a page, kept in local/years/<name>."""
-    return osint_web.get(url, CACHE / name)
+    return osint_web.get(url, CACHE / name, word)
+
+
+def day(name):
+    """The day local/years/<name> was read."""
+    return date.fromtimestamp((CACHE / name).stat().st_mtime).isoformat()
 
 
 def record(name, doc):

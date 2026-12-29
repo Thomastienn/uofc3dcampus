@@ -113,7 +113,10 @@ def volume_spots(rows, streets):
         lines[r["name"]][r["year"]] = r
     out = []
     for code, years in lines.items():
-        street = streets[max((k for k in streets if code.startswith(k)), key=len)]
+        street = streets.get(max((k for k in streets if code.startswith(k)), key=len, default=None))
+        if not street:
+            print(f"NOTE: counts_manual.json does not have the road code {code}: left out")
+            continue
         last = max(years)
         line = [p for p in years[last]["line"] if in_box(*p)] or years[last]["line"]
         out.append({"id": f"road-year-{code.lower()}", "kind": "road-traffic", "name": street, "at": line[len(line) // 2], "findings": [
@@ -194,13 +197,15 @@ def main():
 
     by_building = defaultdict(list)
     for r in licences["rows"]:
-        by_building[manual["addresses"].get(re.sub(r"^#\S+ ", "", r["address"]))].append(r)
+        by_building[manual["addresses"].get(address := re.sub(r"^#\S+ ", "", r["address"]))].append(r)
+        if address not in manual["addresses"] and address not in manual["addresses"]["notes"]:
+            print(f"NOTE: counts_manual.json does not have the address {address}: its licences count for the campus only")
     found = {b: licence_findings(rows, licences["read"]) for b, rows in by_building.items() if b}
     found["campus"] = [licence_findings(licences["rows"], licences["read"])[0], openings(licences["rows"], licences["read"])]
     found["OO"] = found.get("OO", []) + oval_findings(oval["rows"])
     sources = {
         "caltracs": source("City of Calgary, traffic count studies (CalTRACS)", traffic, traffic["licence"], "Each study has its own day"),
-        "volumes": source("City of Calgary, Traffic Volumes", volumes, CITY, "Yearly, 2016 to 2024 without 2020 and 2021"),
+        "volumes": source("City of Calgary, Traffic Volumes", volumes, CITY, f"Yearly, {min(r['year'] for r in volumes['rows'])} to {max(r['year'] for r in volumes['rows'])} without 2020 and 2021"),
         "bikefoot": source("City of Calgary, Bicycle and Pedestrian Counts", foot, CITY, "2013 to 2016"),
         "licences": source("City of Calgary, Business Licences", licences, CITY, "Updated daily"),
         **{f"oval{i}": source(f"Olympic Oval annual report {r['season']}", {**oval, "source": r["url"]}, None, r["season"]) for i, r in enumerate(oval["rows"])},

@@ -18,8 +18,9 @@ import { dataIn, DERIVED, inFiles, SOURCES, states, type Derived, type Source, t
 import { lost } from "./refresh_check.ts";
 import { failing } from "./refresh_tests.ts";
 
-/** age, limit: in days, of the data left in place; age null: never read. late: over twice the limit or 10 days past it, whichever is longer. */
-export interface Line { id: string; status: "refreshed" | "unchanged" | "failed"; why: string; age: number | null; limit: number; late: boolean }
+/** age, limit: in days, of the data left in place; age null: never read. late: over twice the limit or 10 days past it, whichever is longer.
+ *  notes: what its scripts print after "NOTE: ", such as a new name that a hand-made list does not know. */
+export interface Line { id: string; status: "refreshed" | "unchanged" | "failed"; why: string; age: number | null; limit: number; late: boolean; notes?: string[] }
 export interface Report { ran: string; group: string | null; sources: Line[] }
 /** failing: the tests that fail with these files as they now are, by name; those that failed before are run in any case (scripts/refresh_tests.ts). */
 interface Job { root: string; table: Source[]; derived: Derived[]; failing: (files: string[], failed?: string[]) => string[]; group?: string; only?: string[]; today: string; report?: string }
@@ -48,6 +49,7 @@ export function refresh({ root, table, derived, failing, group, only, today, rep
     for (const f of added().filter(of)) rmSync(join(root, f));
   };
   const data = dataIn(join(root, "data/"));
+  const notes: string[] = []; // of the source being read
 
   function run(command: string, minutes: number) {
     console.log(`$ ${command}`);
@@ -55,6 +57,7 @@ export function refresh({ root, table, derived, failing, group, only, today, rep
     const r = spawnSync("timeout", ["--kill-after=10", `${minutes}m`, name, ...args], { cwd: root, encoding: "utf8", maxBuffer: 1 << 30 });
     if (r.error) throw r.error;
     console.log(r.stdout + r.stderr);
+    notes.push(...[...r.stdout.matchAll(/^NOTE: (.+)$/gm)].map((m) => m[1]));
     const lines = (r.stderr.trim() || r.stdout.trim()).split("\n"), last = (lines.filter((l) => /^[\w.]*Error\b/.test(l)).at(-1) ?? lines.at(-1)!).slice(0, 300);
     if (r.status === 124 || r.status === 137 || r.signal) throw new Failed(`${command}: not done after ${minutes} minutes`);
     if (r.status) throw new Failed(`${command}: ${last || `exit ${r.status}`}`);
@@ -140,7 +143,7 @@ export function refresh({ root, table, derived, failing, group, only, today, rep
     }
     // a part never read has no age to go by: late as soon as it fails, like what we make ourselves
     const left = now(), late = left.late || (status === "failed" && (!!own || left.due.some((r) => !r.read)));
-    out.sources.push({ id, status, why: reason, age: left.age ?? null, limit: left.days, late });
+    out.sources.push({ id, status, why: reason, age: left.age ?? null, limit: left.days, late, ...(notes.length && { notes: [...new Set(notes.splice(0))] }) });
     console.log(`${id}: ${status}, ${reason}${late ? " (LATE)" : ""}`);
     if (report) writeFileSync(report, JSON.stringify(out, null, 1) + "\n");
   }
