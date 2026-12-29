@@ -7,10 +7,11 @@
       // pinch is for the map only: a pinch landing on a tag or panel must not zoom the page (iOS ignores user-scalable)
       document.addEventListener("gesturestart", (e) => e.preventDefault());
       // the picture below is the main campus as the map starts: not what a link to another view opens (src/camera/link.ts `whole`), nor
-      // the campus (src/camera/framing.ts) or the flat map (src/camera/topDown.ts) left open last time
+      // the campus (src/camera/framing.ts) left open last time. The tall one is the flat map, as phones start (src/camera/topDown.ts), the wide one the 3D map
       try {
-        const s = localStorage, q = new URLSearchParams(location.search);
-        if (["off", "explore", "shot", "year"].some((k) => q.has(k)) || location.hash.includes("cam=") || (s.campus ?? "Main campus") !== "Main campus" || s["campusfinder.topDown"] === "1")
+        const s = localStorage, q = new URLSearchParams(location.search), saved = s["campusfinder.topDown"];
+        const flat = saved ? saved === "1" : { 1: true, 0: false }[q.get("phone")] ?? matchMedia("(pointer: coarse)").matches;
+        if (["off", "explore", "shot", "year", "map"].some((k) => q.has(k)) || location.hash.includes("cam=") || (s.campus ?? "Main campus") !== "Main campus" || flat !== matchMedia("(max-aspect-ratio: 3/5)").matches)
           document.documentElement.dataset.plain = "";
       } catch {} // storage blocked: nothing was left open
     </script>
