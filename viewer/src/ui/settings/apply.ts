@@ -53,10 +53,10 @@ export function applySettings(st: Stage, { exteriors, surr, showExteriors, keep 
   function setTheme(theme: Theme) {
     ui.set({ theme });
     remember(THEME_KEY, theme);
-    if (!sky) st.plainLight();
-    clockChanged();
+    themed();
   }
-  globalThis.matchMedia?.(DARK_DEVICE).addEventListener("change", () => ui.get().theme === "device" && setTheme("device"));
+  const themed = () => (sky || st.plainLight(), clockChanged());
+  globalThis.matchMedia?.(DARK_DEVICE).addEventListener("change", () => ui.get().theme === "device" && (ui.set({ theme: "device" }), themed()));
 
   /** Label size and the feel of Explore 3D: the stage and Explore read them as they draw. */
   function setComfort(comfort: Comfort) {

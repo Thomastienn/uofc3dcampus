@@ -58,6 +58,7 @@ export function tagLayer(labels: CSS2DRenderer, scene: THREE.Scene, placeGap: nu
     if (tree !== treeChanges()) (tree = treeChanges()), find();
     if (scale !== size()) { // each tag put and measured again
       scale = size();
+      labels.domElement.style.setProperty("--tag-scale", String(scale));
       for (const t of tags) t.drawnX = NaN;
       declutter.stop();
       declutter = tagDeclutter(placeGap, draw);

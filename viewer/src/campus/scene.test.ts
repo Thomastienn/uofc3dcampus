@@ -35,3 +35,10 @@ test("a route's buildings are each cut down to the floor given for them, also wi
   campus.showFloor(null);
   assert.deepEqual([shown(a), campus.shown.size], [[true, true, true], 0]);
 });
+
+test("a building that loads after the floors were spaced out stands spaced out too", () => {
+  const campus = campusScene(() => 0), late = building("A", 0, [0, 4, 8]);
+  campus.setExplode(3);
+  campus.add(late);
+  assert.deepEqual(late.floors.map((f) => f.group.position.y), [0, 12, 24]);
+});

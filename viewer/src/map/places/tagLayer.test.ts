@@ -32,7 +32,7 @@ let watched: { target: unknown }[] = [], report = (_: unknown[]) => {};
 
 function layer(size = () => 1) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(90, 2, 1, 1000);
-  const dom = { appendChild: (e: { parentNode: unknown }) => void (e.parentNode = dom) };
+  const dom = { style: { setProperty() {} }, appendChild: (e: { parentNode: unknown }) => void (e.parentNode = dom) };
   const draw = tagLayer({ domElement: dom, getSize: () => ({ width: 200, height: 100 }) } as unknown as CSS2DRenderer, scene, 0, size);
   return { scene, camera, frame: () => (scene.updateMatrixWorld(), draw(camera), report(watched.splice(0))) };
 }
