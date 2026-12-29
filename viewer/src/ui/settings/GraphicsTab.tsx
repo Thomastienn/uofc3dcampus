@@ -1,4 +1,4 @@
-// The Graphics tab: the preset and what it does, the scenery and its time, season and traffic, the settings a preset sets, and the drone view.
+// The Graphics tab: the preset and what it does, the sky with its time, season and weather, the scenery with its trees, cars and traffic, the other settings a preset sets, how Explore 3D feels, and the drone view.
 import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -8,16 +8,18 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Drone, Gauge, SlidersHorizontal, Sun } from "lucide-react";
+import { Drone, Footprints, Gauge, SlidersHorizontal, Sun, Trees } from "lucide-react";
 import { useState } from "react";
-import { SEASONS, TIMES, type Clock } from "../../life/clock";
+import { asked, SEASONS, SKIES, THEMES, TIMES, type Clock } from "../../life/clock";
 import type { Traffic } from "../../life/movers/cars/rush";
 import type { Graphics, Quality } from "../../quality";
 import { dedicated } from "../../ultra/gpu";
 import { UltraNotice } from "../../ultra/UltraNotice";
 import { size, touch } from "../Header";
 import { actions, type UIState } from "../store";
-import { Details, DiscRow, NEEDS_SCENERY, Toggle } from "./rows";
+import { LOOK_SPEEDS, VIEWS } from "./comfort";
+import { Details, DiscRow, NEEDS_SCENERY, Pick, Toggle } from "./rows";
+import { AMOUNT, amountOf, SHARES, withScenery } from "./scenery";
 
 /** What each Graphics preset does, under the preset control. */
 const PRESET_HINT: Record<Quality, string> = {
@@ -27,19 +29,19 @@ const PRESET_HINT: Record<Quality, string> = {
   medium: "Lighter models and simpler lighting.",
   low: "Saves battery with fewer trees and cars and no motion.",
   verylow: "Simple map without textures, trees, cars or sky effects.",
-  custom: "Use Advanced graphics to adjust individual settings.",
+  custom: "Your own mix of the settings below.",
 };
 const PRESET_NAMES: [Quality, string][] = [["auto", "Auto"], ["verylow", "Very low"], ["low", "Low"], ["medium", "Medium"], ["high", "High"], ["ultra", "Ultra (experimental)"], ["custom", "Custom"]];
-const AMOUNT = (few: number, some: number): [unknown, string][] => [[0, "None"], [few, "Few"], [some, "Some"], [1, "All"]];
 /** The Graphics settings a preset sets, as segmented choices (value: label) or switches with what they do. */
 const CHOICES: [keyof Graphics, string, [unknown, string][]][] = [
   ["resolution", "Resolution", [[1, "Low"], [1.5, "Medium"], [2, "High"]]],
   ["detail", "Model detail", [["low", "Low"], ["medium", "Medium"], ["high", "High"]]],
   ["satellite", "Satellite ground", [["off", "Off"], ["standard", "Standard"], ["sharp", "Sharp"]]],
-  ["trees", "Trees", AMOUNT(0.35, 0.6)],
-  ["cars", "Parked cars", AMOUNT(0.25, 0.5)],
+  ["fps", "Moving scenery, frames a second", [[30, "30"], [60, "60"], [120, "120"]]],
 ];
 const SWITCHES: [keyof Graphics, string, string][] = [
+  ["textures", "Textures", "Brick, glass, roofs and grass."],
+  ["shadows", "Shadows", "The sun’s, on the ground and buildings."],
   ["lighting", "Rich lighting", "Lit ground, soft shading and crisper shadows."],
   ["motion", "Moving scenery", "Animate wind, water and traffic."],
   ["smooth", "Smooth edges", "Changes after a reload."],
@@ -53,22 +55,14 @@ const DRONE: [string, string[] | string][] = [
   ["Land", ["esc"]],
 ];
 
-/** A choice in line with the others of its group: its name at the start, the list at the row's end. */
-const Pick = <K extends string>({ label, names, value, onChange, off }: { label: string; names: Record<K, string>; value: K; onChange: (v: K) => void; off?: string }) => (
-  <HStack gap={3} vAlign="center">
-    <StackItem size="fill"><Text weight="semibold" color={off ? "disabled" : undefined}>{label}</Text></StackItem>
-    <Selector label={label} isLabelHidden size={size} width="9rem" value={value} isDisabled={!!off} disabledMessage={off} onChange={(v) => onChange(v as K)}
-      options={Object.entries<string>(names).map(([value, label]) => ({ value, label }))} />
-  </HStack>
-);
-
 /** Changing a setting a preset sets makes the preset Custom. */
 export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void }) {
-  const g = s.graphics, busy = s.switching !== null, off = g.scenery ? undefined : NEEDS_SCENERY;
+  const g = s.graphics, busy = s.switching !== null, switching = "Switching graphics…";
+  const noSky = g.sky ? undefined : "Turn on Sky and seasons.", noScenery = g.scenery ? undefined : NEEDS_SCENERY;
   const [asking, setAsking] = useState(false);
   const set = (k: keyof Graphics, v: Graphics[keyof Graphics]) => actions.setGraphics({ ...g, [k]: v });
   /** Why k does nothing now, if so. */
-  const idle = (k: keyof Graphics) => (g.ultra && (k === "satellite" || k === "lighting") ? "Part of Ultra" : !g.scenery && (k === "trees" || k === "cars") ? "Needs Scenery on" : undefined);
+  const idle = (k: keyof Graphics) => (g.ultra && ["satellite", "lighting", "shadows"].includes(k) ? "Part of Ultra" : k === "fps" && !g.motion ? "Needs Moving scenery on" : undefined);
   return (
     <>
       <DiscRow icon={Gauge} hue="purple">
@@ -77,7 +71,7 @@ export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void })
             <StackItem size="fill"><Text weight="semibold">Graphics quality</Text></StackItem>
             <Selector label="Graphics quality" isLabelHidden width="9rem" size={size}
               options={PRESET_NAMES.filter(([v]) => v !== "ultra" || s.ultra || g.ultra).map(([value, label]) => ({ value, label }))} value={s.quality}
-              onChange={(v) => (v === "ultra" && !g.ultra ? setAsking(true) : actions.setQuality(v as Quality))} isDisabled={busy} disabledMessage="Switching graphics…"
+              onChange={(v) => (v === "ultra" && !g.ultra ? setAsking(true) : actions.setQuality(v as Quality))} isDisabled={busy} disabledMessage={switching}
               renderValue={(o) => (o.value === "ultra" ? "Ultra" : o.label)} />
           </HStack>
           <Text type="supporting" color="secondary">{PRESET_HINT[s.quality]}</Text>
@@ -86,24 +80,33 @@ export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void })
       <UltraNotice isOpen={asking} strongGpu={dedicated(s.gpu)} onClose={() => setAsking(false)} onUse={() => (setAsking(false), actions.setQuality("ultra"))} />
       <Divider />
       <DiscRow icon={Sun} hue="orange">
-        <Toggle label="Scenery" description="Sky, seasons, textures, trees, cars and animals." value={g.scenery} onChange={(v) => set("scenery", v)} isDisabled={busy} />
+        <Toggle label="Sky and seasons" description="Day and night, weather, snow and fall colours." value={g.sky} onChange={(v) => set("sky", v)} isDisabled={busy} />
       </DiscRow>
       <VStack gap={2} paddingBlockStart={1} paddingBlockEnd={3}>
-        <Pick label="Time of day" names={TIMES} value={s.clock.time} onChange={(time: Clock["time"]) => actions.setClock({ ...s.clock, time })} off={off} />
-        <Pick label="Season" names={SEASONS} value={s.clock.season} onChange={(season: Clock["season"]) => actions.setClock({ ...s.clock, season })} off={off} />
-        <Pick label="Traffic" names={TRAFFIC} value={s.traffic} onChange={actions.setTraffic} off={off} />
-        <VStack gap={0}>
-          <Text type="supporting" color="secondary">{off ? "Turn on Scenery to change these." : "Auto follows Calgary’s clock, season and live weather."}</Text>
-          {!off && !g.motion && <Text type="supporting" color="secondary">Traffic moves once Moving scenery is on, in Advanced graphics.</Text>}
-        </VStack>
+        <Pick label="Time of day" names={TIMES} value={s.clock.time} onChange={(time: Clock["time"]) => actions.setClock({ ...s.clock, time })} off={noSky} />
+        <Pick label="Season" names={SEASONS} value={s.clock.season} onChange={(season: Clock["season"]) => actions.setClock({ ...s.clock, season })} off={noSky} />
+        <Pick label="Weather" names={SKIES} value={s.clock.weather} onChange={(weather: Clock["weather"]) => actions.setClock({ ...s.clock, weather })} off={noSky} />
+        <Text type="supporting" color="secondary">{noSky ? "Turn on Sky and seasons to change these. For a dark map alone, pick the Dark theme in Map."
+          : s.theme !== "auto" && s.clock.time === "auto" ? `The ${THEMES[s.theme]} theme sets Auto to ${asked(s.theme) === "dark" ? "night" : "day"}.` : "Auto follows Calgary’s clock, season and live weather."}</Text>
+        {!noSky && s.clock.weather !== "auto" && <Text type="supporting" color="secondary">{["rain", "snow"].includes(s.clock.weather) && !g.motion ? "It falls once Moving scenery is on, in Advanced graphics. Routes" : "For the map alone: routes"} keep to the real weather.</Text>}
+      </VStack>
+      <Divider />
+      <DiscRow icon={Trees} hue="green">
+        <Toggle label="Scenery" description="Trees, cars, animals and street furniture. Pick more in Models." value={g.scenery} onChange={(on) => actions.setGraphics(withScenery(g, on))} isDisabled={busy} />
+      </DiscRow>
+      <VStack gap={2} paddingBlockStart={1} paddingBlockEnd={3}>
+        <Pick label="Trees" names={AMOUNT} value={amountOf("trees", g.trees)} onChange={(a) => set("trees", SHARES.trees[a])} off={noScenery ?? (busy ? switching : undefined)} />
+        <Pick label="Parked cars" names={AMOUNT} value={amountOf("cars", g.cars)} onChange={(a) => set("cars", SHARES.cars[a])} off={noScenery ?? (busy ? switching : undefined)} />
+        <Pick label="Traffic" names={TRAFFIC} value={s.traffic} onChange={actions.setTraffic} off={noScenery} />
+        {noScenery ? <Text type="supporting" color="secondary">Turn on Scenery to change these.</Text>
+          : !g.motion && <Text type="supporting" color="secondary">Traffic moves once Moving scenery is on, in Advanced graphics.</Text>}
       </VStack>
       <Divider />
       <Details title="Advanced graphics" icon={SlidersHorizontal} hue="gray" open={s.quality === "custom"}>
         {CHOICES.map(([k, label, names]) => (
           <VStack key={k} gap={1}>
-            {k === "trees" && off && <Text type="supporting" color="secondary">Trees and parked cars need Scenery on.</Text>}
             <Text weight="semibold">{label}</Text>
-            <SegmentedControl size={size} label={label} layout="fill" className="seg-fit" value={String(g[k])} isDisabled={busy || !!idle(k)} disabledMessage={idle(k) ?? "Switching graphics…"}
+            <SegmentedControl size={size} label={label} layout="fill" className="seg-fit" value={String(g[k])} isDisabled={busy || !!idle(k)} disabledMessage={idle(k) ?? switching}
               onChange={(v) => set(k, names.find(([n]) => String(n) === v)![0] as Graphics[keyof Graphics])}>
               {names.map(([v, l]) => <SegmentedControlItem key={l} value={String(v)} label={l} />)}
             </SegmentedControl>
@@ -112,6 +115,11 @@ export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void })
         {SWITCHES.map(([k, label, say]) => (
           <Toggle key={k} label={label} description={idle(k) ?? say} value={g[k] as boolean} onChange={(on) => set(k, on)} isDisabled={busy || !!idle(k)} />
         ))}
+      </Details>
+      <Divider />
+      <Details title="Explore 3D" icon={Footprints} hue="teal">
+        <Pick label="Look speed" names={LOOK_SPEEDS} value={s.comfort.look} onChange={(look) => actions.setComfort({ ...s.comfort, look })} />
+        <Pick label="Field of view" names={VIEWS} value={s.comfort.view} onChange={(view) => actions.setComfort({ ...s.comfort, view })} />
       </Details>
       {!touch && <>
         <Divider />

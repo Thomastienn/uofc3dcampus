@@ -9,10 +9,10 @@ import { tagDeclutter } from "./declutter.ts";
  *  `covered`: it gave way to another tag (declutter.ts); `drawnX`, `drawnY`, `z`: where its element was last put, and its z-index (0: due a new one). */
 export interface Tag { o: CSS2DObject; el: HTMLElement; on: boolean; x: number; y: number; d: number; covered: boolean; drawnX: number; drawnY: number; z: number }
 
-/** Returns the render. Places stay placeGap px apart (phones). */
-export function tagLayer(labels: CSS2DRenderer, scene: THREE.Scene, placeGap: number) {
+/** Returns the render. Places stay placeGap px apart (phones); size: the tags', 1 as designed. */
+export function tagLayer(labels: CSS2DRenderer, scene: THREE.Scene, placeGap: number, size = () => 1) {
   const known = new WeakMap<CSS2DObject, Tag>(), at = new THREE.Vector3(), eye = new THREE.Vector3(), vp = new THREE.Matrix4();
-  let tags: Tag[] = [], tree = -1;
+  let tags: Tag[] = [], tree = -1, scale = 1;
   /** The tags in the scene, found again only when something joined or left it. */
   function find() {
     const was = new Set(tags);
@@ -43,7 +43,7 @@ export function tagLayer(labels: CSS2DRenderer, scene: THREE.Scene, placeGap: nu
       if (style.visibility !== visibility) style.visibility = visibility;
       if (!t.covered) drawn.push(t);
       else if (((t.z = 0), !Number.isNaN(t.drawnX))) continue;
-      if (t.x !== t.drawnX || t.y !== t.drawnY) style.transform = `translate(-50%, -50%) translate(${(t.drawnX = t.x)}px, ${(t.drawnY = t.y)}px)`;
+      if (t.x !== t.drawnX || t.y !== t.drawnY) style.transform = `translate(-50%, -50%) translate(${(t.drawnX = t.x)}px, ${(t.drawnY = t.y)}px)${scale === 1 ? "" : ` scale(${scale})`}`;
     }
     let below = 0;
     for (let i = drawn.length - 1; i >= 0; i--) {
@@ -52,10 +52,17 @@ export function tagLayer(labels: CSS2DRenderer, scene: THREE.Scene, placeGap: nu
       below = t.z;
     }
   }
-  const declutter = tagDeclutter(placeGap, draw);
+  let declutter = tagDeclutter(placeGap, draw);
 
   return (camera: THREE.Camera) => {
     if (tree !== treeChanges()) (tree = treeChanges()), find();
+    if (scale !== size()) { // each tag put and measured again
+      scale = size();
+      labels.domElement.style.setProperty("--tag-scale", String(scale));
+      for (const t of tags) t.drawnX = NaN;
+      declutter.stop();
+      declutter = tagDeclutter(placeGap, draw);
+    }
     camera.updateMatrixWorld();
     vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     eye.setFromMatrixPosition(camera.matrixWorld);

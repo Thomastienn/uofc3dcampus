@@ -120,7 +120,7 @@ components:
 
 Start on a tilted 3D map of campus, on a phone on the flat 2D one, which draws less for the battery; once someone picks 2D or 3D, that is where they start. Search sits at the top, the selected place opens in a card or phone sheet, and the floor switcher sits on the right. Layers and Locate me share a card at bottom right with the 2D or 3D button, with zoom, compass and weather beside them where there is room. Explore 3D swaps these controls for a first-person view with its own search and map.
 
-The Astryx neutral theme uses route orange for primary actions and the paths they start. With Scenery on, the overlay follows the scene's clock. Cards turn dark at night and gray fills take a hint of the season. With Scenery off the overlay stays light and neutral.
+The Astryx neutral theme uses route orange for primary actions and the paths they start. The Theme setting makes the overlay light or dark; on Auto, its default, it follows the scene's clock: with Sky and seasons on, cards turn dark at night and gray fills take a hint of the season, and with it off the overlay stays light and neutral. Light and Dark reach the map too: with Sky and seasons off its colours stay or dim to a blue dusk (`viewer/src/lighting/plainLight.ts`), with it on an Auto time of day turns to noon or night.
 
 **Key Characteristics:**
 - Elevated cards over a full-bleed map.
@@ -232,8 +232,11 @@ A 22rem dialog on every screen: four kinds as big tiles, a Disc over two or thre
 ### Settings & Defaults
 Use a 30rem dialog on desktop and a tall bottom sheet on phones. Map, Models, Graphics and About separate common controls from detail. Summarize collapsed sections with the current choice or enabled count. Keep On the map open on the Map tab. Every tab is a list of rows under dividers: a Disc, the name, then its control or a fold. A group that is off says why once, above or under its controls. Sources are rows that open their link, in folds.
 
-- **Graphics** defaults to Very low on every device, to keep the map smooth and the focus on finding places. Auto stays at Very low on phones; on desktop it starts at High, reuses a learned level and steps down if movement stays slow. Low holds scenery still. Very low switches Scenery off. Very low in 2D is a plain flat map, to spare the battery: no shadows, hills or roof shapes, each building one even colour with a thin blue-gray line round it. Keep individual adjustments under Advanced graphics.
-- **Time of day** and **Season** default to Auto, which follows Calgary's clock, calendar and weather. Users can pin a particular light or season. Disable these choices and explain why when Scenery is off.
+- **Graphics** defaults to Very low on every device, to keep the map smooth and the focus on finding places. Auto stays at Very low on phones; on desktop it starts at High, reuses a learned level and steps down if movement stays slow. Low holds scenery still. Very low switches Sky and seasons, Textures and Scenery off; each is a switch of its own, so one can be on alone. Very low in 2D is a plain flat map, to spare the battery: no shadows, hills or roof shapes, each building one even colour with a thin blue-gray line round it. Trees, Parked cars and Traffic stand under Scenery; keep the other adjustments under Advanced graphics.
+- **Time of day** and **Season** default to Auto, which follows Calgary's clock, calendar and weather. Users can pin a particular light or season, and a **Weather** for the map alone: the weather pill and routes keep the real one, and so does the snow on the ground. Disable these choices and explain why when Sky and seasons is off.
+- **Theme** is the first row of the Map tab: Auto, Device (as the phone or computer is set), Light or Dark, at every graphics level.
+- **Label size** (Small, Normal, Large) heads the Labels fold. **Look speed** and **Field of view** are for Explore 3D, in Graphics.
+- Every setting is kept for the next visit. **Reset settings** ends the Map tab and asks for a second tap.
 
 ### Cards / Containers
 - **Corner Style:** container radius.

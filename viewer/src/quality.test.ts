@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { autoPilot, frameSampler, graphicsOf, lower, presetOf, PRESETS, readAuto, readGraphics, readPhone, readQuality, startLevel, tierUrl } from "./quality.ts";
+import { autoPilot, bareMap, frameSampler, graphicsOf, lower, plainCity, presetOf, PRESETS, readAuto, readGraphics, readPhone, readQuality, startLevel, tierUrl } from "./quality.ts";
 
 test("the URL wins over the saved setting; junk falls back to very low", () => {
   assert.equal(readQuality("?dev&quality=low", "high"), "low");
@@ -94,4 +94,19 @@ test("saved custom settings read back over high's; junk and wrong types fall bac
   assert.deepEqual(readGraphics(JSON.stringify({ trees: "all", motion: false })), { ...PRESETS.high, motion: false });
   assert.deepEqual(readGraphics("{nope"), PRESETS.high);
   assert.deepEqual(readGraphics(null), PRESETS.high);
+});
+
+test("custom settings saved when Scenery stood for the sky and textures too keep the look they had", () => {
+  const { sky, textures, shadows, ...old } = PRESETS.verylow;
+  assert.deepEqual(readGraphics(JSON.stringify(old)), PRESETS.verylow);
+  assert.deepEqual(readGraphics(JSON.stringify({ ...old, scenery: true })), { ...PRESETS.verylow, scenery: true, sky: true, textures: true });
+  assert.deepEqual(readGraphics(JSON.stringify({ ...PRESETS.verylow, scenery: true })), { ...PRESETS.verylow, scenery: true });
+});
+
+test("the plain city stands while no building needs its model; the bare map has no sky or scenery either", () => {
+  const on = (o: Partial<typeof PRESETS.low>) => [plainCity({ ...PRESETS.verylow, ...o }), bareMap({ ...PRESETS.verylow, ...o })];
+  assert.deepEqual(on({}), [true, true]);
+  assert.deepEqual(on({ sky: true }), [true, false]);
+  assert.deepEqual(on({ scenery: true }), [true, false]);
+  assert.deepEqual(on({ textures: true }), [false, false]);
 });

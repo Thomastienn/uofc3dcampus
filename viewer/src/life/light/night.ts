@@ -1,4 +1,4 @@
-// Night on every level but very low: lit rooms behind the windows, glowing street-lamp heads and their light on what stands under them.
+// Night, with Sky and seasons on: lit rooms behind the windows, glowing street-lamp heads and their light on what stands under them.
 // No real lights and no bloom: shader edits, all scaled by one shared night uniform.
 import * as THREE from "three";
 import { LAMPLIGHT, ROOMS } from "../../../../city/web/src/night.glsl.js";
@@ -13,7 +13,7 @@ import { SWITCH } from "./windows/rooms";
 /** How bright a lit room and the ground right under a lamp are, in the scene's light. */
 const WINDOW = "1.9", LAMP = "1.4";
 
-/** 0 by day (and always on very low), 1 at night; every edit here reads it. */
+/** 0 by day (and always with Sky and seasons off), 1 at night; every edit here reads it. */
 export const dark = { value: 0 };
 /** Declare cfNight once: a trim-atlas lamp gets both the surface and the lamp edit. */
 const decl = (frag: string) => (frag.includes("uniform float cfNight;") ? frag : frag.replace("#include <common>", "#include <common>\nuniform float cfNight;"));
@@ -89,7 +89,7 @@ export function night(st: Stage) {
     });
   });
   const update = () => {
-    dark.value = st.graphics().scenery ? 1 - daylight(sunAt(lookDate()).elevation) : 0;
+    dark.value = 1 - daylight(sunAt(lookDate()).elevation);
     st.redraw();
   };
   update();

@@ -76,7 +76,7 @@ export function campusScene(ground: (x: number, z: number) => number) {
     },
     add(b: Built) {
       built.set(b.id, b);
-      for (const f of b.floors) owner.set(f, b);
+      for (const f of b.floors) owner.set(f, b), (f.group.position.y = f.y * explode);
     },
     buildings: () => built.values(),
     ids: () => built.keys(),
