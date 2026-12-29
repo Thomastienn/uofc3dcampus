@@ -5,7 +5,7 @@ import type { Credit, PointKind } from "../map/places/amenities";
 import type { Facts } from "../campus/facts/facts";
 import type { MapMode } from "../campus/modes/mapModes.ts";
 import type { Parking } from "../map/places/parking/parking";
-import type { PlaceKind } from "../map/places/places";
+import type { PlaceKind, Tip } from "../map/places/places";
 import type { Wording } from "../map/places/query/load.ts";
 import type { Prefs } from "../route/nav";
 import type { RouteOption } from "../route/options.ts";
@@ -51,7 +51,7 @@ export interface RoomRef {
 
 /** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */
 export interface PoiRef {
-  kind: "stop" | "station" | "lot" | "loop" | "closed" | "water" | "microwave" | "elevator" | "here" | "entrance" | "count" | PlaceKind | PointKind; // entrance: a building's way in, where a walk to the building ends
+  kind: "stop" | "station" | "lot" | "loop" | "closed" | "water" | "elevator" | "here" | "entrance" | "count" | PlaceKind | PointKind; // entrance: a building's way in, where a walk to the building ends
   name: string;
   /** What it is, e.g. "Bus stop 5408 · Routes 9, 20". */
   sub: string;
@@ -71,6 +71,8 @@ export interface PoiRef {
   placeId?: string;
   /** Where it was read from: the `what` of one of UIState.credits. */
   credit?: string;
+  /** Something useful about it that most people do not know. */
+  tip?: Tip;
   /** A walking loop's line, [x, z] (map/places/loops.ts draws it); x and z are a point on it. A closed area's outline too (closedAreas.ts). */
   path?: [number, number][];
 }

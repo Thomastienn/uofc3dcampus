@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { fromCampusIso } from "./campus/facts/hours/hours.ts";
 import type { CampusScene } from "./campus/scene";
-import { placeRef, type Places } from "./map/places/places.ts";
+import { LITTLE_KNOWN, placeRef, type Places } from "./map/places/places.ts";
 import { words } from "./map/places/query/match.ts";
 import { readVectors, type Vectors } from "./map/places/query/meaning.ts";
 import { needFinder, type Needs, type Phrases } from "./map/places/query/needs.ts";
@@ -82,7 +82,7 @@ test("equal matches list nearest first; query words match across name, category 
 test("a category word lists its whole kind nearest first, whatever their names say", () => {
   const w = campusSearch(campus, () => ({ x: 0, z: 0 }));
   const water = (name: string, x: number) => ({ name, floorId: null, x, z: 0, floorConfirmed: true, source: "" });
-  w.setAmenities({ formatVersion: 1, credits: [], allGender: [], gendered: [], microwave: [],
+  w.setAmenities({ formatVersion: 1, credits: [], allGender: [], gendered: [],
     water: [water("Water fountain", 300), water("Bottle refill station", 10), water("Water tap", 200), water("Bottle refill station", 100)] });
   const xs = (q: string) => w.search(q).map((h) => (h as PoiRef).x);
   assert.deepEqual(xs("water"), [10, 100, 200, 300]);
@@ -129,7 +129,7 @@ test("places, washrooms and buildings are found by what OpenStreetMap says of th
 test("doors, benches and bike racks are found by kind, and a door by its building", () => {
   const w = campusSearch(campus, () => ({ x: 0, z: 0 }));
   const at = (kind: "door" | "bench" | "bike", x: number, b?: string) => ({ kind, x, z: 0, oid: x, ...(b && { b }) });
-  w.setAmenities({ formatVersion: 1, credits: [], allGender: [], gendered: [], microwave: [], water: [],
+  w.setAmenities({ formatVersion: 1, credits: [], allGender: [], gendered: [], water: [],
     points: [at("door", 90, "ES"), at("door", 20, "MH"), at("bench", 60), at("bench", 5), at("bike", 40)] });
   const found = (q: string) => w.search(q, true).map((h) => `${name(h)} ${(h as PoiRef).x}`);
   assert.deepEqual(found("automatic door"), ["Automatic door (MH) 20", "Automatic door (ES) 90"]);
@@ -169,13 +169,11 @@ test("ofKind lists every room and place of the kinds asked for, with no distance
   u.add([place("cafe", "Good Earth", "Café · ES floor 01", 80), place("food", "A&W", "Food · MSC floor 02", 250), place("study", "Open Area", "Study spot · 8 seats", 10)]);
   const kinds = (...k: Parameters<typeof u.ofKind>[0]) => u.ofKind(k).map((x) => [spotName(x), "kind" in x ? x.sub : x.note]);
   assert.deepEqual(kinds("washroom"), [["ES 170", "Washroom · gender not listed"]]);
-  assert.deepEqual(kinds("allGender", "water", "microwave"), [], "no amenities.json: no source says");
+  assert.deepEqual(kinds("allGender", "water"), [], "no amenities.json: no source says");
   u.setAmenities({ formatVersion: 1, credits: [], allGender: [{ b: "ES", room: "170" }], gendered: [],
-    water: [{ name: "Bottle refill", floorId: null, x: 5, z: 0, floorConfirmed: true, source: "" }], microwave: [{ b: "MH", note: "2nd floor food court" }, { b: "XX", note: "not loaded" }] });
+    water: [{ name: "Bottle refill", floorId: null, x: 5, z: 0, floorConfirmed: true, source: "" }] });
   assert.deepEqual(kinds("allGender"), [["ES 170", "All-gender washroom"]]);
   assert.deepEqual(kinds("water"), [["Bottle refill", "Drinking water · outdoors"]]);
-  const [mw] = u.ofKind(["microwave"]) as PoiRef[];
-  assert.deepEqual([u.ofKind(["microwave"]).length, mw.name, mw.sub, mw.within, mw.x], [1, "Microwaves (MH)", "Microwaves · MacEwan Hall · 2nd floor food court", "MH", 200]);
   assert.deepEqual(kinds("food", "cafe").map((x) => x[0]), ["Good Earth", "A&W"]);
   assert.deepEqual(kinds("study"), [["Open Area", "Study spot · 8 seats"]]);
 });
@@ -222,20 +220,21 @@ test("what people type lists the place they mean first", () => {
     place("station", "University station", "Train station", 500), place("lot", "Lot 4", "Parking · Annual permit", 5), place("lot", "Lot 62", "Parking · Hourly", 230)]);
   for (const [q, first] of Object.entries({
     library: "TFDL", lib: "TFDL", libary: "TFDL", libraries: "TFDL", "where is the library": "TFDL", tfdl: "TFDL", "tfdl 3rd floor": "TFDL",
-    "mac hall": "MSC", "macewan hall": "MH", math: "MS", law: "Bennett Jones Law Library", art: "AB", haskayne: "SH", nursing: "PF", "computer science": "ICT", "admin building": "AD",
+    "mac hall": "MSC", "macewan hall": "MH", math: "MS", law: "Bennett Jones Law Library", haskayne: "SH", nursing: "PF", "computer science": "ICT", "admin building": "AD",
     health: "Health and Wellness Clinic", clinic: "Health and Wellness Clinic", doctor: "Health and Wellness Clinic", wellness: "Health and Wellness Clinic",
     security: "Campus Security", registrar: "Enrolment Services", "career services": "Centre for Career and Personal Development",
     "lost and found": "Info Centre / Lost & Found", printer: "Campus Print Shop", daycare: "University Child Care Centre", bookstore: "UCalgary Bookstore",
     tims: "Tim Hortons", timmies: "Tim Hortons", timmys: "Tim Hortons", "a&w": "A&W", "a & w": "A&W", "a and w": "A&W", su: "Students' Union Office", "su office": "Students' Union Office", gsa: "ES", cpsc: "ICT",
     counselling: "Health and Wellness Clinic", pharmacist: "I.D.A. Varsity Pharmacy", advisor: "SB", "student id": "Campus Service Centre: Unicard, parking (International House)", "it help": "IT Support Centre",
-    "info desk": "Info Centre / Lost & Found", "prayer room": "MSC", "campus tours": "HNSC", geology: "ES", shower: "KNA", mail: "Post box", textbooks: "UCalgary Bookstore",
+    "info desk": "Info Centre / Lost & Found", "prayer room": "MSC", "campus tours": "HNSC", geology: "ES", shower: "Private shower rooms (KNA 107W, 108W)", mail: "Post box", textbooks: "UCalgary Bookstore",
     tdfl: "TFDL", kinseology: "KNA", "place to eat": "Good Earth Coffeehouse", "where can i eat late": "Good Earth Coffeehouse", hungry: "Good Earth Coffeehouse", ctrain: "University station", "visitor parking": "Lot 62", "hunter hub": "Hunter Hub",
   })) assert.equal(name(u.search(q)[0]), first, q);
+  assert.equal(name(u.search("art").find((h) => (h as PoiRef).kind !== "art")!), "AB", "after the works of art themselves");
   for (const q of ["quiet study", "nap", "where can i nap"]) assert.match(name(u.search(q)[0]), /^Sensory-friendly room/, q);
   assert.equal((u.search("study")[0] as PoiRef).kind, "study", "study alone is not the quiet rooms");
   assert.deepEqual(u.search("math help"), [], "a building and a word that only goes with another name nothing");
-  assert.deepEqual(u.search("charger"), []);
-  assert.match((u.search("shower")[0] as { sub: string }).sub, /^KNA · Members' showers/, "whose they are, before a narrow row cuts it off");
+  assert.deepEqual(u.search("charger").map(name), ["Gallagher Library"], "it lends them; not the changing tables");
+  assert.match((u.search("shower")[0] as { sub: string }).sub, /^Members' showers · KNA/, "whose they are, before a narrow row cuts it off");
   assert.deepEqual(u.search("math").map(name).filter((n) => n === "MF"), [], "math is not Material Handling");
   assert.deepEqual(u.search("mac hall").map(name).filter((n) => n === "MF"), []);
   assert.deepEqual(u.search("a&w").map(name), ["A&W"], "and no other");
@@ -248,12 +247,21 @@ test("what people type lists the place they mean first", () => {
   }
 });
 
+test("a place is found by its tip, and all that have one by the shortcut's words", () => {
+  const u = real(), names = (q: string) => u.closest(q, true, true).map(name);
+  for (const [q, n] of [["kettle", "Writing Symbols Lodge"], ["ukulele", "Music and Sound Makerspace"], ["nap pod", "Nap pods"], ["microwave engineering", "Microwave (Engineering lounge)"]]) assert.equal(names(q)[0], n, q);
+  assert.equal(names("schulich makerspace")[0], "Makerspace HQ");
+  assert.ok(names("microwave").every((n) => n.startsWith("Microwave")), "every microwave, and nothing else");
+  const tips = (read("places.json") as Places).places.filter((p) => p.tip);
+  assert.equal(names(LITTLE_KNOWN).length, tips.length);
+});
+
 test("closest: what matches the most words when nothing matches them all, by whole words; search itself never guesses", () => {
   const u = real();
   assert.deepEqual(u.search("quiet library food"), []);
   assert.ok(u.closest("quiet library food").length > 0);
   assert.equal(name(u.closest("library fireplace")[0]), "TFDL");
-  assert.equal(name(u.closest("library nap pods")[0]), "Sensory-friendly room (TFDL 160G)", "two of the words");
+  assert.equal(name(u.closest("library nap pods")[0]), "Nap pods", "two of the words");
   assert.deepEqual(u.closest("hotel alma"), [], "not the Amazon Locker");
   assert.deepEqual(u.closest("library").map(name), u.search("library").map(name));
 });

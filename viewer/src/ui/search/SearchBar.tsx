@@ -81,7 +81,6 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   }
   function open(t: Topic) {
     if ("open" in t) return done(), t.open === "dates" ? opens.onDates(null) : t.open === "notices" ? opens.onNotices() : t.open === "clubs" ? opens.onClubs("") : t.open === "programs" ? opens.onPrograms(null) : t.open === "awards" ? opens.onAwards("") : t.open === "work" ? opens.onWork() : t.open === "courses" ? opens.onCourses() : t.open === "book" ? opens.onBook() : t.open === "staff" ? opens.onStaff("") : t.open === "events" ? onEvents() : t.open === "notes" ? onNotes() : onNearest();
-    if ("ask" in t) return ask(t.ask);
     // a route's panel stays over the list of pins: its places as results then
     if (s.route) return ask(t.pins);
     actions.clearPlace(); // its card would cover the list too

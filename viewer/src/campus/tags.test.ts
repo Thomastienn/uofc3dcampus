@@ -69,7 +69,7 @@ test("an automatic door has no tag over its model until it is picked, and then a
     const st = { scene, camera: new THREE.PerspectiveCamera(), controls: { addEventListener() {} }, y: () => 0, redraw() {} } as unknown as Stage;
     const tags = campusTags(st, { current: null } as unknown as CampusScene, undefined, { hit: () => null });
     const door = { kind: "door" as const, x: 1, z: 2, near: "KNA" };
-    tags.amenities({ water: [], microwave: [], points: [door, { kind: "bike", x: 5, z: 6 }] } as unknown as Amenities);
+    tags.amenities({ water: [], points: [door, { kind: "bike", x: 5, z: 6 }] } as unknown as Amenities);
     assert.deepEqual(scene.children[0].children.map((o) => [o.position.x, o.visible]), [[5, true]]);
     const p = pointRef(door);
     tags.pin(p, p.name, scene, p.x, 9, p.z);
@@ -151,7 +151,7 @@ test("a click on a model with a card gives its place, over a building close besi
       assert.deepEqual(tap({ id: null, model: code }), { tag: false, poi: null, id: null });
       assert.deepEqual(tap({ id: "TI", model: code }), { tag: false, poi: null, id: "TI" });
     }
-    tags.amenities({ closed: [{ note: "Lot 1 closed", ring: [[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]] }], water: [], microwave: [] } as unknown as Amenities);
+    tags.amenities({ closed: [{ note: "Lot 1 closed", ring: [[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]] }], water: [] } as unknown as Amenities);
     assert.equal(tap({ id: null, model: "BR_ES_MS" }).poi?.name, "Lot 1 closed");
     assert.equal(tap({ id: null, model: "KA" }).poi, places[0]);
     assert.equal(tap({ id: "TI", model: "BR_ES_MS" }).poi, null);

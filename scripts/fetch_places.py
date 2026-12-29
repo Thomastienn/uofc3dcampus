@@ -9,10 +9,11 @@ Study spots (kind "study") are every row of the map's Study Spaces layer open to
 whole row in "attrs" (CAPACITY: seats, NOTES: type).
 A curated place with an entry in places_list.py ABOUT has its "type" and "note" (its hours or whereabouts, as its source states them).
 Rooms and hours are those its page has now, and a credit has "changed" where its page no longer says all we took from it (data/page_facts.json).
+A place most people do not know something about has "tip": its text, its source and, for a student's word, the month it was written (places_tips.py).
 x, z are world metres in the viewer's frame. precision, best first:
 - room: the printed room number is the Space.label of exactly one room in data/<b>.json; x, z = its centroid.
 - point: a map or OSM point inside the main campus grounds or a UCalgary building. floorId only when a source states the floor.
-- building: the building's centre from data/layout.json, or a residence's middle for its laundry (places_list.py LAUNDRY).
+- building: the building's centre from data/layout.json, or a residence's middle for its laundry (places_list.py LAUNDRY) or lounge.
 A place with none of the three is dropped.
 credits: each source with the day it was read; a place's "source" is the "what" of its credit.
 """
@@ -35,6 +36,7 @@ from osm_places import osm_entries  # noqa: E402
 import page_facts  # noqa: E402
 from places_list import LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
 from places_printed import told  # noqa: E402
+from places_tips import TIP_SOURCES, TIPS, tip  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -140,7 +142,7 @@ def locate(entry, campus, latlons, on_campus):
             continue
         (x, z), = to_world([[lat, lon]])
         at = building_of(x, z, b, level, campus.shapes, campus.plan_has)
-        points.append(place(at, campus.floor(at, level), None, x, z, "building" if src == "laundry" else "point", src))
+        points.append(place(at, campus.floor(at, level), None, x, z, "building" if src in ("laundry", "tip-firstyear") else "point", src))
     if points:
         return points
     if campus.layout.get(b, {}).get("status") == "placed":
@@ -217,10 +219,14 @@ def main():
     places += [osm_place(*e, campus) for e in found]  # last, so the ids of the others stay (data/interiors names them)
     notes += skipped
     today = date.today().isoformat()
-    credits = [{"what": w, "source": s, "url": u, **({"read": today} if k in LIVE else page_facts.seen(facts, u, READ_LATER.get(k, PAGES_READ)))}
+    credits = [{"what": w, "source": s, "url": u, **({"read": today} if k in LIVE else (page_facts.seen_own if k in TIP_SOURCES else page_facts.seen)(facts, u, READ_LATER.get(k, PAGES_READ)))}
                for k, (w, s, u) in SOURCES.items()]  # position and fact sources
+    for p in unique_ids(places):
+        if said := tip(p["id"]):
+            p["tip"] = said
+    notes += [f"tip with no place: {pid}" for pid in TIPS.keys() - {p["id"] for p in places}]
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
-    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "note", "osm", "picked", "attrs") if k in p} for p in unique_ids(places)]}
+    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "note", "tip", "osm", "picked", "attrs") if k in p} for p in places]}
     (DATA / "places.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 
     listed = {(r[1], r[2]) for r in (p[5] for p in PLACES) if r and r[0] == "map"}

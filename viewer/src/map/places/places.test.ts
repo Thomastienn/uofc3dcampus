@@ -52,6 +52,17 @@ test("a place's note, its hours or whereabouts, comes before where it is", () =>
   assert.equal(placeRef(calm).sub, "Calm, quiet space · 10:00 to 19:00, days not stated · TFDL floor 01, room 160G");
 });
 
+test("every tip names a credit, and a student's word its month", () => {
+  const { credits, places } = JSON.parse(readFileSync(new URL("../../../../data/places.json", import.meta.url), "utf8")) as Places;
+  const tips = places.flatMap((p) => p.tip ?? []);
+  assert.ok(tips.length);
+  for (const t of tips) {
+    const c = credits.find((x) => x.what === t.source);
+    assert.ok(c, t.text);
+    assert.equal(/reddit\.com/.test(c.url), !!t.heard, t.text);
+  }
+});
+
 test("a place known only by its building says so: a walk there ends at a way in", () => {
   assert.equal(placeRef(place({ b: "EDC", floorId: null, precision: "building" })).within, "EDC");
   assert.equal(placeRef(place({})).within, undefined);

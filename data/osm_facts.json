@@ -1560,6 +1560,23 @@
    },
    "edited": "2024-10-02"
   },
+  "HNSC 111W": {
+   "osm": "n12216643608",
+   "tags": {
+    "access": "yes",
+    "amenity": "toilets",
+    "fee": "no",
+    "female": "no",
+    "gender_segregated": "yes",
+    "indoor": "room",
+    "level": "1",
+    "male": "yes",
+    "toilets:disposal": "flush",
+    "unisex": "no",
+    "wheelchair": "yes"
+   },
+   "edited": "2024-10-02"
+  },
   "HNSC 117W": {
    "osm": "n12216643609",
    "tags": {
@@ -2301,23 +2318,6 @@
       "wheelchair": "yes"
      },
      "edited": "2026-05-30"
-    },
-    {
-     "osm": "n12216643608",
-     "tags": {
-      "access": "yes",
-      "amenity": "toilets",
-      "fee": "no",
-      "female": "no",
-      "gender_segregated": "yes",
-      "indoor": "room",
-      "level": "1",
-      "male": "yes",
-      "toilets:disposal": "flush",
-      "unisex": "no",
-      "wheelchair": "yes"
-     },
-     "edited": "2024-10-02"
     }
    ]
   },

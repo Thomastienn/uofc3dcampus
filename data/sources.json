@@ -130,7 +130,7 @@
    ],
    "script": "scripts/fetch_amenities.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-29"
   },
   {
    "name": "UCalgary Map For All: Washrooms layer",
@@ -140,7 +140,7 @@
    ],
    "script": "scripts/fetch_amenities.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-29"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -160,7 +160,7 @@
    ],
    "script": "scripts/fetch_amenities.py",
    "licence": null,
-   "fetched": "2026-12-11"
+   "fetched": "2026-12-29"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -170,17 +170,7 @@
    ],
    "script": "scripts/fetch_amenities.py",
    "licence": "ODbL 1.0",
-   "fetched": "2026-12-11"
-  },
-  {
-   "name": "UCalgary News: Food Insecurity and Campus Resources",
-   "url": "https://news.ucalgary.ca/news/food-insecurity-and-campus-resources",
-   "gives": [
-    "Microwaves"
-   ],
-   "script": "scripts/fetch_amenities.py",
-   "licence": null,
-   "fetched": null
+   "fetched": "2026-12-29"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -200,7 +190,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-28"
+   "fetched": "2026-12-29"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -210,7 +200,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": "ODbL 1.0",
-   "fetched": "2026-12-28"
+   "fetched": "2026-12-29"
   },
   {
    "name": "University of Calgary Food Services",
@@ -246,7 +236,8 @@
    "name": "UCalgary Active Living: UCalgary students",
    "url": "https://active-living.ucalgary.ca/memberships-drop/ucalgary-students",
    "gives": [
-    "Recreation facility rooms"
+    "Recreation facility rooms",
+    "Balls to borrow"
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
@@ -300,7 +291,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-28"
+   "fetched": "2026-12-29"
   },
   {
    "name": "UCalgary Libraries: Hours",
@@ -566,7 +557,8 @@
    "name": "UCalgary Faculty of Science: Collections Room",
    "url": "https://science.ucalgary.ca/about/faculty-office/collections-room",
    "gives": [
-    "Science Collections Room and its hours"
+    "Science Collections Room and its hours",
+    "Science collections for visitors"
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
@@ -861,6 +853,396 @@
    "script": "scripts/fetch_places.py",
    "licence": null,
    "fetched": "2026-12-28"
+  },
+  {
+   "name": "UCalgary Werklund School of Education: New Student FAQ 2026",
+   "url": "https://werklund.ucalgary.ca/sites/default/files/teams/16/New%20Student%20FAQ%202026_0.pdf",
+   "gives": [
+    "Microwaves"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary News, January 28, 2026: First-year lounge opens in International House",
+   "url": "https://ucalgary.ca/news/home-base-new-students-first-year-lounge-opens-international-house",
+   "gives": [
+    "First Year Lounge"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary News, December 17, 2021: Five things to do at the Writing Symbols Lodge",
+   "url": "https://arts.ucalgary.ca/news/five-things-do-ucalgary-writing-symbols-lodge",
+   "gives": [
+    "Writing Symbols Lodge kitchen"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary: Food security, Fresh Fruit Initiative",
+   "url": "https://www.ucalgary.ca/current-students/food-security",
+   "gives": [
+    "Free fruit"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary Women's Resource Centre: Our space",
+   "url": "https://ucalgary.ca/student-services/womens-centre/about-us/our-space",
+   "gives": [
+    "Rooms to nap, nurse or pump"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary Faculty of Science: Science Collaborative Space",
+   "url": "https://science.ucalgary.ca/current-students/undergraduate/student-experience/science-collaborative-space",
+   "gives": [
+    "Science Collaborative Space"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary Libraries: Frequently asked questions",
+   "url": "https://library.ucalgary.ca/frequently-asked-questions/question/213028",
+   "gives": [
+    "TFDL overnight"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "Students' Union, UCalgary: General resources",
+   "url": "https://su.ucalgary.ca/advocacy/generalresources/",
+   "gives": [
+    "Free pads, tampons and condoms"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary student blog: The best of UCalgary",
+   "url": "https://discover.ucalgary.ca/portal/thebestofcalgaryUofC1_blog",
+   "gives": [
+    "Couches to nap on"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary student blog: Landmarks",
+   "url": "https://discover.ucalgary.ca/portal/landmarks",
+   "gives": [
+    "Campus landmarks"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary Active Living: Access and inclusion",
+   "url": "https://active-living.ucalgary.ca/about-us/access-and-inclusion",
+   "gives": [
+    "Private shower rooms"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary Active Living: Olympic Oval",
+   "url": "https://active-living.ucalgary.ca/facilities/olympic-oval",
+   "gives": [
+    "Olympic Oval for students"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary Libraries: Video games",
+   "url": "https://libguides.ucalgary.ca/c.php?g=255275&p=1703080",
+   "gives": [
+    "Video games to borrow"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary Libraries: Equipment for loan",
+   "url": "https://libanswers.ucalgary.ca/faq/204332",
+   "gives": [
+    "Equipment to borrow"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary Libraries: A/V suites",
+   "url": "https://libguides.ucalgary.ca/guides/avsuites",
+   "gives": [
+    "Edit suites and piano"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "Schulich Makerspaces: HQ",
+   "url": "https://schulich.libguides.com/m2z/facilities/hq",
+   "gives": [
+    "Schulich Makerspace HQ"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "Schulich Makerspaces: Music & Sound",
+   "url": "https://schulich.libguides.com/m2z/facilities/music",
+   "gives": [
+    "Music and sound rooms"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary News, December 5, 2025: Whatever you need to create, create it in a makerspace",
+   "url": "https://www.ucalgary.ca/news/whatever-you-need-create-create-it-makerspace",
+   "gives": [
+    "Digital Design Lab"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "Nickle Galleries: Visit",
+   "url": "https://nickle.ucalgary.ca/visit",
+   "gives": [
+    "Nickle Galleries"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary Archives and Special Collections: Visit",
+   "url": "https://asc.ucalgary.ca/visit",
+   "gives": [
+    "Archives reading room"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary School of Creative and Performing Arts: 2026-27 season",
+   "url": "https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season",
+   "gives": [
+    "Free noon concerts"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary Libraries: Doucette Library guide",
+   "url": "https://libguides.ucalgary.ca/doucette",
+   "gives": [
+    "Doucette Library collections"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "Students' Union, UCalgary: Volunteer Tax Program",
+   "url": "https://su.ucalgary.ca/programs-services/student-programs/volunteer-tax-program/",
+   "gives": [
+    "Free tax filing"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "UCalgary: Campus Community Garden",
+   "url": "https://www.ucalgary.ca/commitments/get-involved/campus-community-garden",
+   "gives": [
+    "Community garden membership"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), September 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1n6q264/",
+   "gives": [
+    "Microwaves in ICT"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), February 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1inacin/",
+   "gives": [
+    "Microwave in Engineering"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), August 2026",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1w26a6o/",
+   "gives": [
+    "Microwaves in Mathison Hall"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), October 2023",
+   "url": "https://www.reddit.com/r/UCalgary/comments/17fhx7s/",
+   "gives": [
+    "Microwave in Scurfield Hall"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), March 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1j9sw3j/",
+   "gives": [
+    "Nap pods in Engineering"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), January 2024",
+   "url": "https://www.reddit.com/r/UCalgary/comments/19avtin/",
+   "gives": [
+    "Couches and chairs in Engineering"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), September 2026",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1wqe5ly/",
+   "gives": [
+    "Window desks in Earth Sciences"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), January 2026",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1qcj6bl/",
+   "gives": [
+    "Desks over the pool"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), September 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1nwepiv/",
+   "gives": [
+    "Desks in the Science Theatres basement"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), December 2023",
+   "url": "https://www.reddit.com/r/UCalgary/comments/18aeki4/",
+   "gives": [
+    "Kinesiology atrium"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), September 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1nm9php/",
+   "gives": [
+    "Law library tables"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), October 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1o01v9q/",
+   "gives": [
+    "Free books"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), January 2023",
+   "url": "https://www.reddit.com/r/UCalgary/comments/10lzulr/",
+   "gives": [
+    "Chargers to borrow"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), September 2024",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1fqvqs3/",
+   "gives": [
+    "Power packs to borrow"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
+   "name": "A student on Reddit (r/UCalgary), April 2024",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1c9o0an/",
+   "gives": [
+    "Ping-pong and pool tables"
+   ],
+   "script": "scripts/fetch_places.py",
+   "licence": null,
+   "fetched": "2026-12-29"
   },
   {
    "name": "University of Calgary Facilities, building pages",

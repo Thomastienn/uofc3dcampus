@@ -14,6 +14,7 @@ The source key is the page that states the building, floor or room.
 
 from campus_places import RESIDENCES, middle
 from places_clubs import CLUB_ABOUT, CLUB_SOURCES, CLUBS, CLUBS_READ
+from places_tips import TIP_ABOUT, TIP_PLACES, TIP_SOURCES, TIPS_READ
 
 UC = "https://www.ucalgary.ca"
 SU = "https://su.ucalgary.ca"
@@ -26,7 +27,7 @@ PAGES_READ = "2026-12-02"
 READ_LATER = {**{k: "2026-12-03" for k in ("gmaps", "printshop", "skate", "commitments")},  # pages added after the first reading
               **{k: "2026-12-18" for k in ("collections", "sensory", "kinstudy", "treadmills")},
               **{k: "2026-12-26" for k in ("ehs", "research", "labnext", "laundry")},
-              **{k: CLUBS_READ for k in CLUB_SOURCES}}
+              **{k: CLUBS_READ for k in CLUB_SOURCES}, **{k: TIPS_READ for k in TIP_SOURCES}}
 LIVE = ("map", "osm", "study")  # read again on each run of fetch_places.py
 # key -> (what, source, url). A place's "source" is the "what" of its credit.
 SOURCES = {
@@ -100,6 +101,7 @@ SOURCES = {
     "laundry": ("Residence laundry rooms", "UCalgary Residence Services: Laundry",
                 f"{UC}/ancillary/residence/current-residents/services/laundry"),
     **CLUB_SOURCES,
+    **TIP_SOURCES,
 }
 
 
@@ -291,7 +293,8 @@ PLACES = [
     room("Downtown Campus Security Desk", "service", "DTC", "01", None, "dtc-students"),
     room("Continuing Education Student Services", "service", "DTC", "02", None, "dtc-students"),
     room("Downtown Campus Student Study Centre", "service", "DTC", "04", "428", "dtc-students"),
-    *[room(name, "club", b, level, number, source) for name, b, level, number, source in CLUBS],  # last, so the ids of the others stay
+    *[room(name, "club", b, level, number, source) for name, b, level, number, source in CLUBS],
+    *TIP_PLACES,  # last, so the ids of the others stay
 ]
 
 CALM = "Calm, quiet space"
@@ -307,6 +310,7 @@ ABOUT = {
     "Treadmill desks (Taylor Family Digital Library)": {"note": "On the main and upper floors"},
     **{name: {"note": f"{rooms}, for residents"} for name, (_, rooms) in LAUNDRY.items()},
     **CLUB_ABOUT,
+    **TIP_ABOUT,
 }
 
 STUDY = "Study_Spaces"  # the map layer of SOURCES["study"]

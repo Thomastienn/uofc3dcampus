@@ -16,7 +16,8 @@ Built 2026-12-01. Script: `scripts/fetch_amenities.py` -> `data/amenities.json`.
 - **Water: 40 points** (34 UCalgary bottle refill stations, 6 OSM), all on the main campus grounds and
   all inside a building footprint. Only 3 have a confirmed floor (OSM `level:ref`); the other 37 are put
   on the building's ground floor as a guess (`floorConfirmed: false`).
-- **Microwaves: building level only** (MSC and ICT). No source gives the exact spot.
+- **Microwaves: building level only** (MSC and ICT). No source gives the exact spot. Since 2026-12-29 they are places of
+  their own, with more of them: `little-known.md`.
 - **No men's or women's washroom data** is stored.
 
 ## Sources

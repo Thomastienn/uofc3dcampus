@@ -30,6 +30,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
   const { canExplore, campus, drone, credits } = ui.get();
   const read = "kind" in place && credits.find((c) => c.what === place.credit)?.read;
   const seen = "kind" in place && place.kind === "closed" && closedAt(place.x, place.z)?.seen;
+  const tip = "kind" in place ? place.tip : undefined, heard = tip?.heard && credits.find((c) => c.what === tip.source)?.source;
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   return (
     <VStack gap={4}>
@@ -48,6 +49,10 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
           !onBack && !("kind" in place && place.within && !place.floorId) && { label: "Reach", hint: "See how far you can walk from here", icon: Waypoints, onClick: () => reach.open(place) },
           onBack && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },
         ]} />}
+        {tip && <VStack gap={0}>
+          <Text>{tip.text}</Text>
+          {heard && <Text type="supporting" color="secondary">{`${heard}. We have not checked it.`}</Text>}
+        </VStack>}
         <PlaceFacts place={place} />
         <PlaceNotices place={place} />
         {onSheet && !("kind" in place) && <SheetButton onClick={onSheet} />}

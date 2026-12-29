@@ -5,13 +5,13 @@
    "what": "Campus map points",
    "source": "University of Calgary Interactive Map (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
-   "read": "2026-12-28"
+   "read": "2026-12-29"
   },
   {
    "what": "OpenStreetMap points",
    "source": "© OpenStreetMap contributors, ODbL",
    "url": "https://www.openstreetmap.org/copyright",
-   "read": "2026-12-28"
+   "read": "2026-12-29"
   },
   {
    "what": "Food outlets",
@@ -65,7 +65,7 @@
    "what": "Study spots: seats and type",
    "source": "UCalgary Interactive Map: Study Spaces layer",
    "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer",
-   "read": "2026-12-28"
+   "read": "2026-12-29"
   },
   {
    "what": "Library service desk floor",
@@ -402,6 +402,252 @@
    "source": "NUTV",
    "url": "https://nutv.ca/contact/",
    "read": "2026-12-28"
+  },
+  {
+   "what": "Microwaves",
+   "source": "UCalgary Werklund School of Education: New Student FAQ 2026",
+   "url": "https://werklund.ucalgary.ca/sites/default/files/teams/16/New%20Student%20FAQ%202026_0.pdf",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "First Year Lounge",
+   "source": "UCalgary News, January 28, 2026: First-year lounge opens in International House",
+   "url": "https://ucalgary.ca/news/home-base-new-students-first-year-lounge-opens-international-house",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Writing Symbols Lodge kitchen",
+   "source": "UCalgary News, December 17, 2021: Five things to do at the Writing Symbols Lodge",
+   "url": "https://arts.ucalgary.ca/news/five-things-do-ucalgary-writing-symbols-lodge",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Free fruit",
+   "source": "UCalgary: Food security, Fresh Fruit Initiative",
+   "url": "https://www.ucalgary.ca/current-students/food-security",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Rooms to nap, nurse or pump",
+   "source": "UCalgary Women's Resource Centre: Our space",
+   "url": "https://ucalgary.ca/student-services/womens-centre/about-us/our-space",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Science Collaborative Space",
+   "source": "UCalgary Faculty of Science: Science Collaborative Space",
+   "url": "https://science.ucalgary.ca/current-students/undergraduate/student-experience/science-collaborative-space",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "TFDL overnight",
+   "source": "UCalgary Libraries: Frequently asked questions",
+   "url": "https://library.ucalgary.ca/frequently-asked-questions/question/213028",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Free pads, tampons and condoms",
+   "source": "Students' Union, UCalgary: General resources",
+   "url": "https://su.ucalgary.ca/advocacy/generalresources/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Couches to nap on",
+   "source": "UCalgary student blog: The best of UCalgary",
+   "url": "https://discover.ucalgary.ca/portal/thebestofcalgaryUofC1_blog",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Campus landmarks",
+   "source": "UCalgary student blog: Landmarks",
+   "url": "https://discover.ucalgary.ca/portal/landmarks",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Private shower rooms",
+   "source": "UCalgary Active Living: Access and inclusion",
+   "url": "https://active-living.ucalgary.ca/about-us/access-and-inclusion",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Olympic Oval for students",
+   "source": "UCalgary Active Living: Olympic Oval",
+   "url": "https://active-living.ucalgary.ca/facilities/olympic-oval",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Balls to borrow",
+   "source": "UCalgary Active Living: UCalgary students, drop-in",
+   "url": "https://active-living.ucalgary.ca/memberships-drop/ucalgary-students",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Video games to borrow",
+   "source": "UCalgary Libraries: Video games",
+   "url": "https://libguides.ucalgary.ca/c.php?g=255275&p=1703080",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Equipment to borrow",
+   "source": "UCalgary Libraries: Equipment for loan",
+   "url": "https://libanswers.ucalgary.ca/faq/204332",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Edit suites and piano",
+   "source": "UCalgary Libraries: A/V suites",
+   "url": "https://libguides.ucalgary.ca/guides/avsuites",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Schulich Makerspace HQ",
+   "source": "Schulich Makerspaces: HQ",
+   "url": "https://schulich.libguides.com/m2z/facilities/hq",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Music and sound rooms",
+   "source": "Schulich Makerspaces: Music & Sound",
+   "url": "https://schulich.libguides.com/m2z/facilities/music",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Digital Design Lab",
+   "source": "UCalgary News, December 5, 2025: Whatever you need to create, create it in a makerspace",
+   "url": "https://www.ucalgary.ca/news/whatever-you-need-create-create-it-makerspace",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Nickle Galleries",
+   "source": "Nickle Galleries: Visit",
+   "url": "https://nickle.ucalgary.ca/visit",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Archives reading room",
+   "source": "UCalgary Archives and Special Collections: Visit",
+   "url": "https://asc.ucalgary.ca/visit",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Science collections for visitors",
+   "source": "UCalgary Faculty of Science: Collections Room, for visitors",
+   "url": "https://science.ucalgary.ca/about/faculty-office/collections-room",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Free noon concerts",
+   "source": "UCalgary School of Creative and Performing Arts: 2026-27 season",
+   "url": "https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Doucette Library collections",
+   "source": "UCalgary Libraries: Doucette Library guide",
+   "url": "https://libguides.ucalgary.ca/doucette",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Free tax filing",
+   "source": "Students' Union, UCalgary: Volunteer Tax Program",
+   "url": "https://su.ucalgary.ca/programs-services/student-programs/volunteer-tax-program/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Community garden membership",
+   "source": "UCalgary: Campus Community Garden",
+   "url": "https://www.ucalgary.ca/commitments/get-involved/campus-community-garden",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Microwaves in ICT",
+   "source": "A student on Reddit (r/UCalgary), September 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1n6q264/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Microwave in Engineering",
+   "source": "A student on Reddit (r/UCalgary), February 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1inacin/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Microwaves in Mathison Hall",
+   "source": "A student on Reddit (r/UCalgary), August 2026",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1w26a6o/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Microwave in Scurfield Hall",
+   "source": "A student on Reddit (r/UCalgary), October 2023",
+   "url": "https://www.reddit.com/r/UCalgary/comments/17fhx7s/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Nap pods in Engineering",
+   "source": "A student on Reddit (r/UCalgary), March 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1j9sw3j/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Couches and chairs in Engineering",
+   "source": "A student on Reddit (r/UCalgary), January 2024",
+   "url": "https://www.reddit.com/r/UCalgary/comments/19avtin/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Window desks in Earth Sciences",
+   "source": "A student on Reddit (r/UCalgary), September 2026",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1wqe5ly/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Desks over the pool",
+   "source": "A student on Reddit (r/UCalgary), January 2026",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1qcj6bl/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Desks in the Science Theatres basement",
+   "source": "A student on Reddit (r/UCalgary), September 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1nwepiv/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Kinesiology atrium",
+   "source": "A student on Reddit (r/UCalgary), December 2023",
+   "url": "https://www.reddit.com/r/UCalgary/comments/18aeki4/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Law library tables",
+   "source": "A student on Reddit (r/UCalgary), September 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1nm9php/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Free books",
+   "source": "A student on Reddit (r/UCalgary), October 2025",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1o01v9q/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Chargers to borrow",
+   "source": "A student on Reddit (r/UCalgary), January 2023",
+   "url": "https://www.reddit.com/r/UCalgary/comments/10lzulr/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Power packs to borrow",
+   "source": "A student on Reddit (r/UCalgary), September 2024",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1fqvqs3/",
+   "read": "2026-12-29"
+  },
+  {
+   "what": "Ping-pong and pool tables",
+   "source": "A student on Reddit (r/UCalgary), April 2024",
+   "url": "https://www.reddit.com/r/UCalgary/comments/1c9o0an/",
+   "read": "2026-12-29"
   }
  ],
  "places": [
@@ -667,7 +913,12 @@
    "x": -93.4,
    "z": -9.0,
    "precision": "point",
-   "source": "Campus map points"
+   "source": "Campus map points",
+   "tip": {
+    "text": "Has a pool table.",
+    "source": "Ping-pong and pool tables",
+    "heard": "2024-04"
+   }
   },
   {
    "id": "just-chicken-mh",
@@ -907,7 +1158,12 @@
    "x": -105.8,
    "z": -50.9,
    "precision": "point",
-   "source": "Campus map points"
+   "source": "Campus map points",
+   "tip": {
+    "text": "What is left on the table by RBC is free to take: books, at times binders and notebooks.",
+    "source": "Free books",
+    "heard": "2025-10"
+   }
   },
   {
    "id": "dopamine-dreams-mh",
@@ -1291,7 +1547,11 @@
    "x": -406.0,
    "z": 109.1,
    "precision": "point",
-   "source": "Campus map points"
+   "source": "Campus map points",
+   "tip": {
+    "text": "Public skating and the indoor running track are included for students: bring your Unicard.",
+    "source": "Olympic Oval for students"
+   }
   },
   {
    "id": "olympic-oval-skate-shop-oo",
@@ -1315,7 +1575,11 @@
    "x": -173.1,
    "z": 81.3,
    "precision": "room",
-   "source": "Active Living Client Services"
+   "source": "Active Living Client Services",
+   "tip": {
+    "text": "Lends basketballs, volleyballs, soccer balls and footballs for free against your Unicard.",
+    "source": "Balls to borrow"
+   }
   },
   {
    "id": "taylor-family-digital-library-tfdl",
@@ -1327,7 +1591,11 @@
    "x": -0.6,
    "z": 64.8,
    "precision": "point",
-   "source": "Campus map points"
+   "source": "Campus map points",
+   "tip": {
+    "text": "Your Unicard opens it after closing time: swipe at the east or west door.",
+    "source": "TFDL overnight"
+   }
   },
   {
    "id": "bennett-jones-law-library-mfh",
@@ -1339,7 +1607,12 @@
    "x": 109.4,
    "z": 112.1,
    "precision": "room",
-   "source": "Bennett Jones Law Library"
+   "source": "Bennett Jones Law Library",
+   "tip": {
+    "text": "Anyone may use the tables, and nobody talks.",
+    "source": "Law library tables",
+    "heard": "2025-09"
+   }
   },
   {
    "id": "business-library-sh",
@@ -1363,7 +1636,11 @@
    "x": 251.9,
    "z": 164.6,
    "precision": "room",
-   "source": "Doucette Library"
+   "source": "Doucette Library",
+   "tip": {
+    "text": "Lends puppets, games, puzzles and robotics kits.",
+    "source": "Doucette Library collections"
+   }
   },
   {
    "id": "gallagher-library-es",
@@ -1375,7 +1652,12 @@
    "x": 50.9,
    "z": -218.3,
    "precision": "room",
-   "source": "Gallagher Library"
+   "source": "Gallagher Library",
+   "tip": {
+    "text": "A table of chargers to borrow, free.",
+    "source": "Chargers to borrow",
+    "heard": "2023-01"
+   }
   },
   {
    "id": "lab-next-makerspace-tfdl",
@@ -1387,7 +1669,11 @@
    "x": 3.2,
    "z": 63.8,
    "precision": "building",
-   "source": "Lab NEXT floor"
+   "source": "Lab NEXT floor",
+   "tip": {
+    "text": "Console games to borrow for a week. Check them out at the first-floor desk.",
+    "source": "Video games to borrow"
+   }
   },
   {
    "id": "student-success-centre-tfdl",
@@ -1399,7 +1685,11 @@
    "x": 3.2,
    "z": 63.8,
    "precision": "building",
-   "source": "Student Success Centre"
+   "source": "Student Success Centre",
+   "tip": {
+    "text": "Free fruit for students: apples and oranges, a new bowl each week.",
+    "source": "Free fruit"
+   }
   },
   {
    "id": "enrolment-services-hnsc",
@@ -1423,7 +1713,11 @@
    "x": -140.2,
    "z": -13.0,
    "precision": "room",
-   "source": "Health and Wellness Clinic"
+   "source": "Health and Wellness Clinic",
+   "tip": {
+    "text": "Free fruit for students: apples and oranges, a new bowl each week.",
+    "source": "Free fruit"
+   }
   },
   {
    "id": "student-accessibility-services-msc",
@@ -1435,7 +1729,11 @@
    "x": -112.1,
    "z": -17.2,
    "precision": "room",
-   "source": "Student Accessibility Services"
+   "source": "Student Accessibility Services",
+   "tip": {
+    "text": "Free fruit for students: apples and oranges, a new bowl each week.",
+    "source": "Free fruit"
+   }
   },
   {
    "id": "international-student-services-msc",
@@ -1447,7 +1745,11 @@
    "x": -150.5,
    "z": -3.1,
    "precision": "room",
-   "source": "International Student Services"
+   "source": "International Student Services",
+   "tip": {
+    "text": "Free fruit for students: apples and oranges, a new bowl each week.",
+    "source": "Free fruit"
+   }
   },
   {
    "id": "centre-for-career-and-personal-development-msc",
@@ -1471,7 +1773,11 @@
    "x": -135.2,
    "z": -26.1,
    "precision": "room",
-   "source": "Career and personal development"
+   "source": "Career and personal development",
+   "tip": {
+    "text": "Free fruit for students: apples and oranges, a new bowl each week.",
+    "source": "Free fruit"
+   }
   },
   {
    "id": "campus-security-msc",
@@ -1531,7 +1837,12 @@
    "x": -103.5,
    "z": -12.5,
    "precision": "point",
-   "source": "Campus map points"
+   "source": "Campus map points",
+   "tip": {
+    "text": "Lends power packs for a flat phone.",
+    "source": "Power packs to borrow",
+    "heard": "2024-09"
+   }
   },
   {
    "id": "info-centre-lost-found-msc",
@@ -1543,7 +1854,11 @@
    "x": -131.2,
    "z": -18.7,
    "precision": "room",
-   "source": "Campus map points"
+   "source": "Campus map points",
+   "tip": {
+    "text": "Free pads, tampons and condoms at the desk.",
+    "source": "Free pads, tampons and condoms"
+   }
   },
   {
    "id": "su-health-and-dental-plan-office-msc",
@@ -1593,7 +1908,11 @@
    "precision": "room",
    "source": "Clubs East and Clubs West",
    "type": "Student clubs",
-   "note": "Boardroom, meeting and study space, club lockers; no booking needed"
+   "note": "Boardroom, meeting and study space, club lockers; no booking needed",
+   "tip": {
+    "text": "Trained students file taxes for free here in tax season, for people under an income limit.",
+    "source": "Free tax filing"
+   }
   },
   {
    "id": "clubs-west-msc",
@@ -1856,7 +2175,11 @@
    "x": -148.3,
    "z": -23.5,
    "precision": "room",
-   "source": "Student service rooms"
+   "source": "Student service rooms",
+   "tip": {
+    "text": "Two private rooms to nap, nurse or pump. Everyone is welcome.",
+    "source": "Rooms to nap, nurse or pump"
+   }
   },
   {
    "id": "sexual-and-gender-based-violence-support-msc",
@@ -1894,7 +2217,11 @@
    "precision": "room",
    "source": "Science Collections Room and its hours",
    "type": "Fossils, minerals, plants and animals",
-   "note": "Mon to Fri 8:30 to 12:00 and 13:00 to 16:30"
+   "note": "Mon to Fri 8:30 to 12:00 and 13:00 to 16:30",
+   "tip": {
+    "text": "Curious visitors are welcome.",
+    "source": "Science collections for visitors"
+   }
   },
   {
    "id": "sensory-friendly-room-msc-450-msc",
@@ -2509,6 +2836,445 @@
    "note": "Campus television, Mon to Fri 9:00 to 16:00"
   },
   {
+   "id": "microwaves-ict-ict",
+   "name": "Microwaves (ICT)",
+   "kind": "microwave",
+   "b": "ICT",
+   "floorId": "ICT/F01",
+   "room": null,
+   "x": -28.6,
+   "z": -239.9,
+   "precision": "point",
+   "source": "Campus map points",
+   "tip": {
+    "text": "Four or five of them, by the Good Earth coffee shop.",
+    "source": "Microwaves in ICT",
+    "heard": "2025-09"
+   }
+  },
+  {
+   "id": "microwaves-macewan-student-centre-msc",
+   "name": "Microwaves (MacEwan Student Centre)",
+   "kind": "microwave",
+   "b": "MSC",
+   "floorId": null,
+   "room": null,
+   "x": -124.2,
+   "z": -21.6,
+   "precision": "building",
+   "source": "Microwaves"
+  },
+  {
+   "id": "microwave-engineering-lounge-eng",
+   "name": "Microwave (Engineering lounge)",
+   "kind": "microwave",
+   "b": "ENG",
+   "floorId": "ENG/F02",
+   "room": null,
+   "x": -141.6,
+   "z": -250.2,
+   "precision": "building",
+   "source": "Microwave in Engineering",
+   "tip": {
+    "text": "In the second-floor lounge. Which room that is, no source says.",
+    "source": "Microwave in Engineering",
+    "heard": "2025-02"
+   }
+  },
+  {
+   "id": "microwave-and-fridge-mth-100-mth",
+   "name": "Microwave and fridge (MTH 100)",
+   "kind": "microwave",
+   "b": "MTH",
+   "floorId": "MTH/F1",
+   "room": "100",
+   "x": 368.1,
+   "z": 161.1,
+   "precision": "room",
+   "source": "Microwaves in Mathison Hall",
+   "tip": {
+    "text": "A microwave and a fridge. The student who names this room names MTH 447 too.",
+    "source": "Microwaves in Mathison Hall",
+    "heard": "2026-08"
+   }
+  },
+  {
+   "id": "microwave-and-fridge-mth-447-mth",
+   "name": "Microwave and fridge (MTH 447)",
+   "kind": "microwave",
+   "b": "MTH",
+   "floorId": "MTH/F4",
+   "room": "447",
+   "x": 400.6,
+   "z": 156.9,
+   "precision": "room",
+   "source": "Microwaves in Mathison Hall",
+   "tip": {
+    "text": "A microwave and a fridge. The student who names this room names MTH 100 too.",
+    "source": "Microwaves in Mathison Hall",
+    "heard": "2026-08"
+   }
+  },
+  {
+   "id": "microwave-scurfield-student-lounge-sh",
+   "name": "Microwave (Scurfield student lounge)",
+   "kind": "microwave",
+   "b": "SH",
+   "floorId": "SH/F04",
+   "room": null,
+   "x": 364.1,
+   "z": 70.0,
+   "precision": "building",
+   "source": "Microwave in Scurfield Hall",
+   "tip": {
+    "text": "In the student lounge, SH 462, by the staff lounge. It may be meant for business students.",
+    "source": "Microwave in Scurfield Hall",
+    "heard": "2023-10"
+   }
+  },
+  {
+   "id": "first-year-lounge-international-house",
+   "name": "First Year Lounge (International House)",
+   "kind": "service",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "x": -202.1,
+   "z": 206.2,
+   "precision": "building",
+   "source": "First Year Lounge",
+   "type": "Lounge with a kitchen",
+   "tip": {
+    "text": "For first-year students: a small kitchen with a microwave and a fridge, across from the Campus Service Centre.",
+    "source": "First Year Lounge"
+   }
+  },
+  {
+   "id": "writing-symbols-lodge-msc",
+   "name": "Writing Symbols Lodge",
+   "kind": "service",
+   "b": "MSC",
+   "floorId": "MSC/F03",
+   "room": "390",
+   "x": -134.7,
+   "z": -51.4,
+   "precision": "room",
+   "source": "Writing Symbols Lodge kitchen",
+   "type": "Indigenous student centre",
+   "tip": {
+    "text": "Its Red Lodge lounge, for Indigenous students, has a fridge, microwave, toaster and kettle.",
+    "source": "Writing Symbols Lodge kitchen"
+   }
+  },
+  {
+   "id": "nap-pods-eng",
+   "name": "Nap pods",
+   "kind": "service",
+   "b": "ENG",
+   "floorId": "ENG/F03",
+   "room": null,
+   "x": -141.6,
+   "z": -250.2,
+   "precision": "building",
+   "source": "Nap pods in Engineering",
+   "type": "Place to nap",
+   "tip": {
+    "text": "Around the atrium, to book at schulich.libcal.com. Pods 5 to 8 are the quieter ones.",
+    "source": "Nap pods in Engineering",
+    "heard": "2025-03"
+   }
+  },
+  {
+   "id": "big-chairs-over-the-atrium-eng",
+   "name": "Big chairs over the atrium",
+   "kind": "study",
+   "b": "ENG",
+   "floorId": "ENG/F03",
+   "room": null,
+   "x": -141.6,
+   "z": -250.2,
+   "precision": "building",
+   "source": "Couches and chairs in Engineering",
+   "tip": {
+    "text": "On the east side of floors 3 and 4, facing the atrium.",
+    "source": "Couches and chairs in Engineering",
+    "heard": "2024-01"
+   }
+  },
+  {
+   "id": "couches-outside-the-theatres-ene-ene",
+   "name": "Couches outside the theatres (ENE)",
+   "kind": "study",
+   "b": "ENE",
+   "floorId": "ENE/F2",
+   "room": null,
+   "x": -173.1,
+   "z": -220.3,
+   "precision": "building",
+   "source": "Couches and chairs in Engineering",
+   "tip": {
+    "text": "Long enough to stretch out on. Quiet except when classes change.",
+    "source": "Couches and chairs in Engineering",
+    "heard": "2024-01"
+   }
+  },
+  {
+   "id": "couches-on-the-6th-floor-arts-building-ab",
+   "name": "Couches on the 6th floor (Arts Building)",
+   "kind": "study",
+   "b": "AB",
+   "floorId": "AB/F06",
+   "room": null,
+   "x": -10.6,
+   "z": 266.5,
+   "precision": "building",
+   "source": "Couches to nap on",
+   "tip": {
+    "text": "A quiet floor few people pass, good for a short nap.",
+    "source": "Couches to nap on"
+   }
+  },
+  {
+   "id": "sunny-window-desks-es",
+   "name": "Sunny window desks",
+   "kind": "study",
+   "b": "ES",
+   "floorId": "ES/F08",
+   "room": null,
+   "x": 66.4,
+   "z": -241.2,
+   "precision": "building",
+   "source": "Window desks in Earth Sciences",
+   "tip": {
+    "text": "Desks and chairs right at the window, warm on a sunny afternoon.",
+    "source": "Window desks in Earth Sciences",
+    "heard": "2026-09"
+   }
+  },
+  {
+   "id": "desks-over-the-pool-kna",
+   "name": "Desks over the pool",
+   "kind": "study",
+   "b": "KNA",
+   "floorId": "KNA/F02",
+   "room": null,
+   "x": -206.6,
+   "z": 100.5,
+   "precision": "building",
+   "source": "Desks over the pool",
+   "tip": {
+    "text": "Big, quiet desks at the pool's viewing area, up the stairs by the washroom.",
+    "source": "Desks over the pool",
+    "heard": "2026-01"
+   }
+  },
+  {
+   "id": "basement-desks-past-st-140-st",
+   "name": "Basement desks past ST 140",
+   "kind": "study",
+   "b": "ST",
+   "floorId": "ST/FB1",
+   "room": null,
+   "x": 206.5,
+   "z": -179.8,
+   "precision": "building",
+   "source": "Desks in the Science Theatres basement",
+   "tip": {
+    "text": "Down the stairs past room 140: a quiet row of desks.",
+    "source": "Desks in the Science Theatres basement",
+    "heard": "2025-09"
+   }
+  },
+  {
+   "id": "free-book-shelf-es",
+   "name": "Free book shelf",
+   "kind": "service",
+   "b": "ES",
+   "floorId": "ES/F08",
+   "room": null,
+   "x": 66.4,
+   "z": -241.2,
+   "precision": "building",
+   "source": "Free books",
+   "type": "Free books",
+   "tip": {
+    "text": "In the left corridor: archaeology books, free to take, and at times geology or math.",
+    "source": "Free books",
+    "heard": "2025-10"
+   }
+  },
+  {
+   "id": "makerspace-hq-ena",
+   "name": "Makerspace HQ",
+   "kind": "service",
+   "b": "ENA",
+   "floorId": "ENA/FB1",
+   "room": "03",
+   "x": -99.7,
+   "z": -282.6,
+   "precision": "room",
+   "source": "Schulich Makerspace HQ",
+   "type": "Makerspace",
+   "tip": {
+    "text": "3D printers, a laser cutter and hand tools. Open to every faculty after an online training.",
+    "source": "Schulich Makerspace HQ"
+   }
+  },
+  {
+   "id": "music-and-sound-makerspace-eng",
+   "name": "Music and Sound Makerspace",
+   "kind": "service",
+   "b": "ENG",
+   "floorId": "ENG/FB1",
+   "room": "23",
+   "x": -155.8,
+   "z": -277.5,
+   "precision": "room",
+   "source": "Music and sound rooms",
+   "type": "Makerspace",
+   "tip": {
+    "text": "Guitars, ukuleles, an electric piano and sound booths, also in ENG 25. Open to every faculty after an online training.",
+    "source": "Music and sound rooms"
+   }
+  },
+  {
+   "id": "digital-design-lab-ict",
+   "name": "Digital Design Lab",
+   "kind": "service",
+   "b": "ICT",
+   "floorId": "ICT/F02",
+   "room": "215",
+   "x": -30.5,
+   "z": -258.3,
+   "precision": "room",
+   "source": "Digital Design Lab",
+   "type": "Makerspace",
+   "tip": {
+    "text": "Sewing and embroidery machines. Open to every faculty after an online training.",
+    "source": "Digital Design Lab"
+   }
+  },
+  {
+   "id": "a-v-edit-suites-and-piano-tfdl",
+   "name": "A/V edit suites and piano",
+   "kind": "service",
+   "b": "TFDL",
+   "floorId": "TFDL/F03",
+   "room": "340A",
+   "x": 11.4,
+   "z": 66.8,
+   "precision": "room",
+   "source": "Edit suites and piano",
+   "type": "Studio to book",
+   "tip": {
+    "text": "Sound-dampened edit suites and a piano to book, after an online quiz.",
+    "source": "Edit suites and piano"
+   }
+  },
+  {
+   "id": "camera-and-audio-loans-tfdl",
+   "name": "Camera and audio loans",
+   "kind": "service",
+   "b": "TFDL",
+   "floorId": "TFDL/F01",
+   "room": null,
+   "x": 3.2,
+   "z": 63.8,
+   "precision": "building",
+   "source": "Equipment to borrow",
+   "type": "Equipment to borrow",
+   "tip": {
+    "text": "The first-floor service desk lends cameras, audio gear and computer accessories. Reserve online first.",
+    "source": "Equipment to borrow"
+   }
+  },
+  {
+   "id": "nickle-galleries-tfdl",
+   "name": "Nickle Galleries",
+   "kind": "service",
+   "b": "TFDL",
+   "floorId": "TFDL/F01",
+   "room": null,
+   "x": 3.2,
+   "z": 63.8,
+   "precision": "building",
+   "source": "Nickle Galleries",
+   "type": "Gallery",
+   "tip": {
+    "text": "Free art exhibitions, open to everyone.",
+    "source": "Nickle Galleries"
+   }
+  },
+  {
+   "id": "glenbow-western-research-centre-tfdl",
+   "name": "Glenbow Western Research Centre",
+   "kind": "service",
+   "b": "TFDL",
+   "floorId": "TFDL/F02",
+   "room": null,
+   "x": 3.2,
+   "z": 63.8,
+   "precision": "building",
+   "source": "Archives reading room",
+   "type": "Archives and rare books",
+   "tip": {
+    "text": "Anyone may ask to see its archives and rare books, by appointment.",
+    "source": "Archives reading room"
+   }
+  },
+  {
+   "id": "private-shower-rooms-kna-107w-108w-kna",
+   "name": "Private shower rooms (KNA 107W, 108W)",
+   "kind": "service",
+   "b": "KNA",
+   "floorId": "KNA/F01",
+   "room": "107",
+   "x": -174.5,
+   "z": 96.7,
+   "precision": "room",
+   "source": "Private shower rooms",
+   "type": "Members' showers",
+   "tip": {
+    "text": "Two single rooms with a shower, sink and toilet, past the Client Services desk.",
+    "source": "Private shower rooms"
+   }
+  },
+  {
+   "id": "ping-pong-tables-engineering-eng",
+   "name": "Ping-pong tables (Engineering)",
+   "kind": "service",
+   "b": "ENG",
+   "floorId": null,
+   "room": null,
+   "x": -141.6,
+   "z": -250.2,
+   "precision": "building",
+   "source": "Ping-pong and pool tables",
+   "type": "Games",
+   "tip": {
+    "text": "In the atrium in the middle of the complex.",
+    "source": "Ping-pong and pool tables",
+    "heard": "2024-04"
+   }
+  },
+  {
+   "id": "leon-the-frog-ss",
+   "name": "Leon the Frog",
+   "kind": "art",
+   "b": "SS",
+   "floorId": null,
+   "room": null,
+   "x": 210.2,
+   "z": -126.3,
+   "precision": "building",
+   "source": "Campus landmarks",
+   "type": "Painted staircase",
+   "tip": {
+    "text": "A frog painted on the walls shows more of itself with each step you climb.",
+    "source": "Campus landmarks"
+   }
+  },
+  {
    "id": "study-area-administration-atrium-ad",
    "name": "Study area (Administration atrium)",
    "kind": "study",
@@ -2519,6 +3285,10 @@
    "z": -19.1,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "tip": {
+    "text": "Lush plants under a glass roof, more greenhouse than hallway.",
+    "source": "Campus landmarks"
+   },
    "picked": true,
    "attrs": {
     "OBJECTID": 1,
@@ -3005,6 +3775,10 @@
    "z": 116.2,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "tip": {
+    "text": "Secluded couches, a favourite for a nap when no show is on.",
+    "source": "Couches to nap on"
+   },
    "picked": false,
    "attrs": {
     "OBJECTID": 19,
@@ -6353,6 +7127,11 @@
    "z": 7.6,
    "precision": "room",
    "source": "Study spots: seats and type",
+   "tip": {
+    "text": "Seats in odd shapes around a giant indoor tree.",
+    "source": "Kinesiology atrium",
+    "heard": "2023-12"
+   },
    "picked": false,
    "attrs": {
     "OBJECTID": 149,
@@ -9188,6 +9967,10 @@
    "z": -174.8,
    "precision": "point",
    "source": "Study spots: seats and type",
+   "tip": {
+    "text": "Open to students of every faculty, behind lecture halls 140 and 148.",
+    "source": "Science Collaborative Space"
+   },
    "picked": false,
    "attrs": {
     "OBJECTID": 263,
@@ -10449,6 +11232,10 @@
    "z": 177.7,
    "precision": "point",
    "source": "OpenStreetMap points",
+   "tip": {
+    "text": "Some noon concerts here are free.",
+    "source": "Free noon concerts"
+   },
    "osm": "n5195063589",
    "attrs": {
     "addr:city": "Calgary",
@@ -10772,6 +11559,10 @@
    "precision": "point",
    "source": "OpenStreetMap points",
    "type": "Garden",
+   "tip": {
+    "text": "Anyone can join, for free.",
+    "source": "Community garden membership"
+   },
    "osm": "w608719671",
    "attrs": {
     "access": "private",

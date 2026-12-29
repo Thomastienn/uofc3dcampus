@@ -1,4 +1,4 @@
-"""Washroom, water and microwave amenities -> data/amenities.json (viewer search and map icons).
+"""Washroom and water amenities -> data/amenities.json (viewer search and map icons).
 
 Usage: python3 scripts/fetch_amenities.py
 
@@ -8,7 +8,6 @@ Usage: python3 scripts/fetch_amenities.py
 - water: bottle refill stations from the UCalgary sustainability map (Google My Maps KML) plus OSM drinking water,
   inside the main campus grounds (no source maps one on the other campuses), in world metres (build_layout.to_world). floorId is the ground floor of the building
   the point stands in (floorConfirmed false), or the OSM level:ref floor when that maps to exactly one floor.
-- microwave: building-level only, from UCalgary News.
 - points: automatic doors, benches and bike racks from data/map_layers.json (scripts/fetch_map_layers.py), which keeps
   every attribute; oid is the feature's OBJECTID there. b: the building the point stands on; near: else the building
   within NEAR_M (worked out here, not from the source). After them, the bike racks only OSM has (osm: its id there, from
@@ -38,7 +37,6 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 GUIDE = "https://su.ucalgary.ca/wp-content/uploads/2025/11/2025-2026-Gender-Inclusive-Washroom-Guide.pdf"
 KML = "https://www.google.com/maps/d/kml?mid=1cxNhNEq46FyvW5MqfsnaE8X8Vdq9nmI&forcekml=1"
-NEWS = "https://news.ucalgary.ca/news/food-insecurity-and-campus-resources"
 CAMPUS = 4814074  # OSM way: University of Calgary main campus grounds
 DUP_M = 3.0  # water points closer than this are one station
 
@@ -64,7 +62,6 @@ GENDER = {"WC MEN": "men", "WC WOMEN": "women", "WC EVERYONE": "all", "Men": "me
 # washroom space (local/washroom-gender/near.py, not committed). ES, HNSC within 6 m; DC nodes have no level, basement assumed.
 OSM_GENDERED = [("ES", "163W", "men"), ("ES", "161W", "women"), ("HNSC", "111W", "men"), ("HNSC", "117W", "women"),
                 ("DC", "11W", "men"), ("DC", "13W", "women"), ("MH", "208W", "women")]
-MICROWAVE = [{"b": "MSC", "note": "Exact spot not listed"}, {"b": "ICT", "note": "Exact spot not listed"}]
 # The "what" of each washroom credit, which a washroom row names as its "source".
 WC_GUIDE, WC_ENG = "All-gender washrooms", "Men's and women's washrooms, Engineering"
 WC_MAP, WC_OSM = "Men's and women's washrooms, Map For All", "Men's and women's washrooms, OpenStreetMap"
@@ -84,7 +81,6 @@ CREDITS = [
     {"what": "Bottle refill stations", "source": "University of Calgary Sustainability: Interactive Campus Map",
      "url": "https://www.google.com/maps/d/viewer?mid=1cxNhNEq46FyvW5MqfsnaE8X8Vdq9nmI"},
     {"what": "Drinking water", "source": "© OpenStreetMap contributors, ODbL", "url": "https://www.openstreetmap.org/copyright"},
-    {"what": "Microwaves", "source": "UCalgary News: Food Insecurity and Campus Resources", "url": NEWS},
     *[{"what": what, "source": "UCalgary Map For All (ArcGIS)",
        "url": f"https://services2.arcgis.com/XSv3KNGfmrd1txPN/arcgis/rest/services/{layer}"}
       for what, layer in [("Automatic doors", "entrance/FeatureServer/1"), ("Benches", "bench/FeatureServer/0"),
@@ -320,7 +316,7 @@ def main():
 
     today = date.today().isoformat()
     doc = {"formatVersion": 1, "credits": dated(lambda what: today if what in LIVE else None, map_layers["fetched"], osm["fetched"]),
-           "allGender": all_gender, "gendered": gendered, "water": water, "microwave": MICROWAVE, "points": points, "closed": closed}
+           "allGender": all_gender, "gendered": gendered, "water": water, "points": points, "closed": closed}
     (DATA / "amenities.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     print(f"all-gender: {len(all_gender)}, men's/women's: {len(gendered)}; {len(missed)} unmatched: {', '.join(missed)}")
     print(f"water: {len(raw)} fetched, {len(raw) - len(inside)} off campus, {len(inside) - len(water)} duplicates, "

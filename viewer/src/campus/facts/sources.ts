@@ -2,8 +2,8 @@
 // changes a decision: a guess by its wording, and a source past its limit here. The rest waits under Sources. Pure.
 import type { Method } from "../../../../schema/findings.ts";
 
-/** One source behind a card; unknown: the source was read and does not say. date: in words, as "read Dec 10, 2026"; note: how a guess was worked out, or method for a signal or guess of the findings. */
-export interface FactSource { what: string; kind: "fact" | "signal" | "guess" | "unknown"; source: string; url: string; date: string; note?: string; method?: Method }
+/** One source behind a card; unknown: the source was read and does not say; heard: a student wrote it on Reddit. date: in words, as "read Dec 10, 2026"; note: how a guess was worked out, or method for a signal or guess of the findings. */
+export interface FactSource { what: string; kind: "fact" | "signal" | "guess" | "unknown" | "heard"; source: string; url: string; date: string; note?: string; method?: Method }
 
 const bare = (s: string) => s.trim().replace(/\.$/, "");
 /** A method in one plain sentence: how, whether it was tested, and what would make it wrong. */

@@ -21,7 +21,7 @@ The site's server reads the rest by itself: events, university dates, library ho
 
 ## Facts a person copied off a page
 
-Some pages each word their rooms, hours and prices in their own way, so a person copied those out: `scripts/places_list.py`, `data/records/units_manual.json`, `data/parking_manual.json`. Every week `scripts/fetch_page_facts.py` looks each of them up again on its page and writes `data/page_facts.json`:
+Some pages each word their rooms, hours and prices in their own way, so a person copied those out: `scripts/places_list.py`, `scripts/places_tips.py` (its official pages; Reddit is not read again), `data/records/units_manual.json`, `data/parking_manual.json`. Every week `scripts/fetch_page_facts.py` looks each of them up again on its page and writes `data/page_facts.json`:
 
 | On the page | What happens |
 |---|---|

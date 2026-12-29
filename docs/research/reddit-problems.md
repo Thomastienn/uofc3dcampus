@@ -121,11 +121,11 @@ None of the three is in `data/places.json`.
 ## Needs the owner
 
 1. **Prayer rooms.** One thread asks for one. The university lists them publicly, and `CLAUDE.md` bars religious content. Rooms are in `public-sources.md`, "Needs the owner". The same page also lists rooms for one faculty each: SS 526, EDT 202C, MFH 3302 and SH 301C.
-2. **Is a Reddit comment a source?** It decides the microwaves below.
+2. **Is a Reddit comment a source?** Settled 2026-12-29, when the owner asked for tips from Reddit: yes, marked as a student's word that nobody checked. Which of the microwaves below are in the app, and why the others are not: `little-known.md`.
 
 ### Microwaves
 
-`data/amenities.json` has MSC and ICT with no exact spot, because official pages name only the building. Comments on Reddit say more. A walk past each would settle it.
+Official pages name only the building, MSC. Comments on Reddit say more. A walk past each would settle it.
 
 | Building | Spot | Said | Doubt |
 |---|---|---|---|

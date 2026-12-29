@@ -1,4 +1,4 @@
-// Amenities search finds: washrooms (floor-plan spaces), drinking water and microwaves (data/amenities.json).
+// Amenities search finds: washrooms (floor-plan spaces) and drinking water (data/amenities.json).
 // Pure (no DOM, no three.js) so it can be tested.
 import { buildingId } from "../../campus/floors.ts";
 import type { PoiRef } from "../../ui/store.ts";
@@ -13,7 +13,6 @@ export interface Amenities {
   allGender: { b: string; room: string; source?: string }[];
   gendered: { b: string; room: string; gender: "men" | "women"; source?: string }[];
   water: { name: string; floorId: string | null; x: number; z: number; floorConfirmed: boolean; source: string }[];
-  microwave: { b: string; note: string }[];
   /** Outdoor points of data/map_layers.json (oid: OBJECTID there), and bike racks only OpenStreetMap has (osm: its id there). b: the building it stands on; near: else the one
    *  within 10 m; note: the source's remark. Missing in a file cached before they came. */
   points?: { kind: PointKind; x: number; z: number; oid?: number; osm?: string; b?: string; near?: string; note?: string }[];
@@ -26,12 +25,11 @@ export type PointKind = keyof typeof POINT_LABELS;
 /** Each kind's credit in amenities.json (its `what`). */
 const POINT_CREDITS: Record<PointKind, string> = { door: "Automatic doors", bench: "Benches", bike: "Bike racks" };
 
-export type Amenity = "washroom" | "water" | "microwave" | PointKind;
+export type Amenity = "washroom" | "water" | PointKind;
 /** Words an amenity is also found by, e.g. "toilet" for a washroom (search.ts). */
 export const WORDS: Record<string, Amenity> = {
   toilet: "washroom", washroom: "washroom", bathroom: "washroom", restroom: "washroom", wc: "washroom", loo: "washroom",
   water: "water", fountain: "water", "water fountain": "water", refill: "water", drink: "water", "drinking water": "water", bottle: "water",
-  microwave: "microwave",
   door: "door", "automatic door": "door", entrance: "door", "accessible entrance": "door",
   bench: "bench", seat: "bench", seating: "bench", sit: "bench",
   bike: "bike", bicycle: "bike", "bike rack": "bike", "bike parking": "bike", rack: "bike",
@@ -67,10 +65,6 @@ export function waterRef(w: Amenities["water"][number], level?: string): PoiRef 
   return { kind: "water", name: w.name, sub: `Drinking water · ${where}`, x: w.x, z: w.z, floorId: w.floorId ?? undefined,
     credit: w.source === "osm" ? "Drinking water" : "Bottle refill stations" };
 }
-
-/** A building's microwaves as a map place at its centre: the source gives the building only, so a walk there ends at a way in. */
-export const microwaveRef = (b: { id: string; name: string }, [x, z]: readonly number[], note: string): PoiRef =>
-  ({ kind: "microwave", name: `Microwaves (${b.id})`, sub: `Microwaves · ${b.name} · ${note}`, x, z, within: b.id, credit: "Microwaves" });
 
 /** A door, bench or bike rack as a map place. A door's name says its building: every one is an "Automatic door". */
 export function pointRef(p: NonNullable<Amenities["points"]>[number]): PoiRef {
