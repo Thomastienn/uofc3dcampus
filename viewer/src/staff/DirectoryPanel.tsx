@@ -8,6 +8,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useDeferredValue, useLayoutEffect, useMemo, useRef } from "react";
+import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
 import { readOn } from "../campus/facts/sources";
 import "../dates/dates.css"; // .ui-kinds
@@ -27,7 +28,7 @@ export function DirectoryPanel({ at, onAt, onPerson, onClose }: { at: StaffAt; o
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek>
-        <Header title="Staff" sub={file ? `${n(found.length)} of ${n(file.people.length)}` : file === null ? "Could not load the directory. Check your connection." : "Loading…"} onClose={onClose} />
+        <Header title="Staff" sub={file ? `${n(found.length)} of ${n(file.people.length)}` : file === null ? "Could not load the directory. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "staff", q: q.trim(), kind: letter ?? undefined })} onClose={onClose} />
         <TextInput size={size} width="100%" label="Search the staff" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name or unit, like chemistry" value={q} onChange={(v) => onAt({ q: v })} />
         {!q.trim() && <HStack className="ui-kinds">
           <ToggleButtonGroup size={size} label="Last name starts with" value={letter} onChange={(v) => onAt({ q, letter: v as string | null })}>

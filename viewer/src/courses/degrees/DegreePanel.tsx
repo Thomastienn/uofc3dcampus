@@ -12,6 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { CalendarRange, ExternalLink, FileText, Info, Leaf, Snowflake, Sprout, StickyNote, Sun, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { cardQuery } from "../../camera/cardLink";
 import { Sources } from "../../campus/facts/Sources";
 import { firstOf } from "../../campus/facts/hints";
 import { Disc } from "../../ui/card/Disc";
@@ -80,7 +81,7 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek>
-        <Header title={field} sub={credential} onClose={onClose} />
+        <Header title={field} sub={credential} share={cardQuery({ card: "degree", id: p.code, plan: open.plan ? plan.name : undefined })} onClose={onClose} />
         {names.length > 1 && <Selector size={size} label="Plan" isLabelHidden value={String(open.plan)} hasSearch={names.length > 10} options={names.map((label, i) => ({ value: String(i), label }))}
           // whole, as long names differ at their end
           renderOption={(o) => <VStack paddingBlock={1}><Text>{o.label}</Text></VStack>}

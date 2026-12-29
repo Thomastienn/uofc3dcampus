@@ -14,6 +14,7 @@ import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton
 import { VStack } from "@astryxdesign/core/VStack";
 import { Award, CalendarDays, CalendarPlus, CircleDollarSign, ClipboardPen, GraduationCap, Presentation, TreePalm, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { cardQuery } from "../camera/cardLink";
 import { loadAcademic } from "../campus/facts/facts";
 import type { AcademicDates } from "../campus/facts/hours/academic";
 import { campusIso } from "../campus/facts/hours/hours";
@@ -101,15 +102,16 @@ export function DatesPanel({ kind, onKind, onClose }: { kind: Kind | null; onKin
   useEffect(() => void loadAcademic().then((d) => setDates(d ?? "failed")), []);
   const today = campusIso(sceneDate(location.search)).slice(0, 10);
   const left = useMemo(() => (dates && dates !== "failed" ? coming(dateRows(dates), today) : []), [dates, today]);
+  const share = cardQuery({ card: "list", id: "dates", kind: kind ?? undefined });
   if (!dates || dates === "failed")
-    return <Header title="University dates" sub={dates ? "Could not load the dates. Check your connection." : "Loading…"} onClose={onClose} />;
+    return <Header title="University dates" sub={dates ? "Could not load the dates. Check your connection." : "Loading…"} share={share} onClose={onClose} />;
 
   const picked = left.filter((r) => !kind || r.kind === kind), next = picked.find((r) => r.from && r.from >= today);
   const months = byMonth(picked, today), shown = all || kind ? months : months.slice(0, MONTHS);
   return (
     <VStack gap={5}>
       <Header title="University dates" sub={isOld(dates.fetched, LIMIT.dates) ? `${readOn(dates.fetched).replace("read", "Checked")}. Some may have changed since.` : undefined}
-        action={<FollowCalendar kind={kind} />} onClose={onClose} />
+        share={share} action={<FollowCalendar kind={kind} />} onClose={onClose} />
       {next && <Next r={next} today={today} />}
       <HStack className="ui-kinds dates-kinds">
         <ToggleButtonGroup size={size} label="Kind of date" value={kind} onChange={(v) => onKind(v as Kind | null)}>

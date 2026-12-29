@@ -13,6 +13,7 @@ import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Dices, ExternalLink, Flame, Globe, GraduationCap, HeartHandshake, HeartPulse, MapPinned, Palette, Users, Volleyball, type LucideIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { cardQuery } from "../camera/cardLink";
 import { readOn } from "../campus/facts/sources";
 import { loadPlaces, placeRef } from "../map/places/places";
 import { noticeDay } from "../notices/NoticesPanel";
@@ -47,9 +48,9 @@ const Rows = ({ rows, title, peek = -1 }: { rows: Row[]; title?: string; peek?: 
   </List>
 );
 
-/** find: what the field starts with; routed: a route is on, whose panel would cover the pins' list. */
-export function ClubsPanel({ find, routed, onClose }: { find: string; routed: boolean; onClose: () => void }) {
-  const [file, setFile] = useState<ClubsFile | null>(), [places, setPlaces] = useState<PoiRef[]>([]), [q, setQ] = useState(find), [open, setOpen] = useState<Kind | "all" | null>(null);
+/** find: what the field starts with; kind: the page open first; routed: a route is on, whose panel would cover the pins' list. */
+export function ClubsPanel({ find, kind = null, routed, onClose }: { find: string; kind?: Kind | "all" | null; routed: boolean; onClose: () => void }) {
+  const [file, setFile] = useState<ClubsFile | null>(), [places, setPlaces] = useState<PoiRef[]>([]), [q, setQ] = useState(find), [open, setOpen] = useState(kind);
   useEffect(() => {
     void loadClubs().then(setFile);
     loadPlaces().then((p) => setPlaces(p.places.filter((x) => x.kind === CLUB).map(placeRef)), (e) => console.warn("no club rooms", e));
@@ -67,7 +68,7 @@ export function ClubsPanel({ find, routed, onClose }: { find: string; routed: bo
     const mine = rows.filter((r) => r.kind === open);
     return (
       <VStack gap={4} ref={top}>
-        <VStack data-peek><Header title={open === "all" ? "All clubs" : `${LOOK[open].label} clubs`} sub={open === "all" ? "Interests guessed from names" : `${mine.length}, guessed from their names`} back={() => setOpen(null)} onClose={onClose} /></VStack>
+        <VStack data-peek><Header title={open === "all" ? "All clubs" : `${LOOK[open].label} clubs`} sub={open === "all" ? "Interests guessed from names" : `${mine.length}, guessed from their names`} share={cardQuery({ card: "list", id: "clubs", kind: open })} back={() => setOpen(null)} onClose={onClose} /></VStack>
         {open === "all" ? letters.map(([letter, rs], i) => <Rows key={letter} title={letter} rows={rs} peek={i ? undefined : 3} />) : <Rows rows={mine} peek={4} />}
       </VStack>
     );
@@ -75,7 +76,7 @@ export function ClubsPanel({ find, routed, onClose }: { find: string; routed: bo
   return (
     <VStack gap={4} ref={top}>
       <VStack gap={2} data-peek>
-        <Header title="Student clubs" onClose={onClose}
+        <Header title="Student clubs" share={cardQuery({ card: "list", id: "clubs", q: q.trim() })} onClose={onClose}
           action={!routed && !!places.length && <IconButton size={size} label="Show rooms on map" tooltip="Show rooms on map" icon={<MapPinned size={18} />} variant="ghost" onClick={() => (actions.clearPlace(), actions.showAll(CLUB))} />} />
         <TextInput size={size} width="100%" label="Search the clubs" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name or subject" value={q} onChange={setQ} />
       </VStack>
