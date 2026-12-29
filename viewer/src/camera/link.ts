@@ -6,6 +6,9 @@
 //   ?from=MS 211&to=ST 140   a route, each end written and found as ?place; to repeated
 //                        for more stops, in visiting order; &loop for a round trip. Places only, never route preferences.
 //                        A place found by nothing fills the search box with its text (ui.linkMiss).
+//   ?find=coffee     a topic's or a search's places pinned and listed (ui/search/ShownPanel.tsx), nearest the map's centre first; &guess where they
+//                        are guesses at what the words are for. A search that finds none fills the search box as above.
+//   ?reach=MS 211&min=5   the reach map (route/reach/) from a place, written and found as ?place, never a building; &min the minutes on its slider, left out at 10
 //   ?meet=<id>       a live meeting (route/meet/): its room holds who is in it and where
 //   #cam=x,z,dist,pitch,bearing   the view: ground target (world metres), its distance, the camera's height angle above it
 //                        (degrees, 90 looks straight down) and the compass heading it looks along (0 north, 90 east);
@@ -23,10 +26,12 @@ import { setYear, THIS_YEAR } from "../campus/years/past.ts";
 import { FIRST_YEAR, readYear } from "../campus/years/years.ts";
 import { isHall } from "../explore/places.ts";
 import { meet } from "../route/meet/live.ts";
+import { REACH_MAX, REACH_START, reach } from "../route/reach/live.ts";
 import { left, readMeet } from "../route/meet/share.ts";
 import { MAX_STOPS } from "../route/tour.ts";
 import type { Actions } from "../ui/actions.ts";
 import { layerStep } from "../ui/back.ts";
+import { searchUsed } from "../ui/search/used.ts";
 import { findPlace, placeText, SPOT } from "./placeText.ts";
 import { actions, isSpot, ui, type Hit, type Layer, type Spot } from "../ui/store.ts";
 import { LABEL_KINDS, type Labels } from "../ui/settings/labels.ts";
@@ -88,6 +93,19 @@ const isHere = (s: Spot) => "kind" in s && s.kind === "here";
 
 /** The query that opens place s; "" for the user's location. */
 export const placeQuery = (s: Spot) => (isHere(s) ? "" : `?${new URLSearchParams({ place: placeText(s) })}`);
+
+/** The query that pins what q finds; guess: as guesses at what q is for (UIState.shown). */
+export const findQuery = ({ q, guess }: { q: string; guess?: boolean }) => `?${new URLSearchParams({ find: q.trim() })}${guess ? "&guess" : ""}`;
+
+/** The query that opens the reach map from s, `max` minutes shown; "" for the user's location, and for a building's door: its link is the building's. */
+export const reachQuery = (s: Spot, max: number) =>
+  isHere(s) || ("kind" in s && s.kind === "entrance") ? "" : `?${new URLSearchParams({ reach: placeText(s), ...(max !== REACH_START && { min: `${max}` }) })}`;
+
+/** ?min: the reach map's minutes, whole ones its slider has; else what it starts at. */
+export function readMin(search: string): number {
+  const n = Number(new URLSearchParams(search).get("min"));
+  return Number.isInteger(n) && n >= 1 && n <= REACH_MAX ? n : REACH_START;
+}
 
 /** The query that opens route r: its places only, never preferences. A start at the user's location is left out: the
  *  link is then the destination alone (?place). */
@@ -182,6 +200,29 @@ export function viewLink({ camera, controls, y, go, redraw, settled, openMap, de
     return isSpot(hit) ? actions.pickRoom(hit) : actions.selectBuilding(hit.id);
   }
 
+  /** ?find: its places pinned. Guesses need what words mean, which loads once search is used. */
+  async function find(text: string) {
+    const guess = q.has("guess");
+    if (guess && !ui.get().wording) await new Promise<void>((done) => {
+      const off = ui.subscribe(() => ui.get().wording && (off(), done()));
+      searchUsed();
+    });
+    const sure = guess ? null : actions.find(text);
+    if (sure && !sure.maybe.length && !sure.hits.length) return missed(text); // showAll would pin what matches a part of the words
+    actions.showAll(text, guess);
+    if (!ui.get().shown?.spots.length) actions.clearShown(), missed(text);
+  }
+
+  /** ?reach: from the place, picked first, so its floor shows under the lines and its card is there once they are closed, as in the app. */
+  function reachFrom(text: string) {
+    const hit = findPlace(text, actions.search);
+    if (!hit || !isSpot(hit)) return missed(text); // a building's card has no reach map
+    actions.pickRoom(hit);
+    go("input"); // or the room is framed again as the panel comes in, over the reach map's view
+    reach.setMax(readMin(location.search));
+    reach.open(hit);
+  }
+
   /** ?from&to: the route, on the user's own preferences. A building found for an end is left and walked
    *  to by its best way in (ui/actions.ts ends). */
   async function route(l: RouteLink) {
@@ -205,20 +246,22 @@ export function viewLink({ camera, controls, y, go, redraw, settled, openMap, de
     else if (fl) console.warn(`?floor: ${code} has no floor ${fl}`);
   }
   const whole = ["off", "explore", "shot", "year"].some((k) => q.has(k)) || !!readCam(location.hash);
-  const p = q.get("place"), r = readRoute(location.search), m = readMeet(location.search) ?? left();
+  const p = q.get("place"), f = q.get("find")?.trim(), w = q.get("reach"), r = readRoute(location.search), m = readMeet(location.search) ?? left();
   let routed = () => {}, late: ReturnType<typeof setTimeout> | undefined;
   /** A route link's route is found, missed, failed or 15 s late: its graphs (2.6 MB) get the line alone. A link that needs the whole campus opens last: no wait. */
   const first = r && !whole ? new Promise<void>((done) => (routed = () => (clearTimeout(late), done()))) : Promise.resolve();
   let opened: Promise<void> | undefined, asked: Promise<void> | undefined;
-  /** b and floor at once; ?place and a route once `found` settles (campus/loadSequence.ts: every search source is in or has failed), so
+  /** b and floor at once; ?place, ?find, ?reach and a route once `found` settles (campus/loadSequence.ts: every search source is in or has failed), so
    *  the first hit is the one a full search gives and a miss is final. Opens once, however often it is called. */
   const open = (found: Promise<unknown>) => (opened ??= (async () => {
     if (r && !whole) late = setTimeout(routed, 15_000); // a route or a search source that never comes must not hold the map back for good
     building();
-    if (!p && !r && m === null) return;
+    if (!p && !f && !w && !r && m === null) return;
     await found;
     if (m !== null) meet.join(m);
     if (p) place(p);
+    if (w) reachFrom(w);
+    if (f) await find(f);
     // not awaited: a stop that is a building is walked to over the nav graphs, and the loading screen does not wait for those
     if (r) (asked = route(r)).catch(routed);
   })().catch((e) => { routed(); throw e; }));
@@ -230,7 +273,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, openMap, de
      *  loading screen waits for apply(). Any other link's waits for open() alone (campus/loadSequence.ts). */
     whole,
     /** The loading screen waits for what the link opens too, so campus/loadSequence.ts lifts it after 20 s whatever has come. */
-    linked: whole || q.has("b") || !!p || !!r || m !== null,
+    linked: whole || q.has("b") || !!p || !!f || !!w || !!r || m !== null,
     /** The map past the first view and the 3D buildings are fetched after this (campus/loadSequence.ts). */
     first,
     open,
