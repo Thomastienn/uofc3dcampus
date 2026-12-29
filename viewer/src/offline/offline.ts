@@ -3,7 +3,7 @@
 
 import { ui, type UIState } from "../ui/store";
 import { cacheName, MANIFEST, rest, stats, type Manifest } from "./files";
-import { AWAY, closed, idle, mayTake } from "./take";
+import { AWAY, closed, idle, mayTake, onTime } from "./take";
 
 const set = (p: Partial<UIState["offline"]>) => ui.set({ offline: { ...ui.get().offline, ...p } });
 const sw = "serviceWorker" in navigator ? navigator.serviceWorker : null;
@@ -58,7 +58,7 @@ export async function clearAll() {
   location.reload();
 }
 
-/** Keeps the page on the newest build: looks for one when the page opens, comes or goes and every hour. It waits, and is what the next visit opens,
+/** Keeps the page on the newest build: looks for one when the page opens, comes or goes and every hour. It waits, and is what the next visit or refresh opens,
  *  so that nobody loads the app twice. Only a page left open out of sight reloads into it, when mayTake() says so. */
 function keepNew(r: ServiceWorkerRegistration) {
   const HOUR = 3600_000;
@@ -76,8 +76,7 @@ function keepNew(r: ServiceWorkerRegistration) {
   const watch = () => r.installing?.addEventListener("statechange", take);
   watch();
   r.addEventListener("updatefound", watch);
-  // a timer that is late ran in a page the phone had put to sleep, so the person is coming back to it
-  const later = () => setTimeout(() => Date.now() - left < AWAY + 10_000 && take(), AWAY + 100);
+  const later = () => setTimeout(() => onTime(Date.now() - left) && take(), AWAY + 100);
   document.addEventListener("visibilitychange", () => (document.hidden && later(), look()));
   setInterval(look, HOUR);
   if (document.hidden) later();

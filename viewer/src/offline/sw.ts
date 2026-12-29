@@ -8,7 +8,7 @@ declare const __VERSION__: string;
 // typed by hand: the webworker lib clashes with the DOM lib the rest of src checks against
 interface Waits extends Event { waitUntil(p: Promise<unknown>): void }
 interface Fetching extends Waits { request: Request; respondWith(r: Promise<Response>): void }
-const sw = self as unknown as { addEventListener(t: string, f: (e: Fetching & MessageEvent) => void): void; skipWaiting(): Promise<void>; clients: { claim(): Promise<void>; matchAll(o: { type: "window"; includeUncontrolled: true }): Promise<unknown[]> } };
+const sw = self as unknown as { addEventListener(t: string, f: (e: Fetching & MessageEvent) => void): void; skipWaiting(): Promise<void>; registration: { waiting: { postMessage(m: string): void } | null }; clients: { claim(): Promise<void>; matchAll(o: { type: "window"; includeUncontrolled: true }): Promise<unknown[]> } };
 
 const CACHE = cacheName(__VERSION__);
 // "/" not "/index.html": the host redirects that, and a page cannot open from a redirected response
@@ -57,15 +57,25 @@ sw.addEventListener("activate", (e) => e.waitUntil((async () => {
 
 // a page asks when a reload costs it nothing (offline.ts keepNew). Every open tab reloads, and the others may be in use.
 // shortcut: with two tabs open the new build waits for one of them to close; ask every tab if people keep several open
-sw.addEventListener("message", (e) => e.data === "skipWaiting" && e.waitUntil(sw.clients.matchAll({ type: "window", includeUncontrolled: true }).then((tabs) => (tabs.length < 2 ? sw.skipWaiting() : undefined))));
+const oneTab = async () => (await sw.clients.matchAll({ type: "window", includeUncontrolled: true })).length < 2;
+sw.addEventListener("message", (e) => e.waitUntil(Promise.resolve(e.data === "take" || (e.data === "skipWaiting" && oneTab())).then((may) => (may ? sw.skipWaiting() : undefined))));
 
 sw.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
   const path = e.request.mode === "navigate" ? pageFile(url.pathname) : url.pathname;
   if (path !== MANIFEST && !kept(path)) return;
-  e.respondWith(serve(path, e.request));
+  e.respondWith(e.request.mode === "navigate" ? open(path, e.request) : serve(path, e.request));
 });
+
+/** A refresh keeps the old worker, so with a new build waiting it is answered by an empty page that asks again at once: the new worker answers that, and the app loads once. */
+async function open(path: string, req: Request) {
+  const next = sw.registration.waiting;
+  if (!next || !(await oneTab())) return serve(path, req);
+  next.postMessage("take"); // not asked to count tabs again: the page being left and the empty one can both be there for a moment
+  // not a Refresh header: with a # in the address, as the map's is, that only jumps within the empty page
+  return new Response("<script>location.reload()</script>", { headers: { "Content-Type": "text/html" } });
+}
 
 async function serve(path: string, req: Request) {
   const cache = await caches.open(CACHE);

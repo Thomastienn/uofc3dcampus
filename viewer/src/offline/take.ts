@@ -18,6 +18,8 @@ export interface Now {
 
 /** Out of sight for this long, a person is not just answering a message. */
 export const AWAY = 60_000;
+/** The timer set for then ran in time. A late one ran in a page the phone had put to sleep, so the person is coming back to it. */
+export const onTime = (away: number) => away < AWAY + 10_000;
 
 /** The address without what a link opened, for a page where it has been closed since: a reload would open it again. */
 export function closed(href: string) {
