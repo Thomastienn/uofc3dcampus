@@ -39,8 +39,9 @@ export interface Outlines { term: string; links: { sections: string | null; url:
  *  ties: the other weeks as likely as the guess. */
 export type Usual = Record<string, Record<string, { guess: string; pct: number; terms: string[]; ties?: number }>>;
 
+/** term: the one picked on its card. */
+export interface CourseRef { subject: string; number: string; title: string; term?: string }
 /** A course search lists, or a subject with how many courses it has. said: the word of its description it was found by. */
-export interface CourseRef { subject: string; number: string; title: string }
 export type CourseHit = (CourseRef & { said?: string }) | { subject: string; name: string; count: number };
 /** data/course_topics.json: the courses with classes ("CPSC 217") by each word that only their descriptions have ("python"). */
 export type Topics = Record<string, string[]>;

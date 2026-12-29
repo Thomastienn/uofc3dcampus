@@ -64,15 +64,15 @@ function likely(g: Place) {
 /** What it needs before or with it: always in sight. The other labels (antirequisites, notes) are folded. */
 const NEEDS = /^(Pre|Coreq)/;
 
-/** onRoom: directions to a study session's room. */
-export function CoursePanel({ course: { subject, number, title }, onClose, onOpen, onRoom }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void; onRoom: (r: RoomRef) => void }) {
+/** onOpen: another course, or this one in another term; onRoom: directions to a study session's room. */
+export function CoursePanel({ course, onClose, onOpen: open, onRoom }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void; onRoom: (r: RoomRef) => void }) {
+  const { subject, number, title, term: termId } = course, onOpen = (c: CourseRef) => open({ ...c, term: termId });
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
   const [ix, setIx] = useState<CourseIndex | null>(null);
   const [where, setWhere] = useState<Where | null>(null);
   const [dates, setDates] = useState<AcademicDates | null>(null);
   const [pass, setPass] = useState<Pass | null>(null);
-  const [termId, setTermId] = useState<string>();
   useEffect(() => {
     let live = true; // a slow subject must not land on the course opened after it
     setFile(undefined);
@@ -125,7 +125,7 @@ export function CoursePanel({ course: { subject, number, title }, onClose, onOpe
               <>
                 <VStack gap={offered.length > 1 ? 2 : 0} hAlign="stretch">
                   {offered.length > 1 && (
-                    <SegmentedControl label="Term" layout="fill" size={size} value={term.id} onChange={setTermId}>
+                    <SegmentedControl label="Term" layout="fill" size={size} value={term.id} onChange={(term) => open({ ...course, term })}>
                       {offered.map((t) => <SegmentedControlItem key={t.id} value={t.id} label={t.name} />)}
                     </SegmentedControl>
                   )}

@@ -87,10 +87,12 @@ interface Props {
   /** Directions to a library area with space. */
   onFind: (to: RoomRef) => void;
   onCourse: (c: CourseRef) => void;
+  /** To the card it was opened from. */
+  onReturn?: () => void;
 }
 
 /** Key by building so the other sections close on the next pick. */
-export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet, onFind, onCourse }: Props) {
+export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet, onFind, onCourse, onReturn }: Props) {
   const f = facts?.buildings[b.id];
   const { canExplore, drone, campus, floor } = ui.get();
   const explore = canExplore && campus === MAIN && !drone;
@@ -126,7 +128,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
   return (
     <VStack gap={3}>
       <VStack gap={3} data-peek={f?.hours?.length ? true : "open"}>
-        <Header title={b.name} sub={sub} share={`?${share}`} onClose={() => actions.selectBuilding(null)} />
+        <Header title={b.name} sub={sub} share={`?${share}`} back={onReturn} onClose={() => actions.selectBuilding(null)} />
         <ActionRow actions={[
           onDirections && { label: "Directions", icon: Navigation, onClick: onDirections },
           explore && { label: "Go inside", hint: selected ? `Walk floor ${selected.level} in 3D` : "Walk inside in 3D", icon: DoorOpen, onClick: () => actions.setExplore(true) },
