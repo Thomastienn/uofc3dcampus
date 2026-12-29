@@ -93,6 +93,24 @@ test("resume goes on to the stops not reached yet, in their order, and a round t
   assert.deepEqual(names(), ["a"]);
 });
 
+test("a route the user asks for starts with its plan; found again on the way its walk goes on, until there is no way", async () => {
+  const { route, walker } = setup(), { prefs } = ui.get(), going = () => ui.get().going;
+  ui.set({ going: true });
+  await route.tour(spot("a"), [spot("d")], true, true);
+  assert.equal(going(), false);
+  ui.set({ going: true });
+  await route.avoidAhead(walker(55)); // a round trip from its middle: the start is its last stop now
+  assert.deepEqual([names(), going()], [["d", "a"], true]);
+  await route.tour(spot("a"), [spot("b"), spot("d")], false, false);
+  ui.set({ going: true });
+  await route.tour(spot("a"), [spot("b"), spot("c"), spot("d")], false, false); // one more stop, before the same last one
+  assert.deepEqual([names().at(-1), going()], ["d", false]);
+  ui.set({ going: true, prefs: { ...prefs, outdoor: Infinity } });
+  await route.resume(spot("n"), 1);
+  ui.set({ prefs });
+  assert.deepEqual([ui.get().route!.meters, going()], [undefined, false]);
+});
+
 test("avoid ahead on a way there and back avoids only the stretch ahead", async () => {
   const { route, walker, ids } = setup();
   await route.tour(spot("a"), [spot("d")], true, true);

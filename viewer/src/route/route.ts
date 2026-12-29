@@ -104,7 +104,8 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     avoidTo = new Set([...names, ...(loop ? [spotName(fromRef)] : [])]); // a round trip's start is a stop once the walk goes on from its middle (resume)
     dropRoute();
     const pts = [fromRef, ...stops].map(navPlace);
-    const say = (msg: string, busy = false) => ui.set({ route: { busy, msg, from: fromRef, to: stops[stops.length - 1], stops, listed, loop } });
+    const say = (msg: string, busy = false) => ui.set({ going: busy && ui.get().going, // no way: nothing left to walk
+      route: { busy, msg, from: fromRef, to: stops[stops.length - 1], stops, listed, loop } });
     if (!pts.every((p) => !!p)) return say("That room is not loaded yet.");
     say("Finding a route…", true);
     let opts: RouteOption[], legs: NavNode[][] | undefined;
@@ -230,9 +231,10 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
 
   return {
     standAt: async (s: Spot | BuildingRef) => (await endsOf(s))[0]?.at ?? null,
-    to: (from: Spot, to: Spot) => routeTo(from, [to]),
+    /** What the user asks for starts with its plan; found again on the way (resume, avoidAhead, the weather), its walk goes on. */
+    to: (from: Spot, to: Spot) => (ui.set({ going: false }), routeTo(from, [to])),
     /** Several stops, or a round trip; `listed`: visit them in this order, else in the shortest. */
-    tour: (from: Spot, stops: Spot[], listed: boolean, loop: boolean) => routeTo(from, stops, true, listed, loop),
+    tour: (from: Spot, stops: Spot[], listed: boolean, loop: boolean) => (ui.set({ going: false }), routeTo(from, stops, true, listed, loop)),
     /** The user left the route: a new one from where they are (`from`), for a walker at path node i. */
     resume,
     pick: (e: MouseEvent) => lines.pick(e, choose),

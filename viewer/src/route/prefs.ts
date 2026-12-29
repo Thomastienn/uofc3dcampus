@@ -41,20 +41,20 @@ export function presetPrefs(id: string, p: Prefs, mode: OutdoorMode): { prefs: P
 const times = (x: number) => `${+x.toFixed(1)}×`;
 /** Outdoor slider in words: which way it leans and how far it goes for it. */
 export const insideSay = (k: number) =>
-  k === Infinity ? "Never goes outside"
-    : Math.abs(k) < 0.05 ? "No preference: shortest way, inside or out"
-    : k > 0 ? `Stays inside, even when that's up to ${times(1 + k)} longer`
-    : `Goes outside, even when that's up to ${times(1 / (1 + k))} longer`;
+  k === Infinity ? "Never outside"
+    : Math.abs(k) < 0.05 ? "No preference"
+    : k > 0 ? `Inside, up to ${times(1 + k)} longer`
+    : `Outside, up to ${times(1 / (1 + k))} longer`;
 /** Rooms slider in words (Never still cuts through a room when it is the only way in). */
 export const roomsSay = (k: number) =>
-  k === Infinity ? "Through rooms only when there's no other way"
-    : k < 0.05 ? "No preference: cuts through rooms when shorter"
-    : `Stays in corridors, even when that's up to ${times(1 + k)} longer`;
+  k === Infinity ? "Only if no other way"
+    : k < 0.05 ? "When shorter"
+    : `Corridors, up to ${times(1 + k)} longer`;
 /** Stairs slider in words: what a floor of them is worth in walking (nav.ts prices a 4 m storey at 21 m: 18 s up, 14 s down). */
 export const stairsSay = (k: number) =>
-  k === Infinity ? "Never takes stairs or steps"
-    : k < 0.05 ? "No preference: stairs when shorter"
-    : `Takes stairs only if they save ${Math.round(21 * (1 + k))} m of walking a floor`;
+  k === Infinity ? "Never"
+    : k < 0.05 ? "When shorter"
+    : `Only to save ${Math.round(21 * (1 + k))} m a floor`;
 
 /** Extra ways shown beside a route: the same Prefs avoiding one more thing hard (not Never, so there is always a route). */
 export const ALTERNATIVES: { id: "warm" | "easy"; label: string; key: keyof Prefs }[] = [

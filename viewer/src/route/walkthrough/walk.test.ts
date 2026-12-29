@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { RouteNode } from "../line/climb.ts";
-import { chase, heading, storey, track, turnToward } from "./walk.ts";
+import { chase, heading, leftOf, storey, track, turnToward } from "./walk.ts";
 
 test("track interpolates by distance, clamps at the ends, reports the segment", () => {
   const t = track([[0, 0, 0], [10, 0, 0], [10, 4, 0], [10, 4, -6]]);
@@ -35,6 +35,14 @@ test("turnToward takes the short way round", () => {
   near(turnToward(3, -3, 1), 2 * Math.PI - 3); // past pi, not back through 0
   near(turnToward(-3, 3, 0.5), -3 - (2 * Math.PI - 6) / 2);
   near(turnToward(1, 1 + 4 * Math.PI, 1), 1);
+});
+
+test("leftOf: metres and stair seconds go down together, and the last half metre has arrived", () => {
+  assert.deepEqual(leftOf({ walked: 0, meters: 800 }, 40), { meters: 800, seconds: 40, arrived: false });
+  assert.deepEqual(leftOf({ walked: 600, meters: 800 }, 40), { meters: 200, seconds: 10, arrived: false });
+  assert.equal(leftOf({ walked: 835, meters: 835.4 }).arrived, true);
+  assert.deepEqual(leftOf({ walked: 803, meters: 800 }, 40), { meters: 0, seconds: 0, arrived: true }); // never below nothing
+  assert.deepEqual(leftOf({ walked: 0, meters: 0 }), { meters: 0, seconds: 0, arrived: true }); // starts where it ends
 });
 
 test("storey changes halfway up a stair, once in an elevator, and at an exit's door", () => {

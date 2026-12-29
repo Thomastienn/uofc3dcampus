@@ -4,7 +4,7 @@ export const TIPS = [
   "Tap a building's name tag to open it, then pick a floor on the right edge.",
   "Routes go indoors: through buildings, across floors, over bridges and through tunnels.",
   "Pick Indoors on a route to stay out of the cold, or Accessible for elevators and ramps only.",
-  "Press Play on a route to watch the walk, then switch to Walk to see it first-person.",
+  "Show me the way plays a route's walk, or follows you with your location on. Switch to Walk to see it first-person.",
   "Locate me shows where you are on campus, and the floor once you walk in a door.",
   "A slip of paper on the map is a note someone left there. Open any building or café to leave your own.",
   "Settings can spread the floors apart so you can see every level of a building.",

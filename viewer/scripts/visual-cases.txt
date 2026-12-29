@@ -42,6 +42,9 @@ route-phone-ICT ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=I
 route-phone-ENA ?quality=verylow&phone=1&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
 route-ICT ?quality=verylow&time=13:00&date=07-15&weather=20&from=ICT%20102&to=KNB%20126 the same routes on a desktop: both ends show beside the panel
 route-ENA ?quality=verylow&time=13:00&date=07-15&weather=20&from=University%20station&to=ENA%20101 the same
+route-card ?quality=verylow&time=13:28&date=12-29&weather=-5,snow&from=MS%20160&to=Crowsnest%20Hall the route card showed planning and walking at once, a line for every small fact and several of them twice; the minutes stand out, the strip says its own metres, one orange button, the rest in closed rows
+route-card-phone ?quality=verylow&phone=1&time=13:28&date=12-29&weather=-5,snow&from=MS%20160&to=Crowsnest%20Hall the same on a phone: the card ends at the first step, half the map still shows
+route-card-warn ?quality=verylow&time=13:28&date=12-29&weather=-5,snow&from=MS%20211&to=PF%202101 the same with a warning, an elevator and several buildings
 route-sidewalk ?quality=verylow&time=12:57&date=12-29&weather=-5&from=MS%20160&to=Crowsnest%20Hall a route walked the middle of Collegiate Boulevard, in by a hook at TI; it follows the sidewalk, and the walkers' lane beside the fence of the closed area
 route-lot13-lane ?quality=verylow&time=12:57&date=12-29&weather=-5&from=Crowsnest%20Hall&to=ICT a route went round the whole loop at MSC to pass the fence of Lot 13; it goes along the fence, by the lane between it and the barriers in the road
 room-phone-ST148 ?quality=verylow&phone=1&map=3D&time=13:00&date=07-15&weather=20&place=ST%20148 a picked room filled a phone screen with no building edge or way in to place it by (issue 24); 40 m around it show, the building edge and the automatic doors too, and SS does not stand in front

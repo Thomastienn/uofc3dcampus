@@ -1,6 +1,6 @@
 // Spoken steps: reads a followed route's steps aloud (due.ts says which and when) with the browser's own speechSynthesis, only by a
 // voice on the device, so no word of a route goes to a speech service. Off on every load until the speaker is pressed: nothing is remembered.
-import { ui } from "../../ui/store.ts";
+import { ui, walking } from "../../ui/store.ts";
 import { teller } from "./due.ts";
 
 /** `note`: why it cannot be turned on. */
@@ -37,11 +37,11 @@ function say(text: string) {
 }
 
 const steps = teller();
-/** What was last read along with. */
-let following: "" | "gps" | "preview" = "";
+/** It has read along since it last stopped. */
+let following = false;
 const stop = () => {
   if (following) hush();
-  following = "";
+  following = false;
   steps.reset();
 };
 
@@ -49,12 +49,11 @@ const stop = () => {
 function step(): boolean {
   const { route, walk: w, buildings } = ui.get();
   if (!state.on) return false;
-  if (!route) return stop(), false;
-  if (!w || route.busy || !route.steps) return false; // found again under way: the same walk goes on
-  if (!w.live && !w.playing && w.s === 0) return following === "preview" && stop(), false; // left; a GPS walk found again starts here too
+  if (!walking(ui.get())) return stop(), false; // its card was left, or never opened: GPS alone reads nothing
+  if (!w || !route?.steps || route.busy) return false; // found again under way: the same walk goes on
   // paused it is silent, but playing stops just before it reports the end
   if (!w.live && !w.playing && w.s < w.max) return false;
-  following = w.live ? "gps" : "preview";
+  following = true;
   // by the route's metres: when floors move apart, w.s is for a moment still of the old height
   const s = (w.walked / (w.meters || 1)) * w.max;
   const text = steps.due(route.steps, { s, cum: w.cum, b: w.here.b, live: w.live }, new Map(buildings.map((b) => [b.id, b.name])));
