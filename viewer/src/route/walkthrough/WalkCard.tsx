@@ -61,6 +61,7 @@ export function WalkCard({ s, onAddStop }: { s: UIState; onAddStop: () => void }
           <Button size={size} label="Avoid the way ahead" width="100%" icon={<RouteOff size={16} />} onClick={avoid} />
         </>}
       </VStack>
+      {r.stuck && <Note icon={RouteOff} text="No detour found. This route still includes the section you avoided." />}
       <Warnings r={r} />
       <VStack gap={2} data-peek="open">
         <HStack gap={2} vAlign="center">
@@ -86,7 +87,6 @@ export function WalkCard({ s, onAddStop }: { s: UIState; onAddStop: () => void }
         {said && <Text color="secondary" role="status">{said}</Text>}
       </VStack>
       <VoiceNote />
-      {r.stuck && <Note icon={RouteOff} text="No detour found. This route still includes the section you avoided." />}
       <Caveats r={r} />
       <Steps r={r} w={w} walking />
     </VStack>

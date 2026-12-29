@@ -72,6 +72,10 @@
 .ui-choice {
   width: min(18rem, 70vw);
 }
+/* all six show where the screen has room: Astryx stops a list at 300px, which hides the last two with nothing to tell */
+[role="listbox"]:has(.ui-choice) {
+  max-height: calc(100dvh - var(--spacing-8));
+}
 /* a warning: read before the time */
 .ui-warn {
   padding: var(--spacing-2) var(--spacing-3);
