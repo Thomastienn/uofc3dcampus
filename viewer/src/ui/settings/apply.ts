@@ -1,10 +1,11 @@
-// The Labels, Models, Traffic and Theme settings put on the map: the saved ones at startup, then each change, which is remembered.
+// The Labels, Models, Traffic, Theme and comfort settings put on the map: the saved ones at startup, then each change, which is remembered.
 import { BARE } from "../../quality";
 import { readTraffic, TRAFFIC_KEY, type Traffic } from "../../life/movers/cars/rush";
-import { THEME_KEY, type Theme } from "../../life/clock";
+import { DARK_DEVICE, THEME_KEY, type Theme } from "../../life/clock";
 import { clockChanged } from "../../life/hooks";
 import type { Stage } from "../../stage";
 import { ui } from "../store";
+import { COMFORT_KEY, type Comfort } from "./comfort";
 import { LABEL_KINDS, LABELS_KEY, readLabels, recall, remember, type LabelKind, type Labels } from "./labels";
 import { MODEL_KINDS, MODELS_KEY, readModels, type ModelKind, type Models } from "./models";
 
@@ -55,6 +56,14 @@ export function applySettings(st: Stage, { exteriors, surr, showExteriors, keep 
     if (!sky) st.plainLight();
     clockChanged();
   }
+  globalThis.matchMedia?.(DARK_DEVICE).addEventListener("change", () => ui.get().theme === "device" && setTheme("device"));
+
+  /** Label size and the feel of Explore 3D: the stage and Explore read them as they draw. */
+  function setComfort(comfort: Comfort) {
+    ui.set({ comfort });
+    remember(COMFORT_KEY, JSON.stringify(comfort));
+    st.redraw();
+  }
 
   /** The Traffic setting (life/movers/cars/traffic.ts reads it): remembered. */
   function setTraffic(t: Traffic) {
@@ -64,5 +73,5 @@ export function applySettings(st: Stage, { exteriors, surr, showExteriors, keep 
   }
   setTraffic(readTraffic(recall(TRAFFIC_KEY)));
 
-  return { setLabels, setModels, setTraffic, setTheme };
+  return { setLabels, setModels, setTraffic, setTheme, setComfort };
 }

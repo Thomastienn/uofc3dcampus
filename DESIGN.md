@@ -233,8 +233,10 @@ A 22rem dialog on every screen: four kinds as big tiles, a Disc over two or thre
 Use a 30rem dialog on desktop and a tall bottom sheet on phones. Map, Models, Graphics and About separate common controls from detail. Summarize collapsed sections with the current choice or enabled count. Keep On the map open on the Map tab. Every tab is a list of rows under dividers: a Disc, the name, then its control or a fold. A group that is off says why once, above or under its controls. Sources are rows that open their link, in folds.
 
 - **Graphics** defaults to Very low on every device, to keep the map smooth and the focus on finding places. Auto stays at Very low on phones; on desktop it starts at High, reuses a learned level and steps down if movement stays slow. Low holds scenery still. Very low switches Sky and seasons, Textures and Scenery off; each is a switch of its own, so one can be on alone. Very low in 2D is a plain flat map, to spare the battery: no shadows, hills or roof shapes, each building one even colour with a thin blue-gray line round it. Trees, Parked cars and Traffic stand under Scenery; keep the other adjustments under Advanced graphics.
-- **Time of day** and **Season** default to Auto, which follows Calgary's clock, calendar and weather. Users can pin a particular light or season. Disable these choices and explain why when Sky and seasons is off.
-- **Theme** is the first row of the Map tab: Auto, Light or Dark, at every graphics level.
+- **Time of day** and **Season** default to Auto, which follows Calgary's clock, calendar and weather. Users can pin a particular light or season, and a **Weather** for the map alone: the weather pill and routes keep the real one, and so does the snow on the ground. Disable these choices and explain why when Sky and seasons is off.
+- **Theme** is the first row of the Map tab: Auto, Device (as the phone or computer is set), Light or Dark, at every graphics level.
+- **Label size** (Small, Normal, Large) heads the Labels fold. **Look speed** and **Field of view** are for Explore 3D, in Graphics.
+- Every setting is kept for the next visit. **Reset settings** ends the Map tab and asks for a second tap.
 
 ### Cards / Containers
 - **Corner Style:** container radius.

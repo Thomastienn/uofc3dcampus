@@ -9,6 +9,7 @@ import type { OnTheWay } from "../route/stops/search.ts";
 import type { Sheet } from "../route/sheet/ways.ts";
 import type { NearKind } from "../map/places/query/pool";
 import type { Results } from "../search";
+import type { Comfort } from "./settings/comfort.ts";
 import type { Labels } from "./settings/labels.ts";
 import type { Models } from "./settings/models.ts";
 import type { Building, BuildingRef, Hit, Layer, Spot, View } from "./store.ts";
@@ -79,6 +80,9 @@ export interface Actions {
   setModels(m: Models): void;
   setClock(c: Clock): void;
   setTheme(t: Theme): void;
+  setComfort(c: Comfort): void;
+  /** Every setting of the Settings screen as on a first visit. */
+  resetSettings(): void;
   setExplode(v: number): void;
   setDrone(on: boolean): void;
   setExplore(on: boolean, drop?: PointerEvent): void;

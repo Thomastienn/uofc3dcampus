@@ -10,13 +10,14 @@ import { Slider } from "@astryxdesign/core/Slider";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Box, Building2, Download, ExternalLink, Flag, Info, Layers3, ListTree, MapIcon, MapPin, MapPinned, Moon, Smartphone, Square, Sun, Tags, Wrench } from "lucide-react";
+import { Box, Building2, Download, ExternalLink, Flag, Info, Layers3, ListTree, MapIcon, MapPin, MapPinned, Moon, RotateCcw, Smartphone, Square, Sun, Tags, Wrench } from "lucide-react";
 import { memo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Credit } from "../../map/places/amenities";
 import { THEMES } from "../../life/clock";
 import { MAP_KINDS } from "../../map/ground/osmGround";
 import { Header, size } from "../Header";
 import { GraphicsTab } from "./GraphicsTab";
+import { LABEL_SIZES } from "./comfort";
 import { LABEL_KINDS } from "./labels";
 import { OSM, PLANS } from "../../campus/facts/placeSources";
 import { CAMPUSES } from "../../campus/sites";
@@ -72,7 +73,7 @@ const Credits = ({ of }: { of: Credit[] }) => (
 export const SettingsScreen = memo(Screen, (was, is) => !was.isOpen && !is.isOpen && was.narrow === is.narrow);
 
 function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; onClose: () => void; narrow: boolean }) {
-  const [tab, setTab] = useState<TabName>("map"), canInstall = !!useSyncExternalStore(install.subscribe, install.way);
+  const [tab, setTab] = useState<TabName>("map"), [resetting, setResetting] = useState(false), canInstall = !!useSyncExternalStore(install.subscribe, install.way);
   const layer = ([l, label]: [Layer, string]) => <Toggle key={l} label={label} value={s.layers[l]} onChange={(on) => actions.setLayer(l, on)} />;
   const noScenery = !s.graphics.scenery, modelsOn = (names: object) => enabled(Object.keys(names).map((k) => s.models[k as ModelKind]));
   const tabs: Record<TabName, ReactNode> = {
@@ -97,6 +98,7 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
       </Details>
       <Divider />
       <Details title="Labels" icon={Tags} hue="blue" summary={enabled(Object.values(s.labels))}>
+        <Pick label="Label size" names={LABEL_SIZES} value={s.comfort.labels} onChange={(labels) => actions.setComfort({ ...s.comfort, labels })} />
         <AllSwitch label="All labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
         <VStack gap={3} paddingInlineStart={5}><KindSwitches names={LABEL_KINDS} value={s.labels} set={actions.setLabels} /></VStack>
       </Details>
@@ -124,6 +126,11 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
         <Text weight="semibold">Reach map: minutes of walking</Text>
         <ReachKey />
       </Details>
+      <Divider />
+      <VStack paddingBlock={2}>
+        <Button size={size} label={resetting ? "Tap again to reset every setting" : "Reset settings"} variant={resetting ? "destructive" : "secondary"} icon={<RotateCcw size={16} />}
+          onClick={() => (resetting && actions.resetSettings(), setResetting(!resetting))} />
+      </VStack>
     </>,
     models: <>
       <DiscRow icon={Box} hue="blue"><AllSwitch label="All models" description="The 3D things that stand on the map." names={ALL_MODELS} value={s.models} set={actions.setModels} /></DiscRow>
@@ -170,7 +177,7 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
   };
   const body = (
     <>
-      <TabList value={tab} onChange={(v) => setTab(v as TabName)} layout="fill" size={size} hasDivider role="tablist">
+      <TabList value={tab} onChange={(v) => (setTab(v as TabName), setResetting(false))} layout="fill" size={size} hasDivider role="tablist">
         {TABS.filter(([t]) => t !== "dev" || s.dev).map(([t, label]) => <Tab key={t} value={t} label={label} panelId={`settings-${t}`} />)}
       </TabList>
       <VStack key={tab} gap={1} isScrollable minHeight={0} height={narrow ? "100%" : "min(61dvh, 34rem)"}

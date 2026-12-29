@@ -32,7 +32,10 @@ export function withClock(search: string, iso?: string) {
  *  the moment it shows best. */
 export const TIMES = { auto: "Auto", sunrise: "Sunrise", noon: "Noon", sunset: "Sunset", night: "Night" } as const;
 export const SEASONS = { auto: "Auto", spring: "Spring", summer: "Summer", fall: "Fall", winter: "Winter" } as const;
-export type Clock = { time: keyof typeof TIMES; season: keyof typeof SEASONS };
+/** The Weather pick, for the map alone: routes and the weather pill keep the real weather. */
+export const SKIES = { auto: "Auto", clear: "Clear", cloudy: "Cloudy", rain: "Rain", snow: "Snow" } as const;
+export type Clock = { time: keyof typeof TIMES; season: keyof typeof SEASONS; weather: keyof typeof SKIES };
+export const CLOCK: Clock = { time: "auto", season: "auto", weather: "auto" };
 export const CLOCK_KEY = "campusfinder.clock";
 
 /** Saved picks from read() (JSON); a missing or unknown pick, bad JSON or a throwing read() is Auto. */
@@ -42,7 +45,7 @@ export function readClock(read: () => string | null): Clock {
     o = JSON.parse(read() ?? "{}") ?? {};
   } catch {}
   const pick = <K extends string>(v: unknown, names: Record<K, string>) => (typeof v === "string" && v in names ? (v as K) : ("auto" as K));
-  return { time: pick(o.time, TIMES), season: pick(o.season, SEASONS) };
+  return { time: pick(o.time, TIMES), season: pick(o.season, SEASONS), weather: pick(o.weather, SKIES) };
 }
 
 /** Each season's signature day, [month, day] in year y: spring is Bermuda Shorts Day (the second Friday of April: beach
@@ -72,15 +75,19 @@ function timeOf(d: Date, time: Exclude<Clock["time"], "auto">) {
 /** timeOf by day and time: effects ask every frame, and finding it takes 0.16 ms. */
 const times = new Map<string, number>();
 
-/** The Theme pick: Auto is dark while the scene's night is. */
-export const THEMES = { auto: "Auto", light: "Light", dark: "Dark" } as const;
+/** The Theme pick: Auto is dark while the scene's night is, Device as the phone or computer is set. */
+export const THEMES = { auto: "Auto", device: "Device", light: "Light", dark: "Dark" } as const;
 export type Theme = keyof typeof THEMES;
 export const THEME_KEY = "campusfinder.theme";
 /** A saved pick, or ?theme= over it; anything else is Auto. */
 export const readTheme = (saved: string | null): Theme => (saved !== null && Object.hasOwn(THEMES, saved) ? (saved as Theme) : "auto");
 
+export const DARK_DEVICE = "(prefers-color-scheme: dark)";
+/** Light or dark as t asks for now; null: as the scene. */
+export const asked = (t: Theme) => (t === "auto" ? null : t === "device" ? (globalThis.matchMedia?.(DARK_DEVICE).matches ? "dark" : "light") : t);
+
 /** d as the picks show it: Auto leaves its part as it is. */
-export function pinned(d: Date, c: Clock) {
+export function pinned(d: Date, c: Pick<Clock, "time" | "season">) {
   const p = new Date(d);
   if (c.season !== "auto") p.setMonth(...SEASON_DAY[c.season](p.getFullYear()));
   if (c.time !== "auto") {
@@ -93,8 +100,8 @@ export function pinned(d: Date, c: Clock) {
 
 /** The moment shown: d by the picks. A Light or Dark theme turns an Auto time of day to noon or night where it is not already. */
 export function shownDate(d: Date, c: Clock, theme: Theme) {
-  const p = pinned(d, c), dark = theme === "dark";
-  return theme === "auto" || c.time !== "auto" || isNight(p) === dark ? p : pinned(p, { time: dark ? "night" : "noon", season: "auto" });
+  const p = pinned(d, c), want = asked(theme), dark = want === "dark";
+  return !want || c.time !== "auto" || isNight(p) === dark ? p : pinned(p, { time: dark ? "night" : "noon", season: "auto" });
 }
 
 /** Sun direction in world axes (x east, y up, z south), unit length, and its elevation in degrees (negative: below the horizon). */

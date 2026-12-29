@@ -42,7 +42,7 @@ import { devApi, settled } from "./dev/api";
 import { flyTo } from "./dev/flyTo";
 import { perfHud } from "./dev/perf";
 import { walkClip } from "./interior/walkClip";
-import { bareMap } from "./quality";
+import { bareMap, PRESETS } from "./quality";
 import { phone, stage } from "./stage";
 import { startLife } from "./life/start";
 import { navGraph } from "./route/graphs";
@@ -59,8 +59,11 @@ import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
 import { bind, spotKey, ui, type Layer, type Spot } from "./ui/store";
 import { applySettings } from "./ui/settings/apply";
-import { recall } from "./ui/settings/labels";
-import { CLOCK_KEY, readClock, readTheme, THEME_KEY } from "./life/clock";
+import { COMFORT, COMFORT_KEY, readComfort } from "./ui/settings/comfort";
+import { allLabels, recall, remember } from "./ui/settings/labels";
+import { LAYERS_KEY, readShown, SHOWN, shownNow, type Shown } from "./ui/settings/layers";
+import { allModels } from "./ui/settings/models";
+import { CLOCK, CLOCK_KEY, readClock, readTheme, THEME_KEY } from "./life/clock";
 import { setClock } from "./life/hooks";
 // in this order, style.css first: later rules win over earlier ones
 import "./style.css";
@@ -83,8 +86,8 @@ const app = document.getElementById("app")!;
 // the overlay (React + Astryx) is its own chunk, asked for first: it downloads while the scene below is set up, and mounts once this file has run
 const overlay = import("./ui/mount").then((m) => m.mountUI(app)).catch(console.error);
 /** Renderer, scene, camera, sky, lights, terrain and the render loop (stage.ts). */
-// the Theme, Time of day and Season picks, before the stage and life/ first read them
-ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)), theme: readTheme(new URLSearchParams(location.search).get("theme") ?? recall(THEME_KEY)) });
+// the Theme, Time of day, Season, Weather and comfort picks, before the stage and life/ first read them
+ui.set({ clock: readClock(() => localStorage.getItem(CLOCK_KEY)), comfort: readComfort(recall(COMFORT_KEY)), theme: readTheme(new URLSearchParams(location.search).get("theme") ?? recall(THEME_KEY)) });
 const st = stage(app);
 const effects = startLife(st);
 const { renderer, labels, scene, camera, controls, ground, redraw } = st;
@@ -170,14 +173,27 @@ function setLayer(l: Layer, on: boolean) {
   else if (l === "textures") exteriors.textures(on && st.graphics().textures), redraw();
   else if (l === "graph") setVisible("nav", on);
   else if (l === "counts") void showCounts(tags, on);
+  keepShown();
+}
+/** Save the layers and the space between floors for next time. */
+const keepShown = () => link.keep && remember(LAYERS_KEY, JSON.stringify(shownNow(ui.get().layers, ui.get().explode)));
+function setShown({ layers, explode }: Shown) {
+  for (const l of Object.keys(layers) as (keyof typeof layers)[]) if (layer(l) !== layers[l]) setLayer(l, layers[l]);
+  if (explode !== ui.get().explode) setExplode(explode);
+}
+
+function resetSettings() {
+  st.setGraphics(PRESETS.verylow); // as the saved Custom too, or Custom would bring the old mix back
+  setLabels(allLabels(true)), setModels(allModels(true)), setTraffic("auto"), setClock(CLOCK), setTheme("auto"), setComfort(COMFORT), setShown(SHOWN);
 }
 
 /** The Labels, Models, Traffic and Theme settings, set as saved (ui/settings/apply.ts). */
-const { setLabels, setModels, setTraffic, setTheme } = applySettings(st, { exteriors, surr, showExteriors: buildings.showExteriors, keep: link.keep });
+const { setLabels, setModels, setTraffic, setTheme, setComfort } = applySettings(st, { exteriors, surr, showExteriors: buildings.showExteriors, keep: link.keep });
 
 function setExplode(v: number) {
   campus.setExplode(v);
   ui.set({ explode: v });
+  keepShown();
   props.restack();
   graph?.restack();
   walker.restack();
@@ -315,6 +331,8 @@ bind({
   setModels,
   setClock,
   setTheme,
+  setComfort,
+  resetSettings,
   setExplode,
   setDrone: (on) => cam.go(on ? "drone" : "land"),
   setExplore: (on, e) => { if (!e || explore.drop(e)) cam.go(on ? "explore" : "map"); },
@@ -353,6 +371,7 @@ bind({
   nextAnimal,
   goToPlow,
 });
+setShown(readShown(recall(LAYERS_KEY)));
 // the screen lifts on a drawn frame only: on a fast connection all of this is in before the ground's shaders are (stage.ts), and no frame is drawn until then
 const loaded = loadCampus(st, campus, {
   link, frameSites: framing.frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed,

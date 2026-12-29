@@ -5,6 +5,7 @@ import { MapControls } from "three/addons/controls/MapControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { campusAt, MAIN, type Campuses } from "./campus/sites";
 import type { Land } from "./first/unpack";
+import { asked } from "./life/clock";
 import { tagLayer } from "./map/places/tagLayer";
 import { terrain } from "./map/ground/terrain";
 import { post } from "./post";
@@ -12,10 +13,11 @@ import { bareLand } from "./lighting/land";
 import { lightGround } from "./lighting/look";
 import { HAZE, plainLight } from "./lighting/plainLight";
 import { mats } from "./mesh";
-import { AMBIENT_MS, bareMap, readPhone, type Graphics, type Level } from "./quality";
+import { ambientMs, bareMap, readPhone, type Graphics, type Level } from "./quality";
 import { sunShadows } from "./lighting/shadows";
 import { bakeSky, clearSky } from "./lighting/sky";
 import { softMoves } from "./frame/softMoves";
+import { LABEL_SCALE } from "./ui/settings/comfort";
 import { graphicsSetting } from "./ui/settings/graphics";
 import type { ModelKind } from "./ui/settings/models";
 import { ui } from "./ui/store";
@@ -129,7 +131,7 @@ export function stage(app: HTMLElement) {
   const cityCode = () => import("./ultra/city").then((m) =>
     (city ??= m.photoCity({ renderer, scene, camera, sun, ground, parts, graphics: () => graphics.now, exterior: (code) => exterior(code) })));
   /** The light of g before life/light/daylight.ts: Sky and seasons off, it stays, and the Dark theme dims it. */
-  const light = (g: Graphics) => plain.set(g, !g.sky && ui.get().theme === "dark");
+  const light = (g: Graphics) => plain.set(g, !g.sky && asked(ui.get().theme) === "dark");
   function look(g: Graphics) {
     lightGround(g.lighting);
     light(g);
@@ -172,7 +174,7 @@ export function stage(app: HTMLElement) {
 
   /** What stands for all that the first frame draws: warm() and run() put it there. */
   const first = new THREE.Group();
-  const drawTags = tagLayer(labels, scene, phone ? 8 : 0);
+  const drawTags = tagLayer(labels, scene, phone ? 8 : 0, () => LABEL_SCALE[ui.get().comfort.labels]);
   graphics.needs((g) => frame.needs(g)?.then(redraw));
 
   return {
@@ -268,7 +270,7 @@ export function stage(app: HTMLElement) {
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         if (out && !drawnFlat.value && shade(now)) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
-        const live = out && moving(), moves = live && (asked || now - lastMotion >= AMBIENT_MS), dt = now - lastMotion;
+        const live = out && moving(), moves = live && (asked || now - lastMotion >= ambientMs(graphics.now.fps)), dt = now - lastMotion;
         if (moves) {
           sceneT += Math.min(dt, 100) / 1000; // a hidden tab's gap does not jump the scene
           for (const f of motion) f(sceneT, dt / 1000);

@@ -27,12 +27,13 @@ let watched: { target: unknown }[] = [], report = (_: unknown[]) => {};
 (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
   constructor(f: (e: unknown[]) => void) { report = f; }
   observe(target: unknown) { watched.push({ target }); }
+  disconnect() {}
 };
 
-function layer() {
+function layer(size = () => 1) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(90, 2, 1, 1000);
   const dom = { appendChild: (e: { parentNode: unknown }) => void (e.parentNode = dom) };
-  const draw = tagLayer({ domElement: dom, getSize: () => ({ width: 200, height: 100 }) } as unknown as CSS2DRenderer, scene, 0);
+  const draw = tagLayer({ domElement: dom, getSize: () => ({ width: 200, height: 100 }) } as unknown as CSS2DRenderer, scene, 0, size);
   return { scene, camera, frame: () => (scene.updateMatrixWorld(), draw(camera), report(watched.splice(0))) };
 }
 const seen = (...tags: ReturnType<typeof tag>[]) => tags.map(({ el }) => !!el.parentNode && el.style.display === "" && el.style.visibility === "");
@@ -104,4 +105,18 @@ test("as the camera goes about, the nearest tag stays on top and few z-indexes a
     for (let i = 1; i < shown.length; i++) assert.ok(+shown[i - 1].el.style.zIndex > +shown[i].el.style.zIndex, `frame ${k}, tag ${i}`);
   }
   assert.ok(writes < 300 * 8, `${writes} z-indexes written`);
+});
+
+test("a new label size is put on every tag, still ones and covered ones too", () => {
+  let size = 1;
+  const { scene, frame } = layer(() => size), cafe = tag("tag poi place cafe", 0, 0, -100), room = tag("tag room", 1, 0, -90);
+  scene.add(cafe.o, room.o);
+  frame();
+  size = 1.3;
+  frame();
+  for (const { el } of [cafe, room]) assert.match(el.style.transform, /translate\(\d+px, 50px\) scale\(1\.3\)$/);
+  assert.deepEqual(seen(cafe, room), [true, false]);
+  size = 1;
+  frame();
+  assert.equal(cafe.el.style.transform, "translate(-50%, -50%) translate(100px, 50px)");
 });

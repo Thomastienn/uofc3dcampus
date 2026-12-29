@@ -1,4 +1,4 @@
-// The Graphics tab: the preset and what it does, the sky with its time and season, the scenery with its trees, cars and traffic, the other settings a preset sets, and the drone view.
+// The Graphics tab: the preset and what it does, the sky with its time, season and weather, the scenery with its trees, cars and traffic, the other settings a preset sets, how Explore 3D feels, and the drone view.
 import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -8,15 +8,16 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Drone, Gauge, SlidersHorizontal, Sun, Trees } from "lucide-react";
+import { Drone, Footprints, Gauge, SlidersHorizontal, Sun, Trees } from "lucide-react";
 import { useState } from "react";
-import { SEASONS, THEMES, TIMES, type Clock } from "../../life/clock";
+import { asked, SEASONS, SKIES, THEMES, TIMES, type Clock } from "../../life/clock";
 import type { Traffic } from "../../life/movers/cars/rush";
 import { PRESETS, type Graphics, type Quality } from "../../quality";
 import { dedicated } from "../../ultra/gpu";
 import { UltraNotice } from "../../ultra/UltraNotice";
 import { size, touch } from "../Header";
 import { actions, type UIState } from "../store";
+import { LOOK_SPEEDS, VIEWS } from "./comfort";
 import { Details, DiscRow, NEEDS_SCENERY, Pick, Toggle } from "./rows";
 
 /** What each Graphics preset does, under the preset control. */
@@ -39,6 +40,7 @@ const CHOICES: [keyof Graphics, string, [unknown, string][]][] = [
   ["resolution", "Resolution", [[1, "Low"], [1.5, "Medium"], [2, "High"]]],
   ["detail", "Model detail", [["low", "Low"], ["medium", "Medium"], ["high", "High"]]],
   ["satellite", "Satellite ground", [["off", "Off"], ["standard", "Standard"], ["sharp", "Sharp"]]],
+  ["fps", "Moving scenery, frames a second", [[30, "30"], [60, "60"], [120, "120"]]],
 ];
 const SWITCHES: [keyof Graphics, string, string][] = [
   ["textures", "Textures", "Brick, glass, roofs and grass."],
@@ -65,7 +67,7 @@ export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void })
   /** Scenery on shows some trees and cars at once, where the settings had none. */
   const setScenery = (scenery: boolean) => actions.setGraphics({ ...g, scenery, ...(scenery && !g.trees && !g.cars && { trees: PRESETS.low.trees, cars: PRESETS.low.cars }) });
   /** Why k does nothing now, if so. */
-  const idle = (k: keyof Graphics) => (g.ultra && ["satellite", "lighting", "shadows"].includes(k) ? "Part of Ultra" : undefined);
+  const idle = (k: keyof Graphics) => (g.ultra && ["satellite", "lighting", "shadows"].includes(k) ? "Part of Ultra" : k === "fps" && !g.motion ? "Needs Moving scenery on" : undefined);
   return (
     <>
       <DiscRow icon={Gauge} hue="purple">
@@ -88,8 +90,10 @@ export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void })
       <VStack gap={2} paddingBlockStart={1} paddingBlockEnd={3}>
         <Pick label="Time of day" names={TIMES} value={s.clock.time} onChange={(time: Clock["time"]) => actions.setClock({ ...s.clock, time })} off={noSky} />
         <Pick label="Season" names={SEASONS} value={s.clock.season} onChange={(season: Clock["season"]) => actions.setClock({ ...s.clock, season })} off={noSky} />
+        <Pick label="Weather" names={SKIES} value={s.clock.weather} onChange={(weather: Clock["weather"]) => actions.setClock({ ...s.clock, weather })} off={noSky} />
         <Text type="supporting" color="secondary">{noSky ? "Turn on Sky and seasons to change these. For a dark map alone, pick the Dark theme in Map."
-          : s.theme !== "auto" && s.clock.time === "auto" ? `The ${THEMES[s.theme]} theme sets Auto to ${s.theme === "dark" ? "night" : "day"}.` : "Auto follows Calgary’s clock, season and live weather."}</Text>
+          : s.theme !== "auto" && s.clock.time === "auto" ? `The ${THEMES[s.theme]} theme sets Auto to ${asked(s.theme) === "dark" ? "night" : "day"}.` : "Auto follows Calgary’s clock, season and live weather."}</Text>
+        {!noSky && s.clock.weather !== "auto" && <Text type="supporting" color="secondary">{["rain", "snow"].includes(s.clock.weather) && !g.motion ? "It falls once Moving scenery is on, in Advanced graphics. Routes" : "For the map alone: routes"} keep to the real weather.</Text>}
       </VStack>
       <Divider />
       <DiscRow icon={Trees} hue="green">
@@ -116,6 +120,11 @@ export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void })
         {SWITCHES.map(([k, label, say]) => (
           <Toggle key={k} label={label} description={idle(k) ?? say} value={g[k] as boolean} onChange={(on) => set(k, on)} isDisabled={busy || !!idle(k)} />
         ))}
+      </Details>
+      <Divider />
+      <Details title="Explore 3D" icon={Footprints} hue="teal">
+        <Pick label="Look speed" names={LOOK_SPEEDS} value={s.comfort.look} onChange={(look) => actions.setComfort({ ...s.comfort, look })} />
+        <Pick label="Field of view" names={VIEWS} value={s.comfort.view} onChange={(view) => actions.setComfort({ ...s.comfort, view })} />
       </Details>
       {!touch && <>
         <Divider />

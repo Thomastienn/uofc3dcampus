@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { ui } from "../ui/store.ts";
 import { CLOCK_KEY, pinned, sceneDate, shownDate, winter, type Clock } from "./clock.ts";
-import { cover, unplowed, type Weather } from "./weather.ts";
+import { cover, override, unplowed, type Weather } from "./weather.ts";
 
 /** The date the light and the season show: the scene's clock as the Time of day, Season and Theme picks pin it; with Sky and seasons
  *  off a summer noon, which has no snow, bare trees or dark. */
@@ -41,7 +41,15 @@ export function setWeather(w: Weather | null) {
  *  then, as before); ?weather= holds on those too. */
 export const saidWeather = () => weather?.forced || ui.get().clock.season === "auto" ? routeWeather() : null;
 /** The same for what the map draws: null with Sky and seasons off. */
-export const liveWeather = () => (ui.get().graphics.sky ? saidWeather() : null);
+export const liveWeather = () => {
+  const { graphics, clock: { weather: pick } } = ui.get(), real = saidWeather();
+  if (!graphics.sky || pick === "auto") return graphics.sky ? real : null;
+  const w = override(`?weather=${PICKED[pick]}`)!;
+  // the snow on the ground and the wind stay the real ones, or the calendar's: a clear winter day keeps its snow
+  return { ...w, wind: real?.wind ?? 15, lasting: real?.lasting ?? null, ...(pick !== "snow" && { depth: real?.depth ?? null }) };
+};
+/** The Weather picks as ?weather= has them. */
+const PICKED = { clear: "", cloudy: "overcast", rain: "rain", snow: "snow" };
 /** A summer rendering must not turn off cold or icy route costs. */
 export const routeWeather = () => weather?.forced || !new URLSearchParams(location.search).has("date") ? weather : null;
 /** How much snow lies on the ground shown, 0..1: the weather's, else the calendar's (clock.ts winter). */

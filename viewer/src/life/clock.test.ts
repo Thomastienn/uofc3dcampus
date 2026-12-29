@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bare, bloom, bsd, dandelions, daylight, fresh, greenUp, grit, harvest, isNight, isoLocal, leafPiles, leavesLie, pinned, readClock, readTheme, sceneDate, season, shownDate, sunAt, winter, withClock } from "./clock.ts";
+import { bare, CLOCK, bloom, bsd, dandelions, daylight, fresh, greenUp, grit, harvest, isNight, isoLocal, leafPiles, leavesLie, pinned, readClock, readTheme, sceneDate, season, shownDate, sunAt, winter, withClock } from "./clock.ts";
 import { autumn, frozen } from "./nature/kinds.ts";
 import { golden } from "./light/palette.ts";
 
@@ -125,10 +125,11 @@ test("time picks follow the sun in every season", () => {
 });
 
 test("readClock: saved picks, anything else Auto", () => {
-  assert.deepEqual(readClock(() => '{"time":"night","season":"fall"}'), { time: "night", season: "fall" });
-  assert.deepEqual(readClock(() => '{"time":true,"seasons":false}'), { time: "auto", season: "auto" }); // the old switches
-  assert.deepEqual(readClock(() => "null"), { time: "auto", season: "auto" });
-  assert.deepEqual(readClock(() => { throw new Error(); }), { time: "auto", season: "auto" });
+  assert.deepEqual(readClock(() => '{"time":"night","season":"fall"}'), { time: "night", season: "fall", weather: "auto" });
+  assert.deepEqual(readClock(() => '{"time":true,"seasons":false}'), CLOCK); // the old switches
+  assert.deepEqual(readClock(() => "null"), CLOCK);
+  assert.equal(readClock(() => '{"weather":"rain"}').weather, "rain");
+  assert.deepEqual(readClock(() => { throw new Error(); }), CLOCK);
 });
 
 test("dev clock: picker value round-trips through ?date= and ?time=", () => {
@@ -151,7 +152,7 @@ test("fallen leaves: gone for good with the first lasting snow, never into Decem
 });
 
 test("a Dark theme turns an Auto time of day to night and a Light one to day, only where it is not already; a picked time stays", () => {
-  const auto = { time: "auto", season: "auto" } as const, day = new Date("2026-06-15T19:00:00Z"), night = new Date("2026-06-15T07:30:00Z");
+  const auto = CLOCK, day = new Date("2026-06-15T19:00:00Z"), night = new Date("2026-06-15T07:30:00Z");
   assert.deepEqual([isNight(day), isNight(night)], [false, true]);
   assert.deepEqual(shownDate(day, auto, "auto"), day);
   assert.deepEqual(shownDate(day, auto, "light"), day);

@@ -16,20 +16,20 @@ const ORDER: Level[] = ["verylow", "low", "medium", "high"];
  *  a reload); detail: the model tier loaded (tierUrl); lighting: high's lit ground, ambient occlusion, idle supersampling, sky tint
  *  and sharper sun shadows, and inside a building floors that shine; satellite: aerial ground (sharp: finer, and on roofs too); trees, cars: the share of map trees and parked
  *  cars drawn (scenery no one navigates by; map/ground/dressing.ts thins them); motion: the scene moves (wind, water, traffic: else
- *  it holds still and renders only on a change); sky: time of day, night, seasons, clouds and weather (life/hooks.ts lookDate: a summer noon without);
+ *  it holds still and renders only on a change), at most fps times a second; sky: time of day, night, seasons, clouds and weather (life/hooks.ts lookDate: a summer noon without);
  *  textures: brick, glass and roofs, and the finishes inside a building; shadows: the sun's; scenery: the BARE models;
  *  ultra: the map, buildings, trees and parked cars as the photo city (ultra/city.ts), which has its own satellite and lighting. */
 export interface Graphics {
   resolution: number; smooth: boolean; detail: Exclude<Level, "verylow">; lighting: boolean; satellite: Sat;
-  trees: number; cars: number; motion: boolean; sky: boolean; textures: boolean; shadows: boolean; scenery: boolean; ultra: boolean;
+  trees: number; cars: number; motion: boolean; fps: number; sky: boolean; textures: boolean; shadows: boolean; scenery: boolean; ultra: boolean;
 }
 export type Sat = "off" | "standard" | "sharp";
 export const PRESETS: Record<Level, Graphics> = {
-  high: { resolution: 2, smooth: true, detail: "high", lighting: true, satellite: "sharp", trees: 1, cars: 1, motion: true, sky: true, textures: true, shadows: true, scenery: true, ultra: false },
+  high: { resolution: 2, smooth: true, detail: "high", lighting: true, satellite: "sharp", trees: 1, cars: 1, motion: true, fps: 120, sky: true, textures: true, shadows: true, scenery: true, ultra: false },
   // phones are fill-bound: dpr 1.5 without MSAA rendered faster than with it
-  medium: { resolution: 1.5, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.6, cars: 0.5, motion: true, sky: true, textures: true, shadows: true, scenery: true, ultra: false },
-  low: { resolution: 1, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.35, cars: 0.25, motion: false, sky: true, textures: true, shadows: true, scenery: true, ultra: false },
-  verylow: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0, cars: 0, motion: false, sky: false, textures: false, shadows: true, scenery: false, ultra: false },
+  medium: { resolution: 1.5, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.6, cars: 0.5, motion: true, fps: 120, sky: true, textures: true, shadows: true, scenery: true, ultra: false },
+  low: { resolution: 1, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.35, cars: 0.25, motion: false, fps: 120, sky: true, textures: true, shadows: true, scenery: true, ultra: false },
+  verylow: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0, cars: 0, motion: false, fps: 120, sky: false, textures: false, shadows: true, scenery: false, ultra: false },
 };
 /** Not a Level: it loads High's models, and Auto never goes there. */
 const ULTRA: Graphics = { ...PRESETS.high, ultra: true };
@@ -94,9 +94,9 @@ export function tierUrl(url: string, l: Level, tiers: ReadonlySet<string>) {
   return l !== "high" && tiers.has(t) ? t : url;
 }
 
-/** ms between frames that only the scene's own motion asks for (wind, water, traffic): lets 120 Hz screens run at full 120 fps
- *  (8.33 ms) while capping 240 Hz screens to 120; camera moves still draw every frame. */
-export const AMBIENT_MS = 7;
+/** ms between frames that only the scene's own motion asks for (wind, water, traffic), a little under a frame at fps, as a screen's come
+ *  early at times: at 120 a 120 Hz screen runs at full speed and a 240 Hz one is capped; camera moves still draw every frame. */
+export const ambientMs = (fps: number) => 1000 / fps - 1.33;
 
 /** Median frame time over this many frames rendered back to back (the camera moving). */
 const FRAMES = 60;

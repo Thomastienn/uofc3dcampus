@@ -12,7 +12,7 @@ import { useState, useSyncExternalStore } from "react";
 import { isoLocal, sceneDate, withClock } from "../life/clock";
 import { clearAll } from "../offline/offline";
 import { meet } from "../route/meet/live";
-import { actions, type UIState } from "../ui/store";
+import { actions, ui, type UIState } from "../ui/store";
 
 /** Open by default on desktop; folded on phones, where it would cover the map. */
 export function DevPanel({ s, narrow }: { s: UIState; narrow: boolean }) {
@@ -52,7 +52,7 @@ function MeetFriends() {
 function DevClock() {
   const [at, setAt] = useState<ISODateTimeString | undefined>(() => isoLocal(sceneDate(location.search)) as ISODateTimeString);
   const go = (iso?: ISODateTimeString) => {
-    if (iso) actions.setClock({ time: "auto", season: "auto" }); // a pinned moment shows nothing while either pick holds it
+    if (iso) actions.setClock({ ...ui.get().clock, time: "auto", season: "auto" }); // a pinned moment shows nothing while either pick holds it
     location.search = withClock(location.search, iso);
   };
   return <VStack gap={2}>
