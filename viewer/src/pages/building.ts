@@ -6,7 +6,7 @@ import { capacity, lower, typeLabel, type RoomFacts } from "../campus/facts/room
 import { latLonToWorld } from "../campus/model.ts";
 import { CAMPUSES, MAIN, siteOf, unnamedSite } from "../campus/sites.ts";
 import type { Credit } from "../map/places/amenities.ts";
-import { BUILDING_NAMES, BUILDING_UNITS, PLACE_LABELS, type Place, type Places } from "../map/places/places.ts";
+import { BUILDING_NAMES, BUILDING_UNITS, PLACE_LABELS, stated, type Place, type Places } from "../map/places/places.ts";
 import { count, esc, fit, fold, glance, link, mapLink, picture, rows, SAYS, SITE, table, TITLE, type Page } from "./page.ts";
 
 /** One building of data/campus.json. at: latitude and longitude, where it is placed. rooms: its room numbers by floor id. */
@@ -119,7 +119,7 @@ function nearest(b: Building, all: Building[]): [Building, number][] {
 export function buildingPage(b: Building, facts: Facts, rooms: RoomFile, places: Places, all: Building[] = []): Page {
   const f = facts.buildings[b.id], address = addressOf(b.id, f), site = siteOf(b.id) ?? MAIN;
   const also = BUILDING_NAMES[b.id] ?? [], inside = [...(f?.inside ?? []), ...(BUILDING_UNITS[b.id] ?? [])];
-  const here = places.places.filter((p) => p.b === b.id), study = here.filter((p) => p.kind === "study"), rest = here.filter((p) => p.kind !== "study" && p.name !== p.type); // not each bench and recycling bin
+  const here = places.places.filter((p) => p.b === b.id && stated(p)), study = here.filter((p) => p.kind === "study"), rest = here.filter((p) => p.kind !== "study" && p.name !== p.type); // not each bench and recycling bin
   const known = Object.entries(rooms.rooms).filter(([k]) => k.startsWith(`${b.id} `)), kinds = known.map(([, x]) => x), plans = roomsOf(b, rooms.rooms);
   const hours = f?.hours ?? [], week = openWeek(hours), open = openSay(week), eat = here.filter((p) => p.kind === "food" || p.kind === "cafe").length, eats = eat ? `${count(eat, "place")} to eat` : "";
   const about: [string, string][] = [

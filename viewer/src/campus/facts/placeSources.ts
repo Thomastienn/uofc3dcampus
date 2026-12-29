@@ -44,13 +44,15 @@ const list = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join(
 /** A row, or nothing: the condition before it did not hold. */
 type Maybe = FactSource | false | "" | null | undefined;
 
-function poiRows(p: PoiRef, credit: Credit | undefined): Maybe[] {
+function poiRows(p: PoiRef, credit: Credit | undefined, told: Credit | undefined): Maybe[] {
   if (p.kind === "stop" || p.kind === "station" || p.kind === "lot") return [row(OSM, p.kind === "stop" ? "Name, routes and position" : "Name and position")];
   if (p.kind === "elevator") return [row(PLANS, "Position and floors"), row(PLANS, "Who may use it", "unknown", "The plans do not say, and some may need a key or a card.")];
-  // a place or a building's microwaves: the parts of where it is that its source leaves out
-  const missing = (p.placeId || p.kind === "microwave") && list(!p.floorId && "floor", p.within && "exact spot");
+  // the parts of where it is that its source leaves out
+  const missing = p.placeId && list(!p.floorId && "floor", p.within && "exact spot");
+  const heard = p.tip?.heard ? "heard" : "fact";
   return [
-    credit && row(credit),
+    credit && row(credit, credit.what, told === credit ? heard : "fact"),
+    told && told !== credit && row(told, told.what, heard),
     credit && missing && row(credit, missing, "unknown", "This source does not say."),
     credit && p.sub.includes("floor not confirmed") && row(credit, "Floor", "guess", "The source gives a point and no floor, so this is the building’s ground floor."),
   ];
@@ -92,5 +94,5 @@ export function placeSources(s: Spot, k: Known): FactSource[] {
   const hours = k.open.state !== "unknown" && (k.open.live ? liveRow(k.open.live, k.open.building ? `The library’s “${k.open.live.name}”: the whole building’s.` : `The library’s “${k.open.live.name}” was matched to this place by name.`)
     : k.open.building || k.open.capped ? hoursRow(k.facts) : !k.open.osm /* spotRow credits those */ && k.dining
     && { what: "Hours", kind: "fact" as const, source: "University of Calgary Dining", url: k.dining.source, date: readOn(k.dining.fetched), note: "The outlet on that page was matched to this place by hand." });
-  return [hours, ...("kind" in s ? poiRows(s, credit) : roomRows(s, credit, k)), ...bookingRows(k.bookable, "kind" in s ? s.floorId : s.f, s.room)].filter((x): x is FactSource => !!x);
+  return [hours, ...("kind" in s ? poiRows(s, credit, k.credits.find((c) => c.what === s.tip?.source)) : roomRows(s, credit, k)), ...bookingRows(k.bookable, "kind" in s ? s.floorId : s.f, s.room)].filter((x): x is FactSource => !!x);
 }

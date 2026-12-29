@@ -10,13 +10,13 @@
    "what": "Men's and women's washrooms, Engineering",
    "source": "University of Calgary: Engineering floor maps (ArcGIS)",
    "url": "https://www.ucalgary.ca/about-ucalgary/our-campuses/campus-maps-and-room-finder",
-   "read": "2026-12-11"
+   "read": "2026-12-29"
   },
   {
    "what": "Men's and women's washrooms, Map For All",
    "source": "UCalgary Map For All: Washrooms layer",
    "url": "https://experience.arcgis.com/experience/145d88923cec4723894a39aff41f147e",
-   "read": "2026-12-11"
+   "read": "2026-12-29"
   },
   {
    "what": "Men's and women's washrooms, OpenStreetMap",
@@ -27,18 +27,13 @@
    "what": "Bottle refill stations",
    "source": "University of Calgary Sustainability: Interactive Campus Map",
    "url": "https://www.google.com/maps/d/viewer?mid=1cxNhNEq46FyvW5MqfsnaE8X8Vdq9nmI",
-   "read": "2026-12-11"
+   "read": "2026-12-29"
   },
   {
    "what": "Drinking water",
    "source": "© OpenStreetMap contributors, ODbL",
    "url": "https://www.openstreetmap.org/copyright",
-   "read": "2026-12-11"
-  },
-  {
-   "what": "Microwaves",
-   "source": "UCalgary News: Food Insecurity and Campus Resources",
-   "url": "https://news.ucalgary.ca/news/food-insecurity-and-campus-resources"
+   "read": "2026-12-29"
   },
   {
    "what": "Automatic doors",
@@ -144,6 +139,11 @@
   },
   {
    "b": "HNSC",
+   "room": "413W",
+   "source": "All-gender washrooms"
+  },
+  {
+   "b": "HNSC",
    "room": "417W",
    "source": "All-gender washrooms"
   },
@@ -184,7 +184,22 @@
   },
   {
    "b": "MTH",
+   "room": "121W",
+   "source": "All-gender washrooms"
+  },
+  {
+   "b": "MTH",
+   "room": "123W",
+   "source": "All-gender washrooms"
+  },
+  {
+   "b": "MTH",
    "room": "212W",
+   "source": "All-gender washrooms"
+  },
+  {
+   "b": "MTH",
+   "room": "312W",
    "source": "All-gender washrooms"
   },
   {
@@ -353,6 +368,12 @@
    "b": "ENC",
    "room": "121W",
    "gender": "women",
+   "source": "Men's and women's washrooms, Engineering"
+  },
+  {
+   "b": "ENE",
+   "room": "100W",
+   "gender": "men",
    "source": "Men's and women's washrooms, Engineering"
   },
   {
@@ -874,16 +895,6 @@
    "z": -30.9,
    "floorConfirmed": true,
    "source": "osm"
-  }
- ],
- "microwave": [
-  {
-   "b": "MSC",
-   "note": "Exact spot not listed"
-  },
-  {
-   "b": "ICT",
-   "note": "Exact spot not listed"
   }
  ],
  "points": [

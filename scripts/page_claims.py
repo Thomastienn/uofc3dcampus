@@ -1,7 +1,7 @@
 """Every claim of the hand-made files: which text of which page each says. Imported by fetch_page_facts.py.
 
 From places_list.py and places_printed.py, data/records/units_manual.json and data/parking_manual.json; and, for the pages whose facts are
-in our own words, data/work_terms_manual.json and data/needs_manual.json.
+in our own words, data/work_terms_manual.json, data/needs_manual.json and places_tips.py.
 """
 
 import json
@@ -11,6 +11,7 @@ from findings import DATA
 from page_facts import claim
 from places_list import LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES
 from places_printed import place_claims
+from places_tips import PAGE_SOURCES, TIPS_READ
 
 
 def manual(name):
@@ -60,5 +61,5 @@ def printed_claims():
 def own_words():
     """{url: (the day it was read by hand, whether we wrote down any number of it)} for the pages told in our own words."""
     needs, work = manual("needs_manual.json"), manual("work_terms_manual.json")
-    return {**{url: (needs["read"], False) for url in needs["sources"]},
+    return {**{url: (TIPS_READ, False) for _, _, url in PAGE_SOURCES.values()}, **{url: (needs["read"], False) for url in needs["sources"]},
             **{s["url"]: (work["read"], True) for s in [*(s for p in work["programs"] for s in p["sources"]), work["international"]]}}

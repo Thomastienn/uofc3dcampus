@@ -53,6 +53,12 @@ def now(doc, url, c):
     return doc["pages"].get(url, {}).get("claims", {}).get(c.key, {}).get("now")
 
 
+def seen_own(doc, url, start):
+    """seen, for a page told in our own words."""
+    page = doc["whole"].get(url, {"read": start})
+    return {"read": max(start, page["read"]), **({"changed": page["gone"]} if "gone" in page else {})}
+
+
 def seen(doc, url, start):
     """{"read": day} of a page read by hand on `start`, with "changed": the day it was first seen without something we copied."""
     page = doc["pages"].get(url, {"read": start, "claims": {}})

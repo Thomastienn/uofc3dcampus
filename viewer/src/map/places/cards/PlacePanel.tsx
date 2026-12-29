@@ -22,6 +22,7 @@ import { actions, spotKey, spotName, ui, type Spot, type UIState } from "../../.
 import { closedAt } from "../closedAreas";
 import { lotOf } from "../parking/parking";
 import { LotDetails, LotFacts } from "../parking/ParkingPanel";
+import { heardLongAgo } from "../places";
 import { exactSpot } from "../poi";
 import { spotSub } from "./SpotItem";
 
@@ -30,6 +31,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
   const { canExplore, campus, drone, credits } = ui.get();
   const read = "kind" in place && credits.find((c) => c.what === place.credit)?.read;
   const seen = "kind" in place && place.kind === "closed" && closedAt(place.x, place.z)?.seen;
+  const tip = "kind" in place ? place.tip : undefined, heard = tip?.heard && credits.find((c) => c.what === tip.source)?.source;
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   return (
     <VStack gap={4}>
@@ -48,6 +50,10 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
           !onBack && !("kind" in place && place.within && !place.floorId) && { label: "Reach", hint: "See how far you can walk from here", icon: Waypoints, onClick: () => reach.open(place) },
           onBack && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },
         ]} />}
+        {tip && <VStack gap={0}>
+          <Text>{tip.text}</Text>
+          {heard && <Text type="supporting" color="secondary">{`${heard}. We have not checked it${heardLongAgo(tip.heard!) ? ", and it is over 2 years old, so it may have changed" : ""}.`}</Text>}
+        </VStack>}
         <PlaceFacts place={place} />
         <PlaceNotices place={place} />
         {onSheet && !("kind" in place) && <SheetButton onClick={onSheet} />}

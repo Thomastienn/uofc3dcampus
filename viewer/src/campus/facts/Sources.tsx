@@ -7,7 +7,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Guess } from "../../ui/card/Guess";
 import { methodSay, type FactSource } from "./sources";
 
-const KIND = { fact: "Fact", signal: "Signal", guess: "Guess", unknown: "Unknown" };
+const KIND = { fact: "Fact", signal: "Signal", guess: "Guess", unknown: "Unknown", heard: "A student’s word, not checked" };
 
 export function Sources({ list }: { list: FactSource[] }) {
   if (!list.length) return null;

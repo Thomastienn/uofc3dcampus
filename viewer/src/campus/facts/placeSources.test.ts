@@ -18,7 +18,12 @@ test("a place names its source and what that source leaves out", () => {
   assert.match(s.date, /^read .*2026/);
   assert.deepEqual(rows(poi({ credit: "Food", placeId: "a", floorId: "MSC/F02" }), known()), [["Food", "fact"]]);
   assert.deepEqual(rows(poi({ credit: "Food", placeId: "a", within: "EDC" }), known()), [["Food", "fact"], ["Floor, exact spot", "unknown"]]);
-  assert.deepEqual(rows(poi({ kind: "microwave", credit: "Microwaves", within: "MSC" }), known()), [["Microwaves", "fact"], ["Floor, exact spot", "unknown"]]);
+});
+
+test("a student's word on Reddit is never a fact", () => {
+  const tip = { text: "", source: "Food", heard: "2025-02" };
+  assert.deepEqual(rows(poi({ credit: "Food", placeId: "a", floorId: "MSC/F02", tip }), known()), [["Food", "heard"]]);
+  assert.deepEqual(rows(poi({ credit: "Food", placeId: "a", floorId: "MSC/F02", tip: { text: "", source: "Food" } }), known()), [["Food", "fact"]]);
 });
 
 test("a water point's unconfirmed floor is a guess", () =>

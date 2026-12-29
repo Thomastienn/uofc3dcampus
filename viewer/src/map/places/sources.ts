@@ -1,4 +1,4 @@
-// What search finds besides the rooms, fetched beside the buildings: washroom notes, water and microwaves, campus places, the
+// What search finds besides the rooms, fetched beside the buildings: washroom notes, water, campus places, the
 // map's bus stops, stations and car parks, the walking loops, the models' names, the units in each building and what OpenStreetMap says. Each file is optional.
 import { loadFacts, loadOsm } from "../../campus/facts/facts.ts";
 import { loadModels } from "../../campus/model.ts";
@@ -16,7 +16,7 @@ import { searchable } from "./poi.ts";
 /** Resolves once every file is in or has failed: search then finds all it ever will, so the first hit of a link's place
  *  (camera/link.ts) is the one a full search gives. addPlaces: searches and tags them (campus/loadSequence.ts). */
 export const loadSources = (search: ReturnType<typeof campusSearch>, tags: Tags, addPlaces: (places: PoiRef[]) => void): Promise<unknown> => Promise.all([
-  // without it washrooms list with no gender, and water and microwaves are not found
+  // without it washrooms list with no gender, and water is not found
   Promise.all([loadAmenities(), closedNow()]).then(([a, { areas, read }]) => (search.setAmenities(a), search.add(whole(areas).map(closedRef)), tags.amenities({ ...a, closed: areas }),
     addCredits(a.credits.map((c) => (read && c.what === "Construction areas" ? { ...c, read } : c))))).catch((e) => console.warn("no amenities.json", e)),
   // without it food, shops, ATMs and services are not found

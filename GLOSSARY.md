@@ -24,6 +24,14 @@ _Avoid_: Missing, N/A
 A reading from a source that hints at something it does not state, such as classes scheduled now for how busy campus is. Shown as what it counts ("classes, not people"); a conclusion drawn from it is a guess.
 _Avoid_: Metric, indicator
 
+**Student's word**:
+What one student wrote on Reddit, with the month. Not a fact, as nobody checked it, and not a guess, as somebody said it. In code: `heard`.
+_Avoid_: Rumour, report (a report goes to the developer)
+
+**Tip**:
+Something useful about a place that most people do not know, from an official page or a student's word. In the interface: "Little-known". Kept in `scripts/places_tips.py`.
+_Avoid_: Hack, secret
+
 **How busy** (quiet, steady, busy):
 The level of a building or a hall in one half hour, against its own busiest time: under a third of that is quiet, two thirds and over busy. So a small hall can be busy with fewer people than a quiet large one. A guess from the class timetable, never given as a number of people.
 _Avoid_: Traffic, crowd level, occupancy (the library's own count of its floors)

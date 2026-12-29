@@ -2,6 +2,7 @@
 
 from page_facts import claim
 from places_list import ABOUT, LAUNDRY, LIVE
+from places_tips import TIP_SOURCES
 
 IN_YAMNUSKA = "Yamnuska Hall Domino's / Starbucks / Subway"
 LAUNDRY_PRINTED = {"AU": "AU-107", "CD": "CD-021", "CR": "CR-141", "GL": "GL-207 and GL-233", "IH": "IH-233 and IH-533", "OL": "OL-137 and OL-220", "YA": "YA-015",
@@ -55,7 +56,7 @@ PRINTED = {
 def place_claims(entry):
     """[(our words, the claim)] of a PLACES entry: its room, or its name where it has none, and the hours in its note."""
     name, _, b, _, number, _, source = entry
-    if source in LIVE:
+    if source in LIVE or source in TIP_SOURCES:  # tips are in our own words: page_claims.py own_words
         return []
     ours = number or name
     said = {ours: ours, **PRINTED.get(name, {})}

@@ -11,6 +11,7 @@ import { openAt, routeClock } from "../../campus/facts/hours/spotHours";
 import { useLibraryHours } from "../../libraryhours/LibraryToday";
 import { cutAway } from "../../map/places/cards/cutAway";
 import { OpenNow, SpotItem, spotSub } from "../../map/places/cards/SpotItem";
+import { LITTLE_KNOWN } from "../../map/places/places";
 import { notePlaces } from "../../route/start/recent";
 import { Header, size } from "../Header";
 import { actions, spotKey, ui, type Spot, type UIState } from "../store";
@@ -29,7 +30,7 @@ export function ShownPanel({ shown: { q, spots, guess, open, best } }: { shown: 
   const { facts, dining, osm, leaveAt, gps } = ui.get(); // App draws this again on every change
   const hours = useLibraryHours(q === STUDY); // openAt takes them for the library's
   const [more, setMore] = useState(ROWS);
-  const at = routeClock(), listed = open ?? spots, words = useMemo(() => rowWords(spots), [spots]);
+  const at = routeClock(), listed = open ?? spots, words = useMemo(() => rowWords(spots, q === LITTLE_KNOWN), [spots, q]);
   const here = actions.here(), ranks = q === STUDY && !best && !!here, { from } = spots.length ? cutAway(spotSub(spots[0])) : {};
   useEffect(() => {
     if (!ranks) return;
@@ -56,7 +57,7 @@ export function ShownPanel({ shown: { q, spots, guess, open, best } }: { shown: 
         {listed.slice(0, more).map((x, i) => {
           const own = openAt(x, at), said = "kind" in x ? own : { ...own, building: false }; // a washroom has no hours but its building's
           return <SpotItem key={spotKey(x)} r={x} {...words(x)} data-peek={i === Math.min(PEEK, listed.length - 1) ? "open" : undefined}
-            status={!clubs && said.state !== "unknown" && <OpenNow open={said} at={at} />} onPick={() => (notePlaces([x]), actions.pickRoom(x))} />;
+            status={!clubs && q !== LITTLE_KNOWN /* the tip needs the room; Open now still filters */ && said.state !== "unknown" && <OpenNow open={said} at={at} />} onPick={() => (notePlaces([x]), actions.pickRoom(x))} />;
         })}
       </List>
       {!listed.length && <Text color="secondary" data-peek="open">None is open now.</Text>}

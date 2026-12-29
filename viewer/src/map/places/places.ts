@@ -7,10 +7,26 @@ import type { Credit } from "./amenities.ts";
 export const PLACE_LABELS = {
   food: "Food", cafe: "Café", shop: "Shop", atm: "ATM or bank", gym: "Fitness and recreation",
   service: "Student service", club: "Student club", vending: "Vending", study: "Study spot", residence: "Residence",
-  venue: "Theatre", emergency: "Emergency equipment", outdoor: "Outdoor spot", art: "Public art", sport: "Sports",
+  microwave: "Microwave", venue: "Theatre", emergency: "Emergency equipment", outdoor: "Outdoor spot", art: "Public art", sport: "Sports",
 } as const;
 export type PlaceKind = keyof typeof PLACE_LABELS;
 export const isPlace = (p: PoiRef) => p.kind in PLACE_LABELS;
+
+/** source: its credit's `what`; heard: the month a student wrote it on Reddit ("2025-09"), when that is all we have it from;
+ *  only: the place is on the map for nothing else. */
+export interface Tip { text: string; source: string; heard?: string; only?: true }
+/** Whether a page says a place is there. The plain pages (pages/) list no other: they cannot mark a student's word. */
+export const stated = (p: Place) => !(p.tip?.only && p.tip.heard);
+/** A student's word in a list: "A student, Feb 2025". */
+export const heardIn = (month: string) => `A student, ${new Date(`${month}-15T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" })}`;
+/** Whether a student's word is over 2 years old: nobody reads Reddit again for it, so the list and the card say so. */
+export function heardLongAgo(month: string, now = new Date()): boolean {
+  const [y, m] = month.split("-").map(Number);
+  return (now.getFullYear() - y) * 12 + now.getMonth() + 1 - m > 24;
+}
+/** What search and the shortcuts call the places with a tip, and words that find them. */
+export const LITTLE_KNOWN = "little known";
+export const TIP_WORDS = [LITTLE_KNOWN, "hidden gem", "secret", "campus tips", "life hack"];
 
 /** One entry of data/places.json (scripts/fetch_places.py). x, z: world metres; precision "building": the building's centre. */
 export interface Place {
@@ -22,6 +38,8 @@ export interface Place {
   type?: string;
   /** Its hours or whereabouts as its source states them, for a few listed by hand (scripts/places_list.py ABOUT). */
   note?: string;
+  /** Something useful about it that most people do not know (scripts/places_tips.py). */
+  tip?: Tip;
   /** Its id on OpenStreetMap, for a place only OpenStreetMap has. */
   osm?: string;
   /** A study spot named by hand (scripts/places_list.py STUDY_NAMES); the others are named by their type. */
@@ -54,7 +72,7 @@ export function placeRef(p: Place): PoiRef {
   const a = p.kind === "study" ? p.attrs : undefined, type = String(a?.NOTES ?? "").trim(), seats = a?.CAPACITY;
   const facts = [type !== p.name && type, seats != null && `${seats} ${seats === 1 ? "seat" : "seats"}`];
   const at = [siteOf(p.b), ...where]; // a club's before its note: a row cuts the end, and its room is what is asked for
-  return { kind: p.kind, name: p.name, sub: [label, access, ...facts, ...(p.kind === "club" ? [...at, p.note] : [p.note, ...at])].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source,
+  return { kind: p.kind, name: p.name, sub: [label, access, ...facts, ...(p.kind === "club" ? [...at, p.note] : [p.note, ...at])].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source, ...(p.tip && { tip: p.tip }),
     ...(rough && p.b && { within: p.b }), ...(!rough && p.room && { room: p.room }) };
 }
 
@@ -64,7 +82,7 @@ export const WORDS: Record<string, PlaceKind[]> = {
   breakfast: ["food", "cafe"], dinner: ["food", "cafe"], supper: ["food", "cafe"], meal: ["food", "cafe"], cafeteria: ["food", "cafe"], hungry: ["food", "cafe"], snack: ["food", "cafe", "vending"],
   coffee: ["cafe"], cafe: ["cafe"], atm: ["atm"], bank: ["atm"], cash: ["atm"],
   shop: ["shop"], store: ["shop"], shopping: ["shop"], gym: ["gym"], gymnasium: ["gym"], fitness: ["gym"], recreation: ["gym"], workout: ["gym"], exercise: ["gym"],
-  service: ["service"], club: ["club"], vending: ["vending"], "vending machine": ["vending"],
+  microwave: ["microwave"], service: ["service"], club: ["club"], vending: ["vending"], "vending machine": ["vending"],
   residence: ["residence"], dorm: ["residence"], rez: ["residence"], housing: ["residence"],
   theatre: ["venue"], theater: ["venue"], concert: ["venue"], emergency: ["emergency"], "first aid": ["emergency"],
   outdoors: ["outdoor"], picnic: ["outdoor"], art: ["art"], sculpture: ["art"], statue: ["art"], sports: ["sport"], field: ["sport"],
@@ -119,7 +137,7 @@ export const SERVICE_WORDS: Record<string, string[]> = {
 /** Words that find a place only beside another of its words, as alone they ask for something else: "quiet study", "student id", "it help". */
 export const BESIDE_WORDS: Record<string, string[]> = {
   "campus-service-centre-unicard-parking-international-house": ["student", "card"],
-  "info-centre-lost-found-msc": ["desk", "help"], "it-support-centre-ms": ["desk", "help", "tech"],
+  "info-centre-lost-found-msc": ["desk", "help"], "it-support-centre-ms": ["desk", "help", "tech"], "makerspace-hq-ena": ["schulich"],
   "sensory-friendly-room-msc-450-msc": ["study"], "sensory-friendly-room-msc-171-msc": ["study"], "sensory-friendly-room-tfdl-160g-tfdl": ["study"], "sensory-friendly-room-tfdl-355d-tfdl": ["study"],
 };
 /** Words one place is also found by, by its id: what its page lists as drop-in (recreation/read.ts; pages read 2026-12-18). */

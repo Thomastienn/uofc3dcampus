@@ -62,7 +62,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
   let picked: HTMLElement | null = null;
   /** Indoor water points and places, for floors whose rooms are tagged after they arrive. */
   const indoor: { p: PoiRef; cls: string; near: number }[] = [];
-  let microwave = new Set<string>(), counted: CSS2DObject[] = [];
+  let counted: CSS2DObject[] = [];
 
   const at = new THREE.Vector3();
   let zoomDirty = false;
@@ -149,7 +149,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
     /** A building's tag at world height `top` over its centre. */
     building(b: CampusIndex["buildings"][number], entry: LayoutEntry, top: number) {
       const tag = document.createElement("div");
-      tag.className = "tag" + (entry.status === "placed" ? "" : " off") + (microwave.has(b.id) ? " microwave" : "");
+      tag.className = "tag" + (entry.status === "placed" ? "" : " off");
       tag.dataset.id = b.id;
       tag.append(b.id);
       if (b.names[0] && b.names[0] !== b.id) tag.append(Object.assign(document.createElement("span"), { className: "name", textContent: b.names[0] }));
@@ -170,11 +170,10 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       zoom();
       st.redraw();
     },
-    /** Water point tags (indoor ones on their floor), bench and bike rack tags, a microwave mark on the tags of buildings that have one, and the closed areas. */
+    /** Water point tags (indoor ones on their floor), bench and bike rack tags and the closed areas. */
     amenities(a: Amenities) {
       closed.set(a.closed ?? []);
       for (const c of (a.closed ?? []).map(closedRef)) poi(c, "closed", "Closed area", c.x, 3, c.z, CLOSED_NEAR);
-      microwave = new Set(a.microwave.map((m) => m.b));
       for (const w of a.water) {
         if (!w.floorId) poi(waterRef(w), "water", w.name, w.x, 1, w.z, ROOM_NEAR);
         else addIndoor({ p: waterRef(w), cls: "water", near: ROOM_NEAR });
@@ -184,7 +183,6 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
         const p = pointRef(q);
         poi(p, `place ${p.kind}`, p.name, p.x, 2, p.z, p.kind === "bench" ? BENCH_NEAR : ROOM_NEAR);
       }
-      for (const o of buildingTags) o.element.classList.toggle("microwave", microwave.has(o.element.dataset.id!));
       zoom();
     },
     /** The street counts of the layer (findings/countLayer.ts), each with its number; none takes them off. */

@@ -1,6 +1,6 @@
 // The pages about places across campus: food and study spots. Pure.
 import { unnamedSite } from "../campus/sites.ts";
-import type { Place, Places } from "../map/places/places.ts";
+import { stated, type Place, type Places } from "../map/places/places.ts";
 import { buildingPath, floorSay, type Building } from "./building.ts";
 import { count, esc, fit, fold, glance, link, mapLink, rows, SAYS, type Page } from "./page.ts";
 
@@ -79,7 +79,7 @@ export const spotRows = (ps: Place[]) => rows(grouped(ps, (p) => `${what(p)}|${b
 }));
 
 export function studyPage(places: Places, all: Building[]): Page {
-  const ps = places.places.filter((p) => p.kind === "study"), sources = credits(places, ps);
+  const ps = places.places.filter((p) => p.kind === "study" && stated(p)), sources = credits(places, ps);
   const at = byName(all).map((b) => { const mine = ps.filter((p) => p.b === b.id); return { ...b, mine, seats: sum(mine.filter((p) => !brief(p))) }; }).filter((b) => b.mine.length);
   const top = [...at].sort((a, b) => b.seats - a.seats).slice(0, 5), say = (b: (typeof at)[number]) => `${b.name} (${b.id})`;
   /** The kinds of spot with the most seats: a classroom's 300 seats are not a lounge's. */

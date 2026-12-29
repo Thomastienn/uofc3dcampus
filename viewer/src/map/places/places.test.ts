@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isPlace, placeRef, tagged, type Place, type Places } from "./places.ts";
+import { heardLongAgo, isPlace, placeRef, tagged, type Place, type Places } from "./places.ts";
 
 const place = (o: Partial<Place>): Place => ({ id: "a-w", name: "A&W", kind: "food", b: "MSC", floorId: "MSC/F02", room: null, x: 0, z: 0, precision: "point", ...o });
 
@@ -50,6 +50,22 @@ test("a study spot says its type and seats as the source gives them; only those 
 test("a place's note, its hours or whereabouts, comes before where it is", () => {
   const calm = place({ kind: "service", name: "Sensory-friendly room (TFDL 160G)", type: "Calm, quiet space", note: "10:00 to 19:00, days not stated", b: "TFDL", floorId: "TFDL/F01", room: "160G", precision: "room" });
   assert.equal(placeRef(calm).sub, "Calm, quiet space · 10:00 to 19:00, days not stated · TFDL floor 01, room 160G");
+});
+
+test("every tip names a credit, and a student's word its month", () => {
+  const { credits, places } = JSON.parse(readFileSync(new URL("../../../../data/places.json", import.meta.url), "utf8")) as Places;
+  const tips = places.flatMap((p) => p.tip ?? []);
+  assert.ok(tips.length);
+  for (const t of tips) {
+    const c = credits.find((x) => x.what === t.source);
+    assert.ok(c, t.text);
+    assert.equal(/reddit\.com/.test(c.url), !!t.heard, t.text);
+  }
+});
+
+test("a student's word is old once it is over 2 years old", () => {
+  const now = new Date(2026, 11, 29);
+  assert.deepEqual(["2023-01", "2024-11", "2024-12", "2026-09"].map((m) => heardLongAgo(m, now)), [true, true, false, false]);
 });
 
 test("a place known only by its building says so: a walk there ends at a way in", () => {

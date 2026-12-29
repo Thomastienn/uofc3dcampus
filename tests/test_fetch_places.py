@@ -8,8 +8,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import fetch_places as fp  # noqa: E402
 from places_list import ABOUT, PLACES, SOURCES  # noqa: E402
+from places_tips import TIPS  # noqa: E402
 
-KINDS = {"food", "cafe", "shop", "atm", "gym", "service", "club", "vending", "study"}
+KINDS = {"art", "microwave", "food", "cafe", "shop", "atm", "gym", "service", "club", "vending", "study"}
 
 
 class FakeCampus:
@@ -91,7 +92,7 @@ def test_locate_off_campus_point_and_unknown_building():
 
 
 def test_every_list_entry_is_well_formed():
-    used = set()
+    used = {key for _, key in TIPS.values()}
     for name, kind, b, level, number, ref, source in PLACES:
         assert kind in KINDS, name
         assert source in SOURCES, name
@@ -118,7 +119,7 @@ def test_a_room_that_changed_on_its_page_reaches_places_json_with_its_day(tmp_pa
 
     url = SOURCES["psychs"][2]
     (tmp_path / "osm_pois.json").write_text('{"pois": []}')
-    (tmp_path / "facts.json").write_text(json.dumps({"pages": {url: {"read": "2027-01-05", "claims": {"B 100": {"now": "200", "since": "2027-01-05"}}}}}))
+    (tmp_path / "facts.json").write_text(json.dumps({"pages": {url: {"read": "2027-01-05", "claims": {"B 100": {"now": "200", "since": "2027-01-05"}}}}, "whole": {}}))
     monkeypatch.setattr(fp, "PLACES", [("Club", "club", "B", "01", "100", None, "psychs")])
     monkeypatch.setattr(fp, "DATA", tmp_path)
     monkeypatch.setattr(fp.page_facts, "OUT", tmp_path / "facts.json")

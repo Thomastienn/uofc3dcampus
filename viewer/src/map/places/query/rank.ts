@@ -5,11 +5,11 @@ import { EXACT, termScore, words } from "./match.ts";
 
 /** One thing to match. keys: its names (a room's is its number); tags: its category words; said: what OpenStreetMap says
  *  of it; context: what the place it is in is called; line: a place's line under its name; beside: words
- *  that find it only next to one of its names or tags, all as words (match.ts).
+ *  that find it only next to one of its names or tags; tip: its tip's (places.ts Tip), all as words (match.ts).
  *  rank: a unit inside a building lists as that building; a minor thing is seldom what someone types a name for.
  *  floor: "3" or "b1"; none for a building or outdoors. */
 export interface Entry {
-  keys: string[][]; tags: string[][]; said: string[][]; context: string[][]; line?: string[]; beside?: string[];
+  keys: string[][]; tags: string[][]; said: string[][]; context: string[][]; line?: string[]; beside?: string[]; tip?: string[];
   rank: "building" | "unit" | "room" | "place" | "minor";
   floor?: string;
 }
@@ -28,6 +28,8 @@ const CONTEXT_ONLY = 1 / 100;
 /** Where a thing is says less of it than its name or kind: "computer science" is its department before the computer labs
  *  of Science A. */
 const CONTEXT_PENALTY = 2;
+/** And a tip, often one student's word, less still: "quiet study" is the quiet rooms before desks someone calls quiet. */
+const TIP_PENALTY = 3;
 /** By its name. A building goes half a step up: "sci b" is Science B before room B001 of Health Sciences. */
 const NAMED: Record<Entry["rank"], number> = { building: 0.5, place: 0, room: 0, unit: -1.5, minor: -3 };
 /** By where it is: "msc" lists MacEwan Student Centre, its food and services, then its rooms. */
@@ -77,6 +79,8 @@ export function score(e: Entry, query: Query, typos = 0, loose = false): number 
     let s = top(t, e.keys, typos, runs);
     const g = Math.max(top(t, e.tags, typos, false), top(t, e.said, 0, false)), code = !!codes?.has(t);
     let c = Math.max((within[near * terms.length + i] ??= best(t, e.context, near, true)), e.line ? termScore(t, e.line, 0, 0, false) : 0);
+    const told = c < EXACT && !!e.tip && (e.tip.includes(t) || e.tip.includes(`${t}s`)); // whole words: "print" is not its 3D printers
+    if (told) c = EXACT;
     if (code && c < EXACT) c = 0;
     if (!s && !g && !c && e.beside?.includes(t)) (c = EXACT), (beside = true);
     if (code && floor && e.rank === "building" && s < EXACT) return 0;
@@ -88,7 +92,7 @@ export function score(e: Entry, query: Query, typos = 0, loose = false): number 
     else if (s) named.push(t);
     if (s > 0 && !filler) own = true;
     // "building" only breaks a tie: "st building" is Science Theatres, not the unit "Storage and processing building"
-    if (s > 0 || c > 0) (sum += Math.max(s, c - CONTEXT_PENALTY) / (filler && t === "building" ? EXACT : 1)), (matched += filler ? 0 : 1);
+    if (s > 0 || c > 0) (sum += Math.max(s, c - (told ? TIP_PENALTY : CONTEXT_PENALTY)) / (filler && t === "building" ? EXACT : 1)), (matched += filler ? 0 : 1);
     else if (!filler && !loose) return 0;
   }
   if (!own) return loose || beside || !sum ? 0 : Math.max(0.5, sum + WITHIN[e.rank]) * CONTEXT_ONLY;
@@ -102,6 +106,6 @@ export const onlyWithin = (s: number) => s < 1;
 
 /** Whether every word of the query is a whole word of what e is called, is or is in: "work out" starts Outdoor Centre, and is not said by it. */
 export function wholly(e: Entry, { terms }: Query): boolean {
-  const all = [...e.keys, ...e.tags, ...e.said, ...e.context, e.line ?? [], e.beside ?? []];
+  const all = [...e.keys, ...e.tags, ...e.said, ...e.context, e.line ?? [], e.beside ?? [], e.tip ?? []];
   return terms.every((t) => FILLER.has(t) || best(t, all, 0, true) >= EXACT);
 }
