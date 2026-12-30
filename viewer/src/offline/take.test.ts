@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { UIState } from "../ui/store.ts";
-import { AWAY, closed, idle, mayTake, onTime } from "./take.ts";
+import { AWAY, closed, idle, mayReopen, mayTake, onTime } from "./take.ts";
 
 const now = { away: 2 * AWAY, idle: true, touched: false, opened: true };
 
@@ -16,7 +16,12 @@ test("long out of sight it takes the new build, unless something is open", () =>
   assert.ok(mayTake({ ...now, idle: false }), "a tab opened in the background has only what its link opened");
 });
 
-test("a page the phone had put to sleep does not reload as the person comes back to it", () => {
+test("brought back after a minute or more it opens in the new build, unless something is open or the person has begun to use it", () => {
+  assert.ok(mayReopen({ away: AWAY, idle: true, touched: false }));
+  for (const not of [{ away: AWAY - 1 }, { idle: false }, { touched: true }]) assert.ok(!mayReopen({ away: AWAY, idle: true, touched: false, ...not }));
+});
+
+test("a timer that ran late, in a page the phone had put to sleep, does not reload it", () => {
   assert.ok(onTime(AWAY + 100));
   assert.ok(!onTime(10 * AWAY));
 });

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { Vector3 } from "three";
 import type { CampusScene } from "../campus/scene";
 import { campusSearch } from "../search.ts";
 import type { Actions } from "../ui/actions.ts";
@@ -26,6 +27,21 @@ test("bearing 0 looks north (camera to the south, +z), 90 looks east; viewOf inv
   const [dx, dy, dz] = camOffset(v);
   assert.deepEqual(viewOf({ x: 12.5, z: -40 }, { x: 12.5 + dx, y: 7 + dy, z: -40 + dz }, 7), v);
   assert.equal(camHash(v), "#cam=12.5,-40,250,35,300");
+});
+
+test("a reload by the app itself comes back to the view it had, once", () => {
+  Object.assign(globalThis, { location: { search: "", hash: "" }, addEventListener() {}, history: { state: { layers: 0 }, replaceState(s: { layers: number }) { this.state = s; } } });
+  const at = () => {
+    const camera = { position: new Vector3(0, 900, 1) }, controls = { target: new Vector3(), update() {} };
+    return viewLink({ camera, controls, y: () => 7, go() {}, redraw() {}, openMap() {}, dev: false } as unknown as Parameters<typeof viewLink>[0]);
+  };
+  const cam = "#cam=12.5,-40,250,35,300", start = at().camNow(), back = at();
+  history.replaceState({ layers: 0, cam }, "");
+  back.camBack();
+  assert.deepEqual([back.camNow(), history.state], [cam, { layers: 0 }]);
+  const byHand = at();
+  byHand.camBack();
+  assert.equal(byHand.camNow(), start);
 });
 
 test("?off names kinds or whole groups; unknown names are listed", () => {

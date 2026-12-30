@@ -124,25 +124,35 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
   // 2D twist: the angle between two touches turns the map with them
   const touches = new Map<number, [number, number]>();
   let angle: number | null = null;
+  /** Where a one-finger drag starts. */
+  let from: [number, number] = [0, 0];
   const between = () => {
     const [a, b] = [...touches.values()];
     return Math.atan2(b[1] - a[1], b[0] - a[0]);
   };
   el.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "touch") return;
-    touches.set(e.pointerId, [e.clientX, e.clientY]);
+    // MapControls captures only the first finger: another one's lift is lost with the tag it came down on, and one finger then turns the map as two
+    el.setPointerCapture(e.pointerId);
+    touches.set(e.pointerId, (from = [e.clientX, e.clientY]));
     angle = touches.size === 2 ? between() : null;
   });
   el.addEventListener("pointermove", (e) => {
     if (!touches.has(e.pointerId)) return;
     touches.set(e.pointerId, [e.clientX, e.clientY]);
+    // a one-finger drag (past a tap's 4 px, as in cameraModes.ts) ends heading up, or the map turns under the finger
+    if (touches.size === 1 && ui.get().headingUp && controls.enabled && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 4) ui.set({ headingUp: false });
     if (angle === null || !ui.get().topDown || !controls.enabled) return;
     const a = between();
     // fingers turning clockwise on screen turn the map with them: the bearing at the top goes down, the azimuth up
     place(controls.getPolarAngle(), controls.getAzimuthalAngle() + turn(angle, a));
     angle = a;
   });
-  for (const t of ["pointerup", "pointercancel"]) el.addEventListener(t, (e) => (touches.delete((e as PointerEvent).pointerId), (angle = null)));
+  for (const t of ["pointerup", "pointercancel"]) el.addEventListener(t, (e) => {
+    touches.delete((e as PointerEvent).pointerId);
+    angle = null;
+    [from = from] = touches.values(); // the finger left over drags from where it is
+  });
 
   /** What the user picked, now or on an earlier visit; null: never. */
   let picked: string | null = null;
@@ -152,7 +162,7 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
   ui.set({ topDown: picked ? picked === "1" : phone, headingUp: false });
   limits();
 
-  /** Turn the map with the phone (from a tap: iOS asks), until the user turns it or no compass reading comes. */
+  /** Turn the map with the phone (from a tap: iOS asks), until the user drags or turns it or no compass reading comes. */
   function withPhone() {
     const asked = performance.now();
     easeNext = true;
