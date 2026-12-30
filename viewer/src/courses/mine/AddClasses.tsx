@@ -10,7 +10,7 @@ import { useRef, useState } from "react";
 import { size } from "../../ui/Header";
 import { ui } from "../../ui/store";
 import { loadCourses, loadSubject } from "../courses";
-import { join, mine } from "./mine";
+import { mine, update } from "./mine";
 import { coursesIn, readPaste } from "./paste";
 
 const NONE = "No class found. Copy the whole schedule page, or type a course with its section, such as CPSC 217 L01.";
@@ -26,9 +26,10 @@ export function AddClasses({ today, onAdded }: { today: string; onAdded: (say: s
       if (!ix) throw new Error("no index");
       const codes = [...new Set(coursesIn(from, ix.subjects).map((c) => c.subject))];
       const files = Object.fromEntries(await Promise.all(codes.map(async (c) => [c, await loadSubject(c)] as const)));
-      const { found, missed } = readPaste(from, ix.subjects, files, ix.terms.filter((t) => t.to >= today), ui.get().buildings.map((b) => b.id));
+      const read = readPaste(from, ix.subjects, files, ix.terms.filter((t) => t.to >= today), ui.get().buildings.map((b) => b.id));
+      const { found, missed } = read;
       if (!found.length) return setSay(missed.length ? missedSay(missed) : NONE);
-      mine.set(join(mine.get(), found));
+      mine.set(update(mine.get(), read));
       setText(""), onAdded(missed.length ? missedSay(missed) : "");
     } catch {
       setSay("Could not load the schedule. Check your connection and try again.");

@@ -24,8 +24,8 @@ import { dayName } from "../pulse/pulse";
 import { guessOf, odds, whereSource, type Where } from "../where";
 import { AddClasses } from "./AddClasses";
 import { classesIcs, nameOf, REMIND } from "./ics";
-import { between, join, mine, without, type Row, type Slot } from "./mine";
-import { useMine, whenSay } from "./useMine";
+import { between, join, mine, whenSay, without, type Row, type Slot } from "./mine";
+import { useMine } from "./useMine";
 
 const building = (id?: string) => ui.get().buildings.find((b) => b.id === id);
 
@@ -81,17 +81,17 @@ function save(ics: string) {
 
 /** onDirections: none while a route is on. */
 export function ClassesPanel({ onClose, onCourse, onDirections }: { onClose: () => void; onCourse: (c: CourseRef) => void; onDirections?: (to: Building) => void }) {
-  const { list, file, rows, gone, today, min, day } = useMine(), [adding, setAdding] = useState(false), [missed, setMissed] = useState("");
+  const { list, file, rows, gone, today, min, day } = useMine(), [adding, setAdding] = useState(false), [note, setNote] = useState("");
   const next = day?.list[day.next], to = building(next?.m.at), where = file?.where ?? null, term = file?.terms.find((t) => t.id === rows[0]?.m.term);
-  const add = <AddClasses today={today} onAdded={(say) => (setMissed(say), setAdding(false))} />;
-  const calendar = () => save(classesIcs(rows, file!.dates, (code) => ({ name: `${building(code)?.name ?? code}, University of Calgary`, url: `${location.origin}/?${new URLSearchParams({ place: code })}` }), today));
+  const add = <AddClasses today={today} onAdded={(say) => (setNote(say), setAdding(false))} />;
+  const calendar = () => (setNote(`Open my-classes.ics to add them to your calendar, with a reminder ${REMIND} minutes before each class. Google Calendar may use its own reminder time instead.`), save(classesIcs(rows, file!.dates, (code) => ({ name: `${building(code)?.name ?? code}, University of Calgary`, url: `${location.origin}/?${new URLSearchParams({ place: code })}` }), today)));
   const head = <Header title="My classes" sub="Saved on this device only" onClose={onClose} />;
   if (!list.length) return <VStack gap={4} data-peek="open">{head}<Text>See your next class, its building and the way there, without signing in each time.</Text>{add}</VStack>;
   return (
     <VStack gap={5}>
       <VStack gap={4} data-peek="open">
         {head}
-        {missed && <Text>{missed}</Text>}
+        {note && <Text>{note}</Text>}
         {next ? <Status tone="neutral" icon={Clock} say={nameOf(next)} when={whenSay(next, day!.date, today, min)} sub={<At r={next} where={where} />} />
           : <Text>{file ? "No more classes this term." : file === null ? "Could not load the schedule. Check your connection." : "Loading…"}</Text>}
         {next && !next.m.at && next.s.location === MAIN && <Pick r={next} />}

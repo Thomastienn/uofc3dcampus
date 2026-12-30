@@ -5,8 +5,11 @@ import type { Section, SubjectFile, Term } from "../courses.ts";
 
 /** A class someone has: its key in the public schedule, and the code of the building they say it is in. All that is saved of it (mine.ts). */
 export interface Mine { term: string; subject: string; number: string; nbr: string; at?: string }
-/** missed: courses named in the text with no class found, "ACCT 217". */
-export interface Read { found: Mine[]; missed: string[] }
+/** A class's key among all terms'. */
+export const keyOf = (term: string, nbr: unknown) => `${term} ${nbr}`;
+/** out: the keys of the classes the text rules out: the other sections of a kind it has one of, as after a swap, and those of a dropped course.
+ *  missed: courses named in it with no class found, "ACCT 217". */
+export interface Read { found: Mine[]; out: string[]; missed: string[] }
 
 /** Whether a search is for the user's own classes. */
 export const asksMine = (q: string) => /\b(?:my|import|add)\s+(?:\w+\s+)?(?:class(?:es)?|courses|schedule|timetable)\b/i.test(q);
@@ -34,25 +37,35 @@ function labels(text: string): { name: string; i: number }[] {
 
 /** files: the subject file of each course named, by subject. terms: those not over, soonest first. buildings: every building's code. */
 export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], files: Record<string, SubjectFile>, terms: Term[], buildings: string[]): Read {
-  const named = coursesIn(text, known), found = new Map<string, Mine>(), hit = new Set<string>(), asked = new Set<string>();
+  const named = coursesIn(text, known), found = new Map<string, Mine>(), out = new Set<string>(), hit = new Set<string>(), asked = new Set<string>();
   // a room, "SH 157", or a building alone at the end of a line
   const place = () => new RegExp(!buildings.length ? "(?!)" : `\\b(${[...buildings].sort((a, b) => b.length - a.length).join("|")})(?:[ \\t-]?[A-Z]{0,2}\\d{1,4}[A-Z]{0,2}\\b|[ \\t]*$)`, "gm");
+  // two terms can be open at once, with the same sections: the one the page names comes first
+  const says = (t: Term) => text.toLowerCase().includes(t.name.toLowerCase()), order = [...terms.filter(says), ...terms.filter((t) => !says(t))];
   for (const [i, c] of named.entries()) {
-    const course = `${c.subject} ${c.number}`, part = text.slice(c.to, named[i + 1]?.from);
-    if (/\bdropped\b/i.test(part) && !/\benrolled\b/i.test(part)) continue; // the portal lists those too
+    const course = `${c.subject} ${c.number}`, part = text.slice(c.to, named[i + 1]?.from), sectionsOf = (t: Term) => files[c.subject]?.sections[c.number]?.[t.id] ?? [];
+    if (/\bdropped\b/i.test(part) && !/\benrolled\b/i.test(part)) { // the portal lists those too
+      for (const t of order.filter(says)) for (const s of sectionsOf(t)) out.add(keyOf(t.id, s.classNbr));
+      continue;
+    }
     asked.add(course);
     const places = [...part.matchAll(place())], bare = part.replace(place(), (m) => " ".repeat(m.length)); // a room "B12" is no lab
-    for (const t of terms) {
-      const sections = files[c.subject]?.sections[c.number]?.[t.id] ?? [], of = (test: (s: Section) => number | undefined) =>
-        sections.flatMap((s) => { const at = test(s); return at === undefined ? [] : [{ s, at }]; }).sort((a, b) => a.at - b.at);
-      const numbers = new Map([...part.matchAll(/\b\d{5}\b/g)].map((m) => [m[0], m.index])), names = new Map(labels(bare).map((l) => [l.name, l.i]));
-      const byNumber = of((s) => numbers.get(String(s.classNbr))), hits = byNumber.length ? byNumber : of((s) => names.get(s.section));
-      for (const [j, { s, at }] of hits.entries()) {
-        const nbr = String(s.classNbr), key = `${t.id} ${nbr}`, b = places.find((p) => p.index > at && p.index < (hits[j + 1]?.at ?? Infinity))?.[1];
-        found.set(key, { term: t.id, subject: c.subject, number: c.number, nbr, ...((b ?? found.get(key)?.at) && { at: b ?? found.get(key)?.at }) });
+    const numbers = new Map([...part.matchAll(/\b\d{5}\b/g)].map((m) => [m[0], m.index])), names = new Map(labels(bare).map((l) => [l.name, l.i]));
+    const by = (test: (s: Section) => number | undefined) => {
+      for (const t of order) {
+        const hits = sectionsOf(t).flatMap((s) => { const at = test(s); return at === undefined ? [] : [{ s, at }]; }).sort((a, b) => a.at - b.at);
+        if (hits.length) return { t, hits };
       }
-      if (hits.length) { hit.add(course); break; }
+    };
+    // a class number says more than a section's name, in any term
+    const got = by((s) => numbers.get(String(s.classNbr))) ?? by((s) => names.get(s.section));
+    if (!got) continue;
+    hit.add(course);
+    for (const [j, { s, at }] of got.hits.entries()) {
+      const key = keyOf(got.t.id, s.classNbr), b = places.find((p) => p.index > at && p.index < (got.hits[j + 1]?.at ?? Infinity))?.[1] ?? found.get(key)?.at;
+      found.set(key, { term: got.t.id, subject: c.subject, number: c.number, nbr: String(s.classNbr), ...(b && { at: b }) });
+      for (const x of sectionsOf(got.t)) if (x.component === s.component) out.add(keyOf(got.t.id, x.classNbr));
     }
   }
-  return { found: [...found.values()], missed: [...asked].filter((c) => !hit.has(c)) };
+  return { found: [...found.values()], out: [...out].filter((k) => !found.has(k)), missed: [...asked].filter((c) => !hit.has(c)) };
 }

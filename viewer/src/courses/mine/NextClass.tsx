@@ -4,7 +4,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { CalendarHeart } from "lucide-react";
 import { Disc } from "../../ui/card/Disc";
 import { nameOf } from "./ics";
-import { useMine, whenSay } from "./useMine";
+import { whenSay } from "./mine";
+import { useMine } from "./useMine";
 
 export const MineHit = ({ onMine }: { onMine: () => void }) => (
   <ListItem label="My classes" description="When and where your next class is, saved on this device" startContent={<Disc icon={CalendarHeart} hue="blue" />} onClick={onMine} />

@@ -13,7 +13,9 @@ export const nameOf = ({ m, s }: Row) => `${m.subject} ${m.number} ${KIND[s.comp
 /** place: a building's name and its link here, by code. Times carry no zone, so they are the clock's on campus on any device. */
 export function classesIcs(rows: Row[], a: AcademicDates | null, place: (code: string) => { name: string; url: string }, made: string): string {
   const off = [...closureDays(a), ...(a?.breaks ?? []).flatMap(({ from, to = from }) => { const out: string[] = []; for (let d = from; d <= to; d = plusDays(d, 1)) out.push(d); return out; })];
-  const events = rows.flatMap((r) => r.s.meetings.flatMap((m, i) => {
+  // the schedule lists a meeting twice where it has two teachers
+  const once = (r: Row) => [...new Map(r.s.meetings.map((m) => [[m.days, m.start, m.end, m.from, m.to].join(), m])).values()];
+  const events = rows.flatMap((r) => once(r).flatMap((m, i) => {
     if (!m.days || !m.start || !m.end || !m.from || !m.to) return [];
     const days = m.days.match(/../g)!, on = (d: string) => days.some((x) => DAY_NO[x] === new Date(d + "T00:00Z").getUTCDay()), at = (d: string, t: string) => `${d.replaceAll("-", "")}T${t.replace(":", "")}00`;
     let first = m.from;

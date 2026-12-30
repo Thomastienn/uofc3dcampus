@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Section, SubjectFile, Term } from "../courses.ts";
 import { classesIcs } from "./ics.ts";
-import { between, dayOf, join, readMine, without, type Row } from "./mine.ts";
+import { between, dayOf, join, readMine, rowsOf, update, whenSay, without, type Row } from "./mine.ts";
 import { asksMine, readPaste } from "./paste.ts";
 
 const section = (subject: string, number: string, classNbr: string, name: string, component: string, days: string, start: string, end: string): Section => ({
@@ -47,7 +47,29 @@ test("without class numbers a class is known by its section, however written", (
 
 test("a dropped course is left out; one with no class found is said", () => {
   assert.deepEqual(got(LIST.replace("Enrolled", "Dropped")), ["CHEM 201 20001 ST", "CHEM 201 20005 EEEL"]);
-  assert.deepEqual(read("ACCT 217 and ACCT 301 L01, XYZZ 200"), { found: [], missed: ["ACCT 217", "ACCT 301"] });
+  assert.deepEqual(read("ACCT 217 and ACCT 301 L01, XYZZ 200"), { found: [], out: [], missed: ["ACCT 217", "ACCT 301"] });
+});
+
+test("with two terms open: a class number wins in either, then the term the page names, then the sooner", () => {
+  const fall = [section("ACCT", "217", "70001", "01", "LEC", "TuTh", "08:00", "09:15")], both = { ACCT: { ...FILES.ACCT, sections: { 217: { 2267: fall, 2271: ACCT } } } as SubjectFile };
+  const terms = [{ id: "2267", name: "Fall 2026", to: "2026-12-09", fetched: "" }, ...TERMS] as Term[], nbr = (t: string) => readPaste(t, KNOWN, both, terms, ["SH"]).found.map((m) => `${m.term} ${m.nbr}`);
+  assert.deepEqual(nbr("ACCT 217\n10890 01-LEC SH 157"), ["2271 10890"]);
+  assert.deepEqual(nbr("Winter 2027\nACCT 217 - 01 Lecture"), ["2271 10890"]);
+  assert.deepEqual(nbr("ACCT 217 L01"), ["2267 70001"]);
+});
+
+test("pasted again after a change: a swapped section and a dropped course go, the rest stays", () => {
+  const before = read(LIST).found, now = (text: string) => update(before, read(text)).map((m) => m.nbr);
+  assert.deepEqual(now(LIST.replace("10890\t01", "10891\t02")), ["10899", "20001", "20005", "10891"]);
+  assert.deepEqual(now(LIST.replace("Enrolled", "Dropped")), ["20001", "20005"]);
+  assert.deepEqual(now("ACCT 217 L01"), ["10890", "10899", "20001", "20005"]);
+});
+
+test("a saved class no longer in the schedule is gone, one of a term that is over or not loaded shows nowhere", () => {
+  const list = [...read(LIST).found, { term: "2271", subject: "CHEM", number: "201", nbr: "29999" }], names = (r: ReturnType<typeof rowsOf>) => [r.rows.map((x) => x.m.nbr), r.gone.map((m) => m.nbr)];
+  assert.deepEqual(names(rowsOf(list, TERMS, FILES, "2027-01-11")), [["10890", "10899", "20001", "20005"], ["29999"]]);
+  assert.deepEqual(names(rowsOf(list, TERMS, { ACCT: FILES.ACCT }, "2027-01-11")), [["10890", "10899"], []]);
+  assert.deepEqual(names(rowsOf(list, TERMS, FILES, "2027-04-14")), [[], []]);
 });
 
 const rows: Row[] = read(LIST).found.map((m) => ({ m, s: [...ACCT, ...CHEM].find((s) => s.classNbr === m.nbr)! }));
@@ -72,6 +94,11 @@ test("the time to walk is between two known buildings that differ", () => {
   assert.equal(between({ ...list[0], m: { ...list[0].m, at: "ST" } }, list[1]), null);
 });
 
+test("when a class is, from now", () => {
+  const x = dayOf(rows, DATES, "2027-01-11", 0)!.list[0], say = (h: number, m: number) => whenSay(x, "2027-01-11", "2027-01-11", h * 60 + m);
+  assert.deepEqual([say(12, 30), say(12, 5), say(11, 30), whenSay(x, "2027-01-11", "2027-01-10", 0)], ["On now, until 13:45", "In 25 min, at 12:30", "Today at 12:30", "Mon, Jan 11 at 12:30"]);
+});
+
 test("saved classes: pasted again they keep a building set by hand, and a broken save is none", () => {
   const a = { term: "2271", subject: "ACCT", number: "217", nbr: "10890", at: "SH" }, b = { ...a, nbr: "10899", at: undefined };
   assert.deepEqual(join([a], [{ term: "2271", subject: "ACCT", number: "217", nbr: "10890" }, b]), [a, b]);
@@ -83,6 +110,8 @@ test("saved classes: pasted again they keep a building set by hand, and a broken
 
 test("the calendar file: weekly to the last day, days off left out, a reminder, the building only where known", () => {
   const ics = classesIcs(rows, DATES, (c) => ({ name: `${c} building`, url: `https://x.test/?place=${c}` }), "2026-12-30").replaceAll("\r\n ", "");
+  const twice = { ...rows[0], s: { ...rows[0].s, meetings: [...rows[0].s.meetings, ...rows[0].s.meetings] } };
+  assert.equal(classesIcs([twice], DATES, () => ({ name: "", url: "" }), "2026-12-30").split("BEGIN:VEVENT").length, 2, "a meeting listed twice is one event");
   const [acct, tut] = ics.split("BEGIN:VEVENT").slice(1);
   for (const line of ["DTSTART:20270111T123000", "DTEND:20270111T134500", "RRULE:FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20270413T235900", "EXDATE:20270215T123000,20270217T123000", "SUMMARY:ACCT 217 lecture", "LOCATION:SH building", "TRIGGER:-PT15M"])
     assert.ok(acct.includes(line + "\r\n"), line);
