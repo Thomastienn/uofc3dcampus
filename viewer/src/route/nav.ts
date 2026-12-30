@@ -74,7 +74,7 @@ function cost(e: NavEdge, b: number, outdoor: number, room: boolean, steer: numb
 }
 
 /** Some of a graph's edges: a Set of them, or a Map by them. */
-interface Edges { readonly size: number; has(e: NavEdge): boolean }
+interface Edges { keys(): Iterable<NavEdge>; has(e: NavEdge): boolean }
 
 /** A route's way into a building: the building, and the walk (metres, climbing seconds) from the start to that door. */
 export interface Entry { b: string; meters: number; seconds: number }
@@ -160,6 +160,17 @@ export function navigator(nav: NavGraph, icy = () => 1) {
         for (let j = g.start[u]; j < g.start[u + 1]; j++) if (g.id[j] === i) w[j] = own(pr, j, p);
       }
   };
+  let doors: Map<string, number[]> | undefined;
+  /** The slots that go into each building with no card, where being closed costs: the same on all Prefs. */
+  const waysInto = (g: Graph) => {
+    if (doors) return doors;
+    doors = new Map();
+    for (let k = 0; k < g.to.length; k++) {
+      const d = along(k, g), i = g.id[k], b = into[d][i];
+      if (b && !lock[d][i]) doors.get(b)?.push(k) ?? doors.set(b, [k]);
+    }
+    return doors;
+  };
   let onFloor: Map<string, number[]> | undefined; // each floor's corridor and outdoor nodes: stops on the way and meeting places are resolved by the hundred
   const resolve = (p: Place) => {
     let best = idx.get(p.first ?? p.id), d = Infinity;
@@ -218,17 +229,18 @@ export function navigator(nav: NavGraph, icy = () => 1) {
     // the route's own rooms are left, not walked through: their doors cost plain walking for this query
     const w = pg.w.slice();
     for (const v of [s, t]) ownRoom(pr, w, v, s, prefs);
-    if (avoid?.size || detour?.size)
-      for (let k = 0; k < w.length; k++) {
-        const e = nav.edges[pg.id[k]];
-        if (detour?.has(e.from) && detour.has(e.to)) w[k] *= DETOUR;
-        if (avoid?.has(e)) w[k] += AVOID;
-      }
-    if (closed?.size)
-      for (let k = 0; k < w.length; k++) {
-        const d = along(k, pg), i = pg.id[k];
-        if (closed.has(into[d][i]) && !lock[d][i]) w[k] += CLOSED;
-      }
+    // only the slots these touch: going over all 254,000 took 4 to 6 ms a query, about as long as the search
+    for (const id of detour ?? []) {
+      const v = idx.get(id);
+      if (v !== undefined) for (let k = pg.start[v]; k < pg.start[v + 1]; k++) if (detour!.has(nav.nodes[pg.to[k]].id)) w[k] *= DETOUR;
+    }
+    for (const e of avoid?.keys() ?? [])
+      for (const v of new Set([idx.get(e.from), idx.get(e.to)]))
+        if (v !== undefined) for (let k = pg.start[v]; k < pg.start[v + 1]; k++) if (nav.edges[pg.id[k]] === e) w[k] += AVOID;
+    if (closed?.size) {
+      const ways = waysInto(pg);
+      for (const b of closed) for (const k of ways.get(b) ?? []) w[k] += CLOSED;
+    }
     const r = route({ ...pg, w }, lm(), s, t);
     if (!r) return null;
     const nodes = r.path.map((i) => nav.nodes[i]), { floorId, point } = nodes[0], out = floorId === "outdoor";
