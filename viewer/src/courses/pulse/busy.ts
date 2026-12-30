@@ -76,6 +76,9 @@ export function nextClasses(b: Busy, a: AcademicDates | null, today: string): Ti
   return null;
 }
 
+/** A day picked: at the time already picked, else at that weekday's busiest, or noon where it has none. */
+export const onDay = (b: Busy, a: AcademicDates | null, date: string, slot?: number): Time => ({ date, slot: slot ?? b.peaks[rowOf(b, a, date) ?? -1] ?? 24 });
+
 const inTen = (share: number) => `${Math.round(share * 10)} in 10`;
 /** How the guess is made and how good it is. */
 export const guessWhy = ({ tested: { terms, buildings, halls } }: Busy) =>
