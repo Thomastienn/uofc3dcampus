@@ -24,6 +24,8 @@ test("something chosen stays chosen when it is looked at, and what was looked at
   assert.deepEqual(says(), ["MS 3", "MS 2", "MS 1"]);
   notePlace(room("3")), notePlace(room("4"), noteLooked);
   assert.deepEqual(says(), ["MS 4", "MS 3", "MS 2", "MS 1"]);
+  note(readRecent()[0]), notePlace(room("5"), noteLooked); // its Recent row tapped
+  assert.deepEqual(says(), ["MS 5", "MS 4", "MS 3", "MS 2", "MS 1"]);
 });
 
 test("a route is one row, without the place just picked to set out for, and doing it again moves it up", () => {
@@ -49,8 +51,8 @@ test("the user's own position is never saved: a route from it asks for it again,
 });
 
 test("an event that is over goes, places saved before there were routes stay, broken rows are dropped, and Clear empties it", () => {
-  const at = Date.now(), event = (id: string, at: number) => ({ card: { card: "event", id, at }, name: id });
-  kept.set(RECENT_KEY, JSON.stringify([event("Old", at - 3 * 864e5), event("Now", at), { name: "MS 1", key: "MS/F02/1" }, { route: { from: "MS 1", to: [] } }, { route: { from: 1, to: ["x"] } }, { card: {}, name: "x" }, null]));
+  const now = Date.now(), event = (id: string, ends: number) => ({ card: { card: "event", id, at: now - 9 * 864e5 }, name: id, ends });
+  kept.set(RECENT_KEY, JSON.stringify([event("Old", now - 1), event("Now", now + 6e4), { name: "MS 1", key: "MS/F02/1" }, { route: { from: "MS 1", to: [] } }, { route: { from: 1, to: ["x"] } }, { card: {}, name: "x" }, null]));
   assert.deepEqual(says(), ["Now", "MS 1"]);
   clearRecent();
   assert.deepEqual(readRecent(), []);

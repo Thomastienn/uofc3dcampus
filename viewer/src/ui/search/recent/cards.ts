@@ -6,6 +6,7 @@ import type { CourseRef } from "../../../courses/courses";
 import type { OpenDegree } from "../../../courses/degrees/DegreeHits";
 import { titleOf } from "../../../courses/degrees/degrees";
 import type { Listed } from "../../../events/events";
+import { goneAt } from "../../../events/read";
 import { personId, type Person } from "../../../staff/staff";
 import { note, noteLooked, type CardSeen } from "./recent";
 
@@ -14,7 +15,7 @@ export function degreeCard({ program: p, plan }: OpenDegree): CardSeen {
   const { field, credential } = titleOf(p.name);
   return { card: { card: "degree", id: p.code, plan: plan ? p.plans[plan]?.name : undefined }, name: field, sub: credential };
 }
-export const eventCard = (e: Listed): CardSeen => ({ card: { card: "event", id: e.title, at: e.start, by: e.host }, name: e.title, sub: e.host });
+export const eventCard = (e: Listed): CardSeen => ({ card: { card: "event", id: e.title, at: e.start, by: e.host }, name: e.title, sub: e.host, ends: goneAt(e) });
 export const personCard = (p: Person): CardSeen => ({ card: { card: "person", id: personId(p) }, name: p.name, sub: [p.jobs[0].title, p.jobs[0].unit].filter(Boolean).join(", ") });
 export const awardCard = (a: Award): CardSeen => ({ card: { card: "award", id: a.id }, name: a.name, sub: a.value });
 

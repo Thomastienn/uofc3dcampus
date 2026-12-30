@@ -10,19 +10,17 @@ import { hitKey, isSpot, spotName, type BuildingRef, type Hit, type Spot } from 
 
 type Search = (q: string, spotsOnly?: boolean, best?: boolean) => Hit[];
 interface Place { name: string; key: string }
-/** from: "" for where the user is, asked again each time. */
-export interface RouteDone { route: RouteLink }
+/** from: "" for where the user is, asked again each time. listed: the stops in their order, not the shortest one. */
+export interface RouteDone { route: RouteLink & { listed?: boolean } }
 /** A search whose places were pinned on the map. guess: as guesses at what it is for (UIState.shown). */
 export interface Pinned { find: string; guess?: boolean }
-/** A course, degree, award, event or staff card, or a list opened at some words. */
-export interface CardSeen { card: CardLink; name: string; sub?: string }
+/** A course, degree, award, event or staff card, or a list opened at some words. ends: ms, when an event is over. */
+export interface CardSeen { card: CardLink; name: string; sub?: string; ends?: number }
 export type Recent = Place | RouteDone | Pinned | CardSeen;
 type Kept = Recent & { looked?: true };
 
 export const RECENT_KEY = "campusfinder.recent";
 const KEEP = 20;
-/** ms after its start that an event is still offered. */
-const OVER = 24 * 3600e3;
 
 const isText = (v: unknown): v is string => typeof v === "string";
 function whole(r: any): r is Kept {
@@ -38,7 +36,7 @@ export const recentId = (r: Recent) =>
 export function readRecent(saved = recall(RECENT_KEY), now = Date.now()): Kept[] {
   try {
     const v: unknown = JSON.parse(saved ?? "[]");
-    return Array.isArray(v) ? v.filter(whole).filter((r) => !("card" in r && r.card.card === "event" && r.card.at + OVER < now)).slice(0, KEEP) : [];
+    return Array.isArray(v) ? v.filter(whole).filter((r) => !("card" in r && r.ends !== undefined && r.ends < now)).slice(0, KEEP) : [];
   } catch {
     return [];
   }
@@ -48,7 +46,7 @@ export const clearRecent = () => save([]);
 
 const but = (r: Recent) => readRecent().filter((x) => recentId(x) !== recentId(r));
 /** Remember r as chosen. */
-export const note = (r: Recent) => save([r, ...but(r)]);
+export const note = (r: Recent) => save([{ ...r, looked: undefined }, ...but(r)]); // a row done again was maybe only looked at
 /** r leads nowhere any more. */
 export const forget = (r: Recent) => save(but(r));
 /** Remember r as looked at, in place of the last one that was; what was chosen before stays as it is. */
@@ -62,14 +60,16 @@ const isHere = (h: Spot | BuildingRef) => isSpot(h) && "kind" in h && h.kind ===
 export const placeDone = (h: Spot | BuildingRef): Recent | null => (isHere(h) ? null : { name: isSpot(h) ? spotName(h) : h.name, key: hitKey(h) });
 export const notePlace = (h: Spot | BuildingRef, how = note) => { const r = placeDone(h); if (r) how(r); };
 
+interface Trip { from: Spot; stops: Spot[]; loop?: boolean; listed?: boolean }
 /** Remember a route that was found. was: the route it was changed from (another start, one more stop), whose row it takes. The place picked
  *  just before to set out for goes too: the route leads there. */
-export function noteTrip({ from, stops, loop = false }: { from: Spot; stops: Spot[]; loop?: boolean }, was?: { from: Spot; stops: Spot[]; loop?: boolean } | null) {
+export function noteTrip(r: Trip, was?: Trip | null) {
+  const { stops } = r;
   if (stops.some(isHere)) return;
-  const row = (r: { from: Spot; stops: Spot[]; loop?: boolean }): RouteDone => ({ route: { from: isHere(r.from) ? "" : placeText(r.from), to: r.stops.map(placeText), loop: !!r.loop } });
+  const row = (r: Trip): RouteDone => ({ route: { from: isHere(r.from) ? "" : placeText(r.from), to: r.stops.map(placeText), loop: !!r.loop, listed: r.listed } });
   const old = was && recentId(row(was)), all = readRecent().filter((x) => recentId(x) !== old);
   save(all[0] && recentId(all[0]) === hitKey(stops.at(-1)!) ? all.slice(1) : all);
-  note(row({ from, stops, loop }));
+  note(row(r));
 }
 
 /** The place again in today's data, by a search for its name; undefined when it is gone. A search lists 50: past those, all that match as

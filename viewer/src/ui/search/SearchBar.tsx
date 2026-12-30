@@ -17,7 +17,6 @@ import { useWarm } from "../later/later";
 import { Found, Shortcuts } from "../later/parts";
 import { actions, isSpot, ui, type Hit, type UIState } from "../store";
 import type { CardLink } from "../../camera/cardLink";
-import type { RouteLink } from "../../camera/link";
 import type { Opens } from "./Found";
 import { forget, note, notePlace, type CardSeen, type Pinned, type RouteDone } from "./recent/recent";
 import { norm } from "./results";
@@ -28,7 +27,7 @@ import type { Topic } from "./topics";
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
 let missShown = "";
 
-export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onPulse, onNearest, onMeet, onEvents, onNotes, onCard, onRoute, rowRef, ...opens }: Opens & { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onPulse: () => void; onNearest: () => void; onMeet: () => void; onEvents: () => void; onNotes: () => void; onCard: (l: CardLink) => void; onRoute: (l: RouteLink) => string | null; rowRef: React.Ref<HTMLDivElement> }) {
+export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onPulse, onNearest, onMeet, onEvents, onNotes, onCard, onRoute, rowRef, ...opens }: Opens & { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onPulse: () => void; onNearest: () => void; onMeet: () => void; onEvents: () => void; onNotes: () => void; onCard: (l: CardLink) => void; onRoute: (l: RouteDone["route"]) => string | null; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef(""), listed = useRef("");

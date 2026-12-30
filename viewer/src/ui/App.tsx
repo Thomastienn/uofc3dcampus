@@ -6,7 +6,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { readCard } from "../camera/cardLink";
 import type { CardLink } from "../camera/cardLink";
-import { findRoute, type RouteLink } from "../camera/link";
+import { findRoute } from "../camera/link";
 import type { Listing, Miss, Opened } from "../camera/openCard";
 import { SPOT } from "../camera/placeText";
 import { backCloses } from "./back";
@@ -21,7 +21,7 @@ import { PanelGuard } from "./later/PanelGuard";
 import { AwardsPanel, BookPanel, BottomSheet, BuildingPanel, ClubsPanel, CoursePanel, CoursesPanel, DatesPanel, DegreePanel, DevPanel, DirectionsPanel, DirectoryPanel, EventPanel, EventsPanel, ExplorerHUD, FloorSwitcher, InstallCard, MeetAsk, MeetChip, MeetPanel, NearestPanel, NotesPanel, NoticesPanel, NumbersPanel, OsmNote, OsmPanel, PlacePanel, ProgramsPanel, PulsePanel, ReachPanel, ReportDialog, RoutePanel, SettingsScreen, SheetPanel, ShownPanel, StaffPanel, Switching, WhereToPark, WorkPanel, YearNote } from "./later/parts";
 import { subscribe } from "./paced";
 import { sheetStop } from "./sheetStop";
-import { noteLooked, notePlace } from "./search/recent/recent";
+import { noteLooked, notePlace, type RouteDone } from "./search/recent/recent";
 import { SearchBar } from "./search/SearchBar";
 import { actions, isSpot, leaveWalk, spotKey, still, ui, walking, type Building, type BuildingRef, type Hit, type Spot, type UIState } from "./store";
 import { MAX_STOPS } from "../route/tour";
@@ -158,16 +158,17 @@ export function App() {
   const addStop = over && over.stops.length < MAX_STOPS && !over.stops.some((x) => spotKey(x) === spotKey(s.place!))
     ? () => (actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
   /** A route done again from Recent, for as long as its destination is dirTo. from: null for where the user is. n: a new one each time, so its panel starts afresh. */
-  const [again, setAgain] = useState<{ to: Spot | Building; from: Hit | null; stops: Hit[]; loop: boolean; n: number } | null>(null), redo = again?.to === dirTo ? again : null;
+  const [again, setAgain] = useState<{ to: Spot | Building; from: Hit | null; stops: Hit[]; loop: boolean; listed: boolean; n: number } | null>(null), redo = again?.to === dirTo ? again : null;
+  useEffect(() => { if (!dirTo) setAgain(null); }, [dirTo]); // or Directions to the same building later would take its start and stops
   /** Directions start it by themselves. Gives the place that is not found any more, else null. */
-  const onRoute = (l: RouteLink) => {
+  const onRoute = (l: RouteDone["route"]) => {
     const found = findRoute({ ...l, from: l.from || l.to[0] }, actions.search);
     if ("miss" in found) return found.miss.replace(SPOT, "");
     onList(null), actions.clearRoute();
     const end = found.to.at(-1)!;
     isSpot(end) ? actions.pickRoom(end) : actions.selectBuilding(end.id);
     const to = isSpot(end) ? end : ui.get().building!;
-    setAgain({ to, from: l.from ? found.from : null, stops: found.to.slice(0, -1), loop: l.loop, n: (again?.n ?? 0) + 1 }), setDirTo(to);
+    setAgain({ to, from: l.from ? found.from : null, stops: found.to.slice(0, -1), loop: l.loop, listed: l.listed ?? true, n:(again?.n ?? 0) + 1 }), setDirTo(to);
     return null;
   };
   /** Route between two places, a building by its best way in; false when there is no way. Nothing starts if Directions closed meanwhile. */
@@ -178,7 +179,7 @@ export function App() {
     const at = await actions.ends(from, [...redo?.stops ?? [], to]);
     if ("miss" in at) return false;
     if (dirNow.current !== to) return true;
-    void (at.stops.length > 1 || redo?.loop ? actions.tour(at.from, at.stops, true, !!redo?.loop) : actions.route(at.from, at.stops[0]));
+    void (at.stops.length > 1 || redo?.loop ? actions.tour(at.from, at.stops, redo?.listed ?? true, !!redo?.loop) : actions.route(at.from, at.stops[0]));
     setDirTo(null);
     return true;
   };

@@ -53,7 +53,7 @@ export function RecentList({ ready, onPlace, onAgain }: { ready: boolean; onPlac
         // its details are still loading
         if ("key" in r) return <ListItem key={recentId(r)} label={r.name} description="Loading…" startContent={<Disc icon={MapPin} />} isDisabled />;
         const { label, sub, icon, hue } = look(r);
-        return <ListItem key={recentId(r)} label={label} description={<Text type="supporting" color="secondary" maxLines={1}>{sub}</Text>} startContent={<Disc icon={icon} hue={hue} />} onClick={() => onAgain(r)} />;
+        return <ListItem key={recentId(r)} label={label} description={<Text type="supporting" color="secondary" maxLines={1}>{sub}</Text>} startContent={<Disc icon={icon} hue={hue} />} isDisabled={"route" in r && !ready} onClick={() => onAgain(r)} />;
       })}
       {open && <ListItem label={<Text color="secondary">Clear recent</Text>} onClick={() => (clearRecent(), setAll([]))} />}
     </List>
