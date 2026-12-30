@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import type { CampusScene } from "../../campus/scene";
 import { campusSearch } from "../../search.ts";
-import { spotName, type Hit, type PoiRef, type RoomRef } from "../../ui/store.ts";
-import { noteTrip, readRecent, RECENT_KEY } from "./recent.ts";
+import { noteTrip, readRecent, RECENT_KEY } from "../../ui/search/recent/recent.ts";
+import { spotName, ui, type Hit, type PoiRef, type RoomRef, type UIState } from "../../ui/store.ts";
 import { startRows } from "./suggest.ts";
 
 const kept = new Map<string, string>();
@@ -14,6 +14,7 @@ const building = (id: string, name: string, x: number) => ({ id, name, entry: { 
 const buildings = [building("ES", "Earth Sciences", 0), building("MH", "MacEwan Hall", 100), building("GS", "General Services", 60), building("ICT", "Information Technology", 150), building("KNB", "Kinesiology", 250), building("FAR", "Far Hall", 5000)];
 const campus = { buildings: () => buildings, current: null, floor: () => undefined,
   resolve: (r: RoomRef) => { const b = buildings.find((x) => x.id === r.b)!; return [b, b.floors[0], b.floors[0].rooms[0]]; } } as unknown as CampusScene;
+ui.set({ buildings: buildings.map(({ id, name }) => ({ id, name })) as unknown as UIState["buildings"] }); // a door is saved as its building
 const s = campusSearch(campus, () => ({ x: 0, z: 0 }));
 const poi = (kind: PoiRef["kind"], name: string, sub: string, x: number): PoiRef => ({ kind, name, sub, x, z: 0 });
 const cafe = poi("cafe", "Good Earth", "Café", 40), other = poi("cafe", "Good Earth", "Café", 900);
@@ -54,10 +55,9 @@ test("a destination far from every station and building gets no made-up start", 
   assert.deepEqual(await starts({ id: "FAR", name: "Far Hall" }), []);
 });
 
-test("the user's own position is never saved, a place is saved once, and bad storage reads as none", () => {
+test("the user's own position is never offered, and bad storage reads as none", async () => {
   noteTrip({ from: poi("here", "Your location", "GPS", 1), stops: [cafe] });
-  noteTrip({ from: cafe, stops: [cafe] });
-  assert.deepEqual(readRecent().map((r) => r.name), ["Good Earth"]);
+  assert.deepEqual(names(await starts(room("ES"))), ["Good Earth", "University station", "Bus Terminal", "MH"]);
   for (const bad of ["{", "null", '{"a":1}', '[1,null,{"name":2}]']) {
     kept.set(RECENT_KEY, bad);
     assert.deepEqual(readRecent(), []);

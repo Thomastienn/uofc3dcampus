@@ -8,8 +8,8 @@ import { placeRef, type Places } from "./map/places/places.ts";
 import { words } from "./map/places/query/match.ts";
 import { readVectors, type Vectors } from "./map/places/query/meaning.ts";
 import { needFinder, type Needs, type Phrases } from "./map/places/query/needs.ts";
-import { findRecent } from "./route/start/recent.ts";
 import { campusSearch, type Results } from "./search.ts";
+import { findRecent } from "./ui/search/recent/recent.ts";
 import { hitKey, spotName, ui, type Hit, type PoiRef } from "./ui/store.ts";
 
 const DATA = new URL("../../data/", import.meta.url), KEPT = readFileSync(new URL("search.data.fixture.json", import.meta.url), "utf8");

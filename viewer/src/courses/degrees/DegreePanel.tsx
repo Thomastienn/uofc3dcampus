@@ -18,6 +18,7 @@ import { firstOf } from "../../campus/facts/hints";
 import { Disc } from "../../ui/card/Disc";
 import { Fold } from "../../ui/card/Fold";
 import { Header, size } from "../../ui/Header";
+import { degreeCard, useLooked } from "../../ui/search/recent/cards";
 import { scroller } from "../../ui/card/scroller";
 import { loadCourses, type CourseIndex, type CourseRef } from "../courses";
 import { countItems, courseRef, degreeSources, guideSay, linesOf, newestEdition, notesOf, planNames, titleOf, yearsOf, type Item, type Line, type Sets } from "./degrees";
@@ -70,6 +71,7 @@ function ItemRows({ item, times, sets, id, list, ...open }: { item: Item; times:
 
 /** open: the plan and year shown, held by App, so they are still there when a course card closes. */
 export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDegree; onOpen: (d: OpenDegree) => void; onClose: () => void; onCourse: (c: CourseRef) => void }) {
+  useLooked(degreeCard(open));
   const { file, program: p } = open, plan = p.plans[open.plan], { field, credential } = titleOf(p.name);
   const [ix, setIx] = useState<CourseIndex | null>(), body = useRef<HTMLDivElement>(null);
   useEffect(() => void loadCourses().then(setIx), []);
