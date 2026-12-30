@@ -52,7 +52,7 @@ export function tuning({ nav, ends, tags, storey, lift, isExit, unproven, height
   const of = (key: Tune) => (made[key] ??= [0, 1].map((d) => Float32Array.from(nav.edges, (_, i) => metres[key](d, i))));
   return (d: number, i: number, p: Prefs) => {
     let m = 0;
-    for (const key of TUNES) if (p[key]) m += Math.min(p[key], NEVER) * of(key)[d][i];
+    for (const key of TUNES) if (p[key] && !(key === "roads" && p.roads < 0)) m += Math.min(p[key], NEVER) * of(key)[d][i]; // roads under 0: nav.ts roadSteer
     return m;
   };
 }

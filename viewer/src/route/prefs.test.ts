@@ -10,9 +10,9 @@ test("sliders: log scale 0 / 200% / 800% at the ends and middle, Never one step 
   assert.equal(toK(SLIDER_MAX), Infinity);
   for (let i = 0; i <= 21; i++) assert.equal(toK(toSlider(toK(i * 0.05))), toK(i * 0.05)); // 0.05 * i is not exact; snapping makes it so
   assert.equal(toSlider(100), 1); // past 800% but not Never
-  for (let i = -20; i < 0; i++) assert.equal(toK(toSlider(toK(i * 0.05))), toK(i * 0.05));
+  for (let i = -21; i < 0; i++) assert.equal(toK(toSlider(toK(i * 0.05))), toK(i * 0.05));
   assert.equal(toSlider(-0.99), SLIDER_MIN);
-  assert.ok(toK(SLIDER_MIN) >= OUTSIDE_MIN - 1 - 1e-12); // never below the landmarks' pricing
+  assert.ok(Math.abs(toK(-1) - (OUTSIDE_MIN - 1)) < 1e-12);
 });
 
 test("presets are found again from slider values, anything else is custom", () => {
@@ -34,9 +34,9 @@ test("labels and alternatives", () => {
   assert.equal(roomsSay(Infinity), "Only if no other way");
   assert.equal(roomsSay(0), "When shorter");
   assert.equal(roomsSay(toK(0.5)), "Corridors, up to 3× longer");
-  assert.equal(stairsSay(Infinity), "Never");
-  assert.equal(stairsSay(0), "When shorter");
-  assert.equal(stairsSay(toK(0.5)), "Only to save 63 m a floor");
+  assert.equal(stairsSay(Infinity), "No stairs");
+  assert.equal(stairsSay(0), "Whichever is quicker");
+  assert.equal(stairsSay(toK(0.5)), "Stairs to save 63 m a floor");
   assert.deepEqual(harder(BEST, "outdoor"), { ...BEST, outdoor: toK(1) });
   assert.equal(harder({ ...BEST, stairs: Infinity }, "stairs"), null);
   assert.equal(minutes(400, "normal"), 5);

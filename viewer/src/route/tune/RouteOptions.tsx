@@ -1,5 +1,5 @@
-// The route options, folded away under a route and under the reach map: preference, with its sliders when it is Custom, the buildings to go
-// round, pace and round trip.
+// The route options, folded away under a route and under the reach map: preference and the sliders it sets, the buildings to go round, pace,
+// round trip, and how the way they make differs from Best's.
 import { HStack } from "@astryxdesign/core/HStack";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
@@ -10,13 +10,14 @@ import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
 import { DoorOpen, SlidersHorizontal, TrafficCone } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { Prefs } from "../nav";
-import { PRESETS, presetOf, presetPrefs, SLIDER_MAX, SLIDER_STEP, toK, toSlider, type OutdoorMode, type Pace } from "../prefs";
+import { minutes, PRESETS, presetOf, presetPrefs, SLIDER_MAX, SLIDER_STEP, type OutdoorMode, type Pace } from "../prefs";
 import { Fold } from "../../ui/card/Fold";
 import { planFold } from "../../ui/card/kept";
 import { size } from "../../ui/Header";
 import { actions, type UIState } from "../../ui/store";
+import { against } from "./effect";
 import { KNOBS, tuned, type Knob } from "./knobs";
 import "../route.css";
 
@@ -31,7 +32,7 @@ const PRESET_HINT: Record<string, string> = {
   nolift: "Stairs instead, unless only an elevator goes there",
   wheels: "Few stairs, and paved paths where they are known",
   public: "Few doors and halls that may need a card",
-  custom: "Set ten things yourself, from stairs to road crossings",
+  custom: "The sliders as you set them",
 };
 const CHOICES = [...PRESETS, { id: "custom", label: "Custom" }].map(({ id, label }) => ({ value: id, label, description: PRESET_HINT[id] }));
 
@@ -43,54 +44,58 @@ const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   </HStack>
 );
 
-/** Everything a first route does not need, folded away: the preference (its sliders under it while it is Custom), pace, round trip.
+const MIDDLE = [{ value: 0 }];
+
+/** Everything a first route does not need, folded away: the preference, the sliders it sets, pace, round trip, and what they did to the route.
  *  A slider re-routes when let go, not while dragged. With no route on screen (route/reach/ReachPanel.tsx) there is no round trip. */
 export function RouteOptions({ s }: { s: UIState }) {
   const r = s.route;
   const [draft, setDraft] = useState(s.prefs);
   useEffect(() => setDraft(s.prefs), [s.prefs]);
-  /** Custom was picked or a slider moved: the sliders stay, also where they land on a preset's values. */
-  const [custom, setCustom] = useState(false);
-  const preset = custom ? "custom" : presetOf(draft, s.outdoorMode);
+  const preset = presetOf(draft, draft.outdoor === s.prefs.outdoor ? s.outdoorMode : "hand");
   const set = (p: Prefs, pace: Pace = s.pace, mode?: OutdoorMode) => (setDraft(p), actions.setRoutePrefs(p, pace, mode));
-  const knob = ({ key, label, say, min = 0, marks }: Knob) => (
-    <VStack key={key} gap={0}>
-      <HStack gap={3} vAlign="center" hAlign="between" aria-hidden>
-        <Text weight="semibold">{label}</Text>
-        <Text type="supporting" color="secondary" hasTabularNumbers>{say(draft[key])}</Text>
-      </HStack>
-      <Slider label={label} isLabelHidden min={min} max={SLIDER_MAX} marks={marks} step={SLIDER_STEP} valueDisplay="none" formatValue={(v) => say(toK(v))}
-        value={toSlider(draft[key])} onChange={(v: number) => (setCustom(true), setDraft({ ...draft, [key]: toK(v) }))} onChangeEnd={(v: number) => set({ ...draft, [key]: toK(v) })} />
-    </VStack>
-  );
+  const knob = ({ id, label, ends, min, at, put, say }: Knob) => {
+    const v = at(draft), part = (x: number) => (x - min) / (SLIDER_MAX - min), two = ends.length === 3;
+    return (
+      <VStack key={id} gap={0} className={two ? "ui-two-way" : undefined} style={{ "--lo": part(Math.min(v, 0)), "--hi": part(Math.max(v, 0)) } as CSSProperties}>
+        <HStack gap={3} vAlign="center" hAlign="between" aria-hidden>
+          <Text weight="semibold">{label}</Text>
+          <Text type="supporting" color="secondary" hasTabularNumbers>{say(draft)}</Text>
+        </HStack>
+        <Slider label={label} isLabelHidden min={min} max={SLIDER_MAX} marks={two ? MIDDLE : undefined} step={SLIDER_STEP} valueDisplay="none" formatValue={(x) => say(put(draft, x))}
+          value={v} onChange={(x: number) => setDraft(put(draft, x))} onChangeEnd={(x: number) => set(put(draft, x))} />
+        <div className="ui-ends">{ends.map((end) => <Text key={end} type="supporting" color="secondary">{end}</Text>)}</div>
+      </VStack>
+    );
+  };
+  const [outside, ...others] = KNOBS.main.map(knob);
+  const way = r && !r.busy && r.meters !== undefined ? { meters: r.meters, seconds: r.seconds!, outside: r.outside!, stairs: r.stairs! } : null;
   return (
     <Fold {...planFold("options")} icon={SlidersHorizontal} title="Route options" hint={`${CHOICES.find((p) => p.value === preset)!.label} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}>
       <VStack gap={4} paddingBlock={2}>
+        <Row label="Preference">
+          <Selector label="Route preference" isLabelHidden width="100%" size={size} value={preset} options={CHOICES.filter((c) => c.value !== "custom" || preset === "custom")}
+            renderOption={(o) => <VStack paddingBlock={1} className="ui-choice"><Text>{o.label}</Text><Text type="supporting" color="secondary">{o.description}</Text></VStack>} // Astryx cuts a description at one line
+            onChange={(v) => {
+              if (v === "custom") return;
+              const x = presetPrefs(v, draft, s.outdoorMode);
+              set(x.prefs, s.pace, x.mode);
+            }} />
+        </Row>
         <VStack gap={1}>
-          <Row label="Preference">
-            <Selector label="Route preference" isLabelHidden width="100%" size={size} value={preset} options={CHOICES}
-              renderOption={(o) => <VStack paddingBlock={1} className="ui-choice"><Text>{o.label}</Text><Text type="supporting" color="secondary">{o.description}</Text></VStack>} // Astryx cuts a description at one line
-              onChange={(v) => {
-                setCustom(v === "custom");
-                if (v === "custom") return;
-                const x = presetPrefs(v, draft, s.outdoorMode);
-                set(x.prefs, s.pace, x.mode);
-              }} />
-          </Row>
+          {outside}
           {s.weatherSay && <Text type="supporting" color="secondary">{s.weatherSay}</Text>}
         </VStack>
-        {preset === "custom" && <>
-          {KNOBS.main.map(knob)}
-          <Fold {...planFold("doors")} icon={DoorOpen} title="Doors and rooms" hint={tuned(KNOBS.inside, draft)}>
-            <VStack gap={4} paddingBlock={2}>{KNOBS.inside.map(knob)}</VStack>
-          </Fold>
-          <Fold {...planFold("roads")} icon={TrafficCone} title="Roads and paths" hint={tuned(KNOBS.ground, draft)}>
-            <VStack gap={4} paddingBlock={2}>
-              {KNOBS.ground.map(knob)}
-              <Text type="supporting" color="secondary">From OpenStreetMap, which does not say of every path what it is made of.</Text>
-            </VStack>
-          </Fold>
-        </>}
+        {others}
+        <Fold {...planFold("doors")} icon={DoorOpen} title="Doors and rooms" hint={tuned(KNOBS.inside, draft) || "As in Best"}>
+          <VStack gap={4} paddingBlock={2}>{KNOBS.inside.map(knob)}</VStack>
+        </Fold>
+        <Fold {...planFold("roads")} icon={TrafficCone} title="Roads and paths" hint={tuned(KNOBS.ground, draft) || "As in Best"}>
+          <VStack gap={4} paddingBlock={2}>
+            {KNOBS.ground.map(knob)}
+            <Text type="supporting" color="secondary">From OpenStreetMap, which does not say of every path what it is made of.</Text>
+          </VStack>
+        </Fold>
         {r && <Around s={s} passed={r.passed ?? []} stuck={!!r.stuck} />}
         <Row label="Walking pace">
           <SegmentedControl size={size} label="Walking pace" layout="fill" value={s.pace} onChange={(v) => set(draft, v as Pace)}>
@@ -102,6 +107,12 @@ export function RouteOptions({ s }: { s: UIState }) {
         {r && !r.busy && (
           <Switch label="Round trip" width="100%" labelPosition="start" labelSpacing="spread"
             value={r.loop} onChange={(v) => actions.tour(r.from, r.stops, r.listed, v)} />
+        )}
+        {r?.best && way && (
+          <div className="ui-effect" role="status">
+            <Text weight="semibold" hasTabularNumbers>{`${minutes(way.meters, s.pace, way.seconds)} min · ${Math.round(way.meters)} m`}</Text>
+            <Text type="supporting" color="secondary" display="block">{against(way, r.best, r.best.same, s.pace)}</Text>
+          </div>
         )}
       </VStack>
     </Fold>
