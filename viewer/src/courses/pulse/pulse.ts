@@ -33,9 +33,9 @@ export const meeting = (sections: Enrolled[], a: AcademicDates | null, date: str
 };
 
 /** Today when it has classes, else the next day that does, from the term's first regular day on; null when none is left.
- *  weekdays: look ahead to a weekday only, as a lone Sunday class says nothing about how busy campus will be. */
+ *  weekdays: a weekday of the regular term only, as a lone Sunday class or Block Week says nothing about how busy campus will be. */
 export function dayToShow(sections: Enrolled[], a: AcademicDates | null, today: string, weekdays = false) {
-  if (meeting(sections, a, today).length) return today;
+  if (!weekdays && meeting(sections, a, today).length) return today;
   const start = termStart(sections), end = sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "";
   for (let d = today > start ? today : start; d <= end; d = plusDays(d, 1))
     if (!(weekdays && new Date(d + "T00:00Z").getUTCDay() % 6 === 0) && meeting(sections, a, d).length) return d;
@@ -65,11 +65,11 @@ export const LEVELS = ["Quiet", "Steady", "Busy"];
 export const level = (students: number, top: number) => (students === 0 ? "No classes" : LEVELS[students < top / 3 ? 0 : students < (top * 2) / 3 ? 1 : 2]);
 
 /** How it is at half hour i of a day's levels, from OPENS on, and when that changes: "Busy now, quieter from 16:00". A change counts
- *  once it holds for an hour, as the level can dip for the half hour between two classes. */
+ *  once it holds for an hour, as the level can dip for the half hour between two classes. Outside the levels it is night, and quiet. */
 export function outlook(levels: string[], i: number): string {
-  const rank = (k: number) => ["No classes", ...LEVELS].indexOf(levels[k] ?? "No classes"), at = rank(i);
+  const rank = (k: number) => Math.max(0, LEVELS.indexOf(levels[k])), at = rank(i);
   const turn = levels.findIndex((_, k) => k > i && rank(k) !== at && Math.sign(rank(k) - at) === Math.sign(rank(k + 1) - at));
-  return `${levels[i]} now, ${turn > 0 ? `${rank(turn) > at ? "busier" : "quieter"} from ${clock(turn + OPENS)}` : "and for the rest of the day"}`;
+  return `${levels[i] ?? "Quiet"} now, ${turn >= 0 ? `${rank(turn) > at ? "busier" : "quieter"} from ${clock(turn + OPENS)}` : "and for the rest of the day"}`;
 }
 
 const files = new Map<string, Promise<Enrolment | null>>();

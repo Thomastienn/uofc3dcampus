@@ -19,7 +19,7 @@ import { legend, MAP_MODES } from "./mapModes";
 export function MapLegend({ s, onPulse }: { s: UIState; onPulse: () => void }) {
   const open = s.mapMode === "open", later = (open || s.mapMode === "indoors") && s.leaveAt !== null;
   const when = s.mapMode === "busy" ? s.busy?.when : undefined;
-  const title = open && later ? "Open when you leave" : s.mapMode === "indoors" && s.joined?.length === 0 ? "No buildings joined indoors at this hour" : when === null ? "No classes coming up in the schedule" : MAP_MODES[s.mapMode][1];
+  const title = open && later ? "Open when you leave" : s.mapMode === "indoors" && s.joined?.length === 0 ? "No buildings joined indoors at this hour" : when && when.row === undefined ? "No guess for this day" : MAP_MODES[s.mapMode][1];
   return (
     <Card elevation="med" padding={2} className="ui-legend">
       <VStack gap={0.5}>

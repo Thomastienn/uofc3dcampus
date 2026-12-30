@@ -8,6 +8,7 @@ import { fullness, isLive } from "../../occupancy/areas.ts";
 import type { Occupancy } from "../../occupancy/read.ts";
 import { addCredits } from "../../ui/store.ts";
 import { plusDays } from "../courses.ts";
+import type { Time } from "./live.ts";
 import { HALVES, OPENS } from "./pulse.ts";
 
 /** Monday to Friday: a digit per half hour from 8:00 to 22:00, ninths of the place's own busiest time. */
@@ -23,25 +24,28 @@ export interface Busy {
   floors: string[];
   halls: { floor: number; wide: number; at: number[]; days: Days }[];
 }
-/** The half hour shown, from midnight. live: it is the one now. */
-export interface When { date: string; slot: number; live: boolean }
+/** The half hour shown, from midnight. live: it is the one now. now: the one now, null when another day is shown. row: rowOf(date). */
+export interface When extends Time { live: boolean; now: number | null; row: number | undefined }
 
-/** Monday 0 to Friday 4; -1 on a weekend. */
-const weekday = (date: string) => { const d = new Date(date + "T00:00Z").getUTCDay(); return d > 5 ? -1 : d - 1; };
-/** A place's digits that day, one for each half hour. All 0 on a weekend, when nearly no classes meet: Wi-Fi counts on this campus
- *  had a quarter of a Tuesday's people then (docs/research/busy.md). */
-export const barsOf = (days: Days, date: string) => [...(days[weekday(date)] ?? "0".repeat(HALVES))].map(Number);
+/** Which of a place's days goes for a date: Monday 0 to Friday 4; -1 with no classes, when all is quiet, or on a weekend, when nearly
+ *  none meet and Wi-Fi counts on this campus had a quarter of a Tuesday's people (docs/research/busy.md); undefined where the timetable
+ *  says nothing: final exams, and a term this file is not of. Block Week is quiet: 13% of the term's peak in January 2027. */
+function rowOf(b: Busy, a: AcademicDates | null, date: string): number | undefined {
+  const day = academicDay(a, date), wd = new Date(date + "T00:00Z").getUTCDay();
+  if (classesOff(day)) return -1;
+  if (b.from <= date && date <= b.to) return wd > 5 ? -1 : wd - 1;
+  return day.kind === "between" ? -1 : undefined;
+}
+/** A place's digits that day, one for each half hour. */
+export const barsOf = (days: Days, row = -1) => [...(days[row] ?? "0".repeat(HALVES))].map(Number);
 /** 0 quiet, 1 steady, 2 busy (pulse.ts LEVELS). */
 export const levelOf = (digit: number) => Math.min(2, Math.floor(digit / 3));
-/** The level then; undefined where nothing is known. */
-export const levelAt = (days: Days, { date, slot }: Omit<When, "live">) => {
-  const digit = barsOf(days, date)[slot - OPENS];
-  return digit === undefined ? undefined : levelOf(digit);
-};
+/** The level then, quiet in the night; undefined where nothing is known. */
+export const levelAt = (days: Days, { row, slot }: Pick<When, "row" | "slot">) => (row === undefined ? undefined : levelOf(barsOf(days, row)[slot - OPENS] ?? 0));
 
 /** Each building's level then. counted: TFDL's by its own count, in place of the guess. */
-export function levelsAt(b: Busy, when: When | null, counted?: number): Record<string, number> {
-  const guessed = Object.entries(b.buildings).flatMap(([id, { days }]) => { const level = when && levelAt(days, when); return level == null ? [] : [[id, level]]; });
+export function levelsAt(b: Busy, when: When, counted?: number): Record<string, number> {
+  const guessed = Object.entries(b.buildings).flatMap(([id, { days }]) => { const level = levelAt(days, when); return level === undefined ? [] : [[id, level]]; });
   return { ...Object.fromEntries(guessed), ...(counted !== undefined && { TFDL: counted }) };
 }
 /** TFDL's level by the library's live count: thirds of full, not of its busiest time, which is not known yet; undefined without a fresh count. */
@@ -50,20 +54,24 @@ export function countedLevel(o: Occupancy | null, now?: number): number | undefi
   return Number.isNaN(full) ? undefined : levelOf((full * 9) / 100);
 }
 
-/** What a building's card shows: the day (the picked one, as the map has it, else `when`'s) and its bars; of those the one now, -1 on
- *  another day, the busiest, and `i`, the one said in words: picked, else now, else the busiest. */
-export function barsAt(days: Days, when: When, picked: Omit<When, "live"> | null) {
-  const date = picked?.date ?? when.date, bars = barsOf(days, date), now = when.live && date === when.date ? when.slot - OPENS : -1, peak = bars.indexOf(Math.max(...bars));
-  return { date, bars, now, peak, i: picked ? picked.slot - OPENS : now < 0 ? peak : now };
+/** What a building's card shows: the day's bars; of those the one now, -1 on another day and in the night, the busiest, and `i`, the one
+ *  said in words: picked, else now, else the busiest. */
+export function barsAt(days: Days, { row, slot, live, now: at }: When) {
+  const bars = barsOf(days, row), now = at !== null && bars[at - OPENS] !== undefined ? at - OPENS : -1, peak = bars.indexOf(Math.max(...bars));
+  return { bars, now, peak, i: live ? (now < 0 ? peak : now) : slot - OPENS };
 }
 
-/** Now from 8:00 to 22:00 in the term, else the next weekday with classes (today's own before 8:00 and after 22:00) at its busiest; null when the term has none left. */
-export function whenAt(b: Busy, a: AcademicDates | null, now: Date): When | null {
-  const today = campusIso(now).slice(0, 10), slot = Math.floor(campusClock(now).min / 30);
+/** The half hour the map shows: the picked one, else now. */
+export function whenAt(b: Busy, a: AcademicDates | null, now: Date, picked?: Time | null): When {
+  const today = { date: campusIso(now).slice(0, 10), slot: Math.floor(campusClock(now).min / 30) }, { date, slot } = picked ?? today;
+  return { date, slot, live: !picked, now: date === today.date ? today.slot : null, row: rowOf(b, a, date) };
+}
+
+/** The first weekday with classes from `today` on, at its busiest; null when the term has none left. */
+export function nextClasses(b: Busy, a: AcademicDates | null, today: string): Time | null {
   for (let d = today > b.from ? today : b.from; d <= b.to; d = plusDays(d, 1)) {
-    const live = d === today && slot >= OPENS && slot < OPENS + HALVES;
-    if (classesOff(academicDay(a, d)) || (weekday(d) < 0 && !live)) continue;
-    return { date: d, slot: live ? slot : b.peaks[weekday(d)], live };
+    const row = rowOf(b, a, d)!;
+    if (row >= 0) return { date: d, slot: b.peaks[row] };
   }
   return null;
 }

@@ -5,7 +5,7 @@ import { ui, type Building } from "../../ui/store.ts";
 
 /** A half hour of a day, counted from midnight. */
 export interface Time { date: string; slot: number }
-/** picked: null: now, or where no class is on the next class day at its busiest. */
+/** picked: null for now. */
 let state: { open: boolean; picked: Time | null } = { open: false, picked: null };
 let before: { mode: MapMode; building: Building | null } = { mode: "none", building: null };
 const subs = new Set<() => void>();

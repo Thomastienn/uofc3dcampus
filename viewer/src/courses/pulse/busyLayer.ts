@@ -37,7 +37,7 @@ export async function busyLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw
     const { floor, busy: now } = ui.get(), b = floor?.split("/")[0];
     const seen = (id: string) => !gone(id.split("/")[0]) && (!floor || id === floor || id.split("/")[0] !== b);
     const halls = file!.halls.flatMap((h) => {
-      const level = now?.when && seen(file!.floors[h.floor]) ? levelAt(h.days, now.when) : undefined;
+      const level = now && seen(file!.floors[h.floor]) ? levelAt(h.days, now.when) : undefined;
       return level === undefined ? [] : [{ ...h, level }];
     }).sort((x, y) => x.level - y.level);
     lines.forEach(([casing, color], i) => {
@@ -60,8 +60,8 @@ export async function busyLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw
       stop = () => (clearInterval(timer), counts());
     } else if (!on && stop) stop(), (stop = null);
     if (on) {
-      const { picked } = busy.get(), when = picked ? { ...picked, live: false } : whenAt(file!, dates, sceneDate(location.search));
-      const counted = when?.live ? countedLevel(occupancy.get().data) : undefined, key = JSON.stringify([when, counted]);
+      const when = whenAt(file!, dates, sceneDate(location.search), busy.get().picked);
+      const counted = when.live ? countedLevel(occupancy.get().data) : undefined, key = JSON.stringify([when, counted]);
       if (key !== shown) return (shown = key), ui.set({ busy: { when, levels: levelsAt(file!, when, counted) } }); // which comes back here
     }
     const visible = on && !s.route && !s.explore && !reach.get().from, draws = `${shown} ${s.floor} ${s.explode} ${s.year}`; // a route's and the reach map's lines take the map

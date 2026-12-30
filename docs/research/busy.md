@@ -41,7 +41,7 @@ as always saying the same one. Run again it gave the same. What is different now
    with how often it was right on the four terms the method was chosen on.
 
 Not guessed, and gray on the map: a building with under 100 students in class at its busiest. A hall under 60 people is not drawn.
-A weekend is quiet all day.
+A weekend, the night (22:00 to 8:00) and a day with no classes are quiet all through. Final exams are gray: the timetable has none of them, and they fill rooms.
 
 **Assumed, as nothing on this campus says it:**
 
