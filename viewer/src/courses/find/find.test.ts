@@ -49,6 +49,17 @@ test("'no prerequisites' lists only the free courses, alone or with a subject", 
   assert.deepEqual(labels("no prereqs"), []); // an index without the list
 });
 
+test("'no final' lists only the courses without one, alone, with a subject or with no prerequisites, and names the list even when none is on it", () => {
+  const { ART, CPSC } = ix.subjects, lists = { ...ix, free: { term: "Winter 2027", subjects: { ART, CPSC: CPSC.slice(0, 1) } }, noFinal: { term: "Winter 2027", subjects: { CPSC: CPSC.slice(0, 2) }, of: 9, read: "2026-12-29" } };
+  const of = (q: string) => findCourses(lists, q), names = (q: string) => of(q).hits.map((h) => ("count" in h ? `${h.subject}:${h.count}` : h.subject + h.number));
+  for (const q of ["no final", "courses with no final exam", "without a final", "no finals", "No-final exams"]) assert.deepEqual([names(q), of(q).only], [["CPSC:2"], ["noFinal"]], q);
+  for (const q of ["no final project", "no final papers"]) assert.equal(of(q).only, undefined, q);
+  assert.deepEqual(names("cpsc no final exam"), ["CPSC217", "CPSC219"]);
+  assert.deepEqual(names("no prerequisites no final"), ["CPSC:1"]);
+  assert.deepEqual([names("arts no final"), of("arts no final").first, of("arts no final").only], [[], true, ["noFinal"]]);
+  for (const q of ["final exam", "cpsc final", "finals week"]) assert.equal(of(q).only, undefined, q);
+});
+
 test("place searches list no course", () => {
   for (const q of ["", "ict 114", "110", "es", "ar", "coffee msc", "intro", "art parkade", "drawing room", "where is drawing"]) assert.deepEqual(labels(q), [], q);
 });

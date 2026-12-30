@@ -1,0 +1,40 @@
+/* What an outline says (OutlineSaid.tsx). Its parts are the findings' bars (findings/figures/figures.css). */
+.outline-quote {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.outline-quote:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+/* the page's own line breaks, as a list of allowed aids has */
+.outline-words {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* a letter over the least percent for it, all eleven in a row where they fit */
+.outline-letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(1.75rem, 1fr));
+  gap: var(--spacing-2) var(--spacing-0-5);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.outline-letters dt {
+  color: var(--color-text-secondary);
+}
+.outline-letters dd {
+  margin: 0;
+}
+@media (pointer: coarse) {
+  .outline-quote {
+    min-height: 2.75rem;
+  }
+}

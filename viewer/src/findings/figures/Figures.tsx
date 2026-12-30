@@ -56,7 +56,7 @@ const Charts = ({ figure: { f, name } }: { figure: Figure }) => charts(f.series 
 const Refs = ({ refs }: { refs: number[] }) => (refs.length ? <sup className="figure-ref">{refs.join(" ")}</sup> : null);
 
 /** A name and a figure a line, tinted as far as its share; plain lines where there is none. */
-const Bars = ({ rows, guess }: { rows: (Row & { asOf?: string; notes?: string[]; refs?: number[] })[]; guess: boolean }) => (
+export const Bars = ({ rows, guess }: { rows: (Row & { asOf?: string; notes?: string[]; refs?: number[] })[]; guess: boolean }) => (
   <ul className={rows.some((r) => r.share !== undefined) ? "figure-bars" : "figure-bars figure-lines"}>
     {rows.map((r, i) => (
       <li key={i} style={{ "--share": r.share ?? 0 } as CSSProperties}>

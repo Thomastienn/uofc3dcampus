@@ -56,6 +56,8 @@ function terms(d: Data, today: string) {
   const open = all.filter((t) => t.to >= today);
   return open.length ? open : all.slice(-1);
 }
+/** A limit of a day around the start of a term. */
+const atStart = (d: Data, today: string) => (terms(d, today).some((t) => between(today, t.start, 21, 21)) ? 1 : undefined);
 /** The folder a fetcher keeps its pages in; a new one each month, as a page in it is never read again. */
 const asked = (what: string, today: string) => `${tmpdir()}/campusfinder-${what}-${today.slice(0, 7)}`;
 /** One folder for both people sources, so that the second asks for no page the first has. */
@@ -76,7 +78,9 @@ export const SOURCES: Source[] = [
   { id: "bookable", group: "daily", files: ["bookable.json"], days: 30, run: ["python3 scripts/fetch_bookable.py"], minutes: 20 },
   { id: "outlines", group: "daily", files: ["outlines.json"], days: 7, run: ["python3 scripts/fetch_outlines.py"], minutes: 20, mayEmpty: ["unread"],
     // a term's outlines come one by one, as each is approved
-    reads: (d, today) => [{ read: d.read("outlines.json").fetched, days: terms(d, today).some((t) => between(today, t.start, 21, 21)) ? 1 : undefined }] },
+    reads: (d, today) => [{ read: d.read("outlines.json").fetched, days: atStart(d, today) }] },
+  { id: "outline_facts", group: "daily", files: ["outline_facts.json"], days: 7, run: ["python3 scripts/fetch_outline_facts.py"], minutes: 60, needs: ["outlines"], mayEmpty: ["unread"],
+    reads: (d, today) => [{ read: d.read("outline_facts.json").fetched, days: atStart(d, today) }] },
   { id: "past_outlines", group: "daily", files: ["past_outlines.json"], days: 7, run: ["python3 scripts/fetch_past_outlines.py"], minutes: 90, mayEmpty: ["unread"] },
   { id: "courses", group: "daily", files: ["courses.json"], days: 30, run: ["python3 scripts/fetch_courses.py"], minutes: 10 },
   { id: "programs", group: "daily", files: ["programs.json"], days: 30, run: ["python3 scripts/fetch_programs.py"], minutes: 15, needs: ["courses"], mayEmpty: ["unread"] },

@@ -49,6 +49,14 @@ test("Science's outlines are read daily around the start of a term, else weekly"
   assert.equal(of("outlines", read("2027-02-01"), "2027-02-02").why, undefined);
 });
 
+test("what new outlines say is read in the same run as their links", () => {
+  const files = { ...FALL, ...WINTER, "outlines.json": { fetched: "2026-12-15" }, "outline_facts.json": { fetched: "2026-12-12" } };
+  assert.equal(of("outline_facts", files, "2026-12-18", ["outlines"]).why, undefined);
+  assert.match(of("outline_facts", files, "2026-12-19", ["outlines"]).why!, /limit 7$/);
+  assert.equal(of("outlines", files, "2026-12-19", ["outline_facts"]).why, "outline_facts needs it");
+  assert.equal(of("outline_facts", files, "2026-12-21").days, 1);
+});
+
 test("enrolment is asked for the open terms that are due, and only after their sections", () => {
   const files = { ...FALL, ...WINTER, "enrolment/2267.json": { from: "2026-12-01T00:00" }, "enrolment/2271.json": { from: "2026-12-15T00:00" } };
   const run = (today: string, more = {}) => { const s = of("enrolment", { ...files, ...more }, today); return s.why ? (s.source.run as (due: typeof s.due, today: string) => string[])(s.due, today) : []; };

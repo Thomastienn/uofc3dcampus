@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where the Faculty of Science posts each course's outline -> data/outlines.json. Links only: the outlines are never opened.
+"""Where the Faculty of Science posts each course's outline -> data/outlines.json. Links only: fetch_outline_facts.py opens the outlines.
 
 Usage: python3 scripts/fetch_outlines.py   (then scripts/build_sources.py and node viewer/bake/courses.ts)
 

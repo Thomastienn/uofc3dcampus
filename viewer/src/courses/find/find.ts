@@ -13,14 +13,25 @@ const FEW_SUBJECTS = 2;
 const PLACE = /\b(bldg|building|rooms?|rm|wheres?|near\w*|closest|department|dept|faculty|school of|office)\b/i;
 /** And with one of these no course is guessed at either: "biology department" is Biological Sciences. */
 const UNIT = /\b(bldg|building|department|dept|faculty|school of|office)\b/i;
+/** The lists of next term's courses the index has, by what a search asks a course not to have: "no prereqs", "without a final exam". */
+export type Only = "free" | "noFinal";
+const ASKS: Record<Only, RegExp> = {
+  free: /\b(NO|WITHOUT)[\s-]+PRE-?REQ(UISITE)?S?\b/,
+  noFinal: /\b(?:(?:WITH|HAVE|HAS)\s+)?(?:NO|WITHOUT(?:\s+AN?)?)[\s-]+FINALS?(?:[\s-]+EXAM(?:INATION)?S?)?\b(?![\s-]+(?:PROJ|PAPER|ESSAY|REPORT|PRESENT|ASSIGN))/,
+};
+/** The courses on every one of those lists. */
+function onAll(ix: CourseIndex, only: Only[]): CourseIndex["subjects"] {
+  const [first = {}, ...more] = only.map((k) => ix[k]?.subjects ?? {});
+  return Object.fromEntries(Object.entries(first).map(([s, list]) => [s, list.filter(([n]) => more.every((m) => m[s]?.some(([x]) => x === n)))] as const).filter(([, list]) => list.length));
+}
 /** Courses about what a query asks classes about go first when they fit it this well. */
 const TOPIC = 0.7;
 /** Courses for a search. By code: "cpsc 219" and "CPSC2" list courses, "cpsc" its subject (one row), "cps" the subjects starting so
  *  (3+ letters: shorter is a building code), "courses" every subject, "cpsc courses" every CPSC course. A subject's name does as well:
- *  "computer science courses", "psych 200". Then by title: "algorithms", "calculus 2", and by title only with "courses about". "no prerequisites" or "no prereqs"
- *  with any of these lists from ix.free only. first: the query names courses, so they list above places. subject: it is a subject's code and nothing
+ *  "computer science courses", "psych 200". Then by title: "algorithms", "calculus 2", and by title only with "courses about". "no prerequisites" or "no final exam"
+ *  with any of these lists from those (Only) alone. first: the query names courses, so they list above places. subject: it is a subject's code and nothing
  *  more, which may be a place too ("art", "law"). more: how many titles match, when hits has the first few; subjects: how many subjects do. all: it asks for every subject.
- *  free: it asks for no prerequisites. alone: no place matches, so a word may be shorter or have a typo, or else they may be found by what q means,
+ *  only: the lists it asks for. alone: no place matches, so a word may be shorter or have a typo, or else they may be found by what q means,
  *  or with topics by a word of their descriptions; weak: all of them were found so. meant: some were found by what q means; asked: it asks for classes about that. */
 export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: Topics | null, meanings?: ReturnType<typeof courseMeanings>): Courses {
   const c = byWords(ix, q, alone, topics), said = c.hits.some((h) => "said" in h && h.said);
@@ -31,6 +42,7 @@ export function findCourses(ix: CourseIndex, q: string, alone = false, topics?: 
     return { hits: [...about.hits, ...(typed ? c.hits.filter((h) => !has.has(key(h))) : [])].slice(0, FEW), first: false, weak: !typed, meant: { fit: about.fit, asked: true } };
   }
   if (typed) return c;
+  if (c.only?.includes("noFinal")) return { ...c, first: true }; // none here: the list says which courses it covers
   const near = means?.(topic || q);
   if (near) return { hits: near.hits, first: false, weak: true, meant: { fit: near.fit, asked: false } };
   // one word of a description may be what a course is about; several, in none of their titles, are there by chance
@@ -45,12 +57,12 @@ export function listCourses(ix: CourseIndex, q: string): Courses {
   const starting = start ? findCourses(ix, "courses").hits.filter(({ subject: s }) => [s.toLowerCase(), ...words(ix.names[s] ?? "")].some((w) => w.startsWith(start))) : [];
   return starting.length ? { hits: starting, first: true } : findCourses(ix, said, true);
 }
-interface Courses { hits: CourseHit[]; first: boolean; subject?: boolean; weak?: boolean; more?: number; subjects?: number; all?: boolean; free?: boolean; meant?: Meant }
+interface Courses { hits: CourseHit[]; first: boolean; subject?: boolean; weak?: boolean; more?: number; subjects?: number; all?: boolean; only?: Only[]; meant?: Meant }
 function byWords(ix: CourseIndex, q: string, alone: boolean, topics?: Topics | null): Courses {
-  const codes = q.toUpperCase().replace(/\b(NO|WITHOUT)[\s-]+PRE-?REQ(UISITE)?S?\b/, " COURSES "), free = codes !== q.toUpperCase();
-  const from = free ? ix.free?.subjects ?? {} : ix.subjects, is = free ? { free } : {};
+  const typed = q.toUpperCase(), only = (Object.keys(ASKS) as Only[]).filter((k) => ASKS[k].test(typed)), codes = only.reduce((s, k) => s.replace(ASKS[k], " COURSES "), typed);
+  const from = only.length ? onAll(ix, only) : ix.subjects, is = only.length ? { only } : {};
   const all = codes.split(/[^A-Z0-9.]+/).filter(Boolean), rest = all.filter((w) => !/^COURSES?$/.test(w));
-  const asked = rest.length < all.length, none = { hits: [], first: false };
+  const asked = rest.length < all.length, none = { hits: [], first: false, ...is };
   const row = (s: string): CourseHit => ({ subject: s, name: ix.names[s], count: from[s].length });
   const listed = (s: string, number = "") => (from[s] ?? []).filter(([n]) => n.startsWith(number)).map(([n, title]): CourseHit => ({ subject: s, number: n, title }));
   if (!rest.length) return asked ? { hits: Object.keys(from).sort().map(row), first: true, all: true, ...is } : none;
