@@ -18,6 +18,7 @@ One field finds rooms, buildings, places, courses, events and staff, by name or 
 - `search-staff` finds staff by name or unit, and lists the whole directory where only staff was asked for.
 - `search-whole` opens a card with everything for Staff, Courses and Book a room, and gives a cut list a last row that opens the rest.
 - `search-link` opens the same card from a shared link, or says the place was not found.
+- `search-recent` lists what was done lately under the empty field, routes too, and does one again by one tap.
 
 ## How to get to it (user POV)
 
@@ -31,6 +32,7 @@ Preconditions: baseline.
 - **Match.** `$U open ''`, `$U fill "$SB" 'MS 211'`, `$U see 'MS 211Y'`. Two rows: `MS 211` and `MS 211Y`, both `Mathematical Sciences · Floor 02`.
 - **Open.** `$U click button 'MS 211 Mathematical Sciences · Floor 02'`, `$U see 'Building open'`. The card's heading is `MS 211`, with `Directions`, `3D view`, `Parking`, `I'm here` and `Reach` in one row. The map shows floor 02 with 211 marked.
 - **Proof.** `$U proof search-room`.
+- **Recent.** Pick a course, then make a route from a room's card (`directions.md`), then pin `coffee` with `Show all on map` and open two cafés from its list. `$U ab find label "$SB" click`: the last café only, `coffee`, `To MS 211 From ST 140`, and `Show all` for the course and `Clear recent`. The route's row brings the route back. What is saved: `localStorage["campusfinder.recent"]` (`looked` marks what was only looked at); it outlives `$U ab reload`, not `$U open`.
 - **Tap in a room.** With that card open, wait until the map stands still, then `$U ab mouse move 50 340` (phone page, `PHONE=1`; `700 420` on the desktop page), `$U ab mouse down`, `$U ab mouse up` (off every tag, on the room's wall or floor), `$U see 'MS 217'`. The map centres on 217 and keeps floor 02.
 - **Missed tap.** Open the `MS 211` card again and wait until the map stands still. Tap the corridor, off its `210Z` tag: `60 230` (phone page; a wall counts as the room it stands before, so stay on the corridor's floor; `700 508` on the desktop page), `$U see 'Go inside'`. The room card closes as its `Close` does: the `Mathematical Sciences` card shows and the map keeps floor 02.
 - **Close the building.** `$U click button Close`, `$U see 'Explore 3D'`. The map backs out until the whole building, its `MS` tag and its neighbours show: no close-up of a roof.

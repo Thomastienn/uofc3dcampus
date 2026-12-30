@@ -48,7 +48,7 @@ import { startLife } from "./life/start";
 import { navGraph } from "./route/graphs";
 import { meet } from "./route/meet/live";
 import { router } from "./route/route";
-import { noteTrip } from "./route/start/recent";
+import { noteLooked, notePlace, noteTrip } from "./ui/search/recent/recent";
 import { startRows } from "./route/start/suggest";
 import { campusSearch } from "./search";
 import { loopLine } from "./map/places/loops";
@@ -57,7 +57,7 @@ import { playback } from "./route/walkthrough/playback";
 import { voice } from "./route/voice/voice";
 import { routeViews } from "./camera/walkView";
 import { viewLink } from "./camera/link";
-import { bind, gpsOff, leaveWalk, spotKey, ui, walking, type Layer, type Spot } from "./ui/store";
+import { bind, gpsOff, leaveWalk, spotKey, ui, walking, type Layer, type Spot, type UIState } from "./ui/store";
 import { applySettings } from "./ui/settings/apply";
 import { COMFORT, COMFORT_KEY, readComfort } from "./ui/settings/comfort";
 import { allLabels, recall, remember } from "./ui/settings/labels";
@@ -272,11 +272,13 @@ function pick(e: MouseEvent) {
   if (poi) return goToPoi(poi); // like picking it in search
   if (!id && route.closeReach()) return; // a miss closes the reach map first: the card it came from stays
   if (!id && ui.get().place && !ui.get().route) return clearPlace(); // a miss closes the card like its X: the building and floor stay
+  const tapped = id && ui.get().buildings.find((b) => b.id === id);
+  if (tapped) notePlace(tapped, noteLooked);
   if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
 }
 
-/** A route was found: its ends are offered as starts next time. */
-const noteFound = () => { const r = ui.get().route; if (r?.meters !== undefined) noteTrip(r); };
+/** A route was found: Recent offers it again, and its ends as starts. was: the route it was changed from. */
+const noteFound = (was?: UIState["route"]) => { const r = ui.get().route; if (r?.meters !== undefined) noteTrip(r, was); };
 bind({
   search: search.search,
   find: search.find,
@@ -293,7 +295,7 @@ bind({
     ui.set({ shown: { ...s, spots: all, open, best: true } });
   },
   clearShown,
-  route: (from, to) => (clearShown(), route.to(from, to).then(noteFound)),
+  route: (from, to) => (clearShown(), route.to(from, to).then(() => noteFound())),
   starts: startRows(campus, search),
   ends: route.ends,
   walksTo: route.walksTo,
@@ -301,7 +303,7 @@ bind({
   ofKind: search.ofKind,
   walksFrom: route.walksFrom,
   detours: route.detours,
-  tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop).then(noteFound)),
+  tour: (from, stops, listed, loop) => { const was = ui.get().route; clearShown(); return route.tour(from, stops, listed, loop).then(() => noteFound(was)); },
   here: () => {
     const p = located(), { gps } = ui.get();
     return p && gps.fixed && !gps.msg ? { kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId: trackedFloor() ?? undefined } : null;

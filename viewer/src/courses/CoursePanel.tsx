@@ -27,6 +27,7 @@ import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
 import { Guess } from "../ui/card/Guess";
 import { Header, size } from "../ui/Header";
+import { courseCard, useLooked } from "../ui/search/recent/cards";
 import type { Person } from "../staff/staff";
 import { ui } from "../ui/store";
 import { instructors, loadCourses, loadSubject, openTerms, seasons, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
@@ -67,6 +68,7 @@ const NEEDS = /^(Pre|Coreq)/;
 
 /** onOpen: another course, or this one in another term; onPerson: a teacher's staff card, over this one. */
 export function CoursePanel({ course, onClose, onOpen: open, onPerson }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void; onPerson: (p: Person) => void }) {
+  useLooked(courseCard(course));
   const { subject, number, title, term: termId } = course, onOpen = (c: CourseRef) => open({ ...c, term: termId });
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();

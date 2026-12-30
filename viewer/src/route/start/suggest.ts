@@ -1,4 +1,4 @@
-// The starts Directions offers before anything is typed: places used lately (recent.ts), then the train station, the bus stop and
+// The starts Directions offers before anything is typed: places used lately (ui/search/recent/recent.ts), then the train station, the bus stop and
 // the buildings nearest the destination in a straight line. Only places search lists.
 import type { CampusScene } from "../../campus/scene";
 import { siteOf } from "../../campus/sites.ts";
@@ -6,7 +6,7 @@ import { away } from "../../map/places/amenities.ts";
 import type { campusSearch } from "../../search.ts";
 import { buildingOf, hitKey, isSpot, type BuildingRef, type Hit, type Spot } from "../../ui/store.ts";
 import { waysIn } from "../graphs.ts";
-import { findRecent, readRecent } from "./recent.ts";
+import { placesIn, readRecent } from "../../ui/search/recent/recent.ts";
 
 const RECENT = 3;
 /** Buildings fill the list up to this many rows. */
@@ -27,7 +27,7 @@ export function startRows(campus: CampusScene, search: Pick<ReturnType<typeof ca
   return async (to: Spot | BuildingRef): Promise<Hit[]> => {
     const at = point(to), own = isSpot(to) ? buildingOf(to) : to.id, rows: Hit[] = [], seen = new Set([hitKey(to)]);
     const add = (h?: Hit) => { if (h && !seen.has(hitKey(h))) seen.add(hitKey(h)), rows.push(h); };
-    for (const r of recent()) if (rows.length < RECENT) add(findRecent(r, search.search));
+    for (const r of recent()) if (rows.length < RECENT) for (const h of placesIn(r, search.search)) if (rows.length < RECENT) add(h);
     if (!at) return rows;
     const near = <T>(xs: T[], xz: (x: T) => [number, number], max: number) => xs.map((x) => ({ x, m: Math.hypot(xz(x)[0] - at[0], xz(x)[1] - at[1]) }))
       .filter(({ m }) => m <= max).sort((a, b) => a.m - b.m);

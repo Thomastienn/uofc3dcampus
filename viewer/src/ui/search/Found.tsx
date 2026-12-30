@@ -30,7 +30,9 @@ import type { Person } from "../../staff/staff";
 import { asksWork } from "../../workterms/list";
 import { WorkHit } from "../../workterms/WorkHit";
 import { size } from "../Header";
-import { actions, hitKey, isSpot, spotName, type Hit, type UIState } from "../store";
+import { actions, hitKey, isSpot, spotName, ui, type Hit, type UIState } from "../store";
+import { courseCard, degreeCard, eventCard, noteList, personCard } from "./recent/cards";
+import { note, notePlace } from "./recent/recent";
 import { aboveSubject, arrange, asksHours, asksKind, failed, norm, nothingMatches, TOP } from "./results";
 
 /** What a result that is no place opens. */
@@ -86,14 +88,15 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   }, [q, missed]);
   if (!norm(q)) return null;
   const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} hours={hours} why={why?.get(hitKey(x))} />;
+  const booking = () => { const { place } = ui.get(); if (place) notePlace(place); done(); };
   /** Rooms to book with the seats asked for go first, a few. */
   const booked = seats ? TOP : 0;
   const lists = {
-    courses: <CourseHits {...courses} q={dq} onSearch={setQ} onCourse={(c) => (onCourse(c), done())} onPrograms={() => (onPrograms(null), done())} onCourses={() => (onCourses(), done())} />,
-    clubs: <ClubHits {...clubs} q={dq} onClubs={(c) => (onClubs(c), done())} />,
-    staff: <StaffHits {...staff} q={dq} onPerson={(p) => (onPerson(p), done())} onStaff={(q) => (onStaff(q), done())} />,
-    degrees: <DegreeHits {...degrees} onDegree={(d) => (onDegree(d), done())} onPrograms={(k) => (onPrograms(k), done())} />,
-    events: <EventHits {...events} onMore={() => setQ(`${q} events`)} onAll={() => (onEvents(), done())} onEvent={(e) => (onEvent(e), done())} />,
+    courses: <CourseHits {...courses} q={dq} onSearch={setQ} onCourse={(c) => (note(courseCard(c)), onCourse(c), done())} onPrograms={() => (onPrograms(null), done())} onCourses={() => (onCourses(), done())} />,
+    clubs: <ClubHits {...clubs} q={dq} onClubs={(c) => (noteList("clubs", "Student clubs", c), onClubs(c), done())} />,
+    staff: <StaffHits {...staff} q={dq} onPerson={(p) => (note(personCard(p)), onPerson(p), done())} onStaff={(q) => (noteList("staff", "Staff directory", q), onStaff(q), done())} />,
+    degrees: <DegreeHits {...degrees} onDegree={(d) => (note(degreeCard(d)), onDegree(d), done())} onPrograms={(k) => (onPrograms(k), done())} />,
+    events: <EventHits {...events} onMore={() => setQ(`${q} events`)} onAll={() => (onEvents(), done())} onEvent={(e) => (note(eventCard(e)), onEvent(e), done())} />,
     dates: <DateHits {...dates} onDates={(k) => (onDates(k), done())} />,
   };
   const at = arrange({
@@ -111,11 +114,11 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
           ) : (
             <List density="balanced">
               {notices === "first" && noticeHit}
-              {awards.asked && <AwardHits {...awards} onAwards={(find) => (onAwards(find), done())} />}
+              {awards.asked && <AwardHits {...awards} onAwards={(find) => (noteList("awards", "Scholarships and awards", find), onAwards(find), done())} />}
               {work && <WorkHit onWork={() => (onWork(), done())} />}
               {listsAt("asked")}
               {listsAt("over")}
-              <BookHits hits={book.slice(0, booked)} onPick={done} />
+              <BookHits hits={book.slice(0, booked)} onPick={booking} />
               {(maybe.length > 0 || at("guess").length > 0) && <Over text={`Maybe what you need${asked ? `, ${asked}` : ""}:`} />}
               {listsAt("guess")}
               {maybe.map(placeHit)}
@@ -123,14 +126,14 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
               {places.slice(0, top).map(placeHit)}
               {listsAt("mid")}
               {places.slice(top).map(placeHit)}
-              <BookHits hits={book.slice(booked)} onPick={done} onAll={() => (onBook(), done())} />
+              <BookHits hits={book.slice(booked)} onPick={booking} onAll={() => (onBook(), done())} />
               {listsAt("under")}
               {notices === "last" && noticeHit}
             </List>
           )}
         </VStack>
         {pins > 1 && <Button size={size} label="Show all on map" icon={<MapPinned size={18} />}
-          onClick={() => (actions.showAll(dq, none || pinsGuess), done())} />}
+          onClick={() => (note({ find: dq.trim(), guess: none || pinsGuess }), actions.showAll(dq, none || pinsGuess), done())} />}
       </VStack>
     </Card>
   );
