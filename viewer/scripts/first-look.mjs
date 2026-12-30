@@ -52,7 +52,7 @@ const SURFACES = {
   work: ["list=work"],
   awards: ["list=awards"],
   course: ["course=CPSC%20331"],
-  degree: ["degree=COMPUTER%20SCIENCE"],
+  degree: ["degree=CPSCBSC"],
   nearby: ["", { focus: true }, "Nearby"],
   parking: ["", { focus: true }, "Parking"],
   numbers: ["numbers"],
@@ -61,7 +61,8 @@ const SURFACES = {
   explore: ["explore"],
   "explore-in": ["explore&b=MSC&floor=2"],
   teleport: ["explore", "Teleport"],
-  report: ["b=MS", "Report a problem"],
+  "card-menu": ["b=MS", "More options"],
+  report: ["b=MS", "More options", "Report a problem"],
 };
 const VIEWS = { phone: { width: 390, height: 844, hasTouch: true, isMobile: true, q: "phone=1" }, desktop: { width: 1280, height: 800, q: "phone=0" } };
 

@@ -40,7 +40,7 @@ export interface MenuLine { label: string; icon: LucideIcon; onClick: () => void
 export function Header({ title, sub, onClose, back, share, action, more = [] }: { title: string; sub?: string; onClose?: () => void; back?: () => void; share?: string; action?: ReactNode; more?: (MenuLine | false | null | undefined)[] }) {
   const { said, copied, share: send } = useShare(title, share ?? ""), [asked, setAsked] = useState(false);
   const lines: MenuLine[] = [...more.filter((m) => !!m), ...(share ? [{ label: "Share link", icon: Share2, onClick: () => void send() }] : []), { label: "Report a problem", icon: Flag, onClick: () => report.open(title, share) }];
-  const menu = { size, label: said || "More", icon: copied ? <Check size={18} /> : <Ellipsis size={18} /> } as const;
+  const menu = { size, label: said || "More options", icon: copied ? <Check size={18} /> : <Ellipsis size={18} /> } as const;
   return (
     <HStack gap={2} vAlign="start">
       {back && <IconButton size={size} label="Back" icon={<ArrowLeft size={18} />} variant="ghost" onClick={back} />}
