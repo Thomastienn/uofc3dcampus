@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { plain, readIcs, readTribe } from "./read.ts";
+import { plain, readHub, readIcs, readTribe } from "./read.ts";
 
 const ics = (...events: string[]) => ["BEGIN:VCALENDAR", ...events.map((e) => `BEGIN:VEVENT\r\n${e}\r\nEND:VEVENT`), "END:VCALENDAR"].join("\r\n");
 
@@ -47,6 +48,26 @@ test("The Events Calendar's JSON: UTC times, an all-day end at midnight, odd fie
     { title: "Cinemania – Free", host: "SU", start: Date.UTC(2026, 11, 12, 1), end: Date.UTC(2026, 11, 12, 3), place: "That Empty Space", url: "https://su.ca/e", tags: ["Film"] },
     { title: "Closed", host: "SU", start: Date.UTC(2026, 11, 12, 6), end: Date.UTC(2026, 11, 13, 6), allDay: true, place: "Online", url: "", tags: [] },
   ]);
+});
+
+const HUB = readFileSync(new URL("hub.fixture.json", import.meta.url), "utf8"); // cut from the real answer, 2026-12-30
+
+test("ClubHub's JSON: perks as listed, no description, and the title, start, host and page its calendar file gave, so old links open", () => {
+  const got = readHub(HUB, "A club");
+  assert.deepEqual(got.map((e) => e.perks), [["food"], ["food"], ["food"], ["food"], ["credit", "food", "stuff"], ["credit"], ["stuff"]]);
+  const [file] = readIcs(ics([
+    "CATEGORIES:Social", "CATEGORIES:On-Campus", "CATEGORIES:Socializing", "CATEGORIES:Contest", "DTSTART:20270115T213000Z", "DTEND:20270115T230000Z",
+    "LOCATION:Geography Collections Room (ES 457)", "SUMMARY:GeoGuessr Night!", "URL:https://suuofc.campuslabs.ca/engage/event/339436", "X-HOSTS:Urban Calgary Students' Association",
+  ].join("\r\n")), "A club");
+  assert.deepEqual(got[3], { ...file, perks: ["food"] });
+});
+
+test("ClubHub's JSON: only approved public events, emails out, odd fields left out; none that reads throws", () => {
+  const one = JSON.parse(HUB).value[5], read = (...es: object[]) => readHub(JSON.stringify({ value: es.map((e) => ({ ...one, ...e })) }), "A club");
+  assert.equal(read({}, { status: "Submitted" }, { visibility: "Institution" }, { startsOn: "soon" }, { name: null }).length, 1);
+  const [e] = read({ id: "1/../x", name: "Ask jane@ucalgary.ca", organizationName: null, location: "https://zoom.us/j/1", categoryNames: null, benefitNames: ["Free Parking", 3] });
+  assert.deepEqual([e.title, e.host, e.place, e.url, e.tags, "perks" in e], ["Ask", "A club", "Online", "", ["Fundraising"], false]);
+  for (const bad of ["<html>Sign in</html>", "{}", '{"value":[]}', '{"value":[{"title":"x"}]}']) assert.throws(() => readHub(bad, "A club"), bad);
 });
 
 test("iCalendar times in another zone are moved to theirs; a zone not known is read as Calgary's", () => {
