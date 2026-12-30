@@ -15,10 +15,10 @@ export interface Prefs { outdoor: number; stairs: number; rooms: number }
  *  two flights (~0.6 m/s up, ~0.75 m/s down along the treads) plus the landings and turns between them. */
 const UP = 4.5, DOWN = 3.5;
 /** Elevator, in seconds: the wait for a car with its doors and getting on and off, then 1 s a metre of ride, and each floor passed is a
- *  stop for someone else (10 s) one time in 4. Side by side, stairs win up to 3 storeys up and 5 down; 2 storeys up, an elevator wins
- *  when it saves over 25 m of walking. WAIT is a guess between two timings: about 32 s from students going one floor,
- *  65 to 85 s in a Saskatoon hospital (both in Shah, cmaj.ca/content/183/18/E1353), each less the ride as priced here. */
-const WAIT = 45, RIDE = 1, STOP = 10, STOP_ODDS = 0.25, STOREY = 4;
+ *  stop for someone else (10 s) one time in 4. Side by side, stairs win up to 2 storeys up and 4 down; an elevator wins 1 storey up
+ *  when it saves over 28 m of walking, 2 up over 13 m. WAIT is a guess, near the 32 s or so of university students going one floor and
+ *  under the 65 to 85 s of a Saskatoon hospital (both in Shah, cmaj.ca/content/183/18/E1353), each less the ride as priced here. */
+const WAIT = 35, RIDE = 1, STOP = 10, STOP_ODDS = 0.25, STOREY = 4;
 /** Corridor metres a second of climbing or waiting costs: the normal 80 m/min pace. */
 const M_PER_S = 80 / 60;
 
