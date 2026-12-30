@@ -162,7 +162,28 @@ Neutral white-and-gray surfaces with one warm accent and one blue position mark.
 - A control that does nothing yet is not shown (the sky's settings while the sky is off). Three filters or more stand behind one button.
 - The rest is a tap away in one of three places: a Fold, the header's menu, or the last row with the records and Sources. How a number was made waits behind the guess itself or under Sources. The dashes, the date of what ages, and warnings about doors, closures and safety stay in view, short.
 
-`node viewer/scripts/first-look.mjs <app url> <out dir>` photographs every screen as it opens, on a phone and a desktop, and counts its words, controls and lines; `--compare` puts two runs side by side.
+**The Show It Rule.** What has a size, a time or a place is drawn, and two or three words beside it say what it comes to. A picture takes the place of its sentence, it does not stand next to it.
+
+| The fact | Draw | Seen on |
+|---|---|---|
+| how full, how much of a whole | one bar, its number at the end | library floors, parking lots |
+| which of a few is biggest | a bar each, on one scale | students per faculty |
+| how it goes over a day | a bar an hour, now lit; opened, the chart with the slider | How busy |
+| where we are in a longer time | that time as one bar, cut into its parts, today marked | the term on University dates |
+| how it went over the years | a line | findings (`SeriesChart`) |
+| the way there | the strip of outside and inside, stairs and elevators on it | a route |
+| on which days | five marks, those days filled | course sections |
+| where it is | the map: a pin, an outline, a colour | every map mode |
+| what kind it is | its icon in its topic's hue | search rows, dates |
+| the one number people came for | that number, large | minutes of a walk, a lot's fee |
+
+- Words stay for names, prices, warnings and yes or no, and for one small number ("1 elevator").
+- An icon alone only where everyone knows it (close, back, search). Else its word stands with it.
+- The picture's own name, for a screen reader, is the whole sentence: "Busy now, quieter from 15:00".
+- A guess is striped. Where stripes are too fine to see, the word beside the picture has the dashes.
+- If someone needs a key or a second look to read it, words were better.
+
+`node viewer/scripts/first-look.mjs <app url> <out dir>` photographs every screen as it opens, on a phone and a desktop, and counts its words, controls and lines; `--compare` puts two runs side by side. It fails where a phone's screen says more words than `viewer/scripts/first-look.json` allows it, and CI runs it on the screens people see most.
 
 **The Dashes Are A Guess Rule.** Dashes on a card touch the words we worked out and no others (`Guess`, `viewer/src/ui/card/Guess.tsx`); what has none is as a source states it. Never a "Guess" tag beside a row or on a heading: it cannot say which part it means, and people read a guessed building as a guessed time. A guess that stands on its own is a dashed pill with an icon for what is guessed (a pin: where, a clock: when), its odds inside it. A guess inside a line is underlined, only its own words ("<u>Plenty of room</u> at midday"). A bar of a guess is striped. A tap says what is guessed, what is not, and why; inside something that is itself tapped, the dashes stand alone. Words that name the unsure part themselves ("floor 1 (floor not confirmed)") need none. Dashes mean nothing else on text or an outline in a card; lines of a chart may still be dashed to tell them apart.
 

@@ -14,6 +14,7 @@ Check in this order:
 
 1. Taken away or swapped without being asked: something the user could see or use before (a map layer, a setting, a control, a data field) that the diff removes or replaces, and that the task sentence does not ask for.
 2. `PRODUCT.md` sourcing rules and product principles: a guessed shop, stair, door or room layout; a fact with no source; a natural thing drawn in a repeating pattern.
-3. A user-facing feature that behaves differently with `?dev` and without.
-4. New logic (a branch, a loop, a parser) with no test beside it.
-5. Root `CLAUDE.md`: the neutral-content rule and the code size limits.
+3. `DESIGN.md`, the First Look and Show It Rules. Does the diff put a sentence, a row or a control on a screen that opened without it? Does it say in words what a bar, a chart or the map would show? Does every row repeat an icon, a word or a unit? Is a limit in `viewer/scripts/first-look.json` raised with no reason in the commit?
+4. A user-facing feature that behaves differently with `?dev` and without.
+5. New logic (a branch, a loop, a parser) with no test beside it.
+6. Root `CLAUDE.md`: the neutral-content rule and the code size limits.

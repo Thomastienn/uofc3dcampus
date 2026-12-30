@@ -50,6 +50,7 @@ Changing what users see or what the data says: read `PRODUCT.md` first (sourcing
   - "Run plain git from your own worktree root, one command per call" (no `git -C`, no `cd ..`: isolated agents are refused those);
   - "Read one montage, not single pictures" (`viewer/scripts/montage.sh <in>... <out>`).
 - A visual bug I report: add its view to `viewer/scripts/visual-cases.txt` before fixing it. Before merging a change to how the map looks, run `viewer/scripts/shot.sh --cases <dir>` and read the montage. Speedups of drawing code: one commit per optimization, so one can be reverted alone.
+- Before merging a change to the overlay (a card, list, panel or menu): run `node viewer/scripts/first-look.mjs <dev server> <dir> <its screens>` and look at the pictures. It fails when a screen says more words than its limit in `viewer/scripts/first-look.json`: put something behind a tap, or draw it (`DESIGN.md`, the First Look and Show It Rules). Raise a limit only for what people open that screen for, and say so in the commit. A new screen gets a line in both files.
 - Before merging a change to what users see or what the data says: run the `reviewer` subagent on the branch (worktree path plus the task in one sentence), then fix what it finds or tell me why not.
 - One task per session. When I start an unrelated task in a session that has already compacted, say once that a fresh session is cheaper and drifts less.
 - Keep RAM usage under 90% so the machine stays responsive.

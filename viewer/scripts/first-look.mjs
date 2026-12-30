@@ -1,4 +1,5 @@
 // How much each part of the overlay shows before anyone taps or scrolls: a picture and a count of words, controls and lines, on a phone and on a desktop.
+// Fails when a phone's screen, its sheet raised, says more words than first-look.json allows it. CI runs it on the phone's width.
 // node viewer/scripts/first-look.mjs <app url> <out dir> [<name>...]        needs a server (dev-up.sh); PHONE=1 or PHONE=0: only that width, so both can run at once; TABS=3: pages at once
 // node viewer/scripts/first-look.mjs --compare <before dir> <after dir>     the counts side by side
 import { spawnSync } from "node:child_process";
@@ -78,9 +79,9 @@ if (process.argv[2] === "--compare") {
 }
 
 const [url, out, ...only] = process.argv.slice(2);
-if (!out) { console.error(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 3).join("\n")); process.exit(2); }
+if (!out) { console.error(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(2, 4).join("\n")); process.exit(2); }
 mkdirSync(out, { recursive: true });
-if (!process.env.LOCKED) { // one of shot.sh's two browser slots, as this machine runs no more than two at once
+if (!process.env.LOCKED && !process.env.CI) { // one of shot.sh's two browser slots, as this machine runs no more than two at once
   const TAKEN = 75;
   for (let slot = 1; ; slot = 3 - slot) {
     const { status } = spawnSync("flock", ["-n", "-E", `${TAKEN}`, `${process.env.XDG_RUNTIME_DIR ?? "/tmp"}/campusfinder-shot.${slot}`, process.execPath, ...process.argv.slice(1)], { stdio: "inherit", env: { ...process.env, LOCKED: "1" } });
@@ -142,7 +143,9 @@ const settled = async (p, most) => { // the overlay is there and nothing in it h
   await p.waitForFunction(() => { const said = document.querySelector(".overlay")?.innerText.trim(), t = said + document.querySelectorAll("dialog[open]").length, now = performance.now(); if (window.__t !== t) { window.__t = t; window.__at = now; } return said && now - window.__at > 600; }, { timeout: most, polling: 100 }).catch(() => {});
 };
 
-const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: true, protocolTimeout: 120000, args: ["--use-angle=vulkan", "--ignore-gpu-blocklist", "--enable-gpu", "--no-first-run", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"] });
+// GitHub has no graphics card, and only the app's own server answers there
+const DRAW = process.env.CI ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", `--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE ${new URL(url).hostname}`] : ["--use-angle=vulkan", "--ignore-gpu-blocklist", "--enable-gpu"];
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: true, protocolTimeout: 120000, args: [...DRAW, "--no-first-run", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"] });
 const jobs = Object.entries(VIEWS).filter(([v]) => process.env.PHONE === undefined || (process.env.PHONE === "1") === (v === "phone"))
   .flatMap(([v, view]) => Object.keys(SURFACES).filter((n) => !only.length || only.includes(n)).map((n) => ({ n, v, view })));
 const counts = {}, failed = [];
@@ -187,4 +190,12 @@ await b.close();
 const kept = existsSync(`${out}/counts.json`) ? JSON.parse(readFileSync(`${out}/counts.json`, "utf8")) : {};
 writeFileSync(`${out}/counts.json`, JSON.stringify(Object.fromEntries(Object.entries({ ...kept, ...counts }).sort()), null, 1));
 for (const [k, c] of Object.entries(counts).sort()) console.log(k.padEnd(28), String(c.words).padStart(4), "words", String(c.controls).padStart(3), "controls", String(c.lines).padStart(3), "lines");
-if (failed.length) console.log(`FAILED\n${failed.join("\n")}`);
+const MOST = JSON.parse(readFileSync(new URL("first-look.json", import.meta.url), "utf8"));
+for (const n of Object.keys(SURFACES)) {
+  const words = Math.max(...["phone", "up"].map((v) => counts[`${n}.${v}`]?.words ?? 0));
+  if (words > (MOST[n] ?? 0)) failed.push(`${n}: ${words} words, ${MOST[n] ? `${MOST[n]} at most. Put something behind a tap or draw it (DESIGN.md, the First Look Rule)` : "and no limit in first-look.json yet"}`);
+}
+if (failed.length) {
+  console.log(`FAILED\n${failed.join("\n")}`);
+  process.exitCode = 1;
+}
