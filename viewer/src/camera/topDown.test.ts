@@ -143,6 +143,8 @@ test("one finger pans and never turns the map: a finger lifted off a tag that ha
     touch("pointermove", 5, 220, 300);
     assert.ok(ui.get().headingUp, "a pinch zooms and keeps it");
     touch("pointerup", 5, 220, 300);
+    touch("pointermove", 4, 103, 301);
+    assert.ok(ui.get().headingUp, "nor does the finger left over from it, until it drags");
     touch("pointerup", 4, 102, 301);
     touch("pointerdown", 6, 100, 300);
     touch("pointermove", 6, 140, 300);
