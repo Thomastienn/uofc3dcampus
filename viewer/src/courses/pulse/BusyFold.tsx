@@ -18,7 +18,7 @@ import { busy, type Time } from "./live";
 import { clock, LEVELS, OPENS, outlook } from "./pulse";
 
 interface Here { file: Busy; dates: AcademicDates | null; when: When; next: Time | null; today: string; days: string[]; odds: string[] }
-/** The guess for building `id`; null while it loads, where too few classes meet to make one, and on a day the timetable says nothing of with no class day to come. */
+/** The guess for building `id`; null while it loads, where too few people come to make one, and on a day the timetable says nothing of with no class day to come. */
 export function useBusy(id: string): Here | null {
   const [data, setData] = useState<{ file: Busy; dates: AcademicDates | null } | null>(null);
   const { picked } = useSyncExternalStore(busy.subscribe, busy.get);
@@ -38,7 +38,7 @@ export function BusyFold({ here: { file, dates, when, next, today, days, odds } 
   // a time picked here is for the map with this card open; the map mode keeps its own
   useEffect(() => () => { if (ui.get().mapMode !== "busy") busy.pick(null); }, []);
   const { date, row } = when, { bars, now, peak, i } = barsAt(days, when), words = bars.map((n) => LEVELS[levelOf(n)]);
-  const at = clock(i + OPENS), sure = barsOf(odds, row)[i] * 10; // 0 with no classes and on a weekend, which was not tested
+  const at = clock(i + OPENS), sure = barsOf(odds, row)[i] * 10; // 0 with no classes, on a weekend and where few classes meet, none of which was tested
   if (row === undefined)
     return (
       <Fold value="busy" icon={Gauge} hue="cyan" title="How busy" hint="No guess for this day">

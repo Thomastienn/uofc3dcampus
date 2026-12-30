@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build_busy as b  # noqa: E402
 import busy_check as check  # noqa: E402
 import busy_place as place  # noqa: E402
+import busy_stay as stay  # noqa: E402
 import busy_walk as walk  # noqa: E402
 
 USUAL = place.common([20, 30, 30, 60, 100, 250, 250])
@@ -48,6 +49,35 @@ def test_walkers_come_in_the_rush_and_a_third_as_many_after():
     assert people[6] == pytest.approx(60 * .25 + 20 * .75 + 20 * .5)
     assert people[4] == pytest.approx(20 * .75 + 20 * .25) and people[3] == 0
     assert people.argmax() == 5
+
+
+def meeting(*times):
+    """The classes of one Monday, each a course of its own, with 100 students."""
+    on = np.array([check.meets([(0, a, z)]) for a, z in times])
+    return [((i,), "LEC") for i in range(len(on))], on, np.full(len(on), 100.)
+
+
+def test_students_between_two_classes_are_on_campus_and_those_with_none_between_go_straight():
+    d = stay.days(*meeting((10 * 60, 10 * 60 + 50), (12 * 60, 12 * 60 + 50)))  # a gap of 11:00 to 12:00
+    after = stay.LINGER * 100
+    assert d.free[6:8] == pytest.approx([stay.GAP * 100] * 2) and d.free[10] == pytest.approx(after) and d.free[11] == pytest.approx(after * stay.ON)
+    assert d.free[2:4] == pytest.approx([stay.EARLY * 100] * 2) and d.free[4] == 0 and not d.free[28:].any()
+    assert not d.straight.any() and d.stay[6] == pytest.approx(stay.GAP) and d.stay[10] == pytest.approx(stay.LINGER)
+    d = stay.days(*meeting((10 * 60, 10 * 60 + 50), (11 * 60, 11 * 60 + 50)))
+    assert d.straight[6] == pytest.approx(100) and d.free[4:8].tolist() == [0] * 4
+
+
+def test_nobody_takes_two_classes_at_once_nor_two_sections_of_a_course():
+    _, on, students = meeting((600, 650), (600, 650), (660, 710))
+    who = stay.weeks([("A", "LEC"), ("B", "LEC"), ("B", "LEC")], on, students)[:, 0]
+    assert {tuple(sorted({*w} - {0})) for w in who} == {(1, 3), (2,)}
+
+
+def test_more_of_them_eat_at_noon_and_most_where_most_food_is():
+    assert stay.eating(12.5) > 1.4 * max(stay.eating(10), stay.eating(15))
+    food, seats = stay.spots()
+    assert sum(food.values()) == pytest.approx(1) and sum(seats.values()) == pytest.approx(1)
+    assert food["MSC"] + food["MH"] > .5 and "TFDL" in seats
 
 
 def test_levels_are_thirds_of_a_places_own_busiest():
