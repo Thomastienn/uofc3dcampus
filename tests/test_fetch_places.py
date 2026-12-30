@@ -126,9 +126,11 @@ def test_a_room_that_changed_on_its_page_reaches_places_json_with_its_day(tmp_pa
     monkeypatch.setattr(fp, "Campus", Campus)
     layers = {k: [] for k in (fp.STUDY, "Food_Services_Points", "Retail_Services", "University_Services_Points")}
     monkeypatch.setattr(fp, "fetch", lambda: (layers, {}, box(0, 0, 1, 1)))
+    monkeypatch.setattr(fp, "locker_places", lambda: ([{"id": "lockers-b", "name": "Lockers (B)", "kind": "locker", "precision": "point", "room": None, "floorId": "B/F01"}], {"what": "Locker banks", "url": "x"}))
     fp.main()
     doc = json.loads((tmp_path / "places.json").read_text())
-    assert [(p["room"], p["floorId"]) for p in doc["places"]] == [("200", "B/F02")]
+    assert [(p["room"], p["floorId"]) for p in doc["places"]] == [("200", "B/F02"), (None, "B/F01")]
+    assert doc["places"][1]["id"] == "lockers-b" and doc["credits"][-1]["what"] == "Locker banks", "the locker banks come last, by their own ids"
     assert next(c["read"] for c in doc["credits"] if c["url"] == url) == "2027-01-05"
 
 
