@@ -104,18 +104,20 @@ test("the real map's 1600 cars drive in a few ms a frame, all but never into eac
       cars.push({ ...c, n: route(g, c, i, rnd()) });
     }
   });
-  let ms = 0, pairs = 0, touching = 0;
+  const took = Array<number>(10).fill(0); // ms a frame in each stretch of 50
+  let pairs = 0, touching = 0;
   for (let k = 0; k < 600; k++) {
     const t0 = cpu();
     drive(g, cars, js, k / 30, 1 / 30, 1, rnd);
-    if (k >= 100) ms += cpu() - t0;
+    if (k >= 100) took[Math.floor((k - 100) / 50)] += (cpu() - t0) / 50;
     const by = new Map<number, Car[]>();
     if (k % 50 === 0) for (const c of cars) if (c.e >= 0) by.get(c.e * 4 + (c.lane % E[c.e].lanes.length))?.push(c) ?? by.set(c.e * 4 + (c.lane % E[c.e].lanes.length), [c]);
     for (const l of by.values()) (l.sort((a, b) => a.s - b.s), l.forEach((c, i) => i && (pairs++, Math.hypot(c.x - l[i - 1].x, c.z - l[i - 1].z) < 3.5 && touching++)));
   }
-  console.log(`drive: ${cars.length} cars, ${(ms / 500).toFixed(2)} ms a frame, ${touching} of ${pairs} pairs touch`);
+  const ms = Math.min(...took);
+  console.log(`drive: ${cars.length} cars, ${ms.toFixed(2)} ms a frame, ${touching} of ${pairs} pairs touch`);
   assert.ok(touching < pairs * 0.01, `${touching} of ${pairs}`);
-  // shortcut: a loose bound so a busy machine does not fail it; the aim is 2-3 ms. CPU time still
-  // runs ~3x that on an E-core or busy SMT sibling (7.8 ms seen with every core loaded), hence 12
-  assert.ok(ms / 500 < 12);
+  // the quickest stretch: other work on the machine slows some of them, to 20 ms a frame even in CPU time, and slower code slows
+  // them all. shortcut: a loose bound, 3 times the 4 ms seen, as a run with every stretch slowed is still possible
+  assert.ok(ms < 12);
 });
