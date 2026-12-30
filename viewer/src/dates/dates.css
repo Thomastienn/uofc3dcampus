@@ -17,3 +17,78 @@
     mask-image: linear-gradient(to left, transparent, #000 var(--spacing-8));
   }
 }
+/* the term as one bar (TermStrip.tsx) */
+.term-name {
+  margin-bottom: var(--spacing-2);
+  font-weight: var(--font-weight-semibold);
+}
+.term-name[data-side="end"] {
+  text-align: end;
+}
+.term-bar {
+  position: relative;
+  height: 1rem;
+}
+.term-bar i {
+  position: absolute;
+  inset-block: 0;
+  background: var(--color-background-blue);
+}
+.term-bar i:first-child {
+  border-radius: var(--radius-inner) 0 0 var(--radius-inner);
+}
+.term-bar i[data-part="break"] {
+  background: var(--color-icon-green);
+}
+.term-bar i[data-part="exams"] {
+  border-radius: 0 var(--radius-inner) var(--radius-inner) 0;
+  background: var(--color-icon-blue);
+}
+/* today, as the day charts mark now; edged, as exams are nearly as dark as it is */
+.term-bar b {
+  position: absolute;
+  inset-block: -0.25rem;
+  width: 3px;
+  margin-inline-start: -1.5px;
+  border-radius: 2px;
+  background: var(--color-text-primary);
+  box-shadow: 0 0 0 1.5px var(--color-background-popover);
+}
+.term-bar b span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--font-size-sm);
+}
+.term-bar b[data-side="start"] span {
+  left: 0;
+  transform: none;
+}
+.term-bar b[data-side="end"] span {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+/* classes are named at the bar's start and exams at its end, so only a break stands under its middle */
+.term-parts {
+  position: relative;
+  height: 2.5rem;
+  margin-top: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  line-height: 1.25rem;
+  color: var(--color-text-secondary);
+}
+.term-parts span {
+  position: absolute;
+  white-space: nowrap;
+}
+.term-parts [data-part="break"] {
+  left: var(--mid);
+  transform: translateX(-50%);
+  text-align: center;
+}
+.term-parts [data-part="exams"] {
+  right: 0;
+  text-align: end;
+}

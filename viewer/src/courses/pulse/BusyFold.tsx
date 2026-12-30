@@ -3,7 +3,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Gauge } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { loadAcademic } from "../../campus/facts/facts";
 import type { AcademicDates } from "../../campus/facts/hours/academic";
 import { campusIso } from "../../campus/facts/hours/hours";
@@ -13,7 +13,7 @@ import { Guess } from "../../ui/card/Guess";
 import { ui } from "../../ui/store";
 import { day } from "../courses";
 import { barsAt, barsOf, guessWhy, levelOf, loadBusy, nextClasses, whenAt, type Busy, type When } from "./busy";
-import { DayChart, OtherDay, useMinute } from "./DayChart";
+import { COLORS, DayChart, OtherDay, useMinute } from "./DayChart";
 import { busy, type Time } from "./live";
 import { clock, LEVELS, OPENS, outlook } from "./pulse";
 
@@ -34,6 +34,13 @@ export function useBusy(id: string): Here | null {
   return when.row === undefined && !next ? null : { file, when, next, today, ...here };
 }
 
+/** The day so far and to come, as small as a word: a bar an hour, the one it is now in its level's colour. Too small to stripe, so the dashed word beside it says it is a guess. */
+const MiniDay = ({ bars, now, label }: { bars: number[]; now: number; label: string }) => (
+  <span className="pulse-mini" role="img" aria-label={label} style={COLORS}>
+    {bars.flatMap((n, k) => (k % 2 ? [] : <i key={k} data-level={k / 2 === now >> 1 ? LEVELS[levelOf(bars[now])] : undefined} style={{ "--share": Math.max(n, bars[k + 1]) / 9 } as CSSProperties} />))}
+  </span>
+);
+
 export function BusyFold({ here: { file, when, next, today, days, odds } }: { here: Here }) {
   // a time picked here is for the map with this card open; the map mode keeps its own
   useEffect(() => () => { if (ui.get().mapMode !== "busy") busy.pick(null); }, []);
@@ -46,7 +53,10 @@ export function BusyFold({ here: { file, when, next, today, days, odds } }: { he
       </Fold>
     );
   return (
-    <Fold value="busy" icon={Gauge} title={`How busy${when.now !== null ? "" : ` on ${day(date)}`}`} hint={<Guess>{when.now !== null ? outlook(words, when.now - OPENS) : `Busiest at ${clock(peak + OPENS)}`}</Guess>}>
+    <Fold value="busy" icon={Gauge} title={`How busy${when.now !== null ? "" : ` on ${day(date)}`}`} hint={
+      when.now === null ? <Guess>{`Busiest at ${clock(peak + OPENS)}`}</Guess>
+        : <span className="pulse-hint"><MiniDay bars={bars} now={now} label={outlook(words, when.now - OPENS)} /><Guess>{`${words[now] ?? "Quiet"} now`}</Guess></span>
+    }>
       <VStack gap={3} paddingBlock={2}>
         <DayChart guess bars={bars.map((n, k) => ({ share: n / 9, level: words[k] }))} i={i} now={now} value={words[i]} text={words[i]} onPick={(slot) => busy.pick({ date, slot })} />
         <HStack gap={2} vAlign="center" wrap="wrap"><Guess icon={Gauge} what="How busy it is here is our guess" why={guessWhy(file)}>{`${words[i]} at ${at}${sure ? `, ${sure}% sure` : ""}`}</Guess><OtherDay next={next} today={today} /></HStack>

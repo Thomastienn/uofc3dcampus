@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
-import { byDay, byMonth, coming, dateRows, findDates, leftText, nearText, whenText } from "./list.ts";
+import { byDay, byMonth, coming, dateRows, findDates, leftText, nearText, termParts, whenText } from "./list.ts";
 
 const A: AcademicDates = {
   formatVersion: 1, source: "https://x.test/dates", fetched: "2026-12-18", credits: [], covers: ["2026-09-01", "2027-04-27"],
@@ -84,4 +84,16 @@ test("a search for something else gets no dates", () => {
   for (const q of ["dates pizza", "when does the library open", "math 211 date"]) assert.deepEqual(findDates(ROWS, q, TODAY), { hits: [], asked: false }, q);
   assert.equal(findDates(ROWS, "dates", TODAY).asked, true);
   assert.deepEqual(["last day to drop", "first day of classes", "first aid", "day care"].map((q) => findDates(ROWS, q, TODAY).asked), [true, true, false, false]);
+});
+
+test("a term is its classes, breaks and exams, laid end to end, with today on it", () => {
+  const { name, parts, at } = termParts(A, "2027-02-10")!;
+  assert.deepEqual([name, parts.map((p) => `${p.kind} ${p.from} ${p.to}`)], ["Winter 2027", ["classes 2027-01-11 2027-04-13", "break 2027-02-14 2027-02-20", "exams 2027-04-16 2027-04-27"]]);
+  assert.deepEqual([parts[0].start, parts[2].end], [0, 1]);
+  assert.ok(at! < parts[1].start && at! > 0.25);
+  // before it starts it is the next one, with no today on it; past the last there is none
+  assert.equal(termParts(A, TODAY)!.at, null);
+  assert.equal(termParts(A, "2027-04-28"), null);
+  // Spring prints no last day of classes
+  assert.equal(termParts({ ...A, breaks: [], terms: [{ name: "Spring 2027", classes: ["2027-05-03", null], exams: ["2027-06-18", "2027-06-22"] }] }, "2027-05-03")!.parts[0].to, "2027-06-17");
 });

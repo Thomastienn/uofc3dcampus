@@ -67,16 +67,33 @@ export const dayText = (d: string) => show(d, { weekday: "short", month: "short"
 export function whenText(r: Pick<DateRow, "from" | "to" | "printed">): string {
   return !r.from ? r.printed ?? "Not posted yet" : r.to ? `${dayText(r.from)} to ${dayText(r.to)}` : dayText(r.from);
 }
+const daysFrom = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 /** "Today", "Tomorrow", "In 12 days", "On now"; "" with no day. */
 export function leftText(r: Pick<DateRow, "from" | "to">, today: string): string {
   if (!r.from) return "";
   if (r.from <= today) return r.to && r.to !== today ? "On now" : r.from === today ? "Today" : "Last day";
-  return r.from === addDays(today, 1) ? "Tomorrow" : `In ${Math.round((Date.parse(r.from) - Date.parse(today)) / 864e5)} days`;
+  return r.from === addDays(today, 1) ? "Tomorrow" : `In ${daysFrom(today, r.from)} days`;
 }
 /** How near a day is said from this many days before it. */
 const NEAR = 14;
 /** leftText of a day in the next two weeks, else "". */
 export const nearText = (day: string, today: string) => (day <= addDays(today, NEAR) ? leftText({ from: day }, today) : "");
+
+/** A part of a term, its place along it from 0 to 1. */
+export interface TermPart { kind: "classes" | "break" | "exams"; from: string; to: string; start: number; end: number }
+/** The term `today` is in, or the next one: its classes, breaks and exams, and where along it today is, null before it starts. Null after the last. */
+export function termParts(a: AcademicDates, today: string): { name: string; parts: TermPart[]; at: number | null } | null {
+  const t = a.terms.find((x) => x.exams[1] >= today);
+  if (!t) return null;
+  const { classes: [first, last], exams } = t, whole = daysFrom(first, exams[1]) + 1;
+  const part = (kind: TermPart["kind"], from: string, to: string): TermPart => ({ kind, from, to, start: daysFrom(first, from) / whole, end: (daysFrom(first, to) + 1) / whole });
+  return {
+    name: t.name,
+    // no last day of classes printed (Spring 2027): they run up to the exams
+    parts: [part("classes", first, last ?? addDays(exams[0], -1)), ...a.breaks.filter((b) => b.from > first && b.from < exams[0]).map((b) => part("break", b.from, b.to ?? b.from)), part("exams", ...exams)],
+    at: today < first ? null : (daysFrom(first, today) + 0.5) / whole,
+  };
+}
 
 /** Words that ask for dates as such, those that ask for the ones to act by, and words of a question that say nothing about which. */
 const ASK = new Set(["date", "dates", "deadline", "deadlines", "when"]), ACT = new Set(["deadline", "deadlines"]);

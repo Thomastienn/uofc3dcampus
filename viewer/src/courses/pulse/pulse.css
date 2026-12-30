@@ -125,3 +125,33 @@
   height: 9rem;
   border: 0;
 }
+/* the day in a closed section's line (BusyFold.tsx MiniDay): grey, and the hour it is now lit, its whole column too, as a quiet one is only a line */
+.pulse-hint,
+.pulse-mini,
+.pulse-mini i {
+  display: inline-flex;
+}
+.pulse-hint {
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.pulse-mini {
+  gap: 2px;
+  height: 1.25rem;
+}
+.pulse-mini i {
+  align-items: flex-end;
+  width: 5px;
+  border-radius: 1px;
+}
+.pulse-mini i::before {
+  content: "";
+  flex: 1;
+  height: max(2px, calc(var(--share) * 100%));
+  border-radius: 1px;
+  background: var(--level, color-mix(in srgb, var(--color-icon-secondary) 75%, transparent));
+}
+.pulse-mini i[data-level] {
+  background: var(--color-neutral);
+  box-shadow: 0 3px 0 -1px var(--color-text-primary);
+}
