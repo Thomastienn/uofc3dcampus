@@ -5,13 +5,13 @@
    "what": "Campus map points",
    "source": "University of Calgary Interactive Map (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
-   "read": "2026-12-29"
+   "read": "2026-12-30"
   },
   {
    "what": "OpenStreetMap points",
    "source": "© OpenStreetMap contributors, ODbL",
    "url": "https://www.openstreetmap.org/copyright",
-   "read": "2026-12-29"
+   "read": "2026-12-30"
   },
   {
    "what": "Food outlets",
@@ -65,7 +65,7 @@
    "what": "Study spots: seats and type",
    "source": "UCalgary Interactive Map: Study Spaces layer",
    "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer",
-   "read": "2026-12-29"
+   "read": "2026-12-30"
   },
   {
    "what": "Library service desk floor",
@@ -654,6 +654,12 @@
    "source": "A student on Reddit (r/UCalgary), April 2024",
    "url": "https://www.reddit.com/r/UCalgary/comments/1c9o0an/",
    "read": "2026-12-29"
+  },
+  {
+   "what": "Event rooms and how many they hold",
+   "source": "MacEwan Conference & Event Centre, room capacity chart of June 2020",
+   "url": "https://macewancentre.com/wp-content/uploads/2020/09/Capacity-Chart-JUN-2020.pdf",
+   "read": "2026-12-30"
   }
  ],
  "places": [
@@ -895,7 +901,15 @@
    "x": -43.8,
    "z": -34.6,
    "precision": "point",
-   "source": "Campus map points"
+   "source": "Campus map points",
+   "holds": {
+    "made": "2020-06",
+    "fixed": true,
+    "seats": {
+     "banquet": 150,
+     "reception": 550
+    }
+   }
   },
   {
    "id": "the-black-lounge-mh",
@@ -907,7 +921,15 @@
    "x": -45.4,
    "z": -49.1,
    "precision": "point",
-   "source": "OpenStreetMap points"
+   "source": "OpenStreetMap points",
+   "holds": {
+    "made": "2020-06",
+    "fixed": true,
+    "seats": {
+     "banquet": 90,
+     "reception": 300
+    }
+   }
   },
   {
    "id": "last-defence-lounge-msc",
@@ -11599,6 +11621,504 @@
     "access": "private",
     "leisure": "garden",
     "name": "University of Calgary Community Garden"
+   }
+  },
+  {
+   "id": "macewan-hall-a-b-mh",
+   "name": "MacEwan Hall A & B",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "104",
+   "x": 8.4,
+   "z": -78.4,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "note": "Rooms 104 and 102",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 448,
+     "theatre": 980,
+     "banquet": 504,
+     "reception": 1000
+    }
+   }
+  },
+  {
+   "id": "macewan-hall-a-mh",
+   "name": "MacEwan Hall A",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "104",
+   "x": 8.4,
+   "z": -78.4,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 224,
+     "theatre": 455,
+     "banquet": 240,
+     "reception": 510,
+     "boardroom": 58,
+     "ushape": 60,
+     "hollow": 80
+    }
+   }
+  },
+  {
+   "id": "macewan-hall-b-mh",
+   "name": "MacEwan Hall B",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "102",
+   "x": -9.1,
+   "z": -78.5,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 196,
+     "theatre": 350,
+     "banquet": 224,
+     "reception": 360,
+     "boardroom": 58,
+     "ushape": 52,
+     "hollow": 80
+    }
+   }
+  },
+  {
+   "id": "macewan-hall-foyer-mh",
+   "name": "MacEwan Hall Foyer",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "101Z",
+   "x": -23.9,
+   "z": -76.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "reception": 400
+    }
+   }
+  },
+  {
+   "id": "macewan-ballroom-mh",
+   "name": "MacEwan Ballroom",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F03",
+   "room": "301",
+   "x": -65.4,
+   "z": -56.5,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 364,
+     "theatre": 600,
+     "banquet": 336,
+     "reception": 600,
+     "boardroom": 58,
+     "ushape": 80,
+     "hollow": 112
+    }
+   }
+  },
+  {
+   "id": "cassio-a-b-mh",
+   "name": "Cassio A & B",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "228",
+   "x": -33.8,
+   "z": -99.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "note": "Rooms 228 and 230",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 40,
+     "theatre": 100,
+     "banquet": 72,
+     "reception": 130,
+     "boardroom": 32,
+     "ushape": 32,
+     "hollow": 40
+    }
+   }
+  },
+  {
+   "id": "cassio-a-mh",
+   "name": "Cassio A",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "228",
+   "x": -33.8,
+   "z": -99.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 28,
+     "theatre": 55,
+     "banquet": 32,
+     "reception": 50,
+     "boardroom": 24,
+     "ushape": 22,
+     "hollow": 26
+    }
+   }
+  },
+  {
+   "id": "cassio-b-mh",
+   "name": "Cassio B",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "230",
+   "x": -27.5,
+   "z": -98.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 24,
+     "theatre": 55,
+     "banquet": 32,
+     "reception": 50,
+     "boardroom": 24,
+     "ushape": 15,
+     "hollow": 18
+    }
+   }
+  },
+  {
+   "id": "escalus-mh",
+   "name": "Escalus",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "234",
+   "x": -18.8,
+   "z": -105.6,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 40,
+     "theatre": 88,
+     "banquet": 56,
+     "reception": 100,
+     "boardroom": 34,
+     "ushape": 32,
+     "hollow": 40
+    }
+   }
+  },
+  {
+   "id": "bianca-mh",
+   "name": "Bianca",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "226",
+   "x": -41.7,
+   "z": -96.7,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 24,
+     "theatre": 60,
+     "banquet": 32,
+     "reception": 60,
+     "boardroom": 20,
+     "ushape": 16,
+     "hollow": 20
+    }
+   }
+  },
+  {
+   "id": "guildenstern-mh",
+   "name": "Guildenstern",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "237",
+   "x": -19.7,
+   "z": -82.7,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 12,
+     "theatre": 26,
+     "banquet": 16,
+     "reception": 28,
+     "boardroom": 16,
+     "ushape": 9
+    }
+   }
+  },
+  {
+   "id": "hamlet-mh",
+   "name": "Hamlet",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "241",
+   "x": -20.1,
+   "z": -70.2,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 12,
+     "theatre": 26,
+     "banquet": 16,
+     "reception": 28,
+     "boardroom": 16,
+     "ushape": 9
+    }
+   }
+  },
+  {
+   "id": "ariel-mh",
+   "name": "Ariel",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "222",
+   "x": -43.6,
+   "z": -89.8,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 12,
+     "theatre": 24,
+     "banquet": 16,
+     "reception": 30,
+     "boardroom": 18
+    }
+   }
+  },
+  {
+   "id": "desdemona-mh",
+   "name": "Desdemona",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "232",
+   "x": -27.0,
+   "z": -105.8,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "boardroom": 14
+    }
+   }
+  },
+  {
+   "id": "falstaff-mh",
+   "name": "Falstaff",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "229",
+   "x": -24.6,
+   "z": -84.8,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "boardroom": 8
+    }
+   }
+  },
+  {
+   "id": "council-chambers-msc",
+   "name": "Council Chambers",
+   "kind": "venue",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "280",
+   "x": -139.3,
+   "z": -14.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "theatre": 80,
+     "boardroom": 20
+    }
+   }
+  },
+  {
+   "id": "that-empty-space-mh",
+   "name": "That Empty Space",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "135",
+   "x": -70.7,
+   "z": -61.8,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 30,
+     "theatre": 90,
+     "banquet": 64,
+     "reception": 100,
+     "boardroom": 20,
+     "ushape": 15,
+     "hollow": 18
+    }
+   }
+  },
+  {
+   "id": "north-courtyard-msc",
+   "name": "North Courtyard",
+   "kind": "venue",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "249E",
+   "x": -136.9,
+   "z": -35.2,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "theatre": 234
+    }
+   }
+  },
+  {
+   "id": "south-courtyard-msc",
+   "name": "South Courtyard",
+   "kind": "venue",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "249C",
+   "x": -119.4,
+   "z": -4.9,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "theatre": 50
+    }
+   }
+  },
+  {
+   "id": "sar-lounge-mh",
+   "name": "SAR Lounge",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "250",
+   "x": -18.3,
+   "z": -57.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "theatre": 48,
+     "banquet": 48,
+     "reception": 60
+    }
+   }
+  },
+  {
+   "id": "black-lounge-patio-mh",
+   "name": "Black Lounge Patio",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "211",
+   "x": -47.7,
+   "z": -41.7,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "fixed": true,
+    "seats": {
+     "banquet": 80,
+     "reception": 80
+    }
+   }
+  },
+  {
+   "id": "the-den-red-room-mh",
+   "name": "The Den - Red Room",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "101E",
+   "x": -61.5,
+   "z": -28.6,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "fixed": true,
+    "seats": {
+     "banquet": 40,
+     "reception": 40
+    }
    }
   }
  ]
