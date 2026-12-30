@@ -31,6 +31,8 @@ export interface Actions {
   /** The shown spots again, listed from where the user is now, in this order: the best place to go now first. */
   showBest(spots: Spot[]): void;
   clearShown(): void;
+  /** The user is about to ask for a route: fetch and make what the first one needs, while they pick its start. */
+  readyRoutes(): void;
   /** Resolves once the route is found, or found to have no way. */
   route(from: Spot, to: Spot): Promise<void>;
   /** `from` by the walk from each to `to` on the user's route preferences, nearest first (route/nav.ts nearest); those with no way there are left out.

@@ -2,6 +2,7 @@
 // table of distances to a few landmark nodes gives A* a lower bound that knows about walls, floors
 // and stairs, so it explores far fewer nodes than with straight-line distance.
 // Graph: undirected, non-negative weights, CSR typed arrays (compact enough for ~200k nodes on a phone).
+import { atOnce, type Steps } from "../paced.ts";
 
 /** id[slot] = index of the input edge an adjacency slot came from. */
 export interface Graph { n: number; start: Uint32Array; to: Uint32Array; w: Float32Array; id: Uint32Array }
@@ -65,8 +66,8 @@ function dijkstra(g: Graph, src: number, dist: Float64Array) {
 }
 
 /** Pick k landmarks farthest-first (each one is the node farthest from those already picked) and
- *  store their distances to every node: k Dijkstra runs, k * n * 4 bytes. Bake it, or run it at load. */
-export function landmarks(g: Graph, k = 16): Landmarks {
+ *  store their distances to every node: k Dijkstra runs, a step each, k * n * 4 bytes. Bake it, or run it at load. */
+export function* landmarkSteps(g: Graph, k = 16): Steps<Landmarks> {
   k = Math.min(k, g.n);
   const node = new Uint32Array(k), dist = new Float32Array(k * g.n);
   const d = new Float64Array(g.n), near = new Float64Array(g.n).fill(Infinity);
@@ -82,9 +83,11 @@ export function landmarks(g: Graph, k = 16): Landmarks {
     dijkstra(g, next, d);
     dist.set(d, i * g.n);
     for (let v = 0; v < g.n; v++) near[v] = Math.min(near[v], d[v]);
+    yield;
   }
   return { k, node, dist };
 }
+export const landmarks = (g: Graph, k?: number) => atOnce(landmarkSteps(g, k));
 
 /** Shortest path s -> t, or null if unreachable: its nodes and the input edges walked. `settled` = nodes explored (for benchmarking).
  *  Landmarks with k = 0 give plain Dijkstra. Removing edges or raising weights after landmarks()
@@ -94,10 +97,13 @@ export function route(g: Graph, lm: Landmarks, s: number, t: number): { cost: nu
   // triangle inequality: |d(L,t) - d(L,v)| <= d(v,t) for every landmark L. Inf - Inf = NaN is skipped
   // by the `>`; a single Inf means v and t are in different components. Float32 rounding can overstate
   // the bound by ~1e-7 of the distances, so a route may be that much longer than optimal: negligible.
+  // One that cannot reach t says nothing of the nodes joined to t, the only ones that lead there: on campus that is 15 of the 16,
+  // each in a piece of a few rooms the plans join to nothing.
+  const from = Array.from({ length: k }, (_, i) => i * n).filter((at) => dist[at + t] < Infinity), far = from.map((at) => dist[at + t]);
   const h = (v: number) => {
     let b = 0;
-    for (let i = 0; i < k; i++) {
-      const x = Math.abs(dist[i * n + t] - dist[i * n + v]);
+    for (let i = 0; i < from.length; i++) {
+      const x = Math.abs(far[i] - dist[from[i] + v]);
       if (x > b) b = x;
     }
     return b;

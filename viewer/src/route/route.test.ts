@@ -60,11 +60,24 @@ const names = () => ui.get().route!.stops.map((s) => (s as PoiRef).name);
 test("a dropped download is asked for again by the next route", async () => {
   const { route, ids } = setup();
   down = true;
+  route.ready(); // Directions opened
   await route.to(spot("a"), spot("d"));
   assert.equal(ids(), undefined);
   down = false;
   await route.to(spot("a"), spot("d"));
   assert.equal(ids(), "abcd");
+});
+
+test("a route asked for while it is made ready ahead is found, and again when the buildings came in meanwhile", async () => {
+  const { route, ids } = setup();
+  route.ready();
+  await route.to(spot("a"), spot("d"));
+  assert.equal(ids(), "abcd");
+  route.reset();
+  route.ready();
+  route.reset();
+  await route.to(spot("a"), spot("c"));
+  assert.equal(ids(), "abc");
 });
 
 test("clear during a search leaves no route", async () => {
