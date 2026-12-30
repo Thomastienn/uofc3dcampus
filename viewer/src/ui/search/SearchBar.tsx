@@ -82,7 +82,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
     else row.current?.querySelector("input")?.focus();
   }
   function open(t: Topic) {
-    if ("open" in t) return done(), t.open === "dates" ? opens.onDates(null) : t.open === "notices" ? opens.onNotices() : t.open === "clubs" ? opens.onClubs("") : t.open === "programs" ? opens.onPrograms(null) : t.open === "awards" ? opens.onAwards("") : t.open === "work" ? opens.onWork() : t.open === "courses" ? opens.onCourses() : t.open === "book" ? opens.onBook() : t.open === "staff" ? opens.onStaff("") : t.open === "events" ? onEvents() : t.open === "notes" ? onNotes() : onNearest();
+    if ("open" in t) return done(), t.open === "dates" ? opens.onDates(null) : t.open === "notices" ? opens.onNotices() : t.open === "clubs" ? opens.onClubs("") : t.open === "programs" ? opens.onPrograms(null) : t.open === "awards" ? opens.onAwards("") : t.open === "work" ? opens.onWork() : t.open === "mine" ? opens.onMine() : t.open === "courses" ? opens.onCourses() : t.open === "book" ? opens.onBook() : t.open === "staff" ? opens.onStaff("") : t.open === "events" ? onEvents() : t.open === "notes" ? onNotes() : onNearest();
     // a route's panel stays over the list of pins: its places as results then
     if (s.route) return ask(t.pins);
     actions.dropPlace(); // its card would cover the list too
@@ -137,7 +137,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
         </Card>
         <Apart when={chips}>
           {chips && <Card elevation="med" padding={2} className="ui-drop">
-            <Shortcuts onRoute={!!s.route} onTopic={open} ready={s.allFound} onPlace={pick} onAgain={again} onPulse={() => (done(), onPulse())} onNumbers={() => (done(), onNumbers())} onMeet={() => (done(), onMeet())} />
+            <Shortcuts onRoute={!!s.route} onTopic={open} ready={s.allFound} onPlace={pick} onAgain={again} onPulse={() => (done(), onPulse())} onNumbers={() => (done(), onNumbers())} onMeet={() => (done(), onMeet())} onMine={() => (done(), opens.onMine())} />
           </Card>}
         </Apart>
         {/* before the first letter too, once all else is in: it reads its lists then */}

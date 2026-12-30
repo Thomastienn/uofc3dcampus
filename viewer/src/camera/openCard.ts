@@ -16,7 +16,7 @@ import { ui } from "../ui/store.ts";
 import type { CardLink, ListName } from "./cardLink.ts";
 
 /** A list as App holds it. programs' from: the courses it was opened in. award: the one open in the awards. */
-export type Listing = { kind: DateKind | null } | { club: string; kind?: ClubKind | "all" } | { programs: Browse; from?: CoursesAt } | { awards: string; picked?: Picked; award?: Award } | { courses: CoursesAt } | { staff: StaffAt } | { book: string } | "work" | "notices" | "events" | "notes";
+export type Listing = { kind: DateKind | null } | { club: string; kind?: ClubKind | "all" } | { programs: Browse; from?: CoursesAt } | { awards: string; picked?: Picked; award?: Award } | { courses: CoursesAt } | { staff: StaffAt } | { book: string } | "mine" | "work" | "notices" | "events" | "notes";
 /** What a card says of a link that opens nothing. */
 export interface Miss { title: string; sub: string }
 /** One of these. */

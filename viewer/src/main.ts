@@ -302,6 +302,7 @@ bind({
   starts: startRows(campus, search),
   ends: route.ends,
   walksTo: route.walksTo,
+  walkBetween: route.walkBetween,
   sheet: (to, stepFree) => buildings.hold(() => route.sheet(to, stepFree, exteriors.triangles)),
   ofKind: search.ofKind,
   walksFrom: route.walksFrom,
