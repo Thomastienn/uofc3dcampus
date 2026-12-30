@@ -527,7 +527,7 @@ test("the Students' Union's lockers are found by the word, by how people ask for
   assert.ok(banks.length >= 12);
   for (const q of ["lockers", "locker", "rent a locker"]) assert.deepEqual(found(q).filter((n) => n.startsWith("Lockers (")).sort(), banks, q);
   assert.deepEqual(found("lockers").slice(0, banks.length).sort(), banks, "the topic: every bank before anything else named so");
-  for (const q of ["locker in science theatres", "lockers st"]) assert.deepEqual(found(q).slice(0, 2).sort(), ["Lockers (Science Theatres, basement)", "Lockers (Science Theatres, main floor)"], q);
+  for (const q of ["locker in science theatres", "lockers st"]) { const st = banks.filter((n) => n.includes("Science Theatres")); assert.deepEqual(found(q).slice(0, st.length).sort(), st, q); }
   u.setNeeds(needFinder(read("needs_manual.json") as Phrases, null));
   for (const q of ["my bag is too heavy", "somewhere to leave my bag", "store my stuff"]) assert.ok(u.find(q).maybe.slice(0, 3).some((h) => name(h).startsWith("Lockers (")), `${q}: ${u.find(q).maybe.map(name).join(", ")}`);
 });

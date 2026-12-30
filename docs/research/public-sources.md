@@ -160,10 +160,9 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
   meditation, prayer and wellness; free, and open for drop-in when not booked. A good fit for indoor
   routing, but `CLAUDE.md` bars religious content and `places.md` left these rooms out. The question is
   whether a room listed as a plain amenity counts as that.
-- **Student clubs.** `https://suuofc.campuslabs.ca/engage/api/discovery/search/organizations` lists every club, but the
-  site's `robots.txt` bars `/engage/api/` (read 2026-12-26; an earlier note here said it did not), so do not read it. Clubs whose
-  own public page gives a room are in the app since 2026-12-26, and so are all clubs by name, from the Clubs Week sheets: see
-  [places.md](places.md).
+- **Student clubs.** `https://suuofc.campuslabs.ca/engage/api/discovery/search/organizations` lists every club with what it does.
+  The site's `robots.txt` bars `/engage/api/`; the owner decided to read this list, once a day, and that of the events (2026-12-30).
+  Clubs whose own public page gives a room are places since 2026-12-26: see [places.md](places.md).
 - **Anything copied from `ucalgary.ca`.** The site's terms allow personal, non-commercial use but not
   compiling its content into a database without consent (see `class-schedule.md`). This covers rows 1, 2, 4,
   5b, 6, 7, 8b and 10, and the multi-faith rooms. Facts with a date and a link are the careful form; a bulk copy is not.
@@ -183,7 +182,7 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | 311 requests | mostly questions about the Foothills pool and arena |
 | SU study space map | last updated Fall 2019 |
 | Course outlines | no single set: Science, Social Work and Architecture post theirs, and the Internet Archive kept those of the closed department sites: see `past-outlines.md` |
-| Lockers, Safewalk, tax clinic, legal clinic, tech lending, the yearly $25 Active Living credit | fixed facts with no live data; a link is enough |
+| Safewalk, tax clinic, legal clinic, tech lending, the yearly $25 Active Living credit | fixed facts with no live data; a link is enough. The Students' Union's lockers were in this row until 2026-12-30: `scripts/fetch_lockers.py` |
 | Elevator outages, building energy, water or air tests by building | searched for, no public source found |
 | Class rooms, Ad Astra, exam timetable | need a login (known before this note) |
 | Alberta open data (`open.alberta.ca`) | 108 hits for "University of Calgary": the ones read were reports, orders and health studies, nothing about campus life. Enrolment sets cover the whole province's system. Its `robots.txt` bars `/api/`; three searches went there before that was read, so use its web search instead |

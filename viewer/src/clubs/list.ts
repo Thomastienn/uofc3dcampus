@@ -102,8 +102,8 @@ export function clubMeanings(clubs: Club[], vectors: Vectors) {
   };
 }
 /** Search's few rows of them, from three letters on: a club with a room is listed there as a place when q names it. typed: q names the first; all: how many q finds,
- *  where some are left out. meanings: when it finds none, those by what q means. */
-export function clubRows(clubs: Club[], q: string, meanings?: ReturnType<typeof clubMeanings>): { asked: boolean; typed: boolean; hits: Club[]; meant?: Meant; all?: number } {
+ *  where some are left out. meanings: when it finds none, those by what q means. top: it asks for such a club ("dance club") and none it names is among the places. */
+export function clubRows(clubs: Club[], q: string, meanings?: ReturnType<typeof clubMeanings>): { asked: boolean; typed: boolean; top: boolean; hits: Club[]; meant?: Meant; all?: number } {
   const { hits, named, asked } = findClubs(clubs, q), rows = q.trim().length < 3 ? [] : hits.filter((c, i) => i >= named || !c.place);
-  return { asked, typed: !!rows.length && hits.indexOf(rows[0]) < named, hits: rows.slice(0, KEPT), ...(rows.length > KEPT && { all: hits.length }), ...(!asked && !rows.length && meanings?.(q)) };
+  return { asked, typed: !!rows.length && hits.indexOf(rows[0]) < named, top: !!rows.length && /\S\s+clubs?\s*$/i.test(q) && !hits.some((c, i) => i < named && c.place), hits: rows.slice(0, KEPT), ...(rows.length > KEPT && { all: hits.length }), ...(!asked && !rows.length && meanings?.(q)) };
 }

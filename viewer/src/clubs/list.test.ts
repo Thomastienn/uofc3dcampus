@@ -5,6 +5,15 @@ import { atWeek, byLetter, clubMeanings, clubRows, current, findClubs, isOld, ki
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../data/${f}`, import.meta.url), "utf8"));
 const file: ClubsFile = read("clubs.json"), clubs = file.clubs;
+/** A few as the list had them on 2026-12-30: the file is read again each day, and a club that folds is no fault of search. */
+const some: Club[] = [
+  { name: "Habitat For Humanity UCalgary Chapter", about: "Our mission is to mobilize student volunteers to help the community at the University of Calgary." },
+  { name: "Jade Tile Mahjong 玉牌麻将社", short: "JTM", about: "A welcoming student community that is dedicated to the game of mahjong." },
+  { name: "Robotics Operation & Autonomous Mapping", short: "ROAM", about: "A student-led team building autonomous systems, combining robotics and geomatics." },
+  { name: "Swing Dance Club, UofC", about: "Spreading our love of swing dancing around campus." },
+  { name: "UC Dance Company", short: "UCDC", about: "A team composed of high level dancers within the University of Calgary." },
+  { name: "UCalgary Bhangra Club", short: "UCBC", about: "Relieve some stress by learning an exciting dance routine." },
+].map((c) => ({ ...c, seen: "2026-12" }));
 
 test("a club not seen for a year is gone, even when the list is no longer read", () => {
   const f = { ...file, clubs: [{ name: "Old", seen: "2025-09" }, { name: "New", seen: "2025-10" }] };
@@ -23,18 +32,22 @@ test("a club is found by a word of its name, and the general words find none", (
 });
 
 test("a club is found by what it says it does, in any form of the word, under those that q names", () => {
-  const found = (q: string) => { const { hits, named } = findClubs(clubs, q); return { names: hits.map((c) => c.name), named }; };
+  const found = (q: string) => { const { hits, named } = findClubs(some, q); return { names: hits.map((c) => c.name), named }; };
   const want = { mahjong: "Jade Tile Mahjong 玉牌麻将社", robotics: "Robotics Operation & Autonomous Mapping", volunteering: "Habitat For Humanity UCalgary Chapter", volunteers: "Habitat For Humanity UCalgary Chapter", dance: "UCalgary Bhangra Club", "club for poor children": undefined };
   for (const [q, name] of Object.entries(want)) if (name) assert.ok(found(q).names.includes(name), q); else assert.deepEqual(found(q).names, [], q);
   const dance = found("dance");
-  assert.ok(dance.named > 2 && dance.names.slice(0, dance.named).every((n) => /danc/i.test(n)) && dance.names.length > dance.named);
-  assert.deepEqual(found("university").names.filter((n) => !/university/i.test(n)), [], "a word most say is no answer");
-  const row = clubRows(clubs, "volunteering");
-  assert.ok(row.typed && row.all! > 4 && row.hits.length === 4);
+  assert.deepEqual([dance.named, dance.names.slice(0, 2).sort(), dance.names.length], [2, ["Swing Dance Club, UofC", "UC Dance Company"], 3]);
+  assert.deepEqual(found("university").names, [], "a word most say is no answer");
   assert.equal(clubRows([{ name: "Kind Hands", seen: "2026-12", about: "We volunteer.", place: "A room" }], "volunteering").typed, false);
 });
 
-test("a club is found by its short name", () => assert.equal(findClubs(clubs, "PASA").hits[0].name, "Physics and Astronomy Students' Association"));
+test("a search for a kind of club has the clubs first, but not over a place with that name", () => {
+  const top = (q: string, of = some) => clubRows(of, q).top;
+  assert.deepEqual(["dance club", "Dance clubs ", "dance", "clubs", "club dance", "curling club"].map((q) => top(q)), [true, true, false, false, false, false]);
+  assert.equal(top("dance club", [...some, { name: "Dance Lounge", seen: "2026-12", place: "Dance Lounge" }]), false);
+});
+
+test("a club is found by its short name", () => assert.equal(findClubs(some, "ROAM").hits[0].name, "Robotics Operation & Autonomous Mapping"));
 
 test("the categories are the clubs' own, A to Z, and each club is under all of its", () => {
   const kinds = kindsOf(clubs);

@@ -20,7 +20,7 @@ export interface Tip { text: string; source: string; heard?: string; only?: true
 /** How many people a room for events takes, by how it is set up, as the event centre's chart says (scripts/fetch_event_rooms.py). made: the chart's
  *  month; fixed: its furniture stays, so "banquet" is its restaurant seating. */
 export interface Holds { made: string; fixed?: true; seats: Partial<Record<keyof typeof SET_UPS, number>> }
-const SET_UPS = { reception: "standing reception", theatre: "rows of chairs", banquet: "round tables of 8", classroom: "classroom", boardroom: "boardroom", ushape: "U-shape", hollow: "hollow square" };
+const SET_UPS = { reception: "standing reception", theatre: "rows of chairs", banquet: "round tables",classroom: "classroom", boardroom: "boardroom", ushape: "U-shape", hollow: "hollow square" };
 /** "Up to 130 people", then each set-up, most people first. */
 export function holdsSay({ seats, fixed, made }: Holds): { most: string; each: string; from: string } {
   const all = (Object.entries(seats) as [keyof typeof SET_UPS, number][]).sort((a, b) => b[1] - a[1]);
@@ -148,6 +148,8 @@ export const SERVICE_WORDS: Record<string, string[]> = {
   "campus-print-shop-edt": ["print", "printer", "printing", "photocopy"],
   "university-child-care-centre-cc": ["daycare", "day care", "childcare"],
   "enrolment-services-hnsc": ["registrar"],
+  "students-union-office-msc": ["tutor registry", "places4students", "off campus housing", "hardship fund"],
+  "good-food-box-mh": ["produce", "vegetables"],
 };
 /** Words that find a place only beside another of its words, as alone they ask for something else: "quiet study", "student id", "it help". */
 export const BESIDE_WORDS: Record<string, string[]> = {
@@ -157,8 +159,6 @@ export const BESIDE_WORDS: Record<string, string[]> = {
 };
 /** Words one place is also found by, by its id: what its page lists as drop-in (recreation/read.ts; pages read 2026-12-18). */
 export const PLACE_WORDS: Record<string, string[]> = {
-  "students-union-office-msc": ["tutor registry", "places4students", "off campus housing", "hardship fund"],
-  "good-food-box-mh": ["produce", "vegetables"],
   "red-gym-kna": ["drop in", "open gym", "badminton", "pickleball", "soccer"],
   "gold-gym-kna": ["drop in", "open gym", "badminton", "basketball", "ball hockey", "hockey", "soccer", "volleyball"],
   "jack-simpson-gym-knb": ["drop in", "basketball"],
