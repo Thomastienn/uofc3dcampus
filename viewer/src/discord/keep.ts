@@ -37,19 +37,25 @@ interface Uses { db?: Db; limit?: Limit; /** The course is one of ours. */ known
 export async function discords(req: Request, { db, limit, known, fine, fetcher = fetch }: Uses, now = Date.now()): Promise<Response> {
   if (!db) return no("Class servers are not set up.", 503);
   const run = async <T>(sql: string, ...v: (string | number)[]) => ((await db.batch([db.prepare(MAKE).bind(), db.prepare(sql).bind(...v.map(String))])) as { results: T[] }[]).at(-1)!.results;
-  const verdict = async (d: Invite, course: string) => (isFor(d.says, course) && (await fine(d.name)) ? "shown" : "held");
+  /** One the owner hid, or a reader reported, on any course's card is held on every other. */
+  const barred = async (guild: string) => (await run("SELECT n FROM discords WHERE guild = ? AND state IN ('hidden', 'reported') LIMIT 1", guild)).length > 0;
+  const verdict = async (d: Invite, course: string) => (isFor(d.says, course) && (await fine(d.name)) && !(await barred(d.guild)) ? "shown" : "held");
   try {
     if (req.method === "GET") {
       const q = new URL(req.url).searchParams, at = [q.get("course") ?? "", q.get("term") ?? ""];
-      const list = () => run<Row>(`SELECT * FROM discords WHERE course = ? AND term = ? AND ${UP} ORDER BY members DESC LIMIT 20`, ...at);
+      const list = () => run<Row>(`SELECT * FROM discords WHERE course = ? AND term = ? AND ${UP} ORDER BY state = 'kept' DESC, members DESC LIMIT 20`, ...at);
       let rows = await list();
       const old = rows.filter((r) => now - r.seen > FRESH).slice(0, AGAIN);
+      // first, so that others who open the card meanwhile do not ask too; it stands when Discord does not answer
+      if (old.length) await run(`UPDATE discords SET seen = ? WHERE n IN (${old.map((r) => r.n)})`, now - FRESH + RETRY);
       await Promise.all(old.map(async (r) => {
         const d = await ask(r.code, fetcher);
-        if (!d) return run("UPDATE discords SET seen = ? WHERE n = ?", now - FRESH + RETRY, r.n);
-        if (d === "gone" || d.guild !== r.guild) return run("UPDATE discords SET state = 'gone' WHERE n = ?", r.n);
+        if (!d) return;
         // renamed since: the new name is checked like a new server's
-        return run("UPDATE discords SET name = ?, members = ?, seen = ?, state = ? WHERE n = ?", d.name, d.members, now, d.name === r.name ? r.state : await verdict(d, at[0]), r.n);
+        const state = d === "gone" || d.guild !== r.guild ? "gone" : d.adult || (d.name !== r.name && (await verdict(d, at[0])) === "held") ? "held" : r.state;
+        const { name, members } = d === "gone" ? r : d;
+        // not over a report or the owner's word that came in while Discord answered
+        await run("UPDATE discords SET name = ?, members = ?, seen = ?, state = ? WHERE n = ? AND state = ?", name, members, now, state, r.n, r.state);
       }));
       if (old.length) rows = await list();
       return Response.json(rows.map(bare), { headers: { "Cache-Control": "no-cache" } });
@@ -73,8 +79,9 @@ export async function discords(req: Request, { db, limit, known, fine, fetcher =
     // a server that is there keeps the owner's or a reader's word on it, unless its invite had stopped or its name is new
     const [row] = await run<Row>(`INSERT INTO discords (course, term, guild, code, name, members, day, seen, state) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (course, term, guild) DO UPDATE SET code = excluded.code, name = excluded.name, members = excluded.members, seen = excluded.seen,
-      state = CASE WHEN state = 'gone' OR (${UP} AND name <> excluded.name) THEN excluded.state ELSE state END RETURNING *`,
+      state = CASE WHEN state = 'gone' OR (${UP} AND name <> excluded.name AND excluded.state = 'held') THEN excluded.state ELSE state END RETURNING *`,
       course, term, d.guild, code, d.name, d.members, campusIso(new Date(now)).slice(0, 10), now, await verdict(d, course));
+    if (row.state === "hidden") return no("We looked at this server and do not list it.", 400);
     return Response.json({ server: bare(row), held: !["shown", "flagged", "kept"].includes(row.state) } satisfies Added);
   } catch {
     return no("Class servers could not be reached.", 502);

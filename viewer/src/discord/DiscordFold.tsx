@@ -43,7 +43,7 @@ export function DiscordFold({ course, term }: { course: string; term: string }) 
     setLink("");
     if (!got.held) setServers((s) => [...(s ?? []).filter((x) => x.n !== got.server.n), got.server]);
   };
-  const report = async (n: number) => { const got = await send({ n }); if ("error" in got) setWrong(got.error); else setServers((s) => s?.filter((x) => x.n !== n)); };
+  const report = async (n: number) => { const got = await send({ n }); setSaid(""); if ("error" in got) setWrong(got.error); else setServers((s) => s?.filter((x) => x.n !== n)); };
   return (
     <Fold value="discord" icon={MessagesSquare} hue="purple" title="Class Discord"
       hint={servers === null ? "Could not load" : servers && (servers.length ? `${servers.length} ${servers.length === 1 ? "server" : "servers"}, added by students` : "None added yet. Know one?")}>
