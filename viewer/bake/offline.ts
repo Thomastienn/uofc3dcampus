@@ -33,6 +33,8 @@ await build({
   define: { __VERSION__: JSON.stringify(version) },
   build: { outDir: DIST, emptyOutDir: false, copyPublicDir: false, lib: { entry: VIEWER + "src/offline/sw.ts", formats: ["iife"], name: "sw", fileName: () => "sw.js" } },
 });
+// an open page reads there which build is out (src/offline/offline.ts): without it, each return to the app would reload it
+if (!readFileSync(DIST + "/sw.js", "utf8").includes(version)) throw new Error("dist/sw.js does not hold its version");
 const mb = (n: number) => `${(n / 1e6).toFixed(0)} MB`;
 const all = Object.values(files);
 console.log(`offline: ${version}, ${all.length} files, ${mb(all.reduce((s, f) => s + f[1], 0))} on disk, ${mb(all.reduce((s, f) => s + f[2], 0))} to download; start script ${start.toFixed(0)} KB`);
