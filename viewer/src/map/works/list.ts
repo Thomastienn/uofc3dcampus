@@ -41,8 +41,11 @@ export const siteModel = (url: string, at: [number, number], tiers: Set<string>,
 /** The merged graph with NavEdge.closed as `areas` has it: scripts/nav_closed.py's rule, for a list newer than the graph. */
 export function markClosed(nav: NavGraph, areas: Area[]): NavGraph {
   const at = new Map(nav.nodes.flatMap((n) => (n.kind === "outdoor" || n.kind === "exit" ? [[n.id, n.point] as const] : [])));
+  const boxed = areas.map(({ note, ring }) => { const xs = ring.map(([x]) => x), zs = ring.map(([, z]) => z); return { note, ring, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; });
+  /** p-q passes near the area at all: nearly none of 50,000 walks does, and enters() goes round the whole ring. */
+  const near = (p: number[], q: number[], a: (typeof boxed)[number]) => Math.max(p[0], q[0]) >= a.x0 && Math.min(p[0], q[0]) <= a.x1 && Math.max(p[1], q[1]) >= a.z0 && Math.min(p[1], q[1]) <= a.z1;
   return { ...nav, edges: nav.edges.map((e) => {
-    const p = at.get(e.from), q = at.get(e.to), note = e.kind === "walk" && p && q ? areas.filter((a) => enters(p, q, a.ring)).at(-1)?.note : undefined;
+    const p = at.get(e.from), q = at.get(e.to), note = e.kind === "walk" && p && q ? boxed.filter((a) => near(p, q, a) && enters(p, q, a.ring)).at(-1)?.note : undefined;
     if (note === e.closed) return e;
     const { closed: _, ...open } = e;
     return note ? { ...open, closed: note } : open;
