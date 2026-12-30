@@ -150,8 +150,11 @@ export function viewLink({ camera, controls, y, go, redraw, settled, openMap, de
   if (map === "2D" || map === "3D") openMap(map === "2D", true);
   if (q.has("shot")) document.documentElement.classList.add("shot");
 
-  function setCam() {
-    const v = readCam(location.hash);
+  /** The view on screen, as a link's #cam. */
+  const camNow = () => camHash(viewOf(controls.target, camera.position, y(controls.target.x, controls.target.z)));
+
+  function setCam(hash = location.hash) {
+    const v = readCam(hash);
     if (!v) return false;
     go("input");
     if (v.pitch < 89 && !map) openMap(false, false);
@@ -173,10 +176,7 @@ export function viewLink({ camera, controls, y, go, redraw, settled, openMap, de
   let t: ReturnType<typeof setTimeout> | undefined;
   if (dev) controls.addEventListener("end", () => {
     clearTimeout(t);
-    t = setTimeout(() => {
-      const c = controls.target;
-      history.replaceState(history.state, "", camHash(viewOf(c, camera.position, y(c.x, c.z))));
-    }, 300);
+    t = setTimeout(() => history.replaceState(history.state, "", camNow()), 300);
   });
 
   function switchOff() {
@@ -272,6 +272,13 @@ export function viewLink({ camera, controls, y, go, redraw, settled, openMap, de
     /** The URL opens a view that needs the whole campus (?off, ?year, ?explore, ?shot, #cam: screenshots and test runs): the
      *  loading screen waits for apply(). Any other link's waits for open() alone (campus/loadSequence.ts). */
     whole,
+    camNow,
+    /** The view the app had when it reloaded into a new version by itself (offline/offline.ts), once: a reload by hand starts over. Not in the
+     *  address, as a #cam there has the loading screen wait for the whole campus. */
+    camBack() {
+      const { cam, ...state } = history.state ?? {};
+      if (cam && setCam(cam)) history.replaceState(state, "");
+    },
     /** The loading screen waits for what the link opens too, so campus/loadSequence.ts lifts it after 20 s whatever has come. */
     linked: whole || q.has("b") || !!p || !!f || !!w || !!r || m !== null,
     /** The map past the first view and the 3D buildings are fetched after this (campus/loadSequence.ts). */

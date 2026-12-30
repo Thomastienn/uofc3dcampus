@@ -375,7 +375,7 @@ setShown(readShown(recall(LAYERS_KEY)));
 const loaded = loadCampus(st, campus, {
   link, frameSites: framing.frameSites, sat, gps, track, search, tags, plans, graph, route, exteriors, buildings, closed,
 }).then(() => overlay).then(() => (void st.rendered().then(boot.done), st.measure(), "1"), (e) => (console.error(e), boot.done(), ui.set({ error: `The campus failed to load: ${e}` }), "error"));
-startOffline(loaded);
+startOffline(loaded, link.camNow);
 void loaded.then(() => import("./notes/marks")).then((m) => (noted = m.noteMarks(st, campus, tags)), (e) => console.warn("no notes on the map", e));
 void loaded.then(() => import("./events/around")).then((m) => m.readWeek()).catch((e) => console.warn("no events count", e));
 // Cloudflare Web Analytics: visits, browser, OS, referrer (no cookies). Once the map shows: its script held a phone's first view back by up to 0.3 s
