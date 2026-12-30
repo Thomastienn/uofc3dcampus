@@ -25,6 +25,7 @@ import type { Track } from "./walkthrough/walk";
 import { stopSearch } from "./stops/search";
 import { trip } from "./tour";
 import { aroundEdges } from "./tune/around";
+import type { Way } from "./tune/effect";
 import { placeWalks } from "./walks";
 import { joinedLayer } from "./reach/joinedLayer";
 import { reachLayer } from "./reach/layer";
@@ -85,6 +86,8 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
   let leave = new Date(), shut = new Set<string>();
   /** Of `shut`, those the way with nothing closed goes into: what the route really goes round (shut holds every building closed then). */
   let round = new Set<string>();
+  /** The way Best takes there now, for Route options to say what the user's own preferences did (tune/effect.ts); null when not looked for. */
+  let bestWay: (Way & { nodes: NavNode[] }) | null = null;
   const into = (r: { entries: { b: string }[] } | null) => new Set(r?.entries.map((e) => e.b).filter((b) => shut.has(b)));
   /** Other ways are offered (not while the walk shows): kept apart from `lines.ways`, which is empty while a route is found again. */
   let offered = false;
@@ -123,7 +126,8 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     if (around.length) ui.set({ around: same ? passed(around, [fromRef, ...stops]) : [] });
     avoidTo = new Set([...names, ...(loop ? [spotName(fromRef)] : [])]); // a round trip's start is a stop once the walk goes on from its middle (resume)
     dropRoute();
-    const pts = [fromRef, ...stops].map(navPlace);
+    bestWay = null;
+    const pts =[fromRef, ...stops].map(navPlace);
     const say = (msg: string, busy = false) => ui.set({ going: busy && ui.get().going, // no way: nothing left to walk
       route: { busy, msg, from: fromRef, to: stops[stops.length - 1], stops, listed, loop } });
     if (!pts.every((p) => !!p)) return say("That room is not loaded yet.");
@@ -136,9 +140,16 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       const all = Object.keys(ui.get().facts?.buildings ?? {});
       if (stops.length === 1 && !loop) {
         const past = aroundEdges(whole, ui.get().around);
-        let best: ReturnType<typeof find> = null, on = -1; // the last way closedOnWay found, and round how many: its set only grows, so as many are the same ones
-        shut = closedOnWay((c) => ((on = c.size), (best = find(pts[0], pts[1], prefs, avoid, undefined, c, past))), wayInHours, leave, pace, all);
-        opts = routeOptions((p, detour) => (p === prefs && !detour && on === shut.size ? best : find(pts[0], pts[1], p, avoid, detour, shut, past)), prefs, offer ? OPTIONS : 1);
+        /** The way on p, round `past`, and the buildings it goes round as closed when it gets there. */
+        const open = (p: Prefs, past?: ReadonlySet<NavEdge>) => {
+          let way: ReturnType<typeof find> = null, on = -1; // the last way closedOnWay found, and round how many: its set only grows, so as many are the same ones
+          const shut = closedOnWay((c) => ((on = c.size), (way = find(pts[0], pts[1], p, avoid, undefined, c, past))), wayInHours, leave, pace, all);
+          return { shut, way: on === shut.size ? way : find(pts[0], pts[1], p, avoid, undefined, shut, past) };
+        };
+        const mine = open(prefs, past), usual = bestPrefs();
+        shut = mine.shut;
+        opts = routeOptions((p, detour) => (p === prefs && !detour ? mine.way : find(pts[0], pts[1], p, avoid, detour, shut, past)), prefs, offer ? OPTIONS : 1);
+        if (mode !== "fastest" || icy(routeWeather()) === 1) bestWay = past.size || !samePrefs(prefs, usual) ? open(usual).way : mine.way; // on ice the finder prices steps as Fastest does, not as Best
         // for card holders: the way through what is closed then, when it is another way than those offered
         const free = shut.size ? find(pts[0], pts[1], prefs, avoid, undefined, undefined, past) : null, card = offer && opts.length ? free : null;
         round = into(free);
@@ -192,7 +203,8 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       through: [...new Set(x.o.entries.map((e) => e.b).filter((b) => shut.has(b) && !w.o.entries.some((e) => e.b === b)))] }])); // what this way's warnings already say is left out
     const names = [...r.stops.map(spotName), ...(r.loop ? [""] : [])], reached = names.length > 1 ? lines.reached : [w.path.length - 1];
     const steps = stepsOf(w.path, names.map((name, k) => ({ i: reached[k], name })), r.loop);
-    ui.set({ route: { ...r, steps, guess: guessedDoors(w.path, reached), short: w.o.short, busy: false, msg: "", stuck: w.o.stuck, meters, seconds, outside, stairs, locked: doorsSay(w.o.locked), unsure: doorsSay(w.o.unsure), emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, areas: w.o.areas, alts,
+    const best = bestWay && { meters: bestWay.meters, seconds: bestWay.seconds, outside: bestWay.outside, stairs: bestWay.stairs, same: bestWay.nodes.map((n) => n.id).join() === nodes.map((n) => n.id).join() };
+    ui.set({ route: { ...r, best, steps, guess: guessedDoors(w.path, reached), short: w.o.short, busy: false, msg: "", stuck: w.o.stuck, meters, seconds, outside, stairs, locked: doorsSay(w.o.locked), unsure: doorsSay(w.o.unsure), emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, areas: w.o.areas, alts,
       via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
       warnings: ui.get().facts ? warnings(w.o.entries, wayInHours, leave, ui.get().pace) : [], shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)], passed: passed([...new Set(blds)], [r.from, ...r.stops]) } });
     lines.mark();
@@ -221,10 +233,12 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
 
   /** Outdoor saved (set by hand) is kept; else it follows the weather (the calendar without it) or Fastest, and is never saved. */
   let mode: OutdoorMode = "weather", iced = 1;
-  const auto = () => {
+  /** What Best is now. */
+  const bestPrefs = () => {
     const w = routeWeather(), d = defaultPrefs(season(sceneDate(location.search)) === "winter");
-    return mode === "fastest" ? { ...d, outdoor: fastestOutdoor(w) } : w ? { ...d, outdoor: toK(weatherLean(w)) } : d;
+    return w ? { ...d, outdoor: toK(weatherLean(w)) } : d;
   };
+  const auto = () => (mode === "fastest" ? { ...bestPrefs(), outdoor: fastestOutdoor(routeWeather()) } : bestPrefs());
   try {
     const saved = localStorage.getItem(ROUTE_KEY);
     mode = savedMode(saved);

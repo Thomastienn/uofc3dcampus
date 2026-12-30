@@ -12,8 +12,8 @@ export interface Place { id: string; floorId: string; x: number; z: number; firs
  *  Infinity = never use it. `rooms` prices walking through a room (any edge into a room but the route's own two), `stairs`
  *  stairs and outdoor steps, `outdoor` any outdoor edge; `outdoor` may be negative (prefer outside), down to OUTSIDE_MIN - 1. The rest add
  *  metres (tune/prices.ts) and never rule a way out: `climb` going up on foot, `elevators` riding one, `inout` a building's outside doors, `unproven`
- *  doors and corridors not known to be public (as low as outdoor: does not mind them), `crossings` of roads, `roads` walked along, `rough`
- *  unpaved or informal paths. Not lit paths: OpenStreetMap says it of about one in eight on campus, and keeping to those made 100 walks 60% longer. */
+ *  doors and corridors not known to be public (as low as outdoor: does not mind them), `crossings` of roads, `roads` walked along (as
+ *  low as outdoor: roadSteer), `rough` unpaved or informal paths. Not lit paths: OpenStreetMap says it of about one in eight on campus, and keeping to those made 100 walks 60% longer. */
 export interface Prefs {
   outdoor: number; stairs: number; rooms: number;
   climb: number; elevators: number; inout: number; unproven: number; crossings: number; roads: number; rough: number;
@@ -73,7 +73,9 @@ export const UNSURE = 150;
  *  ones are more often back corridors behind a card door. A guess, so it only steers; such a corridor is still walked when shorter by half. */
 const UNPROVEN = 2;
 /** A road for cars costs this many times more than a sidewalk or path, so it is walked only where the way on foot is half as long again. A guess. */
-export const ROAD = 1.5;
+const ROAD = 1.5;
+/** What a road costs on Prefs.roads k, times a path: ROAD at 0, as good as a path at the lowest. Above 0, ROAD and k more (tune/prices.ts adds that part). */
+export const roadSteer = (k: number) => (k < 0 ? 1 + (ROAD - 1) * (1 + Math.max(k, OUTSIDE_MIN - 1) / (1 - OUTSIDE_MIN)) : ROAD + k);
 /** A room the plans do not join to the rest is stood in for by a corridor this near (m) on its floor, walls or not: a guess, and the route says so. */
 const NO_DOOR = 15;
 /** Edges of another way offered (route/options.ts) cost this many times more, so the next way found is a different one. */
@@ -117,7 +119,9 @@ export function* navigatorSteps(nav: NavGraph, icy = () => 1, height: (n: NavNod
   const floor = (i: number) => nav.nodes[ends[i][0]].floorId, hall = (v: number) => nav.nodes[v].kind === "corridor" || nav.nodes[v].kind === "exit";
   const shown = new Set(nav.edges.flatMap((e, i) => (e.public ? [floor(i)] : []))); // floors with public corridors mapped
   const back = nav.edges.map((e, i) => !e.public && e.kind === "walk" && shown.has(floor(i)) && hall(ends[i][0]) && hall(ends[i][1]));
-  const steer = back.map((x, i) => (x ? UNPROVEN : CARS.has(tags[i]?.highway ?? "") ? ROAD : 1));
+  const road = tags.map((t) => CARS.has(t?.highway ?? ""));
+  /** Times a plain corridor or path edge i costs, for what it is. */
+  const steer = (i: number, p: Prefs) => (back[i] ? UNPROVEN : !road[i] ? 1 : p.roads < 0 ? roadSteer(p.roads) : ROAD);
   yield;
   const car = nav.nodes.map((n) => n.kind === "elevator");
   const lift = nav.edges.map((e, i) => e.kind !== "elevator" && (car[ends[i][0]] || car[ends[i][1]]));
@@ -165,7 +169,7 @@ export function* navigatorSteps(nav: NavGraph, icy = () => 1, height: (n: NavNod
     const ic = icy(), key = `${PREFS.map((k) => p[k])},${ic}`;
     let pg = weighed.get(key);
     if (!pg) {
-      const c = b.map((bd, d) => nav.edges.map((e, i) => cost(e, bd[i], open[i], room[i], steer[i], extra(d, i, p), p, ic))), w = new Float32Array(g.w.length);
+      const c = b.map((bd, d) => nav.edges.map((e, i) => cost(e, bd[i], open[i], room[i], steer(i, p), extra(d, i, p), p, ic))), w = new Float32Array(g.w.length);
       for (let s = 0; s < w.length; s++) w[s] = c[along(s, g)][g.id[s]];
       weighed.set(key, (pg = { ...g, w }));
       if (weighed.size > 4) weighed.delete(weighed.keys().next().value!);
@@ -174,7 +178,7 @@ export function* navigatorSteps(nav: NavGraph, icy = () => 1, height: (n: NavNod
   };
   /** Cost of slot k when its room is one the route starts or ends in, so left or entered, not walked through; t: metres added for its door. */
   const own = ({ g, ic }: ReturnType<typeof priced>, k: number, p: Prefs, t = extra(along(k, g), g.id[k], p)) =>
-    cost(nav.edges[g.id[k]], b[along(k, g)][g.id[k]], open[g.id[k]], false, steer[g.id[k]], t, p, ic);
+    cost(nav.edges[g.id[k]], b[along(k, g)][g.id[k]], open[g.id[k]], false, steer(g.id[k], p), t, p, ic);
   /** Price room v that way in w, for a route that starts at s. */
   const ownRoom = (pr: ReturnType<typeof priced>, w: Float32Array, v: number, s: number, p: Prefs) => {
     const { g } = pr;

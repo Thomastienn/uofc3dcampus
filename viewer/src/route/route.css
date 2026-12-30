@@ -76,6 +76,54 @@
 [role="listbox"]:has(.ui-choice) {
   max-height: calc(100dvh - var(--spacing-8));
 }
+/* a slider with two ends (tune/RouteOptions.tsx): its fill runs from the middle to the thumb, not from the left. Astryx fills from the left only, so its
+   fill is hidden and the track's clip painted. --lo and --hi: the fill's ends, 0 to 1; a thumb's centre stays 0.625rem inside the track */
+.ui-two-way .astryx-slider-track + [aria-hidden] {
+  --from: calc(0.625rem + var(--lo) * (100% - 1.25rem));
+  --to: calc(0.625rem + var(--hi) * (100% - 1.25rem));
+  background: linear-gradient(to right, transparent var(--from), var(--color-accent) var(--from) var(--to), transparent var(--to));
+}
+.ui-two-way .astryx-slider-track + [aria-hidden] > * {
+  visibility: hidden;
+}
+/* what a slider's ends do, under them */
+.ui-ends {
+  display: flex;
+  justify-content: space-between;
+}
+.ui-two-way .ui-ends > * {
+  flex: 1;
+}
+.ui-two-way .ui-ends > :nth-child(2) {
+  text-align: center;
+}
+.ui-ends > :last-child {
+  text-align: end;
+}
+/* what the options did to the route: in view while they are changed */
+.ui-effect {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: var(--spacing-2);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background-card);
+}
+.astryx-bottom-sheet .ui-effect {
+  background: var(--color-background-surface);
+}
+/* the desktop card's padding, where it cannot stand and what is under it would show */
+.ui-effect::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 1rem;
+  background: inherit;
+}
+/* tabbed to or scrolled to, a control stops above it */
+:has(> .ui-effect) :is(button, [role="slider"], [role="radio"]) {
+  scroll-margin-block-end: 4.5rem;
+}
 /* a warning: read before the time */
 .ui-warn {
   padding: var(--spacing-2) var(--spacing-3);

@@ -3,8 +3,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { NavEdge, NavGraph, NavNode, OsmTags } from "../../../../schema/floorplan";
 import { merge, navigator, PREFS, type Prefs } from "../nav.ts";
-import { BEST, PRESETS, toK } from "../prefs.ts";
+import { BEST, PRESETS, SLIDER_MAX, toK } from "../prefs.ts";
 import { aroundEdges } from "./around.ts";
+import { against } from "./effect.ts";
 import { KNOBS, tuned } from "./knobs.ts";
 import { TUNES } from "./prices.ts";
 
@@ -31,6 +32,8 @@ function steers(nav: NavGraph, key: keyof Prefs, height?: (n: NavNode) => number
 
 test("roads and rough or informal paths are gone round, and still walked when there is no other way", () => {
   steers(fork({ m: 20, tags: { highway: "service" } }, { m: 40 }), "roads");
+  const near = fork({ m: 20, tags: { highway: "service" } }, { m: 25 }); // the road is a fifth shorter: not enough, but where a road is as good as a path
+  assert.deepEqual([via(near, {}), via(near, { roads: toK(-1) }), via(near, { roads: toK(-1), outdoor: toK(-1) })], ["A L B", "A S B", "A S B"]);
   steers(fork({ m: 20, tags: { surface: "gravel" } }, { m: 40 }), "rough");
   steers(fork({ m: 20, tags: { informal: "yes" } }, { m: 40 }), "rough");});
 
@@ -101,12 +104,43 @@ test("a building picked is gone round, and gone through when there is no other w
   assert.deepEqual([r.emergency.length, r.stuck], [0, true]);
 });
 
-test("every preference has one slider, and a closed group names those moved", () => {
-  const all = Object.values(KNOBS).flat();
-  assert.deepEqual(all.map((k) => k.key).sort(), [...PREFS].sort());
-  for (const { say, min = 0 } of all) for (let i = min * 20; i <= 21; i++) assert.doesNotMatch(say(toK(i / 20)), /NaN|Infinity|undefined|-\d/);
-  assert.equal(tuned(KNOBS.ground, BEST), "As in Best");
+test("a slider with an opposite starts in the middle, any other at the left; it stays where it is put, and between them they move every preference", () => {
+  const all = Object.values(KNOBS).flat(), moved = new Set<string>();
+  for (const { id, ends, min, at, put, say } of all) {
+    assert.equal(at(BEST), 0, id);
+    assert.equal(min, ends.length === 3 ? -SLIDER_MAX : 0, id);
+    for (let i = Math.round(min * 20); i <= 21; i++) {
+      const p = put(BEST, i / 20);
+      assert.ok(Math.abs(at(p) - i / 20) < 1e-9, `${id} at ${i / 20}`);
+      assert.doesNotMatch(say(p), /^$|NaN|Infinity|undefined|-\d/);
+      for (const k of PREFS) if (p[k] !== BEST[k]) moved.add(k);
+    }
+  }
+  assert.deepEqual([...moved].sort(), [...PREFS].sort());
+  assert.equal(tuned(KNOBS.ground, BEST), "");
   assert.equal(tuned(KNOBS.ground, { ...BEST, roads: 1, rough: Infinity }), "Walking on roads, Unpaved or rough paths");
+});
+
+test("the last step to the left counts as the one before it: no price goes under the landmarks'", () => {
+  const nav = fork({ m: 20, tags: { highway: "service" } }, { m: 40 }), end = (id: string) => ({ id, floorId: "", x: 0, z: 0 });
+  const cost = (v: number) => navigator(nav)(end("A"), end("B"), { ...BEST, outdoor: toK(v), roads: toK(v) })!.cost;
+  assert.ok(Math.abs(cost(-SLIDER_MAX) - cost(-1)) < 1e-6 && cost(-1) < cost(-0.95));
+});
+
+test("stairs or elevators: to the left no elevators, to the right no stairs, never both", () => {
+  const { at, put } = KNOBS.main.find((k) => k.id === "stairs")!;
+  assert.deepEqual(put({ ...BEST, stairs: 3 }, -1.05), { ...BEST, elevators: Infinity });
+  assert.deepEqual(put({ ...BEST, elevators: 3 }, 1.05), { ...BEST, stairs: Infinity });
+  assert.deepEqual(put({ ...BEST, elevators: 3 }, 0), BEST);
+  assert.deepEqual(["nolift", "stepfree"].map((id) => at(PRESETS.find((p) => p.id === id)!.prefs)), [-1.05, 1.05]);
+});
+
+test("what the options did, against Best", () => {
+  const best = { meters: 800, seconds: 0, outside: 300, stairs: 2 }, say = (w: Partial<typeof best>, same = false) => against({ ...best, ...w }, best, same, "normal");
+  assert.equal(say({}, true), "Same way as Best");
+  assert.equal(say({ meters: 960, outside: 100 }), "2 min longer than Best, 200 m less outside");
+  assert.equal(say({ meters: 720, stairs: 3 }), "1 min shorter than Best, 1 floor more by stairs");
+  assert.equal(say({ meters: 810, outside: 310 }), "Same time as Best, another way");
 });
 
 const DIR = new URL("../../../../data/graph/", import.meta.url);
@@ -119,8 +153,9 @@ test("on the real campus each tune changes some route and loses none", { skip: !
   const place = (n: NavNode) => ({ id: n.id, floorId: n.floorId, x: n.point[0], z: n.point[1] });
   const ways = (p: Prefs) => pairs.map(([a, b]) => find(place(a), place(b), p)), best = ways(BEST);
   const said = (r: (typeof best)[number]) => r?.nodes.map((n) => n.id).join();
-  for (const key of TUNES) {
-    const never = ways({ ...BEST, [key]: Infinity });
+  const ends: [keyof Prefs, number][] = [...TUNES.map((key): [keyof Prefs, number] => [key, Infinity]), ["unproven", toK(-SLIDER_MAX)], ["roads", toK(-SLIDER_MAX)]];
+  for (const [key, k] of ends) {
+    const never = ways({ ...BEST, [key]: k });
     assert.deepEqual(never.map((r) => !!r), best.map((r) => !!r), key);
     assert.ok(never.some((r, i) => said(r) !== said(best[i])), `${key} changes nothing`);
     never.forEach((r, i) => assert.ok(!r || r.locked.length <= best[i]!.locked.length, `${key}: a card door more`));
