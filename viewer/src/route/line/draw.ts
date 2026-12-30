@@ -33,10 +33,11 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
   const routeMat = new LineMaterial({ color: 0xffffff, vertexColors: true, linewidth: 5, depthTest: false });
   const stepMat = new LineMaterial({ color: 0xffffff, linewidth: 3, dashed: true, dashSize: 0.35, gapSize: 0.35, depthTest: false }); // rungs up the stairs
   const otherMat = new LineMaterial({ color: 0x8b95a5, linewidth: 5, depthTest: false }); // the ways not picked, under the route
-  /** The ways offered (route/options.ts) with their lines and time chips; `chosen` is walked. Once the walk starts only it is left, chipless.
+  /** The ways offered (route/options.ts) with their lines and time chips; `chosen` is walked. While `alone`, only it shows, chipless.
    *  `path`: its nodes as drawn and walked, smoothed (smooth.ts). */
   let ways: { o: RouteOption; path: NavNode[]; line: Line2; chip: CSS2DObject | null; at: NavNode }[] = [];
-  let chosen = 0, chipPace = "";
+  let chosen = 0, chipPace = "", alone = false;
+  const offers = () => !alone && ways.length > 1;
   const dropWay = (w: (typeof ways)[number]) => (w.line.removeFromParent(), w.line.geometry.dispose(), w.chip?.removeFromParent());
   /** The chosen way's climb marks: a tag where it changes floor ("Stairs ↑ Floor 3"), and white rungs up its stair flights. */
   let marks: { tags: CSS2DObject[]; steps: LineSegments2 | null } = { tags: [], steps: null };
@@ -112,6 +113,7 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
       return { o, path, line, chip, at: n };
     });
     chipPace = "";
+    alone = false;
   }
 
   const v = new THREE.Vector3();
@@ -140,7 +142,7 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
   // mouse over another way's line: the hand, as it is tappable (chips get it from .tag)
   labels.domElement.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
-    const i = ways.length > 1 ? lineAt(e) : -1;
+    const i = offers() ? lineAt(e) : -1;
     labels.domElement.style.cursor = i >= 0 && i !== chosen ? "pointer" : "";
   });
 
@@ -163,11 +165,11 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
       drawMarks();
       fade();
     },
-    /** Only the chosen way stays, with no chip. */
-    settle() {
-      ways.forEach((w, k) => (k === chosen ? (w.chip?.removeFromParent(), (w.chip = null)) : dropWay(w)));
-      ways = ways.slice(chosen, chosen + 1);
-      chosen = 0;
+    get alone() { return alone; },
+    /** Only the chosen way shows, with no chip; or all of them again. */
+    settle(on: boolean) {
+      alone = on;
+      ways.forEach((w, k) => ((w.line.visible = !on || k === chosen), w.chip && (w.chip.visible = !on)));
     },
     /** The minutes on the time chips, at this pace. */
     timeChips(pace: Pace) {
@@ -179,7 +181,7 @@ export function routeLines({ scene, camera, labels, redraw }: Pick<Stage, "scene
     clear: () => (ways.forEach(dropWay), dropMarks(), (ways = [])),
     /** Map view: a tap on another way's line or time chip walks that way (`choose`); false when it missed them (a tag under it wins). */
     pick(e: MouseEvent, choose: (i: number) => void) {
-      if (ways.length < 2) return false;
+      if (!offers()) return false;
       const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(".tag");
       let i = el ? ways.findIndex((w) => w.chip?.element === el) : lineAt(e);
       if (i < 0 || i === chosen) return i === chosen && !!el; // a chip: taken; the chosen line: on to the map's own pick

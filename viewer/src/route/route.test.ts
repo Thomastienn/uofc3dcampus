@@ -42,11 +42,14 @@ globalThis.fetch = (async () => {
   return { json: async () => ({ nodes, edges }) };
 }) as unknown as typeof fetch;
 
+let before: { clear(): void } | null = null; // the app has one router: the last test's lets go of its ways
 function setup() {
+  before?.clear();
   let walk: NavNode[] | null = null;
   const st = { scene: new Group(), camera: new PerspectiveCamera(), labels: { domElement: el() }, y: () => 0, redraw() {} } as unknown as Stage;
   const campus = { ids: () => [], shown: new Set(), floor: (id: string) => (id === "outdoor" ? undefined : { id, level: id.slice(-2), order: +id.slice(-2) }), buildingOf: () => undefined, nodeY: () => 0 } as unknown as CampusScene;
   const route = router(st, campus, { startWalk: (n) => void (walk = n), endWalk: () => void (walk = null), select() {}, showFloor() {}, fill: async () => {}, look() {}, frame() {}, stairs: async () => () => [] });
+  before = route;
   /** The walker s metres along, as avoidAhead gets it. */
   const walker = (s: number) => ({ nodes: walk!, track: track(walk!.map((n) => [n.point[0], 0, n.point[1]])), s });
   return { route, walker, ids: () => walk?.map((n) => n.id).join("") };
