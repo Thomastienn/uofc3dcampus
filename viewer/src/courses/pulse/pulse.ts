@@ -23,7 +23,7 @@ export const clock = (slot: number) => `${Math.floor(slot / 2)}:${slot % 2 ? "30
 export const dayName = (d: string) => new Date(d + "T00:00").toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
 
 /** The sections that meet on `date`, each with its times that day; none on a holiday or in a term break. */
-export const meeting = (sections: Enrolled[], a: AcademicDates | null, date: string) => {
+export const meeting = <T extends Section>(sections: T[], a: AcademicDates | null, date: string) => {
   if (classesOff(academicDay(a, date))) return [];
   const wd = new Date(date + "T00:00Z").getUTCDay();
   return sections.flatMap((s) => {

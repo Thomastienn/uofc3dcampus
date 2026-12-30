@@ -1,0 +1,61 @@
+// The classes someone has, saved on their device only: never sent, shared or put in a link. When each meets is read from today's public
+// schedule each time, so a time the university moves moves here too. Which days, what is next and which walks are too short: below, pure.
+import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
+import { recall, remember } from "../../ui/settings/labels.ts";
+import { mins, plusDays, type Section } from "../courses.ts";
+import { meeting } from "../pulse/pulse.ts";
+import type { Mine } from "./paste.ts";
+
+export const MINE_KEY = "campusfinder.classes";
+const isText = (v: unknown): v is string => typeof v === "string";
+const whole = (m: any): m is Mine => [m?.term, m?.subject, m?.number, m?.nbr].every(isText) && (m.at === undefined || isText(m.at));
+
+export function readMine(read = () => recall(MINE_KEY)): Mine[] {
+  try {
+    const v: unknown = JSON.parse(read() ?? "[]");
+    return Array.isArray(v) ? v.filter(whole) : [];
+  } catch {
+    return [];
+  }
+}
+const same = (a: Mine, b: Mine) => a.term === b.term && a.nbr === b.nbr;
+/** `more` put in: a class there already keeps its building unless `more` names one. */
+export const join = (list: Mine[], more: Mine[]): Mine[] =>
+  [...list.map((m) => ({ ...m, ...more.find((x) => same(x, m)) })), ...more.filter((x) => !list.some((m) => same(x, m)))];
+export const without = (list: Mine[], m: Mine) => list.filter((x) => !same(x, m));
+
+let saved: Mine[] | undefined;
+const subs = new Set<() => void>();
+export const mine = {
+  get: () => (saved ??= readMine()),
+  set(list: Mine[]) { saved = list; remember(MINE_KEY, JSON.stringify(list)); subs.forEach((f) => f()); },
+  subscribe: (f: () => void) => (subs.add(f), () => void subs.delete(f)),
+};
+
+/** A saved class with its section in the schedule. */
+export interface Row { m: Mine; s: Section }
+/** One meeting on a day. */
+export interface Slot extends Row { start: string; end: string }
+
+const slots = (rows: Row[], a: AcademicDates | null, date: string): Slot[] =>
+  meeting(rows.map((r) => ({ ...r.s, row: r })), a, date)
+    .flatMap(({ s, times }) => [...new Map(times.map((t) => [t.start, t])).values()].map((t) => ({ ...s.row, start: t.start!, end: t.end! })))
+    .sort((x, y) => x.start.localeCompare(y.start));
+
+/** The day to show: today until its last class is over at `min` minutes past midnight, else the next with a class; null when none is left. next: the class on now or next, by place in the list. */
+export function dayOf(rows: Row[], a: AcademicDates | null, today: string, min: number): { date: string; list: Slot[]; next: number } | null {
+  const last = rows.flatMap(({ s }) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "";
+  for (let date = today; date <= last; date = plusDays(date, 1)) {
+    const list = slots(rows, a, date), next = list.findIndex((x) => date > today || mins(x.end) > min);
+    if (next >= 0) return { date, list, next };
+  }
+  return null;
+}
+
+/** A longer wait than this is no rush (min). */
+const RUSH = 30;
+/** The minutes between a class and the one after it, where the walk matters: both buildings known, not the same, and little time; negative when they overlap. */
+export function between(x: Slot, y: Slot | undefined) {
+  const wait = y && x.m.at && y.m.at && x.m.at !== y.m.at ? mins(y.start) - mins(x.end) : null;
+  return wait !== null && wait <= RUSH ? wait : null;
+}
