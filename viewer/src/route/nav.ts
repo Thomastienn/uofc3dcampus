@@ -121,7 +121,7 @@ export function* navigatorSteps(nav: NavGraph, icy = () => 1, height: (n: NavNod
   const back = nav.edges.map((e, i) => !e.public && e.kind === "walk" && shown.has(floor(i)) && hall(ends[i][0]) && hall(ends[i][1]));
   const road = tags.map((t) => CARS.has(t?.highway ?? ""));
   /** Times a plain corridor or path edge i costs, for what it is. */
-  const steer = (i: number, p: Prefs) => (back[i] ? UNPROVEN : road[i] ? roadSteer(Math.min(p.roads, 0)) : 1);
+  const steer = (i: number, p: Prefs) => (back[i] ? UNPROVEN : !road[i] ? 1 : p.roads < 0 ? roadSteer(p.roads) : ROAD);
   yield;
   const car = nav.nodes.map((n) => n.kind === "elevator");
   const lift = nav.edges.map((e, i) => e.kind !== "elevator" && (car[ends[i][0]] || car[ends[i][1]]));
