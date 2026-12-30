@@ -132,5 +132,6 @@ export function readRoute(read: () => string | null, def: Prefs = BEST): { prefs
   const lo = (key: keyof Prefs) => (key === "outdoor" || key === "unproven" || key === "roads" ? toK(SLIDER_MIN) : 0);
   const k = (key: keyof Prefs) => (p[key] === null ? Infinity : typeof p[key] === "number" && p[key] >= lo(key) ? toK(toSlider(p[key])) : def[key]);
   const pace = typeof o.pace === "string" && Object.hasOwn(PACES, o.pace) ? (o.pace as Pace) : "normal";
-  return { prefs: Object.fromEntries(PREFS.map((key) => [key, k(key)])) as unknown as Prefs, pace };
+  const prefs = Object.fromEntries(PREFS.map((key) => [key, k(key)])) as unknown as Prefs;
+  return { prefs: prefs.stairs ? { ...prefs, elevators: 0 } : prefs, pace }; // one slider sets both (tune/knobs.ts), so none stays set unseen
 }

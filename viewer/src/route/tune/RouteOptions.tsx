@@ -108,10 +108,10 @@ export function RouteOptions({ s }: { s: UIState }) {
           <Switch label="Round trip" width="100%" labelPosition="start" labelSpacing="spread"
             value={r.loop} onChange={(v) => actions.tour(r.from, r.stops, r.listed, v)} />
         )}
-        {r?.best && way && (
+        {way && (
           <div className="ui-effect" role="status">
             <Text weight="semibold" hasTabularNumbers>{`${minutes(way.meters, s.pace, way.seconds)} min · ${Math.round(way.meters)} m`}</Text>
-            <Text type="supporting" color="secondary" display="block">{against(way, r.best, r.best.same, s.pace)}</Text>
+            {r?.best && <Text type="supporting" color="secondary" display="block">{against(way, r.best, r.best.same, s.pace)}</Text>}
           </div>
         )}
       </VStack>

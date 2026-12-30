@@ -40,7 +40,7 @@ export const KNOBS: Record<"main" | "inside" | "ground", Knob[]> = {
     one("inout", "Going in and out of buildings", ["Don't mind", "Avoid"], round(UNIT.inout, "a door")),
   ],
   ground: [
-    one("roads", "Walking on roads", ["Roads are fine", "Paths first", "Paths only"],
+    one("roads", "Walking on roads", ["Roads are fine", "Paths first", "Avoid roads"],
       (k) => (k === Infinity ? less : roadSteer(k) < 1.05 ? "Same as paths" : `Paths, up to ${times(roadSteer(k))} longer`)),
     one("crossings", "Road crossings", ["Don't mind", "Avoid"], round(UNIT.crossings, "one")),
     one("rough", "Unpaved or rough paths", ["Don't mind", "Avoid"], words("No preference", (k) => `Paved, up to ${times(1 + k)} longer`, less)),

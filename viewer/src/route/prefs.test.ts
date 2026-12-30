@@ -49,6 +49,7 @@ test("readRoute: saved Never comes back as Infinity, bad or missing values fall 
   assert.deepEqual(readRoute(() => saved), { prefs: { ...BEST, outdoor: toK(0.75), stairs: Infinity, rooms: toK(0.5) }, pace: "slow" }); // saved before there were fine tunes
   const tuned: Prefs = { ...BEST, elevators: Infinity, unproven: toK(-0.5), roads: toK(0.5) };
   assert.deepEqual(readRoute(() => JSON.stringify({ prefs: tuned })).prefs, tuned);
+  assert.deepEqual(readRoute(() => '{"prefs":{"stairs":2,"elevators":2}}').prefs, { ...BEST, stairs: toK(0.5) }); // from when each had its slider
   assert.deepEqual(readRoute(() => null), { prefs: BEST, pace: "normal" });
   assert.deepEqual(readRoute(() => "{bad"), { prefs: BEST, pace: "normal" });
   assert.deepEqual(readRoute(() => '{"prefs":{"outdoor":-1,"stairs":"x"},"pace":"toString"}'), { prefs: BEST, pace: "normal" });

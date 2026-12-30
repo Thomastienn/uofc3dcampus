@@ -23,7 +23,7 @@ registerHooks({
 });
 const el = () => ({ style: {}, classList: { toggle() {} }, setAttribute() {}, addEventListener() {}, remove() {}, ownerDocument: { defaultView: { Element: class {} } } });
 Object.assign(globalThis, { location: { search: "" }, document: { createElement: el } });
-const { router } = await import("./route.ts");
+const { router } = await import("./route.ts"), { setWeather } = await import("../life/hooks.ts");
 
 // Walkways: a straight one a - b - c - d, 50 m between, and a longer one round b - c by n; e and f lie past its ends. Past d a
 // building with two stairs up to its floor F02, g - h and the farther k - l, both to i
@@ -32,14 +32,15 @@ const nodes = Object.entries(at).map(([id, [x, z]]): NavNode => ({ id, point: [x
   ..."gk".includes(id) ? { floorId: "S/F01", kind: "stair" } : "hl".includes(id) ? { floorId: "S/F02", kind: "stair" } : id === "i" ? { floorId: "S/F02", kind: "corridor" } : { floorId: "outdoor", kind: "outdoor" } }));
 const edges: NavGraph["edges"] = ["ab", "bc", "cd", "bn", "nc", "ea", "df", "dg", "gh", "hi", "dk", "kl", "li"].map((e) => {
   const [a, b] = e, [p, q] = [at[a as "a"], at[b as "a"]];
-  return { from: a, to: b, kind: e === "gh" || e === "kl" ? "stair" : "walk", meters: Math.hypot(p[0] - q[0], p[1] - q[1]), accessible: true };
+  return { from: a, to: b, kind: e === "gh" || e === "kl" ? "stair" : "walk", meters: Math.hypot(p[0] - q[0], p[1] - q[1]), accessible: true, ...(e === "bc" ? { way: 1 } : {}) };
 });
+const ways = { 1: { highway: "footway", informal: "yes" } }; // b - c costs more only where rough paths are avoided
 const spot = (id: keyof typeof at): PoiRef => ({ kind: "food", name: id, sub: "", x: at[id][0], z: at[id][1] });
 
 let down = false;
 globalThis.fetch = (async () => {
   if (down) throw new TypeError("Failed to fetch");
-  return { json: async () => ({ nodes, edges }) };
+  return { json: async () => ({ nodes, edges, ways }) };
 }) as unknown as typeof fetch;
 
 let before: { clear(): void } | null = null; // the app has one router: the last test's lets go of its ways
@@ -96,6 +97,34 @@ test("other ways are still offered when a preset is picked during the search", a
   route.setPrefs({ ...prefs, outdoor: 1 }, pace, "fastest"); // outdoor goes back to 0, so the route is found again
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(ui.get().route!.alts?.length, 1);
+});
+
+test("a route to one place knows the way Best takes there: on other preferences, round a building, not for several stops nor for Fastest on ice", async () => {
+  const { route, ids } = setup(), { prefs, pace } = ui.get(), best = () => { const b = ui.get().route!.best; return b && [Math.round(b.meters), b.same]; };
+  const found = () => new Promise((r) => setTimeout(r, 20));
+  await route.to(spot("a"), spot("d"));
+  assert.deepEqual([ids(), best()], ["abcd", [150, true]]);
+  route.choose(1);
+  assert.deepEqual([ids(), best()], ["abncd", [150, false]], "another way picked");
+  route.setPrefs({ ...prefs, rough: Infinity }, pace);
+  await found();
+  assert.deepEqual([ids(), best()], ["abncd", [150, false]]);
+  route.setPrefs(prefs, pace);
+  await route.to(spot("a"), { ...spot("i"), floorId: "S/F02" });
+  const straight = best();
+  assert.equal(ids(), "abcdghi");
+  await route.goRound(["g"]);
+  assert.deepEqual([ids(), best()], ["abcdkli", [straight![0], false]]);
+  await route.tour(spot("a"), [spot("b"), spot("d")], true, false);
+  assert.equal(best(), null);
+  route.clear(); // the earlier tests' routers hear of the weather too, and would find the route shown again
+  setWeather({ feels: 0, falling: "", icy: true, cloud: 0, wind: 0, lasting: 0, depth: 0 } as unknown as Parameters<typeof setWeather>[0]);
+  route.setPrefs(prefs, pace, "fastest");
+  await route.to(spot("a"), spot("d"));
+  assert.equal(best(), null);
+  route.clear();
+  setWeather(null);
+  route.setPrefs(prefs, pace, "weather");
 });
 
 test("the other ways are gone while the way is walked and back after it, the one picked still picked", async () => {
