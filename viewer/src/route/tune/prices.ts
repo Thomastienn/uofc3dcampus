@@ -5,7 +5,7 @@ import { CARS, rough, signals, WALKWAY } from "../ground.ts";
 import type { Prefs } from "../nav.ts";
 
 export type Tune = Exclude<keyof Prefs, "outdoor" | "stairs" | "rooms">;
-export const TUNES: Tune[] = ["climb", "elevators", "inout", "unproven", "crossings", "roads", "rough", "unlit"];
+export const TUNES: Tune[] = ["climb", "elevators", "inout", "unproven", "crossings", "roads", "rough"];
 /** Metres one of each counts as at 100%, a guess like nav.ts's own: a storey climbed on foot, an elevator ride (about what one costs with
  *  nothing avoided), a door in or out of a building, a road crossed (half with signals). The other tunes go by length. */
 export const UNIT = { climb: 40, elevators: 50, inout: 25, crossings: 30 };
@@ -47,9 +47,7 @@ export function tuning({ nav, ends, tags, storey, lift, isExit, unproven, height
     // half on the walk to the middle of the road, half on the walk from it
     crossings: (_, i) => (WALKWAY.has(tags[i]?.highway ?? "") ? ends[i].reduce((m, v) => m + (over ??= crossed())[v] / 2, 0) : 0),
     roads: (_, i) => (CARS.has(tags[i]?.highway ?? "") ? nav.edges[i].meters : 0),
-    rough: (_, i) => (rough(tags[i]) || tags[i]?.informal === "yes" ? nav.edges[i].meters : 0),
-    unlit: (_, i) => (tags[i] && tags[i]!.lit !== "yes" ? nav.edges[i].meters : 0),
-  };
+    rough: (_, i) => (rough(tags[i]) || tags[i]?.informal === "yes" ? nav.edges[i].meters : 0),  };
   const made: Partial<Record<Tune, Float32Array[]>> = {}; // each worked out once, when first used
   const of = (key: Tune) => (made[key] ??= [0, 1].map((d) => Float32Array.from(nav.edges, (_, i) => metres[key](d, i))));
   return (d: number, i: number, p: Prefs) => {

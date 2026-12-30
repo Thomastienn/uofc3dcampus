@@ -122,6 +122,10 @@ export function cameraModes(camera: THREE.PerspectiveCamera, controls: MapContro
 
   return {
     get mode() { return mode; },
+    /** Where the map's camera is, is flying to, or comes back to from another view. */
+    get at(): { pos: THREE.Vector3; target: THREE.Vector3 } {
+      return mode === "flight" ? { pos: flight.p1, target: flight.q1 } : !free(mode) && saved ? saved : { pos: camera.position.clone(), target: controls.target.clone() };
+    },
     go,
     look,
     fly,

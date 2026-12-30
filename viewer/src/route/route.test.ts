@@ -42,11 +42,14 @@ globalThis.fetch = (async () => {
   return { json: async () => ({ nodes, edges }) };
 }) as unknown as typeof fetch;
 
+let before: { clear(): void } | null = null; // the app has one router: the last test's lets go of its ways
 function setup() {
+  before?.clear();
   let walk: NavNode[] | null = null;
   const st = { scene: new Group(), camera: new PerspectiveCamera(), labels: { domElement: el() }, y: () => 0, redraw() {} } as unknown as Stage;
   const campus = { ids: () => [], shown: new Set(), floor: (id: string) => (id === "outdoor" ? undefined : { id, level: id.slice(-2), order: +id.slice(-2) }), buildingOf: () => undefined, nodeY: () => 0 } as unknown as CampusScene;
   const route = router(st, campus, { startWalk: (n) => void (walk = n), endWalk: () => void (walk = null), select() {}, showFloor() {}, fill: async () => {}, look() {}, frame() {}, stairs: async () => () => [] });
+  before = route;
   /** The walker s metres along, as avoidAhead gets it. */
   const walker = (s: number) => ({ nodes: walk!, track: track(walk!.map((n) => [n.point[0], 0, n.point[1]])), s });
   return { route, walker, ids: () => walk?.map((n) => n.id).join("") };
@@ -80,6 +83,33 @@ test("other ways are still offered when a preset is picked during the search", a
   route.setPrefs({ ...prefs, outdoor: 1 }, pace, "fastest"); // outdoor goes back to 0, so the route is found again
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(ui.get().route!.alts?.length, 1);
+});
+
+test("the other ways are gone while the way is walked and back after it, the one picked still picked", async () => {
+  const { route } = setup(), walk = { playing: false, s: 0, max: 200, cum: [], speed: 1, view: "map" as const, here: { b: "", level: "" }, walked: 0, meters: 150, live: false };
+  const offered = () => ui.get().route!.alts?.map((a) => a.i);
+  await route.to(spot("a"), spot("d"));
+  route.choose(1);
+  assert.deepEqual(offered(), [0]);
+  const picked = ui.get().route!.meters;
+  ui.set({ walk, going: true });
+  assert.deepEqual(offered(), [0], "nothing has moved yet");
+  ui.set({ walk: { ...walk, playing: true, s: 5 } });
+  assert.equal(offered(), undefined);
+  ui.set({ walk: { ...walk, s: 0 } });
+  assert.equal(offered(), undefined, "scrubbed back to the start, the walk still shows");
+  ui.set({ walk, going: false });
+  assert.deepEqual([offered(), ui.get().route!.meters], [[0], picked]);
+  route.choose(0);
+  assert.deepEqual(offered(), [1], "and it can be picked");
+  const live = { ...walk, live: true };
+  ui.set({ walk: { ...live, s: 30 } });
+  ui.set({ walk: { ...live, s: 10 } });
+  assert.equal(offered(), undefined, "by GPS alone, a fix that jumps back does not flash them");
+  ui.set({ going: true });
+  ui.set({ going: false });
+  assert.deepEqual(offered(), [1], "left near the start, they are back");
+  ui.set({ walk: null });
 });
 
 test("resume goes on to the stops not reached yet, in their order, and a round trip still ends at its start", async () => {

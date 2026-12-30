@@ -15,7 +15,7 @@ export const toSlider = (k: number) =>
 const HARD = toK(1); // 800%: avoid hard but still find a route
 
 /** Today's best route: never cuts through a room (lecture halls, labs) unless only that reaches it, nothing else avoided. */
-export const BEST: Prefs = { outdoor: 0, stairs: 0, rooms: Infinity, climb: 0, elevators: 0, inout: 0, unproven: 0, crossings: 0, roads: 0, rough: 0, unlit: 0 };
+export const BEST: Prefs = { outdoor: 0, stairs: 0, rooms: Infinity, climb: 0, elevators: 0, inout: 0, unproven: 0, crossings: 0, roads: 0, rough: 0 };
 /** Fastest is Best's Prefs with outdoor set by time alone (route.ts), not the weather's lean. */
 export const PRESETS: { id: string; label: string; prefs: Prefs }[] = [
   { id: "best", label: "Best", prefs: BEST },

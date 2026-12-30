@@ -7,6 +7,7 @@ on:
       - viewer/src/route/ground.ts
       - viewer/src/route/alt.ts
       - viewer/src/route/prefs.ts
+      - viewer/src/route/tune/prices.ts
       - schema/floorplan.ts
       - scripts/build_graph.py
       - scripts/nav_*.py

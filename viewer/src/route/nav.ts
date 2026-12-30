@@ -12,10 +12,10 @@ export interface Place { id: string; floorId: string; x: number; z: number; firs
  *  stairs and outdoor steps, `outdoor` any outdoor edge; `outdoor` may be negative (prefer outside), down to OUTSIDE_MIN - 1. The rest add
  *  metres (tune/prices.ts) and never rule a way out: `climb` going up on foot, `elevators` riding one, `inout` a building's outside doors, `unproven`
  *  doors and corridors not known to be public (as low as outdoor: does not mind them), `crossings` of roads, `roads` walked along, `rough`
- *  unpaved or informal paths, `unlit` paths not marked as lit. */
+ *  unpaved or informal paths. Not lit paths: OpenStreetMap says it of one in eight, and keeping to those makes walks half as long again. */
 export interface Prefs {
   outdoor: number; stairs: number; rooms: number;
-  climb: number; elevators: number; inout: number; unproven: number; crossings: number; roads: number; rough: number; unlit: number;
+  climb: number; elevators: number; inout: number; unproven: number; crossings: number; roads: number; rough: number;
 }
 export const PREFS: (keyof Prefs)[] = ["outdoor", "stairs", "rooms", ...TUNES];
 

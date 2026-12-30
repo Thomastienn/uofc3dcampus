@@ -77,7 +77,7 @@ export function ClubsPanel({ find: q, kind: open, onAt, routed, onClose }: { fin
     <VStack gap={4} ref={top}>
       <VStack gap={2} data-peek>
         <Header title="Student clubs" share={cardQuery({ card: "list", id: "clubs", q: q.trim() })} onClose={onClose}
-          action={!routed && !!places.length && <IconButton size={size} label="Show rooms on map" tooltip="Show rooms on map" icon={<MapPinned size={18} />} variant="ghost" onClick={() => (actions.clearPlace(), actions.showAll(CLUB))} />} />
+          action={!routed && !!places.length && <IconButton size={size} label="Show rooms on map" tooltip="Show rooms on map" icon={<MapPinned size={18} />} variant="ghost" onClick={() => (actions.dropPlace(), actions.showAll(CLUB))} />} />
         <TextInput size={size} width="100%" label="Search the clubs" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name or subject" value={q} onChange={(q) => onAt(q)} />
       </VStack>
       {listed ? !!listed.length && <Rows rows={listed} peek={3} /> : !!rows.length && (

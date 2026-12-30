@@ -14,6 +14,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Prefs } from "../nav";
 import { PRESETS, presetOf, presetPrefs, SLIDER_MAX, SLIDER_STEP, toK, toSlider, type OutdoorMode, type Pace } from "../prefs";
 import { Fold } from "../../ui/card/Fold";
+import { planFold } from "../../ui/card/kept";
 import { size } from "../../ui/Header";
 import { actions, type UIState } from "../../ui/store";
 import { KNOBS, tuned, type Knob } from "./knobs";
@@ -30,7 +31,7 @@ const PRESET_HINT: Record<string, string> = {
   nolift: "Stairs instead, unless only an elevator goes there",
   wheels: "Few stairs, and paved paths where they are known",
   public: "Few doors and halls that may need a card",
-  custom: "Set eleven things yourself, from stairs to road crossings",
+  custom: "Set ten things yourself, from stairs to road crossings",
 };
 const CHOICES = [...PRESETS, { id: "custom", label: "Custom" }].map(({ id, label }) => ({ value: id, label, description: PRESET_HINT[id] }));
 
@@ -63,7 +64,7 @@ export function RouteOptions({ s }: { s: UIState }) {
     </VStack>
   );
   return (
-    <Fold defaultIsOpen={false} icon={SlidersHorizontal} title="Route options" hint={`${CHOICES.find((p) => p.value === preset)!.label} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}>
+    <Fold {...planFold("options")} icon={SlidersHorizontal} title="Route options" hint={`${CHOICES.find((p) => p.value === preset)!.label} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}>
       <VStack gap={4} paddingBlock={2}>
         <VStack gap={1}>
           <Row label="Preference">
@@ -80,13 +81,13 @@ export function RouteOptions({ s }: { s: UIState }) {
         </VStack>
         {preset === "custom" && <>
           {KNOBS.main.map(knob)}
-          <Fold defaultIsOpen={false} icon={DoorOpen} title="Doors and rooms" hint={tuned(KNOBS.inside, draft)}>
+          <Fold {...planFold("doors")} icon={DoorOpen} title="Doors and rooms" hint={tuned(KNOBS.inside, draft)}>
             <VStack gap={4} paddingBlock={2}>{KNOBS.inside.map(knob)}</VStack>
           </Fold>
-          <Fold defaultIsOpen={false} icon={TrafficCone} title="Roads and paths" hint={tuned(KNOBS.ground, draft)}>
+          <Fold {...planFold("roads")} icon={TrafficCone} title="Roads and paths" hint={tuned(KNOBS.ground, draft)}>
             <VStack gap={4} paddingBlock={2}>
               {KNOBS.ground.map(knob)}
-              <Text type="supporting" color="secondary">From OpenStreetMap, which says of few paths whether they are lit or what they are made of.</Text>
+              <Text type="supporting" color="secondary">From OpenStreetMap, which does not say of every path what it is made of.</Text>
             </VStack>
           </Fold>
         </>}

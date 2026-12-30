@@ -16,6 +16,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowUp, ChevronDown, ChevronRight, Clock, IdCard, MapPin, MapPinPlus, Play, Route, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { FromButton, fromName } from "./start/FromButton";
 import { Caveats, Warnings } from "./walkthrough/Notes";
 import { Steps } from "./walkthrough/Steps";
@@ -30,6 +31,7 @@ import { campusIso, fromCampusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
 import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
+import { planFold, useTop } from "../ui/card/kept";
 import { Header, size } from "../ui/Header";
 import { routeQuery } from "../camera/link";
 import { actions, openWalk, spotName, walking, type Spot, type UIState } from "../ui/store";
@@ -44,10 +46,15 @@ export function RoutePanel({ s, onEdit }: { s: UIState; onEdit: (what: "start" |
   return walking(s) ? <WalkCard s={s} onAddStop={() => onEdit("stop")} /> : <Plan s={s} onEdit={onEdit} />;
 }
 
-function Plan({ s, onEdit }: { s: UIState; onEdit: (what: "start" | "stop") => void }) {
-  const r = s.route!, found = !r.busy && r.meters !== undefined, full = r.stops.length >= MAX_STOPS;
+/** While the same trip is found again (an option moved), the way last shown stays, or the sheet would fold and scroll up under the finger. */
+function Plan({ s: now, onEdit }: { s: UIState; onEdit: (what: "start" | "stop") => void }) {
+  const last = useRef(now), old = last.current.route, again = now.route!.busy && old?.from === now.route!.from && old.to === now.route!.to && !old.busy;
+  const s = again ? { ...now, route: old, walk: last.current.walk } : now;
+  useEffect(() => { if (!now.route!.busy) last.current = now; });
+  const r = s.route!, found = !r.busy && r.meters !== undefined, full = r.stops.length >= MAX_STOPS, body = useRef<HTMLDivElement>(null);
+  useTop(body, r.stops);
   return (
-    <VStack gap={3}>
+    <VStack gap={3} ref={body}>
       <VStack gap={0}>
         <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute} share={routeQuery(r)} />
         {/* the same row in every state, so the leave time's picker stays open while the route is found again */}
@@ -68,7 +75,7 @@ function Plan({ s, onEdit }: { s: UIState; onEdit: (what: "start" | "stop") => v
         <HStack gap={2} vAlign="center" data-peek="open">
           <StackItem size="fill">
             {/* by GPS where it has the walker on the route, else played */}
-            <Button size={size} label="Show me the way" variant="primary" width="100%" icon={<Play size={16} />} onClick={() => (openWalk(), s.walk?.live || actions.setPlaying(true))} />
+            <Button size={size} label="Show me the way" variant="primary" width="100%" isLoading={again} icon={<Play size={16} />} onClick={() => (openWalk(), s.walk?.live || actions.setPlaying(true))} />
           </StackItem>
           <IconButton size={size} label="Add stop" tooltip={full ? `A route takes at most ${MAX_STOPS} stops` : "Add stop"} isDisabled={full} icon={<MapPinPlus size={18} />} onClick={() => onEdit("stop")} />
         </HStack>
@@ -109,7 +116,7 @@ function Alternatives({ s }: { s: UIState }) {
     return d ? `${d > 0 ? "+" : ""}${d} min` : `Same time (${dm >= 0 ? "+" : ""}${dm} m)`;
   };
   return (
-    <Fold defaultIsOpen={false} icon={Route} title="Other routes" hint={r.alts.map((a) => minutes(a.meters, s.pace, a.seconds)).sort((a, b) => a - b).map((m) => `${m} min`).join(" · ")}>
+    <Fold {...planFold("alts")} icon={Route} title="Other routes" hint={r.alts.map((a) => minutes(a.meters, s.pace, a.seconds)).sort((a, b) => a - b).map((m) => `${m} min`).join(" · ")}>
       <List density="compact">
         {r.alts.map((a) => {
           const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorMode))?.label ?? "Your options"
@@ -129,7 +136,7 @@ const tour = (r: NonNullable<UIState["route"]>, stops: Spot[], listed = r.listed
  *  Then how they are ordered. It stays while the route is found again, so it is still open for the next change. */
 function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
   return (
-    <Fold defaultIsOpen={false} icon={MapPin} title={`${r.stops.length} stops`} hint={fit(r.stops.map(spotName))}>
+    <Fold {...planFold("stops")} icon={MapPin} title={`${r.stops.length} stops`} hint={fit(r.stops.map(spotName))}>
       <VStack gap={2} paddingBlock={2}>
         <List density="compact">
           {r.stops.map((x, k) => (

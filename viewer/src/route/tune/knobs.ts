@@ -30,9 +30,7 @@ export const KNOBS: Record<"main" | "inside" | "ground", Knob[]> = {
   ground: [
     { key: "crossings", label: "Road crossings", say: round(UNIT.crossings, "one") },
     { key: "roads", label: "Walking on roads", say: (k) => (k === Infinity ? less : `Paths, up to ${times(ROAD + k)} longer`) },
-    { key: "rough", label: "Unpaved or rough paths", say: words("No preference", (k) => `Paved, up to ${times(1 + k)} longer`, less) },
-    { key: "unlit", label: "Paths not marked as lit", say: words("No preference", (k) => `Lit, up to ${times(1 + k)} longer`, less) },
-  ],
+    { key: "rough", label: "Unpaved or rough paths", say: words("No preference", (k) => `Paved, up to ${times(1 + k)} longer`, less) },  ],
 };
 /** The names of the sliders not where Best has them, for a closed group. */
 export const tuned = (knobs: Knob[], p: Prefs) => knobs.filter(({ key }) => p[key] !== BEST[key]).map((k) => k.label).join(", ") || "As in Best";

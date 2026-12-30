@@ -29,12 +29,10 @@ function steers(nav: NavGraph, key: keyof Prefs, height?: (n: NavNode) => number
   assert.equal(via({ ...nav, edges: nav.edges.slice(0, 2) }, { [key]: Infinity }, height), "A S B", `${key} on Never, no other way`);
 }
 
-test("roads, rough and informal paths, and paths not marked as lit are gone round, and still walked when there is no other way", () => {
+test("roads and rough or informal paths are gone round, and still walked when there is no other way", () => {
   steers(fork({ m: 20, tags: { highway: "service" } }, { m: 40 }), "roads");
   steers(fork({ m: 20, tags: { surface: "gravel" } }, { m: 40 }), "rough");
-  steers(fork({ m: 20, tags: { informal: "yes" } }, { m: 40 }), "rough");
-  steers(fork({ m: 20 }, { m: 40, tags: { lit: "yes" } }), "unlit");
-});
+  steers(fork({ m: 20, tags: { informal: "yes" } }, { m: 40 }), "rough");});
 
 test("a road crossing is skipped where it is mapped and where a path only meets a road; one with signals counts half", () => {
   const long = { m: 90 };
@@ -102,7 +100,7 @@ test("every preference has one slider, and a closed group names those moved", ()
   assert.deepEqual(all.map((k) => k.key).sort(), [...PREFS].sort());
   for (const { say, min = 0 } of all) for (let i = min * 20; i <= 21; i++) assert.doesNotMatch(say(toK(i / 20)), /NaN|Infinity|undefined|-\d/);
   assert.equal(tuned(KNOBS.ground, BEST), "As in Best");
-  assert.equal(tuned(KNOBS.ground, { ...BEST, roads: 1, unlit: Infinity }), "Walking on roads, Paths not marked as lit");
+  assert.equal(tuned(KNOBS.ground, { ...BEST, roads: 1, rough: Infinity }), "Walking on roads, Unpaved or rough paths");
 });
 
 const DIR = new URL("../../../../data/graph/", import.meta.url);
