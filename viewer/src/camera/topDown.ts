@@ -216,13 +216,10 @@ export function topDown(camera: THREE.PerspectiveCamera, controls: MapControls, 
       ui.set({ topDown: flat });
       limits();
     },
-    /** The compass button: turned or heading up, back to north up; north up, the map turns with the phone. */
+    /** The compass button, which shows while the map is turned: back to north up. */
     compass() {
-      if (ui.get().headingUp || Math.abs(turn(controls.getAzimuthalAngle(), 0)) > DEG / 2) {
-        ui.set({ headingUp: false });
-        return ease(controls.getPolarAngle(), 0);
-      }
-      withPhone();
+      ui.set({ headingUp: false });
+      ease(controls.getPolarAngle(), 0);
     },
   };
 }
