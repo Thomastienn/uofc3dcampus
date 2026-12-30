@@ -75,8 +75,8 @@ export interface Actions {
   clearPlace(): void;
   /** The place's card gives way to something opened from elsewhere: nothing under it comes back. */
   dropPlace(): void;
-  /** Place, pins and building give way to Meet in the middle, and closing a route brings none back. */
-  toMeet(): void;
+  /** Drops the place, the pins and the building, and closing a route brings none of them back. */
+  clearMap(): void;
   selectBuilding(id: string | null): void;
   /** Fly to a campus (campus/sites.ts CAMPUSES) and start there next time. */
   setCampus(c: string): void;

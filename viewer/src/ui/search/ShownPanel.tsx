@@ -11,7 +11,6 @@ import { openAt, routeClock } from "../../campus/facts/hours/spotHours";
 import { useLibraryHours } from "../../libraryhours/LibraryToday";
 import { cutAway } from "../../map/places/cards/cutAway";
 import { OpenNow, SpotItem, spotSub } from "../../map/places/cards/SpotItem";
-import { notePlaces } from "../../route/start/recent";
 import { Header, size } from "../Header";
 import { actions, spotKey, ui, type Spot, type UIState } from "../store";
 import { rowWords } from "./results";
@@ -62,7 +61,7 @@ export function ShownPanel({ shown: { q, spots, guess, open, best }, onReturn }:
         {listed.slice(0, more).map((x, i) => {
           const own = openAt(x, at), said = "kind" in x ? own : { ...own, building: false }; // a washroom has no hours but its building's
           return <SpotItem key={spotKey(x)} r={x} {...words(x)} data-peek={i === Math.min(PEEK, listed.length - 1) ? "open" : undefined}
-            status={!clubs && said.state !== "unknown" && <OpenNow open={said} at={at} />} onPick={() => (notePlaces([x]), actions.pickRoom(x))} />;
+            status={!clubs && said.state !== "unknown" && <OpenNow open={said} at={at} />} onPick={() => actions.pickRoom(x)} />;
         })}
       </List>
       {!listed.length && <Text color="secondary" data-peek="open">None is open now.</Text>}

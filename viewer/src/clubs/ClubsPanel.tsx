@@ -17,7 +17,6 @@ import { cardQuery } from "../camera/cardLink";
 import { readOn } from "../campus/facts/sources";
 import { loadPlaces, placeRef } from "../map/places/places";
 import { noticeDay } from "../notices/NoticesPanel";
-import { notePlaces } from "../route/start/recent";
 import { Disc, type Hue } from "../ui/card/Disc";
 import { Header, size } from "../ui/Header";
 import { CLUB } from "../ui/search/topics";
@@ -41,7 +40,7 @@ const Rows = ({ rows, title, peek = -1 }: { rows: Row[]; title?: string; peek?: 
       const { icon, hue } = kind ? LOOK[kind] : { icon: Users, hue: undefined };
       const row = { label: <Text maxLines={2}>{short}</Text>, startContent: <Disc icon={icon} hue={hue} />, "data-peek": i === Math.min(peek, rows.length - 1) ? "open" : undefined };
       return place
-        ? <ListItem key={name} {...row} endContent={<Token size="sm" label={roomText(place)} />} onClick={() => (notePlaces([place]), actions.pickRoom(place))} />
+        ? <ListItem key={name} {...row} endContent={<Token size="sm" label={roomText(place)} />} onClick={() => actions.pickRoom(place)} />
         : <ListItem key={name} {...row} endContent={<ExternalLink size={16} color="var(--color-icon-secondary)" aria-label="Opens the Students' Union's page" />}
             href={`${SU_LIST}?query=${encodeURIComponent(name)}`} target="_blank" />;
     })}

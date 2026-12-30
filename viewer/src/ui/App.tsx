@@ -5,7 +5,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { readCard } from "../camera/cardLink";
-import type { Listing, Miss } from "../camera/openCard";
+import type { CardLink } from "../camera/cardLink";
+import { findRoute } from "../camera/link";
+import type { Listing, Miss, Opened } from "../camera/openCard";
+import { SPOT } from "../camera/placeText";
 import { backCloses } from "./back";
 import { useCameFrom } from "./cameFrom";
 import { edited } from "../route/start/edited";
@@ -18,8 +21,9 @@ import { PanelGuard } from "./later/PanelGuard";
 import { AwardsPanel, BookPanel, BottomSheet, BuildingPanel, ClubsPanel, CoursePanel, CoursesPanel, DatesPanel, DegreePanel, DevPanel, DirectionsPanel, DirectoryPanel, EventPanel, EventsPanel, ExplorerHUD, FloorSwitcher, InstallCard, MeetAsk, MeetChip, MeetPanel, NearestPanel, NotesPanel, NoticesPanel, NumbersPanel, OsmNote, OsmPanel, PlacePanel, ProgramsPanel, PulsePanel, ReachPanel, ReportDialog, RoutePanel, SettingsScreen, SheetPanel, ShownPanel, StaffPanel, Switching, WhereToPark, WorkPanel, YearNote } from "./later/parts";
 import { subscribe } from "./paced";
 import { sheetStop } from "./sheetStop";
+import { noteLooked, notePlace, type RouteDone } from "./search/recent/recent";
 import { SearchBar } from "./search/SearchBar";
-import { actions, leaveWalk, spotKey, still, ui, walking, type Building, type BuildingRef, type Spot, type UIState } from "./store";
+import { actions, isSpot, leaveWalk, spotKey, still, ui, walking, type Building, type BuildingRef, type Hit, type Spot, type UIState } from "./store";
 import { MAX_STOPS } from "../route/tour";
 import { cardOver, meet } from "../route/meet/live";
 import { reach } from "../route/reach/live";
@@ -109,11 +113,26 @@ export function App() {
   dueNow.current = due;
   useEffect(() => {
     if (due && s.buildings.length) void import("../camera/openCard").then((m) => m.openCard(due)).catch(() => null).then((o) => {
-      if (!dueNow.current) return;
-      const { course = null, degree = null, event = null, person = null, busy: pulse, list = null, miss = null } = o ?? { miss: UNOPENED };
-      setDue(null), setCourse(course), setDegree(degree), setPicked(event), setPerson(person), setPulse(!!pulse), pulse && busy.pick(pulse.picked), setDates(list), setLost(miss);
+      if (dueNow.current) setDue(null), show(o);
     });
   }, [!s.buildings.length]);
+  /** What a card's link opened, over whatever is open; null: its file did not load. */
+  const show = (o: Opened | null) => {
+    const { course = null, degree = null, event = null, person = null, busy: pulse, list = null, miss = null } = o ?? { miss: UNOPENED };
+    setNumbers(false), setDirTo(null), setCourse(course), setDegree(degree), setPicked(event), setPerson(person), setPulse(!!pulse), pulse && busy.pick(pulse.picked), setDates(list), setLost(miss);
+  };
+  /** A card opened again from Recent; only the last one asked for shows. */
+  const askedCard = useRef<CardLink>(null);
+  const onCard = (l: CardLink) => {
+    askedCard.current = l;
+    void import("../camera/openCard").then((m) => m.openCard(l)).catch(() => null).then((o) => {
+      if (askedCard.current !== l) return;
+      if (o && !o.miss) return show(o);
+      onList(null), requestAnimationFrame(() => show(o)); // closing a card takes away what was said before (setLost below)
+    });
+  };
+  // a place opened by any tap; one picked in search is noted already, and one under Directions is the route's
+  useEffect(() => { if (s.place && !dirTo)notePlace(s.place, noteLooked); }, [s.place && spotKey(s.place)]);
   const onNumbers = () => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null), setDirTo(null), setNumbers(true));
   const onList = (l: typeof listing) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates(l));
   /** What's on, from its button among the map's controls or from search. */
@@ -139,15 +158,29 @@ export function App() {
   /** The place as one more stop of the route, where it takes one. */
   const addStop = over && over.stops.length < MAX_STOPS && !over.stops.some((x) => spotKey(x) === spotKey(s.place!))
     ? () => (actions.tour(start(over), [...over.stops, s.place!], over.listed, over.loop), actions.clearPlace()) : undefined;
+  /** A route done again from Recent, for as long as its destination is dirTo. from: null for where the user is. n: a new one each time, so its panel starts afresh. */
+  const [again, setAgain] = useState<{ to: Spot | Building; from: Hit | null; stops: Hit[]; loop: boolean; listed: boolean; n: number } | null>(null), redo = again?.to === dirTo ? again : null;
+  useEffect(() => { if (!dirTo) setAgain(null); }, [dirTo]); // or Directions to the same building later would take its start and stops
+  /** Directions start it by themselves. Gives the place that is not found any more, else null. */
+  const onRoute = (l: RouteDone["route"]) => {
+    const found = findRoute({ ...l, from: l.from || l.to[0] }, actions.search);
+    if ("miss" in found) return found.miss.replace(SPOT, "");
+    onList(null), forget(), actions.clearMap(), actions.clearRoute(); // the map as it was is not to come back over this one
+    const end = found.to.at(-1)!;
+    isSpot(end) ? actions.pickRoom(end) : actions.selectBuilding(end.id);
+    const to = isSpot(end) ? end : ui.get().building!;
+    setAgain({ to, from: l.from ? found.from : null, stops: found.to.slice(0, -1), loop: l.loop, listed: l.listed ?? true, n:(again?.n ?? 0) + 1 }), setDirTo(to);
+    return null;
+  };
   /** Route between two places, a building by its best way in; false when there is no way. Nothing starts if Directions closed meanwhile. */
   const dirNow = useRef(dirTo), editNow = useRef(edit);
   dirNow.current = dirTo;
   editNow.current = edit;
   const setOff = async (from: Spot | BuildingRef, to: Spot | Building) => {
-    const at = await actions.ends(from, [to]);
+    const at = await actions.ends(from, [...redo?.stops ?? [], to]);
     if ("miss" in at) return false;
     if (dirNow.current !== to) return true;
-    void actions.route(at.from, at.stops[0]);
+    void (at.stops.length > 1 || redo?.loop ? actions.tour(at.from, at.stops, redo?.listed ?? true, !!redo?.loop) : actions.route(at.from, at.stops[0]));
     setDirTo(null);
     return true;
   };
@@ -184,7 +217,7 @@ export function App() {
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} onReturn={comeBack} />
     : s.route && edit ? <DirectionsPanel edit={edit} to={s.route.to} onBack={() => setEdit(null)} onStart={editRoute} />
     : s.route ? <RoutePanel s={s} onEdit={setEdit} />
-    : dirTo ? <DirectionsPanel to={dirTo} onBack={() => setDirTo(null)} onStart={(from) => setOff(from, dirTo)} />
+    : dirTo ? <DirectionsPanel key={redo?.n ?? 0}to={dirTo} again={redo} onBack={() => setDirTo(null)} onStart={(from) => setOff(from, dirTo)} />
     : near ? <NearestPanel s={s} near={near} onNear={setNear} asking={nearFrom} onAsk={setNearFrom} onClose={() => setNear(null)} onPick={(from, to) => void actions.route(from, to)} />
     : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => void actions.route(lot, end)} />
     : sheet ? <SheetPanel s={s} to={sheet} onBack={() => setSheet(null)} />
@@ -246,7 +279,7 @@ export function App() {
   const close = () => cards.find(([open]) => open)?.[1]();
   /** While the user shares, something else may cover Meet: a chip says so and leads back (route/meet/MeetChip.tsx). */
   const covered = party.sharing && panel?.type !== MeetPanel;
-  const backToMeet = () => (forget(), actions.toMeet(), cards.slice(0, cards.findIndex(([, close]) => close === meet.close)).forEach(([open, close]) => open && close()));
+  const backToMeet = () => (forget(), actions.clearMap(), cards.slice(0, cards.findIndex(([, close]) => close === meet.close)).forEach(([open, close]) => open && close()));
   const guarded = panel && <PanelGuard of={[card, course, event, person, degree, spot]} onClose={close}>{panel}</PanelGuard>;
   const reporting = useSyncExternalStore(report.subscribe, report.get);
   const layers: typeof cards = [[reporting, report.close], [party.ask, () => meet.setAsk(false)], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
@@ -277,10 +310,10 @@ export function App() {
           onDates={(kind) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates({ kind }))}
           onNotices={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notices"))}
           onNotes={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notes"))}
-          onEvents={onEvents}
+          onEvents={onEvents} onCard={onCard} onRoute={onRoute}
           onClubs={(club) => onList({ club })} onPrograms={(kind) => onList({ programs: { kind } })} onAwards={(awards) => onList({ awards })} onWork={() => onList("work")} onCourses={() => onList({ courses: { q: "" } })} onBook={() => onList({ book: "" })} onStaff={(q) => onList({ staff: { q } })}
           onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear({}))}
-          onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(null), setParkTo(null), reach.close(), forget(), actions.toMeet(), meet.start())} rowRef={searchRef} />
+          onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(null), setParkTo(null), reach.close(), forget(), actions.clearMap(), meet.start())} rowRef={searchRef} />
         {(s.loading || s.error || missed > 0 || due || (wanted && !panel)) && <Status error={s.error || (missed > 0 && "This did not open. Check your connection and try again.")} loading={s.loading || "Loading…"} />}
         <Apart when={years}>{years && <YearNote s={s} />}</Apart>
         <Apart when={covered}>{covered && <MeetChip m={party} routed={!!s.route} onBack={backToMeet} />}</Apart>

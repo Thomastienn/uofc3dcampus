@@ -12,6 +12,7 @@ import { roomOf } from "../findings/OfficeLine";
 import { ActionRow } from "../ui/card/ActionRow";
 import { Fold } from "../ui/card/Fold";
 import { Header } from "../ui/Header";
+import { personCard, useLooked } from "../ui/search/recent/cards";
 import { actions, ui } from "../ui/store";
 import { isTeacher, loadStaff, officeText, personId, plainName, staffSources, type Person, type StaffFile } from "./staff";
 
@@ -21,6 +22,7 @@ const Row = ({ icon: Icon, children }: { icon: typeof Mail; children: React.Reac
 
 /** teaches: opened from a course they teach, so also for a title that does not say so ("Department Head"). */
 export function StaffPanel({ person: p, teaches, onClose }: { person: Person; teaches: boolean; onClose: () => void }) {
+  useLooked(personCard(p));
   const [file, setFile] = useState<StaffFile | null>(null);
   useEffect(() => void loadStaff().then(setFile), []);
   const show = (o: NonNullable<Person["offices"]>[number]) => {
