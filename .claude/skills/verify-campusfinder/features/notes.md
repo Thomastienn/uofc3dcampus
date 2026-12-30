@@ -10,7 +10,7 @@ One line someone leaves at a place for whoever comes next, for good. No replies.
 
 ## How to get to it (user POV)
 
-- Open a building or place, then **Notes** on its card.
+- Open a building or place, then **Notes** on its card, or, where nobody has left one yet, `More options`, `Leave a note`.
 - The empty search field, `More`, `Notes people left`.
 - Tap a slip on the map: the card opens at its notes.
 
@@ -18,11 +18,11 @@ One line someone leaves at a place for whoever comes next, for good. No replies.
 
 Preconditions: baseline. The local server starts with no notes and forgets them when it stops or `vite.config.ts` or a module it loads changes.
 
-- **Card.** `$U open '?b=TFDL'`, `$U click button 'Notes'` (its latest note follows the name when it has one), `$U fill 'Leave a note' 'Napped here in 2014.'`, `$U click button 'Post'`, `$U see 'yours'`. Its `Note options`, then `$U click menuitem 'Take it back'`, removes it; another's has `Report`.
+- **Card.** `$U open '?b=TFDL'`, `$U click button 'More options'`, `$U click menuitem 'Leave a note'` (once it has one, the card has a `Notes` section, its latest note after the name), `$U fill 'Leave a note' 'Napped here in 2014.'`, `$U click button 'Post'`, `$U see 'yours'`. Its `Note options`, then `$U click menuitem 'Take it back'`, removes it; another's has `Report`.
 - **Held.** The same with the word `stupid` in it: `$U see 'Held back'`, and `/api/notes` does not have it. Locally a few words stand in for the model.
 - **Building with rooms.** Leave one on `?place=ICT%20121`, then `$U open '?b=ICT'`: its Notes have it with "ICT 121". Past ten, `Show older notes` fetches more.
 - **List.** With one left: `$U click button 'Close'`, `$U click searchbox "$SB"`, `$U click button 'More'`, `$U click menuitem 'Notes people left'`; the row opens the library's card at its notes.
-- **None there.** `$U open '?place=MS%20462'`: an office has no Notes.
+- **None there.** `$U open '?place=MS%20462'`: an office has no Notes, and no `Leave a note` in its menu.
 
 ## Gotchas
 
