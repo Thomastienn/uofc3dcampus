@@ -12,7 +12,7 @@ from scipy.sparse.csgraph import dijkstra
 
 ROOT = Path(__file__).resolve().parent.parent
 # the same numbers as in nav.ts and ground.ts, where each is explained
-UP, DOWN, WAIT, RIDE, STOP, STOP_ODDS, STOREY = 4.5, 3.5, 20, 1, 10, .25, 4
+UP, DOWN, WAIT, RIDE, STOP, STOP_ODDS, STOREY = 4.5, 3.5, 35, 1, 10, .25, 4
 PACE = 80  # metres a minute
 LOCKED, FENCED, EMERGENCY, UNSURE, NEVER_ROOMS, UNPROVEN, ROAD = 1_000_000, 1_000_000, 80, 150, 100, 2, 1.5
 BARRIER, LIMITED, ROUGH = 2000, 80, 2
