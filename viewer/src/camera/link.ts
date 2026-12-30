@@ -15,7 +15,7 @@
 //                        pitch and bearing may be left off. Applied after b and place, and again on each hash change.
 //                        A link that looks at an angle (pitch under 89) opens the 3D map where the user never picked 2D or 3D: a phone starts in 2D.
 //   ?map=3D              the 3D or the flat (2D) map for this load, unsaved, whatever was picked
-//   ?numbers             open Campus in numbers (findings/NumbersPanel.tsx, read by ui/App.tsx)
+//   ?numbers             open Campus in numbers (findings/NumbersPanel.tsx, read by ui/App.tsx); =teaching: at its teaching award winners
 //   ?year=2010           the campus as a past year (campus/years/): its buildings and counted cars. ?date= sets the season and the hours only
 //   ?off=trees,room,shells       switch off layers, label and model kinds (`labels`, `models`: all of them) for this load, unsaved
 //   ?shot                hide the loading screen, the overlay and the ?dev log, leaving the map and its tags

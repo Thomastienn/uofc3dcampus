@@ -17,6 +17,8 @@ import { DateHits, useDateHits } from "../../dates/DateHits";
 import type { Kind } from "../../dates/list";
 import { EventHits, useEventHits } from "../../events/EventHits";
 import type { Listed } from "../../events/events";
+import { asksTeaching } from "../../findings/found";
+import { TeachingHit } from "../../findings/TeachingHit";
 import { HitItem } from "../../map/places/cards/SpotItem";
 import { BUILDING_NAMES } from "../../map/places/places";
 import { readConditions } from "../../map/places/query/conditions";
@@ -36,7 +38,7 @@ import { note, notePlace } from "./recent/recent";
 import { aboveSubject, arrange, asksHours, asksKind, failed, norm, nothingMatches, TOP } from "./results";
 
 /** What a result that is no place opens. */
-export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void; onClubs: (q: string) => void; onPrograms: (k: ProgramKind | null) => void; onAwards: (find: string) => void; onWork: () => void; onCourses: () => void; onBook: () => void; onStaff: (q: string) => void }
+export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void; onClubs: (q: string) => void; onPrograms: (k: ProgramKind | null) => void; onAwards: (find: string) => void; onTeaching: () => void; onWork: () => void; onCourses: () => void; onBook: () => void; onStaff: (q: string) => void }
 
 const NONE: Results = { maybe: [], hits: [] };
 /** A line over the rows it is for. A Text, as a plain label is cut at the row's end. */
@@ -44,17 +46,18 @@ const Over = ({ text }: { text: string }) => <ListItem label={<Text>{text}</Text
 
 /** Drawn with nothing typed too, showing nothing: it keeps the lists it has read. rows: where the results are; listed: the query they are for;
  *  pending: the query Enter was pressed on before they were. */
-export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCourse, onEvent, onPerson, onDegree, onDates, onNotices, onClubs, onPrograms, onAwards, onWork, onCourses, onBook, onStaff, onEvents }: Opens & { onEvents: () => void; s: UIState; q: string; setQ: (q: string) => void; done: () => void; onPick: (h: Hit) => void; rows: RefObject<HTMLDivElement | null>; listed: RefObject<string>; pending: RefObject<string> }) {
+export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCourse, onEvent, onPerson, onDegree, onDates, onNotices, onClubs, onPrograms, onAwards, onTeaching, onWork, onCourses, onBook, onStaff, onEvents }: Opens & { onEvents: () => void; s: UIState; q: string; setQ: (q: string) => void; done: () => void; onPick: (h: Hit) => void; rows: RefObject<HTMLDivElement | null>; listed: RefObject<string>; pending: RefObject<string> }) {
   // search scores ~20k rooms (search.ts): the field updates at once, the list when React has time, the first one too
   const dq = useDeferredValue(q, "");
   // deferred too, so a store update while the campus loads does not score the old query again at once
   // nothing typed: null, or each store write would draw this a second time
   const ds = useDeferredValue(norm(q) ? s : null);
   const found = useMemo(() => (norm(dq) ? actions.find(dq) : NONE), [dq, ds]), none = !found.maybe.length && !found.hits.length;
-  const book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), awards = useAwardHits(dq), work = asksWork(dq), notices = asksNotices(dq);
+  const teaching = asksTeaching(dq); // those awards are no scholarships
+  const book = useBookHits(dq), events = useEventHits(dq, s.buildings), dates = useDateHits(dq, s.academic), staff = useStaffHits(dq), degrees = useDegreeHits(dq), awards = useAwardHits(teaching ? "" : dq), work = asksWork(dq), notices = asksNotices(dq);
   /** No place has the words, and nothing else was asked for. */
-  const free = none && !events.asked && !dates.asked && !staff.asked && !degrees.first && !awards.asked && !work && notices !== "first", clubs = useClubHits(dq, free, s.wording?.vectors), alone = free && !clubs.asked, courses = useCourses(dq, alone, s.wording);
-  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass || courses.only?.includes("noFinal") ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.browse ? 1 : 0) + degrees.hits.length + (degrees.note || degrees.browse !== undefined ? 1 : 0) + (awards.asked ? 1 : 0) + (work ? 1 : 0) + (notices ? 1 : 0) + clubs.hits.length + (clubs.asked ? 1 : 0);
+  const free = none && !events.asked && !dates.asked && !staff.asked && !degrees.first && !awards.asked && !teaching && !work && notices !== "first", clubs = useClubHits(dq, free, s.wording?.vectors), alone = free && !clubs.asked, courses = useCourses(dq, alone, s.wording);
+  const others = staff.hits.length + courses.hits.length + book.length + events.hits.length + (events.note ? 1 : 0) + (courses.pass || courses.only?.includes("noFinal") ? 1 : 0) + dates.hits.length + (dates.asked ? 1 : 0) + (staff.browse ? 1 : 0) + degrees.hits.length + (degrees.note || degrees.browse !== undefined ? 1 : 0) + (awards.asked || teaching ? 1 : 0) + (work ? 1 : 0) + (notices ? 1 : 0) + clubs.hits.length + (clubs.asked ? 1 : 0);
   /** Courses match the words as typed, so none is misspelled: "calculus" is no calculator. */
   const spelled = courses.hits.length > 0 && !courses.weak, guesses = alone && !courses.first;
   const guess = useMemo(() => (norm(dq) && guesses && s.wording ? actions.guess(dq, !others, !spelled) : NONE), [dq, found, guesses, s.wording, !others, spelled]);
@@ -115,6 +118,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
             <List density="balanced">
               {notices === "first" && noticeHit}
               {awards.asked && <AwardHits {...awards} onAwards={(find) => (noteList("awards", "Scholarships and awards", find), onAwards(find), done())} />}
+              {teaching && <TeachingHit onTeaching={() => (onTeaching(), done())} />}
               {work && <WorkHit onWork={() => (onWork(), done())} />}
               {listsAt("asked")}
               {listsAt("over")}
