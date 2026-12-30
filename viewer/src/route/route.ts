@@ -8,7 +8,8 @@ import { spotName, ui, type BuildingRef, type Spot } from "../ui/store";
 import { closedOnWay, warnings } from "../campus/facts/hours/closed";
 import { routeClock, wayInHours } from "../campus/facts/hours/spotHours";
 import { closedNow, markClosed } from "../map/works/list";
-import { merge, navigator, type Place, type Prefs } from "./nav";
+import { merge, navigator, navigatorSteps, type Place, type Prefs } from "./nav";
+import { paced, type Pace as Turns } from "../paced";
 import { sceneDate, season } from "../life/clock";
 import { routeWeather, onClock } from "../life/hooks";
 import { BEST, defaultPrefs, fastestOutdoor, icy, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
@@ -52,12 +53,26 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
   /** One route finder over every loaded building joined by the campus graph, built on first use. */
   let osmDay = ""; // the day the campus graph's OSM tags were fetched
   let finder: Promise<ReturnType<typeof navigator>> | null = null, whole: NavGraph = empty;
-  const campusFinder = () => {
+  let turns: Turns = {};
+  function* build(gs: NavGraph[], areas: Parameters<typeof markClosed>[1]) {
+    const merged = merge(gs);
+    yield;
+    const graph = markClosed(merged, areas);
+    yield;
+    return { graph, find: yield* navigatorSteps(graph, () => (mode === "fastest" ? 1 : icy(routeWeather()))) };
+  }
+  /** `hurry` false: nobody waits for it yet (ready). */
+  const campusFinder = (hurry = true) => {
+    if (!finder) turns = {};
+    if (hurry) turns.hurry = true;
     if (finder) return finder;
+    const pace = turns;
     const p = Promise.all([...campus.ids(), "campus"].map((id) => navGraph(id).catch(() => (console.warn(id, "no graph"), empty)))).then(async (gs) => {
       if (gs.includes(empty) && finder === p) finder = null; // a download dropped: the next route asks for it again
       osmDay = gs.at(-1)!.osmDay ?? "";
-      return navigator((whole = markClosed(merge(gs), (await closedNow()).areas)), () => (mode === "fastest" ? 1 : icy(routeWeather())));
+      const { graph, find } = await paced(build(gs, (await closedNow()).areas), pace, "route finder");
+      if (!finder || finder === p) whole = graph; // not one from before reset() that took longer than its successor
+      return find;
     });
     return (finder = p);
   };
@@ -289,6 +304,8 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
         return { path, steps: stepsOf(path, [{ i, name }]), guess: !!guessedDoors(path, [i]) };
       } });
     },
+    /** A route will be asked for soon: what the first one waits for is made meanwhile, a little at a time. */
+    ready: () => void campusFinder(false).then((find) => paced(find.ready(ui.get().prefs), turns, "route finder")).catch(console.error),
     /** Forget the finder: a route asked for while loading only knew the buildings in by then. */
     reset: () => void (finder = null),
     restack: lines.restack,
