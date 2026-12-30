@@ -10,7 +10,7 @@ import { spotRef } from "../../../findings/spots.ts";
 import type { Hit, PoiRef, RoomRef, Spot } from "../../../ui/store.ts";
 import { ALL_GENDER, pointRef, washroomCredits, washroomNote, washroomNotes, waterRef, WORDS as AMENITY_WORDS, type Amenities } from "../amenities.ts";
 import { liftRef, LIFT_WORDS } from "../lifts.ts";
-import { BESIDE_WORDS, BUILDING_NAMES, BUILDING_UNITS, PLACE_NAMES, PLACE_WORDS, SERVICE_WORDS, TRANSIT_WORDS, UNIT_NAMES, UNIT_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "../places.ts";
+import { BESIDE_WORDS, BUILDING_NAMES, BUILDING_UNITS, EVENT_ROOM, PLACE_NAMES, PLACE_WORDS, SERVICE_WORDS, TRANSIT_WORDS, UNIT_NAMES, UNIT_WORDS, WORDS as KIND_WORDS, type PlaceKind } from "../places.ts";
 import { words } from "./match.ts";
 import { SMALL } from "./meaning.ts";
 import { FILLER, floorKey, type Entry } from "./rank.ts";
@@ -107,7 +107,7 @@ export function campusPool(campus: CampusScene) {
         keys: [name, ...(PLACE_NAMES[name] ?? []), ...osmNames(facts)].map(words), said: said(facts), beside: BESIDE_WORDS[p.placeId ?? ""], context: [words(where), ...(called.get(b ?? "") ?? [])],
         line: words(p.kind === "emergency" && p.spotId ? p.sub.split(" · ")[1] ?? "" : p.sub), // not an AED's "by the elevator"
         tip: p.tip && words(p.tip.text).filter((w) => !FILLER.has(w)), extra: p.tip?.only,
-        tags: [words(kind), ...(TAGS[p.kind] ?? []), ...[...(PLACE_WORDS[p.placeId ?? ""] ?? []), ...(SERVICE_WORDS[p.placeId ?? ""] ?? [])].map(words),
+        tags: [words(kind), ...(kind === EVENT_ROOM ? [] : TAGS[p.kind] ?? []), ...[...(PLACE_WORDS[p.placeId ?? ""] ?? []), ...(SERVICE_WORDS[p.placeId ?? ""] ?? [])].map(words),
           ...(p.kind === "lot" && /hourly|flat rate/i.test(p.sub) ? [words("visitor")] : [])], // paid by the hour or the day: no permit needed
         seats: p.kind === "study" ? +(/(\d+) seats?\b/.exec(p.sub)?.[1] ?? 0) : undefined,
         make: (d) => ({ ...p, sub: sub(d) }) });

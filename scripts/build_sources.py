@@ -34,6 +34,7 @@ CREDITED = {
     "map_layers.json": "fetch_map_layers.py",
     "amenities.json": "fetch_amenities.py",
     "lockers.json": "fetch_lockers.py",
+    "event_rooms.json": "fetch_event_rooms.py",
     "places.json": "fetch_places.py",
     "facilities.json": "fetch_facilities.py",
     "courses.json": "fetch_courses.py",

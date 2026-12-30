@@ -15,6 +15,8 @@ x, z are world metres in the viewer's frame. precision, best first:
 - point: a map or OSM point inside the main campus grounds or a UCalgary building. floorId only when a source states the floor.
 - building: the building's centre from data/layout.json, or a residence's middle for its laundry (places_list.py LAUNDRY) or lounge.
 A place with none of the three is dropped.
+Then come the rooms for events (data/event_rooms.json, refresh that first): kind "venue", "type" Event room. "holds": how many people each set-up
+takes, and the month of the chart that says so; a room listed as a place already (The Den) gets only that.
 Last come the Students' Union's locker banks (kind "locker"), from data/lockers.json: refresh that first (fetch_lockers.py).
 credits: each source with the day it was read; a place's "source" is the "what" of its credit.
 """
@@ -164,6 +166,24 @@ def osm_place(name, kind, what, poi, campus):
             "osm": poi["osm"], "attrs": poi["tags"]}
 
 
+def event_rooms(doc, places, campus):
+    """data/event_rooms.json -> places of the rooms that hold people. One that is in `places` gets its "holds" there instead."""
+    known = {(p["b"], p["name"].removeprefix("The ")): p for p in places if p["kind"] != "study"}
+    out = []
+    for r in doc["rooms"]:
+        if not r["seats"]:  # the performers' own rooms
+            continue
+        holds = {"made": doc["made"], **({"fixed": True} if r.get("fixed") else {}), "seats": r["seats"]}
+        if twin := known.get((r["b"], r["name"].removeprefix("The "))):
+            twin["holds"] = holds
+            continue
+        fid, label, x, z = campus.room(r["b"], r["rooms"][0])
+        out.append({"name": r["name"], "kind": "venue", "b": r["b"], "floorId": fid, "room": label, "x": round(float(x), 1), "z": round(float(z), 1),
+                    "precision": "room", "source": doc["credits"][0]["what"], "type": "Event room", "holds": holds,
+                    **({"note": f"Rooms {' and '.join(r['rooms'])}"} if len(r["rooms"]) > 1 else {})})
+    return out
+
+
 def on_campus(lat, lon, grounds, shapes):
     """Inside the main campus grounds (lon/lat), or, on the other campuses, inside one of our building footprints."""
     (x, z), = to_world([[lat, lon]])
@@ -220,9 +240,12 @@ def main():
     found, skipped = osm_entries(pois, [p for p in places if p["kind"] != "study"], used)
     places += [osm_place(*e, campus) for e in found]  # last, so the ids of the others stay (data/interiors names them)
     notes += skipped
+    chart = json.loads((DATA / "event_rooms.json").read_text())
+    places += event_rooms(chart, places, campus)
     today = date.today().isoformat()
     credits = [{"what": w, "source": s, "url": u, **({"read": today} if k in LIVE else (page_facts.seen_own if k in TIP_SOURCES else page_facts.seen)(facts, u, READ_LATER.get(k, PAGES_READ)))}
                for k, (w, s, u) in SOURCES.items()]  # position and fact sources
+    credits += chart["credits"]
     for p in unique_ids(places):
         if said := tip(p["id"], p["name"]):
             p["tip"] = said
@@ -231,7 +254,7 @@ def main():
     places += lockers
     credits.append(credit)
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
-    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "note", "tip", "osm", "picked", "attrs") if k in p} for p in places]}
+    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "note", "holds", "tip", "osm", "picked", "attrs") if k in p} for p in places]}
     (DATA / "places.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 
     listed = {(r[1], r[2]) for r in (p[5] for p in PLACES) if r and r[0] == "map"}

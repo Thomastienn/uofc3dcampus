@@ -195,13 +195,13 @@ test("same-name places stacked on two floors both stay; a repeat on one floor st
   assert.deepEqual(u.ofKind(["study"]).map((x) => (x as PoiRef).floorId), ["EEEL/F02", "EEEL/F03"]);
 });
 
-/** Search over the campus's real buildings, what is in them and its places, seen from the middle of campus. floors: made up, by building; the rest have no rooms. */
-function real(floors: Record<string, unknown[]> = {}) {
+/** Search over the campus's real buildings, what is in them and its places, seen from the middle of campus. floors: made up, by building; the rest have no rooms. from: its places. */
+function real(floors: Record<string, unknown[]> = {}, from = read("places.json") as Places) {
   const at = read("layout.json").buildings as Record<string, { center: [number, number] }>;
   const bs = (read("campus.json").buildings as { id: string; names: string[] }[]).filter((b) => at[b.id])
     .map((b) => ({ id: b.id, name: b.names[0], entry: { center: at[b.id].center }, floors: floors[b.id] ?? [] }));
   const u = campusSearch({ buildings: () => bs, current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
-  u.add((read("places.json") as Places).places.map(placeRef));
+  u.add(from.places.map(placeRef));
   u.setInside(Object.fromEntries(Object.entries(read("building_info.json").buildings as Record<string, { inside?: string[] }>).map(([b, f]) => [b, f.inside])));
   return u;
 }
@@ -463,6 +463,16 @@ test("no two rows share a key: React would leave one on the list for every later
   u.add([place("stop", "Twin", "Bus stop 1", 5), place("stop", "Twin", "Bus stop 2", 5.2)]);
   for (const q of ["help phone", "twin", "es"]) { const ks = u.search(q).map(hitKey); assert.equal(new Set(ks).size, ks.length, q); }
   assert.equal(u.search("help phone").length, 2, "both phones list");
+});
+
+test("the event centre's rooms are found by what people call them, and none is a theatre", () => {
+  const u = real({}, JSON.parse(readFileSync(new URL("places.json", DATA), "utf8")));
+  for (const [q, first] of Object.entries({ cassio: "Cassio A & B", "cassio b": "Cassio B", "that empty space": "That Empty Space", TES: "That Empty Space", "mac hall ballroom": "MacEwan Ballroom", ballroom: "MacEwan Ballroom",
+    "south courtyard": "South Courtyard", "SAR lounge": "SAR Lounge", "council chambers": "Council Chambers", "the den": "The Den", den: "The Den", "black lounge": "The Black Lounge", "macewan hall": "MH", "mac hall": "MSC" })) assert.equal(name(u.search(q)[0]), first, q);
+  const cassio = u.search("cassio")[0] as PoiRef;
+  assert.deepEqual([cassio.floorId, cassio.room, cassio.holds?.seats.reception], ["MH/F02", "228", 130]);
+  assert.deepEqual(u.search("theatre").filter((h) => "holds" in h), []);
+  assert.ok(u.search("event room").slice(0, 20).every((h) => "holds" in h));
 });
 
 test("nearly every place of data/places.json, as it is now, is found by its own name", () => {

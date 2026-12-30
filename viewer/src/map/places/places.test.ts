@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { heardLongAgo, isPlace, placeRef, tagged, type Place, type Places } from "./places.ts";
+import { holdsSay, heardLongAgo, isPlace, placeRef, tagged, type Place, type Places } from "./places.ts";
 
 const place = (o: Partial<Place>): Place => ({ id: "a-w", name: "A&W", kind: "food", b: "MSC", floorId: "MSC/F02", room: null, x: 0, z: 0, precision: "point", ...o });
 
@@ -50,6 +50,14 @@ test("a study spot says its type and seats as the source gives them; only those 
 test("a place's note, its hours or whereabouts, comes before where it is", () => {
   const calm = place({ kind: "service", name: "Sensory-friendly room (TFDL 160G)", type: "Calm, quiet space", note: "10:00 to 19:00, days not stated", b: "TFDL", floorId: "TFDL/F01", room: "160G", precision: "room" });
   assert.equal(placeRef(calm).sub, "Calm, quiet space · 10:00 to 19:00, days not stated · TFDL floor 01, room 160G");
+});
+
+test("a room for events says how many it holds by set-up, most first, and how old the chart is", () => {
+  const cassio = place({ kind: "venue", name: "Cassio A & B", type: "Event room", note: "Rooms 228 and 230", b: "MH", floorId: "MH/F02", room: "228", precision: "room", holds: { made: "2020-06", seats: { classroom: 40, theatre: 100, reception: 130 } } });
+  assert.equal(placeRef(cassio).sub, "Event room · Rooms 228 and 230 · MH floor 02, room 228");
+  assert.deepEqual(holdsSay(placeRef(cassio).holds!), { most: "Up to 130 people", each: "Standing reception 130, rows of chairs 100, classroom 40", from: "From the event centre’s capacity chart of June 2020." });
+  assert.equal(holdsSay({ made: "2020-06", fixed: true, seats: { banquet: 150 } }).each, "Restaurant seating 150");
+  assert.equal(tagged(cassio), false);
 });
 
 test("every tip names a credit, and a student's word its month", () => {

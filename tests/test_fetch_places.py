@@ -119,6 +119,7 @@ def test_a_room_that_changed_on_its_page_reaches_places_json_with_its_day(tmp_pa
 
     url = SOURCES["psychs"][2]
     (tmp_path / "osm_pois.json").write_text('{"pois": []}')
+    (tmp_path / "event_rooms.json").write_text('{"made": "2020-06", "credits": [], "rooms": []}')
     (tmp_path / "facts.json").write_text(json.dumps({"pages": {url: {"read": "2027-01-05", "claims": {"B 100": {"now": "200", "since": "2027-01-05"}}}}, "whole": {}}))
     monkeypatch.setattr(fp, "PLACES", [("Club", "club", "B", "01", "100", None, "psychs")])
     monkeypatch.setattr(fp, "DATA", tmp_path)
