@@ -1,14 +1,14 @@
 // The public calendars /api/events is made of, read on a timer and kept in one Cloudflare KV entry (booking/worker.ts
 // scheduled), so visitors never reach a club's site. Adding a club is one line in FEEDS.
 // Left out: the university's own calendar (events.ucalgary.ca), as it refuses automated readers.
-import { goneAt, readIcs, readTribe, type CampusEvent } from "./read.ts";
+import { goneAt, readHub, readIcs, readTribe, type CampusEvent } from "./read.ts";
 import { readShows } from "./shows.ts";
 
 /** How each kind of feed is read; a reader throws when the text is not its kind. */
-const READ = { ics: readIcs, tribe: readTribe, shows: readShows };
-/** host: shown for events that do not name theirs. page: for people. also: words search finds its events by.
+const READ = { hub: readHub, ics: readIcs, tribe: readTribe, shows: readShows };
+/** host: shown for events that do not name theirs. url: a function where it holds the time of reading, ms. page: for people. also: words search finds its events by.
  *  fit: keeps and tidies each event the feed gives; null drops it. offer: said on the card of a priced event on campus. */
-export interface Feed { id: string; host: string; kind: keyof typeof READ; url: string; page: string; also?: string; fit?: (e: CampusEvent) => CampusEvent | null; offer?: { text: string; name: string; url: string; read: string } }
+export interface Feed { id: string; host: string; kind: keyof typeof READ; url: string | ((now: number) => string); page: string; also?: string; fit?: (e: CampusEvent) => CampusEvent | null; offer?: { text: string; name: string; url: string; read: string } }
 
 /** Home venues of the Dinos that are not on campus (godinos.com facilities). */
 const AWAY_FROM_CAMPUS = /^(Father David Bauer Arena|Flames Community Arenas|MNP Community & Sport Centre|McMahon Stadium)$/i;
@@ -23,7 +23,8 @@ export function dinos(e: CampusEvent): CampusEvent | null {
 }
 
 export const FEEDS: Feed[] = [
-  { id: "portal", host: "UCalgary student club", kind: "ics", url: "https://suuofc.campuslabs.ca/engage/events.ics", page: "https://suuofc.campuslabs.ca/engage/events" },
+  // the owner allowed this address, which the site's robots.txt bars (2026-12-30). Its calendar file (events.ics) stops a month ahead and states no perks.
+  { id: "portal", host: "UCalgary student club", kind: "hub", url: (now) => `https://suuofc.campuslabs.ca/engage/api/discovery/event/search?endsAfter=${new Date(now).toISOString()}&orderByField=endsOn&orderByDirection=ascending&take=${MOST}`, page: "https://suuofc.campuslabs.ca/engage/events" },
   { id: "su", host: "Students’ Union", kind: "tribe", url: "https://su.ucalgary.ca/wp-json/tribe/events/v1/events?per_page=50", page: "https://su.ucalgary.ca/calendar/", also: "SU" },
   { id: "csus", host: "Computer Science Undergraduate Society", kind: "ics", url: "https://csus.club/events.ics", page: "https://csus.club/events", also: "CSUS CPSC" },
   { id: "cus", host: "Haskayne student clubs", kind: "ics", url: "https://calendar.google.com/calendar/ical/2149d0b17a00c0bfcf932dafbff3eb69ca40e12ccc1bd9c22f277dcb5206bd0c@group.calendar.google.com/public/basic.ics", page: "https://www.haskaynecus.ca/events/", also: "CUS Commerce Undergraduate Society business" },
@@ -49,7 +50,7 @@ export const feedAt = (ms: number) => FEEDS[Math.floor(ms / 600e3) % FEEDS.lengt
 
 /** Reads one feed into the store. Throws, changing nothing, when the store or the feed fails: its last events stay. */
 export async function refresh(store: Store, feed: Feed, fetcher: typeof fetch = fetch, now = Date.now()): Promise<void> {
-  const r = await fetcher(feed.url, { headers: { "User-Agent": "campus-events-feed-reader/1.0" }, signal: AbortSignal.timeout(10e3) });
+  const r = await fetcher(typeof feed.url === "string" ? feed.url : feed.url(now), { headers: { "User-Agent": "campus-events-feed-reader/1.0" }, signal: AbortSignal.timeout(10e3) });
   if (!r.ok) throw new Error(`${feed.id}: ${r.status}`);
   const events = READ[feed.kind](await r.text(), feed.host)
     .flatMap((e) => (feed.fit ? feed.fit(e) ?? [] : e))
