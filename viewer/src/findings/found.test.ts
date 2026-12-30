@@ -138,9 +138,13 @@ test("a spot is where its source says, and says what is not known", () => {
   assert.equal(spotRef({ ...phone, kind: "bird-box" }), undefined);
 });
 
-test("street counts carry their number", () => {
+test("a street count's tag says what was counted, and when", () => {
   bake(fixture(BUILDINGS));
-  assert.deepEqual(countTags(load("spots")).map(([p, text]) => [p.kind, text]), [["count", "12,345"]]);
+  assert.deepEqual(countTags(load("spots")).map(([p, text]) => [p.kind, text]), [["count", "12,345 vehicles a day, 2022"]]);
+  const tag = (kind: string, finding: object) => countTags({ topics: [{ topic: "counts", title: "", by: { s: [{ label: "", mark: "fact", sources: [], ...finding }] } }], spots: [{ id: "s", kind, name: "Example Gate", at: [51.079, -114.133] }], sources: {}, methods: {} } as never).map(([, text]) => text);
+  assert.deepEqual(tag("foot-count", { key: "foot-count-september", value: 9446, asOf: "2016-09" }), ["9,446 on foot, 2016"]);
+  assert.deepEqual(tag("junction-count", { key: "junction-count", label: "Counted in 6 hours of one day", value: "91 on foot, 56 bikes, 6,019 vehicles", asOf: "2025-10-02" }), ["91 on foot, 56 bikes, 6,019 vehicles in 6 hours, 2025"]);
+  assert.deepEqual(tag("busy-spot", { key: "walks-share", value: 22.4, unit: "%", mark: "guess" }), [], "a guess about walks is no count");
 });
 
 test("amounts read as printed", () => {

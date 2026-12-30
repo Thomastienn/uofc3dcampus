@@ -96,9 +96,11 @@ The checks that `build_busy.py` does not print are in `local/busy/` (`doubts.py`
   (2019). They come out first and fourth of the links between buildings. How many stay indoors was set knowing the first.
 - **Every hall:** no count was found, on any date.
 
-## Busy spots
+## Popular ways between classes
 
-"Busy spots" (`scripts/analysis_walks.py`) went by seats times seats, so it disagreed with the halls. It now goes by the same timetable.
+The 12 spots most walks between classes pass (`scripts/analysis_walks.py`), as a share of all walks, went by seats times seats, so they
+disagreed with the halls. They now go by the same timetable. On the map as "Busy spots" until 2026-12-30: a share such as "~22%" told
+people little there, so now only search has them.
 With the real rooms as truth, at the 100 points most walks cross, its error in the share of walks fell from 3.3 points to 1.9 (Fall 2022)
 and from 3.1 to 1.7 (Winter 2023), and all 12 true spots are named, where 11 were.
 
