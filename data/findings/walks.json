@@ -85,7 +85,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "CCIT 13 min, EEEL 12 min, BI 11 min, ENC 11 min, MS 11 min, ES 11 min, ENB 11 min",
+    "value": "CCIT 12 min, EEEL 12 min, BI 11 min, ENC 11 min, MS 11 min, ES 11 min, ENB 11 min",
     "mark": "guess",
     "sources": [
      "plans",
