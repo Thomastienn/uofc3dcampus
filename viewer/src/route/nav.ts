@@ -12,7 +12,7 @@ export interface Place { id: string; floorId: string; x: number; z: number; firs
  *  stairs and outdoor steps, `outdoor` any outdoor edge; `outdoor` may be negative (prefer outside), down to OUTSIDE_MIN - 1. The rest add
  *  metres (tune/prices.ts) and never rule a way out: `climb` going up on foot, `elevators` riding one, `inout` a building's outside doors, `unproven`
  *  doors and corridors not known to be public (as low as outdoor: does not mind them), `crossings` of roads, `roads` walked along, `rough`
- *  unpaved or informal paths. Not lit paths: OpenStreetMap says it of one in eight, and keeping to those makes walks half as long again. */
+ *  unpaved or informal paths. Not lit paths: OpenStreetMap says it of about one in eight on campus, and keeping to those made 100 walks 60% longer. */
 export interface Prefs {
   outdoor: number; stairs: number; rooms: number;
   climb: number; elevators: number; inout: number; unproven: number; crossings: number; roads: number; rough: number;
@@ -58,6 +58,9 @@ export const LOCKED = AVOID;
 /** Metres added to a way into a building that is closed (by its hours) when the route gets there; like LOCKED, taken only when
  *  there is no other. Leaving a closed building is free: its doors only stop people coming in. */
 export const CLOSED = AVOID;
+/** Metres added to a way into or out of a building the user wants to go round: over nearly any way round, but far under LOCKED and CLOSED, so
+ *  a wish never leads to a card door or a closed building. An emergency exit then costs more than going through one. */
+const AROUND = 50_000;
 /** Metres added to each edge across a closed construction area (NavEdge.closed): walked only when there is no other way, and then the least of it. */
 const FENCED = AVOID;
 /** Metres added to leaving by an emergency exit: it may sound an alarm, so only a way this much shorter takes one: a minute's walk. A guess, no source read. */
@@ -216,8 +219,9 @@ export function navigator(nav: NavGraph, icy = () => 1, height: (n: NavNode) => 
   /** avoid: edges that cost AVOID more. detour: node ids; an edge with both ends in it costs DETOUR times more (raising costs keeps the landmarks exact).
    *  closed: building ids closed when the route gets there; a way into one costs CLOSED more (not on top of a card door's LOCKED).
    *  Also returns the route's `entries` into buildings, and the `closed` ones it still goes into. short: it starts or ends in the corridor
-   *  nearest a room, which the plans do not join to the rest (NO_DOOR). stuck: it still walks what `avoid` holds. */
-  const find = (from: Place, to: Place, prefs: Prefs, avoid?: Edges, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; unsure: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; areas: string[]; cost: number; nodes: NavNode[]; short?: boolean; stuck?: boolean } | null => {
+   *  nearest a room, which the plans do not join to the rest (NO_DOOR). stuck: it still walks what `avoid` or `around` holds.
+   *  around: the ways into and out of buildings to go round (tune/around.ts), AROUND more each. */
+  const find = (from: Place, to: Place, prefs: Prefs, avoid?: Edges, detour?: ReadonlySet<string>, closed?: ReadonlySet<string>, around?: Edges): { meters: number; outside: number; stairs: number; seconds: number; locked: NavNode[]; unsure: NavNode[]; emergency: NavNode[]; entries: Entry[]; closed: string[]; ground: Ground[]; areas: string[]; cost: number; nodes: NavNode[]; short?: boolean; stuck?: boolean } | null => {
     let s = resolve(from), t = resolve(to), short = false;
     if (s === undefined || t === undefined) return null;
     if (piece()[s] !== piece()[t]) {
@@ -242,6 +246,11 @@ export function navigator(nav: NavGraph, icy = () => 1, height: (n: NavNode) => 
         const d = along(k, pg), i = pg.id[k];
         if (closed.has(into[d][i]) && !lock[d][i]) w[k] += CLOSED;
       }
+    if (around?.size)
+      for (let k = 0; k < w.length; k++) {
+        if (around.has(nav.edges[pg.id[k]])) w[k] += AROUND;
+        if (wayOut[pg.id[k]] === "emergency") w[k] += 3 * AROUND;
+      }
     const r = route({ ...pg, w }, lm(), s, t);
     if (!r) return null;
     const nodes = r.path.map((i) => nav.nodes[i]), { floorId, point } = nodes[0], out = floorId === "outdoor";
@@ -261,7 +270,7 @@ export function navigator(nav: NavGraph, icy = () => 1, height: (n: NavNode) => 
       if (unsure(d, i)) doubt.push(nav.nodes[r.path[k]]);
       if (into[d][i]) entries.push({ b: into[d][i], meters, seconds });
     }
-    return { meters, outside, stairs, seconds, locked, unsure: doubt, emergency, entries, closed: shut, ground: groundOf(r.path, r.edges), areas: [...new Set(r.edges.flatMap((i) => nav.edges[i].closed ?? []))], cost: r.cost, nodes, ...(short ? { short } : {}), ...(avoid && through(r.edges, avoid) ? { stuck: true } : {}) };
+    return { meters, outside, stairs, seconds, locked, unsure: doubt, emergency, entries, closed: shut, ground: groundOf(r.path, r.edges), areas: [...new Set(r.edges.flatMap((i) => nav.edges[i].closed ?? []))], cost: r.cost, nodes, ...(short ? { short } : {}), ...([avoid, around].some((x) => x && through(r.edges, x)) ? { stuck: true } : {}) };
   };
   /** The prices of every route from `from` on prefs, for one search of the whole graph (reach/search.ts): w is the cost of each slot
    *  of g, `enter` its cost as the last step into a room, the rest what walking it is. Null when the place has no node. */

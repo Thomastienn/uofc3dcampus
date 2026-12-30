@@ -110,18 +110,18 @@ export function RouteOptions({ s }: { s: UIState }) {
 
 /** The buildings on the way, each to go round by a tap, and those it goes round already, to let back in. */
 function Around({ s: { around, buildings }, passed, stuck }: { s: UIState; passed: string[]; stuck: boolean }) {
-  const ids = [...new Set([...around, ...passed])], still = around.filter((id) => passed.includes(id));
+  const ids = [...new Set([...around, ...passed])].sort(), still = around.filter((id) => passed.includes(id));
   if (!ids.length) return null;
   return (
     <VStack gap={2}>
       <Text weight="semibold">Go round a building</Text>
       <HStack gap={2} wrap="wrap">
         {ids.map((id) => (
-          <ToggleButton key={id} size={size} label={`Go round ${buildings.find((b) => b.id === id)?.name ?? id}`} isPressed={around.includes(id)}
+          <ToggleButton key={id} size={size} label={`Go round ${id}, ${buildings.find((b) => b.id === id)?.name ?? ""}`} isPressed={around.includes(id)}
             onPressedChange={(on) => actions.goRound(on ? [...around, id] : around.filter((x) => x !== id))}>{id}</ToggleButton>
         ))}
       </HStack>
-      {stuck && still.length > 0 && <Text type="supporting" color="secondary">No way round {still.join(", ")}.</Text>}
+      {stuck && still.length > 0 && <Text type="supporting" color="secondary">No open way round {still.join(", ")}.</Text>}
     </VStack>
   );
 }

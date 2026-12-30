@@ -51,7 +51,7 @@ No verifier runs on TypeScript, so this is an exhaustive check, not a proof by a
 **Not covered:**
 
 - Other settings of the sliders. The default run takes the presets in the mildest and worst weather and six corners of the sliders, one with every fine tune on Never; `--all` takes the presets in every weather step.
-- "Avoid the way ahead", buildings closed at that hour, and the extra ways under "Other routes". Each changes prices too (`AVOID` and `CLOSED` equal `LOCKED`).
+- "Go round a building" (`AROUND` in `nav.ts`, 50,000 an edge, so ten buildings with no way round cost as much as a card door; `tune.test.ts` has a case), "Avoid the way ahead", buildings closed at that hour, and the extra ways under "Other routes". Each changes prices too (`AVOID` and `CLOSED` equal `LOCKED`).
 - Whether the data is right about which doors are locked.
 
 ## How it compares every case

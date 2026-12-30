@@ -76,8 +76,6 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
   /** What of the graph the user said to avoid on the way to `avoidTo` (nav.ts AVOID); forgotten with the route or a new destination. */
   const avoid = new Map<NavEdge, Fence>();
   let avoidTo = new Set<string>();
-  /** All a route goes round: `avoid`, and the ways into the buildings picked to go round (ui around). */
-  const avoided = () => { const { around } = ui.get(); return around.length ? new Set([...avoid.keys(), ...aroundEdges(whole, around)]) : avoid; };
   /** Of building ids, those no stop of the route is in: only these can be gone round. */
   const passed = (ids: string[], spots: Spot[]) => { const ends = spots.map((x) => navPlace(x)?.floorId.split("/")[0]); return ids.filter((id) => !ends.includes(id)); };
   const wallsOf = (floorId: string) => fenced(floorId, campus.floor(floorId)?.walls, avoid.values());
@@ -91,8 +89,8 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
 
   /** The trip through pts leaving at `at`, round what is avoided and the buildings closed when it gets there (`shut`); `on`: round others instead. */
   function tripRound(find: ReturnType<typeof navigator>, pts: Place[], listed: boolean, loop: boolean, at: Date) {
-    const { prefs, pace, facts } = ui.get(), off = avoided();
-    const on = (c: ReadonlySet<string>) => trip((i, j) => find(pts[i], pts[j], prefs, off, undefined, c), pts.length, listed, loop);
+    const { prefs, pace, facts } = ui.get(), past = aroundEdges(whole, ui.get().around);
+    const on = (c: ReadonlySet<string>) => trip((i, j) => find(pts[i], pts[j], prefs, avoid, undefined, c, past), pts.length, listed, loop);
     const shut = closedOnWay(on, wayInHours, at, pace, Object.keys(facts?.buildings ?? {}));
     return { on, shut, tr: on(shut) };
   }
@@ -122,11 +120,11 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       leave = routeClock();
       const all = Object.keys(ui.get().facts?.buildings ?? {});
       if (stops.length === 1 && !loop) {
-        const off = avoided();
-        shut = closedOnWay((c) => find(pts[0], pts[1], prefs, off, undefined, c), wayInHours, leave, pace, all);
-        opts = routeOptions((p, detour) => find(pts[0], pts[1], p, off, detour, shut), prefs, offer ? OPTIONS : 1);
+        const past = aroundEdges(whole, ui.get().around);
+        shut = closedOnWay((c) => find(pts[0], pts[1], prefs, avoid, undefined, c, past), wayInHours, leave, pace, all);
+        opts = routeOptions((p, detour) => find(pts[0], pts[1], p, avoid, detour, shut, past), prefs, offer ? OPTIONS : 1);
         // for card holders: the way through what is closed then, when it is another way than those offered
-        const free = shut.size ? find(pts[0], pts[1], prefs, off) : null, card = offer && opts.length ? free : null;
+        const free = shut.size ? find(pts[0], pts[1], prefs, avoid, undefined, undefined, past) : null, card = offer && opts.length ? free : null;
         round = into(free);
         if (card && opts.every((o) => shared(card, o) < SAME)) opts.push({ ...card, kind: "card" });
       } else {

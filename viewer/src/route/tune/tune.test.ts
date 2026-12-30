@@ -88,11 +88,17 @@ test("going in and out, and doors not known to be public: gone round, or not min
 test("a building picked is gone round, and gone through when there is no other way", () => {
   const nav: NavGraph = { nodes: [node("A"), node("B"), node("L"), node("X/F01/h", { floorId: "X/F01", kind: "corridor" })],
     edges: [walk("A", "X/F01/h", 10), walk("X/F01/h", "B", 10), walk("A", "L", 300), walk("L", "B", 300)] };
-  const go = (n: NavGraph, ids: string[]) => { const r = navigator(n)({ id: "A", floorId: "", x: 0, z: 0 }, { id: "B", floorId: "", x: 0, z: 0 }, BEST, new Set(aroundEdges(n, ids)))!; return [r.nodes[1].id, !!r.stuck]; };
+  const go = (n: NavGraph, ids: string[]) => { const r = navigator(n)({ id: "A", floorId: "", x: 0, z: 0 }, { id: "B", floorId: "", x: 0, z: 0 }, BEST, undefined, undefined, undefined, aroundEdges(n, ids))!; return [r.nodes[1].id, !!r.stuck]; };
   assert.deepEqual(go(nav, []), ["X/F01/h", false]);
   assert.deepEqual(go(nav, ["Y"]), ["X/F01/h", false]);
   assert.deepEqual(go(nav, ["X"]), ["L", false]);
   assert.deepEqual(go({ ...nav, edges: nav.edges.slice(0, 2) }, ["X"]), ["X/F01/h", true]);
+  // not by a card door, nor by an emergency exit: rather through it
+  assert.deepEqual(go({ ...nav, edges: nav.edges.map((e) => (e.from === "L" ? { ...e, locked: true } : e)) }, ["X"]), ["X/F01/h", true]);
+  const alarm: NavGraph = { nodes: [node("A", { id: "Y/F01/a", floorId: "Y/F01", kind: "corridor" }), node("B"), node("X/F01/h", { floorId: "X/F01", kind: "corridor" }), node("Y/F01/e", { floorId: "Y/F01", kind: "exit", out: "emergency" })],
+    edges: [walk("Y/F01/a", "X/F01/h", 10, { kind: "building_link" }), walk("X/F01/h", "B", 10), walk("Y/F01/a", "Y/F01/e", 100), walk("Y/F01/e", "B", 100)] };
+  const r = navigator(alarm)({ id: "Y/F01/a", floorId: "", x: 0, z: 0 }, { id: "B", floorId: "", x: 0, z: 0 }, BEST, undefined, undefined, undefined, aroundEdges(alarm, ["X"]))!;
+  assert.deepEqual([r.emergency.length, r.stuck], [0, true]);
 });
 
 test("every preference has one slider, and a closed group names those moved", () => {
