@@ -362,6 +362,7 @@ The pages for search engines (`viewer/src/pages/`) use the campus theme's colour
 - **Do** put details in a scrim-less BottomSheet that opens low on phones and a 25rem card on desktop.
 - **Do** report covered screen edges so the camera centres the map in the visible area.
 - **Do** use Lucide line icons at 18 px.
+- **Do** draw a time, a share or a trend, with two or three words beside it (the Show It Rule).
 
 ### Don't:
 - **Don't** add a fixed side panel or a control column; it hides the map.
@@ -369,3 +370,5 @@ The pages for search engines (`viewer/src/pages/`) use the campus theme's colour
 - **Don't** use walker blue on any control.
 - **Don't** give map tags their own font, size or ink; they use the overlay's type tokens.
 - **Don't** add borders to surfaces that elevation already separates.
+- **Don't** add to what a card shows at first look. A new fact goes in a fold, the header's menu or the last row, or takes the place of a weaker one (the First Look Rule).
+- **Don't** write a sentence that says its title, its picture or the row above it again.

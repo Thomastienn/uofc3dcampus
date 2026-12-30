@@ -159,6 +159,7 @@ const tab = async () => {
       await p.setViewport(j.view);
       await p.goto(`${url}/?${[suffix, j.view.q, "quality=verylow", "time=13:00", "date=2027-01-13", "weather=-5"].filter(Boolean).join("&")}`, { timeout: 90000 });
       await p.waitForFunction("document.documentElement.dataset.ready", { timeout: 100000, polling: 100 });
+      if (/^(b|place|find|list|course|degree|from|numbers|reach)\b/.test(suffix)) await p.waitForSelector(".overlay h2", { timeout: 60000 }); // the card of the link: on a slow machine it comes after the map
       await settled(p, most);
       for (const s of steps) {
         if (typeof s === "string") {
