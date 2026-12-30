@@ -114,10 +114,6 @@ _Avoid_: Alert (an emergency alert is only linked to), news
 One line someone left at a place for whoever comes next, for good. Nobody can answer it, and it carries a name only if its writer put one in.
 _Avoid_: Review, comment, message
 
-**Class server**:
-A Discord server for the people of one course, added to its card for a term by a student. Students run it, not the university.
-_Avoid_: Channel, group chat
-
 **Dated hours**:
 What the building hours list prints for named dates, in its holiday column. They go before the regular week on those dates.
 _Avoid_: Exception, special hours
