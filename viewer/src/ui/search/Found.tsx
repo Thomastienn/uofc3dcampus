@@ -101,7 +101,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   };
   const at = arrange({
     courses: { asked: courses.first, typed: spelled, meant: courses.meant }, clubs: { asked: clubs.asked, typed: clubs.hits.length > 0 && !clubs.meant, meant: clubs.meant }, staff: { asked: staff.asked, typed: !!staff.whole },
-    degrees: { asked: degrees.first, typed: degrees.hits.length > 0 || degrees.browse !== undefined }, events: { asked: events.asked, typed: events.hits.length > 0 }, dates: { asked: dates.asked, typed: dates.hits.length > 0 },
+    degrees: { asked: degrees.first, typed: degrees.hits.length > 0 || degrees.browse !== undefined }, events: { asked: events.asked || events.top, typed: events.hits.length > 0 }, dates: { asked: dates.asked, typed: dates.hits.length > 0 },
   }, { alone: guesses, guess: fit });
   const listsAt = (where: Parameters<typeof at>[0]) => at(where).map((l) => <Fragment key={l}>{lists[l]}</Fragment>);
   const noticeHit = <NoticeHit onNotices={() => (onNotices(), done())} />;

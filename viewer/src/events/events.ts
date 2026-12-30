@@ -4,7 +4,7 @@ import { addDays, dayLabel, hhmm } from "../booking/slots.ts";
 import { termScore, words } from "../map/places/query/match.ts";
 import { FEEDS, type FeedStore } from "./feeds.ts";
 import { exactness, whereIs, type Where } from "./place.ts";
-import { goneAt, UTC_OFFSET, type CampusEvent } from "./read.ts";
+import { goneAt, UTC_OFFSET, type CampusEvent, type Perk } from "./read.ts";
 
 /** An event as listed: feed: FEEDS id; at: when that feed was read; later: its next dates when it repeats, soonest first. */
 export interface Listed extends CampusEvent { feed: string; at: number; where: Where; later: Listed[] }
@@ -101,26 +101,36 @@ const MOST = 50, FEW = 3;
  *  whether others are free is unknown. */
 const isFree = (e: CampusEvent) => e.price === "Free" || words([e.title, ...e.tags].join(" ")).includes("free");
 
+/** What a perk is called, as its feed prints it. */
+export const PERKS: Record<Perk, string> = { food: "Free food", stuff: "Free stuff", credit: "Credit" };
+/** After "free", the words that ask for a perk: "free pizza" lists what has free food, as no feed says which food. */
+const TREATS: Partial<Record<Perk, Set<string>>> = {
+  food: new Set(["food", "pizza", "snack", "snacks", "breakfast", "lunch", "dinner", "meal", "meals"]),
+  stuff: new Set(["stuff", "swag", "merch", "giveaway", "giveaways"]),
+};
+
 /** Events for q, on now first (the soonest over on top), then the soonest. asked: q is about events, so they list first.
- *  more: how many matched but are not in hits. */
-export function findEvents(events: Listed[], q: string, now: number): { hits: Listed[]; more: number; asked: boolean } {
+ *  top: they list first though q may mean places too ("free food"), so only a few do, and none takes the place of a guess. more: how many matched but are not in hits. */
+export function findEvents(events: Listed[], q: string, now: number): { hits: Listed[]; more: number; asked: boolean; top: boolean } {
   const ws = words(q), ask = ws.some((w) => ASK.has(w)), when = ws.filter((w) => NOW.has(w) || TODAY.has(w));
   const free = ws.includes("free");
   const terms = ws.filter((w) => w !== "free" && !ASK.has(w) && !NOW.has(w) && !TODAY.has(w) && !FILL.has(w));
+  const perk = free ? (Object.keys(TREATS) as Perk[]).find((p) => terms.some((w) => TREATS[p]!.has(w))) : undefined;
+  const others = perk && terms.filter((w) => !TREATS[perk]!.has(w));
   const asked = ask || ((free || when.length > 0) && !terms.length);
   // a letter or two finds rooms and buildings, not every event with such a word
-  if (!asked && (!terms.length || terms.join("").length < 3)) return { hits: [], more: 0, asked };
+  if (!asked && (!terms.length || terms.join("").length < 3)) return { hits: [], more: 0, asked, top: false };
   const found = groupDates(events.filter((e) => {
-    if (asked && when.length && !(when.some((w) => NOW.has(w)) ? isOn(e, now) : isToday(e, now))) return false;
-    if (free && !isFree(e)) return false;
-    if (!terms.length) return true;
+    if ((asked || perk) && when.length && !(when.some((w) => NOW.has(w)) ? isOn(e, now) : isToday(e, now))) return false;
+    const treat = !!perk && !!e.perks?.includes(perk);
+    if (free && !treat && !isFree(e)) return false;
     const all = words([e.title, e.host, e.place, ...e.tags, FEEDS.find((f) => f.id === e.feed)?.also ?? ""].join(" "));
     // run-together and short names ("compsci", "machall", "akcse") only in a club's or place's: over a whole title "math" is in "Martial Arts | Training"
     const names = [words(e.host), words(e.place)];
-    return terms.every((t) => all.some((w) => w === t || (t.length > 1 && w.startsWith(t))) || names.some((n) => termScore(t, n) > 0));
+    return (treat ? others! : terms).every((t) => all.some((w) => w === t || (t.length > 1 && w.startsWith(t))) || names.some((n) => termScore(t, n) > 0));
   })).sort((a, b) => +isOn(b, now) - +isOn(a, now) || (isOn(a, now) ? goneAt(a) - goneAt(b) : a.start - b.start));
   const hits = found.slice(0, !asked ? FEW : terms.length || when.length || free ? undefined : MOST);
-  return { hits, more: found.length - hits.length, asked };
+  return { hits, more: found.length - hits.length, asked, top: !!perk && hits.length > 0 };
 }
 
 /** The place in a few words for a row: as typed, "Off campus" told where known. */
