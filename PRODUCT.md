@@ -104,6 +104,7 @@ Real data only: campus buildings, floor plans, rooms and graphs under `data/`. T
 3. Phone first, then desktop, then dev tools.
 4. Never invent places, routes or facts; say plainly when data is missing.
 5. Natural things (lawns, trees, water, snow, rock) never sit in a repeating or predictable pattern, at any zoom.
+6. A feature opens on now: live, a fact about today, or a guess for now marked as one. With nothing on, it says so; it never opens on a later day, such as the first day of classes. The next day with something on is a tap away, as a fact from the schedule.
 
 ## Accessibility & Inclusion
 

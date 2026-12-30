@@ -1,4 +1,4 @@
-// On a building's card, one of its folded sections: the classes probably or maybe in it, with the odds (where.ts), today's on now or still to come, else the next day's with any.
+// On a building's card, one of its folded sections: the classes probably or maybe in it, with the odds (where.ts), today's on now or still to come. With none left today it says so, and the next day's with any are inside.
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
@@ -55,9 +55,10 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
   );
   return (
     // closed at first: the card's own facts (hours, what's inside) come before a guess, and the hint says how much is in here
-    <Fold value="classes" icon={GraduationCap} hue="blue" title={`Classes ${today ? "today" : `on ${day(date)}`}`}
-      hint={<>{on > 0 && `${on} on now, `}<Guess>{likely.length ? `${likely.length} probably here${maybe.length ? `, ${maybe.length} maybe` : ""}` : `${count(maybe.length)} maybe here`}</Guess></>}>
+    <Fold value="classes" icon={GraduationCap} hue="blue" title={today ? "Classes today" : "Classes here"}
+      hint={!today ? "None now" : <>{on > 0 && `${on} on now, `}<Guess>{likely.length ? `${likely.length} probably here${maybe.length ? `, ${maybe.length} maybe` : ""}` : `${count(maybe.length)} maybe here`}</Guess></>}>
       <VStack gap={1} paddingBlock={2}>
+        {!today && <Text>{`Next in the schedule: ${day(date)}`}</Text>}
         <Text type="supporting">{`Classes and times are from the schedule; that they meet here is a guess. % is how often guesses like it were right in past terms.${list.some((x) => x.or) ? ` ${UNTRIED}` : ""}`}</Text>
         <List density="compact" edge="flush">{top.slice(0, FIRST).map(row)}</List>
         {top.length > FIRST && (

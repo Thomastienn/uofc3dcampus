@@ -20,6 +20,7 @@ Preconditions: baseline.
 - **Search.** `$U open ''`, `$U fill "$SB" 'MacEwan Student Centre'`, `$U see 'MSC 53V'`, `$U click button 'MacEwan Student Centre MSC · Centre for Career & Personal Development · 126 m'`, `$U see 'What’s inside'`. The card says `MSC · 5 floors`, `Open until 22:00`; `402 Collegiate Blvd NW` starts the hint of `More about this building`.
 - **Pick a floor.** `$U proof buildings-before`, `$U click button 'Floor 03'`, `$U see 'MSC · Floor 03 · 5 floors'`, `$U proof buildings-floor`. The picture shows floor 03's rooms (3xx numbers), and `03` is highlighted.
 - **Link.** `$U open '?b=MSC&floor=3'`, `$U see 'MSC · Floor 03 · 5 floors'`.
+- **Classes with none on.** `$U open '?b=ST&time=14:00&date=2026-12-30'`, `$U see 'None now'`. The fold is `Classes here`; opened, it starts with `Next in the schedule: Jan 11`. On `date=2027-01-19` it is `Classes today`.
 
 ## Gotchas
 
