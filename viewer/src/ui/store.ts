@@ -11,6 +11,7 @@ import type { Prefs } from "../route/nav";
 import type { RouteOption } from "../route/options.ts";
 import type { GroundLine } from "../route/ground.ts";
 import type { Step } from "../route/steps.ts";
+import type { Way } from "../route/tune/effect.ts";
 import type { Stage } from "../route/walkthrough/walk.ts";
 import { BEST, type OutdoorMode, type Pace } from "../route/prefs.ts";
 import { asked, CLOCK, type Clock, type Season, type Theme } from "../life/clock.ts";
@@ -123,9 +124,10 @@ export interface UIState {
    *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last; `passed`: those of them it neither starts nor stops in.
    *  `ground`: what OpenStreetMap (fetched on `groundDay`) says of the walk outside (route/ground.ts).
    *  `steps`: the way in words; `guess`: the doors on it that stand where nothing draws one, in words (route/steps.ts); `short`: it uses the corridor nearest a room no way is mapped to (route/nav.ts).
-   *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts). */
+   *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts).
+   *  `best`: the way Best takes there, `same` when it is this one (route/tune/effect.ts says how they differ); null when not looked for, as with several stops. */
   route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: string; unsure?: string; emergency?: number; ground?: GroundLine[]; groundDay?: string; via?: string; alts?: RouteAlt[];
-    areas?: string[]; warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; passed?: string[]; stuck?: boolean; steps?: Step[]; guess?: string; short?: boolean } | null;
+    areas?: string[]; warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; passed?: string[]; stuck?: boolean; steps?: Step[]; guess?: string; short?: boolean; best?: (Way & { same: boolean }) | null } | null;
   /** Buildings the route goes round, as the user picked; forgotten with the route or a new destination (route/tune/around.ts). */
   around: string[];
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */

@@ -21,7 +21,6 @@ import { FindingGroups } from "../findings/FindingGroups";
 import { foundSources } from "../findings/found";
 import { officeSources } from "../findings/OfficeLine";
 import { inHand, useFound } from "../findings/useFound";
-import { DiscordFold } from "../discord/DiscordFold";
 import { Fold } from "../ui/card/Fold";
 import { Guess } from "../ui/card/Guess";
 import { Header, size } from "../ui/Header";
@@ -160,7 +159,6 @@ export function CoursePanel({ course, onClose, onOpen: open, onPerson }: { cours
               <CourseOutlines key={`outlines ${term?.id}`}outlines={file!.outlines?.[number]} file={grading} subject={subject} number={number} term={term?.name} />
               {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
               {studyNow && study}
-              {term && <DiscordFold key={term.id} course={code} term={term.id} />}
               <Fold value="more" icon={Info} title="More about this course" hint={`${min === max ? min : `${min} to ${max}`} units`}>
                 <VStack gap={3}>
                   {about.map((p, i) => <Text key={i}>{p}</Text>)}

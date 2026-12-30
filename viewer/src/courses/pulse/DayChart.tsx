@@ -1,7 +1,11 @@
 // A day in half hours, a bar each, with one slider over them: a tap, a drag and the arrow keys all pick a time.
 import { Button } from "@astryxdesign/core/Button";
+import type { ISODateString } from "@astryxdesign/core/Calendar";
+import { DateInput } from "@astryxdesign/core/DateInput";
 import { useSyncExternalStore, type CSSProperties } from "react";
+import type { AcademicDates } from "../../campus/facts/hours/academic";
 import { BUSY } from "../../campus/modes/mapModes";
+import { onDay, type Busy } from "./busy";
 import { busy, type Time } from "./live";
 import { clock, dayName, OPENS } from "./pulse";
 import "./pulse.css";
@@ -27,9 +31,17 @@ export function DayChart({ bars, i, now, value, text, guess, onPick }: { bars: {
   );
 }
 
-/** Back from a picked time to now, or, on a day with no classes, on to the `next` that has some. */
-export function OtherDay({ next, today }: { next: Time | null; today: string }) {
+/** Any day from today to the last the guess is for; no `file`, no guess. Beside it, back from a picked time to now, or, on a day with
+ *  no classes, on to the `next` that has some. */
+export function OtherDay({ file, dates, next, today }: { file: Busy | null; dates: AcademicDates | null; next: Time | null; today: string }) {
   const { picked } = useSyncExternalStore(busy.subscribe, busy.get);
+  const pick = (date?: string) => busy.pick(file && date && date !== today ? onDay(file, dates, date, picked?.slot) : null);
+  return <>
+    {file && file.to > today && <DateInput label="Day" isLabelHidden size="sm" format="date_weekday" value={(picked?.date ?? today) as ISODateString} min={today as ISODateString} max={file.to as ISODateString} onChange={pick} />}
+    <Shortcut next={next} today={today} picked={picked} />
+  </>;
+}
+function Shortcut({ next, today, picked }: { next: Time | null; today: string; picked: Time | null }) {
   if (picked) return <Button size="sm" variant="secondary" label="Back to now" onClick={() => busy.pick(null)} />;
   return next && next.date !== today && <Button size="sm" variant="secondary" label={`See ${dayName(next.date)}`} tooltip="The next weekday with classes" onClick={() => busy.pick(next)} />;
 }

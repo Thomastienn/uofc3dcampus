@@ -18,7 +18,8 @@ const set = (patch: Partial<typeof state>) => {
 export const timeText = (t: Time | null) => (t ? `${t.date}.${t.slot}` : "");
 export function readTime(text = ""): Time | null {
   const [, date, slot] = /^(\d{4}-\d\d-\d\d)\.(\d\d?)$/.exec(text) ?? [];
-  return date && +slot < 48 ? { date, slot: +slot } : null;
+  const t = Date.parse(`${date}T00:00Z`), real = !Number.isNaN(t) && new Date(t).toISOString().startsWith(date); // not Feb 31
+  return real && +slot < 48 ? { date, slot: +slot } : null;
 }
 
 export const busy = {

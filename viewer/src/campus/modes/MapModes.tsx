@@ -8,7 +8,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Armchair, Building2, CalendarDays, CircleParking, DoorOpen, Footprints, Gauge, GraduationCap, History, LampDesk, LocateFixed, Map, Maximize, Mountain, Navigation2, Toilet, Utensils, Workflow, Zap, type LucideIcon } from "lucide-react";
+import { Armchair, Building2, CalendarDays, Car, CircleParking, DoorOpen, Gauge, GraduationCap, History, LampDesk, LocateFixed, Map, Maximize, Mountain, Navigation2, Toilet, Utensils, Workflow, Zap, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { loadIndex } from "../../findings/load";
 import { meet } from "../../route/meet/live";
@@ -54,7 +54,7 @@ export function MapModes({ s, weather, warnings, onHide, button }: { s: UIState;
         </Fold>
         <VStack gap={touch ? 0 : 2} role="group" aria-label="With any mode">
           {extra("Past years", noPast, History, s.year !== null, pastYears, !!noPast)}
-          {extra("Busy spots", s.layers.counts ? "Street counts. “~” is our guess of walks." : undefined, Footprints, s.layers.counts, (on) => actions.setLayer("counts", on))}
+          {extra("Traffic counts", s.layers.counts ? "Counted by the City, not live" : undefined, Car, s.layers.counts, (on) => actions.setLayer("counts", on))}
           {(s.gps.on || s.gps.fixed) && extra("My location", meet.tracking() ? "Off stops live sharing too" : undefined, LocateFixed, true, actions.locateOff)}
           {touch && extra("Turn with my phone", undefined, Navigation2, s.headingUp, actions.turnWithPhone)}
         </VStack>

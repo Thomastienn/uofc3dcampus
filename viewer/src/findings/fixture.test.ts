@@ -28,5 +28,5 @@ export const fixture = (buildings: string[]): FindingsFile[] => [
     { id: "aed-ms", kind: "aed", name: "AED, Math Sciences", building: "MS", findings: [] },
     { id: "phone-1", kind: "help-phone", name: "Help phone 1", at: [51.0785, -114.13], findings: [] },
   ] }),
-  file("counts", "Street counts", { spots: [{ id: "count-1", kind: "street-count", name: "Made-up Dr at Example Gate", at: [51.079, -114.133], findings: [{ key: "vehicles", label: "Vehicles on a weekday", value: 12345, unit: "a day", mark: "fact", sources: ["b"], asOf: "2022" }] }] }),
+  file("counts", "Street counts", { spots: [{ id: "count-1", kind: "street-count", name: "Made-up Dr at Example Gate", at: [51.079, -114.133], findings: [{ key: "vehicles", label: "Vehicles on a weekday", value: 12345, unit: "vehicles", mark: "fact", sources: ["b"], asOf: "2022" }] }] }),
 ];
