@@ -1,8 +1,8 @@
 // How much each part of the overlay shows before anyone taps or scrolls: a picture and a count of words, controls and lines, on a phone and on a desktop.
-// node viewer/scripts/first-look.mjs <app url> <out dir> [<name>...]        needs a server (dev-up.sh); PHONE=1 or PHONE=0: only that width; TABS=3: pages at once
+// node viewer/scripts/first-look.mjs <app url> <out dir> [<name>...]        needs a server (dev-up.sh); PHONE=1 or PHONE=0: only that width, so both can run at once; TABS=3: pages at once
 // node viewer/scripts/first-look.mjs --compare <before dir> <after dir>     the counts side by side
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 /** name: [url suffix, ...steps]. A step is a button's name to press, or { type } for the search field, { focus: true } for a tap on it. */
@@ -30,7 +30,8 @@ const SURFACES = {
   route: ["from=MS%20211&to=ST%20140"],
   "route-options": ["from=MS%20211&to=ST%20140", "Route options"],
   "route-far": ["from=MS%20211&to=OO%20100"],
-  walk: ["from=MS%20211&to=ST%20140", "Show me the way"],
+  walk: ["from=MS%20211&to=OO%20100", "Show me the way"],
+  arrived: ["from=MS%20211&to=ST%20140", "Show me the way"],
   layers: ["", "Layers"],
   "mode-open": ["", "Layers", "Open now"],
   "mode-busy": ["", "Layers", "How busy"],
@@ -80,8 +81,12 @@ const [url, out, ...only] = process.argv.slice(2);
 if (!out) { console.error(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 3).join("\n")); process.exit(2); }
 mkdirSync(out, { recursive: true });
 if (!process.env.LOCKED) { // one of shot.sh's two browser slots, as this machine runs no more than two at once
-  const { status } = spawnSync("flock", [`${process.env.XDG_RUNTIME_DIR ?? "/tmp"}/campusfinder-shot.1`, process.execPath, ...process.argv.slice(1)], { stdio: "inherit", env: { ...process.env, LOCKED: "1" } });
-  process.exit(status ?? 1);
+  const TAKEN = 75;
+  for (let slot = 1; ; slot = 3 - slot) {
+    const { status } = spawnSync("flock", ["-n", "-E", `${TAKEN}`, `${process.env.XDG_RUNTIME_DIR ?? "/tmp"}/campusfinder-shot.${slot}`, process.execPath, ...process.argv.slice(1)], { stdio: "inherit", env: { ...process.env, LOCKED: "1" } });
+    if (status !== TAKEN) process.exit(status ?? 1);
+    if (slot === 2) spawnSync("sleep", ["1"]);
+  }
 }
 // where dev-up.sh links it
 const { default: puppeteer } = await import(createRequire(new URL("../../city/web/x.js", import.meta.url)).resolve("puppeteer-core"));
@@ -126,9 +131,15 @@ const press = (name) => {
   hit.click();
   return true;
 };
-const sheetTop = () => { const s = document.querySelector(".astryx-bottom-sheet"); return s?.checkVisibility() ? s.getBoundingClientRect().top : null; };
-const settled = async (p) => { // nothing in the overlay has changed for 0.6 s
-  await p.waitForFunction(() => { const t = (document.querySelector(".overlay")?.innerText ?? "") + document.querySelectorAll("dialog[open]").length, now = performance.now(); if (window.__t !== t) { window.__t = t; window.__at = now; } return now - window.__at > 600; }, { timeout: 25000, polling: 100 }).catch(() => {});
+/** Runs in the page: where a phone's sheet starts; null without one, and under a menu or a dialog, which would take the tap. */
+const sheetTop = () => {
+  const s = document.querySelector(".astryx-bottom-sheet");
+  if (!s?.checkVisibility()) return null;
+  const { top } = s.getBoundingClientRect(), hit = document.elementFromPoint(innerWidth / 2, top + 12), over = hit?.closest("[popover]:popover-open, dialog[open]");
+  return s.contains(hit) && (!over || over.contains(s)) ? top : null;
+};
+const settled = async (p, most) => { // the overlay is there and nothing in it has changed for 0.6 s
+  await p.waitForFunction(() => { const said = document.querySelector(".overlay")?.innerText.trim(), t = said + document.querySelectorAll("dialog[open]").length, now = performance.now(); if (window.__t !== t) { window.__t = t; window.__at = now; } return said && now - window.__at > 600; }, { timeout: most, polling: 100 }).catch(() => {});
 };
 
 const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: true, protocolTimeout: 120000, args: ["--use-angle=vulkan", "--ignore-gpu-blocklist", "--enable-gpu", "--no-first-run", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"] });
@@ -139,13 +150,13 @@ let next = 0;
 const tab = async () => {
   const ctx = await b.createBrowserContext(); // its own storage, and the files of the page before
   for (let j = jobs[next++]; j; j = jobs[next++]) {
-    const p = await ctx.newPage(), key = `${j.n}.${j.v}`, [suffix, ...steps] = SURFACES[j.n];
+    const p = await ctx.newPage(), key = `${j.n}.${j.v}`, [suffix, ...steps] = SURFACES[j.n], most = j.n === "walk" ? 2500 : 25000; // a walk never stands still
     try {
       await p.evaluateOnNewDocument(() => localStorage.clear());
       await p.setViewport(j.view);
       await p.goto(`${url}/?${[suffix, j.view.q, "quality=verylow", "time=13:00", "date=2027-01-13", "weather=-5"].filter(Boolean).join("&")}`, { timeout: 90000 });
       await p.waitForFunction("document.documentElement.dataset.ready", { timeout: 100000, polling: 100 });
-      await settled(p);
+      await settled(p, most);
       for (const s of steps) {
         if (typeof s === "string") {
           if (!(await p.waitForFunction(press, { timeout: 8000, polling: 200 }, s).then(() => true, () => false))) throw new Error(`no "${s}"`);
@@ -153,7 +164,7 @@ const tab = async () => {
           await p.click(".overlay input");
           if (s.type) await p.keyboard.type(s.type, { delay: 10 });
         }
-        await settled(p);
+        await settled(p, most);
       }
       counts[key] = await p.evaluate(count);
       await p.screenshot({ path: `${out}/${key}.jpg`, type: "jpeg", quality: 82 });
@@ -161,7 +172,7 @@ const tab = async () => {
       const top = j.v === "phone" ? await p.evaluate(sheetTop) : null;
       if (top !== null) {
         await p.touchscreen.tap(j.view.width / 2, top + 12);
-        await settled(p);
+        await settled(p, most);
         await new Promise((r) => setTimeout(r, 500));
         counts[`${j.n}.up`] = await p.evaluate(count);
         await p.screenshot({ path: `${out}/${j.n}.up.jpg`, type: "jpeg", quality: 82 });
@@ -172,6 +183,8 @@ const tab = async () => {
 };
 await Promise.all(Array.from({ length: +(process.env.TABS ?? 3) }, tab));
 await b.close();
-writeFileSync(`${out}/counts.json`, JSON.stringify(Object.fromEntries(Object.entries(counts).sort()), null, 1));
+// beside what an earlier run left there, such as the other width's
+const kept = existsSync(`${out}/counts.json`) ? JSON.parse(readFileSync(`${out}/counts.json`, "utf8")) : {};
+writeFileSync(`${out}/counts.json`, JSON.stringify(Object.fromEntries(Object.entries({ ...kept, ...counts }).sort()), null, 1));
 for (const [k, c] of Object.entries(counts).sort()) console.log(k.padEnd(28), String(c.words).padStart(4), "words", String(c.controls).padStart(3), "controls", String(c.lines).padStart(3), "lines");
 if (failed.length) console.log(`FAILED\n${failed.join("\n")}`);
