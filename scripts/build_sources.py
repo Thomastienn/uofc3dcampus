@@ -33,6 +33,7 @@ LOCAL = "The day is in {}, which is not committed."
 CREDITED = {
     "map_layers.json": "fetch_map_layers.py",
     "amenities.json": "fetch_amenities.py",
+    "lockers.json": "fetch_lockers.py",
     "places.json": "fetch_places.py",
     "facilities.json": "fetch_facilities.py",
     "courses.json": "fetch_courses.py",

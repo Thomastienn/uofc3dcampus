@@ -1,4 +1,4 @@
-// Campus places search lists by category: food, shops, ATMs, recreation, services, student clubs, vending, study spots, theatres, emergency
+// Campus places search lists by category: food, shops, ATMs, recreation, services, student clubs, vending, lockers, study spots, theatres, emergency
 // equipment and outdoor spots (data/places.json), and the residences, art and sports fields (their exterior models, poi.ts). Pure (no DOM, no three.js) so it can be tested.
 import { siteOf } from "../../campus/sites.ts";
 import type { PoiRef } from "../../ui/store.ts";
@@ -7,7 +7,7 @@ import type { Credit } from "./amenities.ts";
 export const PLACE_LABELS = {
   food: "Food", cafe: "Café", shop: "Shop", atm: "ATM or bank", gym: "Fitness and recreation",
   service: "Student service", club: "Student club", vending: "Vending", study: "Study spot", residence: "Residence",
-  microwave: "Microwave", venue: "Theatre", emergency: "Emergency equipment", outdoor: "Outdoor spot", art: "Public art", sport: "Sports",
+  microwave: "Microwave", locker: "Lockers", venue: "Theatre", emergency: "Emergency equipment", outdoor: "Outdoor spot", art: "Public art", sport: "Sports",
 } as const;
 export type PlaceKind = keyof typeof PLACE_LABELS;
 export const isPlace = (p: PoiRef) => p.kind in PLACE_LABELS;
@@ -77,7 +77,7 @@ export const WORDS: Record<string, PlaceKind[]> = {
   breakfast: ["food", "cafe"], dinner: ["food", "cafe"], supper: ["food", "cafe"], meal: ["food", "cafe"], cafeteria: ["food", "cafe"], hungry: ["food", "cafe"], snack: ["food", "cafe", "vending"],
   coffee: ["cafe"], cafe: ["cafe"], atm: ["atm"], bank: ["atm"], cash: ["atm"],
   shop: ["shop"], store: ["shop"], shopping: ["shop"], gym: ["gym"], gymnasium: ["gym"], fitness: ["gym"], recreation: ["gym"], workout: ["gym"], exercise: ["gym"],
-  microwave: ["microwave"], service: ["service"], club: ["club"], vending: ["vending"], "vending machine": ["vending"],
+  microwave: ["microwave"], locker: ["locker"], "rent a locker": ["locker"], service: ["service"], club: ["club"], vending: ["vending"], "vending machine": ["vending"],
   residence: ["residence"], dorm: ["residence"], rez: ["residence"], housing: ["residence"],
   theatre: ["venue"], theater: ["venue"], concert: ["venue"], emergency: ["emergency"], "first aid": ["emergency"],
   outdoors: ["outdoor"], picnic: ["outdoor"], art: ["art"], sculpture: ["art"], statue: ["art"], sports: ["sport"], field: ["sport"],

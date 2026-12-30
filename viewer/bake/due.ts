@@ -102,6 +102,9 @@ export const SOURCES: Source[] = [
   { id: "page_facts", group: "map", files: ["page_facts.json", "findings/{units,labs}.json", "parking.json"], days: 7, minutes: 30, mayEmpty: ["now", "since", "gone"],
     run: ["python3 scripts/fetch_page_facts.py", "python3 scripts/build_units.py", "python3 scripts/fetch_parking.py --offline"],
     reads: (d) => { const f = d.read("page_facts.json"); return [{ read: f.fetched }, ...[f.pages, f.whole].flatMap((of) => Object.entries<{ read: string }>(of)).map(([url, p]) => ({ of: url, read: p.read, days: 90 }))]; } },
+  // before places, which are made with its banks: no `needs`, so that places are still read when the Students' Union does not answer
+  { id: "lockers", group: "map", files: ["lockers.json"], days: 7, run: ["python3 scripts/fetch_lockers.py"], minutes: 5,
+    reads: (d) => [{ read: d.read("lockers.json").read }] }, // the offer and the prices change by term
   { id: "places", group: "map", files: ["osm_pois.json", "places.json"], days: 7, run: ["python3 scripts/osm_places.py", "python3 scripts/fetch_places.py"], minutes: 15,
     reads: (d) => [{ read: credited(d, "places.json").at(-1) }] }, // the newest: the other days are of the pages in page_facts.json, whose new values it takes
   { id: "map_layers", group: "map", files: ["map_layers.json", "amenities.json", "parking.json", "loops.json"], days: 30, minutes: 15,

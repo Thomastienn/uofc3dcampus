@@ -183,6 +183,26 @@
    "fetched": "2026-12-17"
   },
   {
+   "name": "Students' Union, UCalgary: locker map",
+   "url": "https://www.google.com/maps/d/viewer?mid=1tcbVEZL8OE4_cA5kDnHFDYQ9nUHwWHg",
+   "gives": [
+    "Locker banks"
+   ],
+   "script": "scripts/fetch_lockers.py",
+   "licence": null,
+   "fetched": "2026-12-30"
+  },
+  {
+   "name": "Students' Union, UCalgary: Lockers",
+   "url": "https://su.ucalgary.ca/programs-services/student-programs/lockers/",
+   "gives": [
+    "Locker prices, dates and rules"
+   ],
+   "script": "scripts/fetch_lockers.py",
+   "licence": null,
+   "fetched": "2026-12-30"
+  },
+  {
    "name": "University of Calgary Interactive Map (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
    "gives": [
@@ -190,7 +210,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-29"
+   "fetched": "2026-12-30"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -200,7 +220,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": "ODbL 1.0",
-   "fetched": "2026-12-29"
+   "fetched": "2026-12-30"
   },
   {
    "name": "University of Calgary Food Services",
@@ -291,7 +311,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-29"
+   "fetched": "2026-12-30"
   },
   {
    "name": "UCalgary Libraries: Hours",

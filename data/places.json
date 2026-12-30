@@ -5,13 +5,13 @@
    "what": "Campus map points",
    "source": "University of Calgary Interactive Map (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
-   "read": "2026-12-29"
+   "read": "2026-12-30"
   },
   {
    "what": "OpenStreetMap points",
    "source": "© OpenStreetMap contributors, ODbL",
    "url": "https://www.openstreetmap.org/copyright",
-   "read": "2026-12-29"
+   "read": "2026-12-30"
   },
   {
    "what": "Food outlets",
@@ -65,7 +65,7 @@
    "what": "Study spots: seats and type",
    "source": "UCalgary Interactive Map: Study Spaces layer",
    "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer",
-   "read": "2026-12-29"
+   "read": "2026-12-30"
   },
   {
    "what": "Library service desk floor",
@@ -654,6 +654,12 @@
    "source": "A student on Reddit (r/UCalgary), April 2024",
    "url": "https://www.reddit.com/r/UCalgary/comments/1c9o0an/",
    "read": "2026-12-29"
+  },
+  {
+   "what": "Locker banks",
+   "source": "Students' Union, UCalgary: locker map",
+   "url": "https://www.google.com/maps/d/viewer?mid=1tcbVEZL8OE4_cA5kDnHFDYQ9nUHwWHg",
+   "read": "2026-12-30"
   }
  ],
  "places": [
@@ -11600,6 +11606,318 @@
     "leisure": "garden",
     "name": "University of Calgary Community Garden"
    }
+  },
+  {
+   "id": "lockers-arts-building-and-parkade-6th-floor",
+   "name": "Lockers (Arts Building and Parkade, 6th floor)",
+   "kind": "locker",
+   "b": "AB",
+   "floorId": "AB/F06",
+   "room": null,
+   "x": -19.8,
+   "z": 278.6,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "210 for sculpture, 95 for portfolio"
+  },
+  {
+   "id": "lockers-arts-building-and-parkade-7th-floor",
+   "name": "Lockers (Arts Building and Parkade, 7th floor)",
+   "kind": "locker",
+   "b": "AB",
+   "floorId": "AB/F07",
+   "room": null,
+   "x": -10.8,
+   "z": 295.0,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "126 for portfolio"
+  },
+  {
+   "id": "lockers-craigie-hall-block-f-basement",
+   "name": "Lockers (Craigie Hall Block F, basement)",
+   "kind": "locker",
+   "b": "CHF",
+   "floorId": "CHF/FB1",
+   "room": null,
+   "x": -54.9,
+   "z": 111.6,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "56 assorted, for music students"
+  },
+  {
+   "id": "lockers-craigie-hall-block-f-2nd-floor",
+   "name": "Lockers (Craigie Hall Block F, 2nd floor)",
+   "kind": "locker",
+   "b": "CHF",
+   "floorId": "CHF/F02",
+   "room": null,
+   "x": -50.4,
+   "z": 118.5,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "20 assorted, for music students"
+  },
+  {
+   "id": "lockers-craigie-hall-block-e-basement",
+   "name": "Lockers (Craigie Hall Block E, basement)",
+   "kind": "locker",
+   "b": "CHE",
+   "floorId": "CHE/FB1",
+   "room": null,
+   "x": -19.9,
+   "z": 166.0,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "3 assorted, for music students"
+  },
+  {
+   "id": "lockers-craigie-hall-block-e-2nd-floor",
+   "name": "Lockers (Craigie Hall Block E, 2nd floor)",
+   "kind": "locker",
+   "b": "CHE",
+   "floorId": "CHE/F02",
+   "room": null,
+   "x": -13.7,
+   "z": 174.1,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "54 large"
+  },
+  {
+   "id": "lockers-craigie-hall-block-c-basement",
+   "name": "Lockers (Craigie Hall Block C, basement)",
+   "kind": "locker",
+   "b": "CHC",
+   "floorId": "CHC/FB1",
+   "room": null,
+   "x": 64.7,
+   "z": 149.7,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "357 small"
+  },
+  {
+   "id": "lockers-education-classroom-block-basement",
+   "name": "Lockers (Education Classroom Block, basement)",
+   "kind": "locker",
+   "b": "EDC",
+   "floorId": "EDC/FB1",
+   "room": null,
+   "x": 229.1,
+   "z": 121.8,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "39 small"
+  },
+  {
+   "id": "lockers-education-classroom-block-2nd-floor",
+   "name": "Lockers (Education Classroom Block, 2nd floor)",
+   "kind": "locker",
+   "b": "EDC",
+   "floorId": "EDC/F02",
+   "room": null,
+   "x": 241.3,
+   "z": 143.2,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "156 small"
+  },
+  {
+   "id": "lockers-kinesiology-block-a-basement",
+   "name": "Lockers (Kinesiology Block A, basement)",
+   "kind": "locker",
+   "b": "KNA",
+   "floorId": "KNA/FB1",
+   "room": null,
+   "x": -224.8,
+   "z": 63.9,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "127 large"
+  },
+  {
+   "id": "lockers-professional-faculties-main-floor",
+   "name": "Lockers (Professional Faculties, main floor)",
+   "kind": "locker",
+   "b": "PF",
+   "floorId": "PF/F01",
+   "room": null,
+   "x": 195.7,
+   "z": 63.2,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "360 large"
+  },
+  {
+   "id": "lockers-professional-faculties-2nd-floor",
+   "name": "Lockers (Professional Faculties, 2nd floor)",
+   "kind": "locker",
+   "b": "PF",
+   "floorId": "PF/F02",
+   "room": null,
+   "x": 209.3,
+   "z": 83.4,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "148 large"
+  },
+  {
+   "id": "lockers-murray-fraser-hall-2nd-floor",
+   "name": "Lockers (Murray Fraser Hall, 2nd floor)",
+   "kind": "locker",
+   "b": "MFH",
+   "floorId": "MFH/F02",
+   "room": null,
+   "x": 118.8,
+   "z": 100.6,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "28 large"
+  },
+  {
+   "id": "lockers-murray-fraser-hall-1st-floor",
+   "name": "Lockers (Murray Fraser Hall, 1st floor)",
+   "kind": "locker",
+   "b": "MFH",
+   "floorId": "MFH/F01",
+   "room": null,
+   "x": 110.0,
+   "z": 89.2,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "20 large"
+  },
+  {
+   "id": "lockers-kinesiology-block-a-main-floor",
+   "name": "Lockers (Kinesiology Block A, main floor)",
+   "kind": "locker",
+   "b": "KNA",
+   "floorId": "KNA/F01",
+   "room": null,
+   "x": -218.6,
+   "z": 74.7,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "162 small"
+  },
+  {
+   "id": "lockers-kinesiology-block-a-2nd-floor",
+   "name": "Lockers (Kinesiology Block A, 2nd floor)",
+   "kind": "locker",
+   "b": "KNA",
+   "floorId": "KNA/F02",
+   "room": null,
+   "x": -211.6,
+   "z": 84.7,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "32 small"
+  },
+  {
+   "id": "lockers-social-sciences-basement",
+   "name": "Lockers (Social Sciences, basement)",
+   "kind": "locker",
+   "b": "SS",
+   "floorId": "SS/FB1",
+   "room": null,
+   "x": 215.6,
+   "z": -139.8,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "654 small"
+  },
+  {
+   "id": "lockers-science-theatres-basement",
+   "name": "Lockers (Science Theatres, basement)",
+   "kind": "locker",
+   "b": "ST",
+   "floorId": "ST/FB1",
+   "room": null,
+   "x": 167.6,
+   "z": -194.9,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "665 small"
+  },
+  {
+   "id": "lockers-science-theatres-main-floor",
+   "name": "Lockers (Science Theatres, main floor)",
+   "kind": "locker",
+   "b": "ST",
+   "floorId": "ST/F01",
+   "room": null,
+   "x": 174.1,
+   "z": -178.1,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "48 large, 895 small"
+  },
+  {
+   "id": "lockers-science-b-main-floor",
+   "name": "Lockers (Science B, main floor)",
+   "kind": "locker",
+   "b": "SB",
+   "floorId": "SB/F01",
+   "room": null,
+   "x": 61.2,
+   "z": -179.1,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "120 small"
+  },
+  {
+   "id": "lockers-science-a-main-floor",
+   "name": "Lockers (Science A, main floor)",
+   "kind": "locker",
+   "b": "SA",
+   "floorId": "SA/F01",
+   "room": null,
+   "x": 117.2,
+   "z": -125.6,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "269 small"
+  },
+  {
+   "id": "lockers-engineering-block-g-main-floor",
+   "name": "Lockers (Engineering Block G, main floor)",
+   "kind": "locker",
+   "b": "ENG",
+   "floorId": "ENG/F01",
+   "room": null,
+   "x": -139.9,
+   "z": -256.4,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "573 small"
+  },
+  {
+   "id": "lockers-engineering-block-e-main-floor",
+   "name": "Lockers (Engineering Block E, main floor)",
+   "kind": "locker",
+   "b": "ENE",
+   "floorId": "ENE/F1",
+   "room": null,
+   "x": -173.7,
+   "z": -205.6,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "208 small (square)"
+  },
+  {
+   "id": "lockers-mathematical-sciences-main-floor",
+   "name": "Lockers (Mathematical Sciences, main floor)",
+   "kind": "locker",
+   "b": "MS",
+   "floorId": "MS/F01",
+   "room": null,
+   "x": 170.1,
+   "z": -229.8,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "473 small"
   }
  ]
 }

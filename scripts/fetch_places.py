@@ -15,6 +15,7 @@ x, z are world metres in the viewer's frame. precision, best first:
 - point: a map or OSM point inside the main campus grounds or a UCalgary building. floorId only when a source states the floor.
 - building: the building's centre from data/layout.json, or a residence's middle for its laundry (places_list.py LAUNDRY) or lounge.
 A place with none of the three is dropped.
+Last come the Students' Union's locker banks (kind "locker"), from data/lockers.json: refresh that first (fetch_lockers.py).
 credits: each source with the day it was read; a place's "source" is the "what" of its credit.
 """
 
@@ -31,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nav_geometry import to_world as page_to_world  # noqa: E402  page points -> world, same as the viewer
 from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS, arcgis, building_at, footprints, match_room  # noqa: E402
+from fetch_lockers import places as locker_places  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
 from osm_places import osm_entries  # noqa: E402
 import page_facts  # noqa: E402
@@ -225,6 +227,9 @@ def main():
         if said := tip(p["id"], p["name"]):
             p["tip"] = said
     notes += [f"tip with no place: {pid}" for pid in TIPS.keys() - {p["id"] for p in places}]
+    lockers, credit = locker_places()  # with their own ids
+    places += lockers
+    credits.append(credit)
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
     doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "note", "tip", "osm", "picked", "attrs") if k in p} for p in places]}
     (DATA / "places.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")

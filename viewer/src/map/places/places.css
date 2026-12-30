@@ -1,5 +1,5 @@
 /* Campus place and residence tags (places.ts): a marker disc per kind on the .tag.poi chip of campus/tags.css, which loads first.
-   Icons are lucide's utensils, coffee, shopping-bag, banknote, dumbbell, info, users, cup-soda, bed, drama, chart-no-axes-column, heart-pulse, trees, palette and trophy, as in search results. */
+   Icons are lucide's utensils, coffee, shopping-bag, banknote, dumbbell, info, users, cup-soda, lock-keyhole, bed, drama, chart-no-axes-column, heart-pulse, trees, palette and trophy, as in search results. */
 .tag.food {
   --poi: var(--color-icon-orange);
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2'/%3E%3Cpath d='M7 2v20'/%3E%3Cpath d='M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'/%3E%3C/svg%3E");
@@ -32,6 +32,10 @@
 .tag.vending {
   --poi: var(--color-icon-pink);
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8'/%3E%3Cpath d='M5 8h14'/%3E%3Cpath d='M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0'/%3E%3Cpath d='m12 8 1-6h2'/%3E%3C/svg%3E");
+}
+.tag.locker {
+  --poi: var(--color-icon-teal);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='16' r='1'/%3E%3Crect x='3' y='10' width='18' height='12' rx='2'/%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3'/%3E%3C/svg%3E");
 }
 .tag.residence {
   --poi: var(--color-icon-red);
