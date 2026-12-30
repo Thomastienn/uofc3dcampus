@@ -2,12 +2,14 @@
 // with none opens the library's page for it. "bookable" finds them all, as
 // one row that opens their own list (BookPanel.tsx).
 import { ListItem } from "@astryxdesign/core/List";
+import { Text } from "@astryxdesign/core/Text";
 import { CalendarCheck, ExternalLink } from "lucide-react";
 import { useMemo } from "react";
 import { actions, ui } from "../ui/store";
 import { Disc } from "../ui/card/Disc";
-import { findItems, itemUrl, type Item } from "./bookable";
-import { itemSub, useBookable } from "./BookSection";
+import { Guess } from "../ui/card/Guess";
+import { findItems, itemUrl, people, type Item } from "./bookable";
+import { useBookable } from "./BookSection";
 
 /** The items q names; none until the data is in. */
 export function useBookHits(q: string) {
@@ -15,23 +17,33 @@ export function useBookHits(q: string) {
   return useMemo(() => (d ? findItems(d, q) : []), [d, q]);
 }
 
-/** hits: from useBookHits. onPick: after a room is picked, e.g. to empty the search field. onAll: opens their own list, a row in place of all of them. peek: the row a phone's sheet opens down to. */
-export function BookHits({ hits, onPick, onAll, peek }: { hits: Item[]; onPick?: () => void; onAll?: () => void; peek?: number }) {
+/** One item: its name, for how many people at the row's end, and one line under it. sub: what it is and where, in search; in the list of its own kind (BookPanel.tsx)
+ *  the group says that. isPlain: no icon there either. count, isGuess: whether to say for how many, and that its place is a guess. */
+export function BookRow({ i, sub, isPlain, count = true, isGuess = !!i.guess, onPick }: { i: Item; sub?: string; isPlain?: boolean; count?: boolean; isGuess?: boolean; onPick?: () => void }) {
+  // the library writes a note after some names: "211B(Screen Casting NOT Available)"
+  const [, name, note] = /^(.*\S)\s*\((.+)\)$/.exec(i.name) ?? [, i.name];
+  const lines = [[sub, note].filter(Boolean).join(" · "), !i.label && "Not on the map: opens the library's page", isGuess && <Guess>Location approximate</Guess>].filter(Boolean);
+  const row = {
+    label: name, startContent: !isPlain && <Disc icon={i.label ? CalendarCheck : ExternalLink} hue="green" />,
+    description: lines.map((line, n) => <Text key={n} type="supporting" color="secondary" display="block">{line}</Text>),
+    endContent: count && i.capacity ? <Text type="supporting" color="secondary" hasTabularNumbers>{people(i.capacity)}</Text> : undefined,
+  };
+  if (!i.label) return <ListItem {...row} href={itemUrl(i.eid)} target="_blank" rel="noopener noreferrer" />;
+  const bName = ui.get().buildings.find((b) => b.id === i.b)?.name ?? i.b!;
+  // level is not in the data: picking looks the room up by building, floor and label, and its panel has the level
+  const pick = () => {
+    actions.pickRoom({ b: i.b!, bName, f: i.f!, level: "", room: i.label! });
+    const place = ui.get().place;
+    if (place && !("kind" in place)) ui.set({ place: { ...place, eid: i.eid } });
+    onPick?.();
+  };
+  return <ListItem {...row} onClick={pick} />;
+}
+
+/** hits: from useBookHits. onPick: after a room is picked, e.g. to empty the search field. onAll: opens their own list, a row in place of all of them. */
+export function BookHits({ hits, onPick, onAll }: { hits: Item[]; onPick?: () => void; onAll?: () => void }) {
   const d = useBookable();
   if (!d) return null;
   if (onAll && hits.length === d.items.length) return <ListItem label="Book a room" description={`All ${hits.length} rooms and spaces the library lends`} startContent={<Disc icon={CalendarCheck} hue="green" />} onClick={onAll} />;
-  return hits.map((i, n) => {
-    const sub = itemSub(d, i), open = n === peek ? "open" : undefined;
-    if (!i.label) return <ListItem key={i.eid} data-peek={open} label={i.name} description={`${sub} · Not on the map: opens the library's page`}
-      startContent={<Disc icon={ExternalLink} hue="green" />} href={itemUrl(i.eid)} target="_blank" rel="noopener noreferrer" />;
-    const bName = ui.get().buildings.find((b) => b.id === i.b)?.name ?? i.b!;
-    // level is not in the data: picking looks the room up by building, floor and label, and its panel has the level
-    const pick = () => {
-      actions.pickRoom({ b: i.b!, bName, f: i.f!, level: "", room: i.label! });
-      const place = ui.get().place;
-      if (place && !("kind" in place)) ui.set({ place: { ...place, eid: i.eid } });
-      onPick?.();
-    };
-    return <ListItem key={i.eid} data-peek={open} label={i.name} description={`${i.b} ${i.label} · ${sub}`} startContent={<Disc icon={CalendarCheck} hue="green" />} onClick={pick} />;
-  });
+  return hits.map((i) => <BookRow key={i.eid} i={i} sub={[d.groups[i.gid]?.name, i.b].filter(Boolean).join(", ")} onPick={onPick} />);
 }

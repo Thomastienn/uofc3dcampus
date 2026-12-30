@@ -18,7 +18,7 @@ import { Status } from "../ui/card/Status";
 import { size } from "../ui/Header";
 import type { Spot } from "../ui/store";
 import { BookCard } from "./BookCard";
-import { itemsIn, itemUrl, loadBookable, roomAt, type Bookable, type Item } from "./bookable";
+import { itemsIn, itemUrl, loadBookable, people, roomAt, type Bookable, type Item } from "./bookable";
 import { calgaryNow, dayLabel, fetchGrid, freeDays, freeLabel, hhmm, REFRESH, roomState, slotState, soonestFree, type Slot } from "./slots";
 import { cancelUrl, loadMine } from "./visitor";
 
@@ -29,15 +29,8 @@ export function useBookable() {
   return d;
 }
 
-/** Capacity, and whether the room it is placed in is our guess. */
-const facts = (i: Item) => [i.capacity && `Capacity ${i.capacity}`, i.guess && "Location approximate"].filter(Boolean).join(" · ");
-/** The same after its group's name, left out when it is the item's own. */
-export const itemSub = (d: Bookable, i: Item) => {
-  const group = d.groups[i.gid]?.name;
-  return [group !== i.name && group, facts(i)].filter(Boolean).join(" · ");
-};
-/** The same on the card, a guessed place dashed. */
-const said = (i: Item) => (i.guess ? <>{i.capacity && `Capacity ${i.capacity} · `}<Guess>Location approximate</Guess></> : facts(i));
+/** For how many it is, and whether the room it is placed in is our guess. */
+const said = (i: Item) => (i.guess ? <>{i.capacity && `${people(i.capacity)} · `}<Guess>Location approximate</Guess></> : i.capacity && people(i.capacity));
 
 /** Nothing when the room, or the room a place is, has no bookable items. */
 export function BookSection({ place }: { place: Spot }) {

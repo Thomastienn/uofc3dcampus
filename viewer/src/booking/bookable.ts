@@ -58,6 +58,20 @@ export function listItems(d: Bookable, q: string, nameOf: (b: string) => string)
   return named.length ? named : by(terms.filter((t) => !ROOM.has(t) && !FILLER.has(t)));
 }
 
+export const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
+/** Items under what they share, their kind and building (Workrooms in TFDL), in the library's order; those alone of their kind together, last.
+ *  each: for how many, once for all of them, else the most any is for. */
+export function itemGroups(d: Bookable, items: Item[]) {
+  const of = (i: Item) => `${d.groups[i.gid]?.name}/${i.b ?? ""}`, alone = (i: Item) => d.items.filter((x) => of(x) === of(i)).length === 1;
+  const groups = new Map<string, Item[]>();
+  for (const i of items) { const id = alone(i) ? "" : of(i); groups.set(id, [...(groups.get(id) ?? []), i]); }
+  return [...groups].sort(([a], [b]) => +!a - +!b).map(([id, its]) => {
+    const seats = its.map((i) => i.capacity ?? 0), most = Math.max(...seats), same = seats.every((n) => n === most);
+    const many = `${its.length} ${id ? `in ${its[0].b}` : its.length === 1 ? "space" : "spaces"}`, each = same ? people(most) + (its.length > 1 ? " each" : "") : `up to ${people(most)}`;
+    return { id, title: id ? d.groups[its[0].gid].name : "Other spaces", items: its, same, line: most ? `${many} · ${each}` : many };
+  });
+}
+
 /** ring moved d inwards: each corner along the bisector of its two edges' inward normals (the ring is not closed by a repeat of its first point). */
 export function inset(ring: [number, number][], d: number): [number, number][] {
   const n = ring.length, area = ring.reduce((a, [x, z], i) => a + x * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * z, 0);

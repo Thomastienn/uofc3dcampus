@@ -58,3 +58,14 @@
 .shown-pin.far[data-n="1"]::after {
   display: none;
 }
+/* among many a place alone is its dot, with the round's room for the tap */
+.shown-pin.far.bare::before {
+  background: none;
+  box-shadow: none;
+}
+.shown-pin.far.bare::after {
+  display: block;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}

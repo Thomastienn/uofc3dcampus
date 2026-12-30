@@ -21,11 +21,10 @@ import { Disc, type Hue } from "../../../ui/card/Disc";
 import { Header, size, touch } from "../../../ui/Header";
 import { actions, buildingOf, hitKey, isSpot, spotKey, type BuildingRef, type Spot, type UIState } from "../../../ui/store";
 import { eta } from "../../../campus/facts/hours/closed";
-import { openSay } from "../../../campus/facts/hours/dining";
 import { openAt, routeClock } from "../../../campus/facts/hours/spotHours";
 import { useRecreation } from "../../../recreation/live";
 import { dropInPlace, onNow } from "../../../recreation/sessions";
-import { HitItem, HUES, SpotItem } from "./SpotItem";
+import { HitItem, HUES, oneIcon, SpotItem } from "./SpotItem";
 import "./nearest.css";
 
 /** What can be asked for: its label (hint: in full, where the tile has no room), as one ("No washroom…"), and the kinds of room and place it lists. */
@@ -87,7 +86,7 @@ export function NearestPanel({ s, near, onNear, asking, onAsk, onClose, onPick }
     return () => void (live = false);
   }, [kind, from, s.prefs, s.pace, s.buildings.length, s.leaveAt, s.dining, s.facts, rec]);
   const clock = routeClock();
-  const preset = PRESETS.find((p) => p.id === presetOf(s.prefs))?.label ?? "Custom";
+  const preset = presetOf(s.prefs), way = PRESETS.find((p) => p.id === preset)?.label ?? "Custom", isPlain = !!walks && oneIcon(walks.map((w) => w.place));
   if (asking || !from) return (
     <VStack gap={3}>
       <Header title={asking ? "Change start" : "Nearest"} back={asking ? () => onAsk(false) : undefined} onClose={onClose} />
@@ -104,16 +103,15 @@ export function NearestPanel({ s, near, onNear, asking, onAsk, onClose, onPick }
       {!walks ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Finding the shortest walks…</Text></HStack>
         : !walks.length ? <Text>{any ? `No ${kind.one} has a walking route from here on your route options.` : `No ${kind.one} is in the map data.`}</Text>
         : (
-          <List density="compact">
+          <List density="compact" edge={isPlain ? "flush" : undefined}>
             {walks.map(({ place, walk }) => {
               const there = eta(clock, walk, s.pace), open = openAt(place, there, inside), on = onNow(rec, dropInPlace(place), there);
-              const status = on && open.state !== "closed" ? on : [on, openSay(open, there)].filter(Boolean).join(" · ");
-              return <SpotItem key={spotKey(place)} r={place} onPick={() => onPick(walk.start, walk.end)} status={status}
+              return <SpotItem key={spotKey(place)} r={place} isPlain={isPlain} onPick={() => onPick(walk.start, walk.end)} first={on || undefined} open={on && open.state !== "closed" ? undefined : open} at={there}
                 end={<Text size="lg" weight="bold" hasTabularNumbers>{`${minutes(walk.meters, s.pace, walk.seconds)} min`}</Text>} />;
             })}
           </List>
         )}
-      <Text type="supporting" color="secondary">{`${rec ? "Drop-in time on first, then open" : "Open ones first"}${s.leaveAt === null ? "" : " at your leave time"} · ${preset} route`}</Text>
+      <Text type="supporting" color="secondary">{`${rec ? "Drop-in time on first, then open" : "Open ones first"}${s.leaveAt === null ? "" : " at your leave time"}${preset === "best" ? "" : ` · ${way} route`}`}</Text>
     </VStack>
   );
 }

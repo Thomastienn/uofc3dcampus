@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chipText, declutter, stacks } from "./shown.ts";
+import { chipText, declutter, nameless, stacks } from "./shown.ts";
 
 const room = (room: string, level: string) => ({ b: "ES", bName: "Earth Sciences", f: `ES-${level}`, level, room });
 const water = (name: string) => ({ kind: "water" as const, name, sub: "Drinking water", x: 0, z: 0 });
@@ -24,4 +24,9 @@ test("a pin whose chips would cover one placed before it folds; off-screen pins 
 
 test("a tower of chips folds even with nothing under it", () => {
   assert.deepEqual(declutter([{ x: 100, y: 400, w: 90, h: 264, tall: true }, { x: 300, y: 400, w: 90, h: 44 }]), [true, false]);
+});
+
+test("among many pins only the first keep their names, the rest once the camera is near", () => {
+  assert.deepEqual([nameless(0, 200, 1, 400), nameless(0, 200, 7, 400), nameless(50, 200, 1, 400), nameless(50, 200, 7, 90), nameless(30, 40, 1, 400)], [false, true, true, false, false]);
+  assert.deepEqual(declutter([{ x: 0, y: 100, w: 90, h: 44, nameless: true }, { x: 60, y: 100, w: 60, h: 44 }]), [true, false]);
 });

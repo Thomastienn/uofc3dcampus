@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aboveSubject, arrange, asksHours, asksKind, failed, nothingMatches, rowWords } from "./results.ts";
+import { aboveSubject, arrange, asksHours, asksKind, byBuilding, failed, isLong, nothingMatches, rowName, rowWords } from "./results.ts";
 
 test("nothing matches only when the empty list is for the query typed", () => {
   assert.equal(nothingMatches("Good Earth", "Good Earth", 0), true);
@@ -66,13 +66,22 @@ test("a question of when something is open is not one of what is close to it", (
 });
 
 test("in a list of one kind a row leaves its kind out, and a washroom goes by whose it is", () => {
-  const poi = (kind: "cafe" | "stop", sub: string) => ({ kind, name: "x", sub, x: 0, z: 0 });
+  const poi = (kind: "cafe" | "stop", sub: string) => ({ kind, name: "x", sub, x: 0, z: 0, placeId: kind === "cafe" ? "p" : undefined });
   const cafes = [poi("cafe", "Café · TFDL floor 01 · 49 m"), poi("cafe", "Café · MH floor 02 · 86 m")], stops = [poi("stop", "Bus stop 1 · Routes 9"), poi("stop", "Bus stop 2 · Routes 20")];
   const wc = { b: "ICT", bName: "ICT", f: "ICT/F01", level: "01", room: "102W", note: "Women's washroom · 22 m" };
   const club = { ...poi("cafe", "Student club · SB floor 01, room 117 · Club room · 90 m"), kind: "club" as const, name: "UCalgary Astronomy Club (AC)", floorId: "SB/F01", room: "117" };
   assert.deepEqual(rowWords([club])(club), { label: "Astronomy Club", sub: "SB 117 · 90 m" });
   const words = rowWords([...cafes, ...stops, wc]);
-  assert.deepEqual(words(cafes[0]), { sub: "TFDL floor 01 · 49 m" });
-  assert.deepEqual(words(stops[0]), {}); // its number is not its kind
+  assert.deepEqual(words(cafes[0]), { label: undefined, sub: "TFDL floor 01 · 49 m" });
+  assert.deepEqual(words(stops[0]), { label: undefined, sub: "Bus stop 1 · Routes 9" }); // its number is not its kind
   assert.deepEqual(words(wc), { label: "Women's washroom", sub: "ICT 102W · Floor 01 · 22 m" });
+  assert.deepEqual(rowName(wc, true), { label: "Women's washroom", first: "Room 102W" });
+});
+
+test("a long list goes by building, the nearest first, what is in none last; benches do not", () => {
+  const spot = (b: string | undefined, m: number) => ({ kind: "study" as const, name: "Hallway", sub: `Study spot · Hallway · ${m} m`, x: 0, z: 0, within: b });
+  const by = byBuilding([spot("MS", 90), spot(undefined, 5), spot("ST", 0), spot("MS", 40), spot("ST", 70)]);
+  assert.deepEqual(by.map((g) => [g.b, g.spots.length, g.away]), [["ST", 2, 0], ["MS", 2, 40], ["", 1, 5]]);
+  const many = (b: string | undefined, n: number) => Array.from({ length: n }, () => spot(b, 1));
+  assert.deepEqual([many("MS", 100), many("MS", 99), many(undefined, 350)].map(isLong), [true, false, false]);
 });

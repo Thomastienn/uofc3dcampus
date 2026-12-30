@@ -5,11 +5,11 @@ import { ArrowUpDown, Armchair, Banknote, Bed, Bike, Building2, Bus, ChartNoAxes
 import type { ReactNode } from "react";
 import { openParts } from "../../../campus/facts/hours/dining";
 import { hitAt, routeClock } from "../../../campus/facts/hours/spotHours";
-import { unnamedSite } from "../../../campus/sites";
 import { Disc, type Hue } from "../../../ui/card/Disc";
 import { isSpot, spotName, type Hit, type PoiRef, type Spot } from "../../../ui/store";
 import { OPENS } from "../places";
 import { cutAway } from "./cutAway";
+import { hoursSay, isWashroom, rowLine, spotSub } from "./rowLine";
 
 export const ICONS: Record<PoiRef["kind"], typeof Bus> = {
   stop: Bus, station: TrainFront, lot: SquareParking, loop: Route, art: Palette, sport: Trophy, water: Droplet, microwave: Microwave, elevator: ArrowUpDown, here: Navigation, entrance: DoorOpen, count: ChartNoAxesColumn,
@@ -22,30 +22,33 @@ export const HUES: Record<PoiRef["kind"], Hue> = {
   food: "orange", cafe: "orange", shop: "blue", atm: "green", gym: "teal", service: "purple", club: "pink", vending: "pink", study: "purple", residence: "red", venue: "pink", emergency: "red", outdoor: "green",
   door: "gray", bench: "green", bike: "teal", closed: "red",
 };
-/** Note, building, campus (if not the main one) and floor for a room; kind, stop number and routes for a map place. */
-export const spotSub = (r: Spot) => ("kind" in r ? r.sub : [r.note, r.bName, unnamedSite(r.b, r.bName), `Floor ${r.level}`].filter(Boolean).join(" · "));
-/** A washroom is a room whose note says so. */
-export const isWashroom = (r: Spot) => !("kind" in r) && /washroom/i.test(r.note ?? "");
+export { spotSub };
+const iconOf = (r: Spot): [LucideIcon, Hue] => ("kind" in r ? [ICONS[r.kind], HUES[r.kind]] : isWashroom(r) ? [Toilet, "purple"] : [DoorOpen, "gray"]);
+/** Whether these rows all have one icon, which then tells none of them apart. */
+export const oneIcon = (rs: Spot[]) => new Set(rs.map((r) => iconOf(r)[0])).size < 2;
 /** Open or closed at `at`, the state in its colour: "Open until 19:00", "Closed · opens Mon 07:00"; nothing when not known. */
 export function OpenNow({ open, at }: { open: Parameters<typeof openParts>[0]; at: Date }) {
   const p = openParts(open, at);
   return p && <><span style={{ color: `var(--color-text-${p.open ? "green" : "red"})` }}>{p.state}</span>{p.when && `${p.open ? " " : " · "}${p.when}`}</>;
 }
 
-/** end: shown at the row's end, e.g. the walk there in minutes, else how far search says it is; status: before the subtitle, so a narrow row
- *  cuts the subtitle, not it, e.g. "Open until 19:00". label, sub: said instead of its name and spotSub. */
-export const SpotItem = ({ r, onPick, end, status, label = spotName(r), sub = spotSub(r), ...rest }: { r: Spot; onPick: () => void; end?: ReactNode; status?: ReactNode; label?: string; sub?: string; "data-peek"?: "open" }) => {
-  const [icon, hue]: [LucideIcon, Hue] = "kind" in r ? [ICONS[r.kind], HUES[r.kind]] : isWashroom(r) ? [Toilet, "purple"] : [DoorOpen, "gray"];
-  const cut = "kind" in r && r.kind === "loop" ? { sub } : cutAway(sub); // a loop's own length is not how far it is
-  return <ListItem {...rest} label={label} description={<Text type="supporting" color="secondary" maxLines={1}>{status}{status && cut.sub && " · "}{cut.sub}</Text>}
-    startContent={<Disc icon={icon} hue={hue} />} endContent={end ?? (cut.away && <Text type="supporting" color="secondary" hasTabularNumbers>{cut.away}</Text>)} onClick={onPick} />;
+const Hours = ({ of: { say, tone } }: { of: NonNullable<ReturnType<typeof hoursSay>> }) => (tone ? <span style={{ color: `var(--color-text-${tone})` }}>{say}</span> : say);
+/** A row's second line, "TFDL floor 01 · until 20:00", with its hours in their colour where they are not the normal ones. */
+export const Line = ({ sub, hours }: ReturnType<typeof rowLine>) => (sub || hours) && <Text type="supporting" color="secondary" maxLines={1} hasTabularNumbers>{sub}{sub && hours && " · "}{hours && <Hours of={hours} />}</Text>;
+
+/** end: shown at the row's end, e.g. the walk there in minutes, else how far search says it is. label: said instead of its name. open: its hours at `at`.
+ *  sub, status: said instead of rowLine.ts's line, the status first. isPlain: no icon, in a list of one kind. inside, listed, first: see rowLine. */
+export const SpotItem = ({ r, onPick, end, status, label = spotName(r), sub, open, at, isPlain, inside, first, ...rest }: { r: Spot; onPick: () => void; end?: ReactNode; status?: ReactNode; label?: string; sub?: string; isPlain?: boolean; "data-peek"?: "open" } & Parameters<typeof rowLine>[1]) => {
+  const [icon, hue] = iconOf(r), said = sub ?? spotSub(r);
+  const cut = "kind" in r && r.kind === "loop" ? { sub: said } : cutAway(said); // a loop's own length is not how far it is
+  return <ListItem {...rest} label={label} description={sub === undefined && !status ? <Line {...rowLine(r, { open, at, inside, listed: isPlain, first })} /> : <Text type="supporting" color="secondary" maxLines={1}>{status}{status && cut.sub && " · "}{cut.sub}</Text>}
+    startContent={!isPlain && <Disc icon={icon} hue={hue} />} endContent={end ?? (cut.away && <Text type="supporting" color="secondary" hasTabularNumbers>{cut.away}</Text>)} onClick={onPick} />;
 };
 /** Anything search lists: a room or place as above, or a building. hours: also say if one that people do not go to for its hours is open. why: the phrase it was guessed by. */
 export function HitItem({ h, onPick, hours, why }: { h: Hit; onPick: () => void; hours?: boolean; why?: string }) {
-  const at = routeClock(), open = hours || ("kind" in h && OPENS.has(h.kind)) ? hitAt(h, at) : null, status = open && open.state !== "unknown" && <OpenNow open={open} at={at} />;
-  const line = [why && `For “${why}”`, isSpot(h) ? spotSub(h) : h.sub].filter(Boolean).join(" · ");
-  if (isSpot(h)) return <SpotItem r={h} onPick={onPick} status={status} sub={line} />;
-  const { sub, away } = cutAway(line);
-  return <ListItem label={h.name} description={status ? <Text type="supporting" color="secondary" maxLines={1}>{status} · {sub}</Text> : sub} startContent={<Disc icon={Building2} />}
+  const at = routeClock(), open = hours || ("kind" in h && OPENS.has(h.kind)) ? hitAt(h, at) : undefined, first = why && `For “${why}”`;
+  if (isSpot(h)) return <SpotItem r={h} onPick={onPick} open={open} at={at} first={first} />;
+  const { sub, away } = cutAway(h.sub), said = open && hoursSay({ ...open, building: false }, at); // the row is the building
+  return <ListItem label={h.name} description={<Line sub={[first, sub].filter(Boolean).join(" · ")} hours={said ?? undefined} />} startContent={<Disc icon={Building2} />}
     endContent={away && <Text type="supporting" color="secondary" hasTabularNumbers>{away}</Text>} onClick={onPick} />;
 }

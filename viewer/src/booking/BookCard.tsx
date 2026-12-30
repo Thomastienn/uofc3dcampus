@@ -102,19 +102,8 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
 
   return (
     <VStack gap={4}>
-      <HStack gap={3} vAlign="end" wrap="wrap">
-        <StackItem size="fill">
-          <Selector size={size} label="Day" value={day} onChange={(v) => v && (setDay(v), pick(null))}
-            options={days.map((x) => ({ value: x, label: dayLabel(x, today), description: freeOn(x) ? `${freeOn(x)} free` : "Nothing free" }))} />
-        </StackItem>
-        <VStack gap={1}>
-          <Text weight="semibold">Length</Text>
-          <SegmentedControl size={size} label="Length" value={hours} onChange={setHours}>
-            <SegmentedControlItem value="1" label={slots[0] ? lengthLabel(slots[0], 1) : "1 h"} />
-            <SegmentedControlItem value="2" label={slots[0] ? lengthLabel(slots[0], 2) : "2 h"} isDisabled={!!slot && !next} />
-          </SegmentedControl>
-        </VStack>
-      </HStack>
+      <Selector size={size} label="Day" value={day} onChange={(v) => v && (setDay(v), pick(null))}
+        options={days.map((x) => ({ value: x, label: dayLabel(x, today), description: freeOn(x) ? `${freeOn(x)} free` : "Nothing free" }))} />
       {!daySlots.length ? <Text color="secondary">{day === today ? "No hours left today." : "The library offers no hours on this day."}</Text> : (
         <VStack gap={2}>
           <Text weight="semibold">Start time</Text>
@@ -131,50 +120,61 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
           {slot && !next && <Text type="supporting" color="secondary">{lengthLabel(slot, 1)} only: the time after is not free.</Text>}
         </VStack>
       )}
-      {edit ? (
-        <VStack gap={2}>
-          <HStack gap={2} vAlign="center">
-            <StackItem size="fill">
-              <Text color="secondary">{contact && !refused
-                ? "Kept for next time, until you change it back."
-                : "Asked once, then kept in this browser only."}</Text>
-            </StackItem>
-            {contact && !refused && (
-              <StackItem>
-                <Button size={size} variant="ghost" label="Cancel" onClick={() => (setEditing(false), setChecked(false))} />
-              </StackItem>
-            )}
-          </HStack>
-          <HStack gap={2}>
-            <StackItem size="fill">
-              <TextInput size={size} label="First name" hasAutoFocus={editing && !touch} autoComplete="given-name" value={draft.fname} onChange={(v) => setDraft({ ...draft, fname: v })} status={status("fname")} />
-            </StackItem>
-            <StackItem size="fill">
-              <TextInput size={size} label="Last name" autoComplete="family-name" value={draft.lname} onChange={(v) => setDraft({ ...draft, lname: v })} status={status("lname")} />
-            </StackItem>
-          </HStack>
-          <TextInput size={size} type="email" inputMode="email" autoComplete="email" label="Email" value={draft.email} onChange={(v) => setDraft({ ...draft, email: v })}
-            description={`${domains ? `A ${domains} address. ` : ""}The library emails it a link to confirm.`} status={status("email")} />
-        </VStack>
-      ) : contact && (
-        <HStack gap={2} vAlign="center">
-          <StackItem size="fill">
-            <VStack>
-              <Text>{contact.fname} {contact.lname}</Text>
-              <Text color="secondary">{contact.email}</Text>
+      {slot && (
+        <>
+          <VStack gap={1} hAlign="start">
+            <Text weight="semibold">Length</Text>
+            <SegmentedControl size={size} label="Length" value={hours} onChange={setHours}>
+              <SegmentedControlItem value="1" label={lengthLabel(slot, 1)} />
+              <SegmentedControlItem value="2" label={lengthLabel(slot, 2)} isDisabled={!next} />
+            </SegmentedControl>
+          </VStack>
+          {edit ? (
+            <VStack gap={2}>
+              <HStack gap={2} vAlign="center">
+                <StackItem size="fill">
+                  <Text color="secondary">{contact && !refused
+                    ? "Kept for next time, until you change it back."
+                    : "Asked once, then kept in this browser only."}</Text>
+                </StackItem>
+                {contact && !refused && (
+                  <StackItem>
+                    <Button size={size} variant="ghost" label="Cancel" onClick={() => (setEditing(false), setChecked(false))} />
+                  </StackItem>
+                )}
+              </HStack>
+              <HStack gap={2}>
+                <StackItem size="fill">
+                  <TextInput size={size} label="First name" hasAutoFocus={editing && !touch} autoComplete="given-name" value={draft.fname} onChange={(v) => setDraft({ ...draft, fname: v })} status={status("fname")} />
+                </StackItem>
+                <StackItem size="fill">
+                  <TextInput size={size} label="Last name" autoComplete="family-name" value={draft.lname} onChange={(v) => setDraft({ ...draft, lname: v })} status={status("lname")} />
+                </StackItem>
+              </HStack>
+              <TextInput size={size} type="email" inputMode="email" autoComplete="email" label="Email" value={draft.email} onChange={(v) => setDraft({ ...draft, email: v })}
+                description={`${domains ? `A ${domains} address. ` : ""}The library emails it a link to confirm.`} status={status("email")} />
             </VStack>
-          </StackItem>
-          <StackItem>
-            <Button size={size} variant="ghost" label="Change" onClick={() => (setDraft(contact), setEditing(true))} />
-          </StackItem>
-        </HStack>
+          ) : contact && (
+            <HStack gap={2} vAlign="center">
+              <StackItem size="fill">
+                <VStack>
+                  <Text>{contact.fname} {contact.lname}</Text>
+                  <Text color="secondary">{contact.email}</Text>
+                </VStack>
+              </StackItem>
+              <StackItem>
+                <Button size={size} variant="ghost" label="Change" onClick={() => (setDraft(contact), setEditing(true))} />
+              </StackItem>
+            </HStack>
+          )}
+          {g.terms && first && (
+            <Collapsible defaultIsOpen={false} trigger={<Text color="secondary">Booking agrees to the library's terms</Text>}>
+              <Text as="p" color="secondary">{g.terms}</Text>
+            </Collapsible>
+          )}
+          <Button size={size} label={`Book ${hhmm(slot.start)}–${hhmm(end!)}`} isLoading={busy} onClick={book} />
+        </>
       )}
-      {g.terms && first && (
-        <Collapsible defaultIsOpen={false} trigger={<Text color="secondary">Booking agrees to the library's terms</Text>}>
-          <Text as="p" color="secondary">{g.terms}</Text>
-        </Collapsible>
-      )}
-      <Button size={size} label={slot && end ? `Book ${hhmm(slot.start)}–${hhmm(end)}` : "Pick a start time"} isDisabled={!slot} isLoading={busy} onClick={book} />
       {said && (said.ok
         ? <Banner status="success" collapsible={false} title="Confirm within 1 hour"
             description={`Click the link the library sent to ${said.email}, or it releases the booking.`}

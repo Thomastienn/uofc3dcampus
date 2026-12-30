@@ -1,12 +1,13 @@
 // What the search list says, pure so it can be tested (SearchBar.tsx).
 import { roomText, shortName } from "../../clubs/list.ts";
 import { cutAway } from "../../map/places/cards/cutAway.ts";
+import { isWashroom, rowLine, spotSub } from "../../map/places/cards/rowLine.ts";
 import { words } from "../../map/places/query/match.ts";
 import type { Meant } from "../../map/places/query/meaning.ts";
 import { SURE } from "../../map/places/query/needs.ts";
 import { isKind } from "../../map/places/query/pool.ts";
 import { FILLER } from "../../map/places/query/rank.ts";
-import type { Spot } from "../store.ts";
+import { buildingOf, type Spot } from "../store.ts";
 
 /** A query's letters and digits; "" when there is nothing to search for. */
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -56,16 +57,32 @@ export function failed(none: boolean, others: number, fit: number, lists: { hits
   return none && others === guessed.reduce((n, l) => n + l.hits.length, 0) && Math.max(fit, ...guessed.map((l) => l.meant!.fit)) < SURE;
 }
 
-/** What a row says of a place in a list of its own kind (ShownPanel.tsx). The kind goes where every such place in the list has
- *  the same ("Café"): the list's name or the row's icon says it. A club has its room alone: its card says the rest. A washroom goes by whose it is, then its room and floor. */
+/** What a place goes by in a list of its own kind (ShownPanel.tsx), and what its line starts with: a club by its short name, a washroom by whose it is, each
+ *  with its room. inside: under its building's name. */
+export function rowName(s: Spot, inside = false): { label?: string; first?: string } {
+  if ("kind" in s) return s.kind === "club" ? { label: shortName(s.name), first: roomText(s) || undefined } : {};
+  return isWashroom(s) ? { label: cutAway(s.note!).sub.replaceAll(" · ", ", "), first: inside ? `Room ${s.room}` : `${s.b} ${s.room}` } : {};
+}
+/** The same with its line and how far it is in one string, for a list that says more beside it (route/stops, route/meet). */
 export function rowWords(spots: Spot[]): (s: Spot) => { label?: string; sub?: string } {
-  const kindOf = (sub: string) => sub.split(" · ")[0], kinds = new Map<string, Set<string>>();
-  for (const s of spots) if ("kind" in s) kinds.set(s.kind, (kinds.get(s.kind) ?? new Set()).add(kindOf(s.sub)));
+  const listed = new Set(spots.map((s) => ("kind" in s ? s.kind : ""))).size < 2;
   return (s) => {
-    if ("kind" in s && s.kind === "club") return { label: shortName(s.name), sub: [roomText(s), cutAway(s.sub).away].filter(Boolean).join(" · ") };
-    if ("kind" in s) return kinds.get(s.kind)!.size === 1 && s.sub.includes(" · ") ? { sub: s.sub.slice(kindOf(s.sub).length + 3) } : {};
-    if (!/washroom/i.test(s.note ?? "")) return {};
-    const { sub: whose, away } = cutAway(s.note!);
-    return { label: whose, sub: [`${s.b} ${s.room}`, `Floor ${s.level}`, away].filter(Boolean).join(" · ") };
+    const { label, first } = rowName(s);
+    return { label, sub: [rowLine(s, { first, listed }).sub, cutAway(spotSub(s)).away].filter(Boolean).join(" · ") };
   };
+}
+
+/** Rows from which a list is too long to read, and goes by building; not one of what mostly stands outdoors (benches). */
+const LONG = 100;
+export const isLong = (spots: Spot[]) => spots.length >= LONG && spots.filter(buildingOf).length >= spots.length * 0.9;
+export interface InBuilding { b: string; spots: Spot[]; /** m to its nearest */ away: number }
+/** Places by building, the nearest building first and those in none last, under "". In a building they keep the list's order. */
+export function byBuilding(spots: Spot[]): InBuilding[] {
+  const at = new Map<string, InBuilding>();
+  for (const s of spots) {
+    const b = buildingOf(s) ?? "", m = parseInt(cutAway(spotSub(s)).away ?? ""), away = Number.isNaN(m) ? Infinity : m, g = at.get(b);
+    if (g) g.spots.push(s), (g.away = Math.min(g.away, away));
+    else at.set(b, { b, spots: [s], away });
+  }
+  return [...at.values()].sort((x, y) => +!x.b - +!y.b || (x.away === y.away ? 0 : x.away - y.away));
 }
