@@ -18,7 +18,7 @@ import { LOCATE_H, LocateMe } from "./LocateMe";
 import { Apart } from "./later/Apart";
 import { useSettled } from "./later/later";
 import { PanelGuard } from "./later/PanelGuard";
-import { AwardsPanel, BookPanel, BottomSheet, BuildingPanel, ClubsPanel, CoursePanel, CoursesPanel, DatesPanel, DegreePanel, DevPanel, DirectionsPanel, DirectoryPanel, EventPanel, EventsPanel, ExplorerHUD, FloorSwitcher, InstallCard, MeetAsk, MeetChip, MeetPanel, NearestPanel, NotesPanel, NoticesPanel, NumbersPanel, OsmNote, OsmPanel, PlacePanel, ProgramsPanel, PulsePanel, ReachPanel, ReportDialog, RoutePanel, SettingsScreen, SheetPanel, ShownPanel, StaffPanel, Switching, WhereToPark, WorkPanel, YearNote } from "./later/parts";
+import { AwardsPanel, BookPanel, BottomSheet, BuildingPanel, ClassesPanel, ClubsPanel, CoursePanel, CoursesPanel, DatesPanel, DegreePanel, DevPanel, DirectionsPanel, DirectoryPanel, EventPanel, EventsPanel, ExplorerHUD, FloorSwitcher, InstallCard, MeetAsk, MeetChip, MeetPanel, NearestPanel, NotesPanel, NoticesPanel, NumbersPanel, OsmNote, OsmPanel, PlacePanel, ProgramsPanel, PulsePanel, ReachPanel, ReportDialog, RoutePanel, SettingsScreen, SheetPanel, ShownPanel, StaffPanel, Switching, WhereToPark, WorkPanel, YearNote } from "./later/parts";
 import { subscribe } from "./paced";
 import { sheetStop } from "./sheetStop";
 import { noteLooked, notePlace, type RouteDone } from "./search/recent/recent";
@@ -204,6 +204,7 @@ export function App() {
     : dates === "notices" ? <NoticesPanel onClose={() => setDates(null)} />
     : dates === "events" ? <EventsPanel allFound={s.allFound} onClose={() => setDates(null)} onOpen={setPicked} />
     : dates === "notes" ? <NotesPanel allFound={s.allFound} onClose={() => setDates(null)} />
+    : dates === "mine" ? <ClassesPanel onClose={() => setDates(null)} onCourse={setCourse} onDirections={s.route ? undefined : setDirTo} />
     : dates === "work" ? <WorkPanel onClose={() => setDates(null)} />
     : dates && "book" in dates ? <BookPanel find={dates.book} onFind={(book) => setDates({ book })} onClose={() => setDates(null)} />
     : dates && "courses" in dates ? <CoursesPanel at={dates.courses} onAt={(courses) => setDates({ courses })} onCourse={setCourse} onPrograms={(from) => setDates({ programs: { kind: null }, from })} onClose={() => setDates(null)} />
@@ -311,7 +312,7 @@ export function App() {
           onNotices={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notices"))}
           onNotes={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("notes"))}
           onEvents={onEvents} onCard={onCard} onRoute={onRoute}
-          onClubs={(club) => onList({ club })} onPrograms={(kind) => onList({ programs: { kind } })} onAwards={(awards) => onList({ awards })} onWork={() => onList("work")} onCourses={() => onList({ courses: { q: "" } })} onBook={() => onList({ book: "" })} onStaff={(q) => onList({ staff: { q } })}
+          onClubs={(club) => onList({ club })} onPrograms={(kind) => onList({ programs: { kind } })} onAwards={(awards) => onList({ awards })} onWork={() => onList("work")} onMine={() => onList("mine")} onCourses={() => onList({ courses: { q: "" } })} onBook={() => onList({ book: "" })} onStaff={(q) => onList({ staff: { q } })}
           onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear({}))}
           onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(null), setParkTo(null), reach.close(), forget(), actions.clearMap(), meet.start())} rowRef={searchRef} />
         {(s.loading || s.error || missed > 0 || due || (wanted && !panel)) && <Status error={s.error || (missed > 0 && "This did not open. Check your connection and try again.")} loading={s.loading || "Loading…"} />}

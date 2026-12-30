@@ -1,10 +1,10 @@
 // What search offers before anything is typed: the topics of the strip on the map and of the grid under the field (Shortcuts.tsx),
 // and what fewer people look for, under More. A topic's hue is the same everywhere it shows.
-import { Accessibility, Armchair, Award, Banknote, Bike, BriefcaseBusiness, Bus, CalendarCheck, CalendarClock, CalendarDays, Coffee, Droplet, Dumbbell, Footprints, GraduationCap, House, Info, LampDesk, LockKeyhole, Megaphone, Microwave, Palette, ScrollText, ShoppingBag, Siren, SquareParking, StickyNote, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Users, Utensils, Waves, type LucideIcon } from "lucide-react";
+import { Accessibility, Armchair, Award, Banknote, Bike, BriefcaseBusiness, Bus, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, Coffee, Droplet, Dumbbell, Footprints, GraduationCap, House, Info, LampDesk, LockKeyhole, Megaphone, Microwave, Palette, ScrollText, ShoppingBag, Siren, SquareParking, StickyNote, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Users, Utensils, Waves, type LucideIcon } from "lucide-react";
 import type { Hue } from "../card/Disc";
 
 /** pins: places, each match on the map at once (ShownPanel); open: a panel, with everything of its kind. title: the list's, when not the label. */
-export type Topic = { label: string; icon: LucideIcon; hue: Hue; title?: string } & ({ pins: string } | { open: "nearest" | "dates" | "notices" | "clubs" | "events" | "notes" | "programs" | "awards" | "work" | "courses" | "book" | "staff" });
+export type Topic = { label: string; icon: LucideIcon; hue: Hue; title?: string } & ({ pins: string } | { open: "nearest" | "dates" | "notices" | "clubs" | "events" | "notes" | "programs" | "awards" | "work" | "mine" | "courses" | "book" | "staff" });
 
 /** The Study topic's pins, listed best first (ShownPanel). */
 export const STUDY = "study";
@@ -28,6 +28,7 @@ export const PILLS = TOPICS.filter((t) => t.label !== "Events");
 /** The first goes above the menu's own Campus section (Shortcuts.tsx). */
 export const MORE: [title: string, Topic[]][] = [
   ["Studies", [
+    { label: "My classes", open: "mine", icon: CalendarHeart, hue: "blue" },
     { label: "Programs and degrees", open: "programs", icon: ScrollText, hue: "blue" }, { label: "Scholarships and awards", open: "awards", icon: Award, hue: "pink" },
     { label: "Co-op and internships", open: "work", icon: BriefcaseBusiness, hue: "teal" },
   ]],

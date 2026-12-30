@@ -4,10 +4,10 @@ import { addDays } from "../booking/slots.ts";
 import type { AcademicDates } from "../campus/facts/hours/academic.ts";
 import { dateRows, KINDS, type Kind } from "./list.ts";
 
-const esc = (s: string) => s.replace(/[\\;,]/g, "\\$&");
+export const esc = (s: string) => s.replace(/[\\;,]/g, "\\$&");
 const stamp = (d: string) => d.replaceAll("-", "");
 /** Lines of at most 75 bytes, as the format wants; a character is never cut in two. */
-function fold(line: string): string {
+export function fold(line: string): string {
   let out = "", n = 0;
   for (const c of line) {
     const size = new TextEncoder().encode(c).length;
