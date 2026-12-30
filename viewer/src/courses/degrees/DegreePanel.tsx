@@ -79,7 +79,6 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
   useEffect(() => { if (ix !== undefined) requestAnimationFrame(() => requestAnimationFrame(() => scroller(body.current)?.scrollTo(0, open.top ?? 0))); }, [ix !== undefined]);
   const years = plan ? yearsOf(plan) : [], year = open.year ?? years[0], terms = plan?.terms.filter((t) => t.year === year) ?? [];
   const names = planNames(p), newest = newestEdition(file), notes = notesOf(terms, file.sets);
-  const editions = [...new Set(p.guides.map((g) => g.edition))].join(", ");
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek>
@@ -121,14 +120,14 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
               </VStack>
             </Fold>
           )}
-          <Fold value="guides" icon={FileText} title={editions ? "Faculty guides and calendar" : "University calendar"} hint={editions ? `PDF ${editions}, all requirements` : "All requirements"}>
+          <Fold value="guides" icon={FileText} title="All requirements" hint={p.guides.length ? "Guides and calendar" : "University calendar"}>
             <List edge="flush" density={density}>
               {p.guides.map((g) => { const { label, sub } = guideSay(g, newest); return <LinkRow key={g.url} label={label} sub={sub} href={g.url} />; })}
-              <LinkRow label="All requirements" sub="University calendar" href={p.url} />
+              <LinkRow label="University calendar" sub="The program's page" href={p.url} />
             </List>
           </Fold>
           {plan?.note && (
-            <Fold value="about" icon={Info} title="About this plan" hint="The calendar's own notes on it">
+            <Fold value="about" icon={Info} title="About this plan" hint="The calendar's notes">
               <VStack gap={2} paddingBlock={2}>{plan.note.split("\n").map((x, i) => <Text key={i}>{x}</Text>)}</VStack>
             </Fold>
           )}

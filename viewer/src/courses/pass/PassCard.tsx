@@ -18,12 +18,12 @@ import { oddTime, passDay, sessionTime, type Pass, type Session } from "./pass";
 export function PassCard({ pass, sessions, dates, today }: { pass: Pass; sessions: Session[]; dates: AcademicDates | null; today: string }) {
   const { kind, say } = passDay(pass, dates, today), now = kind === "on" || kind === "off" || kind === "exams";
   return (
-    <Fold value="pass" icon={Users} title={`PASS study sessions, ${pass.term}`} hint={say || `${sessions.length} a week, led by students, not classes`}>
+    <Fold value="pass" icon={Users} title="PASS study sessions" hint={kind === "on" ? `${sessions.length} a week` : `${pass.term}${kind === "ended" ? ", ended" : ""}`}>
       <VStack gap={2} paddingBlock={2}>
         {say && <Text hasTabularNumbers>{`${say} Schedule ${readOn(pass.fetched)}.`}</Text>}
         {kind === "exams" && pass.examReviews && <Link href={pass.examReviews} isExternalLink>Final exam review sessions</Link>}
         {kind === "ended" && <Link href={pass.page} isExternalLink>Look for a newer schedule</Link>}
-        <Text type="supporting">{`Group study led by students, not classes${now ? ". Times can change at short notice: check the course's D2L page" : ""}.`}</Text>
+        <Text type="supporting">{`${kind === "on" ? `${pass.term}. ` : ""}Group study led by students, not classes${now ? ". Times can change at short notice: check the course's D2L page" : ""}.`}</Text>
         <Sessions sessions={sessions} linked={now} />
       </VStack>
     </Fold>

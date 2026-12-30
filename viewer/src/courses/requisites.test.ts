@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Course, CourseIndex } from "./courses.ts";
-import { clauses, listsNone, mentions, namedBy, need, setOut, splitDescription } from "./requisites.ts";
+import { clauses, listsNone, mentions, namedBy, need, needsHint, setOut, splitDescription } from "./requisites.ts";
 
 test("a description splits into its text and its labelled requirements", () => {
   const d = "Basics of paradigms.\n\nPrerequisite(s): CPSC 319.\n\nAntirequisite(s): Credit for 449 and 349.\n\nNotes: Waived.\n\nTopics include: logic.";
@@ -69,6 +69,19 @@ test("a course lists those whose prerequisites or corequisites name it", () => {
 test("a description lists no prerequisites only when no spelling of one is in it", () => {
   assert.equal(listsNone("Drawing.\n\nAntirequisite(s): Credit for Art 231 and 232 will not be allowed."), true);
   for (const d of ["Prererquisite(s): X.", "Pre-requisite: X.", "Prérequis: French 369.", "Corequisite(s): X."]) assert.equal(listsNone(d), false, d);
+});
+
+test("a closed requirement says what it asks for, and never less than all of it", () => {
+  const says = (text: string) => needsHint("Prerequisites", text, "CPSC 331", ix);
+  assert.equal(says("Computer Science 319."), "CPSC 319");
+  assert.equal(says("Computer Science 319 or 449."), "CPSC 319 or 449");
+  assert.equal(says("3 units from Computer Science 319, 331, 449 or Philosophy 279."), "CPSC 319 or 3 others");
+  assert.equal(says("6 units from Computer Science 319, 331, 449 or Philosophy 279."), "6 units needed");
+  assert.equal(says("Computer Science 319 or 449; and Philosophy 279."), "2 needed");
+  assert.equal(says("Computer Science 319, 331 and 449; or Philosophy 279 and consent of the Department."), "Any 1 of 2");
+  assert.equal(says("Computer Science 319 and consent of the Department of Art."), "CPSC 319 and more");
+  assert.equal(says("Consent of the School of Languages, Linguistics, Literatures and Cultures."), "Consent needed");
+  assert.equal(says("Admission to a graduate program in Mathematics or consent of the Department."), undefined);
 });
 
 test("clauses combine as all, one, or as written", () => {

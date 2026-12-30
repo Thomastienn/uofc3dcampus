@@ -4,7 +4,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { GraduationCap, MapPin } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { loadAcademic } from "../campus/facts/facts";
 import type { AcademicDates } from "../campus/facts/hours/academic";
@@ -45,11 +45,11 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
   const named = (id: string) => ui.get().buildings.find((b) => b.id === id)?.name ?? id;
   const likely = list.filter((x) => x.pct >= LIKELY), maybe = list.filter((x) => x.pct < LIKELY), top = likely.length ? likely : maybe;
   const now = maybe.filter((x) => x.on).length, on = top.filter((x) => x.on).length;
-  // the odds are the place's, so they sit in its pin and not beside the time, which is a fact
+  // the odds are the place's, so the dashes are on them and not on the time, which is a fact
   const row = (x: Here) => (
     <ListItem key={`${x.s.classNbr} ${x.start}`} label={`${x.s.subject} ${x.s.number} ${(KIND[x.s.component] ?? x.s.component).toLowerCase()}`}
       description={[x.on && "On now", x.or && `here or in ${named(x.or)}`].filter(Boolean).join(" · ") || undefined}
-      endContent={<HStack gap={2} vAlign="center"><Text hasTabularNumbers>{`${x.start}–${x.end}`}</Text><Guess icon={MapPin}><Text color="secondary" hasTabularNumbers>{odds(x)}</Text></Guess></HStack>}
+      endContent={<HStack gap={2} vAlign="center"><Text hasTabularNumbers>{`${x.start}–${x.end}`}</Text><Guess><Text color="secondary" hasTabularNumbers>{odds(x)}</Text></Guess></HStack>}
       onClick={() => onCourse({ subject: x.s.subject, number: x.s.number, title: ix.subjects[x.s.subject]?.find(([n]) => n === x.s.number)?.[1] ?? "" })} />
   );
   return (
@@ -59,7 +59,7 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
       <VStack gap={1} paddingBlock={2}>
         {!today && <Text>{`Next in the schedule: ${day(date)}`}</Text>}
         {on > 0 && <Text>{`${on} on now`}</Text>}
-        <Text type="supporting">{`Classes and times are from the schedule; that they meet here is a guess. % is how often guesses like it were right in past terms.${list.some((x) => x.or) ? ` ${UNTRIED}` : ""}`}</Text>
+        <Text type="supporting">The times are from the schedule, <Guess what="Only the building is a guess" why={`The schedule does not say where classes meet. % is how often guesses like it were right in past terms.${list.some((x) => x.or) ? ` ${UNTRIED}` : ""}`}>the building is guessed</Guess>.</Text>
         <List density="compact" edge="flush">{top.slice(0, FIRST).map(row)}</List>
         {top.length > FIRST && (
           <Collapsible defaultIsOpen={false} trigger={<Text color="secondary">{`${top.length - FIRST} more`}</Text>}>

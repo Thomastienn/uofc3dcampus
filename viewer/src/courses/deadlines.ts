@@ -25,5 +25,5 @@ export function nextDeadline(rows: AcademicDates["other"], term: string, today: 
 /** What a course card shows for its sections in a term, and when; null when none of them is regular or no deadline is left. */
 export function deadlineSay(a: AcademicDates | null, term: string, sections: Section[], today: string): { when: string; what: string } | null {
   const regular = sections.filter((s) => s.session === "Regular"), next = regular.length ? nextDeadline(a?.other, term, today) : null;
-  return next && { when: `Next deadline${regular.length < sections.length ? " for regular term sections" : ""}, ${next.date === today ? "today" : day(next.date)}`, what: next.texts.join(". ").replace(/\.$/, "") };
+  return next && { when: next.date === today ? "Today" : day(next.date), what: `${next.texts.join(". ").replace(/\.$/, "")}.${regular.length < sections.length ? " This is for regular term sections." : ""}` };
 }

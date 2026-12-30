@@ -7,12 +7,11 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ScrollText } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cardQuery } from "../../camera/cardLink";
 import { Sources } from "../../campus/facts/Sources";
 import { readOn } from "../../campus/facts/sources";
-import { Disc } from "../../ui/card/Disc";
+import "../../dates/dates.css"; // .ui-kinds, .dates-kinds
 import { Header, size } from "../../ui/Header";
 import { scroller } from "../../ui/card/scroller";
 import type { OpenDegree } from "./DegreeHits";
@@ -30,9 +29,9 @@ export function ProgramsPanel({ at, onAt, onDegree, onBack, onClose }: { at: Bro
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek>
-        <Header title="Programs and degrees" sub={file ? `${found.length} of ${file.programs.length}` : file === null ? "Could not load the programs. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "programs", q: q.trim(), kind: kind ?? undefined })} back={onBack} onClose={onClose} />
+        <Header title="Programs and degrees" sub={file ? `${kind || q.trim() ? `${found.length} of ` : ""}${file.programs.length} programs` : file === null ? "Could not load the programs. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "programs", q: q.trim(), kind: kind ?? undefined })} back={onBack} onClose={onClose} />
         <TextInput size={size} width="100%" label="Search the programs" isLabelHidden type="search" startIcon="search" hasClear placeholder="Field, like biology" value={q} onChange={(v) => onAt({ kind, q: v })} />
-        <HStack className="ui-kinds">
+        <HStack className="ui-kinds dates-kinds">
           <ToggleButtonGroup size={size} label="Kind of program" value={kind} onChange={(v) => onAt({ kind: v as Kind | null, q })}>
             {KINDS.map((k) => <ToggleButton key={k.id} value={k.id} label={k.label} />)}
           </ToggleButtonGroup>
@@ -43,8 +42,7 @@ export function ProgramsPanel({ at, onAt, onDegree, onBack, onClose }: { at: Bro
           <List density="balanced" edge="flush">
             {found.slice(0, rows).map((p, i) => {
               const { field, credential } = titleOf(p.name);
-              return <ListItem key={p.code} data-peek={i === Math.min(2, found.length - 1) ? "open" : undefined} label={<Text>{field}</Text>} description={credential} startContent={<Disc icon={ScrollText} hue="blue" />}
-                endContent={p.plans.length > 0 && <Text type="supporting">Year by year</Text>}
+              return <ListItem key={p.code} data-peek={i === Math.min(2, found.length - 1) ? "open" : undefined} label={<Text>{field}</Text>} description={credential}
                 onClick={() => (onAt({ ...at, top: scroller(body.current)?.scrollTop }), onDegree({ file, program: p, plan: 0 }))} />;
             })}
           </List>

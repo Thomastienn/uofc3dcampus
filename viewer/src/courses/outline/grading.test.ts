@@ -8,12 +8,14 @@ const outline = (parts: Part[] | null, sections: Outline["sections"] = ["LEC 1"]
 const FINAL = part("Final", 40, "final"), MIDTERMS = [part("Midterm 1", 30, "exam"), part("Mid-Term 2", 30, "exam")];
 
 test("the closed line says the final, the tests and the term", () => {
-  assert.equal(hintOf([outline([FINAL, ...MIDTERMS])], "Winter 2027"), "Final 40% · 2 midterms · Winter 2027");
-  assert.equal(hintOf([outline([part("Test 1", 50, "exam"), part("Essay", 50, "paper")])], "Fall 2026"), "No final exam · 1 test · Fall 2026");
-  assert.equal(hintOf([outline([FINAL, part("Tests (best 2 of 3)", 60, "exam")])], "Fall 2026"), "Final 40% · Fall 2026", "one row for several tests does not say how many");
-  assert.equal(hintOf([outline([FINAL, ...MIDTERMS]), outline([part("Final", 30, "final"), part("Test", 70, "exam")])], "Fall 2026"), "Final 30 to 40% · differs by section · Fall 2026");
-  assert.equal(hintOf([outline(null)], "Fall 2026"), undefined);
-  assert.equal(hintOf([outline([part("Test", 100, "exam")]), outline(null)], "Fall 2026"), "1 test · some sections not read · Fall 2026", "the section not read may have a final");
+  const hint = (outlines: Outline[], shown = "Fall 2026") => hintOf("Course outlines", outlines, "Fall 2026", shown);
+  assert.equal(hint([outline([FINAL, ...MIDTERMS])]), "Final 40%, 2 midterms");
+  assert.equal(hint([outline([FINAL, ...MIDTERMS])], "Winter 2027"), "Final 40%, Fall 2026", "another term is said before the tests, as they do not fit too");
+  assert.equal(hint([outline([part("Test 1", 50, "exam"), part("Essay", 50, "paper")])]), "No final exam, 1 test");
+  assert.equal(hint([outline([FINAL, part("Tests (best 2 of 3)", 60, "exam")])]), "Final 40%", "one row for several tests does not say how many");
+  assert.equal(hint([outline([FINAL, ...MIDTERMS]), outline([part("Final", 30, "final"), part("Test", 70, "exam")])]), "Final 30 to 40%", "that sections differ is in the range where it does not fit");
+  assert.equal(hint([outline(null)]), undefined);
+  assert.equal(hint([outline([part("Test", 100, "exam")]), outline(null)]), "Not all read, 1 test", "the section not read may have a final");
 });
 
 test("an outline whose rules speak of a final that its weights lack leaves it open, unless they say there is none", () => {
@@ -23,7 +25,7 @@ test("an outline whose rules speak of a final that its weights lack leaves it op
   assert.equal(hasFinal([FINAL], "There is no final exam."), true);
   const open = outline(essay);
   open.said!.exams = "The take-home final examination is open book.";
-  assert.equal(hintOf([open], "Winter 2027"), "Winter 2027");
+  assert.equal(hintOf("Course outline", [open], "Winter 2027", "Winter 2027"), undefined, "nothing sure to say");
 });
 
 test("a day has its time and length, and its year where that is not the term's", () => {

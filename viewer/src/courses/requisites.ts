@@ -1,5 +1,6 @@
 // The calendar's requirement paragraphs (prerequisites, antirequisites, notes) read into rows of course mentions, so
 // the card shows "CPSC 319 or CPSC 331" as courses to open instead of "Computer Science 319 or 331".
+import { fits } from "../campus/facts/hints.ts";
 import type { Course, CourseIndex, Lead } from "./courses.ts";
 
 /** The calendar's labelled paragraphs ("Prerequisite(s): ...") under one name each, in the order shown. */
@@ -115,6 +116,29 @@ export function setOut(bits: Bit[], join?: string): Part[] {
     i = end;
   }
   return words.length ? [...parts, words] : parts;
+}
+
+/** What a requirement asks for, in the few words that fit beside its title: the calendar's own where they do, else how many clauses are
+ *  needed, "CPSC 231 or 3 others" for one that any of its courses meets, or its units; undefined where nothing short is true of it. */
+export function needsHint(title: string, text: string, self: string, ix: CourseIndex): string | undefined {
+  const rows = clauses(text, self, ix), all = need(rows), codes: string[] = [];
+  let subject = "";
+  const own = mentions(text.trim().replace(/\.$/, ""), ix).map((b) => {
+    if (typeof b === "string") return b;
+    const short = b.subject === subject ? b.number : `${b.subject} ${b.number}`;
+    codes.push(`${b.subject} ${b.number}`), subject = b.subject;
+    return short;
+  }).join("");
+  const units = /^\d+ units\b/.exec(own)?.[0], others = new Set(codes).size - 1;
+  return [own,
+    all && (all === "all" ? `${rows.length} needed` : `Any 1 of ${rows.length}`),
+    // most courses are 3 units, so 3 units from a list is one of them
+    rows.length === 1 && others > 0 && !/\band\b/.test(own) && (!units || units === "3 units") && `${codes[0]} or ${others} ${others > 1 ? "others" : "other"}`,
+    rows.length === 1 && units && `${units} needed`,
+    codes.length > 0 && `${codes[0]} and more`,
+    /^consent\b/i.test(own) && "Consent needed",
+    /^admission\b(?!.*(consent|units))/i.test(own) && "Admission needed",
+  ].find((s): s is string => !!s && fits(title, s));
 }
 
 /** How a requirement's clauses combine: "all" when every clause after the first is bare or "and" (the calendar's
