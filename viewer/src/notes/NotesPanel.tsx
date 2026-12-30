@@ -26,7 +26,7 @@ export function NotesPanel({ allFound, onClose }: { allFound: boolean; onClose: 
   const listed = where && all.filter((x) => where.has(x.place));
   return (
     <VStack gap={3}>
-      <Header title="Notes" sub="Open any place to leave one" share={cardQuery({ card: "list", id: "notes" })} onClose={onClose} />
+      <Header title="Notes" sub="Leave one from any place’s card" share={cardQuery({ card: "list", id: "notes" })} onClose={onClose} />
       {!listed ? <Text color="secondary" data-peek="open">{n.failed ? "Could not load the notes." : "Loading…"}</Text>
         : listed.length ? (
           <List density="compact" edge="flush" hasDividers>

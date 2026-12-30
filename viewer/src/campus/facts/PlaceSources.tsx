@@ -25,6 +25,7 @@ export function PlaceSources({ place }: { place: Spot }) {
   const list = lot ? lotSources(lot, parking!, academic) : placeSources(place, { credits, facts, dining, bookable, room, open: openAt(place, routeClock()) });
   const f = factOf(osm, place), signs = lot ? osm?.lots[lot.name] : undefined;
   const mapped = signs?.length ? osmRow(signs, "Height limit", "fact", "The lowest sign mapped on the way in.") : f && spotRow(f, spotName(place), !("kind" in place), mappedHours(place) !== f.tags.opening_hours);
-  const shut = lot && year === null && closedAt(lot.x, lot.z) && credits.find((c) => c.what === "Construction areas");
-  return <Sources list={[...list, ...(shut ? [row(shut, "Closed for construction")] : []), ...(mapped ? [mapped] : []), ...(drop ? dropInSources(drop) : []), ...(gym ? examSources(rec, gym, routeClock()) : []), ...(at ? foundSources(found, [at.key]) : [])]} />;
+  const works = credits.find((c) => c.what === "Construction areas"), shut = lot && year === null && closedAt(lot.x, lot.z);
+  const fence = "kind" in place && place.kind === "closed" && closedAt(place.x, place.z)?.seen;
+  return <Sources list={[...list, ...(works && shut ? [row(works, "Closed for construction")] : []), ...(works && fence ? [row(works, "Edge of the area", "fact", `Drawn along the fence, as an aerial photo of ${fence} shows it.`)] : []), ...(mapped ? [mapped] : []), ...(drop ? dropInSources(drop) : []), ...(gym ? examSources(rec, gym, routeClock()) : []), ...(at ? foundSources(found, [at.key]) : [])]} />;
 }

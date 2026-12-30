@@ -18,24 +18,25 @@ import { reach } from "../../../route/reach/live";
 import { ActionRow } from "../../../ui/card/ActionRow";
 import { Header, size } from "../../../ui/Header";
 import { actions, spotKey, spotName, ui, type Spot, type UIState } from "../../../ui/store";
-import { closedAt } from "../closedAreas";
 import { lotOf } from "../parking/parking";
 import { LotDetails, LotFacts } from "../parking/ParkingPanel";
 import { heardLongAgo } from "../places";
 import { exactSpot } from "../poi";
+import { cutAway } from "./cutAway";
 import { spotSub } from "./SpotItem";
 
 /** onBack: picked while a route is on, so Directions keeps the route's start. onReturn: to the card it was opened from. */
 export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAdd, onBack, onReturn }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onSheet?: () => void; onAdd?: () => void; onBack?: () => void; onReturn?: () => void }) {
-  const { canExplore, campus, drone, credits } = ui.get(), kind = "kind" in place ? place.kind : "room";
+  const { canExplore, campus, drone, credits, graphics } = ui.get(), kind = "kind" in place ? place.kind : "room";
   const read = "kind" in place && credits.find((c) => c.what === place.credit)?.read;
-  const seen = "kind" in place && kind === "closed" && closedAt(place.x, place.z)?.seen;
   const tip = "kind" in place ? place.tip : undefined, heard = tip?.heard && credits.find((c) => c.what === tip.source)?.source;
   const lot = "kind" in place && kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   const photos = useFacts("kind" in place ? null : place)?.classroom?.url;
+  // no distance: search measured it, often from the map's middle. A loop's is its own length
+  const what = kind === "loop" ? spotSub(place) : cutAway(spotSub(place)).sub;
   return (
     <VStack gap={4}>
-      <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} back={onReturn} onClose={actions.clearPlace} share={placeQuery(place)} more={kind === "closed" ? [] : [
+      <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : what} back={onReturn} onClose={actions.clearPlace} share={placeQuery(place)} more={kind === "closed" ? [] : [
         !!onPark && !!parking && kind !== "lot" && { label: "Parking nearby", icon: SquareParking, onClick: onPark },
         !onBack && !("kind" in place && place.within && !place.floorId) && { label: "How far you can walk", icon: Waypoints, onClick: () => reach.open(place) },
         onSheet && kind === "room" && { label: "Print directions", icon: Printer, onClick: onSheet },
@@ -44,7 +45,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
       <VStack gap={3} data-peek="open">
         {kind === "closed" ? <>
           <Text>Routes go around this area, unless there is no other way.</Text>
-          <Text type="supporting" color="secondary">{`Listed on the university’s map${read ? `, ${readOn(read)}` : ""}. It gives no end date.${seen ? ` The edge drawn is the fence as an aerial photo of ${seen} shows it.` : ""} The building site drawn on the map is a typical one, not how this one looks.`}</Text>
+          <Text type="supporting" color="secondary">{`The university’s map gives no end date${read ? ` (${readOn(read)})` : ""}.${graphics.scenery ? " The building site drawn here is a typical one, not how this one looks." : ""}`}</Text>
           {onBack && <Button size={size} label="Back to route" variant="secondary" width="100%" icon={<ArrowLeft size={16} />} onClick={onBack} />}
         </> : <ActionRow actions={[
           { label: onBack ? "Go here" : "Directions", hint: onBack ? "Route here instead" : undefined, icon: Navigation, onClick: onDirections },
