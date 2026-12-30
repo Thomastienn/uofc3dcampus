@@ -51,6 +51,7 @@ export function DirectionsPanel({ to, onBack, onStart, edit, again }: { to: Spot
   // Pin nearby rooms on the first usable fix. Later fixes update the start without reordering the list under a finger.
   const [near, setNear] = useState<Spot[]>([]);
   const mine = useMyLocation((x) => void pick(x)), { asked, callOff } = mine, here = stop ? null : mine.here, fixed = !!here;
+  useEffect(() => actions.readyRoutes(), []);
   useEffect(() => { if (auto) void pick(auto).then(() => setAuto(null)); else if (again && !here) mine.ask(); }, []);
   useEffect(() => {
     if (fixed && !asked && !auto) setNear(actions.nearYou());

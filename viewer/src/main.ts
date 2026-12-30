@@ -297,6 +297,7 @@ bind({
     ui.set({ shown: { ...s, spots: all, open, best: true } });
   },
   clearShown,
+  readyRoutes: route.ready,
   route: (from, to) => (before.route(), clearShown(), route.to(from, to).then(() => noteFound())),
   starts: startRows(campus, search),
   ends: route.ends,
