@@ -18,7 +18,7 @@ import { Fold } from "../../ui/card/Fold";
 import { Guess } from "../../ui/card/Guess";
 import { Header } from "../../ui/Header";
 import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "../courses";
-import { guessWhy, loadBusy, type Busy } from "./busy";
+import { guessWhy, loadBusy, shows, type Busy } from "./busy";
 import { COLORS, DayChart, OtherDay, useMinute } from "./DayChart";
 import { busy, timeText, type Time } from "./live";
 import { clock, dayName, daySlots, dayToShow, level, LEVELS, loadEnrolment, OPENS, outlook, termPeak, type Enrolment } from "./pulse";
@@ -41,7 +41,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
       const days = all.flatMap((file) => { const date = dayToShow(file.sections, dates, today, true); return date ? [{ file, date }] : []; });
       const next = days.sort((a, b) => a.date.localeCompare(b.date))[0];
       const { picked } = busy.get();
-      if (picked && (picked.date < today || picked.date > (guess?.term === next?.file.term ? guess!.to : next?.date ?? today))) busy.pick(null); // an old link's, or one past the days known
+      if (picked && !shows(picked.date, today, guess, next && { term: next.file.term, date: next.date })) busy.pick(null);
       const slot = next && daySlots(next.file.sections, dates, next.date).reduce((a, b) => (b.students > a.students ? b : a)).slot;
       setIx(ix);
       setGuess(guess);

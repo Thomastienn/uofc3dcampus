@@ -76,6 +76,11 @@ export function nextClasses(b: Busy, a: AcademicDates | null, today: string): Ti
   return null;
 }
 
+/** Whether the panel can show `date`, as an old link's may be over or past the end: from today to the guess's last day, where the
+ *  guess is for the term shown, else to that term's next class day. */
+export const shows = (date: string, today: string, b: Busy | null, next?: { term: string; date: string }) =>
+  today <= date && date <= (b && b.term === next?.term ? b.to : next?.date ?? today);
+
 /** A day picked: at the time already picked, else at that weekday's busiest, or noon where it has none. */
 export const onDay = (b: Busy, a: AcademicDates | null, date: string, slot?: number): Time => ({ date, slot: slot ?? b.peaks[rowOf(b, a, date) ?? -1] ?? 24 });
 

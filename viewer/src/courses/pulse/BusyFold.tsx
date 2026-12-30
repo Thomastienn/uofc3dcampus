@@ -46,7 +46,7 @@ export function BusyFold({ here: { file, dates, when, next, today, days, odds } 
       </Fold>
     );
   return (
-    <Fold value="busy" icon={Gauge} hue="cyan" title={`How busy${when.now !== null ? "" : ` on ${day(date)}`}`} hint={<Guess>{when.now !== null ? outlook(words, when.now - OPENS) : `Busiest at ${clock(peak + OPENS)}`}</Guess>}>
+    <Fold value="busy" icon={Gauge} hue="cyan" title={`How busy${when.now !== null ? "" : ` on ${day(date)}`}`} hint={<Guess>{when.now !== null ? outlook(words, when.now - OPENS) : bars[peak] ? `Busiest at ${clock(peak + OPENS)}` : "Quiet all day"}</Guess>}>
       <VStack gap={3} paddingBlock={2}>
         <DayChart guess bars={bars.map((n, k) => ({ share: n / 9, level: words[k] }))} i={i} now={now} value={words[i]} text={words[i]} onPick={(slot) => busy.pick({ date, slot })} />
         <HStack gap={2} vAlign="center" wrap="wrap"><Guess icon={Gauge} what="How busy it is here is our guess" why={guessWhy(file)}>{`${words[i]} at ${at}${sure ? `, ${sure}% sure` : ""}`}</Guess><OtherDay file={file} dates={dates} next={next} today={today} /></HStack>
