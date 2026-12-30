@@ -9,15 +9,16 @@ function fakeDom() {
   const listeners = new Map<string, ((e: unknown) => void)[]>();
   const add = (t: string, f: (e: unknown) => void) => listeners.set(t, [...(listeners.get(t) ?? []), f]);
   const remove = (t: string, f: (e: unknown) => void) => listeners.set(t, (listeners.get(t) ?? []).filter((x) => x !== f));
+  const captured = new Set<number>();
   const el = {
     clientWidth: 390, clientHeight: 844, style: {} as Record<string, string>,
-    addEventListener: add, removeEventListener: remove, setPointerCapture: () => {}, releasePointerCapture: () => {},
+    addEventListener: add, removeEventListener: remove, setPointerCapture: (id: number) => void captured.add(id), releasePointerCapture: () => {},
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 844 }),
     getRootNode: () => ({ addEventListener: () => {}, removeEventListener: () => {} }),
     ownerDocument: { addEventListener: () => {}, removeEventListener: () => {} },
   };
   const emit = (t: string, e: object) => { for (const f of listeners.get(t) ?? []) f(e); };
-  return { el: el as unknown as HTMLElement, emit };
+  return { el: el as unknown as HTMLElement, emit, captured };
 }
 
 test("topDown rotates the compass needle in project() without mutating documentElement on controls change", () => {
@@ -111,6 +112,43 @@ test("the map starts in 2D on a phone and in 3D elsewhere, until the user picks;
     visit(false), assert.ok(flat());
   } finally {
     was ? Object.defineProperty(globalThis, "localStorage", was) : Reflect.deleteProperty(globalThis, "localStorage");
+    globalThis.requestAnimationFrame = raf;
+  }
+});
+
+test("one finger pans and never turns the map: a finger lifted off a tag that has gone is not kept, and a drag ends turning with the phone", () => {
+  const raf = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = () => 0;
+  try {
+    const { el, emit, captured } = fakeDom(), camera = new THREE.PerspectiveCamera(45, 390 / 844, 1, 20000);
+    camera.position.set(0, 300, 0.03);
+    const controls = new MapControls(camera, el);
+    topDown(camera, controls, el, true);
+    const touch = (type: string, pointerId: number, clientX: number, clientY: number) =>
+      emit(type, { pointerType: "touch", pointerId, clientX, clientY, pageX: clientX, pageY: clientY });
+    // a lift reaches the map only from a finger it captured, once the tag under that finger is out of the page
+    touch("pointerdown", 1, 100, 200);
+    touch("pointerdown", 2, 200, 200);
+    for (const id of [1, 2]) if (captured.has(id)) touch("pointerup", id, 200, 200);
+    touch("pointerdown", 3, 100, 300);
+    touch("pointermove", 3, 180, 420);
+    assert.ok(Math.abs(controls.getAzimuthalAngle()) < 1e-6, "one finger turned the map");
+    touch("pointerup", 3, 180, 420);
+
+    ui.set({ headingUp: true });
+    touch("pointerdown", 4, 100, 300);
+    touch("pointermove", 4, 102, 301);
+    assert.ok(ui.get().headingUp, "a tap is no drag");
+    touch("pointerdown", 5, 200, 300);
+    touch("pointermove", 5, 220, 300);
+    assert.ok(ui.get().headingUp, "a pinch zooms and keeps it");
+    touch("pointerup", 5, 220, 300);
+    touch("pointerup", 4, 102, 301);
+    touch("pointerdown", 6, 100, 300);
+    touch("pointermove", 6, 140, 300);
+    assert.ok(!ui.get().headingUp, "a drag ends it");
+  } finally {
+    ui.set({ headingUp: false });
     globalThis.requestAnimationFrame = raf;
   }
 });
