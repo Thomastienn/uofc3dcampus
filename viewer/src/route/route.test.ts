@@ -82,6 +82,26 @@ test("other ways are still offered when a preset is picked during the search", a
   assert.equal(ui.get().route!.alts?.length, 1);
 });
 
+test("the other ways are gone while the way is walked and back after it, the one picked still picked", async () => {
+  const { route } = setup(), walk = { playing: false, s: 0, max: 200, cum: [], speed: 1, view: "map" as const, here: { b: "", level: "" }, walked: 0, meters: 150, live: false };
+  const offered = () => ui.get().route!.alts?.map((a) => a.i);
+  await route.to(spot("a"), spot("d"));
+  route.choose(1);
+  assert.deepEqual(offered(), [0]);
+  const picked = ui.get().route!.meters;
+  ui.set({ walk, going: true });
+  assert.deepEqual(offered(), [0], "nothing has moved yet");
+  ui.set({ walk: { ...walk, playing: true, s: 5 } });
+  assert.equal(offered(), undefined);
+  ui.set({ walk: { ...walk, s: 0 } });
+  assert.equal(offered(), undefined, "scrubbed back to the start, the walk still shows");
+  ui.set({ walk, going: false });
+  assert.deepEqual([offered(), ui.get().route!.meters], [[0], picked]);
+  route.choose(0);
+  assert.deepEqual(offered(), [1], "and it can be picked");
+  ui.set({ walk: null });
+});
+
 test("resume goes on to the stops not reached yet, in their order, and a round trip still ends at its start", async () => {
   const { route, ids } = setup();
   await route.tour(spot("a"), [spot("b"), spot("d"), spot("c")], true, true);
