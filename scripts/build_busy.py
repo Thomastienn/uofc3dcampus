@@ -91,6 +91,12 @@ def ninths(week):
     return ["".join(map(str, day)) for day in np.minimum(9, 9 * week / check.busiest(week) + 1e-9).astype(int).reshape(5, -1)]
 
 
+def said(share, held, taught):
+    """["7789..."] a day: how often such a level was right, in tens. held: {tens of check.odds(): the percent right on past terms}. They
+    test where classes meet, so a building that few classes meet in gets 0, not known."""
+    return ["".join(str(held[str(max(3, min(9, int(x * 10))) * 10)] // 10 if taught else 0) for x in day) for day in share.reshape(5, -1)]
+
+
 class Term(NamedTuple):
     """A term's classes and where each probably meets. chance: (class, place); students, on: of each class, its students and
     check.meets(); usual: common() of its lectures; new: how many of the students are in a class with no past; days: who is between classes."""
@@ -136,12 +142,10 @@ def main():
     held = {t: tens(right / of) for t, (right, of) in chosen["sure"].items()}
     agreed = {str(h): [sum(tested["sure"][t][k] for t in held if held[t] == h) for k in (0, 1)] for h in sorted(set(held.values()))}
     people, halls = ways.people(chance * students[:, None], on, places, term.days)
-    judged = np.flatnonzero(people.max(1) >= check.IN_CLASS)
+    judged = np.flatnonzero(ways.there(chance * students[:, None], on, places, term.days).max(1) >= check.IN_CLASS)
     judged = judged[[places[i] in ways.through for i in judged]]
     share = check.odds(ways, chance, students, on, places, term.days, judged, check.level(people[judged]), np.random.default_rng(1))
-    # past terms say how often a guess of where classes meet is right, so nothing (0) of a building most come to for something else
     taught = ((chance * students[:, None]).T @ on.reshape(len(on), -1)).max(1) >= check.IN_CLASS
-    says = lambda i, x: held[str(max(3, min(9, int(x * 10))) * 10)] // 10 if taught[i] else 0
 
     lists = data.read("class_buildings.json")
     searches = datetime.date.fromtimestamp(min(f.stat().st_mtime for f in past_lists.PAGES.glob("search_*.tsv"))).isoformat()
@@ -153,10 +157,11 @@ def main():
             ("Class times and sizes", term.credit, term.credit["read"]),
             ("Where classes met from winter 2015 to winter 2024", lists["credits"][0], lists["fetched"]),
             ("Where classes met in winter 2016 and fall 2017", lists["credits"][1], searches),
-            ("When people eat between classes", busy_stay.MEALS, busy_stay.MEALS["read"]))],
+            ("When people eat between classes", busy_stay.MEALS, busy_stay.MEALS["read"]),
+            ("Seats in the library", busy_stay.SEATS, busy_stay.SEATS["read"]))],
         "peaks": [int(k) + busy_walk.OPENS for k in np.tensordot(students, on, 1).argmax(1)],
         "tested": {"terms": [past_lists.name(t) for t in check.TERMS], "halls": tested["halls"], "buildings": tested["buildings"], "odds": agreed},
-        "buildings": {places[i]: {"days": ninths(people[i]), "odds": ["".join(str(says(i, x)) for x in day) for day in share[k].reshape(5, -1)]} for k, i in enumerate(judged)},
+        "buildings": {places[i]: {"days": ninths(people[i]), "odds": said(share[k], held, taught[i])} for k, i in enumerate(judged)},
         "floors": floors,
         "halls": [{"floor": floors.index(graph.floor[nodes[0]]), "wide": 1 + int(np.searchsorted(WIDE, check.busiest(week)[0], "right")),
                    "at": [round(float(v), 1) for xy in LineString(graph.point[nodes]).simplify(STRAIGHT).coords for v in xy], "days": ninths(week)} for nodes, week in drawn],

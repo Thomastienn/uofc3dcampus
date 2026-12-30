@@ -5,7 +5,7 @@ Made 2026-12-26, and again 2026-12-30, when people between classes were added. `
 
 **Answer.** Nobody publishes how many people are in a university building or hall, but for the Taylor Family Digital Library
 (TFDL). From the class timetable, and from where people between classes eat and sit, the app guesses a level (quiet, steady, busy) for
-30 buildings and 615 stretches of hall, in every half hour of a class week. Three things were tested:
+29 buildings and 615 stretches of hall, in every half hour of a class week. Three things were tested:
 
 | Test | Result | Before 2026-12-30 |
 |---|---|---|
@@ -17,7 +17,7 @@ Made 2026-12-26, and again 2026-12-30, when people between classes were added. `
 **Why buildings went from 74% to 63%.** Until 2026-12-30 all who walked through a building in a half hour counted as if they had been in it for
 all of it. That crowd is the same in the guess and in the truth it is held against, so it hid wrong guesses of where classes meet. Now
 a walker counts for the minutes they are inside. On the four terms the method is chosen on, the old way of counting gets 72% and this one 61%,
-but the old one is off by 14 points at TFDL and this one by 9. The odds on a building's card went down with it.
+but the old one is off by 14 points at TFDL and this one by 9. So TFDL's count helped to choose this way of counting; no number was set by it. The odds on a building's card went down with it.
 
 The last two rows test where the classes met. They do not test that people come, stay or walk as assumed. The old lists have no class
 sizes, so the test makes them up from the real rooms, by the rule the guess itself reads them with, and that flatters it: without
@@ -50,7 +50,7 @@ as always saying the same one. Run again it gave the same. What is different now
 6. *Odds:* the classes are put in buildings at random by their chances, 40 times. How often the level stays the same was compared
    with how often it was right on the four terms the method was chosen on. MacEwan Hall and Student Centre and TFDL have few classes, so they show no odds.
 
-Not guessed, and gray on the map: a building with under 100 people at its busiest. A hall under 60 people is not drawn.
+Not guessed, and gray on the map: a building with under 100 people at its busiest, those who walk through left out. A hall under 60 people is not drawn.
 A weekend, the night (22:00 to 8:00) and a day with no classes are quiet all through. Final exams are gray: the timetable has none of them, and they fill rooms.
 
 **Assumed, as nothing on this campus says it:**
@@ -62,6 +62,7 @@ A weekend, the night (22:00 to 8:00) and a day with no classes are quiet all thr
 | Share of a gap spent on campus; who comes an hour early; who stays on after the last class, and who of them still does half an hour on | half; half; 30%; 90% | set so that people on campus fit the Wi-Fi users of 2006. TFDL's count, not used for it, agrees: a quarter or three quarters of a gap fits it worse |
 | Of those not in class, the share where food is sold | 21% at 10:00, 36% at 12:30, 23% at 14:00 | people counted by Wi-Fi in a dining building and four others at [IIIT Delhi](https://doi.org/10.6084/m9.figshare.6007652) (I-BLEND, CC0), an hour earlier as lunch is; after 16:00 our guess |
 | Which building they eat in | by its number of food places, two thirds in MacEwan Hall and Student Centre | the places on the map |
+| Seats to sit in between classes | TFDL 995, others by the map's list | the capacities its [live count](https://waitz.io/ucalgary) gives for floors 2 to 6, added up; the university's map lists 156 there |
 | By train, by car | 45%, 40% | our guess |
 
 With another value for one of these, 75% to 99% of the levels of halls stay the same, 90% to 100% of those of buildings, and 64% to 100% of those of

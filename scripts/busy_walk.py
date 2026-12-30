@@ -120,12 +120,15 @@ class Ways:
                     moves[k] += rest * part
         return moves.reshape(n * n, -1)
 
-    def people(self, load, on, places, days):
-        """((place, half hour) people in its classes, eating or sitting there and walking through it, (piece of hall, half hour) people passing)."""
-        walks = self.walks(load, on, places, days)
+    def there(self, load, on, places, days):
+        """(place, half hour): people in its classes, and eating or sitting there."""
         eat = eating((np.tile(np.arange(HALVES), on.shape[1]) + .5) / 2 + OPENS / 2)
         food, seats = (np.array([[at.get(b, 0)] for b in places]) for at in (self.food, self.seats))
-        there = load.T @ on.reshape(len(on), -1) + days.free * (eat * food + (1 - eat) * seats)
+        return load.T @ on.reshape(len(on), -1) + days.free * (eat * food + (1 - eat) * seats)
+
+    def people(self, load, on, places, days):
+        """((place, half hour) people there and walking through it, (piece of hall, half hour) people passing)."""
+        walks, there = self.walks(load, on, places, days), self.there(load, on, places, days)
         inside = [i for i, b in enumerate(places) if b in self.through]
         there[inside] += in_half_hours(np.array([self.through[places[i]] @ walks for i in inside]))
         return there, in_half_hours(self.share.T @ walks)

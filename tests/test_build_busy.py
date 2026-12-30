@@ -80,6 +80,36 @@ def test_more_of_them_eat_at_noon_and_most_where_most_food_is():
     assert food["MSC"] + food["MH"] > .5 and "TFDL" in seats
 
 
+def walked(food, seats):
+    """One Monday class of 100 in building A from 10:00 to 10:50, and one there from 12:00: ((place, half hour) people there, Ways, its arguments)."""
+    ways = object.__new__(walk.Ways)
+    ways.places, ways.food, ways.seats = ["@car", "@hall", "@home", "@library", "@train", "A"], food, seats
+    courses, on, students = meeting((600, 650), (720, 770))
+    args = np.array([[100., 0, 0]] * 2), on, ["A", "MSC", "TFDL"], stay.days(courses, on, students)
+    return ways.there(*args), ways, args
+
+
+def test_those_between_classes_are_where_food_is_sold_and_where_the_seats_are():
+    there, *_ = walked({"MSC": 1}, {"TFDL": 1})
+    free, eat = stay.GAP * 100, stay.eating(11.25)
+    assert there[0, 4:6].tolist() == [100, 100] and there[0, 6] == 0
+    assert there[1:, 6] == pytest.approx([free * eat, free * (1 - eat)])
+
+
+def test_who_stays_walks_to_the_hall_or_the_library_and_the_rest_leave():
+    _, ways, args = walked({"MSC": 1}, {"TFDL": 1})
+    left = ways.walks(*args).reshape(6, 6, -1)[ways.places.index("A"), :, 6]  # at 11:00, when the first class is over
+    to = dict(zip(ways.places, left))
+    assert left.sum() == pytest.approx(100) and to["@hall"] + to["@library"] == pytest.approx(stay.GAP * 100)
+    assert to["@hall"] == pytest.approx(stay.GAP * 100 * stay.eating(11)) and to["@train"] == pytest.approx((1 - stay.GAP) * 100 * walk.BY_TRAIN)
+
+
+def test_a_building_few_classes_meet_in_says_no_odds():
+    held = {str(t): t - 10 for t in range(30, 100, 10)}
+    share = np.full(5 * walk.HALVES, .85)
+    assert b.said(share, held, True) == ["7" * walk.HALVES] * 5 and b.said(share, held, False) == ["0" * walk.HALVES] * 5
+
+
 def test_levels_are_thirds_of_a_places_own_busiest():
     week = np.tile(np.r_[np.linspace(0, 90, 20), np.zeros(8)], 5)
     level = check.level(week)

@@ -85,10 +85,10 @@ export const shows = (date: string, today: string, b: Busy | null, next?: { term
 export const onDay = (b: Busy, a: AcademicDates | null, date: string, slot?: number): Time => ({ date, slot: slot ?? b.peaks[rowOf(b, a, date) ?? -1] ?? 24 });
 
 const inTen = (share: number) => `${Math.round(share * 10)} in 10`;
-/** How the guess is made and how good it is. */
-export const guessWhy = ({ tested: { terms, buildings, halls } }: Busy) =>
-  `Worked out from class times and sizes, where such courses met before, and where people between classes can eat or sit. Nobody counts people here, so how many come, stay and eat is assumed. With the real rooms of ${terms.join(" and ")} in place of guessed ones, the level was the same ${inTen(buildings.right)} times for buildings and ${inTen(halls.right)} for halls.`;
-export const busySource = (b: Busy): FactSource => ({ what: "How busy it is", kind: "guess", source: b.credits[0].source, url: b.credits[0].url, date: readOn(b.credits[0].read), note: guessWhy(b) });
+/** How the guess is made and how good it is; of building `id`, that it was not tested where few classes meet. */
+export const guessWhy = ({ tested: { terms, buildings, halls }, buildings: all }: Busy, id?: string) =>
+  `Worked out from class times and sizes, where such courses met before, and where people between classes can eat or sit. Nobody counts people here, so how many come, stay and eat is assumed. ` + (id && all[id]?.odds.every((d) => !+d) ? "Few classes meet in this building, so past terms cannot test the guess here." : `With the real rooms of ${terms.join(" and ")} in place of guessed ones, the level was the same ${inTen(buildings.right)} times for buildings and ${inTen(halls.right)} for halls.`);
+export const busySource = (b: Busy, id: string): FactSource => ({ what: "How busy it is", kind: "guess", source: b.credits[0].source, url: b.credits[0].url, date: readOn(b.credits[0].read), note: guessWhy(b, id) });
 
 let file: Promise<Busy | null> | undefined;
 /** Fetched once; null when the network is down, and tried again on the next open. */

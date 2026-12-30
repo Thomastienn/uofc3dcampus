@@ -22,7 +22,8 @@ GAP, EARLY, LINGER, ON = .5, .5, .3, .9
 # Delhi (I-BLEND), an hour earlier, as lunch is. After 16:00 our guess: most outlets here close, and there it is the residents' dinner
 EAT = ([8, 9, 10, 11, 11.5, 12, 12.5, 13, 13.5, 14, 16, 18, 20, 22], [.3, .25, .21, .25, .28, .31, .36, .32, .27, .23, .25, .25, .15, .1])
 MEALS = {"source": "I-BLEND, IIIT Delhi", "url": "https://doi.org/10.6084/m9.figshare.6007652", "read": "2026-12-30"}  # of EAT; CC0
-LIBRARY = "TFDL", 995  # seats: the capacities its live count gives for floors 2 to 6 (waitz.io/live/ucalgary, 2026); the map lists 156
+SEATS = {"source": "Waitz, the live count of TFDL", "url": "https://waitz.io/ucalgary", "read": "2026-12-30"}
+LIBRARY = "TFDL", 995  # seats: the capacities SEATS gives for floors 2 to 6, added up; the map lists 156
 
 
 class Days(NamedTuple):
