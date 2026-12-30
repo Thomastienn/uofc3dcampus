@@ -9,7 +9,7 @@ import { Building2, Square } from "lucide-react";
 import { reachQuery } from "../../camera/link";
 import { Disc } from "../../ui/card/Disc";
 import { Header } from "../../ui/Header";
-import { RouteOptions } from "../RouteOptions";
+import { RouteOptions } from "../tune/RouteOptions";
 import { spotName, type Spot, type UIState } from "../../ui/store";
 import { BANDS, reach, REACH_MAX, type ReachState } from "./live";
 import { upTo } from "./search";
