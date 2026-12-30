@@ -2953,7 +2953,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "MFH 2360W, floor 02, about 1 min",
+    "value": "PF 150W, floor 01, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4485,7 +4485,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 1135W, floor 11, about 1 min",
+    "value": "SS 1329W, floor 13, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",

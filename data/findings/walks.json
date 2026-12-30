@@ -71,7 +71,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 8.2,
+    "value": 8.3,
     "mark": "guess",
     "sources": [
      "plans",
@@ -85,7 +85,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "CCIT 12 min, EEEL 12 min, BI 11 min, ENC 11 min, MS 11 min, ES 11 min, ENB 11 min",
+    "value": "CCIT 13 min, EEEL 12 min, BI 12 min, MS 11 min, ENC 11 min, ES 11 min, ICT 11 min, ENB 11 min, ENA 11 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -179,7 +179,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 6.1,
+    "value": 6.2,
     "mark": "guess",
     "sources": [
      "plans",
@@ -193,7 +193,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "CCIT 12 min, AB 11 min",
+    "value": "CCIT 12 min, AB 12 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -262,7 +262,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "MTH 14 min, SH 13 min, EDT 12 min, EDC 12 min, AB 12 min, BI 12 min, PF 11 min, MFH 11 min, SS 11 min",
+    "value": "MTH 14 min, SH 13 min, EDT 12 min, EDC 12 min, AB 12 min, BI 12 min, PF 11 min, SS 11 min, MFH 11 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -522,7 +522,7 @@
    {
     "key": "step-free",
     "label": "Rooms a step-free way reaches",
-    "value": 98,
+    "value": 94,
     "mark": "guess",
     "sources": [
      "plans",
@@ -591,7 +591,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.8,
+    "value": 5.9,
     "mark": "guess",
     "sources": [
      "plans",
@@ -645,7 +645,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 6.0,
+    "value": 6.1,
     "mark": "guess",
     "sources": [
      "plans",
@@ -699,7 +699,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.8,
+    "value": 5.9,
     "mark": "guess",
     "sources": [
      "plans",
@@ -767,7 +767,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "MTH 11 min",
+    "value": "MTH 11 min, AB 11 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -847,7 +847,7 @@
    {
     "key": "step-free",
     "label": "Rooms a step-free way reaches",
-    "value": 99,
+    "value": 95,
     "mark": "guess",
     "sources": [
      "plans",
@@ -875,7 +875,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "MTH 12 min, SH 11 min",
+    "value": "MTH 12 min, SH 11 min, AB 11 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -901,7 +901,7 @@
    {
     "key": "step-free",
     "label": "Rooms a step-free way reaches",
-    "value": 94,
+    "value": 88,
     "mark": "guess",
     "sources": [
      "plans",
@@ -915,7 +915,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 6.3,
+    "value": 6.4,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1023,7 +1023,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.9,
+    "value": 6.0,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1092,7 +1092,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.1,
+    "value": 5.2,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1161,7 +1161,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 4.5,
+    "value": 4.6,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1230,7 +1230,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.5,
+    "value": 5.6,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1244,7 +1244,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "MTH 11 min",
+    "value": "MTH 11 min, AB 11 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1407,7 +1407,7 @@
    {
     "key": "step-free",
     "label": "Rooms a step-free way reaches",
-    "value": 99,
+    "value": 98,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1477,7 +1477,7 @@
    {
     "key": "step-free",
     "label": "Rooms a step-free way reaches",
-    "value": 96,
+    "value": 95,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1506,7 +1506,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.2,
+    "value": 5.3,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1546,7 +1546,7 @@
    {
     "key": "step-free",
     "label": "Rooms a step-free way reaches",
-    "value": 100,
+    "value": 97,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1642,15 +1642,13 @@
    {
     "key": "step-free",
     "label": "Rooms a step-free way reaches",
-    "value": 91,
-    "mark": "guess",
+    "value": null,
+    "mark": "unknown",
     "sources": [
      "plans",
      "osm"
     ],
-    "unit": "%",
-    "method": "step-free",
-    "note": "It has no listed classroom to check this against."
+    "note": "Our walking map does not join all its elevators, so we cannot tell."
    }
   ],
   "OVC": [
@@ -1863,7 +1861,7 @@
    {
     "key": "step-free",
     "label": "Rooms a step-free way reaches",
-    "value": 99,
+    "value": 98,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1933,7 +1931,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.1,
+    "value": 5.3,
     "mark": "guess",
     "sources": [
      "plans",
@@ -2056,7 +2054,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.1,
+    "value": 5.2,
     "mark": "guess",
     "sources": [
      "plans",
@@ -2152,7 +2150,7 @@
    {
     "key": "over-gap",
     "label": "Walks between classrooms longer than 10 minutes",
-    "value": 4.0,
+    "value": 4.2,
     "mark": "guess",
     "sources": [
      "plans",
@@ -2161,7 +2159,7 @@
     ],
     "unit": "%",
     "method": "gap",
-    "note": "31 of 496 pairs of buildings are that far apart."
+    "note": "34 of 496 pairs of buildings are that far apart."
    },
    {
     "key": "indoor-share",
@@ -2188,7 +2186,7 @@
     ],
     "unit": "%",
     "method": "step-free",
-    "note": "Without CHG, MT, PP, URC, where we cannot tell."
+    "note": "Without CHG, MT, OO, PP, URC, where we cannot tell."
    }
   ]
  },
@@ -2205,7 +2203,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 22.1,
+     "value": 22.4,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2234,7 +2232,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 18.5,
+     "value": 18.7,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2319,7 +2317,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 15.7,
+     "value": 15.6,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2367,15 +2365,44 @@
    "id": "busy-07",
    "kind": "busy-spot",
    "at": [
-    51.077764,
-    -114.127231
+    51.077491,
+    -114.126997
+   ],
+   "name": "Professional Faculties, floor 02",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classes that pass here",
+     "value": 13.2,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms",
+      "search",
+      "past-rooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "From class times and sizes. Nobody counts people here."
+    }
+   ],
+   "building": "PF",
+   "floor": "PF/F02"
+  },
+  {
+   "id": "busy-08",
+   "kind": "busy-spot",
+   "at": [
+    51.078014,
+    -114.127461
    ],
    "name": "Outside, between Administration and Professional Faculties",
    "findings": [
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 13.3,
+     "value": 13.2,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2391,7 +2418,7 @@
    ]
   },
   {
-   "id": "busy-08",
+   "id": "busy-09",
    "kind": "busy-spot",
    "at": [
     51.078849,
@@ -2418,7 +2445,7 @@
    ]
   },
   {
-   "id": "busy-09",
+   "id": "busy-10",
    "kind": "busy-spot",
    "at": [
     51.078647,
@@ -2445,33 +2472,6 @@
    ]
   },
   {
-   "id": "busy-10",
-   "kind": "busy-spot",
-   "at": [
-    51.078265,
-    -114.127794
-   ],
-   "name": "Outside, between Administration and Hunter Student Commons",
-   "findings": [
-    {
-     "key": "walks-share",
-     "label": "Walks between classes that pass here",
-     "value": 11.2,
-     "mark": "guess",
-     "sources": [
-      "plans",
-      "osm",
-      "classrooms",
-      "search",
-      "past-rooms"
-     ],
-     "unit": "%",
-     "method": "busy",
-     "note": "From class times and sizes. Nobody counts people here."
-    }
-   ]
-  },
-  {
    "id": "busy-11",
    "kind": "busy-spot",
    "at": [
@@ -2483,7 +2483,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 10.2,
+     "value": 10.0,
      "mark": "guess",
      "sources": [
       "plans",
