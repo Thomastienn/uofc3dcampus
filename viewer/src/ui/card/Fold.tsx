@@ -15,7 +15,7 @@ export const Fold = ({ icon: Icon, title, hint, ...rest }: Props) => (
     <HStack gap={3} vAlign="center" className="ui-fold">
       <Icon size={20} aria-hidden className="ui-fold-icon" />
       <StackItem size="fill">
-        <HStack gap={3} vAlign="center" justify="between" wrap="wrap" className="ui-fold-line">
+        <HStack gap={2} vAlign="center" justify="between" wrap="wrap" className="ui-fold-line">
           <Text weight="medium">{title}</Text>
           {hint && <Text color="secondary" maxLines={1} hasTabularNumbers>{hint}</Text>}
         </HStack>

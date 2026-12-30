@@ -19,14 +19,14 @@ import { Guess } from "../../ui/card/Guess";
 import { Header } from "../../ui/Header";
 import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "../courses";
 import { guessWhy, loadBusy, type Busy } from "./busy";
-import { COLORS, DayChart, useMinute } from "./DayChart";
-import { busy, timeText } from "./live";
-import { clock, dayName, daySlots, dayToShow, level, LEVELS, loadEnrolment, outlook, termPeak, type Enrolment } from "./pulse";
+import { COLORS, DayChart, OtherDay, useMinute } from "./DayChart";
+import { busy, timeText, type Time } from "./live";
+import { clock, dayName, daySlots, dayToShow, level, LEVELS, loadEnrolment, OPENS, outlook, termPeak, type Enrolment } from "./pulse";
 
 const n = (x: number) => x.toLocaleString("en-CA");
 
 export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCourse: (c: CourseRef) => void }) {
-  const [shown, setShown] = useState<{ file: Enrolment; dates: AcademicDates | null; date: string; top: number } | "none" | "failed" | null>(null);
+  const [shown, setShown] = useState<{ file: Enrolment; dates: AcademicDates | null; next: Time; top: number } | "none" | "failed" | null>(null);
   const [ix, setIx] = useState<CourseIndex | null>(null), [guess, setGuess] = useState<Busy | null>(null);
   const time = useSyncExternalStore(busy.subscribe, busy.get).picked, picked = time?.slot;
   useMinute();
@@ -38,38 +38,39 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
       const terms = ix?.terms.filter((t) => t.enrolment && t.to >= today) ?? [];
       const all = (await Promise.all(terms.map((t) => loadEnrolment(t.id)))).filter((f) => f !== null);
       if (!live) return;
-      // the term is the one whose classes are on today or come next
+      // the term is the one with the next weekday of classes, today's included
       const days = all.flatMap((file) => { const date = dayToShow(file.sections, dates, today, true); return date ? [{ file, date }] : []; });
       const next = days.sort((a, b) => a.date.localeCompare(b.date))[0];
-      // unless a time of this day is picked already: now, or where no half hour is, the day's busiest, on the map too
-      const slots = next && daySlots(next.file.sections, dates, next.date), now = next?.date === today && slots?.some((x) => x.slot === Math.floor(campusClock(at).min / 30));
-      if (slots && busy.get().picked?.date !== next.date) busy.pick(now ? null : { date: next.date, slot: slots.reduce((a, b) => (b.students > a.students ? b : a)).slot });
+      const { picked } = busy.get();
+      if (picked && picked.date !== today && picked.date !== next?.date) busy.pick(null); // an old link's, or one of a day not shown here
+      const slot = next && daySlots(next.file.sections, dates, next.date).reduce((a, b) => (b.students > a.students ? b : a)).slot;
       setIx(ix);
-      setShown(!ix || all.length < terms.length ? "failed" : next ? { ...next, dates, top: termPeak(next.file.sections, dates) } : "none");
+      setShown(!ix || all.length < terms.length ? "failed" : next ? { file: next.file, dates, next: { date: next.date, slot }, top: termPeak(next.file.sections, dates) } : "none");
     });
     return () => void (live = false);
   }, [today]);
   if (!shown || typeof shown === "string")
     return <Header title="How busy is campus?" sub={!shown ? "Loading…" : shown === "failed" ? "Could not load the class numbers. Check your connection." : "No classes coming up in the schedule"} share={cardQuery({ card: "list", id: "busy" })} onClose={onClose} />;
 
-  const { file, dates, date, top } = shown, isToday = date === today, why = isToday ? "" : offSay(academicDay(dates, today));
+  const { file, dates, next, top } = shown, date = time?.date === next.date ? next.date : today, isToday = date === today, why = offSay(academicDay(dates, today));
   const slots = daySlots(file.sections, dates, date), peak = Math.max(0, ...slots.map((s) => s.students));
-  const now = isToday ? slots.find((x) => x.slot === Math.floor(campusClock(at).min / 30)) : undefined;
+  const half = Math.floor(campusClock(at).min / 30), now = isToday ? slots.find((x) => x.slot === half) : undefined;
   const s = slots.find((x) => x.slot === picked) ?? now ?? slots.find((x) => x.students === peak)!;
   const i = slots.indexOf(s), is = level(s.students, top);
   const unknown = new Set(slots.flatMap((x) => x.on).filter((x) => x.enrolled == null)).size;
   const title = (x: Section) => ix?.subjects[x.subject]?.find(([num]) => num === x.number)?.[1] ?? "";
   return (
     <VStack gap={5}>
-      <Header title={s === now ? outlook(slots.map((x) => level(x.students, top)), i) : s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
+      <Header title={isToday && !peak ? "No classes today" : isToday && (!time || s === now) ? outlook(slots.map((x) => level(x.students, top)), half - OPENS) : s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
         sub={`${why && `${why}. `}${isToday ? "Today" : "Next weekday classes"}: ${dayName(date)}`} share={cardQuery({ card: "list", id: "busy", kind: timeText(time) })} onClose={onClose} />
       <VStack gap={3} data-peek="open">
         <DayChart bars={slots.map((x) => ({ share: x.students / (top || 1), level: level(x.students, top) }))} i={i} now={now ? slots.indexOf(now) : -1}
           value={`${n(s.students)} students`} text={`${n(s.students)} students, ${is}`} onPick={(slot) => busy.pick({ date, slot })} />
-        <HStack>
+        <HStack gap={2} vAlign="center" wrap="wrap">
           <Guess icon={Gauge} what="Quiet, steady and busy are our estimate" why="The student numbers are from the class search. Where quiet ends and busy starts is ours. On the map, each building and hall is guessed against its own busiest time.">
             <span className="pulse-keys" style={COLORS}>{LEVELS.map((x) => <span key={x}><i className="pulse-key" data-level={x} /><Text type="supporting">{x}</Text></span>)}</span>
           </Guess>
+          <OtherDay next={next} today={today} />
         </HStack>
       </VStack>
       {s.on.length > 0 && (

@@ -207,9 +207,9 @@ export interface UIState {
   foundModes: FoundIndex["modes"] | null;
   /** The buildings joined indoors at the clock's hour, a list for each group (route/reach/joinedLayer.ts); null until the Indoor links map mode is first picked. */
   joined: string[][] | null;
-  /** What the How busy map mode shows: which half hour, null once the term has no classes left, and each building's level then, 0 quiet to 2 busy
+  /** What the How busy map mode shows: which half hour, and each building's level then, 0 quiet to 2 busy
    *  (courses/pulse/busyLayer.ts); null until the mode is first picked. */
-  busy: { when: When | null; levels: Record<string, number> } | null;
+  busy: { when: When; levels: Record<string, number> } | null;
   /** The university's car parks (map/places/parking/parking.ts); null until loaded, or when the file is missing. */
   parking: Parking | null;
   /** The scene's clock (life/light/daylight.ts): night turns the overlay dark (isDark), the season tints its grays; null season with Sky and seasons off. */
