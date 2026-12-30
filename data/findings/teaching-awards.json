@@ -1,0 +1,193 @@
+{
+ "formatVersion": 1,
+ "topic": "teaching-awards",
+ "title": "Teaching awards",
+ "sources": {
+  "su": {
+   "name": "Students' Union, Teaching Excellence Awards 2025-26",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/2025-2026-teaching-excellence-award-winners-gallery/",
+   "licence": null,
+   "read": "2026-12-30",
+   "made": "Page changed 2026-09-02"
+  }
+ },
+ "methods": {},
+ "places": {
+  "campus": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 20,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26",
+    "note": "Students nominate and choose them. Teaching assistants are honoured too, but are not counted here."
+   },
+   {
+    "key": "teaching-award-faculties",
+    "label": "Winners by faculty",
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26",
+    "value": "Arts: 4; Engineering: 3; Science: 3; Business: 2; Medicine: 2; Architecture: 1; Education: 1; Kinesiology: 1; Law: 1; Nursing: 1; Social Work: 1"
+   },
+   {
+    "key": "teaching-award-honourable",
+    "label": "Honourable mentions",
+    "value": 9,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   },
+   {
+    "key": "teaching-award-hall-of-fame",
+    "label": "Named to the Hall of Fame",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ],
+  "faculty:Architecture": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ],
+  "faculty:Arts": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 4,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ],
+  "faculty:Business": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 2,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ],
+  "faculty:Education": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ],
+  "faculty:Engineering": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 3,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ],
+  "faculty:Kinesiology": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ],
+  "faculty:Law": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ],
+  "faculty:Medicine": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 2,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ],
+  "faculty:Nursing": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ],
+  "faculty:Science": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 3,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ],
+  "faculty:Social Work": [
+   {
+    "key": "teaching-award-winners",
+    "label": "Teaching Excellence Award winners",
+    "value": 1,
+    "mark": "fact",
+    "sources": [
+     "su"
+    ],
+    "asOf": "2025-26"
+   }
+  ]
+ },
+ "spots": []
+}

@@ -69,6 +69,7 @@ FOUND = {
     "research": [("open.canada.ca", "fetch_nserc.py"), ("", "fetch_research_totals.py")],
     "safety": [("", "fetch_safety.py")],
     "space": [("", "fetch_factbooks.py")],
+    "teaching-awards": [("", "fetch_teaching_awards.py")],
     "units": [("", "fetch_page_facts.py")],
     "wildlife": [("", "fetch_environment.py")],
     "works": [("", "fetch_city_permits.py")],
