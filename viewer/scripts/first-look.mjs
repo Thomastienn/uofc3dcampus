@@ -1,0 +1,176 @@
+// How much each part of the overlay shows before anyone taps or scrolls: a picture and a count of words, controls and lines, on a phone and on a desktop.
+// node viewer/scripts/first-look.mjs <app url> <out dir> [<name>...]        needs a server (dev-up.sh); PHONE=1 or PHONE=0: only that width; TABS=3: pages at once
+// node viewer/scripts/first-look.mjs --compare <before dir> <after dir>     the counts side by side
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+/** name: [url suffix, ...steps]. A step is a button's name to press, or { type } for the search field, { focus: true } for a tap on it. */
+const SURFACES = {
+  map: [""],
+  "search-empty": ["", { focus: true }],
+  "search-more": ["", { focus: true }, "More"],
+  "search-coffee": ["", { type: "coffee" }],
+  "search-room": ["", { type: "ms 211" }],
+  "search-course": ["", { type: "cpsc 331" }],
+  "search-need": ["", { type: "warm up my lunch" }],
+  "find-food": ["find=food"],
+  "find-study": ["find=study"],
+  "building-MS": ["b=MS"],
+  "building-MSC": ["b=MSC"],
+  "building-TFDL": ["b=TFDL"],
+  "floor-MS2": ["b=MS&floor=2"],
+  "room-class": ["place=ST%20140"],
+  "room-office": ["place=MS%20211"],
+  "place-cafe": ["place=tim%20hortons"],
+  "place-lot": ["place=lot%2010"],
+  "place-stop": ["place=university%20station"],
+  "place-art": ["place=wonderland"],
+  directions: ["place=ST%20140", "Directions"],
+  route: ["from=MS%20211&to=ST%20140"],
+  "route-options": ["from=MS%20211&to=ST%20140", "Route options"],
+  "route-far": ["from=MS%20211&to=OO%20100"],
+  walk: ["from=MS%20211&to=ST%20140", "Show me the way"],
+  layers: ["", "Layers"],
+  "mode-open": ["", "Layers", "Open now"],
+  "mode-busy": ["", "Layers", "How busy"],
+  year: ["year=1990"],
+  settings: ["", "Settings"],
+  "settings-models": ["", "Settings", "Models"],
+  "settings-graphics": ["", "Settings", "Graphics"],
+  "settings-about": ["", "Settings", "About"],
+  busy: ["list=busy"],
+  book: ["list=book"],
+  clubs: ["list=clubs"],
+  courses: ["list=courses"],
+  dates: ["list=dates"],
+  events: ["list=events"],
+  notes: ["list=notes"],
+  notices: ["list=notices"],
+  programs: ["list=programs"],
+  staff: ["list=staff"],
+  work: ["list=work"],
+  awards: ["list=awards"],
+  course: ["course=CPSC%20331"],
+  degree: ["degree=COMPUTER%20SCIENCE"],
+  nearby: ["", { focus: true }, "Nearby"],
+  parking: ["", { focus: true }, "Parking"],
+  numbers: ["numbers"],
+  reach: ["reach=MS%20211&min=5"],
+  meet: ["", { focus: true }, "More", "Meet in the middle"],
+  explore: ["explore"],
+  "explore-in": ["explore&b=MSC&floor=2"],
+  teleport: ["explore", "Teleport"],
+  report: ["b=MS", "Report a problem"],
+};
+const VIEWS = { phone: { width: 390, height: 844, hasTouch: true, isMobile: true, q: "phone=1" }, desktop: { width: 1280, height: 800, q: "phone=0" } };
+
+if (process.argv[2] === "--compare") {
+  const [was, now] = process.argv.slice(3, 5).map((d) => JSON.parse(readFileSync(`${d}/counts.json`, "utf8")));
+  const row = (n, a, b) => [a?.[n] ?? "-", b?.[n] ?? "-"].join(" > ").padEnd(13);
+  console.log("surface".padEnd(28) + ["words", "controls", "lines"].map((n) => n.padEnd(13)).join(""));
+  for (const k of Object.keys({ ...was, ...now }).sort()) console.log(k.padEnd(28) + ["words", "controls", "lines"].map((n) => row(n, was[k], now[k])).join(""));
+  const both = Object.keys(was).filter((k) => now[k]), sum = (o, n) => both.reduce((t, k) => t + o[k][n], 0);
+  console.log("total".padEnd(28) + ["words", "controls", "lines"].map((n) => `${sum(was, n)} > ${sum(now, n)}`.padEnd(13)).join(""));
+  process.exit(0);
+}
+
+const [url, out, ...only] = process.argv.slice(2);
+if (!out) { console.error(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 3).join("\n")); process.exit(2); }
+mkdirSync(out, { recursive: true });
+if (!process.env.LOCKED) { // one of shot.sh's two browser slots, as this machine runs no more than two at once
+  const { status } = spawnSync("flock", [`${process.env.XDG_RUNTIME_DIR ?? "/tmp"}/campusfinder-shot.1`, process.execPath, ...process.argv.slice(1)], { stdio: "inherit", env: { ...process.env, LOCKED: "1" } });
+  process.exit(status ?? 1);
+}
+// where dev-up.sh links it
+const { default: puppeteer } = await import(createRequire(new URL("../../city/web/x.js", import.meta.url)).resolve("puppeteer-core"));
+
+/** Runs in the page: what of the overlay and its dialogs can be seen now. A word cut off by its scroller or the screen's edge is not on the first look. */
+const count = () => {
+  const roots = [document.querySelector(".overlay"), ...document.querySelectorAll("dialog[open], [popover]:popover-open")].filter(Boolean);
+  const seen = new Set(), lines = new Set();
+  let words = 0;
+  const visible = (el, r) => {
+    if (r.width < 2 || r.height < 2) return false;
+    const x = r.x + r.width / 2, y = r.y + r.height / 2;
+    if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false;
+    const top = document.elementFromPoint(x, y);
+    return !!top && (el.contains(top) || top.contains(el) && !top.matches("canvas") || top.closest("button,a,label")?.contains(el));
+  };
+  for (const root of roots) {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const text = n.data.trim(), el = n.parentElement;
+      if (!text || seen.has(n) || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      const rects = [...range.getClientRects()].filter((r) => visible(el, r));
+      if (!rects.length) continue;
+      seen.add(n);
+      words += Math.round(text.split(/\s+/).length * rects.length / range.getClientRects().length);
+      for (const r of rects) lines.add(`${Math.round(r.y / 6)}`);
+    }
+  }
+  const controls = roots.flatMap((r) => [...r.querySelectorAll("button, a[href], input, select, textarea, [role=slider], [role=switch], [role=radio], [role=tab]")])
+    .filter((c, i, all) => all.indexOf(c) === i && c.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && visible(c, c.getBoundingClientRect())).length;
+  return { words, controls, lines: lines.size, text: roots.map((r) => r.innerText).join("\n").replace(/\n+/g, " | ").slice(0, 6000) };
+};
+/** Runs in the page: presses the control of that name, once it is there. */
+const press = (name) => {
+  const all = [...document.querySelectorAll("button, a, [role=menuitem], [role=tab], [role=radio], [role=option]")].filter((b) => b.checkVisibility());
+  const said = (b) => (b.getAttribute("aria-label") ?? b.innerText).trim().replace(/\s+/g, " ");
+  const hit = all.find((b) => said(b) === name) ?? all.find((b) => said(b).startsWith(name));
+  if (!hit) return false;
+  hit.scrollIntoView({ block: "nearest", inline: "nearest" });
+  hit.click();
+  return true;
+};
+const sheetTop = () => { const s = document.querySelector(".astryx-bottom-sheet"); return s?.checkVisibility() ? s.getBoundingClientRect().top : null; };
+const settled = async (p) => { // nothing in the overlay has changed for 0.6 s
+  await p.waitForFunction(() => { const t = (document.querySelector(".overlay")?.innerText ?? "") + document.querySelectorAll("dialog[open]").length, now = performance.now(); if (window.__t !== t) { window.__t = t; window.__at = now; } return now - window.__at > 600; }, { timeout: 25000, polling: 100 }).catch(() => {});
+};
+
+const b = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: true, protocolTimeout: 120000, args: ["--use-angle=vulkan", "--ignore-gpu-blocklist", "--enable-gpu", "--no-first-run", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"] });
+const jobs = Object.entries(VIEWS).filter(([v]) => process.env.PHONE === undefined || (process.env.PHONE === "1") === (v === "phone"))
+  .flatMap(([v, view]) => Object.keys(SURFACES).filter((n) => !only.length || only.includes(n)).map((n) => ({ n, v, view })));
+const counts = {}, failed = [];
+let next = 0;
+const tab = async () => {
+  const ctx = await b.createBrowserContext(); // its own storage, and the files of the page before
+  for (let j = jobs[next++]; j; j = jobs[next++]) {
+    const p = await ctx.newPage(), key = `${j.n}.${j.v}`, [suffix, ...steps] = SURFACES[j.n];
+    try {
+      await p.evaluateOnNewDocument(() => localStorage.clear());
+      await p.setViewport(j.view);
+      await p.goto(`${url}/?${[suffix, j.view.q, "quality=verylow", "time=13:00", "date=2027-01-13", "weather=-5"].filter(Boolean).join("&")}`, { timeout: 90000 });
+      await p.waitForFunction("document.documentElement.dataset.ready", { timeout: 100000, polling: 100 });
+      await settled(p);
+      for (const s of steps) {
+        if (typeof s === "string") {
+          if (!(await p.waitForFunction(press, { timeout: 8000, polling: 200 }, s).then(() => true, () => false))) throw new Error(`no "${s}"`);
+        } else {
+          await p.click(".overlay input");
+          if (s.type) await p.keyboard.type(s.type, { delay: 10 });
+        }
+        await settled(p);
+      }
+      counts[key] = await p.evaluate(count);
+      await p.screenshot({ path: `${out}/${key}.jpg`, type: "jpeg", quality: 82 });
+      // a phone's sheet, raised as a tap on its handle does
+      const top = j.v === "phone" ? await p.evaluate(sheetTop) : null;
+      if (top !== null) {
+        await p.touchscreen.tap(j.view.width / 2, top + 12);
+        await settled(p);
+        await new Promise((r) => setTimeout(r, 500));
+        counts[`${j.n}.up`] = await p.evaluate(count);
+        await p.screenshot({ path: `${out}/${j.n}.up.jpg`, type: "jpeg", quality: 82 });
+      }
+    } catch (e) { failed.push(`${key}: ${String(e.message).split("\n")[0]}`); await p.screenshot({ path: `${out}/${key}.jpg`, type: "jpeg", quality: 60 }).catch(() => {}); }
+    await p.close();
+  }
+};
+await Promise.all(Array.from({ length: +(process.env.TABS ?? 3) }, tab));
+await b.close();
+writeFileSync(`${out}/counts.json`, JSON.stringify(Object.fromEntries(Object.entries(counts).sort()), null, 1));
+for (const [k, c] of Object.entries(counts).sort()) console.log(k.padEnd(28), String(c.words).padStart(4), "words", String(c.controls).padStart(3), "controls", String(c.lines).padStart(3), "lines");
+if (failed.length) console.log(`FAILED\n${failed.join("\n")}`);
