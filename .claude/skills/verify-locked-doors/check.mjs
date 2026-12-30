@@ -175,7 +175,7 @@ async function main() {
   const list = (process.argv.includes("--all")
     ? [...Array.from({ length: 21 }, (_, i) => toK(i / 20)).flatMap((o) => [...preset(o, 1), ...preset(o, ICY)]), ...preset(fastestOutdoor({ icy: true }), 1)] // every preset in every weather
     : [...preset(0, 1), ...preset(cold, ICY), [{ ...BEST, outdoor: N, stairs: hard }, 1], [{ ...BEST, outdoor: OUTSIDE_MIN - 1, stairs: hard }, 1], [{ ...BEST, outdoor: hard, stairs: hard, rooms: 0 }, ICY], [{ ...BEST, rooms: 0 }, 1],
-      [{ ...all, outdoor: hard, stairs: hard, rooms: N }, ICY], [{ ...BEST, unproven: OUTSIDE_MIN - 1 }, 1]]).filter((_, i) => i % shards === shard - 1); // the presets in the mildest and worst weather, and corners of the sliders
+      [{ ...all, outdoor: hard, stairs: hard, rooms: N }, ICY], [{ ...BEST, unproven: toK(-1.05), roads: toK(-1.05) }, 1]]).filter((_, i) => i % shards === shard - 1); // the presets in the mildest and worst weather, and corners of the sliders
   const step = +(process.argv.find((a) => a.startsWith("--workers="))?.slice(10) ?? Math.max(1, availableParallelism() >> 1));
   if (!c.locked || !c.points.length) { console.log("FAIL no locked door in the data: nothing was checked"); process.exit(1); }
   if (!list.length) { console.log("FAIL no setting in this shard: nothing was checked"); process.exit(1); }

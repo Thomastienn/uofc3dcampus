@@ -4,8 +4,9 @@ import { OUTSIDE_MIN, PREFS, type Prefs } from "./nav.ts";
 
 /** Slider position 0..1 maps to k = 0%..800% on a log scale (k = 9^v - 1, 200% at the middle), in 20 steps; one step past 1 is Never.
  *  Log because a detour is felt as a ratio: 0 to 50% matters, 750% to 800% does not. Snapped to a step so presets compare equal.
- *  Only the outdoor and unproven sliders go below 0, to SLIDER_MIN (-1, the mirror of 1: outside counts as 1/9, so up to 9× longer to stay out). */
-export const SLIDER_STEP = 0.05, SLIDER_MAX = 1 + SLIDER_STEP, SLIDER_MIN = -1;
+ *  Only outdoor, unproven and roads go below 0, to SLIDER_MIN, as far as Never is up, so 0 is in the middle. nav.ts counts the last step as the one
+ *  before it (-1, the mirror of 1: outside counts as 1/9, so up to 9× longer to stay out). */
+export const SLIDER_STEP = 0.05, SLIDER_MAX = 1 + SLIDER_STEP, SLIDER_MIN = -SLIDER_MAX;
 export const toK = (v: number) => {
   const i = Math.round(v / SLIDER_STEP);
   return i > 1 / SLIDER_STEP ? Infinity : 9 ** (i * SLIDER_STEP) - 1;
@@ -49,7 +50,7 @@ export const insideSay = (k: number) =>
   k === Infinity ? "Never outside"
     : Math.abs(k) < 0.05 ? "No preference"
     : k > 0 ? `Inside, up to ${times(1 + k)} longer`
-    : `Outside, up to ${times(1 / (1 + k))} longer`;
+    : `Outside, up to ${times(1 / Math.max(1 + k, OUTSIDE_MIN))} longer`;
 /** Rooms slider in words (Never still cuts through a room when it is the only way in). */
 export const roomsSay = (k: number) =>
   k === Infinity ? "Only if no other way"
@@ -57,9 +58,9 @@ export const roomsSay = (k: number) =>
     : `Corridors, up to ${times(1 + k)} longer`;
 /** Stairs slider in words: what a floor of them is worth in walking (nav.ts prices a 4 m storey at 21 m: 18 s up, 14 s down). */
 export const stairsSay = (k: number) =>
-  k === Infinity ? "Never"
-    : k < 0.05 ? "When shorter"
-    : `Only to save ${Math.round(21 * (1 + k))} m a floor`;
+  k === Infinity ? "No stairs"
+    : k < 0.05 ? "Whichever is quicker"
+    : `Stairs to save ${Math.round(21 * (1 + k))} m a floor`;
 
 /** Extra ways shown beside a route: the same Prefs avoiding one more thing hard (not Never, so there is always a route). */
 export const ALTERNATIVES: { id: "warm" | "easy"; label: string; key: keyof Prefs }[] = [
@@ -118,7 +119,7 @@ export function savedMode(json: string | null): OutdoorMode {
   }
 }
 /** Saved Prefs and pace from read() (JSON, so Never is saved as null); anything missing or bad is def's, and negative too
- *  (outdoor and unproven alone may go down to SLIDER_MIN). */
+ *  (outdoor, unproven and roads alone may go down to SLIDER_MIN). */
 export function readRoute(read: () => string | null, def: Prefs = BEST): { prefs: Prefs; pace: Pace } {
   let v: unknown;
   try {
@@ -128,8 +129,9 @@ export function readRoute(read: () => string | null, def: Prefs = BEST): { prefs
   }
   const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
   const p = (o.prefs && typeof o.prefs === "object" ? o.prefs : {}) as Record<string, unknown>;
-  const lo = (key: keyof Prefs) => (key === "outdoor" || key === "unproven" ? OUTSIDE_MIN - 1 : 0);
+  const lo = (key: keyof Prefs) => (key === "outdoor" || key === "unproven" || key === "roads" ? toK(SLIDER_MIN) : 0);
   const k = (key: keyof Prefs) => (p[key] === null ? Infinity : typeof p[key] === "number" && p[key] >= lo(key) ? toK(toSlider(p[key])) : def[key]);
   const pace = typeof o.pace === "string" && Object.hasOwn(PACES, o.pace) ? (o.pace as Pace) : "normal";
-  return { prefs: Object.fromEntries(PREFS.map((key) => [key, k(key)])) as unknown as Prefs, pace };
+  const prefs = Object.fromEntries(PREFS.map((key) => [key, k(key)])) as unknown as Prefs;
+  return { prefs: prefs.stairs ? { ...prefs, elevators: 0 } : prefs, pace }; // one slider sets both (tune/knobs.ts), so none stays set unseen
 }
