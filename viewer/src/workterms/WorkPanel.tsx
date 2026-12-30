@@ -1,20 +1,20 @@
 // Co-op and internship programs, one fold each (list.ts): when to apply, who can, how, what it costs, and the office on the map.
-import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
+import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { BriefcaseBusiness, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ExternalLink, Mail, MapPin, Phone } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
 import { pageRead } from "../campus/facts/sources";
 import { roomOf } from "../findings/OfficeLine";
 import { ActionRow } from "../ui/card/ActionRow";
-import { Fold } from "../ui/card/Fold";
 import { Header, size } from "../ui/Header";
 import { actions } from "../ui/store";
-import { loadWork, workRead, type WorkProgram } from "./list";
+import { loadWork, whenShort, workRead, type WorkProgram } from "./list";
 
 type File = NonNullable<Awaited<ReturnType<typeof loadWork>>>;
 
@@ -48,22 +48,36 @@ function Program({ p, file }: { p: WorkProgram; file: File }) {
   );
 }
 
+const Row = ({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) => (
+  <Collapsible value={title} trigger={
+    <HStack gap={2} justify="between" wrap="wrap" className="ui-fold ui-fold-line"><Text weight="medium">{title}</Text>{hint && <Text color="secondary">{hint}</Text>}</HStack>
+  }>{children}</Collapsible>
+);
+
 export function WorkPanel({ onClose }: { onClose: () => void }) {
   const [file, setFile] = useState<File | null>();
   useEffect(() => void loadWork().then(setFile), []);
   return (
     <VStack gap={4}>
-      <VStack data-peek><Header title="Co-op and internships" sub={file ? "Work as part of a degree" : file === null ? "Could not load them. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "work" })} onClose={onClose} /></VStack>
+      <VStack data-peek><Header title="Co-op and internships" sub={file ? "When to apply, by program" : file === null ? "Could not load them. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "work" })} onClose={onClose} /></VStack>
       {file && LEVELS.map((level, i) => (
         <VStack key={level} gap={2} data-peek={i ? undefined : "open"}>
           <Heading level={3}>{level}</Heading>
           <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"} type="single">
-            {file.programs.filter((p) => p.level === level).map((p) => <Fold key={p.name} value={p.name} icon={BriefcaseBusiness} title={p.name} hint={p.when.map((w) => w.text).join(" · ")}><Program p={p} file={file} /></Fold>)}
+            {file.programs.filter((p) => p.level === level).map((p) => <Row key={p.name} title={p.name} hint={whenShort(p)}><Program p={p} file={file} /></Row>)}
           </CollapsibleGroup>
         </VStack>
       ))}
-      {file && <VStack gap={1}><Text weight="semibold">International students</Text><Text>{file.international.text}</Text>
-        <Sources list={[{ what: "Work permits", kind: "fact", source: file.international.source, url: file.international.url, date: pageRead(workRead(file, file.international.url)) }]} /></VStack>}
+      {file && (
+        <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+          <Row title="International students" hint={file.international.text.split(".")[0]}>
+            <VStack gap={2} paddingBlock={2}>
+              <Text>{file.international.text}</Text>
+              <Sources list={[{ what: "Work permits", kind: "fact", source: file.international.source, url: file.international.url, date: pageRead(workRead(file, file.international.url)) }]} />
+            </VStack>
+          </Row>
+        </CollapsibleGroup>
+      )}
     </VStack>
   );
 }

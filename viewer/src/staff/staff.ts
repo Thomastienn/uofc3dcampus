@@ -72,8 +72,6 @@ function match(people: Person[], q: string, subjects: Record<string, string>, as
 export const isTeacher = (p: Person) => wordsOf(p).job.some((w) => TEACH.has(w));
 /** Their name without what the directory prints after it, as other sites know them. */
 export const plainName = (p: Person) => p.name.replace(AFTER, "").trim();
-/** "Professor · Department of Chemistry": the first job, its unit without the faculty before it. */
-export const jobLine = ({ jobs: [j] }: Person) => [j.title, j.unit?.split(", ").at(-1)].filter(Boolean).join(" · ");
 /** A person's id in a link: their own page, or where a directory has one page for all, that page and their name. No name alone will do: some are two people's. */
 export const personId = (p: Person) => p.url.replace("https://", "") + (p.source === "profiles" ? "" : `#${p.name}`);
 export const officeText = (o: { building: string; room?: string }) => [o.building, o.room].filter(Boolean).join(" ");

@@ -5,14 +5,16 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CalendarDays } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
-import { Disc } from "../ui/card/Disc";
+import { Sources } from "../campus/facts/Sources";
+import { readOn } from "../campus/facts/sources";
 import { Header, size } from "../ui/Header";
 import { clock, readWeek } from "./around";
-import { placeText, timeText, type Listed } from "./events";
+import { dayOf, placeText, type Listed } from "./events";
+import { FEEDS } from "./feeds";
 import { pinsOf } from "./locate";
+import { rowTime } from "./rowTime";
 import { soon } from "./soon";
 import type { Week } from "./week";
 
@@ -35,7 +37,7 @@ export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; 
   const shown = parts.filter(([, es]) => es.length);
   return (
     <VStack gap={4}>
-      <Header title="What’s on" sub="Public events by clubs and the university" share={cardQuery({ card: "list", id: "events" })} onClose={onClose} />
+      <Header title="What’s on" share={cardQuery({ card: "list", id: "events" })} onClose={onClose} />
       {!week ? <Text color="secondary" data-peek="open">Loading…</Text>
         : !shown.length ? <Text color="secondary" data-peek="open">{week === "failed" ? "Events could not be loaded. Try again later." : "Nothing is listed yet."}</Text>
         : shown.map(([title, es], i) => (
@@ -43,14 +45,20 @@ export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; 
             <Heading level={3}>{title}</Heading>
             <List density="compact" edge="flush">
               {es.slice(0, title === "Later" ? more : undefined).map((e, j) => (
-                <ListItem key={`${e.feed}/${e.start}/${e.title}`} data-peek={i === 0 && j === Math.min(2, es.length - 1) ? "open" : undefined} label={e.title}
-                  description={`${timeText(e, now)} · ${placeText(e)}`} startContent={<Disc icon={CalendarDays} hue="pink" />} onClick={() => onOpen(e)} />
+                <ListItem key={`${e.feed}/${e.start}/${e.title}/${e.place}`} data-peek={i === 0 && j === Math.min(2, es.length - 1) ? "open" : undefined} label={e.title}
+                  description={`${rowTime(e, now)} · ${placeText(e)}`} onClick={() => onOpen(e)} />
               ))}
             </List>
             {title === "Later" && es.length > more && <Button size={size} label={`Show more (${es.length - more})`} onClick={() => setMore(more + ROWS)} />}
           </VStack>
         ))}
-      <Text type="supporting">To find one, search for its name, club or place.</Text>
+      <VStack gap={1}>
+        <Text type="supporting">To find one, search for its name, club or place.</Text>
+        <Sources list={FEEDS.flatMap((f) => {
+          const e = parts.flatMap(([, es]) => es).find((x) => x.feed === f.id);
+          return e ? [{ what: "Public events", kind: "fact", source: f.host, url: f.page, date: readOn(dayOf(e.at)) }] : [];
+        })} />
+      </VStack>
     </VStack>
   );
 }

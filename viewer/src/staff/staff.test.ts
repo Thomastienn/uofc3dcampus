@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findStaff, isTeacher, jobLine, listStaff, plainName, staffSources, type Person } from "./staff.ts";
+import { findStaff, isTeacher, listStaff, plainName, staffSources, type Person } from "./staff.ts";
 
 const person = (name: string, title: string, unit?: string): Person => ({ name, jobs: [{ title, unit }], url: name, source: "profiles" });
 const ann = person("Ann Lee", "Professor", "Faculty of Science, Department of Chemistry"), bo = person("Bo Leeson", "Advisor", "Student Services"), mac = person("Zoë Mac Ewan", "Dean");
@@ -73,9 +73,4 @@ test("a card names the directory each fact came from", () => {
 test("only those with a teaching title are teachers, whichever job has it", () => {
   assert.deepEqual([ann, bo, person("Cy Day", "Sessional Instructor"), { ...bo, jobs: [...bo.jobs, ...ann.jobs] }].map(isTeacher), [true, false, true, true]);
   assert.deepEqual(["Ann Lee (On Leave)", "Ed Abel Jr.", "Ann Lee"].map((n) => plainName(person(n, "Professor"))), ["Ann Lee", "Ed Abel", "Ann Lee"]);
-});
-
-test("a row says the job and the unit, without its faculty", () => {
-  assert.equal(jobLine(ann), "Professor · Department of Chemistry");
-  assert.equal(jobLine(mac), "Dean");
 });

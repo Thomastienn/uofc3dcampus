@@ -18,10 +18,11 @@ export function AwardList({ found, building }: { found: Found | null; building?:
   const [q, setQ] = useState(""), [all, setAll] = useState(false);
   const awards = found?.awards, hits = useMemo(() => findAwards(awards ?? [], q), [awards, q]);
   if (!awards?.length) return null;
-  const say = (list: typeof awards) => `${list.length.toLocaleString("en-CA")} ${list.length === 1 ? "award" : "awards"}, ${amount(list.reduce((n, a) => n + a.dollars, 0), "$")}`;
+  const total = (list: typeof awards) => amount(list.reduce((n, a) => n + a.dollars, 0), "$");
+  const say = (list: typeof awards) => `${list.length.toLocaleString("en-CA")} ${list.length === 1 ? "award" : "awards"}, ${total(list)}`;
   const shown = all ? hits : hits.slice(0, FEW);
   return (
-    <Fold defaultIsOpen={false} icon={Award} title="Research awards" hint={say(awards)}>
+    <Fold defaultIsOpen={false} icon={Award} title="Research awards" hint={total(awards)}>
       <VStack gap={3} paddingBlock={2}>
         <Text type="supporting">
           {`Federal grants and chairs, paid in the last fiscal year${building ? " to departments based here. The work may be elsewhere." : ", all campuses."} Without student awards and SSHRC.`}
@@ -31,7 +32,7 @@ export function AwardList({ found, building }: { found: Found | null; building?:
         <List density="compact" edge="flush">
           {shown.map((a) => (
             <ListItem key={`${a.funder} ${a.id}`} align="first-line" label={<Text>{a.title ?? "No title given"}</Text>}
-              description={<Text type="supporting">{[a.holder, a.department, a.program, a.funder].filter(Boolean).join(" · ")}</Text>}
+              description={<VStack gap={0}>{[[a.holder, a.department], [a.program, a.funder]].map((x, i) => <Text key={i} type="supporting">{x.filter(Boolean).join(", ")}</Text>)}</VStack>}
               endContent={<Text hasTabularNumbers>{amount(a.dollars, "$")}</Text>} />
           ))}
         </List>

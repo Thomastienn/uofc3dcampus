@@ -28,7 +28,7 @@ export function DirectoryPanel({ at, onAt, onPerson, onClose }: { at: StaffAt; o
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek>
-        <Header title="Staff" sub={file ? `${n(found.length)} of ${n(file.people.length)}` : file === null ? "Could not load the directory. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "staff", q: q.trim(), kind: letter ?? undefined })} onClose={onClose} />
+        <Header title="Staff" sub={file ? (found.length < file.people.length ? `${n(found.length)} of ${n(file.people.length)}` : `${n(found.length)} people`) : file === null ? "Could not load the directory. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "staff", q: q.trim(), kind: letter ?? undefined })} onClose={onClose} />
         <TextInput size={size} width="100%" label="Search the staff" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name or unit, like chemistry" value={q} onChange={(v) => onAt({ q: v })} />
         {!q.trim() && <HStack className="ui-kinds">
           <ToggleButtonGroup size={size} label="Last name starts with" value={letter} onChange={(v) => onAt({ q, letter: v as string | null })}>

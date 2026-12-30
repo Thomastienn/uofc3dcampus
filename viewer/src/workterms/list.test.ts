@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { asksWork, workRead, type WorkTerms } from "./list.ts";
+import { asksWork, whenShort, workRead, type WorkTerms } from "./list.ts";
 
 test("a search asks for co-op and internships by any of their names", () => {
   for (const q of ["co-op", "coop", "Co op", "science co-op", "internship", "intern", "work term"]) assert.equal(asksWork(q), true, q);
   for (const q of ["cooperation", "international", "internal medicine", "work", "coo"]) assert.equal(asksWork(q), false, q);
+});
+
+test("a program's line says when to apply where that fits beside its name", () => {
+  const say = (name: string, ...when: string[]) => whenShort({ name, when: when.map((text) => ({ text, note: "" })) });
+  assert.equal(say("Haskayne Co-op", "Apply October 1 to 31", "Apply February 1 to 28"), "Oct 1 to 31, Feb 1 to 28");
+  assert.equal(say("Arts Co-op", "Apply by October 15"), "By Oct 15");
+  assert.equal(say("Engineering Internship", "Employers hire all year"), "All year");
+  assert.equal(say("Science master's work term", "Part of the program"), undefined);
 });
 
 test("a page's day is the later of read by hand and confirmed since, and it says when the page has changed", () => {

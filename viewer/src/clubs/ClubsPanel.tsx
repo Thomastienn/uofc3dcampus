@@ -4,7 +4,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
-import { IconButton } from "@astryxdesign/core/IconButton";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -14,6 +13,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Dices, ExternalLink, Flame, Globe, GraduationCap, HeartHandshake, HeartPulse, MapPinned, Palette, Users, Volleyball, type LucideIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
+import { Sources } from "../campus/facts/Sources";
 import { readOn } from "../campus/facts/sources";
 import { loadPlaces, placeRef } from "../map/places/places";
 import { noticeDay } from "../notices/NoticesPanel";
@@ -33,12 +33,12 @@ const LOOK: Record<Kind, { label: string; icon: LucideIcon; hue: Hue }> = {
 };
 interface Row { name: string; short: string; kind?: Kind; place?: PoiRef }
 
-/** peek: the row the sheet opens down to, so the map shows above it. */
-const Rows = ({ rows, title, peek = -1 }: { rows: Row[]; title?: string; peek?: number }) => (
+/** peek: the row the sheet opens down to, so the map shows above it. plain: all of one kind, so no icon tells them apart. */
+const Rows = ({ rows, title, peek = -1, plain }: { rows: Row[]; title?: string; peek?: number; plain?: boolean }) => (
   <List density="balanced" edge="flush" header={title && <Heading level={3}>{title}</Heading>}>
     {rows.map(({ name, short, kind, place }, i) => {
       const { icon, hue } = kind ? LOOK[kind] : { icon: Users, hue: undefined };
-      const row = { label: <Text maxLines={2}>{short}</Text>, startContent: <Disc icon={icon} hue={hue} />, "data-peek": i === Math.min(peek, rows.length - 1) ? "open" : undefined };
+      const row = { label: <Text maxLines={2}>{short}</Text>, startContent: !plain && <Disc icon={icon} hue={hue} />, "data-peek": i === Math.min(peek, rows.length - 1) ? "open" : undefined };
       return place
         ? <ListItem key={name} {...row} endContent={<Token size="sm" label={roomText(place)} />} onClick={() => actions.pickRoom(place)} />
         : <ListItem key={name} {...row} endContent={<ExternalLink size={16} color="var(--color-icon-secondary)" aria-label="Opens the Students' Union's page" />}
@@ -69,7 +69,7 @@ export function ClubsPanel({ find: q, kind: open, onAt, routed, onClose }: { fin
     return (
       <VStack gap={4} ref={top}>
         <VStack data-peek><Header title={open === "all" ? "All clubs" : `${LOOK[open].label} clubs`} sub={open === "all" ? "Interests guessed from names" : `${mine.length}, guessed from their names`} share={cardQuery({ card: "list", id: "clubs", kind: open })} back={() => setOpen()} onClose={onClose} /></VStack>
-        {open === "all" ? letters.map(([letter, rs], i) => <Rows key={letter} title={letter} rows={rs} peek={i ? undefined : 3} />) : <Rows rows={mine} peek={4} />}
+        {open === "all" ? letters.map(([letter, rs], i) => <Rows key={letter} title={letter} rows={rs} peek={i ? undefined : 3} />) : <Rows rows={mine} peek={4} plain />}
       </VStack>
     );
   }
@@ -77,7 +77,7 @@ export function ClubsPanel({ find: q, kind: open, onAt, routed, onClose }: { fin
     <VStack gap={4} ref={top}>
       <VStack gap={2} data-peek>
         <Header title="Student clubs" share={cardQuery({ card: "list", id: "clubs", q: q.trim() })} onClose={onClose}
-          action={!routed && !!places.length && <IconButton size={size} label="Show rooms on map" tooltip="Show rooms on map" icon={<MapPinned size={18} />} variant="ghost" onClick={() => (actions.dropPlace(), actions.showAll(CLUB))} />} />
+          more={[!routed && !!places.length && { label: "Show rooms on map", icon: MapPinned, onClick: () => (actions.dropPlace(), actions.showAll(CLUB)) }]} />
         <TextInput size={size} width="100%" label="Search the clubs" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name or subject" value={q} onChange={(q) => onAt(q)} />
       </VStack>
       {listed ? !!listed.length && <Rows rows={listed} peek={3} /> : !!rows.length && (
@@ -91,11 +91,11 @@ export function ClubsPanel({ find: q, kind: open, onAt, routed, onClose }: { fin
       )}
       {file !== undefined && !(listed ?? rows).length && <Text color="secondary" data-peek="open">{rows.length ? `No club here is called “${q.trim()}”.` : "Could not load the clubs."}</Text>}
       {file && (
-        <Text type="supporting">
-          Interests are guessed from the clubs' names.{" "}
-          Seen in the last year at <Link href={file.page} isExternalLink>Clubs Week</Link>{` or a club event, ${readOn(file.read)}. `}
-          What each does: <Link href={SU_LIST} isExternalLink>Students' Union list</Link>
-        </Text>
+        <VStack gap={1}>
+          <Text type="supporting">What each does: <Link href={SU_LIST} isExternalLink>Students' Union list</Link></Text>
+          <Sources list={[{ what: "Clubs seen in the last year, there or at a club event", kind: "fact", source: "Clubs Week", url: file.page, date: readOn(file.read) },
+            { what: "What a club is about", kind: "guess", source: "The clubs' names", url: file.page, date: readOn(file.read) }]} />
+        </VStack>
       )}
     </VStack>
   );

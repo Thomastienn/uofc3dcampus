@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { about, applicationOf, asksAwards, findAwards, FILTERS, isPast, most, noForm, pageOf, startOf, type Award, type AwardsFile, type Picked } from "./list.ts";
+import { about, applicationOf, asksAwards, closing, findAwards, FILTERS, isPast, most, noForm, pageOf, startOf, whoOf, type Award, type AwardsFile, type Picked } from "./list.ts";
 
 const TODAY = "2026-12-28";
 const awards: Award[] = [
@@ -58,6 +58,18 @@ test("an award goes with the application that covers it", () => {
   assert.equal(of("My UCalgary Portal: Medical Elective Awards"), "Cumming School of Medicine Elective Awards");
   assert.equal(of("Undergraduate Nominated - Continuing Students"), undefined);
   assert.equal(of(), undefined);
+});
+test("a row says when an award closes, a day of its own by how near it is and a printed one as it is", () => {
+  const say = (a: Partial<Award>, close?: string) => closing({ id: "x", name: "x", value: "", ...a }, close ? [{ who: "", name: "Law Awards", close }] : [], TODAY);
+  assert.deepEqual(say({ closes: "2026-12-30" }), { say: "closes Wed, Dec 30", state: "soon" });
+  assert.deepEqual(say({ closes: "2027-04-05" }), { say: "closes Mon, Apr 5, 2027", state: undefined });
+  assert.deepEqual(say({ closes: "2024-04-07" }), { say: "closed Sun, Apr 7, 2024", state: "past" });
+  assert.equal(say({ apply: "Law Awards" }, "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement").say, "closes Sept. 30 or Jan. 15");
+  assert.equal(say({ apply: "Athletic Awards - No application required" }).say, "no application needed");
+  assert.equal(say({}).say, undefined);
+});
+test("whom an award is for, in the words of the filters", () => {
+  assert.deepEqual(awards.map((a) => whoOf(a).join(", ")), ["Any faculty, any year", "Engineering, 3rd, 4th year", "Arts, any year, domestic", "Any faculty, any year", "Indigenous students, Any faculty, any year"]);
 });
 test("the page of an award without an address of its own", () => {
   assert.equal(pageOf({ ...awards[0], id: "node/3" }), "https://www.ucalgary.ca/node/3");

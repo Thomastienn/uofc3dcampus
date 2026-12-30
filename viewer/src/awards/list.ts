@@ -1,5 +1,6 @@
 // The undergraduate awards (data/student_awards.json, scripts/fetch_student_awards.py says its shape): which a student can get, which of
 // them a search finds, and when to apply. Pure but for loadAwards.
+import { nearText, whenText } from "../dates/list.ts";
 import { words } from "../map/places/query/match.ts";
 
 export interface Award {
@@ -77,6 +78,22 @@ export function applicationOf(a: Award, all: Application[]): Application | undef
 }
 /** What stands for a day to apply by where nobody applies, in the page's own terms. */
 export const noForm = (a: Award) => (/nominat/i.test(a.apply ?? "") ? "By nomination" : /no application/i.test(a.apply ?? "") ? "No application needed" : undefined);
+
+/** When an award closes, in a row's few words. state: over, or in the next two weeks, where its page gives the year; the calendar's days have none. */
+export function closing(a: Award, all: Application[], today: string): { say?: string; state?: "past" | "soon" } {
+  if (a.closes) {
+    const day = `${whenText({ from: a.closes })}${a.closes.slice(0, 4) === today.slice(0, 4) ? "" : `, ${a.closes.slice(0, 4)}`}`;
+    return isPast(a, today) ? { say: `closed ${day}`, state: "past" } : { say: `closes ${day}`, state: nearText(a.closes, today) ? "soon" : undefined };
+  }
+  // "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement": the card has it whole
+  const days = applicationOf(a, all)?.close?.match(/[A-Z][a-z]+\.? \d+/g);
+  return { say: days ? `closes ${days.join(" or ")}` : noForm(a)?.replace(/^[A-Z]/, (c) => c.toLowerCase()) };
+}
+/** Who can get it, by the page's own filters: "Law", "2nd, 3rd year", "domestic". */
+export const whoOf = (a: Award): string[] => [
+  ...(a.special ?? []), ...(a.teams ?? []), a.faculties?.join(" or ") ?? (a.majors ? "Some majors" : "Any faculty"),
+  a.years ? `${a.years.join(", ").toLowerCase()} year` : "any year", ...(a.residency ?? []).map((r) => r.toLowerCase()),
+];
 
 let file: Promise<AwardsFile | null> | undefined;
 /** Fetched when they are first asked for; null when it did not load, and tried again the next time. */
