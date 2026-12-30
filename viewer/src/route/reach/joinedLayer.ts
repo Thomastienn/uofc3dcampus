@@ -11,6 +11,7 @@ import { gone } from "../../campus/years/past";
 import type { Stage } from "../../stage";
 import { ui } from "../../ui/store";
 import type { navigator, Prices } from "../nav";
+import { BEST } from "../prefs";
 import { joined } from "./joined";
 import { reach } from "./live";
 
@@ -43,7 +44,7 @@ export function joinedLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw">, 
     if (t !== run) return;
     const shut = new Set([...campus.ids()].filter((b) => gone(b) || stateAt(hoursOf(b), at).state === "closed")), key = [...shut].join();
     if (nav === last[0] && key === last[1]) return; // most minutes
-    const p = nav.prices({ id: "", floorId: "outdoor", x: 0, z: 0 }, { outdoor: 0, stairs: 0, rooms: 0 });
+    const p = nav.prices({ id: "", floorId: "outdoor", x: 0, z: 0 }, { ...BEST, rooms: 0 });
     if (!p) throw new Error("the campus graph did not load");
     const r = joined(p, (b) => shut.has(b));
     (ways = r.ways), (nodes = p.nodes), (last = [nav, key]);

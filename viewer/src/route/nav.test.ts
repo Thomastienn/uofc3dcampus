@@ -3,8 +3,9 @@ import { test } from "node:test";
 import type { NavEdge, NavGraph } from "../../../schema/floorplan";
 import { graph, route } from "./alt.ts";
 import { CLOSED, EMERGENCY, LOCKED, merge, navigator, nearest, nearestFew, NEVER_ROOMS, UNSURE, type Place, type Prefs } from "./nav.ts";
+import { BEST } from "./prefs.ts";
 
-const best: Prefs = { outdoor: 0, stairs: 0, rooms: 2 };
+const best: Prefs = { ...BEST, rooms: 2 };
 
 const node = (id: string, floorId = "F1", x = 0, kind: "space" | "corridor" | "outdoor" | "elevator" | "door" = "space") => ({ id, floorId, point: [x, 0] as [number, number], kind });
 const edge = (from: string, to: string, meters: number, more: Partial<NavEdge> = {}): NavEdge => ({ from, to, kind: "walk", meters, accessible: true, ...more });
@@ -211,7 +212,7 @@ test("landmarks built once stay exact: same costs as plain Dijkstra on every pre
   const none = { k: 0, node: new Uint32Array(0), dist: new Float32Array(0) };
   const ks = [0, 0.3, 2, 8, Infinity], kOut = [...ks, -0.2, -8 / 9]; // only outdoor goes negative (prefer outside)
   for (let q = 0; q < 70; q++) {
-    const p: Prefs = { outdoor: kOut[q % 7], stairs: ks[(q * 3) % 5], rooms: ks[(q * 7) % 5] };
+    const p: Prefs = { ...best, outdoor: kOut[q % 7], stairs: ks[(q * 3) % 5], rooms: ks[(q * 7) % 5] };
     const w = edges.flatMap((e): [number, number, number, number][] => {
       const x = (e.room ? 1 + Math.min(p.rooms, NEVER_ROOMS) : 1) * (e.accessible ? 1 : 1 + p.stairs) * (out(e.from) || out(e.to) ? 1 + p.outdoor : 1);
       const [up, down] = e.kind === "stair" ? [6 * e.rise!, (14 / 3) * e.rise!] : [e.meters, e.meters]; // s a metre: 4.5 up, 3.5 down

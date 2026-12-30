@@ -23,6 +23,7 @@ import { FindingGroups } from "../findings/FindingGroups";
 import { foundSources } from "../findings/found";
 import { officeSources } from "../findings/OfficeLine";
 import { inHand, useFound } from "../findings/useFound";
+import { DiscordFold } from "../discord/DiscordFold";
 import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
 import { Guess } from "../ui/card/Guess";
@@ -149,6 +150,7 @@ export function CoursePanel({ course, onClose, onOpen: open, onPerson }: { cours
             <Divider />
             {/* keyed by course so the sections close on the next pick */}
             <CollapsibleGroup key={code} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+              {term && <DiscordFold key={term.id} course={code} term={term.id} />}
               {study.length > 0 && <PassCard pass={pass!} sessions={study} dates={dates} today={today} />}
               <Fold value="about" icon={BookOpen} hue="blue" title="About this course" hint={[`${min === max ? min : `${min} to ${max}`} units`, c.components.map((k) => k.name).join(", ")].filter(Boolean).join(" · ")}>
                 <VStack gap={3} paddingBlock={2}>

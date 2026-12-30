@@ -8,6 +8,7 @@ Courses are found by code and read on a card: requirements, how it is graded, th
 - `course-past` says which past terms had the course.
 - `course-outlines` says what the outline of the term shown, else the newest, has on grading, tests, letters and textbooks, how that changed and compares, then links every outline.
 - `course-free` lists next term's courses with no prerequisites and open seats.
+- `course-discord` lists the Discord servers students added to a course for the term shown, and takes a new one.
 - `course-no-final` lists next term's Science courses with no final exam.
 
 ## How to get to it (user POV)
@@ -27,6 +28,7 @@ Preconditions: baseline. Counts change with each data fetch: read them with `$U 
 - **Teacher.** `$U open '?course=CPSC%20449&date=2026-11-16'`, `$U click radio 'Winter 2027'`, `$U click link 'Janet Leahy'`, `$U see 'Search Rate My Professors'`: her staff card. `$U click button 'Close'`: the course again, still on Winter 2027. A name with "(opens in new tab)" is one we could not match, and opens the search on that site.
 - **Office.** `$U open '?course=CPSC%20449'`, `$U click radio 'Winter 2027'`, `$U click link 'ICT 655'`: the map flies to the pinned room and its card opens, with `Directions` on it. No start is asked for. `$U click button Back` (or `$U ab back`) returns to the course, still in Winter 2027.
 - **PASS.** `$U open '?course=ACCT%20217&date=2026-11-16'`, open the `PASS study sessions` section, click a session row (`$U tree` for its name): its room shows on the map with `Directions` on its card, and `Back` returns to the course.
+- **Discord.** `$U open '?course=PHYS%20259&date=12-30'`, `$U see 'None added yet'` (the dev server starts with none), `$U click button 'Class Discord None added yet. Know one?'`, `$U fill 'Discord invite link' 'discord.gg/4vqHkUcRW5'`, `$U click button Add`, `$U see 'Added.'`: the server with its members, if that invite still lives. `discord.gg/nosuchinvite1` says Discord does not know it; a living server that does not name the course says it is checked by hand. The server's `Options` menu has `Report`, which takes it off.
 - **Free.** `$U open ''`, `$U click button Courses`, click the row that starts `No prerequisites, seats open`, `$U see 'The calendar lists no prerequisites'`. A subject row then lists its courses.
 - **No final.** `$U open ''`, `$U fill "$SB" 'cpsc no final exam'`, `$U see 'Only Science courses with a posted outline are covered'`: the courses under it. `no final` alone lists the subjects.
 

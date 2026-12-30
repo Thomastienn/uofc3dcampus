@@ -12,7 +12,7 @@ import { merge, navigator, navigatorSteps, type Place, type Prefs } from "./nav"
 import { paced, type Pace as Turns } from "../paced";
 import { sceneDate, season } from "../life/clock";
 import { routeWeather, onClock } from "../life/hooks";
-import { BEST, defaultPrefs, fastestOutdoor, icy, PACES, readRoute, ROUTE_KEY, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
+import { BEST, defaultPrefs, fastestOutdoor, icy, PACES, readRoute, ROUTE_KEY, samePrefs, savedMode, toK, weatherLean, weatherSay, type OutdoorMode, type Pace } from "./prefs";
 import { OPTIONS, routeOptions, SAME, shared, type RouteOption } from "./options";
 import { groundSay } from "./ground";
 import { doorsSay, guessedDoors, routeSteps, sideOf } from "./steps";
@@ -24,6 +24,7 @@ import type { Triangles } from "./walkthrough/minimap";
 import type { Track } from "./walkthrough/walk";
 import { stopSearch } from "./stops/search";
 import { trip } from "./tour";
+import { aroundEdges } from "./tune/around";
 import { placeWalks } from "./walks";
 import { joinedLayer } from "./reach/joinedLayer";
 import { reachLayer } from "./reach/layer";
@@ -59,7 +60,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     yield;
     const graph = markClosed(merged, areas);
     yield;
-    return { graph, find: yield* navigatorSteps(graph, () => (mode === "fastest" ? 1 : icy(routeWeather()))) };
+    return { graph, find: yield* navigatorSteps(graph, () => (mode === "fastest" ? 1 : icy(routeWeather())), campus.nodeY) };
   }
   /** `hurry` false: nobody waits for it yet (ready). */
   const campusFinder = (hurry = true) => {
@@ -90,6 +91,8 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
   /** What of the graph the user said to avoid on the way to `avoidTo` (nav.ts AVOID); forgotten with the route or a new destination. */
   const avoid = new Map<NavEdge, Fence>();
   let avoidTo = new Set<string>();
+  /** Of building ids, those no stop of the route is in: only these can be gone round. */
+  const passed = (ids: string[], spots: Spot[]) => { const ends = spots.map((x) => navPlace(x)?.floorId.split("/")[0]); return ids.filter((id) => !ends.includes(id)); };
   const wallsOf = (floorId: string) => fenced(floorId, campus.floor(floorId)?.walls, avoid.values());
 
   /** Where the route finder starts or ends for a room or map place; null for a room not loaded. */
@@ -101,8 +104,8 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
 
   /** The trip through pts leaving at `at`, round what is avoided and the buildings closed when it gets there (`shut`); `on`: round others instead. */
   function tripRound(find: ReturnType<typeof navigator>, pts: Place[], listed: boolean, loop: boolean, at: Date) {
-    const { prefs, pace, facts } = ui.get();
-    const on = (c: ReadonlySet<string>) => trip((i, j) => find(pts[i], pts[j], prefs, avoid, undefined, c), pts.length, listed, loop);
+    const { prefs, pace, facts } = ui.get(), past = aroundEdges(whole, ui.get().around);
+    const on = (c: ReadonlySet<string>) => trip((i, j) => find(pts[i], pts[j], prefs, avoid, undefined, c, past), pts.length, listed, loop);
     const shut = closedOnWay(on, wayInHours, at, pace, Object.keys(facts?.buildings ?? {}));
     return { on, shut, tr: on(shut) };
   }
@@ -115,7 +118,9 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     const t = ++routeToken;
     offered = offer;
     const names = stops.map(spotName);
-    if (!names.some((n) => avoidTo.has(n))) avoid.clear(); // a stop passed or added keeps what is avoided; none in common starts over
+    const same = names.some((n) => avoidTo.has(n)), { around } = ui.get();
+    if (!same) avoid.clear(); // a stop passed or added keeps what is avoided; none in common starts over
+    if (around.length) ui.set({ around: same ? passed(around, [fromRef, ...stops]) : [] });
     avoidTo = new Set([...names, ...(loop ? [spotName(fromRef)] : [])]); // a round trip's start is a stop once the walk goes on from its middle (resume)
     dropRoute();
     const pts = [fromRef, ...stops].map(navPlace);
@@ -130,11 +135,12 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       leave = routeClock();
       const all = Object.keys(ui.get().facts?.buildings ?? {});
       if (stops.length === 1 && !loop) {
+        const past = aroundEdges(whole, ui.get().around);
         let best: ReturnType<typeof find> = null, on = -1; // the last way closedOnWay found, and round how many: its set only grows, so as many are the same ones
-        shut = closedOnWay((c) => ((on = c.size), (best = find(pts[0], pts[1], prefs, avoid, undefined, c))), wayInHours, leave, pace, all);
-        opts = routeOptions((p, detour) => (p === prefs && !detour && on === shut.size ? best : find(pts[0], pts[1], p, avoid, detour, shut)), prefs, offer ? OPTIONS : 1);
+        shut = closedOnWay((c) => ((on = c.size), (best = find(pts[0], pts[1], prefs, avoid, undefined, c, past))), wayInHours, leave, pace, all);
+        opts = routeOptions((p, detour) => (p === prefs && !detour && on === shut.size ? best : find(pts[0], pts[1], p, avoid, detour, shut, past)), prefs, offer ? OPTIONS : 1);
         // for card holders: the way through what is closed then, when it is another way than those offered
-        const free = shut.size ? find(pts[0], pts[1], prefs, avoid) : null, card = offer && opts.length ? free : null;
+        const free = shut.size ? find(pts[0], pts[1], prefs, avoid, undefined, undefined, past) : null, card = offer && opts.length ? free : null;
         round = into(free);
         if (card && opts.every((o) => shared(card, o) < SAME)) opts.push({ ...card, kind: "card" });
       } else {
@@ -188,7 +194,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     const steps = stepsOf(w.path, names.map((name, k) => ({ i: reached[k], name })), r.loop);
     ui.set({ route: { ...r, steps, guess: guessedDoors(w.path, reached), short: w.o.short, busy: false, msg: "", stuck: w.o.stuck, meters, seconds, outside, stairs, locked: doorsSay(w.o.locked), unsure: doorsSay(w.o.unsure), emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, areas: w.o.areas, alts,
       via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
-      warnings: ui.get().facts ? warnings(w.o.entries, wayInHours, leave, ui.get().pace) : [], shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)] } });
+      warnings: ui.get().facts ? warnings(w.o.entries, wayInHours, leave, ui.get().pace) : [], shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)], passed: passed([...new Set(blds)], [r.from, ...r.stops]) } });
     lines.mark();
   }
 
@@ -276,7 +282,13 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       } catch {} // storage blocked: they work, just not remembered
       if (weatherChanged()) return; // outdoor and the line follow the mode; routed again if outdoor or ice moved
       const now = ui.get().prefs, r = ui.get().route;
-      if (r && (old.outdoor !== now.outdoor || old.stairs !== now.stairs || old.rooms !== now.rooms || was !== pace)) routeTo(r.from, r.stops, offered, r.listed, r.loop);
+      if (r && (!samePrefs(old, now) || was !== pace)) routeTo(r.from, r.stops, offered, r.listed, r.loop);
+    },
+    /** Go round these buildings where there is a way: the current route found again. */
+    goRound(around: string[]) {
+      ui.set({ around });
+      const r = ui.get().route;
+      if (r) return routeTo(r.from, r.stops, offered, r.listed, r.loop);
     },
     /** Plan to leave at `at` (ms), null for now: the current route found again for that time. */
     setLeaveAt(at: number | null) {
@@ -285,7 +297,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       if (r) routeTo(r.from, r.stops, offered, r.listed, r.loop);
     },
     /** Drop the route and its readout. */
-    clear: () => (routeToken++, dropRoute(), avoid.clear(), ui.set({ route: null, leaveAt: null })), // a planned time shows only on a route: none left behind
+    clear: () => (routeToken++, dropRoute(), avoid.clear(), ui.set({ route: null, leaveAt: null, around: [] })), // a planned time shows only on a route: none left behind
     /** The route ahead is blocked or unsafe: avoid its next AVOID_M from the walker, and route again from there, back the way they came
      *  first when that is the way round. */
     avoidAhead(w: { nodes: NavNode[]; track: Track; s: number }) {
