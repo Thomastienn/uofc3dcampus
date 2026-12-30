@@ -29,5 +29,8 @@ export function closed(href: string) {
   return u.href;
 }
 
-/** May the page reload into the new build by itself? Only after long out of sight: else the person waits for the app twice. */
+/** May the page reload into the new build by itself, unseen? Only after long out of sight: else the person waits for the app twice. */
 export const mayTake = ({ away, idle, touched, opened }: Now) => away >= AWAY && (idle || (opened && !touched));
+
+/** May a page just brought back on screen reload into a newer build? After long out of sight that is opening it again: one load, unless the person has begun to use it. */
+export const mayReopen = ({ away, idle, touched }: Omit<Now, "opened">) => away >= AWAY && idle && !touched;
