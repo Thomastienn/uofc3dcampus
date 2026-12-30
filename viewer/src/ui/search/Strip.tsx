@@ -4,7 +4,7 @@ import { memo } from "react";
 import { size } from "../Header";
 import { PILLS, type Topic } from "./topics";
 
-/** The topics on the plain map: on a phone one row that scrolls sideways, on a desktop wrapped under the search card. isHidden: its room is kept.
+/** The first topics on the plain map in one row: under the search, on a phone scrolling sideways, and beside it on a desktop with the width. isHidden: its room is kept.
  *  memo: half of what the first screen draws, and the store changes often. */
 export const Strip = memo(({ onTopic, isHidden }: { onTopic: (t: Topic) => void; isHidden: boolean }) => (
   <HStack gap={2} className="ui-strip" data-hidden={isHidden || undefined} role="group" aria-label="Find on campus">

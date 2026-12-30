@@ -23,19 +23,21 @@ export const TOPICS: Topic[] = [
   { label: "Dates", open: "dates", icon: CalendarClock, hue: "red" },
   { label: "Staff", open: "staff", icon: UserRound, hue: "teal" },
 ];
-/** The strip's (Strip.tsx, and index.html while the app loads). Events has its button among the map's controls (LocateMe.tsx): the strip is for finding a place. */
-export const PILLS = TOPICS.filter((t) => t.label !== "Events");
-/** The first goes above the menu's own Campus section (Shortcuts.tsx). */
+/** The strip's (Strip.tsx, and index.html while the app loads): the places everyone looks for, as many as fit one row. */
+export const PILLS = TOPICS.slice(0, 5);
+/** The first is the menu's Campus section, which has more of its own (Shortcuts.tsx). */
 export const MORE: [title: string, Topic[]][] = [
+  ["Campus", [
+    { label: "Student clubs", open: "clubs", icon: Users, hue: "pink" },
+    { label: "Notices", open: "notices", icon: Megaphone, hue: "orange" }, { label: "Notes people left", open: "notes", icon: StickyNote, hue: "orange" },
+  ]],
   ["Studies", [
-    { label: "Programs and degrees", open: "programs", icon: ScrollText, hue: "blue" }, { label: "Scholarships and awards", open: "awards", icon: Award, hue: "pink" },
+    { label: "Programs and degrees", open: "programs", icon: ScrollText, hue: "blue" }, { label: "Scholarships", open: "awards", icon: Award, hue: "pink" },
     { label: "Co-op and internships", open: "work", icon: BriefcaseBusiness, hue: "teal" },
   ]],
-  ["University", [{ label: "Notices", open: "notices", icon: Megaphone, hue: "orange" }, { label: "Notes people left", open: "notes", icon: StickyNote, hue: "orange" }]],
   ["Places", [
     { label: "Gyms", pins: "gym", icon: Dumbbell, hue: "teal" }, { label: "Swimming", pins: "swimming", icon: Waves, hue: "teal" },
     { label: "Shops", pins: "shop", icon: ShoppingBag, hue: "blue" }, { label: "Student services", pins: "service", icon: Info, hue: "purple" },
-    { label: "Student clubs", open: "clubs", icon: Users, hue: "pink" },
     { label: "Residences", pins: "residence", icon: House, hue: "red" }, { label: "Theatres", pins: "theatre", icon: Theater, hue: "pink" },
     { label: "Sports fields", pins: "sports", icon: Trophy, hue: "teal" }, { label: "Public art", pins: "sculpture", icon: Palette, hue: "purple" },
     { label: "Outdoor spots", pins: "outdoors", icon: Trees, hue: "green" },

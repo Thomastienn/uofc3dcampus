@@ -174,6 +174,13 @@
 .ui-locate .ui-through {
   pointer-events: none;
 }
+/* two columns, each read down; on a phone only where both fit (mapModes.ts twoColumns) */
+.overlay .ui-legend-rows {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
+  column-gap: var(--spacing-2);
+}
 .minimap {
   position: absolute;
   top: var(--spacing-3);
@@ -223,7 +230,10 @@
     position: absolute;
     left: 0;
     bottom: env(safe-area-inset-bottom);
-    max-width: calc(100% - 12rem);
+    max-width: calc(100% - 11.75rem);
+  }
+  .overlay .ui-legend-rows:not([data-short]) {
+    display: flex;
   }
   /* no room beside them on the narrowest phones: over their row, beside Explore 3D */
   @media (max-width: 359px) {

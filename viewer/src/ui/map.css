@@ -22,11 +22,13 @@ body:has(.ui-minimal) .labels > * {
 .overlay .ui-modes .ui-mode {
   height: 100%;
   min-height: 2.75rem;
-  padding: var(--spacing-1);
+  min-width: 0;
+  padding: var(--spacing-1) 0;
   border-radius: var(--radius-container);
-  line-height: var(--text-body-leading);
+  font-size: var(--font-size-sm);
+  white-space: normal;
 }
-.ui-modes .astryx-grid .ui-mode > span:has(.ui-disc) {
+.ui-modes .ui-mode > span:has(.ui-disc) {
   flex-direction: column;
   align-self: start;
   gap: var(--spacing-0-5);
@@ -155,7 +157,7 @@ body:has(.drop-preview) .labels .tag[data-id] {
   background-color: var(--color-background-green);
   color: var(--color-text-green);
 }
-/* the topics on the map: white pills, on a phone in one row to the screen's edge, so the last is cut and reads as one of more */
+/* the topics on the map: white pills in one row, on a phone to the screen's edge, so the last is cut and reads as one of more */
 .overlay .ui-strip {
   flex-wrap: nowrap;
   overflow-x: auto;
@@ -207,16 +209,27 @@ body:has(.drop-preview) .labels .tag[data-id] {
     left: var(--spacing-4);
     max-height: calc(100dvh - 2 * var(--spacing-4));
   }
-  /* all of them, in rows as wide as the search card; the map takes the pointer round them. Only here, where the row does not
+  /* the map takes the pointer round them. Only here, where the row does not
      scroll: iOS never scrolls a box with pointer-events none, even from a child that takes the touch */
   .overlay .ui-strip {
-    flex-wrap: wrap;
     overflow: visible;
     pointer-events: none;
   }
   .overlay .ui-locate {
     bottom: var(--spacing-4);
     right: var(--spacing-4);
+  }
+}
+/* beside the search card, as tall as its one row. index.html has the same */
+@media (min-width: 960px) {
+  .overlay .ui-strip {
+    position: absolute;
+    top: 0;
+    left: calc(100% + var(--spacing-3));
+    align-items: center;
+    height: 3.25rem;
+    padding: 0;
+    margin: 0;
   }
 }
 @media (max-width: 840px) {

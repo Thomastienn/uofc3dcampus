@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { placesBy, seatsBy } from "./counts.ts";
 import { facultiesOf } from "./faculty.ts";
 import { hourSay } from "../../map/places/parking/parking.ts";
-import { colorOf, DATUM_M, legend, lotColor, MAP_MODES, yearBuilt, type Facts, type MapMode } from "./mapModes.ts";
+import { colorOf, DATUM_M, legend, lotColor, MAP_MODES, twoColumns, yearBuilt, type Facts, type MapMode } from "./mapModes.ts";
 
 const data = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/${f}`, import.meta.url), "utf8"));
 const facts = (f: Partial<Facts>): Facts => ({ state: () => "unknown", dates: () => undefined, name: () => undefined, heightM: () => undefined, inside: () => undefined, count: () => undefined, ...f });
@@ -25,20 +25,24 @@ test("the year built is the first completion, not a renewal, a demolished part o
 test("the legend says what each colour means, the unknown included", () => {
   assert.equal(says("open", { state: () => "open" }), "Open");
   assert.equal(says("open", { state: () => "closed" }), "Closed");
-  assert.equal(says("open", {}), "Hours not known");
-  assert.equal(says("year", { dates: () => ["June 1970"] }), "1970 to 1979");
-  assert.equal(says("year", { dates: () => ["June 2010"] }), "2010 and later");
-  assert.equal(says("year", {}), "Year not known");
+  assert.equal(says("open", {}), "Not known");
+  assert.equal(says("year", { dates: () => ["June 1970"] }), "1970s");
+  assert.equal(says("year", { dates: () => ["June 2010"] }), "Since 2010");
+  assert.equal(says("year", {}), "Not known");
   assert.equal(says("height", { heightM: () => 9.9 }), "Under 10 m");
-  assert.equal(says("height", { heightM: () => 45 }), "45 m and over");
+  assert.equal(says("height", { heightM: () => 45 }), "45 m or more");
   for (const m of Object.keys(MAP_MODES) as MapMode[]) assert.equal(new Set(legend(m).map((r) => r.color)).size, legend(m).length, m);
+});
+
+test("a phone's legend is in two columns only where both fit", () => {
+  assert.deepEqual((["open", "busy", "ground", "parking", "seats", "faculty"] as const).map((m) => twoColumns(legend(m))), [true, true, true, false, false, false]);
 });
 
 test("a building's faculty is that of the offices listed in it; several are said as several", () => {
   const b: Record<string, { inside?: string[] }> = data("building_info.json").buildings;
   const inside = (code: string) => b[code]?.inside;
   const want = { SS: "Arts", AD: "Arts", CHC: "Arts", BI: "Science", SA: "Science", ENB: "Engineering", CCIT: "Engineering", EDC: "Education", SH: "Business",
-    MFH: "Law", KNA: "Kinesiology", MT: "Social Work", VSRS: "Veterinary Medicine", ICT: "Several faculties", ES: "Several faculties", PF: "Several faculties", MSC: "None listed", TFDL: "None listed" };
+    MFH: "Law", KNA: "Kinesiology", MT: "Social Work", VSRS: "Veterinary Medicine", ICT: "Several", ES: "Several", PF: "Several", MSC: "None listed", TFDL: "None listed" };
   for (const [code, w] of Object.entries(want)) assert.equal(says("faculty", { inside }, code), w, code);
   for (const code of Object.keys(b)) {
     const all = facultiesOf(inside(code));
@@ -58,7 +62,7 @@ test("counts go by building: the kinds asked for, and teaching rooms' seats only
 
 test("a car park is as public as its most open stalls", () => {
   const lot = (...p: ("always" | "later" | "no")[]) => legend("parking").find((r) => r.color === lotColor(p.map((x) => ({ public: x }))))?.label;
-  assert.deepEqual([lot("no", "always"), lot("no", "later"), lot("no"), lot()], ["Public any time", "Public after 3:30 p.m. and weekends", "Permit only", "Not listed"]);
+  assert.deepEqual([lot("no", "always"), lot("no", "later"), lot("no"), lot()], ["Public any time", "After 3:30 p.m., weekends", "Permit only", "Not listed"]);
   assert.equal(hourSay(data("parking.json").publicAfter), "3:30 p.m."); // the legend's words until the file is in
 });
 

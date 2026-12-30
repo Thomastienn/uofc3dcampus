@@ -8,6 +8,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Settings } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { MAIN } from "../../campus/sites";
 import { play } from "../../campus/years/play";
 import { boot } from "../../first/boot";
 import { CampusMenu } from "../CampusMenu";
@@ -123,17 +124,15 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
       <VStack ref={row} onKeyDown={keys} onFocus={(e) => setFocus(asks(e.target))} onBlur={(e) => setFocus(asks(e.relatedTarget))} className="ui-search">
         <Card elevation="med" padding={2} className="ui-field">
           <VStack gap={2}>
-            {!compact && <HStack gap={2} vAlign="center">
-              <StackItem size="fill"><CampusMenu current={s.campus} onNumbers={() => (done(), onNumbers())} /></StackItem>
-              <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />
-            </HStack>}
             <HStack gap={1} vAlign="center">
               <StackItem size="fill">
                 <TextInput size="lg" label="Search rooms, buildings, places, courses, degrees, events and staff" isLabelHidden type="search" startIcon="search" hasClear
                   placeholder="Search rooms, courses, staff…" value={q} onChange={setQ} enterKeyHint="search" />
               </StackItem>
-              {compact && <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />}
+              <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />
             </HStack>
+            {/* under the field, which so stays where the loading screen had it */}
+            {!compact && s.campus && s.campus !== MAIN && <HStack><CampusMenu current={s.campus} /></HStack>}
           </VStack>
         </Card>
         <Apart when={chips}>

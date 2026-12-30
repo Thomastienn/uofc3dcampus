@@ -81,17 +81,15 @@
       .boot-search svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
       .boot-search button { display: flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0; border: 0; font: inherit; font-weight: 500; color: inherit; -webkit-tap-highlight-color: transparent; }
       .boot-search button:is(:active, [data-asked]) { opacity: 0.6; }
-      .boot-field { display: grid; grid: "campus gear" "find find" / 1fr var(--h); gap: 8px; padding: 7px; border: 1px solid rgb(0 0 0 / 0.08); border-radius: 12px; }
+      .boot-field { display: grid; grid: "find gear" / 1fr var(--h); align-items: center; gap: 4px; padding: 7px; border: 1px solid rgb(0 0 0 / 0.08); border-radius: 12px; }
       .boot-field button { background: none; border-radius: 10px; }
-      .boot-field .boot-campus { grid-area: campus; justify-self: start; padding: 0 12px; }
-      .boot-campus svg { width: 14px; }
       .boot-gear { grid-area: gear; }
       .boot-find { grid-area: find; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; border: 1px solid #d4d4d4; border-radius: 10px; color: #6a6a6a; }
       .boot-find:focus-within { border-color: #c2410c; box-shadow: inset 0 0 0 2px #ebcdc3; }
       .boot-find input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; appearance: none; background: none; font: inherit; color: #000; }
       .boot-find input::placeholder { color: #474747; opacity: 1; }
       .boot-find input::-webkit-search-cancel-button { display: none; }
-      .boot-search .boot-strip { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0 16px; scrollbar-width: none; pointer-events: none; }
+      .boot-search .boot-strip { display: flex; gap: 8px; padding: 8px 0 16px; scrollbar-width: none; pointer-events: none; }
       .boot-strip button { flex: none; padding: 0 12px; border-radius: 9999px; pointer-events: auto; }
 
       .boot-panel, .boot-note { position: absolute; color: #fff; text-align: center; text-wrap: pretty; text-shadow: 0 1px 2px rgb(0 0 0 / 0.5); transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -111,18 +109,21 @@
 
       @media (pointer: coarse), (max-width: 640px) {
         #boot { --h: 36px; }
+        .boot-field { gap: 8px; }
         .boot-gear svg { width: 19px; height: 19px; }
         .boot-strip svg { margin: 0 2px; }
       }
       @media (pointer: coarse) and (max-width: 1023.98px) {
         .boot-search { font-size: 16px; line-height: 24px; }
       }
+      @media (min-width: 960px) {
+        .boot-search .boot-strip { position: absolute; top: 0; left: calc(100% + 12px); align-items: center; height: 52px; padding: 0; }
+      }
       @media (max-width: 640px) {
         #poster img { translate: 0 51px; } /* half of what the search bar covers, as the map is shifted by (src/stage.ts fitInsets) */
         .boot-search { top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px; width: auto; }
-        .boot-field { grid: "find gear" / 1fr 36px; padding: 4px; }
-        .boot-field .boot-campus { display: none; }
-        .boot-search .boot-strip { flex-wrap: nowrap; margin: 0 -8px; padding-inline: 8px; overflow-x: auto; pointer-events: auto; }
+        .boot-field { padding: 4px; }
+        .boot-search .boot-strip { margin: 0 -8px; padding-inline: 8px; overflow-x: auto; pointer-events: auto; }
       }
       @media (prefers-reduced-motion: reduce) {
         #app > :is(canvas, .labels), #boot, #boot * { transition: none !important; animation: none !important; }
@@ -142,7 +143,6 @@
     <div id="boot">
       <form class="boot-search">
         <div class="boot-field">
-          <button type="button" class="boot-campus">Main campus <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
           <button type="button" class="boot-gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg></button>
           <label class="boot-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
             <input type="search" name="q" aria-label="Search rooms, buildings, places, courses, degrees, events and staff" placeholder="Search rooms, courses, staff…" enterkeyhint="search" autocomplete="off" /></label>
