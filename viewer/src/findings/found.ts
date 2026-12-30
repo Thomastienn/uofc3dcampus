@@ -4,6 +4,7 @@ import type { Finding, FindingSource, Method, Spot } from "../../../schema/findi
 import type { FactSource } from "../campus/facts/sources.ts";
 import { pageRead, readOn } from "../campus/facts/sources.ts";
 import { words } from "../map/places/query/match.ts";
+import type { Person } from "../staff/staff.ts";
 
 /** The link that opens Campus in numbers (ui/App.tsx). */
 export const NUMBERS = "numbers";
@@ -13,14 +14,15 @@ export interface Office { title?: string | null; unit?: string | null; building?
 /** One topic's findings, by place: a building code, "ST 140", "CPSC 219", "faculty:Science", "campus" or a spot's id. */
 export interface FoundTopic { topic: string; title: string; by: Record<string, Finding[]> }
 /** data/found/<file>.json. Source and method ids are "<topic>/<id>", as two topics may use the same one.
- *  offices: courses/<SUBJECT>.json only, by the name in the class search. spots: spots.json only, their findings under topics. */
+ *  offices, staff: courses/<SUBJECT>.json only, by the name in the class search; staff has only those we are sure of
+ *  (scripts/build_instructor_staff.py). spots: spots.json only, their findings under topics. */
 export type FoundSpot = Omit<Spot, "findings"> & { /** its place in the source's words, which tells apart the several of one building */ where?: string };
 /** One grant or research chair a federal funder paid in its last fiscal year (data/awards.json, scripts/fetch_awards.py). dollars: that year's payment.
  *  building: where its department is based, so not always where the work is done; null for none. */
 export interface Award { funder: string; id: string; title: string | null; holder: string | null; program: string; department: string | null; building: string | null; dollars: number }
 export interface Found {
   topics: FoundTopic[]; sources: Record<string, FindingSource>; methods: Record<string, Method>;
-  offices?: Record<string, Office>; spots?: FoundSpot[];
+  offices?: Record<string, Office>; staff?: Record<string, Person>; spots?: FoundSpot[];
   /** Largest first: a building's file has those of the departments based there, campus.json all. Their sources are "awards/<funder>". */
   awards?: Award[];
 }

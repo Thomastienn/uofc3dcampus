@@ -1,5 +1,6 @@
 // The university's public staff directory (data/staff.json, scripts/fetch_staff.py): who search finds, by name, or by unit where the
-// query says staff. Only what the directory prints of a job: it is never joined to what else the app knows of a person. Pure but for loadStaff.
+// query says staff. Only what the directory prints of a job: it is never joined to what else the app knows of a person. A course card opens a
+// teacher's card where we are sure who it is (scripts/build_instructor_staff.py); the card never says what they teach. Pure but for loadStaff.
 import type { FindingSource } from "../../../schema/findings.ts";
 import { readOn, type FactSource } from "../campus/facts/sources.ts";
 import { words } from "../map/places/query/match.ts";
@@ -67,6 +68,10 @@ function match(people: Person[], q: string, subjects: Record<string, string>, as
   return { hits };
 }
 
+/** Whether a job of theirs has a teaching title. */
+export const isTeacher = (p: Person) => wordsOf(p).job.some((w) => TEACH.has(w));
+/** Their name without what the directory prints after it, as other sites know them. */
+export const plainName = (p: Person) => p.name.replace(AFTER, "").trim();
 /** "Professor · Department of Chemistry": the first job, its unit without the faculty before it. */
 export const jobLine = ({ jobs: [j] }: Person) => [j.title, j.unit?.split(", ").at(-1)].filter(Boolean).join(" · ");
 /** A person's id in a link: their own page, or where a directory has one page for all, that page and their name. No name alone will do: some are two people's. */

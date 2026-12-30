@@ -18,7 +18,7 @@ after(() => rmSync(DIR, { recursive: true }));
 const BUILDINGS = ["ST", "MS", "SA", "SB"];
 const load = <T = Found>(f: string): T => JSON.parse(readFileSync(`${DIR}found/${f}.json`, "utf8"));
 /** Bakes these topics, four main campus buildings and one elsewhere. */
-function bake(topics: ReturnType<typeof fixture>, offices?: object, awards?: object) {
+function bake(topics: ReturnType<typeof fixture>, offices?: object, awards?: object, staff?: object, teachers?: object) {
   rmSync(DIR, { recursive: true, force: true });
   mkdirSync(DIR + "sections", { recursive: true });
   const component = (b: string) => ({ component: b === "HSC" ? 1 : 0 });
@@ -26,6 +26,8 @@ function bake(topics: ReturnType<typeof fixture>, offices?: object, awards?: obj
   writeFileSync(DIR + "sections/1.json", JSON.stringify({ sections: [{ subject: "CPSC", number: "219", instructors: ["Made Up,"] }, { subject: "MATH", number: "211", instructors: ["No Office"] }] }));
   if (offices) writeFileSync(DIR + "instructor_offices.json", JSON.stringify(offices));
   if (awards) writeFileSync(DIR + "awards.json", JSON.stringify(awards));
+  if (staff) writeFileSync(DIR + "staff.json", JSON.stringify(staff));
+  if (teachers) writeFileSync(DIR + "instructor_staff.json", JSON.stringify({ people: teachers }));
   if (topics.length) mkdirSync(DIR + "findings");
   for (const t of topics) writeFileSync(`${DIR}findings/${t.topic}.json`, JSON.stringify(t));
   execFileSync("node", [new URL("../../bake/findings.ts", import.meta.url).pathname, DIR], { stdio: ["ignore", "ignore", "ignore"] });
@@ -47,6 +49,14 @@ test("each place gets its own file, with only the sources and methods it needs",
   assert.equal(groupsOf(room, "ST 140")[0].parts[0].findings[0].label, "Last renovated"); // written "st 140" there
   assert.deepEqual([Object.keys(room.sources), Object.keys(room.methods)], [["history/a"], []]);
   assert.deepEqual(Object.keys(load("courses/CPSC").offices!), ["Made Up"]); // no list of everyone's offices
+});
+
+test("a course's file has the staff card of its own teachers alone, and none of someone the directory dropped", () => {
+  const made = { name: "Made Up", jobs: [{ title: "Professor" }], url: "https://example.org/made-up", source: "profiles" };
+  const staff = { sources: {}, people: [made, { ...made, name: "Someone Else", url: "https://example.org/else" }] };
+  bake([], undefined, undefined, staff, { CPSC: { "Made Up": { name: made.name, url: made.url }, "Gone Now": { name: "Gone Now", url: "https://example.org/gone" } } });
+  assert.deepEqual(load("courses/CPSC").staff, { "Made Up": made });
+  assert.deepEqual(load("staff"), staff); // and the directory says nothing of courses
 });
 
 test("a single award is on its department's building and on campus, with its source, and is found by topic or person", () => {

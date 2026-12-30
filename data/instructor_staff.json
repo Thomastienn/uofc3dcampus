@@ -1,0 +1,5420 @@
+{
+ "people": {
+  "ACCT": {
+   "Anup Srivastava": {
+    "name": "Anup Srivastava",
+    "url": "https://profiles.ucalgary.ca/anup-srivastava"
+   },
+   "Ashish Ochani": {
+    "name": "Ashish Ochani",
+    "url": "https://profiles.ucalgary.ca/ashish-ochani"
+   },
+   "David Adams": {
+    "name": "David Adams",
+    "url": "https://profiles.ucalgary.ca/david-adams"
+   },
+   "Hussein A Warsame": {
+    "name": "Hussein Warsame",
+    "url": "https://profiles.ucalgary.ca/hussein-warsame"
+   },
+   "Jingjing Wang": {
+    "name": "Jingjing Wang",
+    "url": "https://profiles.ucalgary.ca/jingjing-wang"
+   },
+   "Lev M Timoshenko": {
+    "name": "Lev Timoshenko",
+    "url": "https://profiles.ucalgary.ca/lev-timoshenko"
+   },
+   "Lindsey Marofke": {
+    "name": "Lindsey Marofke",
+    "url": "https://profiles.ucalgary.ca/lindsey-marofke"
+   },
+   "Luminita Enache": {
+    "name": "Luminita Enache",
+    "url": "https://profiles.ucalgary.ca/luminita-enache"
+   },
+   "Mark C. Anderson": {
+    "name": "Mark Anderson",
+    "url": "https://profiles.ucalgary.ca/mark-anderson"
+   },
+   "Michael Edward Wright": {
+    "name": "Michael Edward Wright",
+    "url": "https://profiles.ucalgary.ca/michael-edward-wright"
+   },
+   "Noreen C Irvine": {
+    "name": "Noreen Irvine",
+    "url": "https://profiles.ucalgary.ca/noreen-irvine"
+   },
+   "Raj D. Mashruwala": {
+    "name": "Raj Mashruwala",
+    "url": "https://profiles.ucalgary.ca/raj-mashruwala"
+   },
+   "Ron Azeredo": {
+    "name": "Ron Azeredo",
+    "url": "https://profiles.ucalgary.ca/ron-azeredo"
+   },
+   "Rong Zhao": {
+    "name": "Rong Zhao",
+    "url": "https://profiles.ucalgary.ca/rong-zhao"
+   },
+   "Wayne John Irvine": {
+    "name": "Wayne John Irvine",
+    "url": "https://profiles.ucalgary.ca/wayne-john-irvine"
+   }
+  },
+  "ACSC": {
+   "Alexander Brudnyi": {
+    "name": "Alexander Brudnyi",
+    "url": "https://profiles.ucalgary.ca/alexander-brudnyi"
+   },
+   "Alexandru Badescu": {
+    "name": "Alexandru Badescu",
+    "url": "https://profiles.ucalgary.ca/alexandru-badescu"
+   },
+   "Danika Lipman": {
+    "name": "Danika Lipman",
+    "url": "https://profiles.ucalgary.ca/danika-lipman"
+   },
+   "David Peter Michael Scollnik": {
+    "name": "David Peter Michael Scollnik",
+    "url": "https://profiles.ucalgary.ca/david-peter-michael-scollnik"
+   },
+   "Rohana Shantha Ambagaspitiya": {
+    "name": "Rohana Shantha Ambagaspitiya",
+    "url": "https://profiles.ucalgary.ca/rohana-shantha-ambagaspitiya"
+   },
+   "Sang Jin Kang": {
+    "name": "Sang Jin Kang",
+    "url": "https://profiles.ucalgary.ca/sang-jin-kang"
+   },
+   "Wenjun Jiang": {
+    "name": "Wenjun Jiang",
+    "url": "https://profiles.ucalgary.ca/wenjun-jiang"
+   }
+  },
+  "ALMC": {
+   "Rachel Friedman": {
+    "name": "Rachel Friedman",
+    "url": "https://profiles.ucalgary.ca/rachel-friedman"
+   },
+   "Safaneh Mohaghegh Neyshabouri": {
+    "name": "Safaneh Mohaghegh Neyshabouri",
+    "url": "https://profiles.ucalgary.ca/safaneh-mohaghegh-neyshabouri"
+   }
+  },
+  "ANTH": {
+   "Amanda Dawn Melin": {
+    "name": "Amanda Melin",
+    "url": "https://profiles.ucalgary.ca/amanda-melin"
+   },
+   "Charles Maurice Mather": {
+    "name": "Charles Mather",
+    "url": "https://profiles.ucalgary.ca/charles-mather"
+   },
+   "Christopher John Holdsworth": {
+    "name": "Christopher Holdsworth",
+    "url": "https://profiles.ucalgary.ca/christopher-holdsworth"
+   },
+   "Edwin Keith Dickinson": {
+    "name": "Edwin Dickinson",
+    "url": "https://profiles.ucalgary.ca/edwin-dickinson"
+   },
+   "Elizabeth Hudson Paris": {
+    "name": "Elizabeth Paris",
+    "url": "https://profiles.ucalgary.ca/elizabeth-paris"
+   },
+   "Hugh GW Notman": {
+    "name": "Hugh Notman",
+    "url": "https://profiles.ucalgary.ca/hugh-notman"
+   },
+   "Jean-Rene Leblanc": {
+    "name": "Jean-Rene Leblanc",
+    "url": "https://profiles.ucalgary.ca/jean-rene-leblanc"
+   },
+   "Jenny Godley": {
+    "name": "Jenny Godley",
+    "url": "https://profiles.ucalgary.ca/jenny-godley"
+   },
+   "Lindsay May Amundsen-Meyer": {
+    "name": "Lindsay Amundsen-Meyer",
+    "url": "https://profiles.ucalgary.ca/lindsay-amundsen-meyer"
+   },
+   "Mary Susan McDonald Pavelka": {
+    "name": "Mary Susan McDonald Pavelka",
+    "url": "https://profiles.ucalgary.ca/mary-susan-mcdonald-pavelka"
+   },
+   "Matthew Daniel Walls": {
+    "name": "Matthew Walls",
+    "url": "https://profiles.ucalgary.ca/matthew-walls"
+   },
+   "Motilola Olufenwa Akinfemisoye-Adejare": {
+    "name": "Motilola Akinfemisoye-Adejare",
+    "url": "https://profiles.ucalgary.ca/motilola-akinfemisoye-adejare"
+   },
+   "Saulesh B Yessenova": {
+    "name": "Saulesh Yessenova",
+    "url": "https://profiles.ucalgary.ca/saulesh-yessenova"
+   },
+   "Shayne Allan Peter Dahl": {
+    "name": "Shayne Dahl",
+    "url": "https://profiles.ucalgary.ca/shayne-dahl"
+   },
+   "Steig Eric Johnson": {
+    "name": "Steig Eric Johnson",
+    "url": "https://profiles.ucalgary.ca/steig-eric-johnson"
+   },
+   "Susanne Meredith Cote": {
+    "name": "Susanne Cote",
+    "url": "https://profiles.ucalgary.ca/susanne-cote"
+   },
+   "Tania L Saj": {
+    "name": "Tania Saj",
+    "url": "https://profiles.ucalgary.ca/tania-saj"
+   },
+   "Vivek Vasi Venkataraman": {
+    "name": "Vivek Venkataraman",
+    "url": "https://profiles.ucalgary.ca/vivek-venkataraman"
+   }
+  },
+  "ARCH": {
+   "Thomas Patrick Keenan": {
+    "name": "Thomas Patrick Keenan",
+    "url": "https://profiles.ucalgary.ca/thomas-patrick-keenan"
+   }
+  },
+  "ARHI": {
+   "Kaarina-Nancy Bauer": {
+    "name": "Kaarina-Nancy Bauer",
+    "url": "https://profiles.ucalgary.ca/kaarina-nancy-bauer"
+   },
+   "Susan Cahill": {
+    "name": "Susan Cahill",
+    "url": "https://profiles.ucalgary.ca/susan-cahill"
+   },
+   "Trevor Stark": {
+    "name": "Trevor Stark",
+    "url": "https://profiles.ucalgary.ca/trevor-stark"
+   }
+  },
+  "ARKY": {
+   "Andrea KL Freeman": {
+    "name": "Andrea Freeman",
+    "url": "https://profiles.ucalgary.ca/andrea-freeman"
+   },
+   "Edwin Keith Dickinson": {
+    "name": "Edwin Dickinson",
+    "url": "https://profiles.ucalgary.ca/edwin-dickinson"
+   },
+   "Elizabeth Hudson Paris": {
+    "name": "Elizabeth Paris",
+    "url": "https://profiles.ucalgary.ca/elizabeth-paris"
+   },
+   "Julio Mercader Florin": {
+    "name": "Julio Mercader Florin",
+    "url": "https://profiles.ucalgary.ca/julio-mercader-florin"
+   },
+   "Kathryn V Reese-Taylor": {
+    "name": "Kathryn Reese-Taylor",
+    "url": "https://profiles.ucalgary.ca/kathryn-reese-taylor"
+   },
+   "Lindsay May Amundsen-Meyer": {
+    "name": "Lindsay Amundsen-Meyer",
+    "url": "https://profiles.ucalgary.ca/lindsay-amundsen-meyer"
+   },
+   "Matthew Daniel Walls": {
+    "name": "Matthew Walls",
+    "url": "https://profiles.ucalgary.ca/matthew-walls"
+   },
+   "Peter C Dawson": {
+    "name": "Peter Dawson",
+    "url": "https://profiles.ucalgary.ca/peter-dawson"
+   }
+  },
+  "ART": {
+   "David Spencer Simmonds": {
+    "name": "David Simmonds",
+    "url": "https://profiles.ucalgary.ca/david-simmonds"
+   },
+   "Heather Leier": {
+    "name": "Heather Leier",
+    "url": "https://profiles.ucalgary.ca/heather-leier"
+   },
+   "James Robert Parker": {
+    "name": "James Robert Parker",
+    "url": "https://profiles.ucalgary.ca/james-robert-parker"
+   },
+   "Jennifer Eiserman": {
+    "name": "Jennifer Eiserman",
+    "url": "https://profiles.ucalgary.ca/jennifer-eiserman"
+   },
+   "Judy Anderson": {
+    "name": "Judy Anderson",
+    "url": "https://profiles.ucalgary.ca/judy-anderson"
+   },
+   "Razieh Alba": {
+    "name": "Razieh Alba",
+    "url": "https://profiles.ucalgary.ca/razieh-alba"
+   },
+   "Susan Cahill": {
+    "name": "Susan Cahill",
+    "url": "https://profiles.ucalgary.ca/susan-cahill"
+   },
+   "Terry Dean Reynoldson": {
+    "name": "Terry Reynoldson",
+    "url": "https://profiles.ucalgary.ca/terry-reynoldson"
+   },
+   "Tia Halliday": {
+    "name": "Tia Halliday",
+    "url": "https://profiles.ucalgary.ca/tia-halliday"
+   }
+  },
+  "ASPH": {
+   "Jeroen Maarten Stil": {
+    "name": "Jeroen Stil",
+    "url": "https://profiles.ucalgary.ca/jeroen-stil"
+   },
+   "Matthew Taylor": {
+    "name": "Matthew Taylor",
+    "url": "https://profiles.ucalgary.ca/matthew-taylor"
+   },
+   "Philip Patrick Luke Langill": {
+    "name": "Philip Patrick Luke Langill",
+    "url": "https://profiles.ucalgary.ca/philip-patrick-luke-langill"
+   },
+   "Rene Plume": {
+    "name": "Rene Plume",
+    "url": "https://profiles.ucalgary.ca/rene-plume"
+   }
+  },
+  "ASTR": {
+   "Philip Patrick Luke Langill": {
+    "name": "Philip Patrick Luke Langill",
+    "url": "https://profiles.ucalgary.ca/philip-patrick-luke-langill"
+   },
+   "Rachid Ouyed": {
+    "name": "Rachid Ouyed",
+    "url": "https://profiles.ucalgary.ca/rachid-ouyed"
+   }
+  },
+  "BCEM": {
+   "Adriana Zardini Buzatto": {
+    "name": "Adriana Zardini Buzatto",
+    "url": "https://profiles.ucalgary.ca/adriana-zardini-buzatto"
+   },
+   "Elmar Josef Prenner": {
+    "name": "Elmar Josef Prenner",
+    "url": "https://profiles.ucalgary.ca/elmar-josef-prenner"
+   },
+   "Gregory BG Moorhead": {
+    "name": "Gregory Moorhead",
+    "url": "https://profiles.ucalgary.ca/gregory-moorhead"
+   },
+   "Ian Andrew Lewis": {
+    "name": "Ian Lewis",
+    "url": "https://profiles.ucalgary.ca/ian-lewis"
+   },
+   "Jurgen Gailer": {
+    "name": "Jurgen Gailer",
+    "url": "https://profiles.ucalgary.ca/jurgen-gailer"
+   },
+   "Kyla Martine Flanagan": {
+    "name": "Kyla Flanagan",
+    "url": "https://profiles.ucalgary.ca/kyla-flanagan"
+   },
+   "Lisa Marie Gieg": {
+    "name": "Lisa Gieg",
+    "url": "https://profiles.ucalgary.ca/lisa-gieg"
+   },
+   "Marie Elizabeth Fraser": {
+    "name": "Marie Fraser",
+    "url": "https://profiles.ucalgary.ca/marie-fraser"
+   },
+   "Omid Haji-Ghassemi": {
+    "name": "Omid Haji-Ghassemi",
+    "url": "https://profiles.ucalgary.ca/omid-haji-ghassemi"
+   },
+   "Peter DP Tieleman": {
+    "name": "Peter Tieleman",
+    "url": "https://profiles.ucalgary.ca/peter-tieleman"
+   },
+   "Vanina Zaremberg": {
+    "name": "Vanina Zaremberg",
+    "url": "https://profiles.ucalgary.ca/vanina-zaremberg"
+   }
+  },
+  "BIMA": {
+   "Devin Light": {
+    "name": "Devin Light",
+    "url": "https://profiles.ucalgary.ca/devin-light"
+   },
+   "Hossein Piri": {
+    "name": "Hossein Piri",
+    "url": "https://profiles.ucalgary.ca/hossein-piri"
+   },
+   "Jian (Ray) Zhang": {
+    "name": "Jian (Ray) Zhang",
+    "url": "https://profiles.ucalgary.ca/jian-ray-zhang"
+   },
+   "Osman Alp": {
+    "name": "Osman Alp",
+    "url": "https://profiles.ucalgary.ca/osman-alp"
+   },
+   "Raymond A Patterson": {
+    "name": "Raymond Patterson",
+    "url": "https://profiles.ucalgary.ca/raymond-patterson"
+   },
+   "Sule Nur Kutlu": {
+    "name": "Sule Nur Kutlu",
+    "url": "https://profiles.ucalgary.ca/sule-nur-kutlu"
+   },
+   "Yiwen Jin": {
+    "name": "Yiwen Jin",
+    "url": "https://profiles.ucalgary.ca/yiwen-jin"
+   }
+  },
+  "BIOL": {
+   "Adriana Zardini Buzatto": {
+    "name": "Adriana Zardini Buzatto",
+    "url": "https://profiles.ucalgary.ca/adriana-zardini-buzatto"
+   },
+   "Allyson Kate Menzies": {
+    "name": "Allyson Menzies",
+    "url": "https://profiles.ucalgary.ca/allyson-menzies"
+   },
+   "Ann Gregory": {
+    "name": "Ann Gregory",
+    "url": "https://profiles.ucalgary.ca/ann-gregory"
+   },
+   "Ariane Cantin": {
+    "name": "Ariane Cantin",
+    "url": "https://profiles.ucalgary.ca/ariane-cantin"
+   },
+   "Arjan Banerjee": {
+    "name": "Arjan Banerjee",
+    "url": "https://profiles.ucalgary.ca/arjan-banerjee"
+   },
+   "Arshad Ayyaz": {
+    "name": "Arshad Ayyaz",
+    "url": "https://profiles.ucalgary.ca/arshad-ayyaz"
+   },
+   "Benjamin Daniel Barst": {
+    "name": "Benjamin Barst",
+    "url": "https://profiles.ucalgary.ca/benjamin-barst"
+   },
+   "Connor Riley Fitzpatrick": {
+    "name": "Connor Fitzpatrick",
+    "url": "https://profiles.ucalgary.ca/connor-fitzpatrick"
+   },
+   "Dae-Kyun Ro": {
+    "name": "Dae-Kyun Ro",
+    "url": "https://profiles.ucalgary.ca/dae-kyun-ro"
+   },
+   "Douglas G Muench": {
+    "name": "Douglas Muench",
+    "url": "https://profiles.ucalgary.ca/douglas-muench"
+   },
+   "Erik Roland Bakkeren": {
+    "name": "Erik Bakkeren",
+    "url": "https://profiles.ucalgary.ca/erik-bakkeren"
+   },
+   "Eve Robinson": {
+    "name": "Eve Robinson",
+    "url": "https://profiles.ucalgary.ca/eve-robinson"
+   },
+   "Frederick John Wrona": {
+    "name": "Frederick John Wrona",
+    "url": "https://profiles.ucalgary.ca/frederick-john-wrona"
+   },
+   "Jackie Lebenzon": {
+    "name": "Jackie Lebenzon",
+    "url": "https://profiles.ucalgary.ca/jackie-lebenzon"
+   },
+   "Jeremy Fox": {
+    "name": "Jeremy Fox",
+    "url": "https://profiles.ucalgary.ca/jeremy-fox"
+   },
+   "John Andrew Cobb": {
+    "name": "John Cobb",
+    "url": "https://profiles.ucalgary.ca/john-cobb"
+   },
+   "Kyla Martine Flanagan": {
+    "name": "Kyla Flanagan",
+    "url": "https://profiles.ucalgary.ca/kyla-flanagan"
+   },
+   "Lars Petersen": {
+    "name": "Lars Petersen",
+    "url": "https://profiles.ucalgary.ca/lars-petersen"
+   },
+   "Marcus Samuel": {
+    "name": "Marcus Samuel",
+    "url": "https://profiles.ucalgary.ca/marcus-samuel"
+   },
+   "Paul Galpern": {
+    "name": "Paul Galpern",
+    "url": "https://profiles.ucalgary.ca/paul-galpern"
+   },
+   "Samuel J Yeaman": {
+    "name": "Samuel Yeaman",
+    "url": "https://profiles.ucalgary.ca/samuel-yeaman"
+   },
+   "Steven Michael Vamosi": {
+    "name": "Steven Michael Vamosi",
+    "url": "https://profiles.ucalgary.ca/steven-michael-vamosi"
+   },
+   "Tamara Bodnar": {
+    "name": "Tamara Bodnar",
+    "url": "https://profiles.ucalgary.ca/tamara-bodnar"
+   },
+   "Willem Carel Wildering": {
+    "name": "Willem Wildering",
+    "url": "https://profiles.ucalgary.ca/willem-wildering"
+   },
+   "William Huddleston": {
+    "name": "William Huddleston",
+    "url": "https://profiles.ucalgary.ca/william-huddleston"
+   }
+  },
+  "BMEN": {
+   "Amin Komeili": {
+    "name": "Amin Komeili",
+    "url": "https://profiles.ucalgary.ca/amin-komeili"
+   },
+   "Amir Sanati Nezhad": {
+    "name": "Amir Sanati Nezhad",
+    "url": "https://profiles.ucalgary.ca/amir-sanati-nezhad"
+   },
+   "Eli Kinney-Lang": {
+    "name": "Eli Kinney-Lang",
+    "url": "https://profiles.ucalgary.ca/eli-kinney-lang"
+   },
+   "Emma Farago": {
+    "name": "Emma Farago",
+    "url": "https://profiles.ucalgary.ca/emma-farago"
+   },
+   "Ethan MacDonald": {
+    "name": "Ethan MacDonald",
+    "url": "https://profiles.ucalgary.ca/ethan-macdonald"
+   },
+   "Jafar Shamsi": {
+    "name": "Jafar Shamsi",
+    "url": "https://profiles.ucalgary.ca/jafar-shamsi"
+   },
+   "Julio Garcia Flores": {
+    "name": "Julio Garcia Flores",
+    "url": "https://profiles.ucalgary.ca/julio-garcia-flores"
+   },
+   "Junho Park": {
+    "name": "Junho Park",
+    "url": "https://profiles.ucalgary.ca/junho-park"
+   },
+   "Kartikeya Murari": {
+    "name": "Kartikeya Murari",
+    "url": "https://profiles.ucalgary.ca/kartikeya-murari"
+   },
+   "Koren Elaine Roach": {
+    "name": "Koren Roach",
+    "url": "https://profiles.ucalgary.ca/koren-roach"
+   },
+   "Maryam Badv": {
+    "name": "Maryam Badv",
+    "url": "https://profiles.ucalgary.ca/maryam-badv"
+   },
+   "Miriam Nightingale": {
+    "name": "Miriam Nightingale",
+    "url": "https://profiles.ucalgary.ca/miriam-nightingale"
+   },
+   "Omar Boursalie": {
+    "name": "Omar Boursalie",
+    "url": "https://profiles.ucalgary.ca/omar-boursalie"
+   },
+   "Richa Pandey": {
+    "name": "Richa Pandey",
+    "url": "https://profiles.ucalgary.ca/richa-pandey"
+   },
+   "Salvatore Federico": {
+    "name": "Salvatore Federico",
+    "url": "https://profiles.ucalgary.ca/salvatore-federico"
+   },
+   "Sayeh Bayat": {
+    "name": "Sayeh Bayat",
+    "url": "https://profiles.ucalgary.ca/sayeh-bayat"
+   },
+   "Xiaofan Jin": {
+    "name": "Xiaofan Jin",
+    "url": "https://profiles.ucalgary.ca/xiaofan-jin"
+   }
+  },
+  "BTMA": {
+   "Barrie R Nault": {
+    "name": "Barrie Nault",
+    "url": "https://profiles.ucalgary.ca/barrie-nault"
+   },
+   "Catherine Heggerud": {
+    "name": "Catherine Heggerud",
+    "url": "https://profiles.ucalgary.ca/catherine-heggerud"
+   },
+   "Devin Light": {
+    "name": "Devin Light",
+    "url": "https://profiles.ucalgary.ca/devin-light"
+   },
+   "Duy Duc Dao": {
+    "name": "Duy Dao",
+    "url": "https://profiles.ucalgary.ca/duy-dao"
+   },
+   "Hamed Nikraftar": {
+    "name": "Hamed Nikraftar",
+    "url": "https://profiles.ucalgary.ca/hamed-nikraftar"
+   },
+   "Jian (Ray) Zhang": {
+    "name": "Jian (Ray) Zhang",
+    "url": "https://profiles.ucalgary.ca/jian-ray-zhang"
+   },
+   "Matt Vanderkooy": {
+    "name": "Matt Vanderkooy",
+    "url": "https://profiles.ucalgary.ca/matt-vanderkooy"
+   },
+   "Raymond A Patterson": {
+    "name": "Raymond Patterson",
+    "url": "https://profiles.ucalgary.ca/raymond-patterson"
+   },
+   "Sule Nur Kutlu": {
+    "name": "Sule Nur Kutlu",
+    "url": "https://profiles.ucalgary.ca/sule-nur-kutlu"
+   },
+   "Sunny Bhasin": {
+    "name": "Sunny Bhasin",
+    "url": "https://profiles.ucalgary.ca/sunny-bhasin"
+   },
+   "Vaarun Vijairaghavan": {
+    "name": "Vaarun Vijairaghavan",
+    "url": "https://profiles.ucalgary.ca/vaarun-vijairaghavan"
+   }
+  },
+  "CHEM": {
+   "Amanda S Musgrove": {
+    "name": "Amanda Musgrove",
+    "url": "https://profiles.ucalgary.ca/amanda-musgrove"
+   },
+   "Ashley Scott Causton": {
+    "name": "Ashley Scott Causton",
+    "url": "https://profiles.ucalgary.ca/ashley-scott-causton"
+   },
+   "Bronwen Margaret M Wheatley": {
+    "name": "Bronwen Wheatley",
+    "url": "https://profiles.ucalgary.ca/bronwen-wheatley"
+   },
+   "Darren Jason Derksen": {
+    "name": "Darren Derksen",
+    "url": "https://profiles.ucalgary.ca/darren-derksen"
+   },
+   "Erin Rae Sullivan": {
+    "name": "Erin Sullivan",
+    "url": "https://profiles.ucalgary.ca/erin-sullivan"
+   },
+   "Farideh Jalilehvand": {
+    "name": "Farideh Jalilehvand",
+    "url": "https://profiles.ucalgary.ca/farideh-jalilehvand"
+   },
+   "Gabriel Ménard": {
+    "name": "Gabriel Ménard",
+    "url": "https://profiles.ucalgary.ca/gabriel-menard"
+   },
+   "George Kisa Hayashi Shimizu": {
+    "name": "George Kisa Hayashi Shimizu",
+    "url": "https://profiles.ucalgary.ca/george-kisa-hayashi-shimizu"
+   },
+   "Gregory Charles Welch": {
+    "name": "Gregory Welch",
+    "url": "https://profiles.ucalgary.ca/gregory-welch"
+   },
+   "Hans Dieter Osthoff": {
+    "name": "Hans Osthoff",
+    "url": "https://profiles.ucalgary.ca/hans-osthoff"
+   },
+   "Jeffrey Francis Van Humbeck": {
+    "name": "Jeffrey Van Humbeck",
+    "url": "https://profiles.ucalgary.ca/jeffrey-van-humbeck"
+   },
+   "Jennifer Ann Love": {
+    "name": "Jennifer Love",
+    "url": "https://profiles.ucalgary.ca/jennifer-love"
+   },
+   "Julie Lefebvre": {
+    "name": "Julie Lefebvre",
+    "url": "https://profiles.ucalgary.ca/julie-lefebvre"
+   },
+   "Jurgen Gailer": {
+    "name": "Jurgen Gailer",
+    "url": "https://profiles.ucalgary.ca/jurgen-gailer"
+   },
+   "Kevin B Thurbide": {
+    "name": "Kevin Thurbide",
+    "url": "https://profiles.ucalgary.ca/kevin-thurbide"
+   },
+   "Max Anikovskiy": {
+    "name": "Max Anikovskiy",
+    "url": "https://profiles.ucalgary.ca/max-anikovskiy"
+   },
+   "Pierre Kennepohl": {
+    "name": "Pierre Kennepohl",
+    "url": "https://profiles.ucalgary.ca/pierre-kennepohl"
+   },
+   "Robert A Marriott": {
+    "name": "Robert Marriott",
+    "url": "https://profiles.ucalgary.ca/robert-marriott"
+   },
+   "Rohen Prinsloo": {
+    "name": "Rohen Prinsloo",
+    "url": "https://profiles.ucalgary.ca/rohen-prinsloo"
+   },
+   "Roland Roesler": {
+    "name": "Roland Roesler",
+    "url": "https://profiles.ucalgary.ca/roland-roesler"
+   },
+   "Simon Trudel": {
+    "name": "Simon Trudel",
+    "url": "https://profiles.ucalgary.ca/simon-trudel"
+   },
+   "Susana Kimura-Hara": {
+    "name": "Susana Kimura-Hara",
+    "url": "https://profiles.ucalgary.ca/susana-kimura-hara"
+   },
+   "Todd C. Sutherland": {
+    "name": "Todd Sutherland",
+    "url": "https://profiles.ucalgary.ca/todd-sutherland"
+   },
+   "Viki Kumar Prasad": {
+    "name": "Viki Kumar Prasad",
+    "url": "https://profiles.ucalgary.ca/viki-kumar-prasad"
+   },
+   "Warren Edward Piers": {
+    "name": "Warren Edward Piers",
+    "url": "https://profiles.ucalgary.ca/warren-edward-piers"
+   },
+   "Yuen-ying Carpenter": {
+    "name": "Yuen-ying Carpenter",
+    "url": "https://profiles.ucalgary.ca/yuen-ying-carpenter"
+   },
+   "Yujun Shi": {
+    "name": "Yujun Shi",
+    "url": "https://profiles.ucalgary.ca/yujun-shi"
+   }
+  },
+  "CHIN": {
+   "A.W. Barber": {
+    "name": "A.W. Barber",
+    "url": "https://profiles.ucalgary.ca/aw-barber"
+   },
+   "Wei Cai": {
+    "name": "Wei Cai",
+    "url": "https://profiles.ucalgary.ca/wei-cai"
+   }
+  },
+  "CMCL": {
+   "Arti Modgill": {
+    "name": "Arti Modgill",
+    "url": "https://profiles.ucalgary.ca/arti-modgill"
+   }
+  },
+  "CMMB": {
+   "Andrew Leidal": {
+    "name": "Andrew Leidal",
+    "url": "https://profiles.ucalgary.ca/andrew-leidal"
+   },
+   "Ann Gregory": {
+    "name": "Ann Gregory",
+    "url": "https://profiles.ucalgary.ca/ann-gregory"
+   },
+   "Arjan Banerjee": {
+    "name": "Arjan Banerjee",
+    "url": "https://profiles.ucalgary.ca/arjan-banerjee"
+   },
+   "Arshad Ayyaz": {
+    "name": "Arshad Ayyaz",
+    "url": "https://profiles.ucalgary.ca/arshad-ayyaz"
+   },
+   "Casey Russell James Hubert": {
+    "name": "Casey Hubert",
+    "url": "https://profiles.ucalgary.ca/casey-hubert"
+   },
+   "Constance Finney": {
+    "name": "Constance Finney",
+    "url": "https://profiles.ucalgary.ca/constance-finney"
+   },
+   "Douglas G Muench": {
+    "name": "Douglas Muench",
+    "url": "https://profiles.ucalgary.ca/douglas-muench"
+   },
+   "Gordon Chua": {
+    "name": "Gordon Chua",
+    "url": "https://profiles.ucalgary.ca/gordon-chua"
+   },
+   "Joe Jonathan Harrison": {
+    "name": "Joe Harrison",
+    "url": "https://profiles.ucalgary.ca/joe-harrison"
+   },
+   "John Andrew Cobb": {
+    "name": "John Cobb",
+    "url": "https://profiles.ucalgary.ca/john-cobb"
+   },
+   "Kyla Martine Flanagan": {
+    "name": "Kyla Flanagan",
+    "url": "https://profiles.ucalgary.ca/kyla-flanagan"
+   },
+   "Lisa Marie Gieg": {
+    "name": "Lisa Gieg",
+    "url": "https://profiles.ucalgary.ca/lisa-gieg"
+   },
+   "Mia Madel Alarcon Alfajaro": {
+    "name": "Mia Madel Alfajaro",
+    "url": "https://profiles.ucalgary.ca/mia-madel-alfajaro"
+   },
+   "Peter F. Dunfield": {
+    "name": "Peter Dunfield",
+    "url": "https://profiles.ucalgary.ca/peter-dunfield"
+   },
+   "William Huddleston": {
+    "name": "William Huddleston",
+    "url": "https://profiles.ucalgary.ca/william-huddleston"
+   }
+  },
+  "CNST": {
+   "Kevin Patrick Anderson": {
+    "name": "Kevin Anderson",
+    "url": "https://profiles.ucalgary.ca/kevin-anderson"
+   }
+  },
+  "COMS": {
+   "Ali Karimi": {
+    "name": "Ali Karimi",
+    "url": "https://profiles.ucalgary.ca/ali-karimi"
+   },
+   "Alora Elizabeth Paulsen Mulvey": {
+    "name": "Alora Paulsen Mulvey",
+    "url": "https://profiles.ucalgary.ca/alora-paulsen-mulvey"
+   },
+   "Annie Rudd": {
+    "name": "Annie Rudd",
+    "url": "https://profiles.ucalgary.ca/annie-rudd"
+   },
+   "Arti Modgill": {
+    "name": "Arti Modgill",
+    "url": "https://profiles.ucalgary.ca/arti-modgill"
+   },
+   "David William Janzen": {
+    "name": "David Janzen",
+    "url": "https://profiles.ucalgary.ca/david-janzen"
+   },
+   "Gregory AK Taylor": {
+    "name": "Gregory Taylor",
+    "url": "https://profiles.ucalgary.ca/gregory-taylor"
+   },
+   "Jessalynn Marie Keller": {
+    "name": "Jessalynn Keller",
+    "url": "https://profiles.ucalgary.ca/jessalynn-keller"
+   },
+   "Julia Sze Hang Chan": {
+    "name": "Julia Chan",
+    "url": "https://profiles.ucalgary.ca/julia-chan"
+   },
+   "Katherine Beverly Lawless": {
+    "name": "Katherine Lawless",
+    "url": "https://profiles.ucalgary.ca/katherine-lawless"
+   },
+   "Maria Petrova Bakardjieva": {
+    "name": "Maria Petrova Bakardjieva",
+    "url": "https://profiles.ucalgary.ca/maria-petrova-bakardjieva"
+   },
+   "Ryan E Pierson": {
+    "name": "Ryan Pierson",
+    "url": "https://profiles.ucalgary.ca/ryan-pierson"
+   },
+   "Samantha Christine Thrift": {
+    "name": "Samantha Thrift",
+    "url": "https://profiles.ucalgary.ca/samantha-thrift"
+   },
+   "Tamara Shepherd": {
+    "name": "Tamara Shepherd",
+    "url": "https://profiles.ucalgary.ca/tamara-shepherd"
+   },
+   "Xenia Reloba de la Cruz": {
+    "name": "Xenia Reloba de la Cruz",
+    "url": "https://profiles.ucalgary.ca/xenia-reloba-de-la-cruz"
+   }
+  },
+  "CORE": {
+   "Alan Martino": {
+    "name": "Alan Martino",
+    "url": "https://profiles.ucalgary.ca/alan-martino"
+   },
+   "Juliet Guichon": {
+    "name": "Juliet Guichon",
+    "url": "https://profiles.ucalgary.ca/juliet-guichon"
+   },
+   "Leticia Radin Pereira": {
+    "name": "Leticia Radin Pereira",
+    "url": "https://profiles.ucalgary.ca/leticia-radin-pereira"
+   },
+   "Meaghan Edwards": {
+    "name": "Meaghan Edwards",
+    "url": "https://profiles.ucalgary.ca/meaghan-edwards"
+   },
+   "Tiffany Nicole Boulton": {
+    "name": "Tiffany Boulton",
+    "url": "https://profiles.ucalgary.ca/tiffany-boulton"
+   }
+  },
+  "CPSC": {
+   "Adam Drew Runions": {
+    "name": "Adam Runions",
+    "url": "https://profiles.ucalgary.ca/adam-runions"
+   },
+   "Aditya Nittala": {
+    "name": "Aditya Nittala",
+    "url": "https://profiles.ucalgary.ca/aditya-nittala"
+   },
+   "Benjamin D Stephenson": {
+    "name": "Benjamin Stephenson",
+    "url": "https://profiles.ucalgary.ca/benjamin-stephenson"
+   },
+   "Christian Frisson": {
+    "name": "Christian Frisson",
+    "url": "https://profiles.ucalgary.ca/christian-frisson"
+   },
+   "Connor James Paul Paddock": {
+    "name": "Connor Paddock",
+    "url": "https://profiles.ucalgary.ca/connor-paddock"
+   },
+   "Ehud Sharlin": {
+    "name": "Ehud Sharlin",
+    "url": "https://profiles.ucalgary.ca/ehud-sharlin"
+   },
+   "Faramarz Famil Samavati": {
+    "name": "Faramarz Famil Samavati",
+    "url": "https://profiles.ucalgary.ca/faramarz-famil-samavati"
+   },
+   "Farhad Maleki": {
+    "name": "Farhad Maleki",
+    "url": "https://profiles.ucalgary.ca/farhad-maleki"
+   },
+   "Fateme Rajabiyazdi": {
+    "name": "Fateme Rajabiyazdi",
+    "url": "https://profiles.ucalgary.ca/fateme-rajabiyazdi"
+   },
+   "Frank O Maurer": {
+    "name": "Frank Maurer",
+    "url": "https://profiles.ucalgary.ca/frank-maurer"
+   },
+   "Helen Ai He": {
+    "name": "Helen He",
+    "url": "https://profiles.ucalgary.ca/helen-he"
+   },
+   "Jalal Yusef Kawash": {
+    "name": "Jalal Kawash",
+    "url": "https://profiles.ucalgary.ca/jalal-kawash"
+   },
+   "James Robin Bernard Cockett": {
+    "name": "James Robin Bernard Cockett",
+    "url": "https://profiles.ucalgary.ca/james-robin-bernard-cockett"
+   },
+   "James Tam": {
+    "name": "James Tam",
+    "url": "https://profiles.ucalgary.ca/james-tam"
+   },
+   "Janet Leahy": {
+    "name": "Janet Leahy",
+    "url": "https://profiles.ucalgary.ca/janet-leahy"
+   },
+   "Joel Christopher Reardon": {
+    "name": "Joel Reardon",
+    "url": "https://profiles.ucalgary.ca/joel-reardon"
+   },
+   "John Daniel Aycock": {
+    "name": "John Aycock",
+    "url": "https://profiles.ucalgary.ca/john-aycock"
+   },
+   "Joyeeta Rani Barai": {
+    "name": "Joyeeta Barai",
+    "url": "https://profiles.ucalgary.ca/joyeeta-barai"
+   },
+   "Kaisong Huang": {
+    "name": "Kaisong Huang",
+    "url": "https://profiles.ucalgary.ca/kaisong-huang"
+   },
+   "Mahmoud Abdulkarim Alfadel": {
+    "name": "Mahmoud Alfadel",
+    "url": "https://profiles.ucalgary.ca/mahmoud-alfadel"
+   },
+   "Majid Ghaderi": {
+    "name": "Majid Ghaderi",
+    "url": "https://profiles.ucalgary.ca/majid-ghaderi"
+   },
+   "Matthew Charles Lakier": {
+    "name": "Matthew Lakier",
+    "url": "https://profiles.ucalgary.ca/matthew-lakier"
+   },
+   "Mayra Donaji Barrera Machuca": {
+    "name": "Mayra Barrera Machuca",
+    "url": "https://profiles.ucalgary.ca/mayra-barrera-machuca"
+   },
+   "Mea Wang": {
+    "name": "Mea Wang",
+    "url": "https://profiles.ucalgary.ca/mea-wang"
+   },
+   "Michael John Jacobson Jr.": {
+    "name": "Michael John Jacobson Jr.",
+    "url": "https://profiles.ucalgary.ca/michael-john-jacobson-jr"
+   },
+   "Miti Mazmudar": {
+    "name": "Miti Mazmudar",
+    "url": "https://profiles.ucalgary.ca/miti-mazmudar"
+   },
+   "Nathaly Verwaal": {
+    "name": "Nathaly Verwaal",
+    "url": "https://profiles.ucalgary.ca/nathaly-verwaal"
+   },
+   "Nimmi Rashinika Weeraddana": {
+    "name": "Nimmi Weeraddana",
+    "url": "https://profiles.ucalgary.ca/nimmi-weeraddana"
+   },
+   "Pavol Federl": {
+    "name": "Pavol Federl",
+    "url": "https://profiles.ucalgary.ca/pavol-federl"
+   },
+   "Peter Hoyer": {
+    "name": "Peter Hoyer",
+    "url": "https://profiles.ucalgary.ca/peter-hoyer"
+   },
+   "Philip Wai Leung Fong": {
+    "name": "Philip Fong",
+    "url": "https://profiles.ucalgary.ca/philip-fong"
+   },
+   "Philipp Woelfel": {
+    "name": "Philipp Woelfel",
+    "url": "https://profiles.ucalgary.ca/philipp-woelfel"
+   },
+   "Renate Scheidler": {
+    "name": "Renate Scheidler",
+    "url": "https://profiles.ucalgary.ca/renate-scheidler"
+   },
+   "Reyhaneh Alsadat Safavi-Naeini": {
+    "name": "Reyhaneh Safavi-Naeini",
+    "url": "https://profiles.ucalgary.ca/reyhaneh-safavi-naeini"
+   },
+   "Richard Zhao": {
+    "name": "Richard Zhao",
+    "url": "https://profiles.ucalgary.ca/richard-zhao"
+   },
+   "Robert James Walker": {
+    "name": "Robert Walker",
+    "url": "https://profiles.ucalgary.ca/robert-walker"
+   },
+   "Ryan Douglas Henry": {
+    "name": "Ryan Henry",
+    "url": "https://profiles.ucalgary.ca/ryan-henry"
+   },
+   "Sara Elsayed": {
+    "name": "Sara Elsayed",
+    "url": "https://profiles.ucalgary.ca/sara-elsayed"
+   },
+   "Sara Rouhani": {
+    "name": "Sara Rouhani",
+    "url": "https://profiles.ucalgary.ca/sara-rouhani"
+   },
+   "Steve Sutcliffe": {
+    "name": "Steve Sutcliffe",
+    "url": "https://profiles.ucalgary.ca/steve-sutcliffe"
+   },
+   "Usman Alim": {
+    "name": "Usman Alim",
+    "url": "https://profiles.ucalgary.ca/usman-alim"
+   },
+   "Wayne Michael Eberly": {
+    "name": "Wayne Michael Eberly",
+    "url": "https://profiles.ucalgary.ca/wayne-michael-eberly"
+   },
+   "Xavier Coiteux-Roy": {
+    "name": "Xavier Coiteux-Roy",
+    "url": "https://profiles.ucalgary.ca/xavier-coiteux-roy"
+   }
+  },
+  "DATA": {
+   "Aditya Nittala": {
+    "name": "Aditya Nittala",
+    "url": "https://profiles.ucalgary.ca/aditya-nittala"
+   },
+   "Alexander R. De Leon": {
+    "name": "Alexander De Leon",
+    "url": "https://profiles.ucalgary.ca/alexander-de-leon"
+   },
+   "Anatoliy Swishchuk": {
+    "name": "Anatoliy Swishchuk",
+    "url": "https://profiles.ucalgary.ca/anatoliy-swishchuk"
+   },
+   "Andy Asare": {
+    "name": "Andy Asare",
+    "url": "https://profiles.ucalgary.ca/andy-asare"
+   },
+   "Ayse Deniz Sezer": {
+    "name": "Ayse Sezer",
+    "url": "https://profiles.ucalgary.ca/ayse-sezer"
+   },
+   "Bingrui Cindy Sun": {
+    "name": "Bingrui Sun",
+    "url": "https://profiles.ucalgary.ca/bingrui-sun"
+   },
+   "Danika Lipman": {
+    "name": "Danika Lipman",
+    "url": "https://profiles.ucalgary.ca/danika-lipman"
+   },
+   "Gemai Chen": {
+    "name": "Gemai Chen",
+    "url": "https://profiles.ucalgary.ca/gemai-chen"
+   },
+   "Haixu Wang": {
+    "name": "Haixu Wang",
+    "url": "https://profiles.ucalgary.ca/haixu-wang"
+   },
+   "James Stallard": {
+    "name": "James Stallard",
+    "url": "https://profiles.ucalgary.ca/james-stallard"
+   },
+   "Justin Scott Dumouchelle": {
+    "name": "Justin Dumouchelle",
+    "url": "https://profiles.ucalgary.ca/justin-dumouchelle"
+   },
+   "Kaisong Huang": {
+    "name": "Kaisong Huang",
+    "url": "https://profiles.ucalgary.ca/kaisong-huang"
+   },
+   "Katie Lyn Ovens": {
+    "name": "Katie Ovens",
+    "url": "https://profiles.ucalgary.ca/katie-ovens"
+   },
+   "Matthew Greenberg": {
+    "name": "Matthew Greenberg",
+    "url": "https://profiles.ucalgary.ca/matthew-greenberg"
+   },
+   "Mayra Donaji Barrera Machuca": {
+    "name": "Mayra Barrera Machuca",
+    "url": "https://profiles.ucalgary.ca/mayra-barrera-machuca"
+   },
+   "Placida Dassanayake": {
+    "name": "Placida Dassanayake",
+    "url": "https://profiles.ucalgary.ca/placida-dassanayake"
+   },
+   "Pouria Ramazi": {
+    "name": "Pouria Ramazi",
+    "url": "https://profiles.ucalgary.ca/pouria-ramazi"
+   },
+   "Sara Elsayed": {
+    "name": "Sara Elsayed",
+    "url": "https://profiles.ucalgary.ca/sara-elsayed"
+   },
+   "Tyler Ronald Bonnell": {
+    "name": "Tyler Bonnell",
+    "url": "https://profiles.ucalgary.ca/tyler-bonnell"
+   },
+   "Usman Alim": {
+    "name": "Usman Alim",
+    "url": "https://profiles.ucalgary.ca/usman-alim"
+   },
+   "Yuriy Zinchenko": {
+    "name": "Yuriy Zinchenko",
+    "url": "https://profiles.ucalgary.ca/yuriy-zinchenko"
+   },
+   "Zhirui Liang": {
+    "name": "Zhirui Liang",
+    "url": "https://profiles.ucalgary.ca/zhirui-liang"
+   }
+  },
+  "DEST": {
+   "Ben M. McKay": {
+    "name": "Ben McKay",
+    "url": "https://profiles.ucalgary.ca/ben-mckay"
+   },
+   "Darren Kirk Hedley": {
+    "name": "Darren Hedley",
+    "url": "https://profiles.ucalgary.ca/darren-hedley"
+   },
+   "Naotaka Hayashi": {
+    "name": "Naotaka Hayashi",
+    "url": "https://profiles.ucalgary.ca/naotaka-hayashi"
+   },
+   "Rowland Caesar Apentiik": {
+    "name": "Rowland Caesar Apentiik",
+    "url": "https://profiles.ucalgary.ca/rowland-caesar-apentiik"
+   }
+  },
+  "DNCE": {
+   "Alen Delfino Martel": {
+    "name": "Alen Martel",
+    "url": "https://profiles.ucalgary.ca/alen-martel"
+   },
+   "Andrea Elizabeth Downie": {
+    "name": "Andrea Downie",
+    "url": "https://profiles.ucalgary.ca/andrea-downie"
+   },
+   "Marie France Forcier": {
+    "name": "Marie France Forcier",
+    "url": "https://profiles.ucalgary.ca/marie-france-forcier"
+   },
+   "Melanie J Kloetzel": {
+    "name": "Melanie Kloetzel",
+    "url": "https://profiles.ucalgary.ca/melanie-kloetzel"
+   },
+   "Sarah Jane Kenny": {
+    "name": "Sarah Kenny",
+    "url": "https://profiles.ucalgary.ca/sarah-kenny"
+   },
+   "Tara Wilson": {
+    "name": "Tara Wilson",
+    "url": "https://profiles.ucalgary.ca/tara-wilson"
+   }
+  },
+  "DRAM": {
+   "Bruce Barton": {
+    "name": "Bruce Barton",
+    "url": "https://profiles.ucalgary.ca/bruce-barton"
+   },
+   "Christine Joanne Brubaker": {
+    "name": "Christine Brubaker",
+    "url": "https://profiles.ucalgary.ca/christine-brubaker"
+   },
+   "Donna Lee Sharpe": {
+    "name": "Donna Sharpe",
+    "url": "https://profiles.ucalgary.ca/donna-sharpe"
+   },
+   "Jacqueline Jean Russell": {
+    "name": "Jacqueline Russell",
+    "url": "https://profiles.ucalgary.ca/jacqueline-russell"
+   },
+   "Jane MacFarlane": {
+    "name": "Jane MacFarlane",
+    "url": "https://profiles.ucalgary.ca/jane-macfarlane"
+   },
+   "John Knight": {
+    "name": "John Knight",
+    "url": "https://profiles.ucalgary.ca/john-knight"
+   },
+   "John Scott Reid": {
+    "name": "John Reid",
+    "url": "https://profiles.ucalgary.ca/john-reid"
+   },
+   "Michael Czuba": {
+    "name": "Michael Czuba",
+    "url": "https://profiles.ucalgary.ca/michael-czuba"
+   },
+   "Patrick James Finn": {
+    "name": "Patrick Finn",
+    "url": "https://profiles.ucalgary.ca/patrick-finn"
+   },
+   "Penelope Farfan": {
+    "name": "Penelope Farfan",
+    "url": "https://profiles.ucalgary.ca/penelope-farfan"
+   },
+   "Peter Richard Balkwill": {
+    "name": "Peter Balkwill",
+    "url": "https://profiles.ucalgary.ca/peter-balkwill"
+   },
+   "Vanessa Bell Porteous": {
+    "name": "Vanessa Porteous",
+    "url": "https://profiles.ucalgary.ca/vanessa-porteous"
+   }
+  },
+  "EAST": {
+   "A.W. Barber": {
+    "name": "A.W. Barber",
+    "url": "https://profiles.ucalgary.ca/aw-barber"
+   }
+  },
+  "ECOL": {
+   "Ariane Cantin": {
+    "name": "Ariane Cantin",
+    "url": "https://profiles.ucalgary.ca/ariane-cantin"
+   },
+   "Benjamin Daniel Barst": {
+    "name": "Benjamin Barst",
+    "url": "https://profiles.ucalgary.ca/benjamin-barst"
+   },
+   "Jeremy Fox": {
+    "name": "Jeremy Fox",
+    "url": "https://profiles.ucalgary.ca/jeremy-fox"
+   },
+   "Kathreen E Ruckstuhl": {
+    "name": "Kathreen Ruckstuhl",
+    "url": "https://profiles.ucalgary.ca/kathreen-ruckstuhl"
+   },
+   "Kyla Martine Flanagan": {
+    "name": "Kyla Flanagan",
+    "url": "https://profiles.ucalgary.ca/kyla-flanagan"
+   }
+  },
+  "ECON": {
+   "Aidan Michael Hollis": {
+    "name": "Aidan Michael Hollis",
+    "url": "https://profiles.ucalgary.ca/aidan-michael-hollis"
+   },
+   "Alex Kwasi Sam": {
+    "name": "Alex Sam",
+    "url": "https://profiles.ucalgary.ca/alex-sam"
+   },
+   "Alexander Thomas Whalley": {
+    "name": "Alexander Whalley",
+    "url": "https://profiles.ucalgary.ca/alexander-whalley"
+   },
+   "Apostole Serletis": {
+    "name": "Apostole Serletis",
+    "url": "https://profiles.ucalgary.ca/apostole-serletis"
+   },
+   "Arvind Nathan Magesan": {
+    "name": "Arvind Magesan",
+    "url": "https://profiles.ucalgary.ca/arvind-magesan"
+   },
+   "Ben Crost": {
+    "name": "Ben Crost",
+    "url": "https://profiles.ucalgary.ca/ben-crost"
+   },
+   "Christopher John Sullivan": {
+    "name": "Christopher Sullivan",
+    "url": "https://profiles.ucalgary.ca/christopher-sullivan"
+   },
+   "Erica Catherine Myers": {
+    "name": "Erica Myers",
+    "url": "https://profiles.ucalgary.ca/erica-myers"
+   },
+   "Eugene C Beaulieu": {
+    "name": "Eugene Beaulieu",
+    "url": "https://profiles.ucalgary.ca/eugene-beaulieu"
+   },
+   "Heidi Esau": {
+    "name": "Heidi Esau",
+    "url": "https://profiles.ucalgary.ca/heidi-esau"
+   },
+   "Jeffrey Robert Church": {
+    "name": "Jeffrey Robert Church",
+    "url": "https://profiles.ucalgary.ca/jeffrey-robert-church"
+   },
+   "Kenneth James McKenzie": {
+    "name": "Kenneth James McKenzie",
+    "url": "https://profiles.ucalgary.ca/kenneth-james-mckenzie"
+   },
+   "Kunio Tsuyuhara": {
+    "name": "Kunio Tsuyuhara",
+    "url": "https://profiles.ucalgary.ca/kunio-tsuyuhara"
+   },
+   "Leonard Thomas Goff": {
+    "name": "Leonard Goff",
+    "url": "https://profiles.ucalgary.ca/leonard-goff"
+   },
+   "Lindsay Melissa Tedds": {
+    "name": "Lindsay Tedds",
+    "url": "https://profiles.ucalgary.ca/lindsay-tedds"
+   },
+   "Lucia Vojtassak": {
+    "name": "Lucia Vojtassak",
+    "url": "https://profiles.ucalgary.ca/lucia-vojtassak"
+   },
+   "Lucija Muehlenbachs": {
+    "name": "Lucija Muehlenbachs",
+    "url": "https://profiles.ucalgary.ca/lucija-muehlenbachs"
+   },
+   "M Scott Taylor": {
+    "name": "M Scott Taylor",
+    "url": "https://profiles.ucalgary.ca/m-scott-taylor"
+   },
+   "Mingshan Lu": {
+    "name": "Mingshan Lu",
+    "url": "https://profiles.ucalgary.ca/mingshan-lu"
+   },
+   "Muna Esheba": {
+    "name": "Muna Esheba",
+    "url": "https://profiles.ucalgary.ca/muna-esheba"
+   },
+   "Rob Oxoby": {
+    "name": "Rob Oxoby",
+    "url": "https://profiles.ucalgary.ca/rob-oxoby"
+   },
+   "Sarah Brooke Johnston": {
+    "name": "Sarah Johnston",
+    "url": "https://profiles.ucalgary.ca/sarah-johnston"
+   },
+   "Stephan Staubli Muehlenbachs": {
+    "name": "Stephan Staubli Muehlenbachs",
+    "url": "https://profiles.ucalgary.ca/stephan-staubli-muehlenbachs"
+   },
+   "Terri Kneeland": {
+    "name": "Terri Kneeland",
+    "url": "https://profiles.ucalgary.ca/terri-kneeland"
+   },
+   "Trevor Tombe": {
+    "name": "Trevor Tombe",
+    "url": "https://profiles.ucalgary.ca/trevor-tombe"
+   },
+   "W. David Walls": {
+    "name": "W. David Walls",
+    "url": "https://profiles.ucalgary.ca/w-david-walls"
+   }
+  },
+  "EDER": {
+   "Dennis Joseph Sumara": {
+    "name": "Dennis Sumara",
+    "url": "https://profiles.ucalgary.ca/dennis-sumara"
+   },
+   "Douglas B. Clark": {
+    "name": "Douglas Clark",
+    "url": "https://profiles.ucalgary.ca/douglas-clark"
+   },
+   "Jennifer Markides": {
+    "name": "Jennifer Markides",
+    "url": "https://profiles.ucalgary.ca/jennifer-markides"
+   },
+   "Kimberly Ann Lenters": {
+    "name": "Kimberly Lenters",
+    "url": "https://profiles.ucalgary.ca/kimberly-lenters"
+   },
+   "Mairi McDermott": {
+    "name": "Mairi McDermott",
+    "url": "https://profiles.ucalgary.ca/mairi-mcdermott"
+   },
+   "Melanie Allison Griffith Brice": {
+    "name": "Melanie Griffith Brice",
+    "url": "https://profiles.ucalgary.ca/melanie-griffith-brice"
+   },
+   "Pratim Sengupta": {
+    "name": "Pratim Sengupta",
+    "url": "https://profiles.ucalgary.ca/pratim-sengupta"
+   },
+   "Shirley Steinberg": {
+    "name": "Shirley Steinberg",
+    "url": "https://profiles.ucalgary.ca/shirley-steinberg"
+   }
+  },
+  "EDPS": {
+   "Adam Wesley McCrimmon": {
+    "name": "Adam McCrimmon",
+    "url": "https://profiles.ucalgary.ca/adam-mccrimmon"
+   },
+   "David William Nordstokke": {
+    "name": "David Nordstokke",
+    "url": "https://profiles.ucalgary.ca/david-nordstokke"
+   },
+   "Emma Alison Climie": {
+    "name": "Emma Climie",
+    "url": "https://profiles.ucalgary.ca/emma-climie"
+   },
+   "Gabriel Mario Zamudio": {
+    "name": "Gabriel Zamudio",
+    "url": "https://profiles.ucalgary.ca/gabriel-zamudio"
+   },
+   "Gabrielle Wilcox": {
+    "name": "Gabrielle Wilcox",
+    "url": "https://profiles.ucalgary.ca/gabrielle-wilcox"
+   },
+   "Kelly Dean Schwartz": {
+    "name": "Kelly Dean Schwartz",
+    "url": "https://profiles.ucalgary.ca/kelly-dean-schwartz"
+   },
+   "Kelly Ryan Hicks": {
+    "name": "Kelly Hicks",
+    "url": "https://profiles.ucalgary.ca/kelly-hicks"
+   },
+   "Ling Jin": {
+    "name": "Ling Jin",
+    "url": "https://profiles.ucalgary.ca/ling-jin"
+   },
+   "M. Elisa Lacerda- Vandenborn": {
+    "name": "M. Elisa Vandenborn",
+    "url": "https://profiles.ucalgary.ca/m-elisa-vandenborn"
+   },
+   "Man-Wai Chu": {
+    "name": "Man-Wai Chu",
+    "url": "https://profiles.ucalgary.ca/man-wai-chu"
+   },
+   "Michelle Arlene Drefs": {
+    "name": "Michelle Drefs",
+    "url": "https://profiles.ucalgary.ca/michelle-drefs"
+   },
+   "Yoshiyuki Takano": {
+    "name": "Yoshiyuki Takano",
+    "url": "https://profiles.ucalgary.ca/yoshiyuki-takano"
+   }
+  },
+  "EDUC": {
+   "Addie Mosca-Corah": {
+    "name": "Addie Mosca-Corah",
+    "url": "https://profiles.ucalgary.ca/addie-mosca-corah"
+   },
+   "Alex Berry": {
+    "name": "Alex Berry",
+    "url": "https://profiles.ucalgary.ca/alex-berry"
+   },
+   "Armando Paulino Preciado Babb": {
+    "name": "Armando Preciado Babb",
+    "url": "https://profiles.ucalgary.ca/armando-preciado-babb"
+   },
+   "Astrid Kendrick": {
+    "name": "Astrid Kendrick",
+    "url": "https://profiles.ucalgary.ca/astrid-kendrick"
+   },
+   "Barbara Anna Brown": {
+    "name": "Barbara Brown",
+    "url": "https://profiles.ucalgary.ca/barbara-brown"
+   },
+   "Catherine Burwell": {
+    "name": "Catherine Burwell",
+    "url": "https://profiles.ucalgary.ca/catherine-burwell"
+   },
+   "Cynthia Joy Prasow": {
+    "name": "Cynthia Joy Prasow",
+    "url": "https://profiles.ucalgary.ca/cynthia-joy-prasow"
+   },
+   "David M Gustavson": {
+    "name": "David Gustavson",
+    "url": "https://profiles.ucalgary.ca/david-gustavson"
+   },
+   "Douglas B. Clark": {
+    "name": "Douglas Clark",
+    "url": "https://profiles.ucalgary.ca/douglas-clark"
+   },
+   "Gabriela Alonso Yanez": {
+    "name": "Gabriela Alonso Yanez",
+    "url": "https://profiles.ucalgary.ca/gabriela-alonso-yanez"
+   },
+   "Garry Jones": {
+    "name": "Garry Jones",
+    "url": "https://profiles.ucalgary.ca/garry-jones"
+   },
+   "H. Douglas Sewell": {
+    "name": "H. Douglas Sewell",
+    "url": "https://profiles.ucalgary.ca/h-douglas-sewell"
+   },
+   "Jackie Lynn Seidel": {
+    "name": "Jackie Seidel",
+    "url": "https://profiles.ucalgary.ca/jackie-seidel"
+   },
+   "Julie (Jo) Margaret Towers": {
+    "name": "Julie (Jo) Towers",
+    "url": "https://profiles.ucalgary.ca/julie-jo-towers"
+   },
+   "Katherine E. Mueller": {
+    "name": "Katherine Mueller",
+    "url": "https://profiles.ucalgary.ca/katherine-mueller"
+   },
+   "Kelly Ryan Hicks": {
+    "name": "Kelly Hicks",
+    "url": "https://profiles.ucalgary.ca/kelly-hicks"
+   },
+   "Kimberley Anne Smaniotto - Holmes": {
+    "name": "Kimberley Smaniotto - Holmes",
+    "url": "https://profiles.ucalgary.ca/kimberley-smaniotto-holmes"
+   },
+   "Kimberly Ann Lenters": {
+    "name": "Kimberly Lenters",
+    "url": "https://profiles.ucalgary.ca/kimberly-lenters"
+   },
+   "Mairi McDermott": {
+    "name": "Mairi McDermott",
+    "url": "https://profiles.ucalgary.ca/mairi-mcdermott"
+   },
+   "Marie-Claire Shanahan": {
+    "name": "Marie-Claire Shanahan",
+    "url": "https://profiles.ucalgary.ca/marie-claire-shanahan"
+   },
+   "Marlyn Loretta Bennett": {
+    "name": "Marlyn Bennett",
+    "url": "https://profiles.ucalgary.ca/marlyn-bennett"
+   },
+   "Matthew Carl Makel": {
+    "name": "Matthew Makel",
+    "url": "https://profiles.ucalgary.ca/matthew-makel"
+   },
+   "Melanie Allison Griffith Brice": {
+    "name": "Melanie Griffith Brice",
+    "url": "https://profiles.ucalgary.ca/melanie-griffith-brice"
+   },
+   "Miwa Takeuchi": {
+    "name": "Miwa Takeuchi",
+    "url": "https://profiles.ucalgary.ca/miwa-takeuchi"
+   },
+   "Nadia Nalini Delanoy": {
+    "name": "Nadia Delanoy",
+    "url": "https://profiles.ucalgary.ca/nadia-delanoy"
+   },
+   "Nyasha Nyereyemhuka": {
+    "name": "Nyasha Nyereyemhuka",
+    "url": "https://profiles.ucalgary.ca/nyasha-nyereyemhuka"
+   },
+   "Olive Chapman": {
+    "name": "Olive Chapman",
+    "url": "https://profiles.ucalgary.ca/olive-chapman"
+   },
+   "Razieh Alba": {
+    "name": "Razieh Alba",
+    "url": "https://profiles.ucalgary.ca/razieh-alba"
+   },
+   "Ronna Mosher": {
+    "name": "Ronna Mosher",
+    "url": "https://profiles.ucalgary.ca/ronna-mosher"
+   },
+   "Sharon L Friesen": {
+    "name": "Sharon Friesen",
+    "url": "https://profiles.ucalgary.ca/sharon-friesen"
+   },
+   "Shirley Pepper": {
+    "name": "Shirley Pepper",
+    "url": "https://profiles.ucalgary.ca/shirley-pepper"
+   },
+   "Shirley Steinberg": {
+    "name": "Shirley Steinberg",
+    "url": "https://profiles.ucalgary.ca/shirley-steinberg"
+   },
+   "Subrata Kumar Bhowmik": {
+    "name": "Subrata Bhowmik",
+    "url": "https://profiles.ucalgary.ca/subrata-bhowmik"
+   },
+   "Theodora Kapoyannis": {
+    "name": "Theodora Kapoyannis",
+    "url": "https://profiles.ucalgary.ca/theodora-kapoyannis"
+   },
+   "Tonya Darlene Callaghan": {
+    "name": "Tonya Callaghan",
+    "url": "https://profiles.ucalgary.ca/tonya-callaghan"
+   },
+   "Umit Boz": {
+    "name": "Umit Boz",
+    "url": "https://profiles.ucalgary.ca/umit-boz"
+   }
+  },
+  "ENAE": {
+   "Demet Cilden Guler": {
+    "name": "Demet Cilden Guler",
+    "url": "https://profiles.ucalgary.ca/demet-cilden-guler"
+   }
+  },
+  "ENCH": {
+   "Anil Kumar Mehrotra": {
+    "name": "Anil Mehrotra",
+    "url": "https://profiles.ucalgary.ca/anil-mehrotra"
+   },
+   "Giovanniantonio Natale": {
+    "name": "Giovanniantonio Natale",
+    "url": "https://profiles.ucalgary.ca/giovanniantonio-natale"
+   },
+   "Hassan Hassanzadeh": {
+    "name": "Hassan Hassanzadeh",
+    "url": "https://profiles.ucalgary.ca/hassan-hassanzadeh"
+   },
+   "Hossein Hejazi": {
+    "name": "Hossein Hejazi",
+    "url": "https://profiles.ucalgary.ca/hossein-hejazi"
+   },
+   "Jalel Azaiez": {
+    "name": "Jalel Azaiez",
+    "url": "https://profiles.ucalgary.ca/jalel-azaiez"
+   },
+   "Jinguang Hu": {
+    "name": "Jinguang Hu",
+    "url": "https://profiles.ucalgary.ca/jinguang-hu"
+   },
+   "Josephine Mary Hill": {
+    "name": "Josephine Mary Hill",
+    "url": "https://profiles.ucalgary.ca/josephine-mary-hill"
+   },
+   "Kazi Z Sumon": {
+    "name": "Kazi Sumon",
+    "url": "https://profiles.ucalgary.ca/kazi-sumon"
+   },
+   "Matthew Alexander Clarke": {
+    "name": "Matthew Clarke",
+    "url": "https://profiles.ucalgary.ca/matthew-clarke"
+   },
+   "Mayank Sabharwal": {
+    "name": "Mayank Sabharwal",
+    "url": "https://profiles.ucalgary.ca/mayank-sabharwal"
+   },
+   "Md Golam Kibria": {
+    "name": "Md Kibria",
+    "url": "https://profiles.ucalgary.ca/md-kibria"
+   },
+   "Na (Joanna) Zhong": {
+    "name": "Na (Joanna) Zhong",
+    "url": "https://profiles.ucalgary.ca/na-joanna-zhong"
+   },
+   "Nader Mahinpey": {
+    "name": "Nader Mahinpey",
+    "url": "https://profiles.ucalgary.ca/nader-mahinpey"
+   },
+   "Nashaat Nassar": {
+    "name": "Nashaat Nassar",
+    "url": "https://profiles.ucalgary.ca/nashaat-nassar"
+   },
+   "Qingye Gemma Lu": {
+    "name": "Qingye Lu",
+    "url": "https://profiles.ucalgary.ca/qingye-lu"
+   },
+   "Roberto Aguilera": {
+    "name": "Roberto Aguilera",
+    "url": "https://profiles.ucalgary.ca/roberto-aguilera"
+   },
+   "Shengnan Nancy Chen": {
+    "name": "Shengnan Chen",
+    "url": "https://profiles.ucalgary.ca/shengnan-chen"
+   }
+  },
+  "ENCI": {
+   "Alain Pietroniro": {
+    "name": "Alain Pietroniro",
+    "url": "https://profiles.ucalgary.ca/alain-pietroniro"
+   },
+   "Alexandre Gomes de Barros": {
+    "name": "Alexandre de Barros",
+    "url": "https://profiles.ucalgary.ca/alexandre-de-barros"
+   },
+   "Angus Chu": {
+    "name": "Angus Chu",
+    "url": "https://profiles.ucalgary.ca/angus-chu"
+   },
+   "Anna Pekinasova": {
+    "name": "Anna Pekinasova",
+    "url": "https://profiles.ucalgary.ca/anna-pekinasova"
+   },
+   "Bronwyn Susan Chorlton": {
+    "name": "Bronwyn Chorlton",
+    "url": "https://profiles.ucalgary.ca/bronwyn-chorlton"
+   },
+   "Farnaz Sadeghpour": {
+    "name": "Farnaz Sadeghpour",
+    "url": "https://profiles.ucalgary.ca/farnaz-sadeghpour"
+   },
+   "Jacob Lamb": {
+    "name": "Jacob Lamb",
+    "url": "https://profiles.ucalgary.ca/jacob-lamb"
+   },
+   "Janaka Yasantha Ruwanpura": {
+    "name": "Janaka Yasantha Ruwanpura",
+    "url": "https://profiles.ucalgary.ca/janaka-yasantha-ruwanpura"
+   },
+   "Jason Fraser Hawkins": {
+    "name": "Jason Hawkins",
+    "url": "https://profiles.ucalgary.ca/jason-hawkins"
+   },
+   "Jocelyn L Hayley": {
+    "name": "Jocelyn Hayley",
+    "url": "https://profiles.ucalgary.ca/jocelyn-hayley"
+   },
+   "Kerry Black": {
+    "name": "Kerry Black",
+    "url": "https://profiles.ucalgary.ca/kerry-black"
+   },
+   "Mamdouh El-Badry": {
+    "name": "Mamdouh El-Badry",
+    "url": "https://profiles.ucalgary.ca/mamdouh-el-badry"
+   },
+   "Martyn P. Clark": {
+    "name": "Martyn Clark",
+    "url": "https://profiles.ucalgary.ca/martyn-clark"
+   },
+   "Merkebe Getachew Demissie": {
+    "name": "Merkebe Demissie",
+    "url": "https://profiles.ucalgary.ca/merkebe-demissie"
+   },
+   "Muntasir Billah": {
+    "name": "Muntasir Billah",
+    "url": "https://profiles.ucalgary.ca/muntasir-billah"
+   },
+   "Nora Szarka": {
+    "name": "Nora Szarka",
+    "url": "https://profiles.ucalgary.ca/nora-szarka"
+   },
+   "Peyman Yousefi": {
+    "name": "Peyman Yousefi",
+    "url": "https://profiles.ucalgary.ca/peyman-yousefi"
+   },
+   "Poornima Jayasinghe": {
+    "name": "Poornima Jayasinghe",
+    "url": "https://profiles.ucalgary.ca/poornima-jayasinghe"
+   },
+   "Pouya Zangeneh": {
+    "name": "Pouya Zangeneh",
+    "url": "https://profiles.ucalgary.ca/pouya-zangeneh"
+   },
+   "Qi Zhou": {
+    "name": "Qi Zhou",
+    "url": "https://profiles.ucalgary.ca/qi-zhou"
+   },
+   "Raafat El-Hacha": {
+    "name": "Raafat El-Hacha",
+    "url": "https://profiles.ucalgary.ca/raafat-el-hacha"
+   },
+   "Rahil Khoshnazar": {
+    "name": "Rahil Khoshnazar",
+    "url": "https://profiles.ucalgary.ca/rahil-khoshnazar"
+   },
+   "Richard G Wan": {
+    "name": "Richard Wan",
+    "url": "https://profiles.ucalgary.ca/richard-wan"
+   },
+   "Ron Chik-Kwong Wong": {
+    "name": "Ron Chik-Kwong Wong",
+    "url": "https://profiles.ucalgary.ca/ron-chik-kwong-wong"
+   },
+   "Saeid Saidi": {
+    "name": "Saeid Saidi",
+    "url": "https://profiles.ucalgary.ca/saeid-saidi"
+   },
+   "Seiran Heshami": {
+    "name": "Seiran Heshami",
+    "url": "https://profiles.ucalgary.ca/seiran-heshami"
+   },
+   "Sumaya Jamal Nsair": {
+    "name": "Sumaya Nsair",
+    "url": "https://profiles.ucalgary.ca/sumaya-nsair"
+   },
+   "Tricia Stadnyk": {
+    "name": "Tricia Stadnyk",
+    "url": "https://profiles.ucalgary.ca/tricia-stadnyk"
+   },
+   "Wendy Huang": {
+    "name": "Wendy Huang",
+    "url": "https://profiles.ucalgary.ca/wendy-huang"
+   }
+  },
+  "ENCM": {
+   "Adebola Olutayo": {
+    "name": "Adebola Olutayo",
+    "url": "https://profiles.ucalgary.ca/adebola-olutayo"
+   },
+   "Denis Onen": {
+    "name": "Denis Onen",
+    "url": "https://profiles.ucalgary.ca/denis-onen"
+   },
+   "Eric Wu": {
+    "name": "Eric Wu",
+    "url": "https://profiles.ucalgary.ca/eric-wu-0"
+   },
+   "Sarah Vestrum": {
+    "name": "Sarah Vestrum",
+    "url": "https://profiles.ucalgary.ca/sarah-vestrum"
+   },
+   "Svetlana Yanushkevich": {
+    "name": "Svetlana Yanushkevich",
+    "url": "https://profiles.ucalgary.ca/svetlana-yanushkevich"
+   },
+   "Vassil Simeonov Dimitrov": {
+    "name": "Vassil Simeonov Dimitrov",
+    "url": "https://profiles.ucalgary.ca/vassil-simeonov-dimitrov"
+   }
+  },
+  "ENDG": {
+   "Anna Pekinasova": {
+    "name": "Anna Pekinasova",
+    "url": "https://profiles.ucalgary.ca/anna-pekinasova"
+   },
+   "Daniel Yu-Hing Kwok": {
+    "name": "Daniel Kwok",
+    "url": "https://profiles.ucalgary.ca/daniel-kwok"
+   },
+   "Hadis Karimipour": {
+    "name": "Hadis Karimipour",
+    "url": "https://profiles.ucalgary.ca/hadis-karimipour"
+   },
+   "Hatem Abou-Zeid": {
+    "name": "Hatem Abou-Zeid",
+    "url": "https://profiles.ucalgary.ca/hatem-abou-zeid"
+   },
+   "Hua Song": {
+    "name": "Hua Song",
+    "url": "https://profiles.ucalgary.ca/hua-song"
+   },
+   "Jeong Woo Kim": {
+    "name": "Jeong Woo Kim",
+    "url": "https://profiles.ucalgary.ca/jeong-woo-kim"
+   },
+   "Leanne Dawson": {
+    "name": "Leanne Dawson",
+    "url": "https://profiles.ucalgary.ca/leanne-dawson"
+   },
+   "Maan Khedr": {
+    "name": "Maan Khedr",
+    "url": "https://profiles.ucalgary.ca/maan-khedr"
+   },
+   "Mariana Pinheiro Bento": {
+    "name": "Mariana Pinheiro Bento",
+    "url": "https://profiles.ucalgary.ca/mariana-pinheiro-bento"
+   },
+   "Novarun Deb": {
+    "name": "Novarun Deb",
+    "url": "https://profiles.ucalgary.ca/novarun-deb"
+   },
+   "Sumaya Jamal Nsair": {
+    "name": "Sumaya Nsair",
+    "url": "https://profiles.ucalgary.ca/sumaya-nsair"
+   }
+  },
+  "ENEE": {
+   "Angus Chu": {
+    "name": "Angus Chu",
+    "url": "https://profiles.ucalgary.ca/angus-chu"
+   },
+   "Eric John Limacher": {
+    "name": "Eric Limacher",
+    "url": "https://profiles.ucalgary.ca/eric-limacher"
+   },
+   "Nashaat Nassar": {
+    "name": "Nashaat Nassar",
+    "url": "https://profiles.ucalgary.ca/nashaat-nassar"
+   },
+   "Ron Thiessen": {
+    "name": "Ron Thiessen",
+    "url": "https://profiles.ucalgary.ca/ron-thiessen"
+   }
+  },
+  "ENEL": {
+   "Abraham Olatunji Fapojuwo": {
+    "name": "Abraham Fapojuwo",
+    "url": "https://profiles.ucalgary.ca/abraham-fapojuwo"
+   },
+   "Abu-Bakarr B Sesay": {
+    "name": "Abu-Bakarr Sesay",
+    "url": "https://profiles.ucalgary.ca/abu-bakarr-sesay"
+   },
+   "Adebola Olutayo": {
+    "name": "Adebola Olutayo",
+    "url": "https://profiles.ucalgary.ca/adebola-olutayo"
+   },
+   "Ahmad Abdel Latif": {
+    "name": "Ahmad Abdel Latif",
+    "url": "https://profiles.ucalgary.ca/ahmad-abdel-latif"
+   },
+   "Anis Syed Haque": {
+    "name": "Anis Syed Haque",
+    "url": "https://profiles.ucalgary.ca/anis-syed-haque"
+   },
+   "Ann Barcomb": {
+    "name": "Ann Barcomb",
+    "url": "https://profiles.ucalgary.ca/ann-barcomb"
+   },
+   "Arne Dankers": {
+    "name": "Arne Dankers",
+    "url": "https://profiles.ucalgary.ca/arne-dankers"
+   },
+   "Brent JP Maundy": {
+    "name": "Brent Maundy",
+    "url": "https://profiles.ucalgary.ca/brent-maundy"
+   },
+   "Denis Onen": {
+    "name": "Denis Onen",
+    "url": "https://profiles.ucalgary.ca/denis-onen"
+   },
+   "Elise Carolyn Fear": {
+    "name": "Elise Fear",
+    "url": "https://profiles.ucalgary.ca/elise-fear"
+   },
+   "Emily Marasco": {
+    "name": "Emily Marasco",
+    "url": "https://profiles.ucalgary.ca/emily-marasco"
+   },
+   "Erika Janitz": {
+    "name": "Erika Janitz",
+    "url": "https://profiles.ucalgary.ca/erika-janitz"
+   },
+   "Hadis Karimipour": {
+    "name": "Hadis Karimipour",
+    "url": "https://profiles.ucalgary.ca/hadis-karimipour"
+   },
+   "Hamidreza Zareipour": {
+    "name": "Hamidreza Zareipour",
+    "url": "https://profiles.ucalgary.ca/hamidreza-zareipour"
+   },
+   "Hatem Abou-Zeid": {
+    "name": "Hatem Abou-Zeid",
+    "url": "https://profiles.ucalgary.ca/hatem-abou-zeid"
+   },
+   "Huaqing Wu": {
+    "name": "Huaqing Wu",
+    "url": "https://profiles.ucalgary.ca/huaqing-wu"
+   },
+   "Jessica Thyme Bekker": {
+    "name": "Jessica Bekker",
+    "url": "https://profiles.ucalgary.ca/jessica-bekker"
+   },
+   "Kangsoo Kim": {
+    "name": "Kangsoo Kim",
+    "url": "https://profiles.ucalgary.ca/kangsoo-kim"
+   },
+   "Kartikeya Murari": {
+    "name": "Kartikeya Murari",
+    "url": "https://profiles.ucalgary.ca/kartikeya-murari"
+   },
+   "Laleh Behjat": {
+    "name": "Laleh Behjat",
+    "url": "https://profiles.ucalgary.ca/laleh-behjat"
+   },
+   "Leanne Dawson": {
+    "name": "Leanne Dawson",
+    "url": "https://profiles.ucalgary.ca/leanne-dawson"
+   },
+   "Leonid Belostotski": {
+    "name": "Leonid Belostotski",
+    "url": "https://profiles.ucalgary.ca/leonid-belostotski"
+   },
+   "Michael Edward Potter": {
+    "name": "Michael Edward Potter",
+    "url": "https://profiles.ucalgary.ca/michael-edward-potter"
+   },
+   "Mohamed Helaoui": {
+    "name": "Mohamed Helaoui",
+    "url": "https://profiles.ucalgary.ca/mohamed-helaoui"
+   },
+   "Mostafa Farrokhabadi": {
+    "name": "Mostafa Farrokhabadi",
+    "url": "https://profiles.ucalgary.ca/mostafa-farrokhabadi"
+   },
+   "Mostafa Khalil": {
+    "name": "Mostafa Khalil",
+    "url": "https://profiles.ucalgary.ca/mostafa-khalil"
+   },
+   "Norman Robertson Bartley": {
+    "name": "Norman Robertson Bartley",
+    "url": "https://profiles.ucalgary.ca/norman-robertson-bartley"
+   },
+   "Novarun Deb": {
+    "name": "Novarun Deb",
+    "url": "https://profiles.ucalgary.ca/novarun-deb"
+   },
+   "Philippe Gray": {
+    "name": "Philippe Gray",
+    "url": "https://profiles.ucalgary.ca/philippe-gray"
+   },
+   "Qiang Ye": {
+    "name": "Qiang Ye",
+    "url": "https://profiles.ucalgary.ca/qiang-ye"
+   },
+   "Ronnie de Souza Santos": {
+    "name": "Ronnie de Souza Santos",
+    "url": "https://profiles.ucalgary.ca/ronnie-de-souza-santos"
+   },
+   "S. Pouyan (Yani) Jazayeri": {
+    "name": "S. Pouyan (Yani) Jazayeri",
+    "url": "https://profiles.ucalgary.ca/s-pouyan-yani-jazayeri"
+   },
+   "Samira Ebrahimi Kahou": {
+    "name": "Samira Ebrahimi Kahou",
+    "url": "https://profiles.ucalgary.ca/samira-ebrahimi-kahou"
+   },
+   "Sara Saeedi": {
+    "name": "Sara Saeedi",
+    "url": "https://profiles.ucalgary.ca/sara-saeedi"
+   },
+   "Steve H Drew": {
+    "name": "Steve Drew",
+    "url": "https://profiles.ucalgary.ca/steve-drew"
+   },
+   "Svetlana Yanushkevich": {
+    "name": "Svetlana Yanushkevich",
+    "url": "https://profiles.ucalgary.ca/svetlana-yanushkevich"
+   },
+   "Vassil Simeonov Dimitrov": {
+    "name": "Vassil Simeonov Dimitrov",
+    "url": "https://profiles.ucalgary.ca/vassil-simeonov-dimitrov"
+   },
+   "Xi Wang": {
+    "name": "Xi Wang",
+    "url": "https://profiles.ucalgary.ca/xi-wang"
+   },
+   "Yaoping Hu": {
+    "name": "Yaoping Hu",
+    "url": "https://profiles.ucalgary.ca/yaoping-hu"
+   },
+   "Zahra Abbasi": {
+    "name": "Zahra Abbasi",
+    "url": "https://profiles.ucalgary.ca/zahra-abbasi"
+   }
+  },
+  "ENEN": {
+   "Angus Chu": {
+    "name": "Angus Chu",
+    "url": "https://profiles.ucalgary.ca/angus-chu"
+   },
+   "Josephine Mary Hill": {
+    "name": "Josephine Mary Hill",
+    "url": "https://profiles.ucalgary.ca/josephine-mary-hill"
+   },
+   "Maen Husein": {
+    "name": "Maen Husein",
+    "url": "https://profiles.ucalgary.ca/maen-husein"
+   },
+   "Nora Szarka": {
+    "name": "Nora Szarka",
+    "url": "https://profiles.ucalgary.ca/nora-szarka"
+   },
+   "Qingye Gemma Lu": {
+    "name": "Qingye Lu",
+    "url": "https://profiles.ucalgary.ca/qingye-lu"
+   },
+   "Sylvia Sleep": {
+    "name": "Sylvia Sleep",
+    "url": "https://profiles.ucalgary.ca/sylvia-sleep"
+   }
+  },
+  "ENER": {
+   "Adria F. Lotus": {
+    "name": "Adria Lotus",
+    "url": "https://profiles.ucalgary.ca/adria-lotus"
+   },
+   "Amin Komeili": {
+    "name": "Amin Komeili",
+    "url": "https://profiles.ucalgary.ca/amin-komeili"
+   },
+   "Anis Syed Haque": {
+    "name": "Anis Syed Haque",
+    "url": "https://profiles.ucalgary.ca/anis-syed-haque"
+   },
+   "Hua Song": {
+    "name": "Hua Song",
+    "url": "https://profiles.ucalgary.ca/hua-song"
+   },
+   "Leping Li": {
+    "name": "Leping Li",
+    "url": "https://profiles.ucalgary.ca/leping-li"
+   },
+   "Simon Li": {
+    "name": "Simon Li",
+    "url": "https://profiles.ucalgary.ca/simon-li"
+   },
+   "Sylvia Sleep": {
+    "name": "Sylvia Sleep",
+    "url": "https://profiles.ucalgary.ca/sylvia-sleep"
+   }
+  },
+  "ENGG": {
+   "Adebola Olutayo": {
+    "name": "Adebola Olutayo",
+    "url": "https://profiles.ucalgary.ca/adebola-olutayo"
+   },
+   "Adria F. Lotus": {
+    "name": "Adria Lotus",
+    "url": "https://profiles.ucalgary.ca/adria-lotus"
+   },
+   "Colin Dalton": {
+    "name": "Colin Dalton",
+    "url": "https://profiles.ucalgary.ca/colin-dalton"
+   },
+   "Demet Cilden Guler": {
+    "name": "Demet Cilden Guler",
+    "url": "https://profiles.ucalgary.ca/demet-cilden-guler"
+   },
+   "Emily Marasco": {
+    "name": "Emily Marasco",
+    "url": "https://profiles.ucalgary.ca/emily-marasco"
+   },
+   "Eric Wu": {
+    "name": "Eric Wu",
+    "url": "https://profiles.ucalgary.ca/eric-wu-0"
+   },
+   "Estacio Siemann Santos Pereira": {
+    "name": "Estacio Pereira",
+    "url": "https://profiles.ucalgary.ca/estacio-pereira"
+   },
+   "Ghada Hamdy Nafie": {
+    "name": "Ghada Nafie",
+    "url": "https://profiles.ucalgary.ca/ghada-nafie"
+   },
+   "Laura Curiel": {
+    "name": "Laura Curiel",
+    "url": "https://profiles.ucalgary.ca/laura-curiel"
+   },
+   "Leszek Jozef Sudak": {
+    "name": "Leszek Sudak",
+    "url": "https://profiles.ucalgary.ca/leszek-sudak"
+   },
+   "Lincoln-Linlin Xu": {
+    "name": "Lincoln-Linlin Xu",
+    "url": "https://profiles.ucalgary.ca/lincoln-linlin-xu"
+   },
+   "Maen Husein": {
+    "name": "Maen Husein",
+    "url": "https://profiles.ucalgary.ca/maen-husein"
+   },
+   "Manpreet (Mannu) Kaur": {
+    "name": "Manpreet (Mannu) Kaur",
+    "url": "https://profiles.ucalgary.ca/manpreet-mannu-kaur"
+   },
+   "Marjan Jose Eggermont": {
+    "name": "Marjan Jose Eggermont",
+    "url": "https://profiles.ucalgary.ca/marjan-jose-eggermont"
+   },
+   "Mayank Sabharwal": {
+    "name": "Mayank Sabharwal",
+    "url": "https://profiles.ucalgary.ca/mayank-sabharwal"
+   },
+   "Norman Robertson Bartley": {
+    "name": "Norman Robertson Bartley",
+    "url": "https://profiles.ucalgary.ca/norman-robertson-bartley"
+   },
+   "Peyman Yousefi": {
+    "name": "Peyman Yousefi",
+    "url": "https://profiles.ucalgary.ca/peyman-yousefi"
+   },
+   "Qiao Sun": {
+    "name": "Qiao Sun",
+    "url": "https://profiles.ucalgary.ca/qiao-sun"
+   },
+   "Quazi Khalid Hassan": {
+    "name": "Quazi Khalid Hassan",
+    "url": "https://profiles.ucalgary.ca/quazi-khalid-hassan"
+   },
+   "Roes Arief Budiman": {
+    "name": "Roes Budiman",
+    "url": "https://profiles.ucalgary.ca/roes-budiman"
+   },
+   "Ron Thiessen": {
+    "name": "Ron Thiessen",
+    "url": "https://profiles.ucalgary.ca/ron-thiessen"
+   },
+   "Sarah Vestrum": {
+    "name": "Sarah Vestrum",
+    "url": "https://profiles.ucalgary.ca/sarah-vestrum"
+   },
+   "Simon Li": {
+    "name": "Simon Li",
+    "url": "https://profiles.ucalgary.ca/simon-li"
+   },
+   "Zahra Abbasi": {
+    "name": "Zahra Abbasi",
+    "url": "https://profiles.ucalgary.ca/zahra-abbasi"
+   }
+  },
+  "ENGL": {
+   "Amy Janna LeBlanc": {
+    "name": "Amy LeBlanc",
+    "url": "https://profiles.ucalgary.ca/amy-leblanc"
+   },
+   "Anna Veprinska": {
+    "name": "Anna Veprinska",
+    "url": "https://profiles.ucalgary.ca/anna-veprinska"
+   },
+   "Anthony Camara": {
+    "name": "Anthony Camara",
+    "url": "https://profiles.ucalgary.ca/anthony-camara"
+   },
+   "Bart H Beaty": {
+    "name": "Bart Beaty",
+    "url": "https://profiles.ucalgary.ca/bart-beaty"
+   },
+   "Clara A.B. Joseph": {
+    "name": "Clara Joseph",
+    "url": "https://profiles.ucalgary.ca/clara-joseph"
+   },
+   "Derritt B Mason": {
+    "name": "Derritt Mason",
+    "url": "https://profiles.ucalgary.ca/derritt-mason"
+   },
+   "Elias Schwieler": {
+    "name": "Elias Schwieler",
+    "url": "https://profiles.ucalgary.ca/elias-schwieler"
+   },
+   "Hannah Anderson": {
+    "name": "Hannah Anderson",
+    "url": "https://profiles.ucalgary.ca/hannah-anderson"
+   },
+   "Jacqueline Jenkins": {
+    "name": "Jacqueline Jenkins",
+    "url": "https://profiles.ucalgary.ca/jacqueline-jenkins"
+   },
+   "James R Ellis": {
+    "name": "James Ellis",
+    "url": "https://profiles.ucalgary.ca/james-ellis"
+   },
+   "Jason Lee Wiens": {
+    "name": "Jason Wiens",
+    "url": "https://profiles.ucalgary.ca/jason-wiens"
+   },
+   "Jenny McKenney": {
+    "name": "Jenny McKenney",
+    "url": "https://profiles.ucalgary.ca/jenny-mckenney"
+   },
+   "Jonathon Chad Wilcke": {
+    "name": "Jonathon Wilcke",
+    "url": "https://profiles.ucalgary.ca/jonathon-wilcke"
+   },
+   "Joshua Peter Tyson Whitehead": {
+    "name": "Joshua Whitehead",
+    "url": "https://profiles.ucalgary.ca/joshua-whitehead"
+   },
+   "Karen Bourrier": {
+    "name": "Karen Bourrier",
+    "url": "https://profiles.ucalgary.ca/karen-bourrier"
+   },
+   "Kirsten Anne Inglis": {
+    "name": "Kirsten Inglis",
+    "url": "https://profiles.ucalgary.ca/kirsten-inglis"
+   },
+   "Michael Tavel Clarke": {
+    "name": "Michael Tavel Clarke",
+    "url": "https://profiles.ucalgary.ca/michael-tavel-clarke"
+   },
+   "Michael Ullyot": {
+    "name": "Michael Ullyot",
+    "url": "https://profiles.ucalgary.ca/michael-ullyot"
+   },
+   "Penelope Farfan": {
+    "name": "Penelope Farfan",
+    "url": "https://profiles.ucalgary.ca/penelope-farfan"
+   },
+   "Stefania Forlini": {
+    "name": "Stefania Forlini",
+    "url": "https://profiles.ucalgary.ca/stefania-forlini"
+   },
+   "Suzette Rosel Vernita Mayr": {
+    "name": "Suzette Mayr",
+    "url": "https://profiles.ucalgary.ca/suzette-mayr"
+   },
+   "Tathagata Som": {
+    "name": "Tathagata Som",
+    "url": "https://profiles.ucalgary.ca/tathagata-som"
+   },
+   "Theresa Kenney": {
+    "name": "Theresa Kenney",
+    "url": "https://profiles.ucalgary.ca/theresa-kenney"
+   },
+   "Uchechukwu Umezurike": {
+    "name": "Uchechukwu Umezurike",
+    "url": "https://profiles.ucalgary.ca/uchechukwu-umezurike"
+   }
+  },
+  "ENGO": {
+   "Elena Rangelova": {
+    "name": "Elena Rangelova",
+    "url": "https://profiles.ucalgary.ca/elena-rangelova"
+   },
+   "Emmanuel Stefanakis": {
+    "name": "Emmanuel Stefanakis",
+    "url": "https://profiles.ucalgary.ca/emmanuel-stefanakis"
+   },
+   "Hung-Ling (Steve) Liang": {
+    "name": "Hung-Ling (Steve) Liang",
+    "url": "https://profiles.ucalgary.ca/hung-ling-steve-liang"
+   },
+   "Ismael Foroughi": {
+    "name": "Ismael Foroughi",
+    "url": "https://profiles.ucalgary.ca/ismael-foroughi"
+   },
+   "Ivan Denislavov Detchev": {
+    "name": "Ivan Detchev",
+    "url": "https://profiles.ucalgary.ca/ivan-detchev"
+   },
+   "Jeong Woo Kim": {
+    "name": "Jeong Woo Kim",
+    "url": "https://profiles.ucalgary.ca/jeong-woo-kim"
+   },
+   "Lincoln-Linlin Xu": {
+    "name": "Lincoln-Linlin Xu",
+    "url": "https://profiles.ucalgary.ca/lincoln-linlin-xu"
+   },
+   "Mohamed Essam Mohamed Elsheikh": {
+    "name": "Mohamed Elsheikh",
+    "url": "https://profiles.ucalgary.ca/mohamed-elsheikh"
+   },
+   "Quazi Khalid Hassan": {
+    "name": "Quazi Khalid Hassan",
+    "url": "https://profiles.ucalgary.ca/quazi-khalid-hassan"
+   },
+   "Xin Wang": {
+    "name": "Xin Wang",
+    "url": "https://profiles.ucalgary.ca/xin-wang"
+   },
+   "Yang Gao": {
+    "name": "Yang Gao",
+    "url": "https://profiles.ucalgary.ca/yang-gao"
+   }
+  },
+  "ENME": {
+   "Abdulmajeed Mohamad": {
+    "name": "Abdulmajeed Mohamad",
+    "url": "https://profiles.ucalgary.ca/abdulmajeed-mohamad"
+   },
+   "Aggrey Mwesigye": {
+    "name": "Aggrey Mwesigye",
+    "url": "https://profiles.ucalgary.ca/aggrey-mwesigye"
+   },
+   "Ahmed Alade Tiamiyu": {
+    "name": "Ahmed Alade Tiamiyu",
+    "url": "https://profiles.ucalgary.ca/ahmed-alade-tiamiyu"
+   },
+   "Alejandro Ramirez-Serrano": {
+    "name": "Alejandro Ramirez-Serrano",
+    "url": "https://profiles.ucalgary.ca/alejandro-ramirez-serrano"
+   },
+   "Artem Korobenko": {
+    "name": "Artem Korobenko",
+    "url": "https://profiles.ucalgary.ca/artem-korobenko"
+   },
+   "Bob Brennan": {
+    "name": "Bob Brennan",
+    "url": "https://profiles.ucalgary.ca/bob-brennan"
+   },
+   "Daniel Yu-Hing Kwok": {
+    "name": "Daniel Kwok",
+    "url": "https://profiles.ucalgary.ca/daniel-kwok"
+   },
+   "Deyi Xue": {
+    "name": "Deyi Xue",
+    "url": "https://profiles.ucalgary.ca/deyi-xue"
+   },
+   "Emily Rogers-Bradley": {
+    "name": "Emily Rogers-Bradley",
+    "url": "https://profiles.ucalgary.ca/emily-rogers-bradley"
+   },
+   "Eric John Limacher": {
+    "name": "Eric Limacher",
+    "url": "https://profiles.ucalgary.ca/eric-limacher"
+   },
+   "Jihyun Lee": {
+    "name": "Jihyun Lee",
+    "url": "https://profiles.ucalgary.ca/jihyun-lee"
+   },
+   "Joanna Wong": {
+    "name": "Joanna Wong",
+    "url": "https://profiles.ucalgary.ca/joanna-wong"
+   },
+   "Joseph Davis Thekinen": {
+    "name": "Joseph Thekinen",
+    "url": "https://profiles.ucalgary.ca/joseph-thekinen"
+   },
+   "Keekyoung Kim": {
+    "name": "Keekyoung Kim",
+    "url": "https://profiles.ucalgary.ca/keekyoung-kim"
+   },
+   "Leping Li": {
+    "name": "Leping Li",
+    "url": "https://profiles.ucalgary.ca/leping-li"
+   },
+   "Leszek Jozef Sudak": {
+    "name": "Leszek Sudak",
+    "url": "https://profiles.ucalgary.ca/leszek-sudak"
+   },
+   "Luc Bauwens": {
+    "name": "Luc Bauwens",
+    "url": "https://profiles.ucalgary.ca/luc-bauwens"
+   },
+   "Mahdis Bisheban": {
+    "name": "Mahdis Bisheban",
+    "url": "https://profiles.ucalgary.ca/mahdis-bisheban"
+   },
+   "Manpreet (Mannu) Kaur": {
+    "name": "Manpreet (Mannu) Kaur",
+    "url": "https://profiles.ucalgary.ca/manpreet-mannu-kaur"
+   },
+   "Marie Charbonneau": {
+    "name": "Marie Charbonneau",
+    "url": "https://profiles.ucalgary.ca/marie-charbonneau"
+   },
+   "Meera Nand Kaur Singh": {
+    "name": "Meera Singh",
+    "url": "https://profiles.ucalgary.ca/meera-singh"
+   },
+   "Mustafa Mohamad": {
+    "name": "Mustafa Mohamad",
+    "url": "https://profiles.ucalgary.ca/mustafa-mohamad"
+   },
+   "Peiying Jennifer Tsai": {
+    "name": "Peiying Tsai",
+    "url": "https://profiles.ucalgary.ca/peiying-tsai"
+   },
+   "Peter B Goldsmith": {
+    "name": "Peter Goldsmith",
+    "url": "https://profiles.ucalgary.ca/peter-goldsmith"
+   },
+   "Robert Martinuzzi": {
+    "name": "Robert Martinuzzi",
+    "url": "https://profiles.ucalgary.ca/robert-martinuzzi"
+   },
+   "Roes Arief Budiman": {
+    "name": "Roes Budiman",
+    "url": "https://profiles.ucalgary.ca/roes-budiman"
+   },
+   "Ronald J Hugo": {
+    "name": "Ronald Hugo",
+    "url": "https://profiles.ucalgary.ca/ronald-hugo"
+   },
+   "Salvatore Federico": {
+    "name": "Salvatore Federico",
+    "url": "https://profiles.ucalgary.ca/salvatore-federico"
+   },
+   "Schuyler Hinman": {
+    "name": "Schuyler Hinman",
+    "url": "https://profiles.ucalgary.ca/schuyler-hinman"
+   },
+   "Shiva Mohajernia": {
+    "name": "Shiva Mohajernia",
+    "url": "https://profiles.ucalgary.ca/shiva-mohajernia"
+   },
+   "Simon Li": {
+    "name": "Simon Li",
+    "url": "https://profiles.ucalgary.ca/simon-li"
+   },
+   "Sina Hejazi": {
+    "name": "Sina Hejazi",
+    "url": "https://profiles.ucalgary.ca/sina-hejazi"
+   },
+   "Taisiya Sigaeva": {
+    "name": "Taisiya Sigaeva",
+    "url": "https://profiles.ucalgary.ca/taisiya-sigaeva-0"
+   },
+   "Vaishnavi Bhaskar Kale": {
+    "name": "Vaishnavi Kale",
+    "url": "https://profiles.ucalgary.ca/vaishnavi-kale"
+   },
+   "Xiaohang Fang": {
+    "name": "Xiaohang Fang",
+    "url": "https://profiles.ucalgary.ca/xiaohang-fang"
+   }
+  },
+  "ENMF": {
+   "Amir Sanati Nezhad": {
+    "name": "Amir Sanati Nezhad",
+    "url": "https://profiles.ucalgary.ca/amir-sanati-nezhad"
+   },
+   "Deyi Xue": {
+    "name": "Deyi Xue",
+    "url": "https://profiles.ucalgary.ca/deyi-xue"
+   },
+   "Joanna Wong": {
+    "name": "Joanna Wong",
+    "url": "https://profiles.ucalgary.ca/joanna-wong"
+   },
+   "Muhammad Shehryar Khan": {
+    "name": "Muhammad Shehryar Khan",
+    "url": "https://profiles.ucalgary.ca/muhammad-shehryar-khan"
+   },
+   "Mustafa Mohamad": {
+    "name": "Mustafa Mohamad",
+    "url": "https://profiles.ucalgary.ca/mustafa-mohamad"
+   }
+  },
+  "ENPE": {
+   "Alexis Koulidis": {
+    "name": "Alexis Koulidis",
+    "url": "https://profiles.ucalgary.ca/alexis-koulidis"
+   },
+   "Apostolos Kantzas": {
+    "name": "Apostolos Kantzas",
+    "url": "https://profiles.ucalgary.ca/apostolos-kantzas"
+   },
+   "Harvey W Yarranton": {
+    "name": "Harvey Yarranton",
+    "url": "https://profiles.ucalgary.ca/harvey-yarranton"
+   },
+   "Roberto Aguilera": {
+    "name": "Roberto Aguilera",
+    "url": "https://profiles.ucalgary.ca/roberto-aguilera"
+   },
+   "S. Mostafa J. Raad": {
+    "name": "S. Mostafa J. Raad",
+    "url": "https://profiles.ucalgary.ca/s-mostafa-j-raad"
+   },
+   "Shengnan Nancy Chen": {
+    "name": "Shengnan Chen",
+    "url": "https://profiles.ucalgary.ca/shengnan-chen"
+   }
+  },
+  "ENRE": {
+   "Luis Daniel Virla Alvarado": {
+    "name": "Luis Virla Alvarado",
+    "url": "https://profiles.ucalgary.ca/luis-virla-alvarado"
+   }
+  },
+  "ENSC": {
+   "Benjamin Daniel Barst": {
+    "name": "Benjamin Barst",
+    "url": "https://profiles.ucalgary.ca/benjamin-barst"
+   },
+   "Cathy Ryan": {
+    "name": "Cathy Ryan",
+    "url": "https://profiles.ucalgary.ca/cathy-ryan"
+   },
+   "Daniel H Shugar": {
+    "name": "Daniel Shugar",
+    "url": "https://profiles.ucalgary.ca/daniel-shugar"
+   },
+   "Eve Robinson": {
+    "name": "Eve Robinson",
+    "url": "https://profiles.ucalgary.ca/eve-robinson"
+   },
+   "Jurgen Gailer": {
+    "name": "Jurgen Gailer",
+    "url": "https://profiles.ucalgary.ca/jurgen-gailer"
+   },
+   "William N Holden": {
+    "name": "William Holden",
+    "url": "https://profiles.ucalgary.ca/william-holden"
+   }
+  },
+  "ENSF": {
+   "Ahmad Abdel Latif": {
+    "name": "Ahmad Abdel Latif",
+    "url": "https://profiles.ucalgary.ca/ahmad-abdel-latif"
+   },
+   "Clinton Potts": {
+    "name": "Clinton Potts",
+    "url": "https://profiles.ucalgary.ca/clinton-potts"
+   },
+   "Diwakar Krishnamurthy": {
+    "name": "Diwakar Krishnamurthy",
+    "url": "https://profiles.ucalgary.ca/diwakar-krishnamurthy"
+   },
+   "Ebrahim Karami": {
+    "name": "Ebrahim Karami",
+    "url": "https://profiles.ucalgary.ca/ebrahim-karami"
+   },
+   "Ethan MacDonald": {
+    "name": "Ethan MacDonald",
+    "url": "https://profiles.ucalgary.ca/ethan-macdonald"
+   },
+   "Gouri Ginde": {
+    "name": "Gouri Ginde",
+    "url": "https://profiles.ucalgary.ca/gouri-ginde"
+   },
+   "Kangsoo Kim": {
+    "name": "Kangsoo Kim",
+    "url": "https://profiles.ucalgary.ca/kangsoo-kim"
+   },
+   "Leanne Dawson": {
+    "name": "Leanne Dawson",
+    "url": "https://profiles.ucalgary.ca/leanne-dawson"
+   },
+   "Lorenzo De Carli": {
+    "name": "Lorenzo De Carli",
+    "url": "https://profiles.ucalgary.ca/lorenzo-de-carli"
+   },
+   "Maan Khedr": {
+    "name": "Maan Khedr",
+    "url": "https://profiles.ucalgary.ca/maan-khedr"
+   },
+   "Novarun Deb": {
+    "name": "Novarun Deb",
+    "url": "https://profiles.ucalgary.ca/novarun-deb"
+   },
+   "Qiang Ye": {
+    "name": "Qiang Ye",
+    "url": "https://profiles.ucalgary.ca/qiang-ye"
+   },
+   "Roberto Souza": {
+    "name": "Roberto Souza",
+    "url": "https://profiles.ucalgary.ca/roberto-souza"
+   },
+   "Ronnie de Souza Santos": {
+    "name": "Ronnie de Souza Santos",
+    "url": "https://profiles.ucalgary.ca/ronnie-de-souza-santos"
+   },
+   "Steve H Drew": {
+    "name": "Steve Drew",
+    "url": "https://profiles.ucalgary.ca/steve-drew"
+   },
+   "Yani Andrew Ioannou": {
+    "name": "Yani Ioannou",
+    "url": "https://profiles.ucalgary.ca/yani-ioannou"
+   },
+   "Yaoping Hu": {
+    "name": "Yaoping Hu",
+    "url": "https://profiles.ucalgary.ca/yaoping-hu"
+   }
+  },
+  "ENTI": {
+   "Anastasiia Sergeeva": {
+    "name": "Anastasiia Sergeeva",
+    "url": "https://profiles.ucalgary.ca/anastasiia-sergeeva"
+   },
+   "Houston Peschl": {
+    "name": "Houston Peschl",
+    "url": "https://profiles.ucalgary.ca/houston-peschl"
+   },
+   "Justin Matthew Knibbe": {
+    "name": "Justin Knibbe",
+    "url": "https://profiles.ucalgary.ca/justin-knibbe"
+   },
+   "Kanwal Bokhari": {
+    "name": "Kanwal Bokhari",
+    "url": "https://profiles.ucalgary.ca/kanwal-bokhari"
+   },
+   "Kasey Michaela Dunn": {
+    "name": "Kasey Dunn",
+    "url": "https://profiles.ucalgary.ca/kasey-dunn"
+   },
+   "Mohammad Keyhani": {
+    "name": "Mohammad Keyhani",
+    "url": "https://profiles.ucalgary.ca/mohammad-keyhani"
+   },
+   "Oleksiy Osiyevskyy": {
+    "name": "Oleksiy Osiyevskyy",
+    "url": "https://profiles.ucalgary.ca/oleksiy-osiyevskyy"
+   },
+   "Rosalynn Louise Joslin Peschl": {
+    "name": "Rosalynn Peschl",
+    "url": "https://profiles.ucalgary.ca/rosalynn-peschl"
+   }
+  },
+  "ERTH": {
+   "Alan R Hildebrand": {
+    "name": "Alan Hildebrand",
+    "url": "https://profiles.ucalgary.ca/alan-hildebrand"
+   },
+   "Alex Dutchak": {
+    "name": "Alex Dutchak",
+    "url": "https://profiles.ucalgary.ca/alex-dutchak"
+   },
+   "Ann Edgerton Quinney": {
+    "name": "Ann Quinney",
+    "url": "https://profiles.ucalgary.ca/ann-quinney"
+   },
+   "Benjamin Michael Tutolo": {
+    "name": "Benjamin Tutolo",
+    "url": "https://profiles.ucalgary.ca/benjamin-tutolo"
+   },
+   "Brandon Anthony James Karchewski": {
+    "name": "Brandon Karchewski",
+    "url": "https://profiles.ucalgary.ca/brandon-karchewski"
+   },
+   "Cathy Ryan": {
+    "name": "Cathy Ryan",
+    "url": "https://profiles.ucalgary.ca/cathy-ryan"
+   },
+   "Chance Baylor Ronemus": {
+    "name": "Chance Ronemus",
+    "url": "https://profiles.ucalgary.ca/chance-ronemus"
+   },
+   "Chima Justin Ezekiel": {
+    "name": "Chima Justin Ezekiel",
+    "url": "https://profiles.ucalgary.ca/chima-justin-ezekiel"
+   },
+   "Daniel Osvaldo Trad": {
+    "name": "Daniel Trad",
+    "url": "https://profiles.ucalgary.ca/daniel-trad"
+   },
+   "Darla K Zelenitsky": {
+    "name": "Darla Zelenitsky",
+    "url": "https://profiles.ucalgary.ca/darla-zelenitsky"
+   },
+   "David Robert Maitlan Pattison": {
+    "name": "David Robert Maitlan Pattison",
+    "url": "https://profiles.ucalgary.ca/david-robert-maitlan-pattison"
+   },
+   "Eva Enkelmann": {
+    "name": "Eva Enkelmann",
+    "url": "https://profiles.ucalgary.ca/eva-enkelmann"
+   },
+   "Hersh Joseph Gilbert": {
+    "name": "Hersh Gilbert",
+    "url": "https://profiles.ucalgary.ca/hersh-gilbert"
+   },
+   "Jed Oliver Kaplan": {
+    "name": "Jed Kaplan",
+    "url": "https://profiles.ucalgary.ca/jed-kaplan"
+   },
+   "Jennifer Cuthbertson": {
+    "name": "Jennifer Cuthbertson",
+    "url": "https://profiles.ucalgary.ca/jennifer-cuthbertson"
+   },
+   "Jennifer Lewis": {
+    "name": "Jennifer Lewis",
+    "url": "https://profiles.ucalgary.ca/jennifer-lewis"
+   },
+   "Kristopher A.H. Innanen": {
+    "name": "Kristopher Innanen",
+    "url": "https://profiles.ucalgary.ca/kristopher-innanen"
+   },
+   "Marius Georgescu": {
+    "name": "Marius Georgescu",
+    "url": "https://profiles.ucalgary.ca/marius-georgescu"
+   },
+   "Myrle Joyce Ballard": {
+    "name": "Myrle Ballard",
+    "url": "https://profiles.ucalgary.ca/myrle-ballard"
+   },
+   "Per Kent Pedersen": {
+    "name": "Per Pedersen",
+    "url": "https://profiles.ucalgary.ca/pedersen"
+   },
+   "Rachel Mollie Lauer": {
+    "name": "Rachel Lauer",
+    "url": "https://profiles.ucalgary.ca/rachel-lauer"
+   },
+   "Rajeev Kumar Sasidharan Nair": {
+    "name": "Rajeev Sasidharan Nair",
+    "url": "https://profiles.ucalgary.ca/rajeev-sasidharan-nair"
+   },
+   "Robert James Ferguson": {
+    "name": "Robert Ferguson",
+    "url": "https://profiles.ucalgary.ca/robert-ferguson"
+   },
+   "Sytle Medicia Antao": {
+    "name": "Sytle Antao",
+    "url": "https://profiles.ucalgary.ca/sytle-antao"
+   }
+  },
+  "ESCI": {
+   "Amanda S Musgrove": {
+    "name": "Amanda Musgrove",
+    "url": "https://profiles.ucalgary.ca/amanda-musgrove"
+   },
+   "Chima Justin Ezekiel": {
+    "name": "Chima Justin Ezekiel",
+    "url": "https://profiles.ucalgary.ca/chima-justin-ezekiel"
+   },
+   "Hersh Joseph Gilbert": {
+    "name": "Hersh Gilbert",
+    "url": "https://profiles.ucalgary.ca/hersh-gilbert"
+   },
+   "Jason M.K. Donev": {
+    "name": "Jason Donev",
+    "url": "https://profiles.ucalgary.ca/jason-donev"
+   }
+  },
+  "FILM": {
+   "Anastasiia Gushchina": {
+    "name": "Anastasiia Gushchina",
+    "url": "https://profiles.ucalgary.ca/anastasiia-gushchina"
+   },
+   "Arti Modgill": {
+    "name": "Arti Modgill",
+    "url": "https://profiles.ucalgary.ca/arti-modgill"
+   },
+   "Charles Edwin Tepperman": {
+    "name": "Charles Tepperman",
+    "url": "https://profiles.ucalgary.ca/charles-tepperman"
+   },
+   "Julia Sze Hang Chan": {
+    "name": "Julia Chan",
+    "url": "https://profiles.ucalgary.ca/julia-chan"
+   },
+   "Lee Carruthers": {
+    "name": "Lee Carruthers",
+    "url": "https://profiles.ucalgary.ca/lee-carruthers"
+   },
+   "Matthew Croombs": {
+    "name": "Matthew Croombs",
+    "url": "https://profiles.ucalgary.ca/matthew-croombs"
+   },
+   "Ryan E Pierson": {
+    "name": "Ryan Pierson",
+    "url": "https://profiles.ucalgary.ca/ryan-pierson"
+   }
+  },
+  "FNCE": {
+   "Alexander David": {
+    "name": "Alexander David",
+    "url": "https://profiles.ucalgary.ca/alexander-david"
+   },
+   "Alfred Lehar": {
+    "name": "Alfred Lehar",
+    "url": "https://profiles.ucalgary.ca/alfred-lehar"
+   },
+   "Elena Pikulina": {
+    "name": "Elena Pikulina",
+    "url": "https://profiles.ucalgary.ca/elena-pikulina"
+   },
+   "Haiwei Jing": {
+    "name": "Haiwei Jing",
+    "url": "https://profiles.ucalgary.ca/haiwei-jing"
+   },
+   "J. Ari Pandes": {
+    "name": "J. Pandes",
+    "url": "https://profiles.ucalgary.ca/j-pandes"
+   },
+   "Jaclyn Perrot": {
+    "name": "Jaclyn Perrot",
+    "url": "https://profiles.ucalgary.ca/jaclyn-perrot"
+   },
+   "Kanwal Bokhari": {
+    "name": "Kanwal Bokhari",
+    "url": "https://profiles.ucalgary.ca/kanwal-bokhari"
+   },
+   "Marius Andrei Zoican": {
+    "name": "Marius Zoican",
+    "url": "https://profiles.ucalgary.ca/marius-zoican"
+   },
+   "Miguel Palacios": {
+    "name": "Miguel Palacios",
+    "url": "https://profiles.ucalgary.ca/miguel-palacios"
+   },
+   "Pablo Moran": {
+    "name": "Pablo Moran",
+    "url": "https://profiles.ucalgary.ca/pablo-moran"
+   },
+   "Qiang Wang": {
+    "name": "Qiang Wang",
+    "url": "https://profiles.ucalgary.ca/qiang-wang"
+   },
+   "Silvio Johannes Enrico Roland Petriconi": {
+    "name": "Silvio Petriconi",
+    "url": "https://profiles.ucalgary.ca/silvio-petriconi"
+   },
+   "Steven I Paget": {
+    "name": "Steven Paget",
+    "url": "https://profiles.ucalgary.ca/steven-paget"
+   },
+   "Thomas A Holloway": {
+    "name": "Thomas Holloway",
+    "url": "https://profiles.ucalgary.ca/thomas-holloway"
+   }
+  },
+  "FREN": {
+   "Alowou Hoèkpoto SOWOU": {
+    "name": "Alowou SOWOU",
+    "url": "https://profiles.ucalgary.ca/alowou-sowou"
+   },
+   "Anna Pletnyova": {
+    "name": "Anna Pletnyova",
+    "url": "https://profiles.ucalgary.ca/anna-pletnyova"
+   },
+   "Cyrielle Marie Perrine Faivre": {
+    "name": "Cyrielle Faivre",
+    "url": "https://profiles.ucalgary.ca/cyrielle-faivre"
+   },
+   "Devika Vijayan": {
+    "name": "Devika Vijayan",
+    "url": "https://profiles.ucalgary.ca/devika-vijayan"
+   },
+   "Harriet Kabunga Haggerty": {
+    "name": "Harriet Haggerty",
+    "url": "https://profiles.ucalgary.ca/harriet-haggerty"
+   },
+   "Jean-Francois Richer": {
+    "name": "Jean-Francois Richer",
+    "url": "https://profiles.ucalgary.ca/jean-francois-richer"
+   },
+   "Marie-Andrée Bergeron": {
+    "name": "Marie-Andrée Bergeron",
+    "url": "https://profiles.ucalgary.ca/marie-andree-bergeron"
+   },
+   "Miao Li": {
+    "name": "Miao Li",
+    "url": "https://profiles.ucalgary.ca/miao-li"
+   },
+   "Senamin O Amedegnato": {
+    "name": "Senamin Amedegnato",
+    "url": "https://profiles.ucalgary.ca/senamin-amedegnato"
+   }
+  },
+  "GEOG": {
+   "ALEX GAIO": {
+    "name": "ALEX GAIO",
+    "url": "https://profiles.ucalgary.ca/alex-gaio"
+   },
+   "Aaron James Williams": {
+    "name": "Aaron Williams",
+    "url": "https://profiles.ucalgary.ca/aaron-williams"
+   },
+   "Brent Else": {
+    "name": "Brent Else",
+    "url": "https://profiles.ucalgary.ca/brent-else"
+   },
+   "Brian J Moorman": {
+    "name": "Brian Moorman",
+    "url": "https://profiles.ucalgary.ca/brian-moorman"
+   },
+   "Byron Andrew Miller": {
+    "name": "Byron Andrew Miller",
+    "url": "https://profiles.ucalgary.ca/byron-andrew-miller"
+   },
+   "Christopher Herman Hugenholtz": {
+    "name": "Christopher Hugenholtz",
+    "url": "https://profiles.ucalgary.ca/christopher-hugenholtz"
+   },
+   "Conny Davidsen": {
+    "name": "Conny Davidsen",
+    "url": "https://profiles.ucalgary.ca/conny-davidsen"
+   },
+   "Darren B Sjogren": {
+    "name": "Darren Sjogren",
+    "url": "https://profiles.ucalgary.ca/darren-sjogren"
+   },
+   "Darren John Bender": {
+    "name": "Darren Bender",
+    "url": "https://profiles.ucalgary.ca/darren-bender"
+   },
+   "Eliot M Tretter": {
+    "name": "Eliot Tretter",
+    "url": "https://profiles.ucalgary.ca/eliot-tretter"
+   },
+   "Greg John McDermid": {
+    "name": "Greg John McDermid",
+    "url": "https://profiles.ucalgary.ca/greg-john-mcdermid"
+   },
+   "Gwendolyn Gail Blue": {
+    "name": "Gwendolyn Blue",
+    "url": "https://profiles.ucalgary.ca/gwendolyn-blue"
+   },
+   "John James Yackel": {
+    "name": "John Yackel",
+    "url": "https://profiles.ucalgary.ca/john-yackel"
+   },
+   "Katherine Beverly Lawless": {
+    "name": "Katherine Lawless",
+    "url": "https://profiles.ucalgary.ca/katherine-lawless"
+   },
+   "Lauren Wood Kepkiewicz": {
+    "name": "Lauren Kepkiewicz",
+    "url": "https://profiles.ucalgary.ca/lauren-kepkiewicz"
+   },
+   "Rizwan Shahid": {
+    "name": "Rizwan Shahid",
+    "url": "https://profiles.ucalgary.ca/rizwan-shahid-0"
+   },
+   "Shelley Marie Alexander": {
+    "name": "Shelley Alexander",
+    "url": "https://profiles.ucalgary.ca/shelley-alexander"
+   },
+   "Stefania Bertazzon": {
+    "name": "Stefania Bertazzon",
+    "url": "https://profiles.ucalgary.ca/stefania-bertazzon"
+   },
+   "Tariq M Munir": {
+    "name": "Tariq Munir",
+    "url": "https://profiles.ucalgary.ca/tariq-munir"
+   },
+   "Tricia Stadnyk": {
+    "name": "Tricia Stadnyk",
+    "url": "https://profiles.ucalgary.ca/tricia-stadnyk"
+   },
+   "Victoria Veronica Fast": {
+    "name": "Victoria Fast",
+    "url": "https://profiles.ucalgary.ca/victoria-fast"
+   },
+   "William N Holden": {
+    "name": "William Holden",
+    "url": "https://profiles.ucalgary.ca/william-holden"
+   },
+   "Yvonne Martin": {
+    "name": "Yvonne Martin",
+    "url": "https://profiles.ucalgary.ca/yvonne-martin"
+   }
+  },
+  "GERM": {
+   "Cornelia Monika B Burian": {
+    "name": "Cornelia Monika Burian",
+    "url": "https://profiles.ucalgary.ca/cornelia-monika-burian"
+   },
+   "Martin Wagner": {
+    "name": "Martin Wagner",
+    "url": "https://profiles.ucalgary.ca/martin-wagner"
+   },
+   "Peter P": {
+    "name": "Peter P",
+    "url": "https://profiles.ucalgary.ca/peter-p"
+   }
+  },
+  "GLGY": {
+   "Alan R Hildebrand": {
+    "name": "Alan Hildebrand",
+    "url": "https://profiles.ucalgary.ca/alan-hildebrand"
+   }
+  },
+  "GREK": {
+   "Gabriele Roccella": {
+    "name": "Gabriele Roccella",
+    "url": "https://profiles.ucalgary.ca/gabriele-roccella"
+   },
+   "Peter Gerard Toohey": {
+    "name": "Peter Gerard Toohey",
+    "url": "https://profiles.ucalgary.ca/peter-gerard-toohey"
+   }
+  },
+  "GRST": {
+   "Amber J Porter": {
+    "name": "Amber Porter",
+    "url": "https://profiles.ucalgary.ca/amber-porter"
+   },
+   "Craig Maynes": {
+    "name": "Craig Maynes",
+    "url": "https://profiles.ucalgary.ca/craig-maynes"
+   },
+   "James Rutherford Hume": {
+    "name": "James Rutherford Hume",
+    "url": "https://profiles.ucalgary.ca/james-rutherford-hume"
+   },
+   "Kendell Ashley Heydon": {
+    "name": "Kendell Heydon",
+    "url": "https://profiles.ucalgary.ca/kendell-heydon"
+   },
+   "Lesley Annette Bolton": {
+    "name": "Lesley Bolton",
+    "url": "https://profiles.ucalgary.ca/lesley-bolton-0"
+   },
+   "Lindsay Gayle Driediger-Murphy": {
+    "name": "Lindsay Driediger-Murphy",
+    "url": "https://profiles.ucalgary.ca/lindsay-driediger-murphy"
+   },
+   "Lisa Anne Hughes": {
+    "name": "Lisa Anne Hughes",
+    "url": "https://profiles.ucalgary.ca/lisa-anne-hughes"
+   },
+   "Marica Cassis": {
+    "name": "Marica Cassis",
+    "url": "https://profiles.ucalgary.ca/marica-cassis"
+   },
+   "Marina Fischer": {
+    "name": "Marina Fischer",
+    "url": "https://profiles.ucalgary.ca/marina-fischer"
+   },
+   "Monica Di Rosa": {
+    "name": "Monica Di Rosa",
+    "url": "https://profiles.ucalgary.ca/monica-di-rosa"
+   }
+  },
+  "GSXS": {
+   "Joe F Kadi": {
+    "name": "Joe Kadi",
+    "url": "https://profiles.ucalgary.ca/joe-kadi"
+   },
+   "Marie-Andrée Bergeron": {
+    "name": "Marie-Andrée Bergeron",
+    "url": "https://profiles.ucalgary.ca/marie-andree-bergeron"
+   },
+   "Paul Meunier": {
+    "name": "Paul Meunier",
+    "url": "https://profiles.ucalgary.ca/paul-meunier-0"
+   },
+   "Safaneh Mohaghegh Neyshabouri": {
+    "name": "Safaneh Mohaghegh Neyshabouri",
+    "url": "https://profiles.ucalgary.ca/safaneh-mohaghegh-neyshabouri"
+   }
+  },
+  "HTST": {
+   "Alexander A Hill": {
+    "name": "Alexander Hill",
+    "url": "https://profiles.ucalgary.ca/alexander-hill"
+   },
+   "Amelia Kiddle": {
+    "name": "Amelia Kiddle",
+    "url": "https://profiles.ucalgary.ca/amelia-kiddle"
+   },
+   "Avram Steven Lytton": {
+    "name": "Avram Lytton",
+    "url": "https://profiles.ucalgary.ca/avram-lytton"
+   },
+   "Beau Darl Cleland": {
+    "name": "Beau Cleland",
+    "url": "https://profiles.ucalgary.ca/beau-cleland"
+   },
+   "Catherine Fitzgerald Boyle": {
+    "name": "Catherine Boyle",
+    "url": "https://profiles.ucalgary.ca/catherine-boyle"
+   },
+   "Courtnay Konshuh": {
+    "name": "Courtnay Konshuh",
+    "url": "https://profiles.ucalgary.ca/courtnay-konshuh"
+   },
+   "David Brian Marshall": {
+    "name": "David Brian Marshall",
+    "url": "https://profiles.ucalgary.ca/david-brian-marshall"
+   },
+   "David Jay Bercuson": {
+    "name": "David Jay Bercuson",
+    "url": "https://profiles.ucalgary.ca/david-jay-bercuson"
+   },
+   "George William Colpitts": {
+    "name": "George William Colpitts",
+    "url": "https://profiles.ucalgary.ca/george-william-colpitts"
+   },
+   "Glenn R Wilkinson": {
+    "name": "Glenn Wilkinson",
+    "url": "https://profiles.ucalgary.ca/glenn-wilkinson"
+   },
+   "Hendrik Kraay": {
+    "name": "Hendrik Kraay",
+    "url": "https://profiles.ucalgary.ca/hendrik-kraay"
+   },
+   "John Robert Ferris": {
+    "name": "John Robert Ferris",
+    "url": "https://profiles.ucalgary.ca/john-robert-ferris"
+   },
+   "Kenneth Richard MacMillan": {
+    "name": "Kenneth Richard MacMillan",
+    "url": "https://profiles.ucalgary.ca/kenneth-richard-macmillan"
+   },
+   "Kevin Patrick Anderson": {
+    "name": "Kevin Anderson",
+    "url": "https://profiles.ucalgary.ca/kevin-anderson"
+   },
+   "Lyndsay Campbell": {
+    "name": "Lyndsay Campbell",
+    "url": "https://profiles.ucalgary.ca/lyndsay-campbell"
+   },
+   "Marica Cassis": {
+    "name": "Marica Cassis",
+    "url": "https://profiles.ucalgary.ca/marica-cassis"
+   },
+   "Mushegh Asatryan": {
+    "name": "Mushegh Asatryan",
+    "url": "https://profiles.ucalgary.ca/mushegh-asatryan"
+   },
+   "Nancy Elizabeth Ann Janovicek": {
+    "name": "Nancy Janovicek",
+    "url": "https://profiles.ucalgary.ca/nancy-janovicek"
+   },
+   "Paul Anthony Chastko": {
+    "name": "Paul Anthony Chastko",
+    "url": "https://profiles.ucalgary.ca/paul-anthony-chastko"
+   },
+   "Petra Dolata": {
+    "name": "Petra Dolata",
+    "url": "https://profiles.ucalgary.ca/petra-dolata"
+   },
+   "Sarath Sasidharan Pillai": {
+    "name": "Sarath Pillai",
+    "url": "https://profiles.ucalgary.ca/sarath-pillai"
+   },
+   "Timothy Stapleton": {
+    "name": "Timothy Stapleton",
+    "url": "https://profiles.ucalgary.ca/timothy-stapleton"
+   }
+  },
+  "INDG": {
+   "Craig Warryn Clifford Ginn": {
+    "name": "Craig Ginn",
+    "url": "https://profiles.ucalgary.ca/craig-ginn"
+   },
+   "Jennifer Leason": {
+    "name": "Jennifer Leason",
+    "url": "https://profiles.ucalgary.ca/jennifer-leason"
+   },
+   "Joshua Peter Tyson Whitehead": {
+    "name": "Joshua Whitehead",
+    "url": "https://profiles.ucalgary.ca/joshua-whitehead"
+   },
+   "Roberta L Rice": {
+    "name": "Roberta Rice",
+    "url": "https://profiles.ucalgary.ca/roberta-rice"
+   }
+  },
+  "INTR": {
+   "Elizabeth Good": {
+    "name": "Elizabeth Good",
+    "url": "https://profiles.ucalgary.ca/elizabeth-good"
+   },
+   "Kim-Lee G. Tuxhorn": {
+    "name": "Kim-Lee Tuxhorn",
+    "url": "https://profiles.ucalgary.ca/kim-lee-tuxhorn"
+   },
+   "Mark Maclennan Baron": {
+    "name": "Mark Maclennan Baron",
+    "url": "https://profiles.ucalgary.ca/mark-maclennan-baron"
+   }
+  },
+  "ISEC": {
+   "Joel Christopher Reardon": {
+    "name": "Joel Reardon",
+    "url": "https://profiles.ucalgary.ca/joel-reardon"
+   },
+   "Michael John Jacobson Jr.": {
+    "name": "Michael John Jacobson Jr.",
+    "url": "https://profiles.ucalgary.ca/michael-john-jacobson-jr"
+   },
+   "Michelle Cheatham": {
+    "name": "Michelle Cheatham",
+    "url": "https://profiles.ucalgary.ca/michelle-cheatham"
+   },
+   "Miti Mazmudar": {
+    "name": "Miti Mazmudar",
+    "url": "https://profiles.ucalgary.ca/miti-mazmudar"
+   },
+   "Ryan Douglas Henry": {
+    "name": "Ryan Henry",
+    "url": "https://profiles.ucalgary.ca/ryan-henry"
+   },
+   "Sara Elsayed": {
+    "name": "Sara Elsayed",
+    "url": "https://profiles.ucalgary.ca/sara-elsayed"
+   },
+   "Sara Rouhani": {
+    "name": "Sara Rouhani",
+    "url": "https://profiles.ucalgary.ca/sara-rouhani"
+   }
+  },
+  "ITAL": {
+   "Eleonora Buonocore": {
+    "name": "Eleonora Buonocore",
+    "url": "https://profiles.ucalgary.ca/eleonora-buonocore"
+   },
+   "Peter P": {
+    "name": "Peter P",
+    "url": "https://profiles.ucalgary.ca/peter-p"
+   }
+  },
+  "JPNS": {
+   "A.W. Barber": {
+    "name": "A.W. Barber",
+    "url": "https://profiles.ucalgary.ca/aw-barber"
+   },
+   "Akiko Ohno Sharp": {
+    "name": "Akiko Sharp",
+    "url": "https://profiles.ucalgary.ca/akiko-sharp"
+   },
+   "Ben Whaley": {
+    "name": "Ben Whaley",
+    "url": "https://profiles.ucalgary.ca/ben-whaley"
+   },
+   "Yoko Kodama": {
+    "name": "Yoko Kodama",
+    "url": "https://profiles.ucalgary.ca/yoko-kodama"
+   }
+  },
+  "KNES": {
+   "Alexandra Louise Giancarlo": {
+    "name": "Alexandra Giancarlo",
+    "url": "https://profiles.ucalgary.ca/alexandra-giancarlo"
+   },
+   "Arthur Kuo": {
+    "name": "Arthur Kuo",
+    "url": "https://profiles.ucalgary.ca/arthur-kuo"
+   },
+   "Brittany Ann Edgett": {
+    "name": "Brittany Edgett",
+    "url": "https://profiles.ucalgary.ca/brittany-edgett"
+   },
+   "Cari Susanne Read Din": {
+    "name": "Cari Din",
+    "url": "https://profiles.ucalgary.ca/cari-din"
+   },
+   "Carol Anne Gibbons Kroeker": {
+    "name": "Carol Anne Gibbons Kroeker",
+    "url": "https://profiles.ucalgary.ca/carol-anne-gibbons-kroeker"
+   },
+   "Cindy Barha": {
+    "name": "Cindy Barha",
+    "url": "https://profiles.ucalgary.ca/cindy-barha"
+   },
+   "David Mark Paskevich": {
+    "name": "David Mark Paskevich",
+    "url": "https://profiles.ucalgary.ca/david-mark-paskevich"
+   },
+   "John Holash": {
+    "name": "John Holash",
+    "url": "https://profiles.ucalgary.ca/john-holash"
+   },
+   "John William Wannop": {
+    "name": "John Wannop",
+    "url": "https://profiles.ucalgary.ca/john-wannop"
+   },
+   "Kathryn Janet Schneider": {
+    "name": "Kathryn Schneider",
+    "url": "https://profiles.ucalgary.ca/kathryn-schneider"
+   },
+   "Kati Sofia Pasanen": {
+    "name": "Kati Pasanen",
+    "url": "https://profiles.ucalgary.ca/kati-pasanen"
+   },
+   "Koren Elaine Roach": {
+    "name": "Koren Roach",
+    "url": "https://profiles.ucalgary.ca/koren-roach"
+   },
+   "Kristina M. Marrelli": {
+    "name": "Kristina Marrelli",
+    "url": "https://profiles.ucalgary.ca/kristina-marrelli"
+   },
+   "Laura Renee St.John": {
+    "name": "Laura St.John",
+    "url": "https://profiles.ucalgary.ca/laura-stjohn"
+   },
+   "Martin Joseph MacInnis": {
+    "name": "Martin MacInnis",
+    "url": "https://profiles.ucalgary.ca/martin-macinnis"
+   },
+   "Matthew James Jordan": {
+    "name": "Matthew Jordan",
+    "url": "https://profiles.ucalgary.ca/matthew-jordan"
+   },
+   "Meghan Heather McDonough": {
+    "name": "Meghan McDonough",
+    "url": "https://profiles.ucalgary.ca/meghan-mcdonough"
+   },
+   "Nicole Culos-Reed": {
+    "name": "Nicole Culos-Reed",
+    "url": "https://profiles.ucalgary.ca/nicole-culos-reed"
+   },
+   "Paolo Biagio Dominelli": {
+    "name": "Paolo Dominelli",
+    "url": "https://profiles.ucalgary.ca/paolo-dominelli"
+   },
+   "Patricia Katherine Doyle-Baker": {
+    "name": "Patricia Katherine Doyle-Baker",
+    "url": "https://profiles.ucalgary.ca/patricia-katherine-doyle-baker"
+   },
+   "Raylene A Reimer De Bruyn": {
+    "name": "Raylene Reimer De Bruyn",
+    "url": "https://profiles.ucalgary.ca/raylene-reimer-de-bruyn"
+   },
+   "Ryan Peters": {
+    "name": "Ryan Peters",
+    "url": "https://profiles.ucalgary.ca/ryan-peters"
+   },
+   "Saied Jalal Aboodarda": {
+    "name": "Saied Jalal Aboodarda",
+    "url": "https://profiles.ucalgary.ca/saied-jalal-aboodarda"
+   },
+   "Sarah Jane Kenny": {
+    "name": "Sarah Kenny",
+    "url": "https://profiles.ucalgary.ca/sarah-kenny"
+   },
+   "Stephen W. West": {
+    "name": "Stephen West",
+    "url": "https://profiles.ucalgary.ca/stephen-west"
+   },
+   "Tara-Leigh McHugh": {
+    "name": "Tara-Leigh McHugh",
+    "url": "https://profiles.ucalgary.ca/tara-leigh-mchugh"
+   },
+   "Thilo Pfau": {
+    "name": "Thilo Pfau",
+    "url": "https://profiles.ucalgary.ca/thilo-pfau"
+   },
+   "Tyler Cluff": {
+    "name": "Tyler Cluff",
+    "url": "https://profiles.ucalgary.ca/tyler-cluff"
+   },
+   "Walter Herzog": {
+    "name": "Walter Herzog",
+    "url": "https://profiles.ucalgary.ca/walter-herzog"
+   },
+   "William Brent Edwards": {
+    "name": "William Brent Edwards",
+    "url": "https://profiles.ucalgary.ca/william-brent-edwards"
+   },
+   "William Bridel": {
+    "name": "William Bridel",
+    "url": "https://profiles.ucalgary.ca/william-bridel"
+   }
+  },
+  "LANG": {
+   "Eleonora Buonocore": {
+    "name": "Eleonora Buonocore",
+    "url": "https://profiles.ucalgary.ca/eleonora-buonocore"
+   },
+   "Noreen Mary Humble": {
+    "name": "Noreen Humble",
+    "url": "https://profiles.ucalgary.ca/noreen-humble"
+   },
+   "Peter P": {
+    "name": "Peter P",
+    "url": "https://profiles.ucalgary.ca/peter-p"
+   }
+  },
+  "LAST": {
+   "Hendrik Kraay": {
+    "name": "Hendrik Kraay",
+    "url": "https://profiles.ucalgary.ca/hendrik-kraay"
+   }
+  },
+  "LATI": {
+   "Craig Maynes": {
+    "name": "Craig Maynes",
+    "url": "https://profiles.ucalgary.ca/craig-maynes"
+   },
+   "Gabriele Roccella": {
+    "name": "Gabriele Roccella",
+    "url": "https://profiles.ucalgary.ca/gabriele-roccella"
+   },
+   "Lesley Annette Bolton": {
+    "name": "Lesley Bolton",
+    "url": "https://profiles.ucalgary.ca/lesley-bolton-0"
+   }
+  },
+  "LAW": {
+   "Allan Edward Ingelson": {
+    "name": "Allan Edward Ingelson",
+    "url": "https://profiles.ucalgary.ca/allan-edward-ingelson"
+   },
+   "Anna-Maria Ruth Hubert": {
+    "name": "Anna-Maria Hubert",
+    "url": "https://profiles.ucalgary.ca/anna-maria-hubert"
+   },
+   "Brian Louis Calliou": {
+    "name": "Brian Louis Calliou",
+    "url": "https://profiles.ucalgary.ca/brian-louis-calliou"
+   },
+   "Bryce Cyril Tingle": {
+    "name": "Bryce Tingle",
+    "url": "https://profiles.ucalgary.ca/bryce-tingle"
+   },
+   "Catherine Anne Brown": {
+    "name": "Catherine Anne Brown",
+    "url": "https://profiles.ucalgary.ca/catherine-anne-brown"
+   },
+   "Dan Wilson": {
+    "name": "Dan Wilson",
+    "url": "https://profiles.ucalgary.ca/dan-wilson"
+   },
+   "Elizabeth Aletta Steyn": {
+    "name": "Elizabeth Steyn",
+    "url": "https://profiles.ucalgary.ca/elizabeth-steyn"
+   },
+   "Emily Buchanan Laidlaw": {
+    "name": "Emily Laidlaw",
+    "url": "https://profiles.ucalgary.ca/emily-laidlaw"
+   },
+   "Evaristus A Oshionebo": {
+    "name": "Evaristus Oshionebo",
+    "url": "https://profiles.ucalgary.ca/evaristus-oshionebo"
+   },
+   "Fenner Leland Stewart": {
+    "name": "Fenner Stewart",
+    "url": "https://profiles.ucalgary.ca/fenner-stewart"
+   },
+   "Haley Michelle Hrymak": {
+    "name": "Haley Hrymak",
+    "url": "https://profiles.ucalgary.ca/haley-hrymak"
+   },
+   "Howard Kislowicz": {
+    "name": "Howard Kislowicz",
+    "url": "https://profiles.ucalgary.ca/howard-kislowicz"
+   },
+   "Jassmine Girgis": {
+    "name": "Jassmine Girgis",
+    "url": "https://profiles.ucalgary.ca/jassmine-girgis"
+   },
+   "Jennifer S Koshan": {
+    "name": "Jennifer Koshan",
+    "url": "https://profiles.ucalgary.ca/jennifer-koshan"
+   },
+   "Kamaal Raza Zaidi": {
+    "name": "Kamaal Zaidi",
+    "url": "https://profiles.ucalgary.ca/kamaal-zaidi"
+   },
+   "Katharina Helen Maier": {
+    "name": "Katharina Maier",
+    "url": "https://profiles.ucalgary.ca/katharina-maier"
+   },
+   "Kellinde Wrightson": {
+    "name": "Kellinde Wrightson",
+    "url": "https://profiles.ucalgary.ca/kellinde-wrightson"
+   },
+   "Kelsey Laine Sitar": {
+    "name": "Kelsey Sitar",
+    "url": "https://profiles.ucalgary.ca/kelsey-sitar"
+   },
+   "Lorian Elise Hardcastle": {
+    "name": "Lorian Hardcastle",
+    "url": "https://profiles.ucalgary.ca/lorian-hardcastle"
+   },
+   "Lyndsay Campbell": {
+    "name": "Lyndsay Campbell",
+    "url": "https://profiles.ucalgary.ca/lyndsay-campbell"
+   },
+   "Martin Z Olszynski": {
+    "name": "Martin Olszynski",
+    "url": "https://profiles.ucalgary.ca/martin-olszynski"
+   },
+   "Maureen Therese Duffy": {
+    "name": "Maureen Duffy",
+    "url": "https://profiles.ucalgary.ca/maureen-duffy"
+   },
+   "Michael James Nesbitt": {
+    "name": "Michael Nesbitt",
+    "url": "https://profiles.ucalgary.ca/michael-nesbitt"
+   },
+   "Michael Peter Ilg": {
+    "name": "Michael Ilg",
+    "url": "https://profiles.ucalgary.ca/michael-ilg"
+   },
+   "Nickie Nikolaou": {
+    "name": "Nickie Nikolaou",
+    "url": "https://profiles.ucalgary.ca/nickie-nikolaou"
+   },
+   "Robert C. Hamilton": {
+    "name": "Robert Hamilton",
+    "url": "https://profiles.ucalgary.ca/robert-hamilton"
+   },
+   "Rüdiger Philipp Tscherning": {
+    "name": "Rüdiger Tscherning",
+    "url": "https://profiles.ucalgary.ca/rudiger-tscherning"
+   },
+   "Sanaa Ahmed": {
+    "name": "Sanaa Ahmed",
+    "url": "https://profiles.ucalgary.ca/sanaa-ahmed"
+   },
+   "Shaun Charles Fluker": {
+    "name": "Shaun Charles Fluker",
+    "url": "https://profiles.ucalgary.ca/shaun-charles-fluker"
+   },
+   "Stephanie E Chipeur": {
+    "name": "Stephanie Chipeur",
+    "url": "https://profiles.ucalgary.ca/stephanie-chipeur"
+   }
+  },
+  "LING": {
+   "Angeliki Athanasopoulou": {
+    "name": "Angeliki Athanasopoulou",
+    "url": "https://profiles.ucalgary.ca/angeliki-athanasopoulou"
+   },
+   "Anna Pletnyova": {
+    "name": "Anna Pletnyova",
+    "url": "https://profiles.ucalgary.ca/anna-pletnyova"
+   },
+   "Darin Mathew Flynn": {
+    "name": "Darin Flynn",
+    "url": "https://profiles.ucalgary.ca/darin-flynn"
+   },
+   "Dennis Ryan Storoshenko": {
+    "name": "Dennis Storoshenko",
+    "url": "https://profiles.ucalgary.ca/dennis-storoshenko"
+   },
+   "Diego Gabriel Krivochen": {
+    "name": "Diego Krivochen",
+    "url": "https://profiles.ucalgary.ca/diego-krivochen"
+   },
+   "Dimitrios Skordos": {
+    "name": "Dimitrios Skordos",
+    "url": "https://profiles.ucalgary.ca/dimitrios-skordos"
+   },
+   "Elena Bratishenko": {
+    "name": "Elena Bratishenko",
+    "url": "https://profiles.ucalgary.ca/elena-bratishenko"
+   },
+   "Stephen Winters": {
+    "name": "Stephen Winters",
+    "url": "https://profiles.ucalgary.ca/stephen-winters"
+   }
+  },
+  "LWFT": {
+   "Brian Louis Calliou": {
+    "name": "Brian Louis Calliou",
+    "url": "https://profiles.ucalgary.ca/brian-louis-calliou"
+   },
+   "Evaristus A Oshionebo": {
+    "name": "Evaristus Oshionebo",
+    "url": "https://profiles.ucalgary.ca/evaristus-oshionebo"
+   },
+   "Kamaal Raza Zaidi": {
+    "name": "Kamaal Zaidi",
+    "url": "https://profiles.ucalgary.ca/kamaal-zaidi"
+   },
+   "Lorian Elise Hardcastle": {
+    "name": "Lorian Hardcastle",
+    "url": "https://profiles.ucalgary.ca/lorian-hardcastle"
+   },
+   "Robert C. Hamilton": {
+    "name": "Robert Hamilton",
+    "url": "https://profiles.ucalgary.ca/robert-hamilton"
+   }
+  },
+  "LWSO": {
+   "Annette Tézli": {
+    "name": "Annette Tézli",
+    "url": "https://profiles.ucalgary.ca/annette-tezli"
+   },
+   "Lucy Victoria Harry": {
+    "name": "Lucy Harry",
+    "url": "https://profiles.ucalgary.ca/lucy-harry"
+   },
+   "Mark Jeffrey Machacek": {
+    "name": "Mark Machacek",
+    "url": "https://profiles.ucalgary.ca/mark-machacek"
+   },
+   "Qian Liu": {
+    "name": "Qian Liu",
+    "url": "https://profiles.ucalgary.ca/qian-liu"
+   },
+   "Ted McCoy": {
+    "name": "Ted McCoy",
+    "url": "https://profiles.ucalgary.ca/ted-mccoy"
+   },
+   "Yvonne Zylan": {
+    "name": "Yvonne Zylan",
+    "url": "https://profiles.ucalgary.ca/yvonne-zylan"
+   }
+  },
+  "MATH": {
+   "Alexander Brudnyi": {
+    "name": "Alexander Brudnyi",
+    "url": "https://profiles.ucalgary.ca/alexander-brudnyi"
+   },
+   "Ayse Deniz Sezer": {
+    "name": "Ayse Sezer",
+    "url": "https://profiles.ucalgary.ca/ayse-sezer"
+   },
+   "Claudia Marie Mahler": {
+    "name": "Claudia Mahler",
+    "url": "https://profiles.ucalgary.ca/claudia-mahler"
+   },
+   "Clifton Lawrence Reesor Cunningham": {
+    "name": "Clifton Cunningham",
+    "url": "https://profiles.ucalgary.ca/clifton-cunningham"
+   },
+   "Cristian Rios": {
+    "name": "Cristian Rios",
+    "url": "https://profiles.ucalgary.ca/cristian-rios"
+   },
+   "Dang Khoa Nguyen": {
+    "name": "Dang Khoa Nguyen",
+    "url": "https://profiles.ucalgary.ca/dang-khoa-nguyen"
+   },
+   "Danika Lipman": {
+    "name": "Danika Lipman",
+    "url": "https://profiles.ucalgary.ca/danika-lipman"
+   },
+   "Elena Braverman": {
+    "name": "Elena Braverman",
+    "url": "https://profiles.ucalgary.ca/elena-braverman"
+   },
+   "Jerrod Manford Smith": {
+    "name": "Jerrod Smith",
+    "url": "https://profiles.ucalgary.ca/jerrod-smith"
+   },
+   "Jinniao Qiu": {
+    "name": "Jinniao Qiu",
+    "url": "https://profiles.ucalgary.ca/jinniao-qiu"
+   },
+   "Kristine E Bauer": {
+    "name": "Kristine Bauer",
+    "url": "https://profiles.ucalgary.ca/kristine-bauer"
+   },
+   "Lauren Aletha DeDieu": {
+    "name": "Lauren DeDieu",
+    "url": "https://profiles.ucalgary.ca/lauren-dedieu"
+   },
+   "Mayada Khalil Shahada": {
+    "name": "Mayada Shahada",
+    "url": "https://profiles.ucalgary.ca/mayada-shahada"
+   },
+   "Mohammed Aiffa": {
+    "name": "Mohammed Aiffa",
+    "url": "https://profiles.ucalgary.ca/mohammed-aiffa"
+   },
+   "Renate Scheidler": {
+    "name": "Renate Scheidler",
+    "url": "https://profiles.ucalgary.ca/renate-scheidler"
+   },
+   "Ryan John Hamilton": {
+    "name": "Ryan Hamilton",
+    "url": "https://profiles.ucalgary.ca/ryan-hamilton"
+   },
+   "Thi Ngoc Dinh": {
+    "name": "Thi Ngoc Dinh",
+    "url": "https://profiles.ucalgary.ca/thi-ngoc-dinh"
+   },
+   "Tracey Jean Balehowsky": {
+    "name": "Tracey Balehowsky",
+    "url": "https://profiles.ucalgary.ca/tracey-balehowsky"
+   },
+   "Wenyuan Liao": {
+    "name": "Wenyuan Liao",
+    "url": "https://profiles.ucalgary.ca/wenyuan-liao"
+   },
+   "Yousry Elsabrouty": {
+    "name": "Yousry Elsabrouty",
+    "url": "https://profiles.ucalgary.ca/yousry-elsabrouty"
+   }
+  },
+  "MDCH": {
+   "Alan Martino": {
+    "name": "Alan Martino",
+    "url": "https://profiles.ucalgary.ca/alan-martino"
+   },
+   "Mingshan Lu": {
+    "name": "Mingshan Lu",
+    "url": "https://profiles.ucalgary.ca/mingshan-lu"
+   }
+  },
+  "MDSC": {
+   "Amy Dawn Johnston": {
+    "name": "Amy Johnston",
+    "url": "https://profiles.ucalgary.ca/amy-johnston"
+   },
+   "Aravind Ganesh": {
+    "name": "Aravind Ganesh",
+    "url": "https://profiles.ucalgary.ca/aravind-ganesh"
+   },
+   "Cassandra Marie Turcotte": {
+    "name": "Cassandra Turcotte",
+    "url": "https://profiles.ucalgary.ca/cassandra-turcotte"
+   },
+   "Constance Li": {
+    "name": "Constance Li",
+    "url": "https://profiles.ucalgary.ca/constance-li"
+   },
+   "Craig N Jenne": {
+    "name": "Craig Jenne",
+    "url": "https://profiles.ucalgary.ca/craig-jenne"
+   },
+   "Deborah Marie Kurrasch": {
+    "name": "Deborah Kurrasch",
+    "url": "https://profiles.ucalgary.ca/deborah-kurrasch"
+   },
+   "Donna Michelle Slater": {
+    "name": "Donna Michelle Slater",
+    "url": "https://profiles.ucalgary.ca/donna-michelle-slater"
+   },
+   "Eugene Krustev": {
+    "name": "Eugene Krustev",
+    "url": "https://profiles.ucalgary.ca/eugene-krustev"
+   },
+   "Jeffrey Allan Biernaskie": {
+    "name": "Jeffrey Biernaskie",
+    "url": "https://profiles.ucalgary.ca/jeffrey-biernaskie"
+   },
+   "Jennifer A. Thompson": {
+    "name": "Jennifer Thompson",
+    "url": "https://profiles.ucalgary.ca/jennifer-thompson"
+   },
+   "Jennifer Ai-Wen Chan": {
+    "name": "Jennifer Chan",
+    "url": "https://profiles.ucalgary.ca/jennifer-chan"
+   },
+   "Jessalyn Kathryn Holodinsky": {
+    "name": "Jessalyn Holodinsky",
+    "url": "https://profiles.ucalgary.ca/jessalyn-holodinsky"
+   },
+   "John James Patrick Kelly": {
+    "name": "John Kelly",
+    "url": "https://profiles.ucalgary.ca/john-kelly"
+   },
+   "Justin Chun": {
+    "name": "Justin Chun",
+    "url": "https://profiles.ucalgary.ca/justin-chun"
+   },
+   "Lemuel Racacho": {
+    "name": "Lemuel Racacho",
+    "url": "https://profiles.ucalgary.ca/lemuel-racacho"
+   },
+   "Li-Fang (Jack) Chu": {
+    "name": "Li-Fang (Jack) Chu",
+    "url": "https://profiles.ucalgary.ca/li-fang-jack-chu"
+   },
+   "Naweed Imam S Syed": {
+    "name": "Naweed Imam Syed",
+    "url": "https://profiles.ucalgary.ca/naweed-imam-syed"
+   },
+   "Nikhil Raghuram": {
+    "name": "Nikhil Raghuram",
+    "url": "https://profiles.ucalgary.ca/nikhil-raghuram"
+   },
+   "Pinaki Bose": {
+    "name": "Pinaki Bose",
+    "url": "https://profiles.ucalgary.ca/pinaki-bose"
+   },
+   "Sandi Dumanski": {
+    "name": "Sandi Dumanski",
+    "url": "https://profiles.ucalgary.ca/sandi-dumanski"
+   },
+   "Sarah Childs": {
+    "name": "Sarah Childs",
+    "url": "https://profiles.ucalgary.ca/sarah-childs"
+   },
+   "Sarah McFarlane": {
+    "name": "Sarah McFarlane",
+    "url": "https://profiles.ucalgary.ca/sarah-mcfarlane"
+   },
+   "Satish Ramnarayan Raj": {
+    "name": "Satish Raj",
+    "url": "https://profiles.ucalgary.ca/satish-raj"
+   },
+   "Stephanie L Borgland": {
+    "name": "Stephanie Borgland",
+    "url": "https://profiles.ucalgary.ca/stephanie-borgland"
+   },
+   "Tamas Revay": {
+    "name": "Tamas Revay",
+    "url": "https://profiles.ucalgary.ca/tamas-revay"
+   },
+   "Yohan Yee": {
+    "name": "Yohan Yee",
+    "url": "https://profiles.ucalgary.ca/yohan-yee"
+   }
+  },
+  "MGST": {
+   "Aaron Nasser": {
+    "name": "Aaron Nasser",
+    "url": "https://profiles.ucalgary.ca/aaron-nasser"
+   },
+   "Alain CM Verbeke": {
+    "name": "Alain Verbeke",
+    "url": "https://profiles.ucalgary.ca/alain-verbeke"
+   },
+   "Alireza Sabouri Bagh Abbas": {
+    "name": "Alireza Sabouri Bagh Abbas",
+    "url": "https://profiles.ucalgary.ca/alireza-sabouri-bagh-abbas"
+   },
+   "Allan Edward Ingelson": {
+    "name": "Allan Edward Ingelson",
+    "url": "https://profiles.ucalgary.ca/allan-edward-ingelson"
+   },
+   "Andrew Frederick Hayes": {
+    "name": "Andrew Hayes",
+    "url": "https://profiles.ucalgary.ca/andrew-hayes"
+   },
+   "Angela Duta": {
+    "name": "Angela Duta",
+    "url": "https://profiles.ucalgary.ca/angela-duta"
+   },
+   "Astrid Louise Hammer Eckstein": {
+    "name": "Astrid Eckstein",
+    "url": "https://profiles.ucalgary.ca/astrid-eckstein"
+   },
+   "Audrey Julia Farrier": {
+    "name": "Audrey Farrier",
+    "url": "https://profiles.ucalgary.ca/audrey-farrier"
+   },
+   "Ayesha Malhotra": {
+    "name": "Ayesha Malhotra",
+    "url": "https://profiles.ucalgary.ca/ayesha-malhotra"
+   },
+   "Chelsea R Willness": {
+    "name": "Chelsea Willness",
+    "url": "https://profiles.ucalgary.ca/chelsea-willness"
+   },
+   "Devin Light": {
+    "name": "Devin Light",
+    "url": "https://profiles.ucalgary.ca/devin-light"
+   },
+   "Giovani Jose Caetano da Silveira": {
+    "name": "Giovani Jose Caetano da Silveira",
+    "url": "https://profiles.ucalgary.ca/giovani-jose-caetano-da-silveira"
+   },
+   "Hossein Piri": {
+    "name": "Hossein Piri",
+    "url": "https://profiles.ucalgary.ca/hossein-piri"
+   },
+   "Houston Peschl": {
+    "name": "Houston Peschl",
+    "url": "https://profiles.ucalgary.ca/houston-peschl"
+   },
+   "Jaclyn Perrot": {
+    "name": "Jaclyn Perrot",
+    "url": "https://profiles.ucalgary.ca/jaclyn-perrot"
+   },
+   "Janice Bodnarchuk Eliasson": {
+    "name": "Janice Bodnarchuk Eliasson",
+    "url": "https://profiles.ucalgary.ca/janice-bodnarchuk-eliasson"
+   },
+   "Justin Weinhardt": {
+    "name": "Justin Weinhardt",
+    "url": "https://profiles.ucalgary.ca/justin-weinhardt"
+   },
+   "Kanwal Bokhari": {
+    "name": "Kanwal Bokhari",
+    "url": "https://profiles.ucalgary.ca/kanwal-bokhari"
+   },
+   "Leighton Robert Patrick Wilks": {
+    "name": "Leighton Wilks",
+    "url": "https://profiles.ucalgary.ca/leighton-wilks"
+   },
+   "Maliheh Mansouri": {
+    "name": "Maliheh Mansouri",
+    "url": "https://profiles.ucalgary.ca/maliheh-mansouri"
+   },
+   "Marco Bijvank": {
+    "name": "Marco Bijvank",
+    "url": "https://profiles.ucalgary.ca/marco-bijvank"
+   },
+   "Martin Halek": {
+    "name": "Martin Halek",
+    "url": "https://profiles.ucalgary.ca/martin-halek"
+   },
+   "Mohammad Keyhani": {
+    "name": "Mohammad Keyhani",
+    "url": "https://profiles.ucalgary.ca/mohammad-keyhani"
+   },
+   "Nick Turner": {
+    "name": "Nick Turner",
+    "url": "https://profiles.ucalgary.ca/nick-turner"
+   },
+   "Norman R Althouse": {
+    "name": "Norman Althouse",
+    "url": "https://profiles.ucalgary.ca/norman-althouse"
+   },
+   "Oleksiy Osiyevskyy": {
+    "name": "Oleksiy Osiyevskyy",
+    "url": "https://profiles.ucalgary.ca/oleksiy-osiyevskyy"
+   },
+   "Olga Petricevic": {
+    "name": "Olga Petricevic",
+    "url": "https://profiles.ucalgary.ca/olga-petricevic"
+   },
+   "Pablo Moran": {
+    "name": "Pablo Moran",
+    "url": "https://profiles.ucalgary.ca/pablo-moran"
+   },
+   "Pengfei Li": {
+    "name": "Pengfei Li",
+    "url": "https://profiles.ucalgary.ca/pengfei-li"
+   },
+   "Peter D Sherer": {
+    "name": "Peter Sherer",
+    "url": "https://profiles.ucalgary.ca/peter-sherer"
+   },
+   "Phil Davidson": {
+    "name": "Phil Davidson",
+    "url": "https://profiles.ucalgary.ca/phil-davidson"
+   },
+   "Ryan Parks": {
+    "name": "Ryan Parks",
+    "url": "https://profiles.ucalgary.ca/ryan-parks"
+   },
+   "Sherry Lynn Weaver": {
+    "name": "Sherry Weaver",
+    "url": "https://profiles.ucalgary.ca/sherry-weaver"
+   },
+   "Thomas A Holloway": {
+    "name": "Thomas Holloway",
+    "url": "https://profiles.ucalgary.ca/thomas-holloway"
+   },
+   "William Chad Saunders": {
+    "name": "William Saunders",
+    "url": "https://profiles.ucalgary.ca/william-saunders"
+   },
+   "Yrjo Juhani Koskinen": {
+    "name": "Yrjo Koskinen",
+    "url": "https://profiles.ucalgary.ca/yrjo-koskinen"
+   }
+  },
+  "MHST": {
+   "Jennifer Eiserman": {
+    "name": "Jennifer Eiserman",
+    "url": "https://profiles.ucalgary.ca/jennifer-eiserman"
+   }
+  },
+  "MKTG": {
+   "Edmund Oliver Gee": {
+    "name": "Edmund Gee",
+    "url": "https://profiles.ucalgary.ca/edmund-gee"
+   },
+   "Jack D Kulchitsky": {
+    "name": "Jack Kulchitsky",
+    "url": "https://profiles.ucalgary.ca/jack-kulchitsky"
+   },
+   "Jack Nickel": {
+    "name": "Jack Nickel",
+    "url": "https://profiles.ucalgary.ca/jack-nickel"
+   },
+   "Mehdi Mourali": {
+    "name": "Mehdi Mourali",
+    "url": "https://profiles.ucalgary.ca/mehdi-mourali"
+   },
+   "Qiao Liu": {
+    "name": "Qiao Liu",
+    "url": "https://profiles.ucalgary.ca/qiao-liu"
+   },
+   "Ruth Ellen Kouril Pogacar": {
+    "name": "Ruth Pogacar",
+    "url": "https://profiles.ucalgary.ca/ruth-pogacar"
+   },
+   "Scott Keith Radford": {
+    "name": "Scott Radford",
+    "url": "https://profiles.ucalgary.ca/scott-radford"
+   }
+  },
+  "MUED": {
+   "Gareth Jones": {
+    "name": "Gareth Jones",
+    "url": "https://profiles.ucalgary.ca/gareth-jones"
+   },
+   "Jani Parsons": {
+    "name": "Jani Parsons",
+    "url": "https://profiles.ucalgary.ca/jani-parsons"
+   }
+  },
+  "MUPF": {
+   "Carsten Owen Rubeling": {
+    "name": "Carsten Rubeling",
+    "url": "https://profiles.ucalgary.ca/carsten-rubeling"
+   },
+   "Christopher Sies": {
+    "name": "Christopher Sies",
+    "url": "https://profiles.ucalgary.ca/christopher-sies"
+   },
+   "Edmond Emil Agopian": {
+    "name": "Edmond Emil Agopian",
+    "url": "https://profiles.ucalgary.ca/edmond-emil-agopian"
+   },
+   "Gareth Jones": {
+    "name": "Gareth Jones",
+    "url": "https://profiles.ucalgary.ca/gareth-jones"
+   },
+   "Jani Parsons": {
+    "name": "Jani Parsons",
+    "url": "https://profiles.ucalgary.ca/jani-parsons"
+   },
+   "Jon Day": {
+    "name": "Jon Day",
+    "url": "https://profiles.ucalgary.ca/jon-day"
+   },
+   "Julie L Harris": {
+    "name": "Julie Harris",
+    "url": "https://profiles.ucalgary.ca/julie-harris"
+   },
+   "Kodi Joel Hutchinson": {
+    "name": "Kodi Hutchinson",
+    "url": "https://profiles.ucalgary.ca/kodi-hutchinson"
+   },
+   "Rodney T Squance": {
+    "name": "Rodney Squance",
+    "url": "https://profiles.ucalgary.ca/rodney-squance"
+   },
+   "Tyler Hornby": {
+    "name": "Tyler Hornby",
+    "url": "https://profiles.ucalgary.ca/tyler-hornby"
+   }
+  },
+  "MUSI": {
+   "Allan Gordon Bell": {
+    "name": "Allan Gordon Bell",
+    "url": "https://profiles.ucalgary.ca/allan-gordon-bell"
+   },
+   "Andre Niklas Wickenheiser": {
+    "name": "Andre Wickenheiser",
+    "url": "https://profiles.ucalgary.ca/andre-wickenheiser"
+   },
+   "Beth Root Sandvoss": {
+    "name": "Beth Root Sandvoss",
+    "url": "https://profiles.ucalgary.ca/beth-root-sandvoss"
+   },
+   "Brett Richard Durocher": {
+    "name": "Brett Durocher",
+    "url": "https://profiles.ucalgary.ca/brett-durocher"
+   },
+   "Carsten Owen Rubeling": {
+    "name": "Carsten Rubeling",
+    "url": "https://profiles.ucalgary.ca/carsten-rubeling"
+   },
+   "Christopher Sies": {
+    "name": "Christopher Sies",
+    "url": "https://profiles.ucalgary.ca/christopher-sies"
+   },
+   "Dean T O'Brien": {
+    "name": "Dean O'Brien",
+    "url": "https://profiles.ucalgary.ca/dean-obrien"
+   },
+   "Edmond Emil Agopian": {
+    "name": "Edmond Emil Agopian",
+    "url": "https://profiles.ucalgary.ca/edmond-emil-agopian"
+   },
+   "Gareth Jones": {
+    "name": "Gareth Jones",
+    "url": "https://profiles.ucalgary.ca/gareth-jones"
+   },
+   "Gwen R Klassen": {
+    "name": "Gwen Klassen",
+    "url": "https://profiles.ucalgary.ca/gwen-klassen"
+   },
+   "Harry Xie": {
+    "name": "Harry Xie",
+    "url": "https://profiles.ucalgary.ca/harry-xie"
+   },
+   "James L Scott": {
+    "name": "James Scott",
+    "url": "https://profiles.ucalgary.ca/james-scott-0"
+   },
+   "Jani Parsons": {
+    "name": "Jani Parsons",
+    "url": "https://profiles.ucalgary.ca/jani-parsons"
+   },
+   "Johanna Sillanpaa": {
+    "name": "Johanna Sillanpaa",
+    "url": "https://profiles.ucalgary.ca/johanna-sillanpaa"
+   },
+   "Jon Day": {
+    "name": "Jon Day",
+    "url": "https://profiles.ucalgary.ca/jon-day"
+   },
+   "Julie L Harris": {
+    "name": "Julie Harris",
+    "url": "https://profiles.ucalgary.ca/julie-harris"
+   },
+   "Kodi Joel Hutchinson": {
+    "name": "Kodi Hutchinson",
+    "url": "https://profiles.ucalgary.ca/kodi-hutchinson"
+   },
+   "Laurie Blanchet": {
+    "name": "Laurie Blanchet",
+    "url": "https://profiles.ucalgary.ca/laurie-blanchet"
+   },
+   "Laurie Matiation": {
+    "name": "Laurie Matiation",
+    "url": "https://profiles.ucalgary.ca/laurie-matiation"
+   },
+   "Lesley Hinger": {
+    "name": "Lesley Hinger",
+    "url": "https://profiles.ucalgary.ca/lesley-hinger"
+   },
+   "Lucie Floren Jones": {
+    "name": "Lucie Jones",
+    "url": "https://profiles.ucalgary.ca/lucie-jones"
+   },
+   "Miriam Joelle Welling": {
+    "name": "Miriam Joelle Welling",
+    "url": "https://profiles.ucalgary.ca/miriam-joelle-welling"
+   },
+   "Neil McVey": {
+    "name": "Neil McVey",
+    "url": "https://profiles.ucalgary.ca/neil-mcvey"
+   },
+   "Nelli Antonio Peruch": {
+    "name": "Nelli Antonio Peruch",
+    "url": "https://profiles.ucalgary.ca/nelli-antonio-peruch"
+   },
+   "Ralph J Maier": {
+    "name": "Ralph Maier",
+    "url": "https://profiles.ucalgary.ca/ralph-maier"
+   },
+   "Rodney T Squance": {
+    "name": "Rodney Squance",
+    "url": "https://profiles.ucalgary.ca/rodney-squance"
+   },
+   "Stanley Climie": {
+    "name": "Stanley Climie",
+    "url": "https://profiles.ucalgary.ca/stanley-climie"
+   },
+   "Tyler Hornby": {
+    "name": "Tyler Hornby",
+    "url": "https://profiles.ucalgary.ca/tyler-hornby"
+   }
+  },
+  "NANS": {
+   "Elmar Josef Prenner": {
+    "name": "Elmar Josef Prenner",
+    "url": "https://profiles.ucalgary.ca/elmar-josef-prenner"
+   },
+   "Simon Trudel": {
+    "name": "Simon Trudel",
+    "url": "https://profiles.ucalgary.ca/simon-trudel"
+   }
+  },
+  "NEUR": {
+   "Corey Flynn": {
+    "name": "Corey Flynn",
+    "url": "https://profiles.ucalgary.ca/corey-flynn"
+   },
+   "Gordon Campbell Teskey": {
+    "name": "Gordon Campbell Teskey",
+    "url": "https://profiles.ucalgary.ca/gordon-campbell-teskey"
+   },
+   "Grant Robert Gordon": {
+    "name": "Grant Robert Gordon",
+    "url": "https://profiles.ucalgary.ca/grant-robert-gordon"
+   },
+   "Nichole Melanie Flynn": {
+    "name": "Nichole Flynn",
+    "url": "https://profiles.ucalgary.ca/nichole-flynn"
+   },
+   "Petronella M Hermann": {
+    "name": "Petronella Hermann",
+    "url": "https://profiles.ucalgary.ca/petronella-hermann"
+   },
+   "Tamara Bodnar": {
+    "name": "Tamara Bodnar",
+    "url": "https://profiles.ucalgary.ca/tamara-bodnar"
+   }
+  },
+  "NRSG": {
+   "Carol Anne Gibbons Kroeker": {
+    "name": "Carol Anne Gibbons Kroeker",
+    "url": "https://profiles.ucalgary.ca/carol-anne-gibbons-kroeker"
+   },
+   "Craig Allan Mueller": {
+    "name": "Craig Mueller",
+    "url": "https://profiles.ucalgary.ca/craig-mueller"
+   },
+   "Jenny Ostrom": {
+    "name": "Jenny Ostrom",
+    "url": "https://profiles.ucalgary.ca/jenny-ostrom"
+   }
+  },
+  "OBHR": {
+   "Astrid Louise Hammer Eckstein": {
+    "name": "Astrid Eckstein",
+    "url": "https://profiles.ucalgary.ca/astrid-eckstein"
+   },
+   "Audrey Julia Farrier": {
+    "name": "Audrey Farrier",
+    "url": "https://profiles.ucalgary.ca/audrey-farrier"
+   },
+   "Chelsea R Willness": {
+    "name": "Chelsea Willness",
+    "url": "https://profiles.ucalgary.ca/chelsea-willness"
+   },
+   "Glenda Reynolds": {
+    "name": "Glenda Reynolds",
+    "url": "https://profiles.ucalgary.ca/glenda-reynolds"
+   },
+   "Julian Norris": {
+    "name": "Julian Norris",
+    "url": "https://profiles.ucalgary.ca/julian-norris"
+   },
+   "Justin Weinhardt": {
+    "name": "Justin Weinhardt",
+    "url": "https://profiles.ucalgary.ca/justin-weinhardt"
+   },
+   "Leighton Robert Patrick Wilks": {
+    "name": "Leighton Wilks",
+    "url": "https://profiles.ucalgary.ca/leighton-wilks"
+   },
+   "Maliheh Mansouri": {
+    "name": "Maliheh Mansouri",
+    "url": "https://profiles.ucalgary.ca/maliheh-mansouri"
+   },
+   "Naor Cohen": {
+    "name": "Naor Cohen",
+    "url": "https://profiles.ucalgary.ca/naor-cohen"
+   },
+   "Peter D Sherer": {
+    "name": "Peter Sherer",
+    "url": "https://profiles.ucalgary.ca/peter-sherer"
+   },
+   "Samantha Jean Dodson": {
+    "name": "Samantha Dodson",
+    "url": "https://profiles.ucalgary.ca/samantha-dodson"
+   },
+   "Sloane Dugan": {
+    "name": "Sloane Dugan",
+    "url": "https://profiles.ucalgary.ca/sloane-dugan"
+   },
+   "Steve Granger": {
+    "name": "Steve Granger",
+    "url": "https://profiles.ucalgary.ca/steve-granger"
+   }
+  },
+  "OPMA": {
+   "Aaron Nasser": {
+    "name": "Aaron Nasser",
+    "url": "https://profiles.ucalgary.ca/aaron-nasser"
+   },
+   "Alireza Sabouri Bagh Abbas": {
+    "name": "Alireza Sabouri Bagh Abbas",
+    "url": "https://profiles.ucalgary.ca/alireza-sabouri-bagh-abbas"
+   },
+   "Brent R Snider": {
+    "name": "Brent Snider",
+    "url": "https://profiles.ucalgary.ca/brent-snider"
+   },
+   "David Roberts": {
+    "name": "David Roberts",
+    "url": "https://profiles.ucalgary.ca/david-roberts"
+   },
+   "Devin Light": {
+    "name": "Devin Light",
+    "url": "https://profiles.ucalgary.ca/devin-light"
+   },
+   "Giovani Jose Caetano da Silveira": {
+    "name": "Giovani Jose Caetano da Silveira",
+    "url": "https://profiles.ucalgary.ca/giovani-jose-caetano-da-silveira"
+   },
+   "Janice Bodnarchuk Eliasson": {
+    "name": "Janice Bodnarchuk Eliasson",
+    "url": "https://profiles.ucalgary.ca/janice-bodnarchuk-eliasson"
+   },
+   "Marco Bijvank": {
+    "name": "Marco Bijvank",
+    "url": "https://profiles.ucalgary.ca/marco-bijvank"
+   },
+   "Osman Alp": {
+    "name": "Osman Alp",
+    "url": "https://profiles.ucalgary.ca/osman-alp"
+   },
+   "Sherry Lynn Weaver": {
+    "name": "Sherry Weaver",
+    "url": "https://profiles.ucalgary.ca/sherry-weaver"
+   },
+   "Yiwen Jin": {
+    "name": "Yiwen Jin",
+    "url": "https://profiles.ucalgary.ca/yiwen-jin"
+   }
+  },
+  "PHEN": {
+   "David Lionel Feder": {
+    "name": "David Lionel Feder",
+    "url": "https://profiles.ucalgary.ca/david-lionel-feder"
+   },
+   "Johnathan Kerr Burchill": {
+    "name": "Johnathan Burchill",
+    "url": "https://profiles.ucalgary.ca/johnathan-burchill"
+   },
+   "Rachid Ouyed": {
+    "name": "Rachid Ouyed",
+    "url": "https://profiles.ucalgary.ca/rachid-ouyed"
+   }
+  },
+  "PHIL": {
+   "Alican Basdemir": {
+    "name": "Alican Basdemir",
+    "url": "https://profiles.ucalgary.ca/alican-basdemir"
+   },
+   "Allen Nabil Habib": {
+    "name": "Allen Habib",
+    "url": "https://profiles.ucalgary.ca/allen-habib"
+   },
+   "Ann Victoria Levey": {
+    "name": "Ann Victoria Levey",
+    "url": "https://profiles.ucalgary.ca/ann-victoria-levey"
+   },
+   "Brandon Eric Beasley": {
+    "name": "Brandon Beasley",
+    "url": "https://profiles.ucalgary.ca/brandon-beasley"
+   },
+   "Brendan Moran": {
+    "name": "Brendan Moran",
+    "url": "https://profiles.ucalgary.ca/brendan-moran"
+   },
+   "C. Kenneth Waters": {
+    "name": "C. Waters",
+    "url": "https://profiles.ucalgary.ca/c-waters"
+   },
+   "Caleb Shawn Hill Lee": {
+    "name": "Caleb Lee",
+    "url": "https://profiles.ucalgary.ca/caleb-lee"
+   },
+   "Charles David Michael Boutland": {
+    "name": "Charles Boutland",
+    "url": "https://profiles.ucalgary.ca/charles-boutland"
+   },
+   "Christopher George Framarin": {
+    "name": "Christopher Framarin",
+    "url": "https://profiles.ucalgary.ca/christopher-framarin"
+   },
+   "David Liebesman": {
+    "name": "David Liebesman",
+    "url": "https://profiles.ucalgary.ca/david-liebesman"
+   },
+   "Elizabeth Mary Rohlman": {
+    "name": "Elizabeth Rohlman",
+    "url": "https://profiles.ucalgary.ca/elizabeth-rohlman"
+   },
+   "Federica Bocchi": {
+    "name": "Federica Bocchi",
+    "url": "https://profiles.ucalgary.ca/federica-bocchi"
+   },
+   "Gillman Glyn Payette": {
+    "name": "Gillman Payette",
+    "url": "https://profiles.ucalgary.ca/gillman-payette"
+   },
+   "Lorraine J Markotic": {
+    "name": "Lorraine Markotic",
+    "url": "https://profiles.ucalgary.ca/lorraine-markotic"
+   },
+   "Mark H Migotti": {
+    "name": "Mark Migotti",
+    "url": "https://profiles.ucalgary.ca/mark-migotti"
+   },
+   "Megan Catherine Delehanty": {
+    "name": "Megan Delehanty",
+    "url": "https://profiles.ucalgary.ca/megan-delehanty"
+   },
+   "Nga Yin (Agnes) Tam": {
+    "name": "Nga Yin (Agnes) Tam",
+    "url": "https://profiles.ucalgary.ca/nga-yin-agnes-tam"
+   },
+   "Nicole M Wyatt": {
+    "name": "Nicole Wyatt",
+    "url": "https://profiles.ucalgary.ca/nicole-wyatt"
+   },
+   "Reid Buchanan": {
+    "name": "Reid Buchanan",
+    "url": "https://profiles.ucalgary.ca/reid-buchanan"
+   },
+   "Richard Zach": {
+    "name": "Richard Zach",
+    "url": "https://profiles.ucalgary.ca/richard-zach"
+   },
+   "Tinu Ruparell": {
+    "name": "Tinu Ruparell",
+    "url": "https://profiles.ucalgary.ca/tinu-ruparell"
+   },
+   "Yoshiki Kobasigawa": {
+    "name": "Yoshiki Kobasigawa",
+    "url": "https://profiles.ucalgary.ca/yoshiki-kobasigawa"
+   }
+  },
+  "PHYS": {
+   "Christoph Simon": {
+    "name": "Christoph Simon",
+    "url": "https://profiles.ucalgary.ca/christoph-simon"
+   },
+   "Christopher M Cully": {
+    "name": "Christopher Cully",
+    "url": "https://profiles.ucalgary.ca/christopher-cully"
+   },
+   "Claudia Gomes da Rocha": {
+    "name": "Claudia Gomes da Rocha",
+    "url": "https://profiles.ucalgary.ca/claudia-gomes-da-rocha"
+   },
+   "Eric F Donovan": {
+    "name": "Eric Donovan",
+    "url": "https://profiles.ucalgary.ca/eric-donovan"
+   },
+   "Jason M.K. Donev": {
+    "name": "Jason Donev",
+    "url": "https://profiles.ucalgary.ca/jason-donev"
+   },
+   "Javier Orlandi": {
+    "name": "Javier Orlandi",
+    "url": "https://profiles.ucalgary.ca/javier-orlandi"
+   },
+   "Jeroen Maarten Stil": {
+    "name": "Jeroen Stil",
+    "url": "https://profiles.ucalgary.ca/jeroen-stil"
+   },
+   "Jo-Anne Catherine Brown": {
+    "name": "Jo-Anne Brown",
+    "url": "https://profiles.ucalgary.ca/jo-anne-brown"
+   },
+   "Joern Davidsen": {
+    "name": "Joern Davidsen",
+    "url": "https://profiles.ucalgary.ca/joern-davidsen"
+   },
+   "Johnathan Kerr Burchill": {
+    "name": "Johnathan Burchill",
+    "url": "https://profiles.ucalgary.ca/johnathan-burchill"
+   },
+   "Laura Mazzino": {
+    "name": "Laura Mazzino",
+    "url": "https://profiles.ucalgary.ca/laura-mazzino"
+   },
+   "Michael E Wieser": {
+    "name": "Michael Wieser",
+    "url": "https://profiles.ucalgary.ca/michael-wieser"
+   },
+   "Nasser Moazzen-Ahmadi": {
+    "name": "Nasser Moazzen-Ahmadi",
+    "url": "https://profiles.ucalgary.ca/nasser-moazzen-ahmadi"
+   },
+   "Paul Barclay": {
+    "name": "Paul Barclay",
+    "url": "https://profiles.ucalgary.ca/paul-barclay"
+   },
+   "Philip Patrick Luke Langill": {
+    "name": "Philip Patrick Luke Langill",
+    "url": "https://profiles.ucalgary.ca/philip-patrick-luke-langill"
+   },
+   "Rachid Ouyed": {
+    "name": "Rachid Ouyed",
+    "url": "https://profiles.ucalgary.ca/rachid-ouyed"
+   },
+   "Sean M A Stotyn": {
+    "name": "Sean Stotyn",
+    "url": "https://profiles.ucalgary.ca/sean-stotyn"
+   },
+   "Shahin Jabbari": {
+    "name": "Shahin Jabbari",
+    "url": "https://profiles.ucalgary.ca/shahin-jabbari"
+   },
+   "Timothy Ganesan Andrew": {
+    "name": "Timothy Andrew",
+    "url": "https://profiles.ucalgary.ca/timothy-andrew"
+   },
+   "Timothy Peter Friesen": {
+    "name": "Timothy Friesen",
+    "url": "https://profiles.ucalgary.ca/timothy-friesen"
+   },
+   "Wenyuan Wang": {
+    "name": "Wenyuan Wang",
+    "url": "https://profiles.ucalgary.ca/wenyuan-wang"
+   },
+   "Xavier Coiteux-Roy": {
+    "name": "Xavier Coiteux-Roy",
+    "url": "https://profiles.ucalgary.ca/xavier-coiteux-roy"
+   }
+  },
+  "PLAN": {
+   "Cecile KOTYK": {
+    "name": "Cecile KOTYK",
+    "url": "https://profiles.ucalgary.ca/cecile-kotyk"
+   }
+  },
+  "PLBI": {
+   "Douglas G Muench": {
+    "name": "Douglas Muench",
+    "url": "https://profiles.ucalgary.ca/douglas-muench"
+   },
+   "Kyla Martine Flanagan": {
+    "name": "Kyla Flanagan",
+    "url": "https://profiles.ucalgary.ca/kyla-flanagan"
+   },
+   "Marcus Samuel": {
+    "name": "Marcus Samuel",
+    "url": "https://profiles.ucalgary.ca/marcus-samuel"
+   },
+   "Peter James Facchini": {
+    "name": "Peter James Facchini",
+    "url": "https://profiles.ucalgary.ca/peter-james-facchini"
+   }
+  },
+  "POLI": {
+   "Antonio Franceschet": {
+    "name": "Antonio Franceschet",
+    "url": "https://profiles.ucalgary.ca/antonio-franceschet"
+   },
+   "Christopher Wagar John Roberts": {
+    "name": "Christopher Roberts",
+    "url": "https://profiles.ucalgary.ca/christopher-roberts"
+   },
+   "Daniel Jacob-Paul Voth": {
+    "name": "Daniel Voth",
+    "url": "https://profiles.ucalgary.ca/daniel-voth"
+   },
+   "Doreen P Barrie": {
+    "name": "Doreen Barrie",
+    "url": "https://profiles.ucalgary.ca/doreen-barrie"
+   },
+   "Elizabeth Good": {
+    "name": "Elizabeth Good",
+    "url": "https://profiles.ucalgary.ca/elizabeth-good"
+   },
+   "Erica Jane Rayment": {
+    "name": "Erica Rayment",
+    "url": "https://profiles.ucalgary.ca/erica-rayment"
+   },
+   "Fraser (Barry) Barry Cooper": {
+    "name": "Fraser (Barry) Cooper",
+    "url": "https://profiles.ucalgary.ca/fraser-barry-cooper"
+   },
+   "Gavin Ian Cameron": {
+    "name": "Gavin Ian Cameron",
+    "url": "https://profiles.ucalgary.ca/gavin-ian-cameron"
+   },
+   "Ian Ross Brodie": {
+    "name": "Ian Brodie",
+    "url": "https://profiles.ucalgary.ca/ian-brodie"
+   },
+   "Jean-Christophe Boucher": {
+    "name": "Jean-Christophe Boucher",
+    "url": "https://profiles.ucalgary.ca/jean-christophe-boucher"
+   },
+   "Kim-Lee G. Tuxhorn": {
+    "name": "Kim-Lee Tuxhorn",
+    "url": "https://profiles.ucalgary.ca/kim-lee-tuxhorn"
+   },
+   "Lisa Young": {
+    "name": "Lisa Young",
+    "url": "https://profiles.ucalgary.ca/lisa-young"
+   },
+   "Mark Maclennan Baron": {
+    "name": "Mark Maclennan Baron",
+    "url": "https://profiles.ucalgary.ca/mark-maclennan-baron"
+   },
+   "Melanee Lynn Thomas": {
+    "name": "Melanee Thomas",
+    "url": "https://profiles.ucalgary.ca/melanee-thomas"
+   },
+   "Mostafa Majidi": {
+    "name": "Mostafa Majidi",
+    "url": "https://profiles.ucalgary.ca/mostafa-majidi"
+   },
+   "Natalya Adam-Rahman": {
+    "name": "Natalya Adam-Rahman",
+    "url": "https://profiles.ucalgary.ca/natalya-adam-rahman"
+   },
+   "Pablo Policzer": {
+    "name": "Pablo Policzer",
+    "url": "https://profiles.ucalgary.ca/pablo-policzer"
+   },
+   "Quentin Holbert": {
+    "name": "Quentin Holbert",
+    "url": "https://profiles.ucalgary.ca/quentin-holbert"
+   },
+   "Richard F Sigurdson": {
+    "name": "Richard Sigurdson",
+    "url": "https://profiles.ucalgary.ca/richard-sigurdson"
+   },
+   "Robert Neil Huebert": {
+    "name": "Robert Neil Huebert",
+    "url": "https://profiles.ucalgary.ca/robert-neil-huebert"
+   },
+   "Susan Franceschet": {
+    "name": "Susan Franceschet",
+    "url": "https://profiles.ucalgary.ca/susan-franceschet"
+   },
+   "Terry Richard Terriff": {
+    "name": "Terry Terriff",
+    "url": "https://profiles.ucalgary.ca/terry-terriff"
+   }
+  },
+  "PPOL": {
+   "Garret Kent Fellows": {
+    "name": "Garret Fellows",
+    "url": "https://profiles.ucalgary.ca/garret-fellows"
+   }
+  },
+  "PSYC": {
+   "Adam T. Murry": {
+    "name": "Adam Murry",
+    "url": "https://profiles.ucalgary.ca/adam-murry"
+   },
+   "Ami Tint": {
+    "name": "Ami Tint",
+    "url": "https://profiles.ucalgary.ca/ami-tint"
+   },
+   "Andrew Frederick Hayes": {
+    "name": "Andrew Hayes",
+    "url": "https://profiles.ucalgary.ca/andrew-hayes"
+   },
+   "Brae Anne McArthur": {
+    "name": "Brae Anne McArthur",
+    "url": "https://profiles.ucalgary.ca/brae-anne-mcarthur"
+   },
+   "Brandy Callahan": {
+    "name": "Brandy Callahan",
+    "url": "https://profiles.ucalgary.ca/brandy-callahan"
+   },
+   "Christine Ann Knight": {
+    "name": "Christine Knight",
+    "url": "https://profiles.ucalgary.ca/christine-knight"
+   },
+   "Christopher R Sears": {
+    "name": "Christopher Sears",
+    "url": "https://profiles.ucalgary.ca/christopher-sears"
+   },
+   "Claire Elizabeth Midgley": {
+    "name": "Claire Midgley",
+    "url": "https://profiles.ucalgary.ca/claire-midgley"
+   },
+   "Daniel Stephen McGrath": {
+    "name": "Daniel McGrath",
+    "url": "https://profiles.ucalgary.ca/daniel-mcgrath"
+   },
+   "David Carson Hodgins": {
+    "name": "David Carson Hodgins",
+    "url": "https://profiles.ucalgary.ca/david-carson-hodgins"
+   },
+   "Derya Sargin": {
+    "name": "Derya Sargin",
+    "url": "https://profiles.ucalgary.ca/derya-sargin"
+   },
+   "Greta Ching Chan": {
+    "name": "Greta Chan",
+    "url": "https://profiles.ucalgary.ca/greta-chan"
+   },
+   "Guy Pelletier": {
+    "name": "Guy Pelletier",
+    "url": "https://profiles.ucalgary.ca/guy-pelletier"
+   },
+   "Ho Kwan Cheung": {
+    "name": "Ho Kwan Cheung",
+    "url": "https://profiles.ucalgary.ca/ho-kwan-cheung"
+   },
+   "Igor Yakovenko": {
+    "name": "Igor Yakovenko",
+    "url": "https://profiles.ucalgary.ca/igor-yakovenko"
+   },
+   "Jackson Jordan Cone": {
+    "name": "Jackson Cone",
+    "url": "https://profiles.ucalgary.ca/jackson-cone"
+   },
+   "James D Cresswell": {
+    "name": "James Cresswell",
+    "url": "https://profiles.ucalgary.ca/james-cresswell"
+   },
+   "James Guy Hillman": {
+    "name": "James Hillman",
+    "url": "https://profiles.ucalgary.ca/james-hillman"
+   },
+   "Jenney Zhu": {
+    "name": "Jenney Zhu",
+    "url": "https://profiles.ucalgary.ca/jenney-zhu"
+   },
+   "Jennifer Lynn Prentice": {
+    "name": "Jennifer Prentice",
+    "url": "https://profiles.ucalgary.ca/jennifer-prentice"
+   },
+   "Julia W. Y. Kam": {
+    "name": "Julia Kam",
+    "url": "https://profiles.ucalgary.ca/julia-kam"
+   },
+   "Kathleen M. Hughes": {
+    "name": "Kathleen Hughes",
+    "url": "https://profiles.ucalgary.ca/kathleen-hughes"
+   },
+   "Kibeom Lee": {
+    "name": "Kibeom Lee",
+    "url": "https://profiles.ucalgary.ca/kibeom-lee"
+   },
+   "Kristin M von Ranson": {
+    "name": "Kristin von Ranson",
+    "url": "https://profiles.ucalgary.ca/kristin-von-ranson"
+   },
+   "Melanie Elizabeth Noel": {
+    "name": "Melanie Noel",
+    "url": "https://profiles.ucalgary.ca/melanie-noel"
+   },
+   "Michael Christopher Antle": {
+    "name": "Michael Christopher Antle",
+    "url": "https://profiles.ucalgary.ca/michael-christopher-antle"
+   },
+   "Nichole Melanie Flynn": {
+    "name": "Nichole Flynn",
+    "url": "https://profiles.ucalgary.ca/nichole-flynn"
+   },
+   "Perri Tutelman": {
+    "name": "Perri Tutelman",
+    "url": "https://profiles.ucalgary.ca/perri-tutelman"
+   },
+   "Richard Henry Dyck": {
+    "name": "Richard Dyck",
+    "url": "https://profiles.ucalgary.ca/richard-dyck"
+   },
+   "Sara May During": {
+    "name": "Sara May During",
+    "url": "https://profiles.ucalgary.ca/sara-may-during"
+   },
+   "Simon Spanswick": {
+    "name": "Simon Spanswick",
+    "url": "https://profiles.ucalgary.ca/simon-spanswick"
+   },
+   "Stephanie Marie Woolridge": {
+    "name": "Stephanie Woolridge",
+    "url": "https://profiles.ucalgary.ca/stephanie-woolridge"
+   },
+   "Susan Annetta Graham": {
+    "name": "Susan Annetta Graham",
+    "url": "https://profiles.ucalgary.ca/susan-annetta-graham"
+   },
+   "Susan D Boon": {
+    "name": "Susan Boon",
+    "url": "https://profiles.ucalgary.ca/susan-boon"
+   },
+   "Tavis Campbell": {
+    "name": "Tavis Campbell",
+    "url": "https://profiles.ucalgary.ca/tavis-campbell"
+   },
+   "Thomas A. O'Neill": {
+    "name": "Thomas O'Neill",
+    "url": "https://profiles.ucalgary.ca/thomas-oneill"
+   }
+  },
+  "QFIN": {
+   "Alexander David": {
+    "name": "Alexander David",
+    "url": "https://profiles.ucalgary.ca/alexander-david"
+   },
+   "Elena Pikulina": {
+    "name": "Elena Pikulina",
+    "url": "https://profiles.ucalgary.ca/elena-pikulina"
+   },
+   "Kyoung Jin Choi": {
+    "name": "Kyoung Jin Choi",
+    "url": "https://profiles.ucalgary.ca/kyoung-jin-choi"
+   },
+   "Miguel Palacios": {
+    "name": "Miguel Palacios",
+    "url": "https://profiles.ucalgary.ca/miguel-palacios"
+   },
+   "Silvio Johannes Enrico Roland Petriconi": {
+    "name": "Silvio Petriconi",
+    "url": "https://profiles.ucalgary.ca/silvio-petriconi"
+   },
+   "Thomas A Holloway": {
+    "name": "Thomas Holloway",
+    "url": "https://profiles.ucalgary.ca/thomas-holloway"
+   },
+   "Wayne John Irvine": {
+    "name": "Wayne John Irvine",
+    "url": "https://profiles.ucalgary.ca/wayne-john-irvine"
+   }
+  },
+  "QUAC": {
+   "Daniel Oblak": {
+    "name": "Daniel Oblak",
+    "url": "https://profiles.ucalgary.ca/daniel-oblak"
+   },
+   "Shabir Barzanjeh": {
+    "name": "Shabir Barzanjeh",
+    "url": "https://profiles.ucalgary.ca/shabir-barzanjeh"
+   },
+   "Shahpoor Moradi": {
+    "name": "Shahpoor Moradi",
+    "url": "https://profiles.ucalgary.ca/shahpoor-moradi"
+   },
+   "Timothy Ganesan Andrew": {
+    "name": "Timothy Andrew",
+    "url": "https://profiles.ucalgary.ca/timothy-andrew"
+   }
+  },
+  "REAL": {
+   "Ed Romanowski": {
+    "name": "Ed Romanowski",
+    "url": "https://profiles.ucalgary.ca/ed-romanowski"
+   },
+   "Irene Naliaka Cheloti": {
+    "name": "Irene Cheloti",
+    "url": "https://profiles.ucalgary.ca/irene-cheloti"
+   },
+   "Jaydan Dean Tait": {
+    "name": "Jaydan Tait",
+    "url": "https://profiles.ucalgary.ca/jaydan-tait"
+   },
+   "Monica Uppal": {
+    "name": "Monica Uppal",
+    "url": "https://profiles.ucalgary.ca/monica-uppal"
+   }
+  },
+  "RELS": {
+   "Carolyn Anne Muessig": {
+    "name": "Carolyn Muessig",
+    "url": "https://profiles.ucalgary.ca/carolyn-muessig"
+   },
+   "Christopher George Framarin": {
+    "name": "Christopher Framarin",
+    "url": "https://profiles.ucalgary.ca/christopher-framarin"
+   },
+   "Elizabeth Mary Rohlman": {
+    "name": "Elizabeth Rohlman",
+    "url": "https://profiles.ucalgary.ca/elizabeth-rohlman"
+   },
+   "George Ferzoco": {
+    "name": "George Ferzoco",
+    "url": "https://profiles.ucalgary.ca/george-ferzoco"
+   },
+   "James Boyd Apple": {
+    "name": "James Apple",
+    "url": "https://profiles.ucalgary.ca/james-apple"
+   },
+   "James Rutherford Hume": {
+    "name": "James Rutherford Hume",
+    "url": "https://profiles.ucalgary.ca/james-rutherford-hume"
+   },
+   "Joy Palacios": {
+    "name": "Joy Palacios",
+    "url": "https://profiles.ucalgary.ca/joy-palacios"
+   },
+   "Mushegh Asatryan": {
+    "name": "Mushegh Asatryan",
+    "url": "https://profiles.ucalgary.ca/mushegh-asatryan"
+   },
+   "Tinu Ruparell": {
+    "name": "Tinu Ruparell",
+    "url": "https://profiles.ucalgary.ca/tinu-ruparell"
+   }
+  },
+  "RMIN": {
+   "Martin Halek": {
+    "name": "Martin Halek",
+    "url": "https://profiles.ucalgary.ca/martin-halek"
+   },
+   "Noreen C Irvine": {
+    "name": "Noreen Irvine",
+    "url": "https://profiles.ucalgary.ca/noreen-irvine"
+   }
+  },
+  "RUSS": {
+   "Hanna Chuchvaha": {
+    "name": "Hanna Chuchvaha",
+    "url": "https://profiles.ucalgary.ca/hanna-chuchvaha"
+   },
+   "Mark Conliffe": {
+    "name": "Mark Conliffe",
+    "url": "https://profiles.ucalgary.ca/mark-conliffe"
+   }
+  },
+  "SCIE": {
+   "Claudia Marie Mahler": {
+    "name": "Claudia Mahler",
+    "url": "https://profiles.ucalgary.ca/claudia-mahler"
+   },
+   "Gwendolyn Gail Blue": {
+    "name": "Gwendolyn Blue",
+    "url": "https://profiles.ucalgary.ca/gwendolyn-blue"
+   },
+   "Jennifer Dawn Adams": {
+    "name": "Jennifer Adams",
+    "url": "https://profiles.ucalgary.ca/jennifer-adams"
+   },
+   "Jo-Anne Catherine Brown": {
+    "name": "Jo-Anne Brown",
+    "url": "https://profiles.ucalgary.ca/jo-anne-brown"
+   },
+   "Kyla Martine Flanagan": {
+    "name": "Kyla Flanagan",
+    "url": "https://profiles.ucalgary.ca/kyla-flanagan"
+   },
+   "Marc Strous": {
+    "name": "Marc Strous",
+    "url": "https://profiles.ucalgary.ca/marc-strous"
+   },
+   "Nancy Roberta Chibry": {
+    "name": "Nancy Roberta Chibry",
+    "url": "https://profiles.ucalgary.ca/nancy-roberta-chibry"
+   },
+   "Nicole Therese Sandblom": {
+    "name": "Nicole Sandblom",
+    "url": "https://profiles.ucalgary.ca/nicole-sandblom"
+   },
+   "Paul Galpern": {
+    "name": "Paul Galpern",
+    "url": "https://profiles.ucalgary.ca/paul-galpern"
+   },
+   "Sytle Medicia Antao": {
+    "name": "Sytle Antao",
+    "url": "https://profiles.ucalgary.ca/sytle-antao"
+   },
+   "Teresa Christine Balser": {
+    "name": "Teresa Balser",
+    "url": "https://profiles.ucalgary.ca/teresa-balser-0"
+   },
+   "Yuen-ying Carpenter": {
+    "name": "Yuen-ying Carpenter",
+    "url": "https://profiles.ucalgary.ca/yuen-ying-carpenter"
+   }
+  },
+  "SCMA": {
+   "Giovani Jose Caetano da Silveira": {
+    "name": "Giovani Jose Caetano da Silveira",
+    "url": "https://profiles.ucalgary.ca/giovani-jose-caetano-da-silveira"
+   },
+   "Hossein Piri": {
+    "name": "Hossein Piri",
+    "url": "https://profiles.ucalgary.ca/hossein-piri"
+   },
+   "Omid Titidezh": {
+    "name": "Omid Titidezh",
+    "url": "https://profiles.ucalgary.ca/omid-titidezh"
+   },
+   "Osman Alp": {
+    "name": "Osman Alp",
+    "url": "https://profiles.ucalgary.ca/osman-alp"
+   }
+  },
+  "SENG": {
+   "Behrouz H Far": {
+    "name": "Behrouz Far",
+    "url": "https://profiles.ucalgary.ca/behrouz-far"
+   },
+   "Diwakar Krishnamurthy": {
+    "name": "Diwakar Krishnamurthy",
+    "url": "https://profiles.ucalgary.ca/diwakar-krishnamurthy"
+   },
+   "Gouri Ginde": {
+    "name": "Gouri Ginde",
+    "url": "https://profiles.ucalgary.ca/gouri-ginde"
+   },
+   "Lorenzo De Carli": {
+    "name": "Lorenzo De Carli",
+    "url": "https://profiles.ucalgary.ca/lorenzo-de-carli"
+   },
+   "Ronnie de Souza Santos": {
+    "name": "Ronnie de Souza Santos",
+    "url": "https://profiles.ucalgary.ca/ronnie-de-souza-santos"
+   },
+   "Steve H Drew": {
+    "name": "Steve Drew",
+    "url": "https://profiles.ucalgary.ca/steve-drew"
+   },
+   "Steve Sutcliffe": {
+    "name": "Steve Sutcliffe",
+    "url": "https://profiles.ucalgary.ca/steve-sutcliffe"
+   }
+  },
+  "SGMA": {
+   "Akhil Bhardwaj": {
+    "name": "Akhil Bhardwaj",
+    "url": "https://profiles.ucalgary.ca/akhil-bhardwaj"
+   },
+   "Alain CM Verbeke": {
+    "name": "Alain Verbeke",
+    "url": "https://profiles.ucalgary.ca/alain-verbeke"
+   },
+   "Alejandro R Rodriguez Munoz": {
+    "name": "Alejandro Rodriguez Munoz",
+    "url": "https://profiles.ucalgary.ca/alejandro-rodriguez-munoz"
+   },
+   "Andrew Johnston": {
+    "name": "Andrew Johnston",
+    "url": "https://profiles.ucalgary.ca/andrew-johnston"
+   },
+   "Astrid Louise Hammer Eckstein": {
+    "name": "Astrid Eckstein",
+    "url": "https://profiles.ucalgary.ca/astrid-eckstein"
+   },
+   "Ayesha Malhotra": {
+    "name": "Ayesha Malhotra",
+    "url": "https://profiles.ucalgary.ca/ayesha-malhotra"
+   },
+   "Cheng Li": {
+    "name": "Cheng Li",
+    "url": "https://profiles.ucalgary.ca/cheng-li"
+   },
+   "Evguenia Iskra": {
+    "name": "Evguenia Iskra",
+    "url": "https://profiles.ucalgary.ca/evguenia-iskra"
+   },
+   "Heechun Kim": {
+    "name": "Heechun Kim",
+    "url": "https://profiles.ucalgary.ca/heechun-kim"
+   },
+   "Houston Peschl": {
+    "name": "Houston Peschl",
+    "url": "https://profiles.ucalgary.ca/houston-peschl"
+   },
+   "James Richard Dewald": {
+    "name": "James Dewald",
+    "url": "https://profiles.ucalgary.ca/james-dewald"
+   },
+   "James Silovs": {
+    "name": "James Silovs",
+    "url": "https://profiles.ucalgary.ca/james-silovs"
+   },
+   "Jane Chamberlin Grove": {
+    "name": "Jane Chamberlin Grove",
+    "url": "https://profiles.ucalgary.ca/jane-chamberlin-grove"
+   },
+   "Liang (Arthur) Li": {
+    "name": "Liang (Arthur) Li",
+    "url": "https://profiles.ucalgary.ca/liang-arthur-li"
+   },
+   "Norman R Althouse": {
+    "name": "Norman Althouse",
+    "url": "https://profiles.ucalgary.ca/norman-althouse"
+   },
+   "Olga Petricevic": {
+    "name": "Olga Petricevic",
+    "url": "https://profiles.ucalgary.ca/olga-petricevic"
+   },
+   "Patrick Nay": {
+    "name": "Patrick Nay",
+    "url": "https://profiles.ucalgary.ca/patrick-nay"
+   },
+   "Pengfei Li": {
+    "name": "Pengfei Li",
+    "url": "https://profiles.ucalgary.ca/pengfei-li"
+   },
+   "Phil Davidson": {
+    "name": "Phil Davidson",
+    "url": "https://profiles.ucalgary.ca/phil-davidson"
+   },
+   "Robert Adolph Schulz": {
+    "name": "Robert Adolph Schulz",
+    "url": "https://profiles.ucalgary.ca/robert-adolph-schulz"
+   },
+   "Ryan Parks": {
+    "name": "Ryan Parks",
+    "url": "https://profiles.ucalgary.ca/ryan-parks"
+   },
+   "Vernon James Jones": {
+    "name": "Vernon James Jones",
+    "url": "https://profiles.ucalgary.ca/vernon-james-jones"
+   }
+  },
+  "SOCI": {
+   "Abdolmohammad Kazemipur": {
+    "name": "Abdolmohammad Kazemipur",
+    "url": "https://profiles.ucalgary.ca/abdolmohammad-kazemipur"
+   },
+   "Alex E Bierman": {
+    "name": "Alex Bierman",
+    "url": "https://profiles.ucalgary.ca/alex-bierman"
+   },
+   "Annette Tézli": {
+    "name": "Annette Tézli",
+    "url": "https://profiles.ucalgary.ca/annette-tezli"
+   },
+   "Ariel Ducey": {
+    "name": "Ariel Ducey",
+    "url": "https://profiles.ucalgary.ca/ariel-ducey"
+   },
+   "Ayesha Mian Akram": {
+    "name": "Ayesha Mian Akram",
+    "url": "https://profiles.ucalgary.ca/ayesha-mian-akram"
+   },
+   "Cora Jane Voyageur": {
+    "name": "Cora Jane Voyageur",
+    "url": "https://profiles.ucalgary.ca/cora-jane-voyageur"
+   },
+   "Dean F Curran": {
+    "name": "Dean Curran",
+    "url": "https://profiles.ucalgary.ca/dean-curran"
+   },
+   "Debadatta Chakraborty": {
+    "name": "Debadatta Chakraborty",
+    "url": "https://profiles.ucalgary.ca/debadatta-chakraborty"
+   },
+   "Gbenga Adejare": {
+    "name": "Gbenga Adejare",
+    "url": "https://profiles.ucalgary.ca/gbenga-adejare"
+   },
+   "Janna Lyn Klostermann": {
+    "name": "Janna Klostermann",
+    "url": "https://profiles.ucalgary.ca/janna-klostermann"
+   },
+   "Joshua Curtis": {
+    "name": "Joshua Curtis",
+    "url": "https://profiles.ucalgary.ca/joshua-curtis"
+   },
+   "Laura Beatriz Montes de Oca Barrera": {
+    "name": "Laura Montes de Oca Barrera",
+    "url": "https://profiles.ucalgary.ca/laura-montes-de-oca-barrera"
+   },
+   "Lucy Victoria Harry": {
+    "name": "Lucy Harry",
+    "url": "https://profiles.ucalgary.ca/lucy-harry"
+   },
+   "Matt Patterson": {
+    "name": "Matt Patterson",
+    "url": "https://profiles.ucalgary.ca/matt-patterson"
+   },
+   "Nazario Robles Bastida": {
+    "name": "Nazario Robles Bastida",
+    "url": "https://profiles.ucalgary.ca/nazario-robles-bastida"
+   },
+   "Nestar John Charles Russell": {
+    "name": "Nestar Russell",
+    "url": "https://profiles.ucalgary.ca/nestar-russell"
+   },
+   "Pallavi Banerjee": {
+    "name": "Pallavi Banerjee",
+    "url": "https://profiles.ucalgary.ca/pallavi-banerjee"
+   },
+   "Stephen Fred Dumas": {
+    "name": "Stephen Fred Dumas",
+    "url": "https://profiles.ucalgary.ca/stephen-fred-dumas"
+   },
+   "Ted McCoy": {
+    "name": "Ted McCoy",
+    "url": "https://profiles.ucalgary.ca/ted-mccoy"
+   },
+   "Veda Hyunjin Kim": {
+    "name": "Veda Hyunjin Kim",
+    "url": "https://profiles.ucalgary.ca/veda-hyunjin-kim"
+   },
+   "Yvonne Zylan": {
+    "name": "Yvonne Zylan",
+    "url": "https://profiles.ucalgary.ca/yvonne-zylan"
+   }
+  },
+  "SOWK": {
+   "Alan McLuckie": {
+    "name": "Alan McLuckie",
+    "url": "https://profiles.ucalgary.ca/alan-mcluckie"
+   },
+   "Beth Elizabeth Archer-Kuhn": {
+    "name": "Beth Archer-Kuhn",
+    "url": "https://profiles.ucalgary.ca/beth-archer-kuhn"
+   },
+   "Bethany Savoy": {
+    "name": "Bethany Savoy",
+    "url": "https://profiles.ucalgary.ca/bethany-savoy"
+   },
+   "Cari Gulbrandsen": {
+    "name": "Cari Gulbrandsen",
+    "url": "https://profiles.ucalgary.ca/cari-gulbrandsen"
+   },
+   "Dora M.Y. Tam": {
+    "name": "Dora M.Y. Tam",
+    "url": "https://profiles.ucalgary.ca/dora-my-tam"
+   },
+   "Roseline (Ajwang') Warria": {
+    "name": "Roseline (Ajwang') Warria",
+    "url": "https://profiles.ucalgary.ca/roseline-ajwang-warria"
+   },
+   "Yahya El-Lahib": {
+    "name": "Yahya El-Lahib",
+    "url": "https://profiles.ucalgary.ca/yahya-el-lahib"
+   }
+  },
+  "SPAN": {
+   "Angela George": {
+    "name": "Angela George",
+    "url": "https://profiles.ucalgary.ca/angela-george"
+   },
+   "Elizabeth Montes Garces": {
+    "name": "Elizabeth Montes Garces",
+    "url": "https://profiles.ucalgary.ca/elizabeth-montes-garces"
+   },
+   "Michael Tadeusz Dabrowski": {
+    "name": "Michael Tadeusz Dabrowski",
+    "url": "https://profiles.ucalgary.ca/michael-tadeusz-dabrowski"
+   },
+   "Nayibe Inocencia Bermudez-Barrios": {
+    "name": "Nayibe Inocencia Bermudez-Barrios",
+    "url": "https://profiles.ucalgary.ca/nayibe-inocencia-bermudez-barrios"
+   }
+  },
+  "STAT": {
+   "Alexander Brudnyi": {
+    "name": "Alexander Brudnyi",
+    "url": "https://profiles.ucalgary.ca/alexander-brudnyi"
+   },
+   "Alexander R. De Leon": {
+    "name": "Alexander De Leon",
+    "url": "https://profiles.ucalgary.ca/alexander-de-leon"
+   },
+   "Ayse Deniz Sezer": {
+    "name": "Ayse Sezer",
+    "url": "https://profiles.ucalgary.ca/ayse-sezer"
+   },
+   "Bingrui Cindy Sun": {
+    "name": "Bingrui Sun",
+    "url": "https://profiles.ucalgary.ca/bingrui-sun"
+   },
+   "Claudia Marie Mahler": {
+    "name": "Claudia Mahler",
+    "url": "https://profiles.ucalgary.ca/claudia-mahler"
+   },
+   "Gemai Chen": {
+    "name": "Gemai Chen",
+    "url": "https://profiles.ucalgary.ca/gemai-chen"
+   },
+   "Haixu Wang": {
+    "name": "Haixu Wang",
+    "url": "https://profiles.ucalgary.ca/haixu-wang"
+   },
+   "Hua Shen": {
+    "name": "Hua Shen",
+    "url": "https://profiles.ucalgary.ca/hua-shen"
+   },
+   "James Stallard": {
+    "name": "James Stallard",
+    "url": "https://profiles.ucalgary.ca/james-stallard"
+   },
+   "Mina Aminghafari": {
+    "name": "Mina Aminghafari",
+    "url": "https://profiles.ucalgary.ca/mina-aminghafari"
+   },
+   "Nancy Roberta Chibry": {
+    "name": "Nancy Roberta Chibry",
+    "url": "https://profiles.ucalgary.ca/nancy-roberta-chibry"
+   },
+   "Placida Dassanayake": {
+    "name": "Placida Dassanayake",
+    "url": "https://profiles.ucalgary.ca/placida-dassanayake"
+   },
+   "Pouria Ramazi": {
+    "name": "Pouria Ramazi",
+    "url": "https://profiles.ucalgary.ca/pouria-ramazi"
+   },
+   "Scott Robison": {
+    "name": "Scott Robison",
+    "url": "https://profiles.ucalgary.ca/scott-robison"
+   },
+   "Xuewen Lu": {
+    "name": "Xuewen Lu",
+    "url": "https://profiles.ucalgary.ca/xuewen-lu"
+   }
+  },
+  "STST": {
+   "David Jay Bercuson": {
+    "name": "David Jay Bercuson",
+    "url": "https://profiles.ucalgary.ca/david-jay-bercuson"
+   },
+   "Gavin Ian Cameron": {
+    "name": "Gavin Ian Cameron",
+    "url": "https://profiles.ucalgary.ca/gavin-ian-cameron"
+   },
+   "Pablo Policzer": {
+    "name": "Pablo Policzer",
+    "url": "https://profiles.ucalgary.ca/pablo-policzer"
+   },
+   "Timothy Stapleton": {
+    "name": "Timothy Stapleton",
+    "url": "https://profiles.ucalgary.ca/timothy-stapleton"
+   }
+  },
+  "SUSE": {
+   "Christine Cao": {
+    "name": "Christine Cao",
+    "url": "https://profiles.ucalgary.ca/christine-cao"
+   },
+   "Jessica Thyme Bekker": {
+    "name": "Jessica Bekker",
+    "url": "https://profiles.ucalgary.ca/jessica-bekker"
+   },
+   "Luis Daniel Virla Alvarado": {
+    "name": "Luis Virla Alvarado",
+    "url": "https://profiles.ucalgary.ca/luis-virla-alvarado"
+   },
+   "Na (Joanna) Zhong": {
+    "name": "Na (Joanna) Zhong",
+    "url": "https://profiles.ucalgary.ca/na-joanna-zhong"
+   },
+   "Poornima Jayasinghe": {
+    "name": "Poornima Jayasinghe",
+    "url": "https://profiles.ucalgary.ca/poornima-jayasinghe"
+   },
+   "Saeid Saidi": {
+    "name": "Saeid Saidi",
+    "url": "https://profiles.ucalgary.ca/saeid-saidi"
+   },
+   "Seiran Heshami": {
+    "name": "Seiran Heshami",
+    "url": "https://profiles.ucalgary.ca/seiran-heshami"
+   },
+   "Sumaya Jamal Nsair": {
+    "name": "Sumaya Nsair",
+    "url": "https://profiles.ucalgary.ca/sumaya-nsair"
+   },
+   "Sylvia Sleep": {
+    "name": "Sylvia Sleep",
+    "url": "https://profiles.ucalgary.ca/sylvia-sleep"
+   },
+   "Zahra Abbasi": {
+    "name": "Zahra Abbasi",
+    "url": "https://profiles.ucalgary.ca/zahra-abbasi"
+   }
+  },
+  "TOUR": {
+   "Corinne Wilkinson": {
+    "name": "Corinne Wilkinson",
+    "url": "https://profiles.ucalgary.ca/corinne-wilkinson"
+   }
+  },
+  "UBST": {
+   "Aaron James Williams": {
+    "name": "Aaron Williams",
+    "url": "https://profiles.ucalgary.ca/aaron-williams"
+   },
+   "Andrew Antin Sedor": {
+    "name": "Andrew Sedor",
+    "url": "https://profiles.ucalgary.ca/andrew-sedor"
+   },
+   "Byron Andrew Miller": {
+    "name": "Byron Andrew Miller",
+    "url": "https://profiles.ucalgary.ca/byron-andrew-miller"
+   },
+   "Eliot M Tretter": {
+    "name": "Eliot Tretter",
+    "url": "https://profiles.ucalgary.ca/eliot-tretter"
+   },
+   "Victoria Veronica Fast": {
+    "name": "Victoria Fast",
+    "url": "https://profiles.ucalgary.ca/victoria-fast"
+   }
+  },
+  "ZOOL": {
+   "Allyson Kate Menzies": {
+    "name": "Allyson Menzies",
+    "url": "https://profiles.ucalgary.ca/allyson-menzies"
+   },
+   "Constance Finney": {
+    "name": "Constance Finney",
+    "url": "https://profiles.ucalgary.ca/constance-finney"
+   },
+   "Corey Flynn": {
+    "name": "Corey Flynn",
+    "url": "https://profiles.ucalgary.ca/corey-flynn"
+   },
+   "Jackie Lebenzon": {
+    "name": "Jackie Lebenzon",
+    "url": "https://profiles.ucalgary.ca/jackie-lebenzon"
+   },
+   "Jessica Madeleine Theodor": {
+    "name": "Jessica Theodor",
+    "url": "https://profiles.ucalgary.ca/jessica-theodor"
+   },
+   "Kelsey Noelle Lucas": {
+    "name": "Kelsey Lucas",
+    "url": "https://profiles.ucalgary.ca/kelsey-lucas"
+   },
+   "Kyla Martine Flanagan": {
+    "name": "Kyla Flanagan",
+    "url": "https://profiles.ucalgary.ca/kyla-flanagan"
+   },
+   "Matt (Mathilakath) M. Vijayan": {
+    "name": "Matt (Mathilakath) Vijayan",
+    "url": "https://profiles.ucalgary.ca/matt-mathilakath-vijayan"
+   },
+   "Willem Carel Wildering": {
+    "name": "Willem Wildering",
+    "url": "https://profiles.ucalgary.ca/willem-wildering"
+   }
+  }
+ }
+}

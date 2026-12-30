@@ -45,6 +45,10 @@ def test_titles_before_a_name_are_not_part_of_it():
     assert fs.name_of("Drew Msimang", "drew-msimang") == "Drew Msimang"
 
 
+def test_pages_that_share_a_first_and_last_name_are_known():
+    assert fs.namesakes(["ann-lee", "ann-beth-lee", "bo-ek", "bo-ek-1", "cy-ray", "help"]) == {"ann-lee", "ann-beth-lee", "bo-ek", "bo-ek-1"}
+
+
 def test_the_business_directory_adds_rooms_and_people_but_no_students():
     ann = {"name": "Ann Lee", "jobs": [{"title": "Professor"}], "url": "a", "source": "profiles"}
     twins = [{**ann, "name": "Bo Ek", "url": u} for u in "bc"]

@@ -10,11 +10,14 @@ cannot be paged through, as robots.txt bars the address that does it. The Haskay
 Kept, where printed: name, titles, units, office, university email and office phone. Never kept: photo, biography, mobile numbers,
 other addresses. Anyone with a student's or other trainee's title is left out: postdocs and medical residents too.
 officeSource: the directory the office came from, where it is not the person's own source.
-Nothing else the app knows of a person is joined to this: no teaching times, pay or awards.
+namesake: another page has the same first and last name, one left out too, so the name alone does not say who it is.
+Nothing else the app knows of a person is joined to this: no teaching times, pay or awards. A course card may open a person's card
+(build_instructor_staff.py), never the other way.
 """
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import instructor_match as im
@@ -93,6 +96,13 @@ def business(people, directory, plans):
     return [*out.values(), *more]
 
 
+def namesakes(slugs):
+    """The slugs whose first and last name another slug has too."""
+    key = {s: (w[0], w[-1]) for s in slugs if len(w := im.words(re.sub(r"-\d+$", "", s))) > 1}
+    count = Counter(key.values())
+    return {s for s, k in key.items() if count[k] > 1}
+
+
 def main(cache, fetch=True):
     cache.mkdir(parents=True, exist_ok=True)
     slugs = im.slugs(get(f"{SITE}/sitemap.xml", cache / "sitemap.xml"))
@@ -101,11 +111,11 @@ def main(cache, fetch=True):
             get(f"{SITE}/{slug}", cache / f"{slug}.html")
             if i % 200 == 0:
                 print(i, flush=True)
-    plans, people = plan_rooms.plans(), []
+    plans, people, shared = plan_rooms.plans(), [], namesakes(slugs)
     pages = [cache / f"{slug}.html" for slug in slugs if (cache / f"{slug}.html").exists()]
     for path in pages:
         if p := from_page(path.read_text(errors="replace"), f"{SITE}/{path.stem}", plans):
-            people.append(p)
+            people.append({**p, **({"namesake": True} if path.stem in shared else {})})
     out = len(pages) - len(people)
     people = business(people, im.haskayne(get(HASKAYNE, cache / "haskayne.html")), plans)
     source = lambda name, url, when: {"name": name, "url": url, "licence": None, "read": when, "made": None}  # noqa: E731

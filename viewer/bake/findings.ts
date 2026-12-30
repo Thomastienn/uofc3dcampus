@@ -1,11 +1,12 @@
 // Offline: data/findings/*.json (scripts/findings.py; schema/findings.ts) -> data/found/: what a card shows of one place, so opening
 // one fetches only its own. <CODE>.json a building, rooms/<CODE>.json its rooms, courses/<SUBJECT>.json its courses with their
-// teachers' offices (data/instructor_offices.json), single research awards (data/awards.json) in their building's file and in campus.json, campus.json the campus and faculties, spots.json AEDs, help phones and street
+// teachers' offices (data/instructor_offices.json) and staff cards (data/instructor_staff.json), single research awards (data/awards.json) in their building's file and in campus.json, campus.json the campus and faculties, spots.json AEDs, help phones and street
 // counts, index.json which of them there are and the map modes' numbers. Shapes: src/findings/found.ts. Run: node bake/findings.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { Finding, FindingSource, FindingsFile } from "../../schema/findings.ts";
 import { instructors, type Section } from "../src/courses/courses.ts";
 import { MODE_KEYS, type Award, type Found, type FoundIndex, type FoundModeName, type Office } from "../src/findings/found.ts";
+import type { Person } from "../src/staff/staff.ts";
 
 /** The data folder, or one given, ending in a slash (src/findings/found.test.ts). */
 const DATA = process.argv[2] ?? new URL("../../data/", import.meta.url).pathname, OUT = DATA + "found/";
@@ -65,6 +66,14 @@ for (const m of Object.keys(modes) as FoundModeName[]) {
 const offices: Record<string, Office> = existsSync(DATA + "instructor_offices.json") ? read("instructor_offices.json") : {};
 if (Object.keys(offices).length) for (const f of list("sections")) for (const s of read(`sections/${f}`).sections as Section[])
   for (const who of instructors(s)) if (offices[who]) (file(`courses/${s.subject}`).offices ??= {})[who] = offices[who];
+
+// the staff card a teacher's name opens, whole, so a tap needs no other file; someone the directory has since dropped is left out
+const cards: Record<string, Record<string, { name: string; url: string }>> = existsSync(DATA + "instructor_staff.json") ? read("instructor_staff.json").people : {};
+const byPage = new Map(Object.keys(cards).length ? (read("staff.json").people as Person[]).map((p) => [`${p.url} ${p.name}`, p]) : []);
+for (const [subject, names] of Object.entries(cards)) for (const [who, { name, url }] of Object.entries(names)) {
+  const p = byPage.get(`${url} ${name}`);
+  if (p) (file(`courses/${subject}`).staff ??= {})[who] = p;
+}
 
 const paid: { sources: Record<string, FindingSource>; awards: Award[] } | null = existsSync(DATA + "awards.json") ? read("awards.json") : null;
 for (const a of paid?.awards ?? []) for (const name of ["campus", ...(a.building ? [a.building] : [])]) {

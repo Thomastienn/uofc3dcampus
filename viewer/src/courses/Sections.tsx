@@ -10,8 +10,10 @@ import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
 import { MapPin } from "lucide-react";
 import { Fragment, useState } from "react";
+import { cardQuery } from "../camera/cardLink";
 import type { Office } from "../findings/found";
 import { OfficeLine } from "../findings/OfficeLine";
+import { personId, type Person } from "../staff/staff";
 import { Guess as Guessed } from "../ui/card/Guess";
 import { size } from "../ui/Header";
 import { ui } from "../ui/store";
@@ -23,7 +25,7 @@ import { guessOf, named, odds, type Guess, type Where } from "./where";
 const STATUS: Record<string, [word: string, color: "green" | "yellow" | "red"]> = { Open: ["Open", "green"], "Wait List": ["Wait list", "yellow"], Closed: ["Closed", "red"] };
 export const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT: "Tutorials", SEM: "Seminars" };
 /** What a teacher's name opens. */
-export const RATE = "Teacher names open a search on Rate My Professors.";
+export const NAMES = "A teacher's name opens their staff directory card where one person fits by name and department, else a search on Rate My Professors.";
 /** Sections shown of a kind before "Show all": a big course has 50 labs. */
 const FEW = 3;
 
@@ -65,11 +67,14 @@ function Place({ kind, g: { at: [best] } }: { kind: string; g: Guess }) {
   );
 }
 
-interface Props { where: Where | null; cleared: string | undefined; today: string; offices: Record<string, Office> | undefined }
+interface Props { where: Where | null; cleared: string | undefined; today: string; offices: Record<string, Office> | undefined; staff: Record<string, Person> | undefined; onPerson: (p: Person) => void }
 
-const teacher = (n: string) => <Link href={rateUrl(n)} isExternalLink color="primary" tooltip={RATE}>{n}</Link>;
-
-function Row({ s, week, cleared, today, offices }: Props & { s: Section; week: string[] }) {
+function Row({ s, week, cleared, today, offices, staff, onPerson }: Props & { s: Section; week: string[] }) {
+  const teacher = (n: string) => {
+    const p = staff?.[n];
+    return p ? <Link href={cardQuery({ card: "person", id: personId(p) })} onClick={(e) => (e.preventDefault(), onPerson(p))}>{n}</Link>
+      : <Link href={rateUrl(n)} isExternalLink color="primary" tooltip="Search Rate My Professors">{n}</Link>;
+  };
   const status = s.seats?.status ?? s.status, [word, color] = STATUS[status ?? ""] ?? [status, "gray" as const], who = instructors(s);
   // a big lab has 16 teachers: only one with an office takes a line
   const rest = who.filter((n) => !offices?.[n]), lines = [aside(s), ...(s.seats ? seatLines(s.seats, cleared, today) : [])].filter(Boolean);
