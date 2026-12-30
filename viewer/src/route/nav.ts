@@ -16,14 +16,15 @@ export interface Prefs { outdoor: number; stairs: number; rooms: number }
 const UP = 4.5, DOWN = 3.5;
 /** Elevator, in seconds: the wait for a car with its doors and getting on and off, then 1 s a metre of ride, and each floor passed is a
  *  stop for someone else (10 s) one time in 4. Side by side, stairs win up to 3 storeys up and 5 down; 2 storeys up, an elevator wins
- *  when it saves over 25 m of walking. WAIT is a guess between two timings: about 32 s from students going one floor (Westmeier-Shuh),
- *  65 to 85 s in a Saskatoon hospital (Shah, cmaj.ca/content/183/18/E1353), both less the ride as priced here. */
+ *  when it saves over 25 m of walking. WAIT is a guess between two timings: about 32 s from students going one floor,
+ *  65 to 85 s in a Saskatoon hospital (both in Shah, cmaj.ca/content/183/18/E1353), each less the ride as priced here. */
 const WAIT = 45, RIDE = 1, STOP = 10, STOP_ODDS = 0.25, STOREY = 4;
 /** Corridor metres a second of climbing or waiting costs: the normal 80 m/min pace. */
 const M_PER_S = 80 / 60;
 
 /** Seconds e takes beyond walking its length, gone from -> to (`fwd`) or back; `car`: a walk into or out of an elevator car.
- *  The wait is paid half on the walk in, half on the walk out, less one stop: the floor you get off at is no stop on the way. */
+ *  The wait is paid half on the walk in, half on the walk out, less one stop: the floor you get off at is no stop on the way.
+ *  A walk through a car with no ride pays it too: the car must be called. */
 export function climb(e: NavEdge, car: boolean, fwd: boolean): number {
   const r = Math.abs(e.rise ?? (e.kind === "stair" || e.kind === "elevator" ? STOREY : 0)), up = (e.rise ?? 1) >= 0 === fwd;
   if (e.kind === "elevator") return r * (RIDE + (STOP_ODDS * STOP) / STOREY);
