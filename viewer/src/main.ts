@@ -322,6 +322,7 @@ bind({
     if (was.view !== "map") cam.go(was.view); // a new route drops back to the map view
   },
   setRoutePrefs: (p, pace, mode) => route.setPrefs(p, pace, mode),
+  goRound: route.goRound,
   setLeaveAt: (at) => route.setLeaveAt(at),
   chooseRoute: (i) => route.choose(i),
   clearPlace,

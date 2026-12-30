@@ -2,7 +2,7 @@
 // The plan, top to bottom: where from and when (a tap changes them; App.tsx picks the start), warnings, the time, length and arrival, the
 // way as a strip (walkthrough/WayStrip.tsx), one "Show me the way" button with the add-stop button beside it (App.tsx searches for the
 // stop), then folded: the steps in words (walkthrough/Steps.tsx), the stops of a route with several, other routes, and Route options
-// (RouteOptions.tsx).
+// (tune/RouteOptions.tsx).
 // On phones the sheet opens down to the first step ([data-peek="open"]) and folds to the time and length (the first [data-peek]).
 import { Button } from "@astryxdesign/core/Button";
 import { DateTimeInput, type ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
@@ -22,7 +22,7 @@ import { Steps } from "./walkthrough/Steps";
 import { WalkCard } from "./walkthrough/WalkCard";
 import { Answer, WayStrip } from "./walkthrough/WayStrip";
 import { ALTERNATIVES, minutes, PRESETS, presetOf } from "./prefs";
-import { RouteOptions } from "./RouteOptions";
+import { RouteOptions } from "./tune/RouteOptions";
 import { MAX_STOPS } from "./tour";
 import { fit } from "../campus/facts/hints";
 import { leaveSay, throughSay } from "../campus/facts/hours/closed";

@@ -3,8 +3,9 @@ import { test } from "node:test";
 import type { NavEdge, NavGraph } from "../../../schema/floorplan";
 import { navigator, type Prefs } from "./nav.ts";
 import { routeOptions, shared } from "./options.ts";
+import { BEST } from "./prefs.ts";
 
-const best: Prefs = { outdoor: 0, stairs: 0, rooms: 0 };
+const best: Prefs = { ...BEST, rooms: 0 };
 const node = (id: string, x: number, z: number, floorId = "F1") =>
   ({ id, floorId, point: [x, z] as [number, number], kind: floorId === "outdoor" ? ("outdoor" as const) : ("corridor" as const) });
 /** A -> B through each middle node, edges as long as they are on the map. */

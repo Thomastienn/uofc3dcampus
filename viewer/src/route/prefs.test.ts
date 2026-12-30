@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { OUTSIDE_MIN } from "./nav.ts";
+import { OUTSIDE_MIN, type Prefs } from "./nav.ts";
 import { BEST, defaultPrefs, fastestOutdoor, harder, ICY, icy, insideSay, minutes, PRESETS, presetOf, presetPrefs, readRoute, roomsSay, savedMode, SLIDER_MAX, SLIP, SLIDER_MIN, stairsSay, toK, toSlider, weatherLean, weatherSay } from "./prefs.ts";
 
 test("sliders: log scale 0 / 200% / 800% at the ends and middle, Never one step past, round-trips on every step", () => {
@@ -18,9 +18,11 @@ test("sliders: log scale 0 / 200% / 800% at the ends and middle, Never one step 
 test("presets are found again from slider values, anything else is custom", () => {
   for (const p of PRESETS) {
     const mode = p.id === "fast" ? "fastest" : "hand"; // Fastest has Best's prefs: its mode tells them apart
-    assert.equal(presetOf({ outdoor: toK(toSlider(p.prefs.outdoor)), stairs: toK(toSlider(p.prefs.stairs)), rooms: toK(toSlider(p.prefs.rooms)) }, mode), p.id);
+    const slid = Object.fromEntries(Object.entries(p.prefs).map(([key, k]) => [key, toK(toSlider(k))])) as unknown as Prefs;
+    assert.equal(presetOf(slid, mode), p.id);
   }
   assert.equal(presetOf({ ...BEST, outdoor: toK(0.3) }), "custom");
+  assert.equal(presetOf({ ...BEST, crossings: toK(0.3) }, "weather"), "custom");
 });
 
 test("labels and alternatives", () => {
@@ -44,11 +46,13 @@ test("labels and alternatives", () => {
 
 test("readRoute: saved Never comes back as Infinity, bad or missing values fall back to the defaults", () => {
   const saved = JSON.stringify({ prefs: { outdoor: toK(0.75), stairs: Infinity, rooms: 2 }, pace: "slow" }); // Infinity saves as null
-  assert.deepEqual(readRoute(() => saved), { prefs: { outdoor: toK(0.75), stairs: Infinity, rooms: toK(0.5) }, pace: "slow" });
+  assert.deepEqual(readRoute(() => saved), { prefs: { ...BEST, outdoor: toK(0.75), stairs: Infinity, rooms: toK(0.5) }, pace: "slow" }); // saved before there were fine tunes
+  const tuned: Prefs = { ...BEST, elevators: Infinity, unproven: toK(-0.5), unlit: toK(0.5) };
+  assert.deepEqual(readRoute(() => JSON.stringify({ prefs: tuned })).prefs, tuned);
   assert.deepEqual(readRoute(() => null), { prefs: BEST, pace: "normal" });
   assert.deepEqual(readRoute(() => "{bad"), { prefs: BEST, pace: "normal" });
   assert.deepEqual(readRoute(() => '{"prefs":{"outdoor":-1,"stairs":"x"},"pace":"toString"}'), { prefs: BEST, pace: "normal" });
-  assert.deepEqual(readRoute(() => '{"prefs":{"outdoor":-0.3,"stairs":-0.3}}').prefs, { ...BEST, outdoor: toK(toSlider(-0.3)) }); // only outdoor goes negative
+  assert.deepEqual(readRoute(() => '{"prefs":{"outdoor":-0.3,"stairs":-0.3}}').prefs, { ...BEST, outdoor: toK(toSlider(-0.3)) }); // stairs never goes negative
   const warm = defaultPrefs(true);
   assert.deepEqual(readRoute(() => null, warm), { prefs: warm, pace: "normal" });
   assert.equal(presetOf(warm), "warm");

@@ -14,7 +14,7 @@ export const COVERED = 0.5;
 const LOOSE = new Set(["dirt", "earth", "grass", "gravel", "ground", "mud", "pebblestone", "sand", "unpaved", "woodchips"]);
 const BUMPY = new Set(["bad", "very_bad", "horrible", "very_horrible", "impassable"]);
 /** Ways people walk along: a kerb on a node shared with a road is in the way of those crossing, not of the road. */
-const WALKWAY = new Set(["footway", "path", "cycleway", "pedestrian", "steps"]);
+export const WALKWAY = new Set(["footway", "path", "cycleway", "pedestrian", "steps"]);
 /** Roads cars drive on: OSM draws the sidewalk beside one as a way of its own. */
 export const CARS = new Set(["primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link", "unclassified", "residential", "service"]);
 
@@ -28,7 +28,7 @@ export function barrier(t: OsmTags | undefined): Barrier | null {
   if (t.kerb === "raised" && t.highway !== "bus_stop") return { grade: "no", why: "raised kerb" };
   return t.wheelchair === "no" ? { grade: "no", why: `${what} a wheelchair cannot use` } : null;
 }
-const rough = (t: OsmTags | undefined) => !!t && t.wheelchair !== "yes" && (LOOSE.has(t.surface) || BUMPY.has(t.smoothness));
+export const rough = (t: OsmTags | undefined) => !!t && t.wheelchair !== "yes" && (LOOSE.has(t.surface) || BUMPY.has(t.smoothness));
 export const covered = (t: OsmTags | undefined) => t?.covered === "yes" || t?.tunnel === "building_passage";
 export const isGate = (n: NavNode) => !!n.osm?.barrier?.includes("gate");
 
@@ -79,7 +79,7 @@ export function grounds(nav: NavGraph, ends: number[][]) {
 }
 
 /** Whether a crossing has traffic signals; undefined when its tags do not say (crossing=marked alone does not). */
-function signals(t: OsmTags): boolean | undefined {
+export function signals(t: OsmTags): boolean | undefined {
   if (t["crossing:signals"]) return t["crossing:signals"] !== "no";
   return t.crossing === "traffic_signals" ? true : ["uncontrolled", "unmarked", "zebra"].includes(t.crossing) ? false : undefined;
 }

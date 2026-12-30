@@ -66,6 +66,8 @@ export interface Actions {
   avoidAhead(): void;
   /** Save route preferences and pace; a route on screen is found again. */
   setRoutePrefs(prefs: Prefs, pace: Pace, mode?: OutdoorMode): void;
+  /** The buildings (ids) the route on screen goes round where there is a way; it is found again. */
+  goRound(around: string[]): void;
   /** Plan to leave at a time (ms), or null for now; a route on screen is found again for it. */
   setLeaveAt(at: number | null): void;
   /** Walk another way offered instead (RouteAlt.i), just this once: the preferences stay. */
