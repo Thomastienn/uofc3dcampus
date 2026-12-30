@@ -63,6 +63,12 @@ test("a level is a third of the term's peak, which a holiday does not set", () =
   assert.deepEqual([0, 10, 50, 130].map((x) => level(x, top)), ["No classes", "Quiet", "Steady", "Busy"]);
 });
 
+test("in the night it is quiet, and the outlook says when that ends", () => {
+  assert.equal(outlook(["Quiet", "Steady", "Busy"], -1), "Quiet now, busier from 8:30");
+  assert.equal(outlook(["Steady", "Steady"], -5), "Quiet now, busier from 8:00");
+  assert.equal(outlook(["Quiet", "Busy"], 30), "Quiet now, and for the rest of the day");
+});
+
 test("the outlook names the next change that holds for an hour", () => {
   const say = (...students: number[]) => outlook(students.map((n) => level(n, 90)), 0);
   assert.equal(say(80, 80, 40, 40), "Busy now, quieter from 9:00");
@@ -71,4 +77,6 @@ test("the outlook names the next change that holds for an hour", () => {
   assert.equal(say(10, 10, 10), "Quiet now, and for the rest of the day");
   assert.equal(say(80, 10), "Busy now, quieter from 8:30");
   assert.equal(outlook(["Busy", "Quiet", "Quiet", "Steady"], 1), "Quiet now, and for the rest of the day"); // what came before does not count
+  assert.equal(say(0, 0, 0), "No classes now, and for the rest of the day");
+  assert.equal(say(0, 10, 10, 40, 40), "No classes now, busier from 9:30"); // a few students are still quiet
 });
