@@ -1,9 +1,9 @@
 {
  "formatVersion": 1,
- "fetched": "2026-12-28",
+ "fetched": "2026-12-30",
  "pages": {
   "https://active-living.ucalgary.ca/about-us/study-spaces": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Treadmill desks (Kinesiology Atrium)": {
      "shape": "text",
@@ -18,7 +18,7 @@
    }
   },
   "https://active-living.ucalgary.ca/facilities/client-services": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "KNA 104": {
      "shape": "room",
@@ -28,7 +28,7 @@
    }
   },
   "https://active-living.ucalgary.ca/facilities/fitness-centres/foothills-campus-fitness-centres": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "1D01": {
      "shape": "text",
@@ -43,7 +43,7 @@
    }
   },
   "https://active-living.ucalgary.ca/memberships-drop/ucalgary-students": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "KNB 155": {
      "shape": "room",
@@ -63,7 +63,7 @@
    }
   },
   "https://active-living.ucalgary.ca/sites/default/files/teams/1/Active%20Living%20Basement%20Floor.pdf": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Racquet Centre": {
      "shape": "text",
@@ -148,7 +148,7 @@
    }
   },
   "https://arctic.ucalgary.ca/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ES 1040": {
      "shape": "room",
@@ -158,7 +158,7 @@
    }
   },
   "https://arts.ucalgary.ca/about/faculty-and-staff/get-help/arts-it/arts-it-afc-lab": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 018": {
      "shape": "room",
@@ -173,7 +173,7 @@
    }
   },
   "https://arts.ucalgary.ca/anthropology-archaeology/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ES 356": {
      "shape": "room",
@@ -188,7 +188,7 @@
    }
   },
   "https://arts.ucalgary.ca/anthropology-archaeology/current-students/undergraduate/student-clubs": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ES 826": {
      "shape": "room",
@@ -198,7 +198,7 @@
    }
   },
   "https://arts.ucalgary.ca/art/about/facilities/integrated-arts-media-labs/facilities": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "AB 659": {
      "shape": "room",
@@ -213,7 +213,7 @@
    }
   },
   "https://arts.ucalgary.ca/calgary-distinguished-writers-program/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 1319": {
      "shape": "room",
@@ -223,7 +223,7 @@
    }
   },
   "https://arts.ucalgary.ca/calgary-institute-humanities/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "BI 588": {
      "shape": "room",
@@ -238,7 +238,7 @@
    }
   },
   "https://arts.ucalgary.ca/centre-military-security-strategic-studies/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 856": {
      "shape": "room",
@@ -253,7 +253,7 @@
    }
   },
   "https://arts.ucalgary.ca/communication-media-film/contact/communication-media-and-film-directory": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 1152": {
      "shape": "room",
@@ -268,7 +268,7 @@
    }
   },
   "https://arts.ucalgary.ca/contacts/contact-us/deans-office-and-business-units": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 1350": {
      "shape": "room",
@@ -283,7 +283,7 @@
    }
   },
   "https://arts.ucalgary.ca/creative-performing-arts/contact/creative-and-performing-arts-directory": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "CHD 100": {
      "shape": "room",
@@ -298,7 +298,7 @@
    }
   },
   "https://arts.ucalgary.ca/creative-performing-arts/theatre-services/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "CHD 100": {
      "shape": "room",
@@ -313,7 +313,7 @@
    }
   },
   "https://arts.ucalgary.ca/current-students/graduate/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 802": {
      "shape": "room",
@@ -328,7 +328,7 @@
    }
   },
   "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program/contact-arts-co-op": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 820": {
      "shape": "room",
@@ -338,7 +338,7 @@
    }
   },
   "https://arts.ucalgary.ca/current-students/undergraduate/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 102": {
      "shape": "room",
@@ -353,7 +353,7 @@
    }
   },
   "https://arts.ucalgary.ca/economics/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 454": {
      "shape": "room",
@@ -368,7 +368,7 @@
    }
   },
   "https://arts.ucalgary.ca/english/contact/english-directory": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 1152": {
      "shape": "room",
@@ -383,7 +383,7 @@
    }
   },
   "https://arts.ucalgary.ca/geography/contact/geography-directory": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ES 356": {
      "shape": "room",
@@ -398,7 +398,7 @@
    }
   },
   "https://arts.ucalgary.ca/history/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 558": {
      "shape": "room",
@@ -413,7 +413,7 @@
    }
   },
   "https://arts.ucalgary.ca/international-indigenous-studies/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 824": {
      "shape": "room",
@@ -428,7 +428,7 @@
    }
   },
   "https://arts.ucalgary.ca/language-research-centre/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "CHD 310": {
      "shape": "room",
@@ -443,7 +443,7 @@
    }
   },
   "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/contact/directory": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 1152": {
      "shape": "room",
@@ -458,7 +458,7 @@
    }
   },
   "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/current-students/undergraduate/student-clubs": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "CHC 209": {
      "shape": "room",
@@ -468,7 +468,7 @@
    }
   },
   "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/french-francophone-studies/home/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "CHC 302": {
      "shape": "room",
@@ -483,7 +483,7 @@
    }
   },
   "https://arts.ucalgary.ca/philosophy/contact/philosophy-directory": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 558": {
      "shape": "room",
@@ -498,7 +498,7 @@
    }
   },
   "https://arts.ucalgary.ca/political-science/contact/political-science-directory": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 454": {
      "shape": "room",
@@ -513,7 +513,7 @@
    }
   },
   "https://arts.ucalgary.ca/psychology-clinic/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "EDC 281": {
      "shape": "room",
@@ -523,7 +523,7 @@
    }
   },
   "https://arts.ucalgary.ca/psychology/contact/psychology-directory": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ES 356": {
      "shape": "room",
@@ -538,7 +538,7 @@
    }
   },
   "https://arts.ucalgary.ca/sociology/contact/sociology-directory": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 454": {
      "shape": "room",
@@ -553,7 +553,7 @@
    }
   },
   "https://calgarysolarcar.ca/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENC 36": {
      "shape": "room",
@@ -563,7 +563,7 @@
    }
   },
   "https://cjsw.com/contact/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MH 312": {
      "shape": "room",
@@ -578,7 +578,7 @@
    }
   },
   "https://csus.club/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MS 130": {
      "shape": "room",
@@ -588,7 +588,7 @@
    }
   },
   "https://cumming.ucalgary.ca/community-pantry": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Foothills Campus Community Pantry": {
      "shape": "text",
@@ -598,7 +598,7 @@
    }
   },
   "https://cumming.ucalgary.ca/sites/default/files/teams/7/Foothills%20Campus%20Washroom%20Map.pdf": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ATM": {
      "shape": "text",
@@ -618,7 +618,7 @@
    }
   },
   "https://cumming.ucalgary.ca/student-advocacy-wellness-hub": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "HSC G740": {
      "shape": "room",
@@ -632,7 +632,7 @@
    "claims": {}
   },
   "https://goodearthcoffeehouse.com/location/uofc-kinesiology/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Good Earth Coffeehouse": {
      "shape": "text",
@@ -642,7 +642,7 @@
    }
   },
   "https://grad.ucalgary.ca/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MT 230": {
      "shape": "room",
@@ -657,7 +657,7 @@
    }
   },
   "https://gsa.ucalgary.ca/contact/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ES 1030": {
      "shape": "room",
@@ -672,7 +672,7 @@
    }
   },
   "https://haskayne.ucalgary.ca/current-students/career-student-experience/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MTH 206": {
      "shape": "room",
@@ -692,7 +692,7 @@
    }
   },
   "https://haskayne.ucalgary.ca/current-students/career-student-experience/student-experience": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MTH 125A": {
      "shape": "room",
@@ -702,7 +702,7 @@
    }
   },
   "https://haskayne.ucalgary.ca/decentralized-finance-laboratory": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SH 134": {
      "shape": "room",
@@ -712,7 +712,7 @@
    }
   },
   "https://haskayne.ucalgary.ca/labs/finance-trading": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MTH 139": {
      "shape": "room",
@@ -722,7 +722,7 @@
    }
   },
   "https://haskayne.ucalgary.ca/research-and-faculty/explore-haskayne-research/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SH 343": {
      "shape": "room",
@@ -732,7 +732,7 @@
    }
   },
   "https://kinesiology.ucalgary.ca/centres/video-performance-analysis": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "KNB 264": {
      "shape": "room",
@@ -742,7 +742,7 @@
    }
   },
   "https://kinesiology.ucalgary.ca/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "KNB 135": {
      "shape": "room",
@@ -777,7 +777,7 @@
    }
   },
   "https://kinesiology.ucalgary.ca/current-students/undergraduates/contacts-help/kinesiology-students-society": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "KNB 153": {
      "shape": "room",
@@ -787,7 +787,7 @@
    }
   },
   "https://kinesiology.ucalgary.ca/future-students/graduates/contacts-help": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "KNB 139B": {
      "shape": "room",
@@ -797,7 +797,7 @@
    }
   },
   "https://law.ucalgary.ca/contacts/deans-office": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MFH 2380": {
      "shape": "room",
@@ -812,7 +812,7 @@
    }
   },
   "https://library.ucalgary.ca/business": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SH 301": {
      "shape": "room",
@@ -822,7 +822,7 @@
    }
   },
   "https://library.ucalgary.ca/doucette": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "EDC 370": {
      "shape": "room",
@@ -832,7 +832,7 @@
    }
   },
   "https://library.ucalgary.ca/gallagher": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ES 170": {
      "shape": "room",
@@ -842,7 +842,7 @@
    }
   },
   "https://library.ucalgary.ca/hours": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SH 301": {
      "shape": "room",
@@ -862,7 +862,7 @@
    }
   },
   "https://library.ucalgary.ca/hours/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Taylor Family Digital Library": {
      "shape": "text",
@@ -872,7 +872,7 @@
    }
   },
   "https://library.ucalgary.ca/hsl/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "HSC 1450": {
      "shape": "room",
@@ -882,7 +882,7 @@
    }
   },
   "https://library.ucalgary.ca/law": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MFH 2340": {
      "shape": "room",
@@ -892,7 +892,7 @@
    }
   },
   "https://library.ucalgary.ca/research-data-centre/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "TFDL 452": {
      "shape": "room",
@@ -907,7 +907,7 @@
    }
   },
   "https://library.ucalgary.ca/services/makerspace": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Lab NEXT is located on the third floor of the TFDL": {
      "shape": "text",
@@ -917,7 +917,7 @@
    }
   },
   "https://news.ucalgary.ca/news/abcs-ucalgary": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "The Landing": {
      "shape": "text",
@@ -927,7 +927,7 @@
    }
   },
   "https://news.ucalgary.ca/news/treadmill-desks-bring-movement-study-spaces": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "expanded to Hunter Student Commons": {
      "shape": "text",
@@ -942,7 +942,7 @@
    }
   },
   "https://nursing.ucalgary.ca/clinical-simulation-learning-centre": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "PF 1213": {
      "shape": "room",
@@ -952,7 +952,7 @@
    }
   },
   "https://nursing.ucalgary.ca/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "PF 2230": {
      "shape": "room",
@@ -962,7 +962,7 @@
    }
   },
   "https://nursing.ucalgary.ca/contacts/get-support/nursing-advancement-team": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "PF 2220": {
      "shape": "room",
@@ -972,7 +972,7 @@
    }
   },
   "https://nursing.ucalgary.ca/contacts/get-support/technology-integrated-learning-team": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "PF 4280": {
      "shape": "room",
@@ -987,7 +987,7 @@
    }
   },
   "https://nursing.ucalgary.ca/contacts/get-support/undergraduate-graduate-programs-office": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "PF 2260": {
      "shape": "room",
@@ -1002,7 +1002,7 @@
    }
   },
   "https://nursing.ucalgary.ca/research/brightfromthestart/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "PF 2250A": {
      "shape": "room",
@@ -1017,7 +1017,7 @@
    }
   },
   "https://nutv.ca/contact/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MH 315": {
      "shape": "room",
@@ -1032,7 +1032,7 @@
    }
   },
   "https://outdoor-centre.ucalgary.ca/climbingbouldering-wall": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "KNB 80": {
      "shape": "room",
@@ -1042,7 +1042,7 @@
    }
   },
   "https://oval.ucalgary.ca/skate-shop": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "The Skate Shop": {
      "shape": "text",
@@ -1052,7 +1052,7 @@
    }
   },
   "https://profiles.ucalgary.ca/node/27394": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MT 820": {
      "shape": "room",
@@ -1062,7 +1062,7 @@
    }
   },
   "https://profiles.ucalgary.ca/node/27462": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "PP 65": {
      "shape": "room",
@@ -1072,7 +1072,7 @@
    }
   },
   "https://research.ucalgary.ca/research-services/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MacKimmie Tower (MT), 6th Floor": {
      "shape": "text",
@@ -1082,7 +1082,7 @@
    }
   },
   "https://sapl.ucalgary.ca/labs/cities": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "PF 2106": {
      "shape": "room",
@@ -1092,7 +1092,7 @@
    }
   },
   "https://sapl.ucalgary.ca/labs/urbanlab": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "PF 3201": {
      "shape": "room",
@@ -1102,7 +1102,7 @@
    }
   },
   "https://sapl.ucalgary.ca/workshopsfacilities-faqs": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "PF 1102": {
      "shape": "room",
@@ -1112,7 +1112,7 @@
    }
   },
   "https://schulich.ucalgary.ca/biomedical/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "CCIT 208": {
      "shape": "room",
@@ -1122,7 +1122,7 @@
    }
   },
   "https://schulich.ucalgary.ca/ceere/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENB 202": {
      "shape": "room",
@@ -1132,7 +1132,7 @@
    }
   },
   "https://schulich.ucalgary.ca/chemical-petroleum/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENB 202": {
      "shape": "room",
@@ -1142,7 +1142,7 @@
    }
   },
   "https://schulich.ucalgary.ca/civil/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENE 231": {
      "shape": "room",
@@ -1152,7 +1152,7 @@
    }
   },
   "https://schulich.ucalgary.ca/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENC 101": {
      "shape": "room",
@@ -1162,7 +1162,7 @@
    }
   },
   "https://schulich.ucalgary.ca/current-students/undergraduate/student-life/clubs-teams": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENC 25": {
      "shape": "room",
@@ -1172,7 +1172,7 @@
    }
   },
   "https://schulich.ucalgary.ca/departments-centres/makerspaces/schulich-maker-week": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENA 03": {
      "shape": "room",
@@ -1212,7 +1212,7 @@
    }
   },
   "https://schulich.ucalgary.ca/electrical-computer/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ICT 402": {
      "shape": "room",
@@ -1222,7 +1222,7 @@
    }
   },
   "https://schulich.ucalgary.ca/geomatics/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENE 231": {
      "shape": "room",
@@ -1232,7 +1232,7 @@
    }
   },
   "https://schulich.ucalgary.ca/geomatics/research/research-facilities": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "CCIT 329": {
      "shape": "room",
@@ -1257,7 +1257,7 @@
    }
   },
   "https://schulich.ucalgary.ca/research/labs-and-tech-support/materials-analysis/instrumentation": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENC 401": {
      "shape": "room",
@@ -1422,7 +1422,7 @@
    }
   },
   "https://schulich.ucalgary.ca/research/makerspaces-labs-tech-support/microsystems-hub/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "CCIT 031": {
      "shape": "room",
@@ -1432,7 +1432,7 @@
    }
   },
   "https://schulich.ucalgary.ca/sustainable-systems/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENE 231": {
      "shape": "room",
@@ -1442,7 +1442,7 @@
    }
   },
   "https://science.ucalgary.ca/about/faculty-office/collections-room": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "BI 540": {
      "shape": "room",
@@ -1457,7 +1457,7 @@
    }
   },
   "https://science.ucalgary.ca/about/faculty-office/collections-room/herbarium": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "BI 13": {
      "shape": "room",
@@ -1467,7 +1467,7 @@
    }
   },
   "https://science.ucalgary.ca/biological-sciences/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "BI 577A": {
      "shape": "room",
@@ -1482,7 +1482,7 @@
    }
   },
   "https://science.ucalgary.ca/chemistry/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SB 605": {
      "shape": "room",
@@ -1497,7 +1497,7 @@
    }
   },
   "https://science.ucalgary.ca/computational-media-design/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ICT 602": {
      "shape": "room",
@@ -1507,7 +1507,7 @@
    }
   },
   "https://science.ucalgary.ca/computer-science/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ICT 602": {
      "shape": "room",
@@ -1522,7 +1522,7 @@
    }
   },
   "https://science.ucalgary.ca/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "BI 540": {
      "shape": "room",
@@ -1547,7 +1547,7 @@
    }
   },
   "https://science.ucalgary.ca/earth/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ES 118": {
      "shape": "room",
@@ -1562,7 +1562,7 @@
    }
   },
   "https://science.ucalgary.ca/mathematics-statistics/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MS 476": {
      "shape": "room",
@@ -1577,7 +1577,7 @@
    }
   },
   "https://science.ucalgary.ca/physics-astronomy/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SB 605": {
      "shape": "room",
@@ -1592,7 +1592,7 @@
    }
   },
   "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/additional-instuments": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SB 033": {
      "shape": "room",
@@ -1632,7 +1632,7 @@
    }
   },
   "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/magnetic-resonance-instumentation": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SB 033": {
      "shape": "room",
@@ -1692,7 +1692,7 @@
    }
   },
   "https://science.ucalgary.ca/research-innovation/core-facilities/chemical-instrumentation-facility/mass-spectrometry-instumentation": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SB 134": {
      "shape": "room",
@@ -1742,7 +1742,7 @@
    }
   },
   "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SA 09": {
      "shape": "room",
@@ -1752,7 +1752,7 @@
    }
   },
   "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops/electronics-shop": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SA 013": {
      "shape": "room",
@@ -1762,7 +1762,7 @@
    }
   },
   "https://science.ucalgary.ca/research-innovation/core-facilities/science-shops/workshop": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SA 07": {
      "shape": "room",
@@ -1772,7 +1772,7 @@
    }
   },
   "https://science.ucalgary.ca/research-innovation/core-facilities/x-ray-crystallography": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SB 328": {
      "shape": "room",
@@ -1787,7 +1787,7 @@
    }
   },
   "https://socialwork.ucalgary.ca/calgary-campus-contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MT 301": {
      "shape": "room",
@@ -1802,7 +1802,7 @@
    }
   },
   "https://su.ucalgary.ca/about/who-we-are/macewan-student-centre/tenants/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Just Chicken": {
      "shape": "text",
@@ -1826,8 +1826,343 @@
     }
    }
   },
+  "https://su.ucalgary.ca/programs-services/funding-awards/academic-awards/": {
+   "read": "2026-12-30",
+   "claims": {
+    "Be returning in the upcoming academic year": {
+     "shape": "text",
+     "before": " of 2.0 or higher). ",
+     "after": ". Have contributed t"
+    },
+    "actively dedicated to the queer community": {
+     "shape": "text",
+     "before": " Calgary undergraduate students who are ",
+     "after": ". Five $2000 scholar"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/funding-awards/hardship-fund/": {
+   "read": "2026-12-30",
+   "claims": {
+    "The SHAF is a fund of last resort": {
+     "shape": "text",
+     "before": "ate financial need. ",
+     "after": " which provides shor"
+    },
+    "available to all undergraduate students": {
+     "shape": "text",
+     "before": "QUALIFY The SHAF is ",
+     "after": " at the University of Calgary "
+    },
+    "at least nine credits (three half courses)": {
+     "shape": "text",
+     "before": "who: Have completed ",
+     "after": ") at the University "
+    },
+    "enrolled in at least one course during the current academic session": {
+     "shape": "text",
+     "before": "ity of Calgary; Are ",
+     "after": ", or are between ses"
+    },
+    "applications for other forms of financial aid": {
+     "shape": "text",
+     "before": "d the submission of ",
+     "after": " including emergency"
+    },
+    "must first fill out an intake form": {
+     "shape": "text",
+     "before": "ng hardship funding ",
+     "after": ", found here . For q"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/funding-awards/super-work/": {
+   "read": "2026-12-30",
+   "claims": {
+    "SUPERWork provides a $1000": {
+     "shape": "money",
+     "before": "UPERWork provides a ",
+     "after": " wage subsidy award "
+    },
+    "pay rate is less than or equal to $15.40": {
+     "shape": "money",
+     "before": "ss than or equal to ",
+     "after": " per hour (position "
+    },
+    "minimum of 30 hours per week to a maximum of 40 hours per week": {
+     "shape": "text",
+     "before": " hours defined as a ",
+     "after": ". Must be employed f"
+    },
+    "minimum of 12 weeks during the months of May to August": {
+     "shape": "text",
+     "before": "t be employed for a ",
+     "after": ". Minimum requiremen"
+    },
+    "taking a minimum of 3 courses": {
+     "shape": "text",
+     "before": "ergraduate student, ",
+     "after": ", and enrolled in fu"
+    },
+    "The application dates and form will be announced at the top of this page": {
+     "shape": "text",
+     "before": "ed) HOW DO I APPLY? ",
+     "after": ". Please refer to th"
+    },
+    "first-come-first-served basis": {
+     "shape": "text",
+     "before": "ally approved on a “",
+     "after": "” until all availabl"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/funding-awards/travel-conference-funding/": {
+   "read": "2026-12-30",
+   "claims": {
+    "up to two (2) SU Conference funds per academic year": {
+     "shape": "text",
+     "before": "eligible to receive ",
+     "after": ", each fund is a max"
+    },
+    "each fund is a maximum of $200.00": {
+     "shape": "money",
+     "before": "und is a maximum of ",
+     "after": ". Unsure if the conf"
+    },
+    "available to all full and part-time undergraduate students": {
+     "shape": "text",
+     "before": "nference Funding is ",
+     "after": " at the University o"
+    },
+    "available on an individual basis only": {
+     "shape": "text",
+     "before": "nt. This funding is ",
+     "after": " (even if you are at"
+    },
+    "first-come, first-served basis until all program funds are expended": {
+     "shape": "text",
+     "before": "s applications on a ",
+     "after": ". Please read the gu"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/student-programs/good-food-box/": {
+   "read": "2026-12-30",
+   "claims": {
+    "Volunteer Services Office in Room 225": {
+     "shape": "room",
+     "before": "ices Office in Room ",
+     "after": ", MacEwan Student Ce"
+    },
+    "Small Box 15-20 lbs. of produce $35.00": {
+     "shape": "money",
+     "before": "all Box 15-20 lbs. of produce ",
+     "after": " Medium Box 25-30 lb"
+    },
+    "Medium Box 25-30 lbs. of produce $40.00": {
+     "shape": "money",
+     "before": "ium Box 25-30 lbs. of produce ",
+     "after": " Large Box 35-40 lbs"
+    },
+    "Large Box 35-40 lbs. of produce $45.00": {
+     "shape": "money",
+     "before": "rge Box 35-40 lbs. of produce ",
+     "after": " BOX MAY INCLUDE ..."
+    },
+    "(MSC 225) between 8:30am – 4:30pm": {
+     "shape": "hours",
+     "before": "e (MSC 225) between ",
+     "after": " weekdays and we wil"
+    },
+    "Cash only": {
+     "shape": "text",
+     "before": " the time of order. ",
+     "after": " . Please Note: Orde"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/student-programs/housing/": {
+   "read": "2026-12-30",
+   "claims": {
+    "partnered with Places4Students": {
+     "shape": "text",
+     "before": "ist. We’ve recently ",
+     "after": " Inc . to provide an"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/student-programs/tutors/": {
+   "read": "2026-12-30",
+   "claims": {
+    "searchable database of independent tutors": {
+     "shape": "text",
+     "before": " SU has developed a ",
+     "after": " that are here to he"
+    },
+    "responsible for arranging payments for your services": {
+     "shape": "text",
+     "before": "G SERVICES? You are ",
+     "after": ". Ensure you establi"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/student-services/food-bank/": {
+   "read": "2026-12-30",
+   "claims": {
+    "Monday, Tuesday, Thursday, Friday: 10:00AM to 4:00PM Wednesday: 10:00AM to 6:00PM Saturday: 10:00AM to 2:00PM": {
+     "shape": "hours",
+     "before": "OURS REGULAR HOURS: ",
+     "after": " Please contact us b"
+    },
+    "or phone to make an appointment to request a hamper": {
+     "shape": "text",
+     "before": "tions. Please email ",
+     "after": ". FOOD HAMPERS Curio"
+    },
+    "with vegetarian options available": {
+     "shape": "text",
+     "before": "y-balanced hampers, ",
+     "after": " for both adults and"
+    },
+    "foodbank@ucalgary.ca": {
+     "shape": "text",
+     "before": "tact us by email at ",
+     "after": " with any questions."
+    },
+    "403-220-8599": {
+     "shape": "text",
+     "before": "bank@ucalgary.ca or ",
+     "after": ". RAMADAN HAMPERS We"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/student-services/student-support-program/": {
+   "read": "2026-12-30",
+   "claims": {
+    "SU Volunteer Services Office (MSC225": {
+     "shape": "room",
+     "before": "Services Office (MSC",
+     "after": ") near the QCentre. "
+    },
+    "open to all undergraduate students": {
+     "shape": "text",
+     "before": "is confidential and ",
+     "after": ". When you attend yo"
+    },
+    "at least 24 hours": {
+     "shape": "text",
+     "before": "st be made at least ",
+     "after": " before the session."
+    },
+    "NOT a counselling or crisis intervention program": {
+     "shape": "text",
+     "before": "ase note the Student Support Program is ",
+     "after": ". The purpose is to "
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/student-services/the-q-centre/": {
+   "read": "2026-12-30",
+   "claims": {
+    "Five $2000": {
+     "shape": "money",
+     "before": "eer community. Five ",
+     "after": " scholarships are aw"
+    },
+    "Five $ scholarships are awarded in the Winter semester": {
+     "shape": "text",
+     "before": "mmunity. Five $2000 ",
+     "after": ". Applicants must be"
+    },
+    "Applications close at 4:00PM": {
+     "shape": "hours",
+     "before": "plications close at ",
+     "after": ", February 1, 2027. APPLY NOW "
+    },
+    "Applications close at 4:00PM, February 1, 2027": {
+     "shape": "date",
+     "before": "ns close at 4:00PM, ",
+     "after": ". APPLY NOW [ 2026-2"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/student-services/volunteer-services/": {
+   "read": "2026-12-30",
+   "claims": {
+    "Main Volunteer Services office Monday to Friday, 9:00am to 4:00pm": {
+     "shape": "hours",
+     "before": "ain Volunteer Services office ",
+     "after": ". Information Centre"
+    },
+    "office is currently open from 8:30am-4:30pm": {
+     "shape": "hours",
+     "before": "currently open from ",
+     "after": " M-F. Please get in "
+    },
+    "Volunteer Programs are open to Undergraduate Students Only": {
+     "shape": "text",
+     "before": "teer opportunities. ",
+     "after": ". CURRENT OPPORTUNIT"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/student-services/volunteer-services/volunteer-programs/": {
+   "read": "2026-12-30",
+   "claims": {
+    "Administrative Volunteer Program volunteers commit to two hours per week": {
+     "shape": "text",
+     "before": "er Services Office. ",
+     "after": " during the academic year (Sep"
+    },
+    "Campus Food Bank volunteers must commit two hours per week": {
+     "shape": "text",
+     "before": "ver leaving campus! ",
+     "after": " throughout the academic year (September to April). Recruitment Time : August to September (sometime"
+    },
+    "Information Centre volunteers must commit two hours per week": {
+     "shape": "text",
+     "before": "is perfect for you! ",
+     "after": " (between 8:30am and"
+    },
+    "Q Centre volunteers must commit two hours per week": {
+     "shape": "text",
+     "before": "aging social media. ",
+     "after": null
+    },
+    "The Volunteer Tax Program takes place during tax season": {
+     "shape": "text",
+     "before": "LUNTEER TAX PROGRAM ",
+     "after": " (February-April). V"
+    },
+    "Refugee Student Program volunteers must commit": {
+     "shape": "text",
+     "before": "iversity community. ",
+     "after": " approximately 10 ho"
+    }
+   }
+  },
+  "https://su.ucalgary.ca/programs-services/students-union-clubs/": {
+   "read": "2026-12-30",
+   "claims": {
+    "Fifteen awards, each valued at $250.00": {
+     "shape": "money",
+     "before": "rds, each valued at ",
+     "after": ", will be awarded th"
+    },
+    "team leadership, sustainable practices, advocacy, and innovation": {
+     "shape": "text",
+     "before": "award excellence in ",
+     "after": ". Fifteen awards, ea"
+    },
+    "The deadline to apply is January 24, 2027": {
+     "shape": "date",
+     "before": "eadline to apply is ",
+     "after": ". For information ab"
+    }
+   }
+  },
   "https://su.ucalgary.ca/wp-content/uploads/2026/08/SU-Clubs-Manual-2026-2027.v.1.2.pdf": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Clubs East Area (MSC 130": {
      "shape": "room",
@@ -1838,11 +2173,26 @@
      "shape": "room",
      "before": "e Clubs Office (MSC ",
      "after": ") no more than three"
+    },
+    "Ten awards, valued at $1,000.00": {
+     "shape": "money",
+     "before": "n awards, valued at ",
+     "after": ", are distributed ea"
+    },
+    "in an executive role for at least one semester": {
+     "shape": "text",
+     "before": "pated in an SU Club ",
+     "after": ". 37 • Must have mad"
+    },
+    "at least one year of full-time study": {
+     "shape": "text",
+     "before": "Must have completed ",
+     "after": " at the University of Calgary at the tim"
     }
    }
   },
   "https://suuofc.campuslabs.ca/engage/organization/kula-ring": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ES 830": {
      "shape": "room",
@@ -1852,7 +2202,7 @@
    }
   },
   "https://suuofc.campuslabs.ca/engage/organization/political-science-association": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 707": {
      "shape": "room",
@@ -1862,7 +2212,7 @@
    }
   },
   "https://suuofc.campuslabs.ca/engage/organization/psychology-undergraduate-students-association": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "EDC 291": {
      "shape": "room",
@@ -1872,7 +2222,7 @@
    }
   },
   "https://suuofc.campuslabs.ca/engage/organization/ucas": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Math Science 369": {
      "shape": "room",
@@ -1882,7 +2232,7 @@
    }
   },
   "https://suuofc.campuslabs.ca/engage/organization/women-in-science-and-engineering": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SA 120": {
      "shape": "room",
@@ -1892,7 +2242,7 @@
    }
   },
   "https://taylorinstitute.ucalgary.ca/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "TI 220": {
      "shape": "room",
@@ -1907,7 +2257,7 @@
    }
   },
   "https://thegauntlet.ca/contact/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MH 319": {
      "shape": "room",
@@ -1917,7 +2267,7 @@
    }
   },
   "https://werklund.ucalgary.ca/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "EDT 1340": {
      "shape": "room",
@@ -1927,7 +2277,7 @@
    }
   },
   "https://werklund.ucalgary.ca/graduate-programs/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "EDT 114": {
      "shape": "room",
@@ -1942,7 +2292,7 @@
    }
   },
   "https://werklund.ucalgary.ca/internationalization/intl-contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "EDT 340": {
      "shape": "room",
@@ -1952,7 +2302,7 @@
    }
   },
   "https://werklund.ucalgary.ca/research/culture-and-care/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "EDT 628": {
      "shape": "room",
@@ -1962,7 +2312,7 @@
    }
   },
   "https://werklund.ucalgary.ca/teaching-learning/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "EDT 330": {
      "shape": "room",
@@ -1977,7 +2327,7 @@
    }
   },
   "https://werklund.ucalgary.ca/undergraduate-programs/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "EDT 230": {
      "shape": "room",
@@ -1992,7 +2342,7 @@
    }
   },
   "https://www.fasaucalgary.ca/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SS 1002": {
      "shape": "room",
@@ -2002,7 +2352,7 @@
    }
   },
   "https://www.messuofc.ca/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENA 133": {
      "shape": "room",
@@ -2012,7 +2362,7 @@
    }
   },
   "https://www.pasa.website/html/contact.html": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "SB 117": {
      "shape": "room",
@@ -2022,7 +2372,7 @@
    }
   },
   "https://www.soar-rockets.ca/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "ENC 38": {
      "shape": "room",
@@ -2032,7 +2382,7 @@
    }
   },
   "https://www.ucalgary.ca/ancillary/food-services": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "A&W": {
      "shape": "text",
@@ -2202,7 +2552,7 @@
    }
   },
   "https://www.ucalgary.ca/ancillary/parking/parking-permits/find-parking": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Hourly Lots : 1, 3, 5, 9, NOR (North Oval), 16, 22, 23, 29, 30, 50, 62, 63, Rundle/Aurora/Kananaskis loops": {
      "shape": "text",
@@ -2247,7 +2597,7 @@
    }
   },
   "https://www.ucalgary.ca/ancillary/parking/parking-permits/parking-rates": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "2026/2027": {
      "shape": "year",
@@ -2367,7 +2717,7 @@
    }
   },
   "https://www.ucalgary.ca/ancillary/residence/current-residents/services/laundry": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "AU-107": {
      "shape": "text",
@@ -2417,7 +2767,7 @@
    }
   },
   "https://www.ucalgary.ca/ancillary/residence/current-residents/services/sensory-friendly-spaces-campus": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 450": {
      "shape": "room",
@@ -2462,7 +2812,7 @@
    }
   },
   "https://www.ucalgary.ca/ancillary/unicard/get-card/get-your-card": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 260": {
      "shape": "room",
@@ -2477,7 +2827,7 @@
    }
   },
   "https://www.ucalgary.ca/azrieli-accelerator/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "AD 100": {
      "shape": "room",
@@ -2487,7 +2837,7 @@
    }
   },
   "https://www.ucalgary.ca/career-personal-development/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 188": {
      "shape": "room",
@@ -2507,7 +2857,7 @@
    }
   },
   "https://www.ucalgary.ca/career-personal-development/programs/student-life/campus-food-hub": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "main floor of Crowsnest Hall": {
      "shape": "text",
@@ -2517,7 +2867,7 @@
    }
   },
   "https://www.ucalgary.ca/commitments": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MT 116": {
      "shape": "room",
@@ -2527,7 +2877,7 @@
    }
   },
   "https://www.ucalgary.ca/downtown-campus/about": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Waves Coffee": {
      "shape": "text",
@@ -2537,7 +2887,7 @@
    }
   },
   "https://www.ucalgary.ca/downtown-campus/student-resources": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "security desk on the main floor of the Downtown Campus": {
      "shape": "text",
@@ -2557,7 +2907,7 @@
    }
   },
   "https://www.ucalgary.ca/international/about-us/contacts": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MT 501": {
      "shape": "room",
@@ -2567,7 +2917,7 @@
    }
   },
   "https://www.ucalgary.ca/labs/language-cognitive-development": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "AD 221": {
      "shape": "room",
@@ -2577,7 +2927,7 @@
    }
   },
   "https://www.ucalgary.ca/labs/language-processing": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "AD 063": {
      "shape": "room",
@@ -2587,7 +2937,7 @@
    }
   },
   "https://www.ucalgary.ca/president/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "AD 100": {
      "shape": "room",
@@ -2597,7 +2947,7 @@
    }
   },
   "https://www.ucalgary.ca/printshop": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "EDT 003": {
      "shape": "room",
@@ -2607,7 +2957,7 @@
    }
   },
   "https://www.ucalgary.ca/printshop/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "EDT 003": {
      "shape": "room",
@@ -2622,7 +2972,7 @@
    }
   },
   "https://www.ucalgary.ca/registrar/contact-and-support": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "HNSC 220": {
      "shape": "room",
@@ -2637,7 +2987,7 @@
    }
   },
   "https://www.ucalgary.ca/registrar/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "HNSC 220": {
      "shape": "room",
@@ -2647,7 +2997,7 @@
    }
   },
   "https://www.ucalgary.ca/retirees-association/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "AB 615": {
      "shape": "room",
@@ -2657,7 +3007,7 @@
    }
   },
   "https://www.ucalgary.ca/risk/environment-health-safety/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "PP 010": {
      "shape": "room",
@@ -2667,7 +3017,7 @@
    }
   },
   "https://www.ucalgary.ca/sexual-violence-support/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 488": {
      "shape": "room",
@@ -2682,7 +3032,7 @@
    }
   },
   "https://www.ucalgary.ca/student-services/access/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 452": {
      "shape": "room",
@@ -2707,7 +3057,7 @@
    }
   },
   "https://www.ucalgary.ca/student-services/access/current-students/academic-accommodations": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 452": {
      "shape": "room",
@@ -2717,7 +3067,7 @@
    }
   },
   "https://www.ucalgary.ca/student-services/contact%20us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 276": {
      "shape": "room",
@@ -2727,7 +3077,7 @@
    }
   },
   "https://www.ucalgary.ca/student-services/faith-spirituality/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 450": {
      "shape": "room",
@@ -2737,7 +3087,7 @@
    }
   },
   "https://www.ucalgary.ca/student-services/iss/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 275": {
      "shape": "room",
@@ -2752,7 +3102,7 @@
    }
   },
   "https://www.ucalgary.ca/student-services/ombuds/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 274": {
      "shape": "room",
@@ -2762,7 +3112,7 @@
    }
   },
   "https://www.ucalgary.ca/student-services/student-success/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "Taylor Family Digital Library (TFDL) 3rd Floor": {
      "shape": "text",
@@ -2777,7 +3127,7 @@
    }
   },
   "https://www.ucalgary.ca/student-services/welcome-centre/resources": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 170": {
      "shape": "room",
@@ -2822,7 +3172,7 @@
    }
   },
   "https://www.ucalgary.ca/student-services/womens-centre/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 482": {
      "shape": "room",
@@ -2837,7 +3187,7 @@
    }
   },
   "https://www.ucalgary.ca/student-services/womens-centre/resources/womens-resource-database/staff-wellness": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MS 265": {
      "shape": "room",
@@ -2852,7 +3202,7 @@
    }
   },
   "https://www.ucalgary.ca/wellness-services": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 370": {
      "shape": "room",
@@ -2862,7 +3212,7 @@
    }
   },
   "https://www.ucalgary.ca/wellness-services/contact": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 370": {
      "shape": "room",
@@ -2872,7 +3222,7 @@
    }
   },
   "https://www.ucalgary.ca/writing-symbols/contact-us": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "claims": {
     "MSC 390Z": {
      "shape": "room",
@@ -2889,237 +3239,368 @@
  },
  "whole": {
   "https://active-living.ucalgary.ca/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "0ec8564e0d6855c3"
   },
+  "https://active-living.ucalgary.ca/about-us/access-and-inclusion": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "22f1b7aacba2a168"
+  },
+  "https://active-living.ucalgary.ca/facilities/olympic-oval": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "7dae24ac702f719e"
+  },
+  "https://active-living.ucalgary.ca/memberships-drop/ucalgary-students": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "e98cc102881967e6"
+  },
   "https://active-living.ucalgary.ca/programs/health-and-fitness/fitness-classes": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "819b6a5e5197906c"
   },
+  "https://arts.ucalgary.ca/creative-performing-arts/news-and-events/school-events/scpa-2026-27-season": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "027f939f9734fcc2"
+  },
   "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-28",
    "hash": "15184955bd19630f"
   },
   "https://arts.ucalgary.ca/current-students/undergraduate/arts-co-operative-education-program/how-apply": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-28",
    "hash": "2ab95bed13f60793"
   },
+  "https://arts.ucalgary.ca/news/five-things-do-ucalgary-writing-symbols-lodge": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "ba26a7bf145bdeff"
+  },
+  "https://asc.ucalgary.ca/visit": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "29ff449de5e3de06"
+  },
   "https://calendar.ucalgary.ca/pages/14b0a9660035452c905201f5032eef8c": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-28",
    "hash": "e5514c595298dcd6"
   },
   "https://calendar.ucalgary.ca/pages/633c7e74e5bd4b48a6822b99fb71be29": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-28",
    "hash": "d867b9f93d6d4bd8"
   },
   "https://calendar.ucalgary.ca/pages/Cazt493siSgzFCLN1fi3": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-28",
    "hash": "6b2872f18c82e91b"
   },
+  "https://discover.ucalgary.ca/portal/landmarks": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "0dac980f388caea8"
+  },
+  "https://discover.ucalgary.ca/portal/thebestofcalgaryUofC1_blog": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "9b5efdde06fc954f"
+  },
   "https://grad.ucalgary.ca/professional-development/wil-and-internships/graduate-students": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-28",
    "hash": "8af47bda485ca05a"
   },
   "https://gsa.ucalgary.ca/resources-fo-tas-and-ras/collective-agreement-information/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "67d97fa924e2d935"
   },
   "https://haskayne.ucalgary.ca/current-students/career-and-student-experience/student-experience/co-operative-education": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-28",
    "hash": "1fdf0d5a9244a8c0"
   },
   "https://haskayne.ucalgary.ca/sites/default/files/teams/16/Co-op-Quick-Start-Guide2026-v2.pdf": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-28",
    "hash": "a3760f9137f89a75"
   },
   "https://libanswers.ucalgary.ca/faq/160279": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "9972fa9fc7b353c1"
   },
   "https://libanswers.ucalgary.ca/faq/204332": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "d67e3d46f914bbe3"
   },
   "https://libanswers.ucalgary.ca/faq/75502": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "3888cda1319a62d7"
   },
+  "https://libguides.ucalgary.ca/c.php?g=255275&p=1703080": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "599363f7a39cdf5d"
+  },
+  "https://libguides.ucalgary.ca/doucette": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "a3657753a9bd3d92"
+  },
+  "https://libguides.ucalgary.ca/guides/avsuites": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "1684567b646ba881"
+  },
+  "https://library.ucalgary.ca/frequently-asked-questions/question/213028": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "0a1e4e1e330da893"
+  },
   "https://library.ucalgary.ca/services/bookings": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "d994f33153763d79"
   },
   "https://library.ucalgary.ca/services/labnext": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "4c46a5fa5be9699b"
   },
+  "https://nickle.ucalgary.ca/visit": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "91fee27d54740f93"
+  },
   "https://outdoor-centre.ucalgary.ca/climbingbouldering-wall": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "c28a324a0b001fe1"
   },
   "https://outdoor-centre.ucalgary.ca/gear-rentals": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "d55a049e6d371a68"
   },
   "https://oval.ucalgary.ca/skate-shop/rentals": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "78071e411b4d267a"
   },
   "https://oval.ucalgary.ca/skate-shop/services": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "6df1bc9d138f98c4"
   },
+  "https://schulich.libguides.com/m2z/facilities/ddlab": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "d5ff4c9d372040d9"
+  },
+  "https://schulich.libguides.com/m2z/facilities/hq": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "3dea24f442368ba0"
+  },
+  "https://schulich.libguides.com/m2z/facilities/music": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "ce2334a791450796"
+  },
+  "https://schulich.libguides.com/m2z/general-access-training": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "1dff1dd4eb1a099a"
+  },
   "https://schulich.ucalgary.ca/current-students/engineering-career-centre/undergraduate-students": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-28",
    "hash": "a62f2240c515b47d"
   },
+  "https://science.ucalgary.ca/about/faculty-office/collections-room": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "f6d9542b1ca897fc"
+  },
   "https://science.ucalgary.ca/current-students/science-career-centre/professional-graduate-student-information": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-28",
    "hash": "59cb8013f0ab010e"
   },
   "https://science.ucalgary.ca/current-students/science-career-centre/undergraduate-student-information": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-28",
    "hash": "075eaaca487dcc1c"
   },
+  "https://science.ucalgary.ca/current-students/undergraduate/student-experience/science-collaborative-space": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "2900ce5c64995ed6"
+  },
   "https://shop.ucalgary.ca/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "656bf87255aff082"
   },
   "https://sport-med.ucalgary.ca/clinics/ascc": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "d09cfc8fce19cb50"
   },
   "https://sport-med.ucalgary.ca/services/massage-therapy": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "37aaed372e0ef4a7"
   },
   "https://sport-med.ucalgary.ca/services/physiotherapy": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "1df2994faed9ba91"
   },
   "https://su.ucalgary.ca/about/who-we-are/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "4797a7e0ec856f2b"
   },
+  "https://su.ucalgary.ca/advocacy/generalresources/": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "0450c39c2816fad6"
+  },
+  "https://su.ucalgary.ca/programs-services/student-programs/volunteer-tax-program/": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "5468b845f2320973"
+  },
   "https://su.ucalgary.ca/programs-services/student-services/bound-copied/": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "c846e1fee501e26d"
   },
   "https://su.ucalgary.ca/programs-services/student-services/stor": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "8632d23a4a734e14"
   },
   "https://taylorinstitute.ucalgary.ca/resources/teaching-assistants": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "2e21c2f0abe24f26"
   },
+  "https://ucalgary.ca/news/home-base-new-students-first-year-lounge-opens-international-house": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "647ac2a287f396f0"
+  },
   "https://ucalgary.ca/student-services/student-success": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "243f5154e6be03bb"
   },
+  "https://ucalgary.ca/student-services/womens-centre/about-us/our-space": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "fcb32d3b9b52432c"
+  },
   "https://vet.ucalgary.ca/news/lab-next-opens-scholars-taylor-family-digital-library": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "936517a5b34cf79b"
   },
+  "https://werklund.ucalgary.ca/sites/default/files/teams/16/New%20Student%20FAQ%202026_0.pdf": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "e23dd6e548dcbd2d"
+  },
   "https://workrooms.ucalgary.ca/reserve/equipment/tfdl": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "479313b0024c2135"
   },
   "https://www.ucalgary.ca/ancillary/unicard": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "86623c3536519086"
   },
+  "https://www.ucalgary.ca/commitments/get-involved/campus-community-garden": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "f28efdb746e1283d"
+  },
   "https://www.ucalgary.ca/convocation": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "cc72cca0e20323c5"
   },
+  "https://www.ucalgary.ca/current-students/food-security": {
+   "read": "2026-12-29",
+   "of": "2026-12-29",
+   "hash": "6af5c8ad1973b69a"
+  },
   "https://www.ucalgary.ca/printshop/students": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "29d77906820c2a4c"
   },
   "https://www.ucalgary.ca/registrar/contact-and-support": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "4a214b213abbded3"
   },
   "https://www.ucalgary.ca/registrar/finances/financial-aid": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "86b19bbaf54df6a6"
   },
   "https://www.ucalgary.ca/risk/campus-security/your-safety/safewalk": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "2569f420dddfc555"
   },
   "https://www.ucalgary.ca/student-services/access": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "901e2e78bfed9344"
   },
   "https://www.ucalgary.ca/student-services/ombuds": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "39a32a6fdd1285e2"
   },
   "https://www.ucalgary.ca/student-services/student-success/advising": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "0cdbf64d5b56144f"
   },
   "https://www.ucalgary.ca/student-services/student-success/writing-support": {
    "read": "2026-12-28",
    "of": "2026-12-26",
-   "hash": "c40767164f97a3f5"
+   "hash": "c40767164f97a3f5",
+   "gone": "2026-12-30"
   },
   "https://www.ucalgary.ca/student-services/womens-centre": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "849429095490f181"
   },
   "https://www.ucalgary.ca/wellness-services": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "58e478fbf0e3e963"
   },
   "https://www.ucalgary.ca/wellness-services/services/medical-services": {
-   "read": "2026-12-28",
+   "read": "2026-12-30",
    "of": "2026-12-26",
    "hash": "9cb9e6f13a718528"
   }

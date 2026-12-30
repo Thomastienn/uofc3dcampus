@@ -1,0 +1,118 @@
+{
+ "about": "The Students' Union's own funds and awards, which the Registrar's list lacks. scripts/fetch_student_awards.py joins them to data/student_awards.json, with --offline too. Its fields, but: closes is the day as printed; claims: page -> what it prints, 'label|text' as scripts/page_facts.py claim() takes it. The text of a price or day is also in the fields, where a new one the page has takes its place. The first page is the award's own. No staff member's name or email.",
+ "read": "2026-12-30",
+ "awards": [
+  {
+   "id": "su-student-hardship-assistance-fund",
+   "name": "Student Hardship Assistance Fund",
+   "value": "",
+   "about": [
+    "A fund of last resort: short-term help with an unexpected money problem, so that you can stay enrolled.",
+    "For undergraduates who have completed at least nine credits (three half courses) here and are enrolled in at least one course, now or in the next session.",
+    "You must have applied for other financial aid first, the university's emergency funding included.",
+    "The page does not say how much it pays."
+   ],
+   "apply": "Fill out the intake form on the fund's page",
+   "claims": {
+    "https://su.ucalgary.ca/programs-services/funding-awards/hardship-fund/": [
+     "The SHAF is a fund of last resort", "at least nine credits (three half courses)", "enrolled in at least one course during the current academic session",
+     "applications for other forms of financial aid", "must first fill out an intake form"
+    ]
+   }
+  },
+  {
+   "id": "su-superwork",
+   "name": "SUPERWork (Student's Union Program for Education Related Work)",
+   "value": "$1000",
+   "about": [
+    "A wage subsidy for a summer job related to your degree that pays $15.40 an hour or less, or nothing.",
+    "The job is full time, 30 to 40 hours a week, for at least 12 weeks between May and August.",
+    "For full-time undergraduates taking at least 3 courses, who are also enrolled full time in the coming fall.",
+    "First come, first served, until the money is used up."
+   ],
+   "type": ["Award"],
+   "apply": "The Students' Union gives the dates and the form at the top of the program's page",
+   "claims": {
+    "https://su.ucalgary.ca/programs-services/funding-awards/super-work/": [
+     "SUPERWork provides a |$1000", "pay rate is less than or equal to |$15.40", "minimum of 30 hours per week to a maximum of 40 hours per week",
+     "minimum of 12 weeks during the months of May to August", "taking a minimum of 3 courses", "The application dates and form will be announced at the top of this page",
+     "first-come-first-served basis"
+    ]
+   }
+  },
+  {
+   "id": "su-conference-funding",
+   "name": "SU Conference Funding",
+   "value": "Up to $200.00",
+   "count": "Up to two a student in an academic year",
+   "about": [
+    "For a conference or competition related to your studies or professional development.",
+    "For full-time and part-time undergraduates, each on their own, even when a group goes.",
+    "First come, first served, until the money is used up."
+   ],
+   "apply": "Apply from the fund's page",
+   "claims": {
+    "https://su.ucalgary.ca/programs-services/funding-awards/travel-conference-funding/": [
+     "up to two (2) SU Conference funds per academic year", "each fund is a maximum of |$200.00", "available to all full and part-time undergraduate students",
+     "available on an individual basis only", "first-come, first-served basis until all program funds are expended"
+    ]
+   }
+  },
+  {
+   "id": "su-pride-scholarship",
+   "name": "SU Pride Scholarship",
+   "value": "$2000",
+   "count": "5",
+   "about": [
+    "For full-time undergraduates in good standing (GPA of 2.0 or higher) who have done something meaningful for the queer community.",
+    "You must be returning in the next academic year."
+   ],
+   "type": ["Scholarship"],
+   "apply": "Fill out the application on the Q Centre's page. It closes at 4:00PM",
+   "closes": "February 1, 2027",
+   "claims": {
+    "https://su.ucalgary.ca/programs-services/student-services/the-q-centre/": [
+     "Five |$2000", "Five $ |scholarships are awarded in the Winter semester", "Applications close at |4:00PM", "Applications close at 4:00PM, |February 1, 2027"
+    ],
+    "https://su.ucalgary.ca/programs-services/funding-awards/academic-awards/": ["Be returning in the upcoming academic year", "actively dedicated to the queer community"]
+   }
+  },
+  {
+   "id": "su-club-awards",
+   "name": "SU Club Awards",
+   "value": "$250.00",
+   "count": "15",
+   "about": [
+    "For student clubs and the people in them: team leadership, sustainable practices, advocacy and innovation.",
+    "You can nominate a club, someone else or yourself."
+   ],
+   "type": ["Award"],
+   "apply": "The form is on ClubHub, after you sign in. The page links it",
+   "closes": "January 24, 2027",
+   "claims": {
+    "https://su.ucalgary.ca/programs-services/students-union-clubs/": [
+     "Fifteen awards, each valued at |$250.00", "team leadership, sustainable practices, advocacy, and innovation", "The deadline to apply is |January 24, 2027"
+    ]
+   }
+  },
+  {
+   "id": "su-eric-lahoda-memorial-scholarship",
+   "name": "Eric Lahoda Memorial Scholarship",
+   "value": "$1,000.00",
+   "count": "10",
+   "about": [
+    "For full-time students who are returning, have a GPA of 2.0 or higher and have finished at least one year here.",
+    "You must have been an executive of a Students' Union club for at least one semester, and have added to student life through it."
+   ],
+   "type": ["Scholarship"],
+   "apply": "The form is on ClubHub, after you sign in. The page links it",
+   "closes": "January 24, 2027",
+   "claims": {
+    "https://su.ucalgary.ca/programs-services/students-union-clubs/": ["The deadline to apply is |January 24, 2027"],
+    "https://su.ucalgary.ca/wp-content/uploads/2026/08/SU-Clubs-Manual-2026-2027.v.1.2.pdf": [
+     "Ten awards, valued at |$1,000.00", "in an executive role for at least one semester", "at least one year of full-time study"
+    ]
+   }
+  }
+ ]
+}

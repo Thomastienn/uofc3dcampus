@@ -1,6 +1,7 @@
 // The card of a place or room picked in search or on the map: what can be done with it, then what is known about it.
 import { Button } from "@astryxdesign/core/Button";
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, MapPinCheck, Navigation, PersonStanding, Plus, SquareParking, Waypoints } from "lucide-react";
@@ -32,7 +33,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
   const { canExplore, campus, drone, credits } = ui.get();
   const read = "kind" in place && credits.find((c) => c.what === place.credit)?.read;
   const seen = "kind" in place && place.kind === "closed" && closedAt(place.x, place.z)?.seen;
-  const tip = "kind" in place ? place.tip : undefined, heard = tip?.heard && credits.find((c) => c.what === tip.source)?.source;
+  const service = "kind" in place ? place.service : undefined, tip = "kind" in place ? place.tip : undefined, heard = tip?.heard && credits.find((c) => c.what === tip.source)?.source;
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   return (
     <VStack gap={4}>
@@ -57,6 +58,10 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
         </VStack>}
         <PlaceFacts place={place} />
         <LockerFacts place={place} />
+        {service && <VStack gap={2}>
+          {service.lines.map((x) => <Text key={x}>{x}</Text>)}
+          <HStack gap={2} wrap="wrap">{service.links.map((l) => <Button key={l.url} size={size} variant="secondary" label={l.label} href={l.url} {...(l.url.startsWith("http") && { target: "_blank", rel: "noreferrer" })} />)}</HStack>
+        </VStack>}
         <PlaceNotices place={place} />
         {onSheet && !("kind" in place) && <SheetButton onClick={onSheet} />}
       </VStack>

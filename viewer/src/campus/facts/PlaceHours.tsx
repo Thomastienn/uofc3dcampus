@@ -17,21 +17,22 @@ import { dayOff } from "./hours/dated";
 import { scheduleOn, ymd } from "./hours/dining";
 import { campusClock } from "./hours/hours";
 import { NewHours } from "./hours/NewHours";
-import { hoursOf, mappedHours, openAt, outletOf } from "./hours/spotHours";
+import { hoursOf, mappedHours, openAt, outletOf, pageHours } from "./hours/spotHours";
 import { openLook } from "./openNow";
 import { day, factOf, osmWeek } from "./osmFacts";
-import { isOld, LIMIT, readOn } from "./sources";
+import { isOld, LIMIT, pageRead, readOn } from "./sources";
 
 /** Today's hours in one line under the state, and the week behind it. sub: hours as written, where they are not days and times. */
 interface Own { today?: string; sub?: string; week: ReactNode }
 
 export function PlaceHours({ place, at }: { place: Spot; at: Date }) {
-  const { osm, academic, dining } = ui.get(), wd = campusClock(at).day;
+  const { osm, academic, credits, dining } = ui.get(), wd = campusClock(at).day;
   const library = "kind" in place && place.placeId && isLibrary({ placeId: place.placeId }) ? { placeId: place.placeId } : undefined;
   const hours = useLibraryHours(!!library || isLibrary({ building: buildingOf(place) ?? undefined })); // the library's own hours come in while its card is up (openAt takes them)
   const closure = (d: string) => academicDay(academic, d).kind === "closure";
   const outlet = outletOf(place), now = outlet && scheduleOn(outlet.location.aemAttributes.hoursOfOperation.schedule, ymd(at)), served = now && scheduleWeek(now);
-  const f = factOf(osm, place), said = mappedHours(place), week = said ? osmWeek(said) : null;
+  const f = factOf(osm, place), page = pageHours(place), said = page ?? mappedHours(place), week = said ? osmWeek(said) : null;
+  const from = page && "kind" in place ? credits.find((c) => c.what === place.service?.sources[0]) : undefined;
   const state = openAt(place, at), { unlisted, words } = dayOff(state.building && !state.live ? hoursOf(buildingOf(place)!) : undefined, at, academic, state);
   // not in a special period (Block Week): the state beside it is then not from the regular hours that changed
   const change = outlet?.changed && now?.type === "standard" && newHours(outlet.changed.date, served!, scheduleWeek(outlet.changed.was));
@@ -41,10 +42,10 @@ export function PlaceHours({ place, at }: { place: Spot; at: Date }) {
       <WeekRows week={served} today={wd} />
       {dining && isOld(dining.fetched, LIMIT.dining) && <Text type="supporting">{`Hours ${readOn(dining.fetched)}. They may have changed`}</Text>}
     </> }
-    : f && said ? { today: closure(ymd(at)) ? week?.holidays : week?.week[wd], sub: week ? undefined : said, week: <>
+    : said && (page || f) ? { today: closure(ymd(at)) ? week?.holidays : week?.week[wd], sub: week ? undefined : said, week: <>
       {week && <WeekRows week={week.week} today={wd} />}
       {week?.holidays && <HStack hAlign="between" gap={2}><Text color="secondary">Holidays</Text><Text hasTabularNumbers>{week.holidays}</Text></HStack>}
-      <Text type="supporting">{`From OpenStreetMap, last edited ${day(f.edited)}. May have changed.`}</Text>
+      <Text type="supporting">{page ? `From ${from?.source ?? "its own page"}${from?.read ? `, ${pageRead({ read: from.read, changed: from.changed })}` : ""}.` : `From OpenStreetMap, last edited ${day(f!.edited)}. May have changed.`}</Text>
     </> } : null;
   const look = openLook(state, at) ?? (own ? { tone: "neutral" as const, say: "Hours", when: "" } : unlisted && { tone: "neutral" as const, say: "Building hours not listed today", when: "" });
   if (!look) return null;

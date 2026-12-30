@@ -21,12 +21,12 @@ The site's server reads the rest by itself: events, university dates, library ho
 
 ## Facts a person copied off a page
 
-Some pages each word their rooms, hours and prices in their own way, so a person copied those out: `scripts/places_list.py`, `scripts/places_tips.py` (its official pages; Reddit is not read again), `data/records/units_manual.json`, `data/parking_manual.json`. Every week `scripts/fetch_page_facts.py` looks each of them up again on its page and writes `data/page_facts.json`:
+Some pages each word their rooms, hours and prices in their own way, so a person copied those out: `scripts/places_list.py`, `scripts/places_tips.py` (its official pages; Reddit is not read again), `scripts/places_su.py`, `data/su_awards_manual.json`, `data/records/units_manual.json`, `data/parking_manual.json`. Every week `scripts/fetch_page_facts.py` looks each of them up again on its page and writes `data/page_facts.json`:
 
 | On the page | What happens |
 |---|---|
 | it is still there | the page's day moves to today |
-| it is gone, but the words before and after it are each there once and hold one room, set of hours or price | that is the new value. A room must also be on our floor plans |
+| it is gone, but the words before and after it are each there once and hold one room, set of hours, price or day (a deadline) | that is the new value. A room must also be on our floor plans |
 | anything else: a name that is gone, a page laid out anew | the old value and its old day stay, and the card says the page has changed since |
 | the page does not answer | nothing changes, so its day ages |
 
