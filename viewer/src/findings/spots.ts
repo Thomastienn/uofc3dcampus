@@ -23,10 +23,10 @@ export function spotRef(s: FoundSpot, home?: Home): PoiRef | undefined {
   return { kind: isCount(s) ? "count" : "emergency", name: s.name, sub, x: at[0], z: at[1], floorId: floor?.id, within: exact ? undefined : s.building, spotId: s.id };
 }
 
-/** What was counted, and the year, as most are old: "14,393 vehicles a day, 2013". */
-const tagOf = ({ key, value, unit, asOf }: Finding) =>
-  `${amount(value!)}${/^foot/.test(key) ? " on foot" : unit ? ` ${unit} a day` : ""}${asOf ? `, ${asOf.slice(0, 4)}` : ""}`;
-/** Each street count, and its tag: its newest count. Not the busy spots, which are our guess for a whole term: How busy shows the halls by the hour. */
+/** What was counted, in how long, and the year, as most are old: "14,393 vehicles a day, 2013". A junction's hours are in its label. */
+const tagOf = ({ key, label, value, unit, asOf }: Finding) =>
+  `${amount(value!)}${/^foot/.test(key) ? " on foot" : unit ? ` ${unit} a day` : (/ in [\d.]+ hours/.exec(label)?.[0] ?? "")}${asOf ? `, ${asOf.slice(0, 4)}` : ""}`;
+/** Each street count, and its tag: its first count, the newest of its kind. Not the busy spots, which are our guess for a whole term: How busy shows the halls by the hour. */
 export const countTags = (found: Found): [PoiRef, string][] => (found.spots ?? []).filter((s) => isCount(s) && !isWalked(s)).flatMap((s) => {
   const p = spotRef(s), f = found.topics.flatMap((t) => t.by[s.id] ?? []).find((f) => f.value !== null);
   return p ? [[p, f ? tagOf(f) : s.name] as [PoiRef, string]] : [];
