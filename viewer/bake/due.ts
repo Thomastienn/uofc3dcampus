@@ -73,7 +73,7 @@ export const SOURCES: Source[] = [
     mayShrink: ["sessions"] }, // spring has a few of winter's courses
   { id: "hours", group: "daily", files: ["hours.json"], days: 7, run: ["python3 scripts/fetch_hours.py"], minutes: 5 },
   { id: "clubs", group: "daily", files: ["clubs.json"], days: 30, run: ["python3 scripts/fetch_clubs.py"], minutes: 10,
-    reads: (d) => [{ read: d.read("clubs.json").read }] },
+    reads: (d) => [{ read: d.read("clubs.json").read }], mayEmpty: ["tables"] }, // a Clubs Week that is over
   { id: "transit_timetable", group: "daily", files: ["transit_timetable.json"], days: 14, run: ["python3 -I scripts/fetch_transit_timetable.py"], minutes: 10 },
   { id: "bookable", group: "daily", files: ["bookable.json"], days: 30, run: ["python3 scripts/fetch_bookable.py"], minutes: 20 },
   { id: "outlines", group: "daily", files: ["outlines.json"], days: 7, run: ["python3 scripts/fetch_outlines.py"], minutes: 20, mayEmpty: ["unread"],

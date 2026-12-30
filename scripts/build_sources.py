@@ -155,7 +155,8 @@ def other():
         # credited like the sections, but the same url there belongs to fetch_sections.py
         row(enrolment[0]["credits"][0]["source"], enrolment[0]["credits"][0]["url"], [d["credits"][0]["what"] for d in enrolment],
             "scripts/fetch_enrolment.py", fetched=min(d["from"] for d in enrolment)[:10]),
-        row("Students' Union, Clubs Week", clubs["page"], ["Student clubs by name"], "scripts/fetch_clubs.py", fetched=clubs["read"]),
+        row("Students' Union, ClubHub", "https://suuofc.campuslabs.ca/engage/organizations", ["Student clubs: what each does, its categories and page"], "scripts/fetch_clubs.py", fetched=clubs["read"]),
+        row("Students' Union, Clubs Week", clubs["page"], ["Clubs' tables at Clubs Week"], "scripts/fetch_clubs.py", fetched=clubs["read"]),
         row("University of Calgary, floor plans (ArcGIS)", "https://ucalgary-gs.maps.arcgis.com",
             ["Floor plans: rooms, walls, doors, stairs"], "scripts/parse_floorplans.py",
             note="One PDF per building, downloaded by hand. Each building's data file has its address, checksum and creation date."),
