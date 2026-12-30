@@ -88,6 +88,10 @@
   text-overflow: ellipsis;
   line-height: 1.4;
 }
+/* the year is at its end */
+.tag.count span {
+  max-width: none;
+}
 .tag.place.indoor {
   translate: 0 -0.875rem;
 }
