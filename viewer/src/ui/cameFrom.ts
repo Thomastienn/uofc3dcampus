@@ -1,4 +1,4 @@
-// The card a place was opened from (a course, someone of the staff, a list of clubs), so that Back from the place leads to it again.
+// The card a place or a route was opened from (a course, someone of the staff, a list of clubs), so that Back from it leads there again.
 import { useEffect, useRef, useState } from "react";
 import { actions, spotKey, type UIState } from "./store.ts";
 
@@ -27,10 +27,15 @@ export function useCameFrom<Cards>({ place, shown, building }: Selected, routed:
   const [from, setFrom] = useState<CameFrom<Cards> | null>(null), now: Selected = { place, shown, building };
   /** What was picked before the last change, and whether that change is this Back's own. */
   const was = useRef(now), ours = useRef(false);
+  /** The cards a route opened over, with what was picked and where that came from: closing the route opens them again. */
+  const under = useRef<{ cards: Cards | null; picked: Selected; from: CameFrom<Cards> | null } | null>(null), on = useRef(routed);
   useEffect(() => {
-    const before = was.current;
+    const before = was.current, turned = on.current !== routed, u = under.current;
     was.current = now;
+    on.current = routed;
+    if (turned) under.current = routed ? { cards, picked: before, from } : null;
     if (ours.current) return void (ours.current = false);
+    if (turned && !routed && u && top(u.picked) === top(now)) return setFrom(u.from), show(u.cards); // else something was opened meanwhile: that stays
     setFrom(cards && opens(before, now) ? { cards, before, to: now, outer: from } : from && holds(from, now) ? from : null);
     show(null);
   }, [place, building, routed, shown]);

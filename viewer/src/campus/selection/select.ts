@@ -17,6 +17,7 @@ import type { Plans } from "../plan/plans";
 import type { Built, BuiltFloor, CampusScene } from "../scene";
 import { MAIN, siteOf } from "../sites";
 import type { Tags } from "../tags";
+import { mapBefore } from "./before";
 import { OPENING, type ShownBuildings } from "./shown";
 
 interface Deps {
@@ -32,9 +33,11 @@ interface Deps {
   /** Made after this: both need select or what it needs. */
   walker: () => ReturnType<typeof playback>;
   search: () => ReturnType<typeof campusSearch>;
+  /** Pins a search's spots (map/places/shown.ts). */
+  pin: (spots: Spot[]) => void;
 }
 
-export function selection(st: Stage, campus: CampusScene, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker, search }: Deps) {
+export function selection(st: Stage, campus: CampusScene, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker, search, pin }: Deps) {
   const { renderer, scene, ground, redraw } = st;
   const { look } = cam;
 
@@ -80,10 +83,11 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, frame,
   }
 
   function goToRoom(b: Built, f: BuiltFloor, r: Room) {
-    const [label, x, z] = r;
+    const [label, x, z] = r, picked = before.place();
     select(b.id, false);
     showFloor(f.id);
     ui.set({ place: search().ref(b, f, r) });
+    picked();
     tags.pin(r, `${b.id} ${label}`, f.group, x, 1.5, z);
     const { place } = ui.get();
     frame([new THREE.Vector3(x, campus.y(f), z)], () => ui.get().place === place, STEEP);
@@ -91,18 +95,22 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, frame,
 
   function goToPoi(p: PoiRef) {
     const f = p.floorId ? campus.floor(p.floorId) : undefined; // an indoor place (water point) shows its floor
+    const picked = before.place();
     select(f ? campus.buildingOf(f.id)!.id : null, false);
     if (f) showFloor(f.id);
     ui.set({ place: { ...p } }); // a new one each time, as a room's: picked again from a card over it, the card gives way
+    picked();
     const y = f ? campus.y(f) : st.y(p.x, p.z);
     if (f) tags.pin(p, p.name, f.group, p.x, 1.5, p.z);
     else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // high, clear of the models
     if (!loop.frame(p)) look(new THREE.Vector3(p.x, y, p.z), f ? 40 : p.kind === "residence" ? 150 : 60, 1200); // a whole building needs more room
   }
 
+  const pickSpot = (r: Spot) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); };
+  const before = mapBefore({ cam, select, showFloor, pickSpot, pin });
+
   return {
-    select, showFloor, goToRoom, goToPoi,
-    pickSpot: (r: Spot) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); },
-    clearPlace: () => (tags.unpin(), ui.set({ place: null }), redraw()),
+    select, showFloor, goToRoom, goToPoi, pickSpot, before,
+    clearPlace: () => void (before.closePlace() || (tags.unpin(), ui.set({ place: null }), redraw())),
   };
 }

@@ -16,6 +16,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowUp, ChevronDown, ChevronRight, Clock, IdCard, MapPin, MapPinPlus, Play, Route, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
+import { useRef } from "react";
 import { FromButton, fromName } from "./start/FromButton";
 import { Caveats, Warnings } from "./walkthrough/Notes";
 import { Steps } from "./walkthrough/Steps";
@@ -30,6 +31,7 @@ import { campusIso, fromCampusIso } from "../campus/facts/hours/hours";
 import { sceneDate } from "../life/clock";
 import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
+import { planFold, useTop } from "../ui/card/kept";
 import { Header, size } from "../ui/Header";
 import { routeQuery } from "../camera/link";
 import { actions, openWalk, spotName, walking, type Spot, type UIState } from "../ui/store";
@@ -45,9 +47,10 @@ export function RoutePanel({ s, onEdit }: { s: UIState; onEdit: (what: "start" |
 }
 
 function Plan({ s, onEdit }: { s: UIState; onEdit: (what: "start" | "stop") => void }) {
-  const r = s.route!, found = !r.busy && r.meters !== undefined, full = r.stops.length >= MAX_STOPS;
+  const r = s.route!, found = !r.busy && r.meters !== undefined, full = r.stops.length >= MAX_STOPS, body = useRef<HTMLDivElement>(null);
+  useTop(body, r.stops);
   return (
-    <VStack gap={3}>
+    <VStack gap={3} ref={body}>
       <VStack gap={0}>
         <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute} share={routeQuery(r)} />
         {/* the same row in every state, so the leave time's picker stays open while the route is found again */}
@@ -109,7 +112,7 @@ function Alternatives({ s }: { s: UIState }) {
     return d ? `${d > 0 ? "+" : ""}${d} min` : `Same time (${dm >= 0 ? "+" : ""}${dm} m)`;
   };
   return (
-    <Fold defaultIsOpen={false} icon={Route} title="Other routes" hint={r.alts.map((a) => minutes(a.meters, s.pace, a.seconds)).sort((a, b) => a - b).map((m) => `${m} min`).join(" · ")}>
+    <Fold {...planFold("alts")} icon={Route} title="Other routes" hint={r.alts.map((a) => minutes(a.meters, s.pace, a.seconds)).sort((a, b) => a - b).map((m) => `${m} min`).join(" · ")}>
       <List density="compact">
         {r.alts.map((a) => {
           const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorMode))?.label ?? "Your options"
@@ -129,7 +132,7 @@ const tour = (r: NonNullable<UIState["route"]>, stops: Spot[], listed = r.listed
  *  Then how they are ordered. It stays while the route is found again, so it is still open for the next change. */
 function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
   return (
-    <Fold defaultIsOpen={false} icon={MapPin} title={`${r.stops.length} stops`} hint={fit(r.stops.map(spotName))}>
+    <Fold {...planFold("stops")} icon={MapPin} title={`${r.stops.length} stops`} hint={fit(r.stops.map(spotName))}>
       <VStack gap={2} paddingBlock={2}>
         <List density="compact">
           {r.stops.map((x, k) => (

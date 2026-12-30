@@ -101,7 +101,7 @@ const explore = exploreView(st, () => ({
   refresh: () => { buildings.showExteriors(); tags.zoom(); st.invalidateAO(); },
 }));
 const cam = cameraModes(camera, controls, labels.domElement, { ...views, drone: droneView(camera, camMoved), explore },
-  { pick, esc: () => (walking(ui.get()) ? leaveWalk() : walker.current && route.clear()), changed: viewChanged, redraw, offset: top.offset });
+  { pick, esc: () => (walking(ui.get()) ? leaveWalk() : walker.current && clearRoute()), changed: viewChanged, redraw, offset: top.offset });
 const { look } = cam;
 const framing = campusFraming(st, look), frame = framer(camera, look, top.offset);
 /** URL links: ?b, ?floor, ?place, #cam, ?off, ?shot (camera/link.ts). */
@@ -146,7 +146,7 @@ const buildings = shownBuildings(st, campus, { exteriors, props, cam, walker: ()
 /** A building's floors, fetched. fillFloors' settings run first: they wait on the same promise. */
 const fill = (b: Built) => { if (!buildings.filled(b.id)) buildings.fillFloors(b); return b.fill(); };
 /** The building, floor, room or place picked (campus/selection/select.ts). */
-const { select, showFloor, goToRoom, goToPoi, pickSpot, clearPlace } = selection(st, campus, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search });
+const { select, showFloor, goToRoom, goToPoi, pickSpot, clearPlace, before } = selection(st, campus, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search, pin: (spots) => shown.show(spots) });
 /** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
 // Meet in the middle shows where everyone is: no building opens over it, till the user follows a route
 const meeting = () => meet.get().on && !ui.get().route;
@@ -271,10 +271,12 @@ function pick(e: MouseEvent) {
   if (room) return goToRoom(...room); // like picking it in the room search
   if (poi) return goToPoi(poi); // like picking it in search
   if (!id && route.closeReach()) return; // a miss closes the reach map first: the card it came from stays
-  if (!id && ui.get().place && !ui.get().route) return clearPlace(); // a miss closes the card like its X: the building and floor stay
+  if (!id && ui.get().place) return clearPlace(); // a miss closes the card like its X: the building and floor stay
   if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
 }
 
+/** Drops the route: back to the card, the pins and the view it was asked for from. */
+const clearRoute = () => (route.clear(), before.routeClosed());
 /** A route was found: its ends are offered as starts next time. */
 const noteFound = () => { const r = ui.get().route; if (r?.meters !== undefined) noteTrip(r); };
 bind({
@@ -293,7 +295,7 @@ bind({
     ui.set({ shown: { ...s, spots: all, open, best: true } });
   },
   clearShown,
-  route: (from, to) => (clearShown(), route.to(from, to).then(noteFound)),
+  route: (from, to) => (before.route(), clearShown(), route.to(from, to).then(noteFound)),
   starts: startRows(campus, search),
   ends: route.ends,
   walksTo: route.walksTo,
@@ -301,7 +303,7 @@ bind({
   ofKind: search.ofKind,
   walksFrom: route.walksFrom,
   detours: route.detours,
-  tour: (from, stops, listed, loop) => (clearShown(), route.tour(from, stops, listed, loop).then(noteFound)),
+  tour: (from, stops, listed, loop) => (before.route(), clearShown(), route.tour(from, stops, listed, loop).then(noteFound)),
   here: () => {
     const p = located(), { gps } = ui.get();
     return p && gps.fixed && !gps.msg ? { kind: "here", name: "Your location", sub: "GPS", x: p.x, z: p.z, floorId: trackedFloor() ?? undefined } : null;
@@ -309,7 +311,7 @@ bind({
   standAt: route.standAt,
   nearYou: near.list,
   clearNear: near.clear,
-  clearRoute: route.clear,
+  clearRoute,
   avoidAhead: async () => {
     const w = walker.current, was = ui.get().walk;
     if (!w || !was) return;

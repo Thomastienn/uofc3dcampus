@@ -61,6 +61,7 @@ export interface Actions {
   /** Where one stands at a search hit, a building's by a way in, in world metres (route/meet/); null when it has none yet. */
   standAt(h: Hit): Promise<{ x: number; z: number; floorId: string } | null>;
   clearNear(): void;
+  /** Drops the route: back to the card, the pins and the view it was asked for from (campus/selection/before.ts). */
   clearRoute(): void;
   /** The route ahead is blocked or unsafe: route again from the walker, around the next stretch. */
   avoidAhead(): void;
@@ -70,6 +71,7 @@ export interface Actions {
   setLeaveAt(at: number | null): void;
   /** Walk another way offered instead (RouteAlt.i), just this once: the preferences stay. */
   chooseRoute(i: number): void;
+  /** Closes the place's card; opened over a route or a search's pins, back to them as they were. */
   clearPlace(): void;
   selectBuilding(id: string | null): void;
   /** Fly to a campus (campus/sites.ts CAMPUSES) and start there next time. */
