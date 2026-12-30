@@ -17,7 +17,6 @@ import { cardQuery } from "../camera/cardLink";
 import { readOn } from "../campus/facts/sources";
 import { loadPlaces, placeRef } from "../map/places/places";
 import { noticeDay } from "../notices/NoticesPanel";
-import { notePlaces } from "../route/start/recent";
 import { Disc, type Hue } from "../ui/card/Disc";
 import { Header, size } from "../ui/Header";
 import { CLUB } from "../ui/search/topics";
@@ -41,7 +40,7 @@ const Rows = ({ rows, title, peek = -1 }: { rows: Row[]; title?: string; peek?: 
       const { icon, hue } = kind ? LOOK[kind] : { icon: Users, hue: undefined };
       const row = { label: <Text maxLines={2}>{short}</Text>, startContent: <Disc icon={icon} hue={hue} />, "data-peek": i === Math.min(peek, rows.length - 1) ? "open" : undefined };
       return place
-        ? <ListItem key={name} {...row} endContent={<Token size="sm" label={roomText(place)} />} onClick={() => (notePlaces([place]), actions.pickRoom(place))} />
+        ? <ListItem key={name} {...row} endContent={<Token size="sm" label={roomText(place)} />} onClick={() => actions.pickRoom(place)} />
         : <ListItem key={name} {...row} endContent={<ExternalLink size={16} color="var(--color-icon-secondary)" aria-label="Opens the Students' Union's page" />}
             href={`${SU_LIST}?query=${encodeURIComponent(name)}`} target="_blank" />;
     })}
@@ -78,7 +77,7 @@ export function ClubsPanel({ find: q, kind: open, onAt, routed, onClose }: { fin
     <VStack gap={4} ref={top}>
       <VStack gap={2} data-peek>
         <Header title="Student clubs" share={cardQuery({ card: "list", id: "clubs", q: q.trim() })} onClose={onClose}
-          action={!routed && !!places.length && <IconButton size={size} label="Show rooms on map" tooltip="Show rooms on map" icon={<MapPinned size={18} />} variant="ghost" onClick={() => (actions.clearPlace(), actions.showAll(CLUB))} />} />
+          action={!routed && !!places.length && <IconButton size={size} label="Show rooms on map" tooltip="Show rooms on map" icon={<MapPinned size={18} />} variant="ghost" onClick={() => (actions.dropPlace(), actions.showAll(CLUB))} />} />
         <TextInput size={size} width="100%" label="Search the clubs" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name or subject" value={q} onChange={(q) => onAt(q)} />
       </VStack>
       {listed ? !!listed.length && <Rows rows={listed} peek={3} /> : !!rows.length && (

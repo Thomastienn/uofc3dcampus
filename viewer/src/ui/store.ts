@@ -148,7 +148,7 @@ export interface UIState {
   explore: Explorer | null;
   /** Map seen from straight above (camera/topDown.ts, saved across reloads); false: tilted 3D. */
   topDown: boolean;
-  /** The map turns with the phone's compass heading; false once the user turns it or taps the compass. */
+  /** The map turns with the phone's compass heading; false once the user drags or turns it or taps the compass. */
   headingUp: boolean;
   /** The map is turned away from north up (camera/topDown.ts): a phone shows its compass button only then. */
   turned: boolean;

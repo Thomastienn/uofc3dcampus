@@ -12,6 +12,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Prefs } from "./nav";
 import { insideSay, PRESETS, presetOf, presetPrefs, roomsSay, SLIDER_MAX, SLIDER_MIN, SLIDER_STEP, stairsSay, toK, toSlider, type OutdoorMode, type Pace } from "./prefs";
 import { Fold } from "../ui/card/Fold";
+import { planFold } from "../ui/card/kept";
 import { size } from "../ui/Header";
 import { actions, type UIState } from "../ui/store";
 import "./route.css";
@@ -56,7 +57,7 @@ export function RouteOptions({ s }: { s: UIState }) {
     </VStack>
   );
   return (
-    <Fold defaultIsOpen={false} icon={SlidersHorizontal} title="Route options" hint={`${CHOICES.find((p) => p.value === preset)!.label} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}>
+    <Fold {...planFold("options")} icon={SlidersHorizontal} title="Route options" hint={`${CHOICES.find((p) => p.value === preset)!.label} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}>
       <VStack gap={4} paddingBlock={2}>
         <VStack gap={1}>
           <Row label="Preference">

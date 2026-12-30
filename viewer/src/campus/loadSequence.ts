@@ -74,6 +74,7 @@ export async function loadCampus(st: Stage, campus: CampusScene, { link, frameSi
   gps.setCampus(box);
   track.setCampus(box);
   st.fit(frameSites(entries, (id) => layout.buildings[id].center, span));
+  link.camBack();
   redraw();
   let liftedNow = () => {};
   const lifted = new Promise<void>((done) => (liftedNow = done));

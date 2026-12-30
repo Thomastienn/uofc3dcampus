@@ -3,7 +3,7 @@
 
 import { ui, type UIState } from "../ui/store";
 import { cacheName, MANIFEST, rest, stats, type Manifest } from "./files";
-import { AWAY, closed, idle, mayTake, onTime } from "./take";
+import { AWAY, closed, idle, mayReopen, mayTake, onTime } from "./take";
 
 const set = (p: Partial<UIState["offline"]>) => ui.set({ offline: { ...ui.get().offline, ...p } });
 const sw = "serviceWorker" in navigator ? navigator.serviceWorker : null;
@@ -64,15 +64,28 @@ const version = () => fetch(MANIFEST).then((r) => r.json()).then((m: Manifest) =
 let build: Promise<string | null> | undefined;
 
 /** Keeps a page that stays open on the newest build: looks for one when it comes or goes and every hour, and reloads into it when mayTake() says so:
- *  never while it is in use, so that nobody loads the app twice. */
-function keepNew(r: ServiceWorkerRegistration) {
+ *  never while it is in use, so that nobody loads the app twice. Brought back on screen, it is opened again: the server is asked at once. */
+function keepNew(r: ServiceWorkerRegistration, view: () => string) {
   let looked = Date.now();
-  const take = (away = document.hidden ? Date.now() - left : 0) => {
+  /** Before a reload: the address without what has been closed, and the map's view for the page to come (camera/link.ts camBack). */
+  const stay = () => history.replaceState({ ...history.state, cam: view() }, "", closed(location.href));
+  const take = () => {
     if (!r.waiting || !sw!.controller) return;
     void build?.then((v) => r.waiting?.postMessage(v)); // the worker of the build this page runs takes over with no reload
-    if (!mayTake({ away, idle: idle(history.state?.layers, ui.get()), touched, opened: !back })) return;
-    if (touched || back) history.replaceState(history.state, "", closed(location.href));
+    if (!mayTake({ away: document.hidden ? Date.now() - left : 0, idle: idle(history.state?.layers, ui.get()), touched, opened: !back })) return;
+    if (touched || back) stay();
     r.waiting.postMessage("skipWaiting");
+  };
+  /** The page reloads, and the worker opens it in the newest build (sw.ts open), saved or not and with any number of tabs. */
+  const reopen = async (away: number) => {
+    const may = () => !document.hidden && mayReopen({ away, idle: idle(history.state?.layers, ui.get()), touched });
+    const mine = may() && (await build);
+    if (!mine) return;
+    // sw.js has its build's version in it (bake/offline.ts), and the worker leaves it to the network
+    const res = await fetch("/sw.js", { cache: "no-cache", signal: AbortSignal.timeout(3000) });
+    if (!res.ok || (await res.text()).includes(mine) || !may()) return;
+    stay();
+    location.reload();
   };
   const look = () => {
     if (Date.now() - looked < HOUR) return;
@@ -85,7 +98,7 @@ function keepNew(r: ServiceWorkerRegistration) {
   const later = () => setTimeout(() => onTime(Date.now() - left) && take(), AWAY + 100);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) later();
-    else if (Date.now() - left > HOUR) take(Date.now() - left); // back to a page a phone kept asleep: like opening it
+    else reopen(Date.now() - left).catch(() => {}); // no network, or too slow: it stays as it is
     look();
   });
   setInterval(look, HOUR);
@@ -94,8 +107,8 @@ function keepNew(r: ServiceWorkerRegistration) {
 }
 
 /** loaded: the campus is in. A first visit's worker starts after it, as its install downloads the whole shell over the line the page is loading
- *  on. A later visit loads from the cache, so it looks for a new build at once, for the next one. */
-export function startOffline(loaded: Promise<unknown>) {
+ *  on. A later visit loads from the cache, so it looks for a new build at once, for the next one. view: the map's, as a link's #cam. */
+export function startOffline(loaded: Promise<unknown>, view: () => string) {
   const net = () => (set({ online: navigator.onLine }), refresh());
   addEventListener("online", net);
   addEventListener("offline", net);
@@ -118,7 +131,7 @@ export function startOffline(loaded: Promise<unknown>) {
   document.addEventListener("visibilitychange", () => { if (document.hidden) left = Date.now(); else { touched = false; back = true; } });
   void (first ? loaded : Promise.resolve()).then(() => sw.register("/sw.js")).then((r) => {
     reg = r;
-    keepNew(r);
+    keepNew(r, view);
     refresh();
     setTimeout(() => void saveRest().catch(() => {}), 30_000); // after what the visitor came for; stopped, it goes on at the next visit
   }, (e) => console.warn("offline: no service worker", e));

@@ -36,6 +36,7 @@ test("every root file src fetches is in ROOT, so it is saved for offline", () =>
   const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !f.includes(".test."));
   const fetched = new Set(files.flatMap((f) => [...readFileSync(src + f, "utf8").matchAll(/fetch\(["`](\/[\w.-]+\.\w+)["`]/g)].map((x) => x[1])));
   fetched.delete("/offline.json");
+  fetched.delete("/sw.js"); // asked which build is out (offline.ts): never a saved copy
   assert.ok(fetched.size > 3);
   for (const p of fetched) assert.ok(ROOT.includes(p), `${p} is fetched but not in files.ts ROOT`);
 });

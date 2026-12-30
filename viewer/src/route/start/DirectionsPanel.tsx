@@ -17,15 +17,17 @@ import { OnTheWay } from "../stops/OnTheWay";
 import { fresh } from "./fresh";
 import { LocateButton, useMyLocation } from "./MyLocation";
 
+const nameOf = (h: Spot | BuildingRef) => (isSpot(h) ? spotName(h) : h.name);
+
 /** Picks the start of a route to `to`. `edit`: for the route on screen, another "start", or one more "stop" (no "near you": a stop is
- *  not where you are). onStart: false when there is no way between them, said here. */
-export function DirectionsPanel({ to, onBack, onStart, edit }: { to: Spot | Building; onBack: () => void; onStart: (from: Spot | BuildingRef) => Promise<boolean>; edit?: "start" | "stop" }) {
+ *  not where you are). onStart: false when there is no way between them, said here. again: a route done before, started by itself from where it did, or (null) from the user's position, asked for at once. */
+export function DirectionsPanel({ to, onBack, onStart, edit, again }: { to: Spot | Building; onBack: () => void; onStart: (from: Spot | BuildingRef) => Promise<boolean>; edit?: "start" | "stop"; again?: { from: Hit | null } | null }) {
   const stop = edit === "stop";
   const [q, setQ] = useState("");
   /** Opened with a good fix on: the route starts there with nothing to pick, and only the wait shows. */
-  const [auto, setAuto] = useState(() => (!edit && fresh(located()) ? actions.here() : null));
+  const [auto, setAuto] = useState<Hit | null>(() => again?.from ?? (!edit && fresh(located()) ? actions.here() : null));
   /** The pick whose route is being looked for (a building's best door takes a moment), then whether there is none. */
-  const [tried, setTried] = useState<{ name: string; none: boolean } | null>(auto && { name: spotName(auto), none: false });
+  const [tried, setTried] = useState<{ name: string; none: boolean } | null>(auto && { name: nameOf(auto), none: false });
   const busy = !!tried && !tried.none;
   /** Starts to tap with nothing typed (suggest.ts), found once per destination so the rows stay put; null while they are looked for. */
   const [starts, setStarts] = useState<Hit[] | null>(null);
@@ -36,7 +38,7 @@ export function DirectionsPanel({ to, onBack, onStart, edit }: { to: Spot | Buil
     return () => void (live = false);
   }, [to, stop]);
   const pick = async (h: Spot | BuildingRef) => {
-    const name = isSpot(h) ? spotName(h) : h.name;
+    const name = nameOf(h);
     setTried({ name, none: false });
     if (!(await onStart(h).catch(() => false))) setTried({ name, none: true }), callOff();
   };
@@ -50,7 +52,7 @@ export function DirectionsPanel({ to, onBack, onStart, edit }: { to: Spot | Buil
   const [near, setNear] = useState<Spot[]>([]);
   const mine = useMyLocation((x) => void pick(x)), { asked, callOff } = mine, here = stop ? null : mine.here, fixed = !!here;
   useEffect(() => actions.readyRoutes(), []);
-  useEffect(() => { if (auto) void pick(auto).then(() => setAuto(null)); }, []);
+  useEffect(() => { if (auto) void pick(auto).then(() => setAuto(null)); else if (again && !here) mine.ask(); }, []);
   useEffect(() => {
     if (fixed && !asked && !auto) setNear(actions.nearYou());
     return actions.clearNear;

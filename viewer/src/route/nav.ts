@@ -15,14 +15,17 @@ export interface Prefs { outdoor: number; stairs: number; rooms: number }
 /** Seconds a metre of rise on stairs (and walks that climb), on top of walking: a 4 m storey is 18 s up, 14 s down, its
  *  two flights (~0.6 m/s up, ~0.75 m/s down along the treads) plus the landings and turns between them. */
 const UP = 4.5, DOWN = 3.5;
-/** Elevator, in seconds: a wait (with the doors), then 1 s a metre of ride, and each floor passed is a stop for someone else
- *  (10 s) one time in 4, so the higher the ride the more stops. The elevator wins from 2 storeys up and 3 down. */
-const WAIT = 20, RIDE = 1, STOP = 10, STOP_ODDS = 0.25, STOREY = 4;
+/** Elevator, in seconds: the wait for a car with its doors and getting on and off, then 1 s a metre of ride, and each floor passed is a
+ *  stop for someone else (10 s) one time in 4. Side by side, stairs win up to 2 storeys up and 4 down; an elevator wins 1 storey up
+ *  when it saves over 28 m of walking, 2 up over 13 m. WAIT is a guess, near the 32 s or so of university students going one floor and
+ *  under the 65 to 85 s of a Saskatoon hospital (both in Shah, cmaj.ca/content/183/18/E1353), each less the ride as priced here. */
+const WAIT = 35, RIDE = 1, STOP = 10, STOP_ODDS = 0.25, STOREY = 4;
 /** Corridor metres a second of climbing or waiting costs: the normal 80 m/min pace. */
 const M_PER_S = 80 / 60;
 
 /** Seconds e takes beyond walking its length, gone from -> to (`fwd`) or back; `car`: a walk into or out of an elevator car.
- *  The wait is paid half on the walk in, half on the walk out, less one stop: the floor you get off at is no stop on the way. */
+ *  The wait is paid half on the walk in, half on the walk out, less one stop: the floor you get off at is no stop on the way.
+ *  A walk through a car with no ride pays it too: the car must be called. */
 export function climb(e: NavEdge, car: boolean, fwd: boolean): number {
   const r = Math.abs(e.rise ?? (e.kind === "stair" || e.kind === "elevator" ? STOREY : 0)), up = (e.rise ?? 1) >= 0 === fwd;
   if (e.kind === "elevator") return r * (RIDE + (STOP_ODDS * STOP) / STOREY);

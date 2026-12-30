@@ -11,6 +11,7 @@ import { readOn } from "../campus/facts/sources";
 import { loadCourses, type CourseIndex } from "../courses/courses";
 import { leftText, whenText } from "../dates/list";
 import { Header } from "../ui/Header";
+import { awardCard, useLooked } from "../ui/search/recent/cards";
 import { applicationOf, noForm, isPast, pageOf, type Award, type AwardsFile } from "./list";
 
 const all = (xs: string[] | undefined, any: string) => xs?.join(", ") ?? any;
@@ -34,6 +35,7 @@ function Apply({ a, file, today }: { a: Award; file: AwardsFile; today: string }
 }
 
 export function AwardCard({ award: a, file, today, onBack, onClose }: { award: Award; file: AwardsFile; today: string; onBack: () => void; onClose: () => void }) {
+  useLooked(awardCard(a));
   const [ix, setIx] = useState<CourseIndex | null>(null);
   useEffect(() => { if (a.majors) void loadCourses().then(setIx); }, [a]);
   const [form, calendar] = file.credits, date = readOn(file.fetched);

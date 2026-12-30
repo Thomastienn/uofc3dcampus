@@ -10,7 +10,7 @@ From a place's card, pick a start and get a walking route. Its card is one of tw
 - `route-preview` plays the walk in Map, Follow and Walk views, to `Arrived`.
 - `route-gps` follows the walker by GPS and counts what is left.
 - `route-options` changes the preference, pace or round trip.
-- `route-close` returns to the plain map.
+- `route-close` returns to what the route was asked for from: the card, list or pins, with its floor, camera and scroll; the plain map when there was nothing.
 - `route-link` opens the same route from a shared link.
 - `route-voice` reads the steps aloud, only once its speaker is pressed.
 - `route-stop` adds a stop, by search or by a kind on the way.
@@ -38,9 +38,9 @@ Preconditions: baseline.
 - **Doors.** `$U open '?from=MS%20211&to=PF%202101'` says `Card or key needed: room door in PF`, with a yellow `Card needed` tag at the door on the map, and still says so after `Show me the way`. `to=CSSH` says `May need a card: outside door of CSSH`, `from=AB&to=Playground` `gate outside`, tag `Locked gate`. No other tag covers these; on `PHONE=1` too.
 - **Avoid the way ahead.** `$U open '?from=BI%20515&to=ENG%20114V&weather=-10&date=01-13'`, `$U click button 'Show me the way'`, `Pause` once the walker is in MS, `$U click button 'More'`, `$U click menuitem 'Avoid the way ahead'`: the new route starts where the walker stands, turns back when that is the shorter way round, and its line keeps off the stretch avoided.
 - **Options.** `$U open '?from=MS%20211&to=ST%20140'`, `$U click button 'Route options Best · Normal pace'`, `$U click radio 'Slow'`, `$U see 'Slow pace'`. `$U click combobox 'Route preference'`, `$U click option 'Custom …'` (name from `$U tree`): three sliders open under it, and any other choice closes them.
-- **Close.** `$U click button 'Close'`, `$U see 'Washrooms'`.
-- **Back.** On the phone page (`PHONE=1 $U open ''`) follow **Open** to `Use my location`, then `$U ab back` three times with `$U proof directions-back-<n>` after each: the room card, then the `Mathematical Sciences` card, then the plain map. `$U ab eval "location.href + document.documentElement.dataset.ready"` still ends in `1`. One more `$U ab back` leaves for the page before (`about:blank` in a new session).
-- **Back from the preview.** `PHONE=1 $U open '?from=MS%20211&to=ST%20140'`, `$U click button 'Show me the way'`, `$U click radio 'Walk'`, `$U see 'min left'`, `$U ab back`, `$U see 'Show me the way'`: the plan, on the map, not playing. `$U ab eval history.state.layers` went from 2 to 1. The next `$U ab back` closes the route (0), and the app is still there. The walk's X (`$U click button 'Back to the route'`) goes from 2 to 1 as well.
+- **Close.** `$U click button 'Close'`: the `MS 211` card is back, on its floor. Two more `Close` and `$U see 'Washrooms'`. From `Study`, a spot of its list, a route from there: `Close` leads to the spot, `Close` again to the list, as far down as it was left, with its pins.
+- **Back.** On the phone page (`PHONE=1 $U open ''`) follow **Open** to `Use my location`, then `$U ab back` three times (one more for a route, which leads to the room card) with `$U proof directions-back-<n>` after each: the room card, then the `Mathematical Sciences` card, then the plain map. `$U ab eval "location.href + document.documentElement.dataset.ready"` still ends in `1`. One more `$U ab back` leaves for the page before (`about:blank` in a new session).
+- **Back from the preview.** `PHONE=1 $U open '?from=MS%20211&to=ST%20140'`, `$U click button 'Show me the way'`, `$U click radio 'Walk'`, `$U see 'min left'`, `$U ab back`, `$U see 'Show me the way'`: the plan, on the map, not playing, with every other way's time chip again and the way that was picked still picked. `$U ab eval history.state.layers` went from 2 to 1. The next `$U ab back` closes the route (0, as this link opened it over nothing), and the app is still there. The walk's X (`$U click button 'Back to the route'`) goes from 2 to 1 as well.
 - **Back after a close.** Open the room card again, `$U click button 'Close'` (the building card shows), `$U ab back`: the plain map, and the next `$U ab back` leaves. No press does nothing and nothing opens again. The same holds for `Settings`, typed search text, `Add stop` and `Explore 3D`, and from both shared links.
 
 ## Gotchas

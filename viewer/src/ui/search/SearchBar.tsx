@@ -11,13 +11,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { play } from "../../campus/years/play";
 import { boot } from "../../first/boot";
 import { CampusMenu } from "../CampusMenu";
-import { notePlaces } from "../../route/start/recent";
 import { size, touch } from "../Header";
 import { Apart } from "../later/Apart";
 import { useWarm } from "../later/later";
 import { Found, Shortcuts } from "../later/parts";
 import { actions, isSpot, ui, type Hit, type UIState } from "../store";
+import type { CardLink } from "../../camera/cardLink";
 import type { Opens } from "./Found";
+import { forget, note, notePlace, type CardSeen, type Pinned, type RouteDone } from "./recent/recent";
 import { norm } from "./results";
 import { Strip } from "./Strip";
 import { searchUsed } from "./used";
@@ -26,7 +27,7 @@ import type { Topic } from "./topics";
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
 let missShown = "";
 
-export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onPulse, onNearest, onMeet, onEvents, onNotes, rowRef, ...opens }: Opens & { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onPulse: () => void; onNearest: () => void; onMeet: () => void; onEvents: () => void; onNotes: () => void; rowRef: React.Ref<HTMLDivElement> }) {
+export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onPulse, onNearest, onMeet, onEvents, onNotes, onCard, onRoute, rowRef, ...opens }: Opens & { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onPulse: () => void; onNearest: () => void; onMeet: () => void; onEvents: () => void; onNotes: () => void; onCard: (l: CardLink) => void; onRoute: (l: RouteDone["route"]) => string | null; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef(""), listed = useRef("");
@@ -72,7 +73,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
     const next = buttons.indexOf(e.target as HTMLButtonElement) + (e.key === "ArrowDown" ? 1 : -1);
     (buttons[next] ?? row.current?.querySelector("input"))?.focus();
   }
-  const pick = (x: Hit) => (notePlaces([x]), isSpot(x) ? actions.pickRoom(x) : actions.selectBuilding(x.id), done());
+  const pick = (x: Hit) => (notePlace(x), isSpot(x) ? actions.pickRoom(x) : actions.selectBuilding(x.id), done());
   /** A search put in the field. A finger's keyboard would cover its results. */
   function ask(to: string) {
     setQ(to);
@@ -83,12 +84,27 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
     if ("open" in t) return done(), t.open === "dates" ? opens.onDates(null) : t.open === "notices" ? opens.onNotices() : t.open === "clubs" ? opens.onClubs("") : t.open === "programs" ? opens.onPrograms(null) : t.open === "awards" ? opens.onAwards("") : t.open === "work" ? opens.onWork() : t.open === "courses" ? opens.onCourses() : t.open === "book" ? opens.onBook() : t.open === "staff" ? opens.onStaff("") : t.open === "events" ? onEvents() : t.open === "notes" ? onNotes() : onNearest();
     // a route's panel stays over the list of pins: its places as results then
     if (s.route) return ask(t.pins);
-    actions.clearPlace(); // its card would cover the list too
+    actions.dropPlace(); // its card would cover the list too
     actions.showAll(t.pins);
     if (ui.get().shown?.spots.length) return done();
     actions.clearShown(); // still loading: results come in as it does,
     if (!s.allFound) early.current = t; // and the pins once it has
     ask(t.pins);
+  }
+  /** A Recent row that is no place, done again. onRoute gives the place it no longer finds: the field says so. */
+  function again(r: RouteDone | Pinned | CardSeen) {
+    if ("route" in r) {
+      const gone = onRoute(r.route);
+      return gone === null ? (note(r), done()) : (forget(r), ask(gone));
+    }
+    note(r);
+    if ("card" in r) return done(), onCard(r.card);
+    if (s.route) return ask(r.find);
+    actions.dropPlace();
+    actions.showAll(r.find, r.guess);
+    if (ui.get().shown?.spots.length) return done();
+    actions.clearShown();
+    ask(r.find);
   }
   const openNow = useRef(open), onTopic = useCallback((t: Topic) => openNow.current(t), []); // one function for good, so Strip is not drawn again
   openNow.current = open;
@@ -122,7 +138,7 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
         </Card>
         <Apart when={chips}>
           {chips && <Card elevation="med" padding={2} className="ui-drop">
-            <Shortcuts onRoute={!!s.route} onTopic={open} onPlace={pick} onPulse={() => (done(), onPulse())} onNumbers={() => (done(), onNumbers())} onMeet={() => (done(), onMeet())} />
+            <Shortcuts onRoute={!!s.route} onTopic={open} ready={s.allFound} onPlace={pick} onAgain={again} onPulse={() => (done(), onPulse())} onNumbers={() => (done(), onNumbers())} onMeet={() => (done(), onMeet())} />
           </Card>}
         </Apart>
         {/* before the first letter too, once all else is in: it reads its lists then */}
