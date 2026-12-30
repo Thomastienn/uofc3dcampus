@@ -3654,6 +3654,16 @@
    "fetched": "2026-12-21"
   },
   {
+   "name": "Students' Union, Teaching Excellence Awards 2025-26",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/2025-2026-teaching-excellence-award-winners-gallery/",
+   "gives": [
+    "Teaching awards"
+   ],
+   "script": "scripts/fetch_teaching_awards.py",
+   "licence": null,
+   "fetched": "2026-12-30"
+  },
+  {
    "name": "University of Calgary, arts.ucalgary.ca: Arts Faculty Computer Lab (AFC Lab)",
    "url": "https://arts.ucalgary.ca/about/faculty-and-staff/get-help/arts-it/arts-it-afc-lab",
    "gives": [

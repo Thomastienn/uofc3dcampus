@@ -8,7 +8,7 @@ import { methodSay } from "../campus/facts/sources.ts";
 import { colorOf, legend, type Facts } from "../campus/modes/mapModes.ts";
 import { latLonToWorld } from "../campus/model.ts";
 import { fixture } from "./fixture.test.ts";
-import { amount, findAwards, foundSources, groupsOf, yearSays, type Found, type FoundIndex } from "./found.ts";
+import { amount, asksTeaching, findAwards, foundSources, groupsOf, yearSays, type Found, type FoundIndex } from "./found.ts";
 import { caption, charts, runs, scale } from "./figures/series.ts";
 import { countTags, spotRef } from "./spots.ts";
 import { foundAt } from "./useFound.ts";
@@ -49,6 +49,18 @@ test("each place gets its own file, with only the sources and methods it needs",
   assert.equal(groupsOf(room, "ST 140")[0].parts[0].findings[0].label, "Last renovated"); // written "st 140" there
   assert.deepEqual([Object.keys(room.sources), Object.keys(room.methods)], [["history/a"], []]);
   assert.deepEqual(Object.keys(load("courses/CPSC").offices!), ["Made Up"]); // no list of everyone's offices
+});
+
+test("teaching award winners are in the campus file alone, and a search for them is told from one for scholarships", () => {
+  bake([]);
+  mkdirSync(DIR + "records");
+  const years = [{ year: "2025-26", url: "https://example.org/t", winners: [{ name: "Made Up", faculty: "Arts", award: "winner" }] }];
+  writeFileSync(DIR + "records/teaching_awards.json", JSON.stringify({ years }));
+  execFileSync("node", [new URL("../../bake/findings.ts", import.meta.url).pathname, DIR], { stdio: "ignore" });
+  assert.deepEqual(load("campus").teaching, years);
+  assert.deepEqual(load<FoundIndex>("index").files, ["campus"]);
+  for (const q of ["teaching awards", "teaching excellence", "best professors", "best prof", "award winning teachers", "awards for teaching"]) assert.equal(asksTeaching(q), true, q);
+  for (const q of ["awards", "teaching", "scholarships", "best coffee", "professor lee", "bubble tea", "teaching assistant"]) assert.equal(asksTeaching(q), false, q);
 });
 
 test("a course's file has the staff card of its own teachers alone, and none of someone the directory dropped", () => {

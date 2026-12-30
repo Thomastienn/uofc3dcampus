@@ -125,6 +125,7 @@ export const SOURCES: Source[] = [
   { id: "university_numbers", group: "map", files: ["records/university_numbers.json"], days: 90, run: ["python3 scripts/fetch_university_numbers.py"], minutes: 20 },
   { id: "research_totals", group: "map", files: ["records/openalex_ucalgary.json", "records/canada_research_chairs.json"], days: 90, run: (_, today) => [`python3 scripts/fetch_research_totals.py ${asked("research", today)}`], minutes: 10 },
   { id: "awards", group: "map", files: ["awards.json"], days: 180, run: ["python3 scripts/fetch_awards.py"], minutes: 15 },
+  { id: "teaching_awards", group: "map", files: ["records/teaching_awards.json"], days: 90, run: ["python3 scripts/fetch_teaching_awards.py"], minutes: 5 },
   { id: "nserc", group: "map", files: ["records/nserc_ucalgary.json"], days: 180, run: (_, today) => [`python3 scripts/fetch_nserc.py ${asked("nserc", today)}`], minutes: 90 },
   { id: "hard_surface", group: "map", files: ["records/campus_parcels.json", "records/city_impervious.json"], days: 180, run: ["python3 scripts/fetch_hard_surface.py"], minutes: 30 },
   { id: "landsat", group: "map", files: ["records/landsat_greenness.json"], days: 365, run: ["python3 scripts/fetch_landsat.py"], minutes: 100 },
@@ -151,6 +152,7 @@ export const DERIVED: Derived[] = [
   { id: "environment_lines", from: ["records/{climate,air_and_rain,power_plant,tree_cover,wildlife}.json"], files: ["findings/{climate-and-air,power,canopy,wildlife}.json"], run: "python3 scripts/build_environment.py" },
   { id: "people_and_money", from: ["records/university_numbers.json"], files: ["findings/people-and-money.json"], run: "python3 scripts/build_people_and_money.py" },
   { id: "research", from: ["instructor_offices.json", "records/{nserc_ucalgary,openalex_ucalgary,canada_research_chairs}.json"], files: ["findings/research.json"], run: "python3 scripts/build_research.py" },
+  { id: "teaching_award_lines", from: ["records/teaching_awards.json"], files: ["findings/teaching-awards.json"], run: "python3 scripts/build_teaching_awards.py" },
   { id: "sources", from: ["**"], files: ["sources.json"], run: "python3 scripts/build_sources.py" },
 ];
 
