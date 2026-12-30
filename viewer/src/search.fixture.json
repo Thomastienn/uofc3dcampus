@@ -8,7 +8,7 @@
       ["cant do stairs", "Elevator"],
       ["hurt leg help with classes", "Accessibility"],
       ["physio", "Sport Medicine"],
-      ["need someone to talk to", "Health and Wellness Clinic"],
+      ["need someone to talk to", "Health and Wellness Clinic|Student Support Program"],
       ["failed midterm", "Ombuds|Student Success Centre|Advising"],
       ["should i drop this class", "Advising|Student Success Centre|Enrolment Services"],
       ["help studying", "Student Success Centre"],
@@ -345,7 +345,7 @@
       ["painkilers", "Pharmacy"],
       ["handicap parking", "[Aa]ccessible stall|Unicard, park"],
       ["microwave", "[Mm]icrowave"],
-      ["someone to talk to", "Health and Wellness Clinic|Student Wellness"]
+      ["someone to talk to", "Health and Wellness Clinic|Student Wellness|Student Support Program"]
     ],
     "3": [
       ["hurt my ankle", "Sport Med|[Pp]hysio|Health and Wellness Clinic|Student Wellness"],

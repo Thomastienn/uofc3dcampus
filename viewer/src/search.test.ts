@@ -509,3 +509,11 @@ test("what blind testers typed finds what they had in mind: search.fixture.json,
   assert.ok(share(1) >= 0.78, `first row: ${share(1)}`);
   assert.ok(share(7) >= 0.84, `first seven: ${share(7)}`);
 });
+
+test("what the Students' Union does for students is found by name and by need", () => {
+  const u = real(), firsts = (q: string) => { const f = u.find(q), { maybe, hits } = f.maybe.length || f.hits.length ? f : u.guess(q); return [...maybe, ...hits].slice(0, 3).map(name); };
+  u.setNeeds(needFinder(read("needs_manual.json") as Phrases, null));
+  for (const [q, want] of [["food bank", "Campus Food Bank"], ["i can't afford food", "Campus Food Bank"], ["broke this month", "Campus Food Bank"], ["good food box", "Good Food Box"], ["peer support", "Student Support Program"],
+    ["tutor registry", "Students' Union Office"], ["find a tutor", "Students' Union Office"], ["apartment near campus", "Students' Union Office"], ["someone to talk to", "Health and Wellness Clinic"], ["someone to talk to", "Student Support Program"]])
+    assert.ok(firsts(q).includes(want), `${q}: ${firsts(q).join(", ")}`);
+});

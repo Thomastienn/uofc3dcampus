@@ -99,8 +99,8 @@ export const SOURCES: Source[] = [
   { id: "analysis", group: "daily", files: ["findings/{walks,rooms-and-seats,courses,growth,access-hours}.json"], days: 0, run: ["python3 scripts/build_analysis.py"], minutes: 30, own: true },
 
   // the pages people once copied facts out of. One that did not answer, or no longer says what we have, keeps its old day: late after 180
-  { id: "page_facts", group: "map", files: ["page_facts.json", "findings/{units,labs}.json", "parking.json"], days: 7, minutes: 30, mayEmpty: ["now", "since", "gone"],
-    run: ["python3 scripts/fetch_page_facts.py", "python3 scripts/build_units.py", "python3 scripts/fetch_parking.py --offline"],
+  { id: "page_facts", group: "map", files: ["page_facts.json", "findings/{units,labs}.json", "parking.json", "student_awards.json"], days: 7, minutes: 30, mayEmpty: ["now", "since", "gone"],
+    run: ["python3 scripts/fetch_page_facts.py", "python3 scripts/build_units.py", "python3 scripts/fetch_parking.py --offline", "python3 scripts/fetch_student_awards.py --offline"],
     reads: (d) => { const f = d.read("page_facts.json"); return [{ read: f.fetched }, ...[f.pages, f.whole].flatMap((of) => Object.entries<{ read: string }>(of)).map(([url, p]) => ({ of: url, read: p.read, days: 90 }))]; } },
   { id: "places", group: "map", files: ["osm_pois.json", "places.json"], days: 7, run: ["python3 scripts/osm_places.py", "python3 scripts/fetch_places.py"], minutes: 15,
     reads: (d) => [{ read: credited(d, "places.json").at(-1) }] }, // the newest: the other days are of the pages in page_facts.json, whose new values it takes

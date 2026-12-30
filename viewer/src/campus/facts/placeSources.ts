@@ -25,7 +25,7 @@ export const GUESSED_RAMPS: FactSource = { what: "Ramps to the next buildings, i
 /** What the rows are made from. open: the hours the card shows (hours/spotHours.ts openAt). */
 export interface Known {
   credits: Credit[]; facts: Facts | null; dining: Dining | null; bookable: Bookable | null; room?: RoomFacts;
-  open: { state: string; building?: boolean; osm?: boolean; capped?: boolean; live?: Live };
+  open: { state: string; building?: boolean; osm?: boolean; page?: boolean; capped?: boolean; live?: Live };
 }
 
 /** A credit as a row. */
@@ -88,11 +88,14 @@ function bookingRows(d: Bookable | null, f?: string, label?: string): Maybe[] {
   ];
 }
 
+/** The pages a place's service was read from, but for the one that credits the place itself. */
+const serviceRows = (s: Spot, credits: Credit[], credit?: Credit): Maybe[] => ("kind" in s && s.service ? s.service.sources : []).map((what) => { const c = credits.find((x) => x.what === what); return c && c !== credit && row(c); });
+
 /** Each source behind a spot's card. */
 export function placeSources(s: Spot, k: Known): FactSource[] {
   const credit = k.credits.find((c) => c.what === s.credit);
   const hours = k.open.state !== "unknown" && (k.open.live ? liveRow(k.open.live, k.open.building ? `The library’s “${k.open.live.name}”: the whole building’s.` : `The library’s “${k.open.live.name}” was matched to this place by name.`)
-    : k.open.building || k.open.capped ? hoursRow(k.facts) : !k.open.osm /* spotRow credits those */ && k.dining
+    : k.open.building || k.open.capped ? hoursRow(k.facts) : !k.open.osm /* spotRow credits those */ && !k.open.page /* a row of its service */ && k.dining
     && { what: "Hours", kind: "fact" as const, source: "University of Calgary Dining", url: k.dining.source, date: readOn(k.dining.fetched), note: "The outlet on that page was matched to this place by hand." });
-  return [hours, ...("kind" in s ? poiRows(s, credit, k.credits.find((c) => c.what === s.tip?.source)) : roomRows(s, credit, k)), ...bookingRows(k.bookable, "kind" in s ? s.floorId : s.f, s.room)].filter((x): x is FactSource => !!x);
+  return [hours, ...("kind" in s ? poiRows(s, credit, k.credits.find((c) => c.what === s.tip?.source)) : roomRows(s, credit, k)), ...serviceRows(s, k.credits, credit), ...bookingRows(k.bookable, "kind" in s ? s.floorId : s.f, s.room)].filter((x): x is FactSource => !!x);
 }

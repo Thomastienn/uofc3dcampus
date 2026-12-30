@@ -12,6 +12,8 @@ export const PLACE_LABELS = {
 export type PlaceKind = keyof typeof PLACE_LABELS;
 export const isPlace = (p: PoiRef) => p.kind in PLACE_LABELS;
 
+/** What its page says of using it (scripts/places_su.py). hours: as OpenStreetMap writes them, or as the page prints them where they could not be read; sources: their credits' `what`. */
+export interface Service { hours?: string; lines: string[]; links: { label: string; url: string }[]; sources: string[] }
 /** source: its credit's `what`; heard: the month a student wrote it on Reddit ("2025-09"), when that is all we have it from;
  *  only: the place is on the map for nothing else. */
 export interface Tip { text: string; source: string; heard?: string; only?: true }
@@ -35,6 +37,7 @@ export interface Place {
   note?: string;
   /** Something useful about it that most people do not know (scripts/places_tips.py). */
   tip?: Tip;
+  service?: Service;
   /** Its id on OpenStreetMap, for a place only OpenStreetMap has. */
   osm?: string;
   /** A study spot named by hand (scripts/places_list.py STUDY_NAMES); the others are named by their type. */
@@ -67,7 +70,7 @@ export function placeRef(p: Place): PoiRef {
   const a = p.kind === "study" ? p.attrs : undefined, type = String(a?.NOTES ?? "").trim(), seats = a?.CAPACITY;
   const facts = [type !== p.name && type, seats != null && `${seats} ${seats === 1 ? "seat" : "seats"}`];
   const at = [siteOf(p.b), ...where]; // a club's before its note: a row cuts the end, and its room is what is asked for
-  return { kind: p.kind, name: p.name, sub: [label, access, ...facts, ...(p.kind === "club" ? [...at, p.note] : [p.note, ...at])].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source, ...(p.tip && { tip: p.tip }),
+  return { kind: p.kind, name: p.name, sub: [label, access, ...facts, ...(p.kind === "club" ? [...at, p.note] : [p.note, ...at])].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source, ...(p.tip && { tip: p.tip }), ...(p.service && { service: p.service }),
     ...(rough && p.b && { within: p.b }), ...(!rough && p.room && { room: p.room }) };
 }
 
@@ -137,6 +140,8 @@ export const BESIDE_WORDS: Record<string, string[]> = {
 };
 /** Words one place is also found by, by its id: what its page lists as drop-in (recreation/read.ts; pages read 2026-12-18). */
 export const PLACE_WORDS: Record<string, string[]> = {
+  "students-union-office-msc": ["tutor registry", "places4students", "off campus housing", "hardship fund"],
+  "good-food-box-mh": ["produce", "vegetables"],
   "red-gym-kna": ["drop in", "open gym", "badminton", "pickleball", "soccer"],
   "gold-gym-kna": ["drop in", "open gym", "badminton", "basketball", "ball hockey", "hockey", "soccer", "volleyball"],
   "jack-simpson-gym-knb": ["drop in", "basketball"],

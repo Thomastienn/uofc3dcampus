@@ -85,3 +85,10 @@ test("data/word_vectors.bin: needs no phrase has word for word, and a word it kn
   for (const part of [phrases.needs, phrases.alike, phrases.subjects]) for (const [key, ps] of Object.entries(part)) for (const p of ps.filter((x) => words(x).some((w) => /^[a-z]{2,}$/.test(w)))) // "90.9" and "d2l" are found as typed
     assert.ok(vectors.of(words(p)), `${key}: "${p}" has no word in data/word_vectors.bin. Run scripts/fetch_word_vectors.py`);
 });
+
+test("money, food, a tutor, a home and someone to talk to are found by saying so", () => {
+  const all = needFinder(JSON.parse(readFileSync(new URL("../../../../../data/needs_manual.json", import.meta.url), "utf8")) as Phrases, null);
+  for (const [q, key] of [["i can't afford food", "Campus Food Bank"], ["broke this month", "Campus Food Bank"], ["broke this month", "Students' Union Office"], ["find a tutor", "Students' Union Office"],
+    ["apartment near campus", "Students' Union Office"], ["someone to talk to", "Student Support Program"], ["someone to talk to", "Health and Wellness Clinic"]])
+    assert.ok(all.exact(q).some((n) => n.key === key), `${q}: ${key}`);
+});

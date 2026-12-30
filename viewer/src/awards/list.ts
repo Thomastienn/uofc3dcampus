@@ -6,13 +6,15 @@ export interface Award {
   id: string; name: string; value: string; count?: string; about?: string[]; donor?: string; story?: string;
   type?: string[]; from?: string; faculties?: string[]; majors?: string[]; years?: string[]; residency?: string[]; special?: string[]; teams?: string[];
   apply?: string; applyUrl?: string; closes?: string;
+  /** The Students' Union's own awards only: the pages it was read from, its own first. changed: the day one was first seen to say otherwise. */
+  pages?: { url: string; read: string; changed?: string }[];
 }
 /** One row of the awards calendar, its days as printed: "May 1", with no year. */
 export interface Application { who: string; group?: string; name: string; open?: string; close?: string; papers?: string; told?: string; paid?: string }
 export interface AwardsFile { fetched: string; credits: { what: string; source: string; url: string }[]; applications: Application[]; awards: Award[] }
 
 const PAGE = "https://www.ucalgary.ca/";
-export const pageOf = (a: Award) => PAGE + (a.id.startsWith("node/") ? "" : "registrar/awards/") + a.id;
+export const pageOf = (a: Award) => a.pages?.[0].url ?? PAGE + (a.id.startsWith("node/") ? "" : "registrar/awards/") + a.id;
 
 /** What the list can be narrowed by. An award that names none of a kind is open to all of it, but not so a special one. */
 export const FILTERS = [
@@ -38,7 +40,7 @@ export const isPast = (a: Award, today: string) => !!a.closes && a.closes < toda
 
 /** Words that ask for awards as such, and those that say nothing about which. */
 const ASK = new Set(["scholarship", "scholarships", "bursary", "bursaries", "award", "awards", "financial", "aid"]);
-const ASKS = /\b(?:scholarships?|bursar(?:y|ies)|awards?|(?:financial|student) aid)\b/i;
+const ASKS = /\b(?:scholarships?|bursar(?:y|ies)|awards?|(?:financial|student) aid|hardship|superwork|wage subsid(?:y|ies)|conference fund(?:s|ing)?|emergency (?:fund(?:s|ing)?|money))\b/i;
 const FILL = new Set(["for", "the", "a", "an", "of", "in", "to", "and", "student", "students", "available", "all", "my", "i", "can", "get", "apply", "find", "list", "how", "do", "what", "are", "there", "undergraduate"]);
 export const asksAwards = (q: string) => ASKS.test(q);
 /** What q says of the award it is after: "engineering" of "scholarships for engineering". */

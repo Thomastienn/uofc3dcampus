@@ -59,7 +59,7 @@ export function AwardsPanel({ find, pick = {}, award = null, onDates, onClose }:
         <>
           <List density="balanced" edge="flush">
             {found.slice(0, more).map((a, i) => (
-              <ListItem key={a.id} data-peek={i === Math.min(2, found.length - 1) ? "open" : undefined} label={<Text maxLines={2}>{a.name}</Text>} description={[a.value, whenOf(a, file, today), a.majors && !a.faculties && "Some majors only"].filter(Boolean).join(" · ")}
+              <ListItem key={a.id} data-peek={i === Math.min(2, found.length - 1) ? "open" : undefined} label={<Text maxLines={2}>{a.name}</Text>} description={[a.value, a.pages && "Students' Union", whenOf(a, file, today), a.majors && !a.faculties && "Some majors only"].filter(Boolean).join(" · ")}
                 startContent={<Disc icon={Medal} hue={isPast(a, today) ? undefined : "pink"} />} onClick={() => ((top.current = scroller(body.current)?.scrollTop ?? 0), setOpen(a))} />
             ))}
           </List>

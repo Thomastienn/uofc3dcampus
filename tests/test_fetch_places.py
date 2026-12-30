@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import fetch_places as fp  # noqa: E402
 from places_list import ABOUT, PLACES, SOURCES  # noqa: E402
+from places_su import SERVICES  # noqa: E402
 from places_tips import TIPS  # noqa: E402
 
 KINDS = {"art", "microwave", "food", "cafe", "shop", "atm", "gym", "service", "club", "vending", "study"}
@@ -92,7 +93,7 @@ def test_locate_off_campus_point_and_unknown_building():
 
 
 def test_every_list_entry_is_well_formed():
-    used = {key for _, key in TIPS.values()}
+    used = {key for _, key in TIPS.values()} | {key for s in SERVICES.values() for key in s["claims"]}
     for name, kind, b, level, number, ref, source in PLACES:
         assert kind in KINDS, name
         assert source in SOURCES, name
