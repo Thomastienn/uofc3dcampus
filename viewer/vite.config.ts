@@ -12,7 +12,7 @@ import { receive, type Db } from "./src/report/receive.ts";
 import { FEEDS, refresh, serveEvents, type Store } from "./src/events/feeds.ts";
 import { dbHere } from "./src/notes/dbHere.ts";
 import { notes } from "./src/notes/keep.ts";
-import { refreshNotices, serveNotices } from "./src/notices/feed.ts";
+import { refreshNotices, serveClubs, serveNotices } from "./src/notices/feed.ts";
 import { roomOf } from "./src/route/meet/room/roomHere.ts";
 import { kindOf, ROOM } from "./src/route/meet/room/talk.ts";
 import { campusTheme } from "./src/themes/campus/campus.js";
@@ -31,12 +31,12 @@ const events = async () => {
   await filled.done;
   return serveEvents(store);
 };
-// /api/notices: the same, with the one file the timer copies
+// /api/notices and /api/clubs: the same, with the one file the timer copies
 let copied = { at: -Infinity, done: Promise.resolve() };
-const notices = async () => {
+const notices = async (serve = serveNotices) => {
   if (Date.now() - copied.at > 3600e3) copied = { at: Date.now(), done: refreshNotices(store).catch((e) => console.warn(`notices: ${e}`)) };
   await copied.done;
-  return serveNotices(store);
+  return serve(store);
 };
 
 // /api/report and /api/missed: no database here, a report or a search that found nothing is printed
@@ -56,7 +56,7 @@ const api: Connect.NextHandleFunction = async (req, res, next) => {
   const path = req.url.split("?")[0];
   // no timer here: an empty history, as on the first day, and the academic dates built in
   const ask = () => new Request(origin + req.url, { method: req.method, headers, body, duplex: "half" } as RequestInit);
-  const out = path === "/api/report" ? await receive(ask(), printed("report")) : path === "/api/notes" ? await notes(ask(), { db: left, known: async () => true, fine }) :path === "/api/missed" ? await receiveMissed(ask(), printed("missed")) : DATES.test(path) ? await serveDates(new URL(origin + req.url), undefined) : path === "/api/events" ? await events() : path === "/api/notices" ? await notices() : path === "/api/occupancy/history" ? Response.json({}) : await handle(ask());
+  const out = path === "/api/report" ? await receive(ask(), printed("report")) : path === "/api/notes" ? await notes(ask(), { db: left, known: async () => true, fine }) :path === "/api/missed" ? await receiveMissed(ask(), printed("missed")) : DATES.test(path) ? await serveDates(new URL(origin + req.url), undefined) : path === "/api/events" ? await events() : path === "/api/notices" ? await notices() : path === "/api/clubs" ? await notices(serveClubs) : path === "/api/occupancy/history" ? Response.json({}) : await handle(ask());
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
 };

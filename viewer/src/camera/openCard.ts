@@ -1,6 +1,5 @@
 // What a link to a card or a list (cardLink.ts) opens, found once the file it is in is here. A chunk of its own, fetched only for such a link (ui/App.tsx).
 import { loadAwards, readPicked, type Award, type Picked } from "../awards/list.ts";
-import { isKind as isClubs, type Kind as ClubKind } from "../clubs/kinds.ts";
 import type { CoursesAt } from "../courses/CoursesPanel";
 import { loadCourses, type CourseRef } from "../courses/courses.ts";
 import type { OpenDegree } from "../courses/degrees/DegreeHits";
@@ -16,7 +15,7 @@ import { ui } from "../ui/store.ts";
 import type { CardLink, ListName } from "./cardLink.ts";
 
 /** A list as App holds it. programs' from: the courses it was opened in. award: the one open in the awards. */
-export type Listing = { kind: DateKind | null } | { club: string; kind?: ClubKind | "all" } | { programs: Browse; from?: CoursesAt } | { awards: string; picked?: Picked; award?: Award } | { courses: CoursesAt } | { staff: StaffAt } | { book: string } | "work" | "notices" | "events" | "notes";
+export type Listing = { kind: DateKind | null } | { club: string; kind?: string } | { programs: Browse; from?: CoursesAt } | { awards: string; picked?: Picked; award?: Award } | { courses: CoursesAt } | { staff: StaffAt } | { book: string } | "work" | "notices" | "events" | "notes";
 /** What a card says of a link that opens nothing. */
 export interface Miss { title: string; sub: string }
 /** One of these. */
@@ -29,7 +28,7 @@ const LISTED: Record<ListName, (q: string, kind?: string) => Opened> = {
   awards: (awards, kind) => ({ list: { awards, picked: readPicked(kind) } }),
   book: (book) => ({ list: { book } }),
   busy: (_, kind) => ({ busy: { picked: readTime(kind) } }),
-  clubs: (club, kind) => ({ list: { club, kind: kind === "all" || isClubs(kind) ? kind : undefined } }),
+  clubs: (club, kind) => ({ list: { club, kind } }), // the panel knows the categories, once its file is in
   courses: (q) => ({ list: { courses: { q } } }),
   dates: (_, kind) => ({ list: { kind: DATES.find((k) => k.id === kind)?.id ?? null } }),
   events: () => ({ list: "events" }),
