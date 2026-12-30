@@ -35,12 +35,8 @@ const WHO_KEY = "campusfinder.parking";
 const SHOWN = 5;
 type Who = "visitor" | "permit";
 
-/** "Hourly · $5.50 an hour, $24 a day at most", one line a kind. */
-const Kinds = ({ kinds }: { kinds: LotKind[] }) => kinds.map((k) => (
-  <Text key={k.id} type="supporting" hasTabularNumbers>
-    {k.label}<Text type="inherit" color="secondary">{` · ${k.rate ?? "rate not listed"}`}</Text>
-  </Text>
-));
+/** A way to park in a few words: "$5.50 an hour", or its name where the price is not the lot's own or, as for a permit, already paid. */
+const brief = (k: LotKind) => (k.public !== "no" && k.rate?.startsWith("$") ? k.rate.split(/[,;]/)[0] : k.label);
 
 /** onPick: the lot and where its walk ends (the place, or a building's way in nearest the lot). */
 export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s: UIState; onBack: () => void; onPick: (lot: PoiRef, end: Spot) => void }) {
@@ -71,8 +67,7 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
         : (
           <List density="compact">
             {walks.slice(0, SHOWN).map(({ place, walk }) => (
-              <ListItem key={place.name} label={place.name} align="first-line" startContent={<SquareParking size={18} />}
-                description={<VStack gap={0}><Kinds kinds={place.kinds} /></VStack>}
+              <ListItem key={place.name} label={place.name} align="first-line" description={place.kinds.map(brief).join(", ")}
                 endContent={<Text hasTabularNumbers>{`${mins(walk)} min walk`}</Text>} onClick={() => onPick(place, walk.end)} />
             ))}
           </List>
