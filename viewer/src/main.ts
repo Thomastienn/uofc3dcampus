@@ -146,7 +146,7 @@ const buildings = shownBuildings(st, campus, { exteriors, props, cam, walker: ()
 /** A building's floors, fetched. fillFloors' settings run first: they wait on the same promise. */
 const fill = (b: Built) => { if (!buildings.filled(b.id)) buildings.fillFloors(b); return b.fill(); };
 /** The building, floor, room or place picked (campus/selection/select.ts). */
-const { select, showFloor, goToRoom, goToPoi, pickSpot, clearPlace, before } = selection(st, campus, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search, pin: (spots) => shown.show(spots) });
+const { select, showFloor, goToRoom, goToPoi, pickSpot, pickBuilding, clearPlace, dropPlace, before } = selection(st, campus, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search, pin: (spots) => shown.show(spots) });
 /** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
 // Meet in the middle shows where everyone is: no building opens over it, till the user follows a route
 const meeting = () => meet.get().on && !ui.get().route;
@@ -272,7 +272,7 @@ function pick(e: MouseEvent) {
   if (poi) return goToPoi(poi); // like picking it in search
   if (!id && route.closeReach()) return; // a miss closes the reach map first: the card it came from stays
   if (!id && ui.get().place) return clearPlace(); // a miss closes the card like its X: the building and floor stay
-  if (id || campus.current || ui.get().place) select(id); // select(null) also drops a picked place and its pin
+  if (id || campus.current || ui.get().place) pickBuilding(id); // select(null) also drops a picked place and its pin
 }
 
 /** Drops the route: back to the card, the pins and the view it was asked for from. */
@@ -325,7 +325,9 @@ bind({
   setLeaveAt: (at) => route.setLeaveAt(at),
   chooseRoute: (i) => route.choose(i),
   clearPlace,
-  selectBuilding: (id) => select(id),
+  dropPlace,
+  toMeet: () => (before.forget(), dropPlace(), clearShown(), campus.current && select(null)),
+  selectBuilding: pickBuilding,
   setCampus: (c) => (select(null, false), framing.goToCampus(c)),
   showFloor,
   setLayer,

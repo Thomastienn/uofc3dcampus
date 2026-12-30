@@ -70,6 +70,15 @@ test("what was opened meanwhile stays, and a place over nothing closes as it doe
   assert.deepEqual([name(), m.before.closePlace()], ["newer", false]);
 });
 
+test("a route whose building the user went on to, or Meet took over from, leads back to nothing", () => {
+  const m = setup();
+  m.pick(spot("card"));
+  m.go(spot("card"));
+  m.before.forget(), m.select("MS");
+  m.close();
+  assert.deepEqual([name(), ui.get().building?.id, m.x], [undefined, "MS", 500]);
+});
+
 test("switched to 2D meanwhile, the old spot is looked at from above, not at the old tilt", () => {
   const m = setup();
   m.go(spot("end"));

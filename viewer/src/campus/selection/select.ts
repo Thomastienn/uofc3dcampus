@@ -107,10 +107,13 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, frame,
   }
 
   const pickSpot = (r: Spot) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); };
+  const dropPlace = () => (tags.unpin(), ui.set({ place: null }), redraw());
   const before = mapBefore({ cam, select, showFloor, pickSpot, pin });
 
   return {
-    select, showFloor, goToRoom, goToPoi, pickSpot, before,
-    clearPlace: () => void (before.closePlace() || (tags.unpin(), ui.set({ place: null }), redraw())),
+    select, showFloor, goToRoom, goToPoi, pickSpot, before, dropPlace,
+    clearPlace: () => void (before.closePlace() || dropPlace()),
+    /** A building the user picks: with a route on, closing that leaves it open. */
+    pickBuilding: (id: string | null) => (id && ui.get().route && before.forget(), select(id)),
   };
 }

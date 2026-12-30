@@ -56,6 +56,8 @@ export function mapBefore({ cam, select, showFloor, pickSpot, pin }: Hooks) {
     },
     /** Before a route is asked for: one found in place of another keeps what the first opened over. */
     route: () => void (ui.get().route || (route = now())),
+    /** What the route opened over is not to come back: the user went on to something else from it. */
+    forget: () => void (route = null),
     /** The route is gone: back to what it opened over, unless something else was opened meanwhile. */
     routeClosed() {
       const was = route, { place, shown } = ui.get();

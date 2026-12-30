@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { holds, leadsBack, opens, type Selected } from "./cameFrom.ts";
+import { holds, leadsBack, opens, same, type Selected } from "./cameFrom.ts";
 
 const building = (id: string) => ({ id, name: id, floors: [] });
 const room = (b: string, name: string) => ({ b, bName: b, f: `${b}-06`, level: "06", room: name });
@@ -21,6 +21,13 @@ test("Back leads to the card from the room opened there, and from its building o
   const ict = building("ICT"), office = from(at({ building: ict, place: room("ICT", "655") }));
   assert.ok(leadsBack(office, office.to));
   assert.ok(leadsBack(office, at({ building: ict })));
+});
+
+test("a route's end leads back to a list opened over nothing, or over a card, and not when something was picked meanwhile", () => {
+  const ict = building("ICT"), card = at({ building: ict, place: room("ICT", "655") });
+  assert.ok(same(at(), at()));
+  assert.ok(same(card, at({ building: building("ICT"), place: room("ICT", "655") })), "the same room picked again");
+  assert.ok(!same(at(), at({ building: ict })) && !same(card, at({ building: ict })));
 });
 
 test("another room of the building closes first; another building forgets the card", () => {

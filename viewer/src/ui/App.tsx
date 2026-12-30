@@ -98,7 +98,7 @@ export function App() {
   /** The university's dates, opened the same way, and the kind shown; or its notices; or the student clubs, and what they are searched for; or what's on, an event picked in it showing over it; or the latest notes; or the programs, the awards and what they are searched for, or co-op and internships; or every course, the rooms to book, or the staff directory. */
   const [listing, setDates] = useState<Listing | null>(null), dates = dirTo ? null : listing;
   /** These close when a place or a route opens; Back from it opens them again (cameFrom.ts). */
-  const comeBack = useCameFrom(s, !!s.route, course || picked || person || pulse || degree || listing || near || parkTo ? { course, picked, person, pulse, hour, degree, listing, near, parkTo } : null,
+  const [comeBack, forget] = useCameFrom(s, !!s.route, course || picked || person || pulse || degree || listing || near || parkTo ? { course, picked, person, pulse, hour, degree, listing, near, parkTo } : null,
     (c) => (setCourse(c?.course ?? null), setPicked(c?.picked ?? null), setPerson(c?.person ?? null), setPulse(!!c?.pulse), c?.pulse && busy.pick(c.hour), setDegree(c?.degree ?? null), setDates(c?.listing ?? null), setNear(c?.near ?? null), setParkTo(c?.parkTo ?? null)));
   /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState(false);
@@ -246,7 +246,7 @@ export function App() {
   const close = () => cards.find(([open]) => open)?.[1]();
   /** While the user shares, something else may cover Meet: a chip says so and leads back (route/meet/MeetChip.tsx). */
   const covered = party.sharing && panel?.type !== MeetPanel;
-  const backToMeet = () => cards.slice(0, cards.findIndex(([, close]) => close === meet.close)).forEach(([open, close]) => open && close());
+  const backToMeet = () => (forget(), actions.toMeet(), cards.slice(0, cards.findIndex(([, close]) => close === meet.close)).forEach(([open, close]) => open && close()));
   const guarded = panel && <PanelGuard of={[card, course, event, person, degree, spot]} onClose={close}>{panel}</PanelGuard>;
   const reporting = useSyncExternalStore(report.subscribe, report.get);
   const layers: typeof cards = [[reporting, report.close], [party.ask, () => meet.setAsk(false)], [s.explore, () => actions.setExplore(false)], [settings, () => setSettings(false)],
@@ -280,7 +280,7 @@ export function App() {
           onEvents={onEvents}
           onClubs={(club) => onList({ club })} onPrograms={(kind) => onList({ programs: { kind } })} onAwards={(awards) => onList({ awards })} onWork={() => onList("work")} onCourses={() => onList({ courses: { q: "" } })} onBook={() => onList({ book: "" })} onStaff={(q) => onList({ staff: { q } })}
           onNearest={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear({}))}
-          onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(null), setParkTo(null), reach.close(), actions.clearPlace(), actions.clearShown(), s.building && actions.selectBuilding(null), meet.start())} rowRef={searchRef} />
+          onMeet={() => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setNear(null), setParkTo(null), reach.close(), forget(), actions.toMeet(), meet.start())} rowRef={searchRef} />
         {(s.loading || s.error || missed > 0 || due || (wanted && !panel)) && <Status error={s.error || (missed > 0 && "This did not open. Check your connection and try again.")} loading={s.loading || "Loading…"} />}
         <Apart when={years}>{years && <YearNote s={s} />}</Apart>
         <Apart when={covered}>{covered && <MeetChip m={party} routed={!!s.route} onBack={backToMeet} />}</Apart>

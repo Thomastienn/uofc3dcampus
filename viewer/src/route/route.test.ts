@@ -102,6 +102,13 @@ test("the other ways are gone while the way is walked and back after it, the one
   assert.deepEqual([offered(), ui.get().route!.meters], [[0], picked]);
   route.choose(0);
   assert.deepEqual(offered(), [1], "and it can be picked");
+  const live = { ...walk, live: true };
+  ui.set({ walk: { ...live, s: 30 } });
+  ui.set({ walk: { ...live, s: 10 } });
+  assert.equal(offered(), undefined, "by GPS alone, a fix that jumps back does not flash them");
+  ui.set({ going: true });
+  ui.set({ going: false });
+  assert.deepEqual(offered(), [1], "left near the start, they are back");
   ui.set({ walk: null });
 });
 

@@ -73,6 +73,10 @@ export interface Actions {
   chooseRoute(i: number): void;
   /** Closes the place's card; opened over a route or a search's pins, back to them as they were. */
   clearPlace(): void;
+  /** The place's card gives way to something opened from elsewhere: nothing under it comes back. */
+  dropPlace(): void;
+  /** Place, pins and building give way to Meet in the middle, and closing a route brings none back. */
+  toMeet(): void;
   selectBuilding(id: string | null): void;
   /** Fly to a campus (campus/sites.ts CAMPUSES) and start there next time. */
   setCampus(c: string): void;

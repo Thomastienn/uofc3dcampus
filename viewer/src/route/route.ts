@@ -176,25 +176,24 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     lines.mark();
   }
 
-  /** The other ways as the plan listed them, while they are hidden; and whether the walk has shown since it began. */
+  /** The other ways as the plan listed them, while they are hidden; and whether the walk has shown since they were. */
   let others: RouteAlt[] | undefined, walked = false;
   /** The walk started (played, moved along, or a route view): only the chosen way shows, with no chip. Off: back on the plan, all are offered again. */
   function settle(on: boolean) {
     lines.settle(on);
     offered = !on;
     const r = ui.get().route;
-    if (on) others = r?.alts;
+    if (on) (others = r?.alts), (walked = walking(ui.get()));
     if (r) ui.set({ route: { ...r, alts: on ? undefined : others } });
     redraw();
   }
   ui.subscribe(() => {
     const { walk: w, pace } = ui.get(), on = walking(ui.get());
-    walked ||= on;
     if (lines.ways.length < 2) return;
     if (w && (w.playing || w.view !== "map" || w.s > SETTLE_M)) return void (lines.alone || settle(true));
     if (!lines.alone) return lines.timeChips(pace);
+    walked ||= on;
     if (on || !walked) return; // by GPS alone they stay hidden: a fix that jumps back would flash them
-    walked = false;
     settle(false);
   });
 
