@@ -107,7 +107,10 @@
   z-index: 1;
   padding-block: var(--spacing-2);
   border-top: 1px solid var(--color-border);
-  background: var(--color-background-popover);
+  background: var(--color-background-card);
+}
+.astryx-bottom-sheet .ui-effect {
+  background: var(--color-background-surface);
 }
 /* the desktop card's padding, where it cannot stand and what is under it would show */
 .ui-effect::after {
