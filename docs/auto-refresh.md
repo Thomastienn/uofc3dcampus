@@ -4,7 +4,7 @@ Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, ea
 
 | Group | When | What |
 |---|---|---|
-| `daily` | every day, tried twice | terms, courses, seats, bookable rooms, building hours, transit, the busy map |
+| `daily` | every day, tried twice | terms, courses, course outlines and what Science's say, seats, bookable rooms, building hours, transit, the busy map |
 | `map` | Tuesdays, tried again on Fridays | the pages people copied facts out of (below), OpenStreetMap, the university's map layers, places, parking, the City's trees and lamps, and the public records (`data/records/`, `data/awards.json`): permits and building projects monthly; safety lists, licences, traffic, weather, air and statistics every 3 months; research money and hard ground twice a year; satellite greenness, made from summer pictures, once a year |
 | `slow` | the 3rd of the month, tried again on the 13th and 23rd | staff, student awards |
 
@@ -51,6 +51,8 @@ The build also reads `data/dining.json`, `local/astra/rooms.json` and `local/ref
 ```
 npx wrangler kv key put --remote --namespace-id b70203230b874e24b6e7e2ab16d60d4c local/astra/rooms.json --path ../local/astra/rooms.json
 ```
+
+`scripts/fetch_outline_facts.py` also keeps the outlines' PDFs (`local/outlines/`) and their full wording (`local/outline_text.json`) on the PC that runs it. They may not be published either, and nothing needs them: the daily run starts without them and loses no fact.
 
 ## Not read again by itself
 

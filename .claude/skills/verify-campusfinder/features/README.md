@@ -34,6 +34,6 @@ An H1 and one paragraph, then four H2s: `Sub-features`, `How to get to it (user 
 - [Map modes](./map-modes.md): colour the map by open now, study spots and more, with a legend.
 - [Notes](./notes.md): one line left at a place, on cards, in a list and on the map.
 - [Explore 3D](./explore.md): eye-level view, teleport, back to the map.
-- [Courses](./courses.md): what a course leads to, past terms, courses with no prerequisites.
+- [Courses](./courses.md): what a course leads to, how it is graded, past terms, courses with no prerequisites or no final exam.
 
 Not mapped yet: Settings, Nearby, events, room booking, location (GPS), offline, drone view, other campuses.

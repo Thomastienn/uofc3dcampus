@@ -1,6 +1,6 @@
 # Past course outlines
 
-Where outlines of past terms can be read without a login, checked on 2026-12-19. Built: `scripts/fetch_past_outlines.py` writes `data/past_outlines.json`, links only.
+Where outlines of past terms can be read without a login, checked on 2026-12-19. Built: `scripts/fetch_past_outlines.py` writes `data/past_outlines.json`, links only. What the outlines on Science's own pages say is read by `scripts/fetch_outline_facts.py`; those of the other sources are only linked.
 
 ## Used
 

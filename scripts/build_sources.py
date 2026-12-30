@@ -48,6 +48,7 @@ CREDITED = {
     "parking.json": "fetch_parking.py",
     "academic_dates.json": "fetch_academic_dates.ts",
     "outlines.json": "fetch_outlines.py",
+    "outline_facts.json": "fetch_outline_facts.py",
     "past_outlines.json": "fetch_past_outlines.py",
     "pass.json": "fetch_pass.py",
     "student_awards.json": "fetch_student_awards.py",

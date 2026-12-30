@@ -36,6 +36,7 @@ data/floor_png
 data/course_index.json
 data/course_topics.json
 data/subjects
+data/grading
 # baked by viewer/bake/osm.ts
 data/osm
 # viewer/bake/findings.ts, from data/findings

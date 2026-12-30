@@ -23,8 +23,9 @@ export interface Term { id: string; name: string; to: string; fetched: string; e
 /** data/course_index.json: every course's [number, title, classes] by subject code. classes: how many the terms read have of it, missing for none (bake/courses.ts). load: addLoad's counts by date ("2027-01-11").
  *  fetched: the day the catalog was read. names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it.
  *  free: the undergraduate courses of the next term that list no prerequisite and had a seat left when its sections were read.
+ *  noFinal: its courses whose posted outlines, read on the day `read`, all have no final exam, out of the `of` courses whose outlines could be read.
  *  since: the oldest term read, the name of the first in data/offered.json. */
-export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string, classes?: number][]>; load: Record<string, number[]>; names: Record<string, string>; free?: { term: string; subjects: CourseIndex["subjects"] }; since?: string }
+export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string, classes?: number][]>; load: Record<string, number[]>; names: Record<string, string>; free?: { term: string; subjects: CourseIndex["subjects"] }; noFinal?: { term: string; subjects: CourseIndex["subjects"]; of: number; read: string }; since?: string }
 /** A course whose prerequisites or corequisites name another one (requisites.ts namedBy). co: as a corequisite only. terms: the ids of the terms it has sections in. */
 export interface Lead extends CourseRef { co?: boolean; terms: string[] }
 /** data/subjects/<SUBJECT>.json, all by course number: the courses, their sections by term id, the courses that name them,

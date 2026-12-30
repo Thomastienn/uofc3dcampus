@@ -11,6 +11,7 @@ import { listsNone, namedBy } from "../src/courses/requisites.ts";
 import { clearedOn, seatsOf, type SeatsRow } from "../src/courses/seats.ts";
 import { words } from "../src/map/places/query/match.ts";
 import { dataIn, reminders, SOURCES, states } from "./due.ts";
+import { gradingFiles, hider, noFinal, type FactsByUrl, type Row } from "./grading.ts";
 
 /** The data folder, or one given, ending in a slash (src/courses/bake.test.ts). */
 const DATA = process.argv[2] ?? new URL("../../data/", import.meta.url).pathname;
@@ -88,6 +89,13 @@ for (const [code, rows] of Object.entries(outlines)) {
   else noCourse++;
 }
 
+// What those of Science say, read from the PDFs: a file per subject, as it is fetched only once a course opens
+const facts: { fetched: string; credits: CourseIndex["credits"]; outlines: FactsByUrl } = read("outline_facts.json"), posted: Row[] = read("outlines.json").outlines;
+index.credits.push(...facts.credits.map((c) => ({ ...c, read: facts.fetched })));
+const buildings: { ids: string[] }[] = read("campus.json").buildings;
+const level = (s: string, n: string) => { const c = files[s]?.courses[n]; return c && (c.career.startsWith("Undergraduate") ? "undergraduate" : "graduate"); };
+const grading = gradingFiles(posted, facts.outlines, level, index.terms.map((t) => t.name), hider(buildings.flatMap((b) => b.ids)));
+
 // when each course usually meets: the guesses go to the card, the counts behind them stay in the source file
 const patterns: { fetched: string; credits: CourseIndex["credits"]; courses: Record<string, Usual> } = read("course_patterns.json");
 index.credits.push(...patterns.credits.map((c) => ({ ...c, read: patterns.fetched })));
@@ -103,12 +111,22 @@ if (next) {
   for (const c of catalog.courses)
     if (c.career.startsWith("Undergraduate") && listsNone(c.description) && seatsLeft(files[c.subject].sections[c.number]?.[next.id] ?? []))
       (index.free.subjects[c.subject] ??= []).push([c.number, c.title]);
+  index.noFinal = { term: next.name, subjects: {}, of: 0, read: facts.fetched };
+  for (const c of catalog.courses) {
+    const none = files[c.subject].sections[c.number]?.[next.id] && noFinal(posted.filter((r) => r.term === next.name && r.subject === c.subject && r.number === c.number), facts.outlines);
+    if (none !== undefined) index.noFinal.of++;
+    if (none) (index.noFinal.subjects[c.subject] ??= []).push([c.number, c.title]);
+  }
 }
 
 // The folder stays: a running dev server can lose its watch on a folder removed and remade, then serves no subject.
 mkdirSync(DATA + "subjects", { recursive: true });
-for (const f of readdirSync(DATA + "subjects")) if (!files[f.slice(0, -5)]) rmSync(`${DATA}subjects/${f}`); // a subject the catalog dropped leaves no stale file
-for (const [s, f] of Object.entries(files)) writeFileSync(`${DATA}subjects/${s}.json`, JSON.stringify(f));
+mkdirSync(DATA + "grading", { recursive: true });
+for (const d of ["subjects", "grading"]) for (const f of readdirSync(DATA + d)) if (!files[f.slice(0, -5)]) rmSync(`${DATA}${d}/${f}`); // a subject the catalog dropped leaves no stale file
+for (const [s, f] of Object.entries(files)) {
+  writeFileSync(`${DATA}subjects/${s}.json`, JSON.stringify(f));
+  writeFileSync(`${DATA}grading/${s}.json`, JSON.stringify(grading[s] ?? { courses: {}, usual: {} })); // one with none too: a missing file would read as a failed fetch
+}
 writeFileSync(DATA + "course_index.json", JSON.stringify(index));
 writeFileSync(DATA + "course_topics.json", JSON.stringify(topics));
 // A job reads the sources again (scripts/refresh.ts): a build elsewhere, or after the job stopped, says what is due

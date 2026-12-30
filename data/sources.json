@@ -1680,6 +1680,16 @@
    "fetched": "2026-12-29"
   },
   {
+   "name": "University of Calgary Faculty of Science, Course outlines (PDF)",
+   "url": "https://science.ucalgary.ca/courses-and-outlines#outlines",
+   "gives": [
+    "What the course outlines say"
+   ],
+   "script": "scripts/fetch_outline_facts.py",
+   "licence": null,
+   "fetched": "2026-12-29"
+  },
+  {
    "name": "University of Calgary Faculty of Social Work, Course outlines",
    "url": "https://socialwork.ucalgary.ca/bsw-course-outlines-calgary",
    "gives": [

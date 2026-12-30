@@ -5,6 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import type { GradingFile } from "./outline/grading.ts";
 import { MAIN, type CourseIndex, type SubjectFile, type Topics } from "./courses.ts";
 import { findCourses } from "./find/find.ts";
 
@@ -17,12 +18,14 @@ test("bake/courses.ts: the index finds its courses, and each subject's file has 
   t.after(() => rmSync(dir, { recursive: true }));
   const put = (file: string, data: unknown) => writeFileSync(join(dir, file), JSON.stringify(data));
   for (const d of ["sections", "subjects"]) mkdirSync(join(dir, d));
-  // read at the end for their dates only
-  for (const f of ["pass", "academic_dates", "amenities"]) copyFileSync(new URL(`../../../data/${f}.json`, import.meta.url), join(dir, `${f}.json`));
+  // read for the buildings' codes, and at the end for their dates
+  for (const f of ["pass", "academic_dates", "amenities", "campus"]) copyFileSync(new URL(`../../../data/${f}.json`, import.meta.url), join(dir, `${f}.json`));
   put("courses.json", { fetchedAt: "2098-12-01", credits: [], courses: [course("CPSC", "217", "Intro", "An intro to Python."), course("CPSC", "219", "Next", "Prerequisite(s): CPSC 217. Python.")] });
   put("sections/2991.json", { term: "2991", termName: "Winter 2099", fetchedAt: "2098-12-01T00:00", credits: [], sections: [section("217", 1), section("999", 2)] });
   put("offered.json", { credits: [], terms: { 2977: { name: "Fall 2097", courses: { CPSC: ["217"] } } } });
-  put("outlines.json", { fetched: "2098-12-01", credits: [], outlines: [] });
+  put("outlines.json", { fetched: "2098-12-01", credits: [], outlines: [{ subject: "CPSC", number: "217", term: "Winter 2099", sections: "LEC 1", url: "https://a.b/217.pdf" }] });
+  put("outline_facts.json", { fetched: "2098-12-02", credits: [{ what: "What the course outlines say", source: "", url: "" }], outlines: { "https://a.b/217.pdf": {
+    term: "Winter 2099", approved: null, bonus: [], cutoffs: null, textbooks: [], examPolicy: null, passRule: null, fees: null, outOfClass: [], read: "2098-12-02", parts: [{ name: "Essay", weight: 100, kind: "paper", due: "Bring it to ICT 602" }] } } });
   put("past_outlines.json", { fetched: "2098-12-01", credits: [], outlines: [] });
   put("course_patterns.json", { fetched: "2098-12-01", credits: [], courses: {} });
   put("subjects/GONE.json", {});
@@ -43,4 +46,8 @@ test("bake/courses.ts: the index finds its courses, and each subject's file has 
   assert.deepEqual(file.leads["217"]!.map((l) => l.number), ["219"]);
   assert.deepEqual(file.past["217"], ["Fall 2097"]);
   assert.equal(existsSync(join(dir, "subjects/GONE.json")), false);
+  const grading: GradingFile = read("grading/CPSC.json");
+  assert.equal(grading.courses["217"]!.shown[0].outlines[0].said!.parts[0].due, "Bring it to [room]");
+  assert.deepEqual(ix.noFinal, { term: "Winter 2099", subjects: { CPSC: [["217", "Intro"]] }, of: 1, read: "2098-12-02" });
+  assert.deepEqual(findCourses(ix, "cpsc no final exam").hits, [{ subject: "CPSC", number: "217", title: "Intro" }]);
 });
