@@ -24,6 +24,7 @@ import { lotOf } from "../parking/parking";
 import { LotDetails, LotFacts } from "../parking/ParkingPanel";
 import { heardLongAgo } from "../places";
 import { exactSpot } from "../poi";
+import { LockerFacts, LockerRules } from "./LockerFacts";
 import { spotSub } from "./SpotItem";
 
 /** onBack: picked while a route is on, so Directions keeps the route's start. onReturn: to the card it was opened from. */
@@ -55,6 +56,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
           {heard && <Text type="supporting" color="secondary">{`${heard}. We have not checked it${heardLongAgo(tip.heard!) ? ", and it is over 2 years old, so it may have changed" : ""}.`}</Text>}
         </VStack>}
         <PlaceFacts place={place} />
+        <LockerFacts place={place} />
         <PlaceNotices place={place} />
         {onSheet && !("kind" in place) && <SheetButton onClick={onSheet} />}
       </VStack>
@@ -65,6 +67,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
       <CollapsibleGroup key={spotKey(place)} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
         <NotesFold of={place} />
         <Recreation place={place} />
+        <LockerRules place={place} />
         {lot && <LotDetails lot={lot} p={parking!} />}
         {!("kind" in place) && <RoomDetails room={place} />}
         <OsmMore place={place} />

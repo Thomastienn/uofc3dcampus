@@ -509,3 +509,13 @@ test("what blind testers typed finds what they had in mind: search.fixture.json,
   assert.ok(share(1) >= 0.78, `first row: ${share(1)}`);
   assert.ok(share(7) >= 0.84, `first seven: ${share(7)}`);
 });
+
+test("the Students' Union's lockers are found by the word, by how people ask for one and by building", () => {
+  const { places } = JSON.parse(readFileSync(new URL("places.json", DATA), "utf8")) as Places, u = real(), banks = places.filter((p) => p.kind === "locker").map((p) => p.name).sort();
+  u.add(places.filter((p) => p.kind === "locker").map(placeRef)); // the frozen data of real() is older than they are
+  const found = (q: string) => u.search(q, true, true).map(name); // as Show all on map lists them
+  assert.ok(banks.length >= 12);
+  for (const q of ["lockers", "locker", "rent a locker"]) assert.deepEqual(found(q).filter((n) => n.startsWith("Lockers (")).sort(), banks, q);
+  assert.deepEqual(found("lockers").slice(0, banks.length).sort(), banks, "the topic: every bank before anything else named so");
+  for (const q of ["locker in science theatres", "lockers st"]) assert.deepEqual(found(q).slice(0, 2).sort(), ["Lockers (Science Theatres, basement)", "Lockers (Science Theatres, main floor)"], q);
+});

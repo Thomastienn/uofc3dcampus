@@ -48,7 +48,7 @@ function poiRows(p: PoiRef, credit: Credit | undefined, told: Credit | undefined
   if (p.kind === "stop" || p.kind === "station" || p.kind === "lot") return [row(OSM, p.kind === "stop" ? "Name, routes and position" : "Name and position")];
   if (p.kind === "elevator") return [row(PLANS, "Position and floors"), row(PLANS, "Who may use it", "unknown", "The plans do not say, and some may need a key or a card.")];
   // the parts of where it is that its source leaves out
-  const missing = p.placeId && list(!p.floorId && "floor", p.within && "exact spot");
+  const missing = p.placeId && list(!p.floorId && "floor", (p.within || p.kind === "locker") && "exact spot");
   const heard = p.tip?.heard ? "heard" : "fact";
   return [
     credit && row(credit, credit.what, told === credit ? heard : "fact"),
