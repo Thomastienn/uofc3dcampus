@@ -115,8 +115,9 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       leave = routeClock();
       const all = Object.keys(ui.get().facts?.buildings ?? {});
       if (stops.length === 1 && !loop) {
-        shut = closedOnWay((c) => find(pts[0], pts[1], prefs, avoid, undefined, c), wayInHours, leave, pace, all);
-        opts = routeOptions((p, detour) => find(pts[0], pts[1], p, avoid, detour, shut), prefs, offer ? OPTIONS : 1);
+        let best: ReturnType<typeof find> = null, on = -1; // the last way closedOnWay found, and round how many: its set only grows, so as many are the same ones
+        shut = closedOnWay((c) => ((on = c.size), (best = find(pts[0], pts[1], prefs, avoid, undefined, c))), wayInHours, leave, pace, all);
+        opts = routeOptions((p, detour) => (p === prefs && !detour && on === shut.size ? best : find(pts[0], pts[1], p, avoid, detour, shut)), prefs, offer ? OPTIONS : 1);
         // for card holders: the way through what is closed then, when it is another way than those offered
         const free = shut.size ? find(pts[0], pts[1], prefs, avoid) : null, card = offer && opts.length ? free : null;
         round = into(free);
