@@ -2,7 +2,7 @@
 // The plan, top to bottom: where from and when (a tap changes them; App.tsx picks the start), warnings, the time, length and arrival, the
 // way as a strip (walkthrough/WayStrip.tsx), one "Show me the way" button with the add-stop button beside it (App.tsx searches for the
 // stop), then folded: the steps in words (walkthrough/Steps.tsx), the stops of a route with several, other routes, and Route options
-// (RouteOptions.tsx).
+// (tune/RouteOptions.tsx).
 // On phones the sheet opens down to the first step ([data-peek="open"]) and folds to the time and length (the first [data-peek]).
 import { Button } from "@astryxdesign/core/Button";
 import { DateTimeInput, type ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
@@ -16,14 +16,14 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowUp, ChevronDown, ChevronRight, Clock, IdCard, MapPin, MapPinPlus, Play, Route, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { FromButton, fromName } from "./start/FromButton";
 import { Caveats, Warnings } from "./walkthrough/Notes";
 import { Steps } from "./walkthrough/Steps";
 import { WalkCard } from "./walkthrough/WalkCard";
 import { Answer, WayStrip } from "./walkthrough/WayStrip";
 import { ALTERNATIVES, minutes, PRESETS, presetOf } from "./prefs";
-import { RouteOptions } from "./RouteOptions";
+import { RouteOptions } from "./tune/RouteOptions";
 import { MAX_STOPS } from "./tour";
 import { fit } from "../campus/facts/hints";
 import { leaveSay, throughSay } from "../campus/facts/hours/closed";
@@ -46,7 +46,11 @@ export function RoutePanel({ s, onEdit }: { s: UIState; onEdit: (what: "start" |
   return walking(s) ? <WalkCard s={s} onAddStop={() => onEdit("stop")} /> : <Plan s={s} onEdit={onEdit} />;
 }
 
-function Plan({ s, onEdit }: { s: UIState; onEdit: (what: "start" | "stop") => void }) {
+/** While the same trip is found again (an option moved), the way last shown stays, or the sheet would fold and scroll up under the finger. */
+function Plan({ s: now, onEdit }: { s: UIState; onEdit: (what: "start" | "stop") => void }) {
+  const last = useRef(now), old = last.current.route, again = now.route!.busy && old?.from === now.route!.from && old.to === now.route!.to && !old.busy;
+  const s = again ? { ...now, route: old, walk: last.current.walk } : now;
+  useEffect(() => { if (!now.route!.busy) last.current = now; });
   const r = s.route!, found = !r.busy && r.meters !== undefined, full = r.stops.length >= MAX_STOPS, body = useRef<HTMLDivElement>(null);
   useTop(body, r.stops);
   return (
@@ -71,7 +75,7 @@ function Plan({ s, onEdit }: { s: UIState; onEdit: (what: "start" | "stop") => v
         <HStack gap={2} vAlign="center" data-peek="open">
           <StackItem size="fill">
             {/* by GPS where it has the walker on the route, else played */}
-            <Button size={size} label="Show me the way" variant="primary" width="100%" icon={<Play size={16} />} onClick={() => (openWalk(), s.walk?.live || actions.setPlaying(true))} />
+            <Button size={size} label="Show me the way" variant="primary" width="100%" isLoading={again} icon={<Play size={16} />} onClick={() => (openWalk(), s.walk?.live || actions.setPlaying(true))} />
           </StackItem>
           <IconButton size={size} label="Add stop" tooltip={full ? `A route takes at most ${MAX_STOPS} stops` : "Add stop"} isDisabled={full} icon={<MapPinPlus size={18} />} onClick={() => onEdit("stop")} />
         </HStack>

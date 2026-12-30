@@ -3,10 +3,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { NavEdge, NavGraph, NavNode } from "../../../../schema/floorplan";
 import { merge, navigator } from "../nav.ts";
+import { BEST } from "../prefs.ts";
 import { joined } from "./joined.ts";
 
 const search = (nav: NavGraph) => {
-  const p = navigator(nav).prices({ id: "", floorId: "outdoor", x: 0, z: 0 }, { outdoor: 0, stairs: 0, rooms: 0 })!;
+  const p = navigator(nav).prices({ id: "", floorId: "outdoor", x: 0, z: 0 }, { ...BEST, rooms: 0 })!;
   return (closed: Iterable<string> = []) => { const c = new Set(closed), r = joined(p, (b) => c.has(b)); return { ...r, ways: r.ways.map((w) => w.map((v) => nav.nodes[v].id).sort().join(" ")).sort() }; };
 };
 const node = (id: string, kind: NavNode["kind"] = "corridor"): NavNode => ({ id, floorId: kind === "outdoor" ? "outdoor" : `${id[0]}/1`, point: [0, 0], kind });

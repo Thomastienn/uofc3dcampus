@@ -120,12 +120,14 @@ export interface UIState {
    *  A found route has its true length, the metres of it outside, the storeys taken by stairs, the doors on it that need a card (`locked`) or that no source shows to be public (`unsure`) in words, the emergency exits it leaves by, and the other ways offered until the walk starts.
    *  `stops`: the places it goes to, in visiting order (`to` is the last); `listed`: that order is the user's, not the shortest; `loop`: then back to `from`. */
   /** By the hours (campus/facts/hours/closed.ts), at leaveAt: `warnings` about buildings it goes into; `shut`: buildings it goes round
-   *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last.
+   *  as closed when it gets there; `buildings`: the ones it goes through, the destination's last; `passed`: those of them it neither starts nor stops in.
    *  `ground`: what OpenStreetMap (fetched on `groundDay`) says of the walk outside (route/ground.ts).
    *  `steps`: the way in words; `guess`: the doors on it that stand where nothing draws one, in words (route/steps.ts); `short`: it uses the corridor nearest a room no way is mapped to (route/nav.ts).
    *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts). */
   route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: string; unsure?: string; emergency?: number; ground?: GroundLine[]; groundDay?: string; via?: string; alts?: RouteAlt[];
-    areas?: string[]; warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; stuck?: boolean; steps?: Step[]; guess?: string; short?: boolean } | null;
+    areas?: string[]; warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; passed?: string[]; stuck?: boolean; steps?: Step[]; guess?: string; short?: boolean } | null;
+  /** Buildings the route goes round, as the user picked; forgotten with the route or a new destination (route/tune/around.ts). */
+  around: string[];
   /** How routes are priced (route/prefs.ts), saved across reloads; setRoutePrefs re-runs the route. */
   prefs: Prefs;
   /** What the weather did to the route (route/prefs.ts weatherSay), shown in Route options; "" when nothing or set by hand. */
@@ -236,6 +238,7 @@ let state: UIState = {
   linkMiss: "",
   shown: null,
   route: null,
+  around: [],
   prefs: BEST,
   weatherSay: "",
   icy: false,

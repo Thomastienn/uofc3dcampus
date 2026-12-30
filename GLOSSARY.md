@@ -114,6 +114,10 @@ _Avoid_: Alert (an emergency alert is only linked to), news
 One line someone left at a place for whoever comes next, for good. Nobody can answer it, and it carries a name only if its writer put one in.
 _Avoid_: Review, comment, message
 
+**Class server**:
+A Discord server for the people of one course, added to its card for a term by a student. Students run it, not the university.
+_Avoid_: Channel, group chat
+
 **Dated hours**:
 What the building hours list prints for named dates, in its holiday column. They go before the regular week on those dates.
 _Avoid_: Exception, special hours
@@ -125,7 +129,7 @@ A walkable path between two places, through corridors, stairs, elevators, bridge
 _Avoid_: Path (for the user-facing thing), directions
 
 **Route preferences**:
-How much the user avoids walking outside, taking stairs and cutting through rooms, each from "don't mind" to "never". They combine; presets (Best, Indoors, Easy, Step-free) are named settings of them. One campus graph serves every setting.
+How much the user avoids walking outside, stairs, elevators, climbing, cutting through rooms, going in and out, ways not known to be public, road crossings, roads and rough paths, each from "don't mind" to "never". They combine; presets (Best, Indoors, Fewer stairs, No elevators and so on) are named settings of them. One campus graph serves every setting.
 _Avoid_: Profile, mode, routing option
 
 **Alternative route**:

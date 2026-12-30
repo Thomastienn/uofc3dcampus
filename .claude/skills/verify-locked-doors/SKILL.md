@@ -17,7 +17,7 @@ From the worktree root, with `data/graph` there (`viewer/scripts/dev-up.sh` link
 C='node --no-warnings --experimental-test-module-mocks .claude/skills/verify-locked-doors/check.mjs'
 $C --selftest   # 10 s: the checker still finds planted breaks
 $C              # 2 to 6 min on 10 of 20 cores: run it in the background
-$C --all        # every preset in every weather step, 129 settings, about 30 min with --workers=8
+$C --all        # every preset in every weather step, 258 settings, about an hour with --workers=8
 ```
 
 `--workers=N` sets the cores (half of them by default). `--shard=i/n` checks every n-th setting from the i-th on: CI runs 1/5 to 5/5 on five machines, and only all five together are the whole check. Exit code 0 and `PASSED`, or 1 and `FAILED`. Needs Node 26 (it ran on 26.0.0) and nothing to install.
@@ -25,7 +25,7 @@ $C --all        # every preset in every weather step, 129 settings, about 30 min
 ## Does my change need it?
 
 ```bash
-git diff --stat ca6223fb6 -- viewer/src/route/nav.ts viewer/src/route/ground.ts viewer/src/route/alt.ts viewer/src/route/prefs.ts scripts/build_graph.py schema/floorplan.ts
+git diff --stat ca6223fb6 -- viewer/src/route/nav.ts viewer/src/route/ground.ts viewer/src/route/alt.ts viewer/src/route/prefs.ts viewer/src/route/tune/prices.ts scripts/build_graph.py schema/floorplan.ts
 sha256sum data/graph/inputs.json | cut -c1-12   # 7ae889a9155b when last confirmed
 ```
 
@@ -36,6 +36,7 @@ Any output from the first, or another hash from the second: run it.
 | prices, which way through a door needs a card | `nav.ts`: `cost`, `LOCKED`, `lock`, `sealed`, the route's own rooms |
 | what a wheelchair cannot pass, added on step-free settings (far under `LOCKED`) | `ground.ts`: `BARRIER`, `LIMITED`, `ROUGH` |
 | a way in no source shows to be public: it may need a card, so it costs a little more, and the route says so. No card door for this check (far under `LOCKED`) | `nav.ts`: `UNSURE`, `NavNode.public` |
+| the fine tunes: metres added, at most 25 times 100% on Never, so all of them together stay under `LOCKED`. The check knows no slopes, which `climb` adds up to 250 m a metre for | `tune/prices.ts`: `UNIT`, `NEVER` |
 | closed construction areas, `LOCKED` a walk edge, so many times a card door: safe while they cut nobody outside them off (docs/research/closed-areas.md) | `nav.ts`: `FENCED`; `scripts/nav_closed.py` |
 | where a route may start or end | `nav.ts`: `resolve` |
 | the search | `alt.ts`: `route`, `landmarks` (25 routes a setting, compared with a plain search) |
@@ -49,8 +50,8 @@ No verifier runs on TypeScript, so this is an exhaustive check, not a proof by a
 
 **Not covered:**
 
-- Other settings of the sliders. The default run takes the presets in the mildest and worst weather and four corners of the sliders; `--all` takes the presets in every weather step.
-- "Avoid the way ahead", buildings closed at that hour, and the extra ways under "Other routes". Each changes prices too (`AVOID` and `CLOSED` equal `LOCKED`).
+- Other settings of the sliders. The default run takes the presets in the mildest and worst weather and six corners of the sliders, one with every fine tune on Never; `--all` takes the presets in every weather step.
+- "Go round a building" (`AROUND` in `nav.ts`, 50,000 an edge, so ten buildings with no way round cost as much as a card door; `tune.test.ts` has a case), "Avoid the way ahead", buildings closed at that hour, and the extra ways under "Other routes". Each changes prices too (`AVOID` and `CLOSED` equal `LOCKED`).
 - Whether the data is right about which doors are locked.
 
 ## How it compares every case
