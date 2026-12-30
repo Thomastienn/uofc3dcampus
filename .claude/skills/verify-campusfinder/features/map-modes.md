@@ -7,7 +7,7 @@ Colours every building, the car parks or the ground by one thing, with a legend 
 - `mode-set` colours the map and shows the legend.
 - `mode-off` returns to the plain map.
 - `past-years` shows campus as it stood in a year, with a slider on its card.
-- `busy-spots` puts the street counts on the map.
+- `traffic-counts` puts the street counts on the map.
 
 ## How to get to it (user POV)
 
@@ -22,7 +22,7 @@ Preconditions: baseline.
 - **How busy.** Open with `'?date=2026-12-30&time=14:00'` (holidays), `$U click button 'Layers'`, `$U click button 'How busy'`, `$U see 'Our guess'`: the legend says `Now` and all that is known is green. `$U click button 'Now'`, `$U click button 'See Mon, Jan 11'`: red, amber and green. `$U click button 'Back to now'` is all green again.
 - **Off.** `$U click button 'Back to the normal map'` (the legend's X), or `$U click button 'Layers: Open now'`, `$U click button 'Normal'`; `$U gone 'Which buildings are open'`.
 - **Past years.** `$U click button 'Layers'`, `$U click switch 'Past years'`, `$U see 'Campus in 1960'`: most buildings are gone. `$U click button 'Back to today'` brings them back. `$U click button 'Play up to today'` plays them, about 38 s: `$U see 'Campus today'`, then `$U click button 'Close'` flies the map back to where it was.
-- **Busy spots.** `$U click button 'Layers'`, `$U click switch 'Busy spots'`: dark tags with counts stand along the roads. The same two clicks take them off.
+- **Traffic counts.** `$U click button 'Layers'`, `$U click switch 'Traffic counts'`: dark tags such as `14,393 vehicles a day, 2013` stand along the roads, none inside a building. The same two clicks take them off.
 
 ## Gotchas
 
