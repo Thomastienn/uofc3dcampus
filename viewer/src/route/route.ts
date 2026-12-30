@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { BoxProp, NavEdge, NavGraph, NavNode } from "../../../schema/floorplan";
 import type { Built, CampusScene } from "../campus/scene";
 import type { Stage } from "../stage";
-import { spotName, ui, type BuildingRef, type Spot } from "../ui/store";
+import { spotName, ui, walking, type BuildingRef, type RouteAlt, type Spot } from "../ui/store";
 import { closedOnWay, warnings } from "../campus/facts/hours/closed";
 import { routeClock, wayInHours } from "../campus/facts/hours/spotHours";
 import { closedNow, markClosed } from "../map/works/list";
@@ -31,7 +31,7 @@ import { meetLayer } from "./meet/layer";
 
 const empty: NavGraph = { nodes: [], edges: [] };
 const AVOID_M = 40; // "Avoid ahead" avoids this much of the route ahead of the walker
-const SETTLE_M = 20; // the walker this far along (preview or GPS, which jumps 15-40 m indoors): the other ways go
+const SETTLE_M = 20; // the walker this far along (preview or GPS, which jumps 15-40 m indoors): the other ways hide
 
 /** What a route hands on: its walk-through, and the map's selection and camera. */
 interface RouteHooks {
@@ -70,7 +70,7 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
   /** Of `shut`, those the way with nothing closed goes into: what the route really goes round (shut holds every building closed then). */
   let round = new Set<string>();
   const into = (r: { entries: { b: string }[] } | null) => new Set(r?.entries.map((e) => e.b).filter((b) => shut.has(b)));
-  /** Other ways are offered (till the walk starts): kept apart from `lines.ways`, which is empty while a route is found again. */
+  /** Other ways are offered (not while the walk shows): kept apart from `lines.ways`, which is empty while a route is found again. */
   let offered = false;
   /** What of the graph the user said to avoid on the way to `avoidTo` (nav.ts AVOID); forgotten with the route or a new destination. */
   const avoid = new Map<NavEdge, Fence>();
@@ -176,19 +176,25 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     lines.mark();
   }
 
-  /** The walk started (played, moved along, or a route view): only the chosen way stays, with no chip. */
-  function settle() {
-    lines.settle();
-    offered = false;
+  /** The other ways as the plan listed them, while they are hidden; and whether the walk has shown since they were. */
+  let others: RouteAlt[] | undefined, walked = false;
+  /** The walk started (played, moved along, or a route view): only the chosen way shows, with no chip. Off: back on the plan, all are offered again. */
+  function settle(on: boolean) {
+    lines.settle(on);
+    offered = !on;
     const r = ui.get().route;
-    if (r) ui.set({ route: { ...r, alts: undefined } });
+    if (on) (others = r?.alts), (walked = walking(ui.get()));
+    if (r) ui.set({ route: { ...r, alts: on ? undefined : others } });
     redraw();
   }
   ui.subscribe(() => {
-    const { walk: w, pace } = ui.get();
+    const { walk: w, pace } = ui.get(), on = walking(ui.get());
     if (lines.ways.length < 2) return;
-    if (w && (w.playing || w.view !== "map" || w.s > SETTLE_M)) return settle();
-    lines.timeChips(pace);
+    if (w && (w.playing || w.view !== "map" || w.s > SETTLE_M)) return void (lines.alone || settle(true));
+    if (!lines.alone) return lines.timeChips(pace);
+    walked ||= on;
+    if (on || !walked) return; // by GPS alone they stay hidden: a fix that jumps back would flash them
+    settle(false);
   });
 
   /** Outdoor saved (set by hand) is kept; else it follows the weather (the calendar without it) or Fastest, and is never saved. */

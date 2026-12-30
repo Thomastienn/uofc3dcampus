@@ -6,6 +6,7 @@ import { ArrowUpDown, DoorOpen, ListOrdered, LogOut, MapPin, StairsArrowDownLeft
 import { useState, useSyncExternalStore } from "react";
 import { Disc, type Hue } from "../../ui/card/Disc";
 import { Fold } from "../../ui/card/Fold";
+import { planFold } from "../../ui/card/kept";
 import { actions, openWalk, ui, type UIState } from "../../ui/store";
 import { stepAt, type Step } from "../steps";
 import { WayFacts } from "./Notes";
@@ -26,12 +27,12 @@ export const useWalk = (w: Walk): Walk => useSyncExternalStore(ui.subscribe, () 
  *  What else the way is like comes under the list; with a single step that is all there is to show, and no fold. */
 export function Steps({ r, w, walking }: { r: NonNullable<UIState["route"]>; w: Walk; walking: boolean }) {
   w = useWalk(w);
-  const steps = r.steps ?? [], { now } = stepAt(steps, w.cum, w.s), [open, setOpen] = useState(false);
+  const steps = r.steps ?? [], { now } = stepAt(steps, w.cum, w.s), keep = planFold("steps"), [open, setOpen] = useState(!walking && keep.defaultIsOpen);
   if (steps.length < 2) return <WayFacts r={r} />;
   const [icon, hue]: [LucideIcon, Hue] = open || walking ? [ListOrdered, "gray"] : lookOf(steps[0]), more = steps.length - 1;
   return (
     <VStack data-peek={walking ? undefined : "open"}>
-      <Fold isOpen={open} onOpenChange={setOpen} icon={icon} hue={hue} title={open || walking ? `All ${steps.length} steps` : steps[0].text}
+      <Fold isOpen={open} onOpenChange={(on) => (setOpen(on), walking || keep.onOpenChange(on))} icon={icon} hue={hue} title={open || walking ? `All ${steps.length} steps` : steps[0].text}
         hint={open || walking ? undefined : `Then ${more} more ${more === 1 ? "step" : "steps"}`}>
         <VStack gap={2} paddingBlock={2}>
           <List className="ui-steps" density="compact">

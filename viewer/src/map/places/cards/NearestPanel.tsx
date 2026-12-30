@@ -49,13 +49,15 @@ const hueOf = ([k]: NearKind[]): Hue => (k === "washroom" || k === "allGender" ?
 const SHOWN = 3;
 type Walks = Awaited<ReturnType<typeof actions.walksFrom<Spot>>>;
 
+/** What the panel is asked: the kind of place, and the start picked for it. Kept by App.tsx, so it is asked the same after a route from it closes. */
+export interface Near { kind?: string; start?: Spot | BuildingRef }
+
 /** asking: another start is being picked (App.tsx, so Back leaves that first). onPick: where the walk starts (the start, or a building's way in) and the place to route to. */
-export function NearestPanel({ s, asking, onAsk, onClose, onPick }: { s: UIState; asking: boolean; onAsk: (on: boolean) => void; onClose: () => void; onPick: (from: Spot, to: Spot) => void }) {
-  const [kind, setKind] = useState(KINDS[0]);
+export function NearestPanel({ s, near, onNear, asking, onAsk, onClose, onPick }: { s: UIState; near: Near; onNear: (n: Near) => void; asking: boolean; onAsk: (on: boolean) => void; onClose: () => void; onPick: (from: Spot, to: Spot) => void }) {
+  const kind = KINDS.find((k) => k.id === near.kind) ?? KINDS[0];
   // the fix as it was on open, so a new one does not reorder the list under the user's finger
   const [here] = useState(actions.here);
-  const [picked, setPicked] = useState<Spot | BuildingRef | null>(null);
-  const from: Spot | BuildingRef | null = picked ?? here ?? s.place ?? s.building;
+  const from: Spot | BuildingRef | null = near.start ?? here ?? s.place ?? s.building;
   const inside = from ? (isSpot(from) ? buildingOf(from) : from.id) : undefined; // its own building's hours do not keep anyone in
   const [walks, setWalks] = useState<Walks | null>(null);
   const [any, setAny] = useState(true);
@@ -89,7 +91,7 @@ export function NearestPanel({ s, asking, onAsk, onClose, onPick }: { s: UIState
   if (asking || !from) return (
     <VStack gap={3}>
       <Header title={asking ? "Change start" : "Nearest"} back={asking ? () => onAsk(false) : undefined} onClose={onClose} />
-      <StartPicker onPick={(x) => (setPicked(x), onAsk(false))} />
+      <StartPicker onPick={(x) => (onNear({ ...near, start: x }), onAsk(false))} />
     </VStack>
   );
   return (
@@ -98,7 +100,7 @@ export function NearestPanel({ s, asking, onAsk, onClose, onPick }: { s: UIState
         <Header title="Nearest" onClose={onClose} />
         <HStack><FromButton name={isSpot(from) ? fromName(from) : `${from.name}, nearest door`} onClick={() => onAsk(true)} /></HStack>
       </VStack>
-      <KindTiles of={KINDS} label="Nearest what" value={kind} onChange={setKind} />
+      <KindTiles of={KINDS} label="Nearest what" value={kind} onChange={(k) => onNear({ ...near, kind: k.id })} />
       {!walks ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Finding the shortest walks…</Text></HStack>
         : !walks.length ? <Text>{any ? `No ${kind.one} has a walking route from here on your route options.` : `No ${kind.one} is in the map data.`}</Text>
         : (
