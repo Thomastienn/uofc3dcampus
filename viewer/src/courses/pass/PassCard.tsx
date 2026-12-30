@@ -1,22 +1,21 @@
-// On a course's card, one of its folded sections: its PASS study sessions, each with the way to its room. Outside the
-// schedule's term it says so first, with no directions (pass.ts passDay). Its term is its own, not the one picked above it under Schedule.
+// On a course's card, one of its folded sections: its PASS study sessions, each showing its room on the map. Outside the
+// schedule's term it says so first, with no links (pass.ts passDay). Its term is its own, not the one picked above it under Schedule.
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Navigation, Users } from "lucide-react";
+import { MapPin, Users } from "lucide-react";
 import { useMemo } from "react";
 import type { AcademicDates } from "../../campus/facts/hours/academic";
 import { dayIn, readOn, type FactSource } from "../../campus/facts/sources";
 import { findRoom } from "../../events/place";
 import { Fold } from "../../ui/card/Fold";
-import { actions, isSpot, type RoomRef } from "../../ui/store";
+import { actions, isSpot } from "../../ui/store";
 import { oddTime, passDay, sessionTime, type Pass, type Session } from "./pass";
 
-/** onRoom: where a session's row leads. */
-export function PassCard({ pass, sessions, dates, today, onRoom }: { pass: Pass; sessions: Session[]; dates: AcademicDates | null; today: string; onRoom: (r: RoomRef) => void }) {
+export function PassCard({ pass, sessions, dates, today }: { pass: Pass; sessions: Session[]; dates: AcademicDates | null; today: string }) {
   const { kind, say } = passDay(pass, dates, today), now = kind === "on" || kind === "off" || kind === "exams";
   return (
     <Fold value="pass" icon={Users} hue="purple" title={`PASS study sessions, ${pass.term}`} hint={say || `${sessions.length} a week, led by students, not classes`}>
@@ -25,26 +24,27 @@ export function PassCard({ pass, sessions, dates, today, onRoom }: { pass: Pass;
         {kind === "exams" && pass.examReviews && <Link href={pass.examReviews} isExternalLink>Final exam review sessions</Link>}
         {kind === "ended" && <Link href={pass.page} isExternalLink>Look for a newer schedule</Link>}
         <Text type="supporting">{`Group study led by students, not classes${now ? ". Times can change at short notice: check the course's D2L page" : ""}.`}</Text>
-        <Sessions sessions={sessions} onRoom={now ? onRoom : undefined} />
+        <Sessions sessions={sessions} linked={now} />
       </VStack>
     </Fold>
   );
 }
 
-function Sessions({ sessions, onRoom }: { sessions: Session[]; onRoom?: (r: RoomRef) => void }) {
+/** linked: each row shows its room on the map. */
+function Sessions({ sessions, linked }: { sessions: Session[]; linked: boolean }) {
   const rooms = useMemo(() => {
     const spots = (q: string) => actions.search(q, true).filter(isSpot);
-    return new Map(onRoom ? sessions.map((s) => [s, findRoom(spots, s.building, s.room)]) : []);
-  }, [sessions, !onRoom]);
+    return new Map(linked ? sessions.map((s) => [s, findRoom(spots, s.building, s.room)]) : []);
+  }, [sessions, linked]);
   return (
     <List density="spacious" edge="flush">
       {sessions.map((s, i) => {
         const room = rooms.get(s), name = `${s.building} ${s.room}`;
-        const notes = [s.only && `Only for ${s.only}.`, oddTime(s), onRoom && !room && "This room is not on our plans."].filter(Boolean).join(" ");
+        const notes = [s.only && `Only for ${s.only}.`, oddTime(s), linked && !room && "This room is not on our plans."].filter(Boolean).join(" ");
         return (
           // the whole row is the button: a Button in it would be under 44 px
-          <ListItem key={i} onClick={room && (() => onRoom!(room))} label={<Text hasTabularNumbers>{sessionTime(s)}{room && <VisuallyHidden>{`, directions to ${name}`}</VisuallyHidden>}</Text>} description={notes && <Text type="supporting">{notes}</Text>}
-            endContent={<HStack gap={2} vAlign="center"><Text>{name}</Text>{room && <Navigation size={18} aria-hidden />}</HStack>} />
+          <ListItem key={i} onClick={room && (() => actions.pickRoom(room))} label={<Text hasTabularNumbers>{sessionTime(s)}{room && <VisuallyHidden>{`, show ${name} on the map`}</VisuallyHidden>}</Text>} description={notes && <Text type="supporting">{notes}</Text>}
+            endContent={<HStack gap={2} vAlign="center"><Text>{name}</Text>{room && <MapPin size={18} aria-hidden />}</HStack>} />
         );
       })}
     </List>

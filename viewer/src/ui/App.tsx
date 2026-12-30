@@ -9,6 +9,7 @@ import type { Listing, Miss } from "../camera/openCard";
 import { backCloses } from "./back";
 import { useCameFrom } from "./cameFrom";
 import { edited } from "../route/start/edited";
+import { scroller } from "./card/scroller";
 import { Header } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { Apart } from "./later/Apart";
@@ -83,21 +84,21 @@ export function App() {
   useEffect(() => { if (!near) setNearFrom(false); }, [near]);
   useEffect(() => (setParkTo(null), setSheet(null), setNear(false)), [s.place, s.building?.id, !s.route]); // the lists are for the card they were opened on
   useEffect(() => { if (s.shown) setParkTo(null), setSheet(null), setNear(false), setDirTo(null), reach.close(); }, [s.shown]); // a topic picked over them wins
-  /** A course picked in search: its card shows over whatever is open, until that changes. Directions to its study session are set up over it, and Back returns to it. */
-  const [opened, setCourse] = useState<CourseRef | null>(null), course = dirTo ? null : opened;
+  /** A course picked in search: its card shows over whatever is open, until that changes. */
+  const [course, setCourse] = useState<CourseRef | null>(null);
   /** An event picked in search, the same way; its Directions are set up over it, and Back returns to it. */
   const [picked, setPicked] = useState<Listed | null>(null), event = dirTo ? null : picked;
   /** Someone of the staff directory picked in search, the same way, or a teacher on a course's card, over it. */
   const [person, setPerson] = useState<Person | null>(null);
   /** How busy campus is, opened from its chip over whatever is open, or from the map mode's legend; a course picked in it shows over it. */
   const { open: pulse, picked: hour } = useSyncExternalStore(busy.subscribe, busy.get), setPulse = busy.show;
-  /** A degree picked in search, the same way, and the plan and year shown in it; a course picked in it shows over it, and Directions from that course over both. */
-  const [chosen, setDegree] = useState<OpenDegree | null>(null), degree = dirTo ? null : chosen;
+  /** A degree picked in search, the same way, and the plan and year shown in it; a course picked in it shows over it. */
+  const [degree, setDegree] = useState<OpenDegree | null>(null);
   /** The university's dates, opened the same way, and the kind shown; or its notices; or the student clubs, and what they are searched for; or what's on, an event picked in it showing over it; or the latest notes; or the programs, the awards and what they are searched for, or co-op and internships; or every course, the rooms to book, or the staff directory. */
   const [listing, setDates] = useState<Listing | null>(null), dates = dirTo ? null : listing;
   /** These close when a place opens; Back from the place opens them again (cameFrom.ts). */
-  const comeBack = useCameFrom(s, !!s.route, opened || picked || person || pulse || chosen || listing ? { opened, picked, person, pulse, hour, chosen, listing } : null,
-    (c) => (setCourse(c?.opened ?? null), setPicked(c?.picked ?? null), setPerson(c?.person ?? null), setPulse(!!c?.pulse), c?.pulse && busy.pick(c.hour), setDegree(c?.chosen ?? null), setDates(c?.listing ?? null)));
+  const comeBack = useCameFrom(s, !!s.route, course || picked || person || pulse || degree || listing ? { course, picked, person, pulse, hour, degree, listing } : null,
+    (c) => (setCourse(c?.course ?? null), setPicked(c?.picked ?? null), setPerson(c?.person ?? null), setPulse(!!c?.pulse), c?.pulse && busy.pick(c.hour), setDegree(c?.degree ?? null), setDates(c?.listing ?? null)));
   /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState(false);
   useEffect(() => setNumbers(false), [s.place, s.building?.id, !s.route, s.shown]);
@@ -162,7 +163,7 @@ export function App() {
   };
   const wanted = spot ? <OsmPanel pick={spot} data={mapped.data!} />
     : person ? <StaffPanel key={person.url + person.name} person={person} teaches={!!course} onClose={() => setPerson(null)} />
-    : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onRoom={s.route ? actions.pickRoom : setDirTo} onPerson={setPerson} />
+    : course ? <CoursePanel course={course} onClose={() => setCourse(null)} onOpen={setCourse} onPerson={setPerson} />
     : pulse ? <PulsePanel onClose={() => setPulse(false)} onCourse={(c) => (setDirTo(null), setCourse(c))} />
     : degree ? <DegreePanel key={degree.program.code} open={degree} onOpen={setDegree} onClose={() => setDegree(null)} onCourse={setCourse} />
     : event ? <EventPanel event={event} allFound={s.allFound} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
@@ -191,7 +192,7 @@ export function App() {
     : s.shown ? <ShownPanel shown={s.shown} onReturn={comeBack} />
     : party.on && !atMeet ? <MeetPanel m={party} />
     : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow}
-      onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onSheet={() => setSheet(s.building)} onFind={setDirTo} onCourse={setCourse} onReturn={comeBack} />
+      onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onSheet={() => setSheet(s.building)} onCourse={setCourse} onReturn={comeBack} />
     : null;
   const returns = comeBack && (wanted?.type === PlacePanel || wanted?.type === ShownPanel || wanted?.type === BuildingPanel);
   // a panel opens once its code is in, with all it shows: opened empty, the card or sheet would jump to its size
@@ -199,6 +200,8 @@ export function App() {
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
   /** What the sheet shows: a new one opens at its own height again. The walk is one too, so a raised route card gives the map back. */
   const card = useMemo(() => ({}), [panel?.type, person, degree?.program, s.place, s.building?.id, walk]);
+  // a place opened from far down a card starts at its own name; the lists put back their scroll themselves
+  useLayoutEffect(() => { if (panel?.type === PlacePanel || panel?.type === BuildingPanel) scroller(panelRef.current)?.scrollTo(0, 0); }, [card]);
   /** Phones: the sheet's stops (px), 0 for none. `open`: down to the panel's last [data-peek="open"] part, the height it opens at, so
    *  the map stays readable. `fold`: down to its first [data-peek] part (a route's header and summary). */
   const [stops, setStops] = useState({ card, open: 0, fold: 0 });
@@ -235,7 +238,7 @@ export function App() {
   const cards: [open: unknown, close: () => void][] = [
     [spot, osm.close], [person, () => setPerson(null)], [course, () => setCourse(null)], [pulse, () => setPulse(false)], [degree, () => setDegree(null)], [event, () => setPicked(null)], [dates, () => setDates(null)], [numbers, () => setNumbers(false)], [lost, () => setLost(null)], [over, actions.clearPlace],
     [s.route && edit, () => setEdit(null)], [walk && s.walk?.live && s.walk.playing, leaveWalk], [walk, leaveWalk], [s.route, actions.clearRoute], [dirTo, () => setDirTo(null)],
-    [dirTo && opened, () => setCourse(null)], [dirTo && picked, () => setPicked(null)], [dirTo && chosen, () => setDegree(null)], [dirTo && listing, () => setDates(null)], // under their Directions
+    [dirTo && picked, () => setPicked(null)], [dirTo && listing, () => setDates(null)], // under their Directions
     [near && nearFrom, () => setNearFrom(false)], [near, () => setNear(false)], [parkTo, () => setParkTo(null)], [sheet, () => setSheet(null)], [walks.from, reach.close], [!over && s.place, actions.clearPlace],
     [s.shown, actions.clearShown], [atMeet, () => actions.selectBuilding(null)], [party.on, meet.close], [s.building, () => actions.selectBuilding(null)],
   ];

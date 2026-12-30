@@ -1,5 +1,5 @@
 // How full each TFDL floor is now, on its building card: the library's own counts with their age and a link to its page,
-// a bar per floor with its study areas folded under it, and the way to the least full one.
+// a bar per floor with its study areas folded under it, and a button that shows the least full one on the map.
 import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -8,11 +8,11 @@ import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Navigation } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Guess } from "../ui/card/Guess";
 import { size } from "../ui/Header";
-import type { Building, RoomRef } from "../ui/store";
+import { actions, type Building } from "../ui/store";
 import { AREAS, areaName, isLive, mostSpace, tone } from "./areas";
 import type { History } from "./history";
 import { occupancy } from "./live";
@@ -58,7 +58,7 @@ const Bar = ({ r, name = r.name, emptiest }: { r: Row; name?: string; emptiest: 
 );
 
 /** closed: as the card's hours line says, so the two never disagree. */
-export function OccupancySection({ b, closed, usually, onFind }: { b: Building; closed: boolean; usually: Usual | null; onFind: (to: RoomRef) => void }) {
+export function OccupancySection({ b, closed, usually }: { b: Building; closed: boolean; usually: Usual | null }) {
   const { data, tried } = useSyncExternalStore(occupancy.subscribe, occupancy.get);
   const live = isLive(data), rows = live ? data.rows : [], best = mostSpace(rows);
   const area = best && AREAS[best.name], level = b.floors.find((f) => f.id === area?.f)?.level ?? "";
@@ -69,7 +69,7 @@ export function OccupancySection({ b, closed, usually, onFind }: { b: Building; 
   return (
     <VStack gap={2}>
       {area && (
-        <Button size={size} label={`Go to the emptiest: ${bestName}, ${best.percent}%`} icon={<Navigation size={16} />} onClick={() => onFind({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
+        <Button size={size} label={`Show the emptiest: ${bestName}, ${best.percent}%`} icon={<MapPin size={16} />} onClick={() => actions.pickRoom({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
       )}
       {usually && <Text type="supporting" hasTabularNumbers>{usualLine(usually).map((x, i) => (i === 1 ? <Guess key={i} what="How full it usually is, is a guess" why="It is the middle of the library’s own counts at this time in past weeks.">{x}</Guess> : x))}</Text>}
       {live && closed && (
