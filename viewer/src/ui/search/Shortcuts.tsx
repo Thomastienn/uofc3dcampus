@@ -5,6 +5,7 @@ import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { Grid } from "@astryxdesign/core/Grid";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ChartNoAxesColumn, Ellipsis, Flag, Gauge, UsersRound } from "lucide-react";
+import { NextClass } from "../../courses/mine/NextClass";
 import { report } from "../../report/live";
 import { Disc } from "../card/Disc";
 import { RecentList } from "./recent/RecentList";
@@ -18,12 +19,13 @@ const then = (open: () => void) => () => void requestAnimationFrame(() => {
 });
 
 /** onRoute: a route is shown, whose panel stays over Nearby's, Dates' and How busy's. The rest: RecentList's. */
-export function Shortcuts({ onRoute, onTopic, onPulse, onNumbers, onMeet, ...recent }: React.ComponentProps<typeof RecentList> & { onRoute: boolean; onTopic: (t: Topic) => void; onPulse: () => void; onNumbers: () => void; onMeet: () => void }) {
+export function Shortcuts({ onRoute, onTopic, onPulse, onNumbers, onMeet, onMine, ...recent }: React.ComponentProps<typeof RecentList> & { onRoute: boolean; onTopic: (t: Topic) => void; onPulse: () => void; onNumbers: () => void; onMeet: () => void; onMine: () => void }) {
   const sections = MORE.map(([title, topics]) => ({ type: "section" as const, title,
     items: topics.map((t) => ({ label: t.label, icon: <t.icon size={16} color={`var(--color-icon-${t.hue})`} />, onClick: "open" in t ? then(() => onTopic(t)) : () => onTopic(t) })) }));
   return (
     // mouse down keeps the field's focus, so a click lands before these hide
     <VStack gap={2} className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
+      <NextClass onMine={onMine} />
       <RecentList {...recent} />
       <Grid columns={4} gap={1}>
         {TOPICS.filter((t) => !onRoute || !("open" in t) || (t.open !== "nearest" && t.open !== "dates")).map((t) => (

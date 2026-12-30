@@ -325,6 +325,11 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
       return resume({ kind: "here", name, sub: "On the route", x, z, floorId: behind.floorId, first: behind.id.split("~")[0] }, i);
     },
     ...walks,
+    /** The walk between two buildings on the user's preferences, on a day not known: none counts as closed. Null when there is no way. */
+    async walkBetween(a: BuildingRef, b: BuildingRef) {
+      const { ends, walksTo } = placeWalks(campusFinder, navPlace, ui.get().prefs), at = await ends(a, [b]);
+      return "miss" in at ? null : (await walksTo([at.from], at.stops[0]))[0]?.walk ?? null;
+    },
     detours: stopSearch({ campusFinder, navPlace, endsOf, tripRound, slip }),
     /** The ways to a place for its directions sheet (sheet/), with no route on screen. For guests on another day: neither the host's own
      *  preferences nor today's weather count. */
