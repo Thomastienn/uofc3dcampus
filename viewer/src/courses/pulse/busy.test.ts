@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
-import { barsAt, countedLevel, guessWhy, levelAt, levelsAt, nextClasses, whenAt, type Busy } from "./busy.ts";
+import { barsAt, countedLevel, guessWhy, levelAt, levelsAt, nextClasses, onDay, shows, whenAt, type Busy } from "./busy.ts";
 import { HALVES, OPENS } from "./pulse.ts";
 
 /** The file as it is now, of whatever term that is. */
@@ -60,6 +60,20 @@ test("a building's card has the bar picked, else now's, else the busiest", () =>
   assert.deepEqual(bar(`${TUESDAY}T08:40`, { date: TUESDAY, slot: OPENS + 9 }), { now: 1, peak: 3, i: 9 });
   assert.deepEqual(bar(`${TUESDAY}T07:00`), { now: -1, peak: 3, i: 3 }, "no bar for the night");
   assert.deepEqual(bar("2027-01-24T12:00", { date: "2027-01-25", slot: OPENS + 2 }), { now: -1, peak: 3, i: 2 }, "another day");
+});
+
+test("any day can be picked: at its busiest, or at the time picked before", () => {
+  assert.deepEqual(onDay(B, dates, "2027-03-04"), { date: "2027-03-04", slot: B.peaks[3] });
+  assert.deepEqual(onDay(B, dates, "2027-03-04", 30), { date: "2027-03-04", slot: 30 });
+  assert.equal(levelAt(FULL, at("2026-12-30T23:10", onDay(B, dates, "2027-03-04"))), 2, "months ahead, picked in the night");
+  for (const date of ["2027-02-17", "2027-03-06", "2026-12-31"]) assert.equal(onDay(B, dates, date).slot, 24, date);
+});
+
+test("the panel shows a day from today to the guess's last, and lets go of any other a link has", () => {
+  const next = { term: "2271", date: "2027-01-11" }, on = (date: string, b: Busy | null = B, n: typeof next | undefined = next) => shows(date, "2026-12-30", b, n);
+  assert.deepEqual(["2026-12-29", "2026-12-30", "2027-03-04", "2027-04-13", "2027-04-14"].map((d) => on(d)), [false, true, true, true, false]);
+  for (const b of [null, { ...B, term: "2273" }]) assert.deepEqual(["2027-01-11", "2027-01-12"].map((d) => on(d, b)), [true, false], "no guess for this term");
+  assert.deepEqual(["2026-12-30", "2027-01-11"].map((d) => shows(d, "2026-12-30", null)), [true, false], "nothing loaded");
 });
 
 test("the library's own fresh count takes the place of a guess", () => {

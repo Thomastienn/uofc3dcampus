@@ -18,7 +18,7 @@ import { Fold } from "../../ui/card/Fold";
 import { Guess } from "../../ui/card/Guess";
 import { Header } from "../../ui/Header";
 import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "../courses";
-import { guessWhy, loadBusy, type Busy } from "./busy";
+import { guessWhy, loadBusy, shows, type Busy } from "./busy";
 import { COLORS, DayChart, OtherDay, useMinute } from "./DayChart";
 import { busy, timeText, type Time } from "./live";
 import { clock, dayName, daySlots, dayToShow, level, LEVELS, loadEnrolment, OPENS, outlook, termPeak, type Enrolment } from "./pulse";
@@ -33,8 +33,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
   const at = sceneDate(location.search), today = campusIso(at).slice(0, 10);
   useEffect(() => {
     let live = true;
-    void loadBusy().then((f) => live && setGuess(f));
-    void Promise.all([loadCourses(), loadAcademic()]).then(async ([ix, dates]) => {
+    void Promise.all([loadCourses(), loadAcademic(), loadBusy()]).then(async ([ix, dates, guess]) => {
       const terms = ix?.terms.filter((t) => t.enrolment && t.to >= today) ?? [];
       const all = (await Promise.all(terms.map((t) => loadEnrolment(t.id)))).filter((f) => f !== null);
       if (!live) return;
@@ -42,9 +41,10 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
       const days = all.flatMap((file) => { const date = dayToShow(file.sections, dates, today, true); return date ? [{ file, date }] : []; });
       const next = days.sort((a, b) => a.date.localeCompare(b.date))[0];
       const { picked } = busy.get();
-      if (picked && picked.date !== today && picked.date !== next?.date) busy.pick(null); // an old link's, or one of a day not shown here
+      if (picked && !shows(picked.date, today, guess, next && { term: next.file.term, date: next.date })) busy.pick(null);
       const slot = next && daySlots(next.file.sections, dates, next.date).reduce((a, b) => (b.students > a.students ? b : a)).slot;
       setIx(ix);
+      setGuess(guess);
       setShown(!ix || all.length < terms.length ? "failed" : next ? { file: next.file, dates, next: { date: next.date, slot }, top: termPeak(next.file.sections, dates) } : "none");
     });
     return () => void (live = false);
@@ -52,7 +52,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
   if (!shown || typeof shown === "string")
     return <Header title="How busy is campus?" sub={!shown ? "Loading…" : shown === "failed" ? "Could not load the class numbers. Check your connection." : "No classes coming up in the schedule"} share={cardQuery({ card: "list", id: "busy" })} onClose={onClose} />;
 
-  const { file, dates, next, top } = shown, date = time?.date === next.date ? next.date : today, isToday = date === today, why = offSay(academicDay(dates, today));
+  const { file, dates, next, top } = shown, date = time?.date ?? today, isToday = date === today, why = offSay(academicDay(dates, date));
   const slots = daySlots(file.sections, dates, date), peak = Math.max(0, ...slots.map((s) => s.students));
   const half = Math.floor(campusClock(at).min / 30), now = isToday ? slots.find((x) => x.slot === half) : undefined;
   const s = slots.find((x) => x.slot === picked) ?? now ?? slots.find((x) => x.students === peak)!;
@@ -61,8 +61,8 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
   const title = (x: Section) => ix?.subjects[x.subject]?.find(([num]) => num === x.number)?.[1] ?? "";
   return (
     <VStack gap={5}>
-      <Header title={isToday && !peak ? "No classes today" : isToday && (!time || s === now) ? outlook(slots.map((x) => level(x.students, top)), half - OPENS) : s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
-        sub={`${why && `${why}. `}${isToday ? "Today" : "Next weekday classes"}: ${dayName(date)}`} share={cardQuery({ card: "list", id: "busy", kind: timeText(time) })} onClose={onClose} />
+      <Header title={!peak ? `No classes ${isToday ? "today" : "that day"}` : isToday && (!time || s === now) ? outlook(slots.map((x) => level(x.students, top)), half - OPENS) : s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
+        sub={`${why && `${why}. `}${isToday ? "Today: " : ""}${dayName(date)}`} share={cardQuery({ card: "list", id: "busy", kind: timeText(time) })} onClose={onClose} />
       <VStack gap={3} data-peek="open">
         <DayChart bars={slots.map((x) => ({ share: x.students / (top || 1), level: level(x.students, top) }))} i={i} now={now ? slots.indexOf(now) : -1}
           value={`${n(s.students)} students`} text={`${n(s.students)} students, ${is}`} onPick={(slot) => busy.pick({ date, slot })} />
@@ -70,7 +70,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
           <Guess icon={Gauge} what="Quiet, steady and busy are our estimate" why="The student numbers are from the class search. Where quiet ends and busy starts is ours. On the map, each building and hall is guessed against its own busiest time.">
             <span className="pulse-keys" style={COLORS}>{LEVELS.map((x) => <span key={x}><i className="pulse-key" data-level={x} /><Text type="supporting">{x}</Text></span>)}</span>
           </Guess>
-          <OtherDay next={next} today={today} />
+          <OtherDay file={guess?.term === file.term ? guess : null} dates={dates} next={next} today={today} />
         </HStack>
       </VStack>
       {s.on.length > 0 && (
