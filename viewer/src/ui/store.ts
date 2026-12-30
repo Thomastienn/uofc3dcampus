@@ -5,7 +5,7 @@ import type { Credit, PointKind } from "../map/places/amenities";
 import type { Facts } from "../campus/facts/facts";
 import type { MapMode } from "../campus/modes/mapModes.ts";
 import type { Parking } from "../map/places/parking/parking";
-import type { PlaceKind, Tip } from "../map/places/places";
+import type { PlaceKind, Holds, Tip } from "../map/places/places";
 import type { Wording } from "../map/places/query/load.ts";
 import type { Prefs } from "../route/nav";
 import type { RouteOption } from "../route/options.ts";
@@ -71,6 +71,8 @@ export interface PoiRef {
   placeId?: string;
   /** Where it was read from: the `what` of one of UIState.credits. */
   credit?: string;
+  /** How many people it takes, for a room the event centre lets. */
+  holds?: Holds;
   /** Something useful about it that most people do not know. */
   tip?: Tip;
   /** A walking loop's line, [x, z] (map/places/loops.ts draws it); x and z are a point on it. A closed area's outline too (closedAreas.ts). */

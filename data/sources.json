@@ -183,6 +183,16 @@
    "fetched": "2026-12-17"
   },
   {
+   "name": "MacEwan Conference & Event Centre, room capacity chart of June 2020",
+   "url": "https://macewancentre.com/wp-content/uploads/2020/09/Capacity-Chart-JUN-2020.pdf",
+   "gives": [
+    "Event rooms and how many they hold"
+   ],
+   "script": "scripts/fetch_event_rooms.py",
+   "licence": null,
+   "fetched": "2026-12-30"
+  },
+  {
    "name": "University of Calgary Interactive Map (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
    "gives": [
@@ -190,7 +200,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-29"
+   "fetched": "2026-12-30"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -200,7 +210,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": "ODbL 1.0",
-   "fetched": "2026-12-29"
+   "fetched": "2026-12-30"
   },
   {
    "name": "University of Calgary Food Services",
@@ -291,7 +301,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-29"
+   "fetched": "2026-12-30"
   },
   {
    "name": "UCalgary Libraries: Hours",

@@ -43,7 +43,6 @@ from places_tips import TIP_SOURCES, TIPS, tip  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 FEATURES = "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/{}/FeatureServer/0/query"
-EVENT_ROOMS = "Event rooms and how many they hold"
 JOINED = ("MH", "MSC")  # one connected complex: sources and footprints mix the two codes
 
 
@@ -178,7 +177,7 @@ def event_rooms(doc, places, campus):
             continue
         fid, label, x, z = campus.room(r["b"], r["rooms"][0])
         out.append({"name": r["name"], "kind": "venue", "b": r["b"], "floorId": fid, "room": label, "x": round(float(x), 1), "z": round(float(z), 1),
-                    "precision": "room", "source": EVENT_ROOMS, "type": "Event room", "holds": holds,
+                    "precision": "room", "source": doc["credits"][0]["what"], "type": "Event room", "holds": holds,
                     **({"note": f"Rooms {' and '.join(r['rooms'])}"} if len(r["rooms"]) > 1 else {})})
     return out
 
@@ -244,8 +243,7 @@ def main():
     today = date.today().isoformat()
     credits = [{"what": w, "source": s, "url": u, **({"read": today} if k in LIVE else (page_facts.seen_own if k in TIP_SOURCES else page_facts.seen)(facts, u, READ_LATER.get(k, PAGES_READ)))}
                for k, (w, s, u) in SOURCES.items()]  # position and fact sources
-    credits.append({"what": EVENT_ROOMS, "source": f"MacEwan Conference & Event Centre, room capacity chart of {date.fromisoformat(chart['made'] + '-01'):%B %Y}",
-                    "url": chart["source"], "read": chart["read"]})
+    credits += chart["credits"]
     for p in unique_ids(places):
         if said := tip(p["id"], p["name"]):
             p["tip"] = said

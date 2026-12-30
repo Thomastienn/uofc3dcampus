@@ -14,6 +14,9 @@ import { pageRead, readOn, type FactSource } from "./sources.ts";
 export const PLANS: Credit = { what: "Floor plans", source: "University of Calgary", url: "https://ucalgary-gs.maps.arcgis.com" };
 export const OSM: Credit = { what: "Buildings, roads, paths, bus stops and parking", source: "© OpenStreetMap contributors (ODbL)", url: "https://www.openstreetmap.org/copyright" };
 
+/** What the credit of the event centre's chart is for (scripts/fetch_event_rooms.py). */
+const HOLDS = "Event rooms and how many they hold";
+
 /** The stairs whose steps no plan draws. */
 export const GUESSED_STAIRS: FactSource = { what: "Shape of some stairs", kind: "guess", source: PLANS.source, url: PLANS.url, date: "read date not recorded",
   note: "The floor plans show where every stairwell is but draw no steps in some, so which way those climb was guessed from their walls and doors." };
@@ -94,5 +97,6 @@ export function placeSources(s: Spot, k: Known): FactSource[] {
   const hours = k.open.state !== "unknown" && (k.open.live ? liveRow(k.open.live, k.open.building ? `The library’s “${k.open.live.name}”: the whole building’s.` : `The library’s “${k.open.live.name}” was matched to this place by name.`)
     : k.open.building || k.open.capped ? hoursRow(k.facts) : !k.open.osm /* spotRow credits those */ && k.dining
     && { what: "Hours", kind: "fact" as const, source: "University of Calgary Dining", url: k.dining.source, date: readOn(k.dining.fetched), note: "The outlet on that page was matched to this place by hand." });
-  return [hours, ...("kind" in s ? poiRows(s, credit, k.credits.find((c) => c.what === s.tip?.source)) : roomRows(s, credit, k)), ...bookingRows(k.bookable, "kind" in s ? s.floorId : s.f, s.room)].filter((x): x is FactSource => !!x);
+  const holds = "kind" in s && s.holds && s.credit !== HOLDS && k.credits.find((c) => c.what === HOLDS); // The Den's place is another source's
+  return [hours, holds && row(holds), ...("kind" in s ? poiRows(s, credit, k.credits.find((c) => c.what === s.tip?.source)) : roomRows(s, credit, k)), ...bookingRows(k.bookable, "kind" in s ? s.floorId : s.f, s.room)].filter((x): x is FactSource => !!x);
 }

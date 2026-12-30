@@ -81,7 +81,10 @@ def plans(b):
 def main():
     url = newest(get(PAGE).decode())
     made, rooms = read(pymupdf.open(stream=get(url), filetype="pdf"), plans)
-    head = {"formatVersion": 1, "read": datetime.date.today().isoformat(), "source": url, "page": PAGE, "made": made}
+    today = datetime.date.today().isoformat()
+    head = {"formatVersion": 1, "read": today, "source": url, "page": PAGE, "made": made, "credits": [
+        {"what": "Event rooms and how many they hold",
+         "source": f"MacEwan Conference & Event Centre, room capacity chart of {datetime.date.fromisoformat(made + '-01'):%B %Y}", "url": url, "read": today}]}
     # a room a line, so that a changed one shows as that line
     (DATA / "event_rooms.json").write_text(json.dumps(head)[:-1] + ', "rooms": [\n' + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rooms) + "\n]}\n")
     print(f"{len(rooms)} rooms of a chart made {made}, {sum(bool(r['seats']) for r in rooms)} with how many they hold")
