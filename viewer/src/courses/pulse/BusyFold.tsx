@@ -18,7 +18,7 @@ import { busy, type Time } from "./live";
 import { clock, LEVELS, OPENS, outlook } from "./pulse";
 
 interface Here { file: Busy; when: When; next: Time | null; today: string; days: string[]; odds: string[] }
-/** The guess for building `id`; null while it loads, where too few classes meet to make one, and on a day the timetable says nothing of. */
+/** The guess for building `id`; null while it loads, where too few classes meet to make one, and on a day the timetable says nothing of with no class day to come. */
 export function useBusy(id: string): Here | null {
   const [data, setData] = useState<{ file: Busy; dates: AcademicDates | null } | null>(null);
   const { picked } = useSyncExternalStore(busy.subscribe, busy.get);
@@ -30,8 +30,8 @@ export function useBusy(id: string): Here | null {
   }, []);
   const here = data?.file.buildings[id];
   if (!here) return null;
-  const { file, dates } = data, at = sceneDate(location.search), today = campusIso(at).slice(0, 10), when = whenAt(file, dates, at, picked);
-  return when.row === undefined ? null : { file, when, next: nextClasses(file, dates, today), today, ...here };
+  const { file, dates } = data, at = sceneDate(location.search), today = campusIso(at).slice(0, 10), when = whenAt(file, dates, at, picked), next = nextClasses(file, dates, today);
+  return when.row === undefined && !next ? null : { file, when, next, today, ...here };
 }
 
 export function BusyFold({ here: { file, when, next, today, days, odds } }: { here: Here }) {
@@ -39,6 +39,12 @@ export function BusyFold({ here: { file, when, next, today, days, odds } }: { he
   useEffect(() => () => { if (ui.get().mapMode !== "busy") busy.pick(null); }, []);
   const { date, row } = when, { bars, now, peak, i } = barsAt(days, when), words = bars.map((n) => LEVELS[levelOf(n)]);
   const at = clock(i + OPENS), sure = barsOf(odds, row)[i] * 10; // 0 with no classes and on a weekend, which was not tested
+  if (row === undefined)
+    return (
+      <Fold value="busy" icon={Gauge} hue="cyan" title="How busy" hint="No guess for this day">
+        <HStack paddingBlock={2}><OtherDay next={next} today={today} /></HStack>
+      </Fold>
+    );
   return (
     <Fold value="busy" icon={Gauge} hue="cyan" title={`How busy${when.now !== null ? "" : ` on ${day(date)}`}`} hint={<Guess>{when.now !== null ? outlook(words, when.now - OPENS) : `Busiest at ${clock(peak + OPENS)}`}</Guess>}>
       <VStack gap={3} paddingBlock={2}>

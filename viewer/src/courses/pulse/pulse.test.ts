@@ -49,7 +49,8 @@ test("a holiday and a term break have no classes, and the next class day comes a
   const sunday = [A, B, C, s("9", "Su", "08:00", "08:30", 16)];
   assert.equal(dayToShow(sunday, dates, "2027-02-15"), "2027-02-21");
   assert.equal(dayToShow(sunday, dates, "2027-02-15", true), "2027-02-22");
-  assert.equal(dayToShow(sunday, dates, "2027-02-21", true), "2027-02-21"); // today itself still counts
+  assert.equal(dayToShow(sunday, dates, "2027-02-21", true), "2027-02-22", "nor today's own");
+  assert.equal(dayToShow(sunday, dates, "2027-02-22", true), "2027-02-22");
 });
 
 test("without the dates, or past them, a day shows the schedule as it is", () => {

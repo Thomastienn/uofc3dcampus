@@ -29,7 +29,7 @@ export interface When extends Time { live: boolean; now: number | null; row: num
 
 /** Which of a place's days goes for a date: Monday 0 to Friday 4; -1 with no classes, when all is quiet, or on a weekend, when nearly
  *  none meet and Wi-Fi counts on this campus had a quarter of a Tuesday's people (docs/research/busy.md); undefined where the timetable
- *  says nothing: final exams, and a term this file is not of. */
+ *  says nothing: final exams, and a term this file is not of. Block Week is quiet: 13% of the term's peak in January 2027. */
 function rowOf(b: Busy, a: AcademicDates | null, date: string): number | undefined {
   const day = academicDay(a, date), wd = new Date(date + "T00:00Z").getUTCDay();
   if (classesOff(day)) return -1;

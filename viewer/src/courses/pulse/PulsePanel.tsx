@@ -38,7 +38,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
       const terms = ix?.terms.filter((t) => t.enrolment && t.to >= today) ?? [];
       const all = (await Promise.all(terms.map((t) => loadEnrolment(t.id)))).filter((f) => f !== null);
       if (!live) return;
-      // the term is the one whose classes are on today or come next
+      // the term is the one with the next weekday of classes, today's included
       const days = all.flatMap((file) => { const date = dayToShow(file.sections, dates, today, true); return date ? [{ file, date }] : []; });
       const next = days.sort((a, b) => a.date.localeCompare(b.date))[0];
       const { picked } = busy.get();
@@ -61,7 +61,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
   const title = (x: Section) => ix?.subjects[x.subject]?.find(([num]) => num === x.number)?.[1] ?? "";
   return (
     <VStack gap={5}>
-      <Header title={isToday && (!time || s === now) ? outlook(slots.map((x) => level(x.students, top)), half - OPENS) : peak && s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
+      <Header title={isToday && !peak ? "No classes today" : isToday && (!time || s === now) ? outlook(slots.map((x) => level(x.students, top)), half - OPENS) : s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
         sub={`${why && `${why}. `}${isToday ? "Today" : "Next weekday classes"}: ${dayName(date)}`} share={cardQuery({ card: "list", id: "busy", kind: timeText(time) })} onClose={onClose} />
       <VStack gap={3} data-peek="open">
         <DayChart bars={slots.map((x) => ({ share: x.students / (top || 1), level: level(x.students, top) }))} i={i} now={now ? slots.indexOf(now) : -1}
