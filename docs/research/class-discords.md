@@ -1,17 +1,16 @@
 # Class Discord servers
 
-Question (2026-12-30): can we collect every Discord server made for a class, the ones students make included?
+Question (2026-12-30): can the app list the Discord servers students make for their classes, without anyone adding them by hand?
 
-No list of them can be read by a program, so students add them on the course card (`viewer/src/discord/`).
+No. A class's server is made for one term and mostly left after it, and no public source has the current ones:
 
-| Source | What it gives | Use |
-|---|---|---|
-| r/UCalgary, by the PullPush archive | Reddit itself answers a program with 403. The last 100 posts with "discord" (Oct 2025 to Oct 2026): 63 name a course in the title, 1 of them has an invite, and that one is dead. Those posts with 76 other posts and comments: 39 invites, 9 alive, 1 of them for a class (Dr. Thorndyke's Physics Lounge, PHYS 223 and 259) | Shows the need, not the servers |
-| Discord's Student Hub | Students' own list for the university. Posts of January and August 2026 say class servers are on it (STAT 217, ECON 203, ANTH 201, ENGL 251). Opens only with a university email, and Discord bans accounts run by a program | Linked from the card |
-| Discord's server search | `api/v10/discovery/search` answers 404 without an account | None |
-| Web search | The Computer Science Undergraduate Society's server and some clubs'; no class servers | None |
-| Discord's invite page data, `api/v10/invites/<code>` | Name, description, members, expiry and age mark of one invite, without an account; `robots.txt` allows `/api/v*/invite` | Checks what students add |
+| Source | What it gave on 2026-12-30 |
+|---|---|
+| Science's course outlines | Fall 2025: 2 invites, both expired. Winter 2026: 2 that work (SENG 300, SENG 513). Fall 2026 (252 outlines) and Winter 2027 (288): none |
+| r/UCalgary, by the PullPush archive, which ended on 2026-10-09 and often times out | Since September: 11 invites, 1 works, of no class. Of the last 100 posts about Discord 63 name a course in the title, and 1 of those has an invite |
+| Discord's Student Hub | Students list class servers there. It needs a university login |
+| Student societies' sites | Servers that last, for a subject and not a class: computer science (csus.club), mathematics (sumc.ca) |
 
-Most invites found were dead, probably because one lasts 7 days unless its maker says otherwise. So the card takes only invites that never expire.
+A field on the course card for students to paste an invite was built and taken out the same day: the owner does not want lists filled by hand.
 
-UC Davis students keep a directory of the same kind, filled by students: <https://theaggie.org/2021/10/01/uc-davis-student-creates-new-discord-feature-inspired-by-uc-davis-discord-directory/>.
+The Students' Union's club site bars `/engage/api/` to robots: do not read it. Single club pages are allowed.
