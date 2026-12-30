@@ -1,27 +1,25 @@
-// A closed section of a card: its icon, its name and, where it helps to decide on a tap, a line of what is in it.
+// A closed section of a card, in one line: its icon, its name and, at the line's end, the short answer it holds. Its icon is grey, so colour is left for what a card says is open or closed.
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
-import { VStack } from "@astryxdesign/core/VStack";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
-import { Disc, type Hue } from "./Disc";
+import "./card.css";
 
-type Props = Omit<ComponentProps<typeof Collapsible>, "trigger" | "title"> & { icon: LucideIcon; hue?: Hue; title: string; hint?: ReactNode; end?: ReactNode };
+type Props = Omit<ComponentProps<typeof Collapsible>, "trigger" | "title"> & { icon: LucideIcon; title: string; hint?: ReactNode };
 
-/** end: at the row's end, before the chevron. */
-export const Fold = ({ icon, hue, title, hint, end, ...rest }: Props) => (
+/** hint: a few words (facts/hints.ts LINE). Where they do not fit beside the name, they stand under it. */
+export const Fold = ({ icon: Icon, title, hint, ...rest }: Props) => (
   <Collapsible {...rest} trigger={
-    <HStack gap={3} vAlign="center">
-      <Disc icon={icon} hue={hue} />
+    <HStack gap={3} vAlign="center" className="ui-fold">
+      <Icon size={20} aria-hidden className="ui-fold-icon" />
       <StackItem size="fill">
-        <VStack gap={0}>
-          <Text weight="semibold">{title}</Text>
-          {hint && <Text type="supporting" color="secondary" maxLines={1}>{hint}</Text>}
-        </VStack>
+        <HStack gap={3} vAlign="center" justify="between" wrap="wrap" className="ui-fold-line">
+          <Text weight="medium">{title}</Text>
+          {hint && <Text color="secondary" maxLines={1} hasTabularNumbers>{hint}</Text>}
+        </HStack>
       </StackItem>
-      {end}
     </HStack>
   } />
 );

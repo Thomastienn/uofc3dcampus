@@ -29,10 +29,10 @@ export function Steps({ r, w, walking }: { r: NonNullable<UIState["route"]>; w: 
   w = useWalk(w);
   const steps = r.steps ?? [], { now } = stepAt(steps, w.cum, w.s), keep = planFold("steps"), [open, setOpen] = useState(!walking && keep.defaultIsOpen);
   if (steps.length < 2) return <WayFacts r={r} />;
-  const [icon, hue]: [LucideIcon, Hue] = open || walking ? [ListOrdered, "gray"] : lookOf(steps[0]), more = steps.length - 1;
+  const more = steps.length - 1;
   return (
     <VStack data-peek={walking ? undefined : "open"}>
-      <Fold isOpen={open} onOpenChange={(on) => (setOpen(on), walking || keep.onOpenChange(on))} icon={icon} hue={hue} title={open || walking ? `All ${steps.length} steps` : steps[0].text}
+      <Fold isOpen={open} onOpenChange={(on) => (setOpen(on), walking || keep.onOpenChange(on))} icon={open || walking ? ListOrdered : lookOf(steps[0])[0]} title={open || walking ? `All ${steps.length} steps` : steps[0].text}
         hint={open || walking ? undefined : `Then ${more} more ${more === 1 ? "step" : "steps"}`}>
         <VStack gap={2} paddingBlock={2}>
           <List className="ui-steps" density="compact">

@@ -1,18 +1,16 @@
 // A place's opening status and room capacity, a gym's times, and the Classroom Search Tool details grouped by topic.
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
-import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, Armchair, BookOpen, Briefcase, Camera, Check, CircleHelp, ClipboardList, ExternalLink, FlaskConical, Hammer, Info, Lamp, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Projector, Sofa, Users, X, type LucideIcon } from "lucide-react";
+import { Accessibility, BookOpen, Briefcase, Check, CircleHelp, ClipboardList, FlaskConical, Hammer, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Projector, Sofa, Users, X, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DropInTimes } from "../../recreation/DropIns";
 import { bookedAt, examRoom, SEATING } from "../../recreation/exams";
 import { useRecreation } from "../../recreation/live";
 import { dropInPlace, dropIns } from "../../recreation/sessions";
-import { Disc, type Hue } from "../../ui/card/Disc";
 import { Fold } from "../../ui/card/Fold";
 import type { RoomRef, Spot } from "../../ui/store";
 import { loadRoomFacts, roomFile } from "./facts";
@@ -65,18 +63,15 @@ export function Recreation({ place }: { place: Spot }) {
   return <>
     {drop && <DropInTimes drop={drop} />}
     {gym && (
-      <Fold defaultIsOpen={false} icon={ClipboardList} hue="red" title={booked ? "Booked for exams" : "Exams here"} hint={booked ? booked.replace("· ", "") : SEATING.split(". ")[0]}>
+      <Fold defaultIsOpen={false} icon={ClipboardList} title={booked ? "Booked for exams" : "Exams here"} hint={booked ? booked.replace("· ", "") : SEATING.split(". ")[0]}>
         <Text>{SEATING}</Text>
       </Fold>
     )}
   </>;
 }
 
-/** How each group of a classroom's rows (roomFacts.ts) looks as a section. */
-const TOPICS: Record<string, { title: string; icon: LucideIcon; hue: Hue }> = {
-  Seating: { title: "Seating", icon: Armchair, hue: "purple" }, Teaching: { title: "Teaching equipment", icon: Projector, hue: "blue" },
-  Room: { title: "Room features", icon: Lamp, hue: "orange" }, Access: { title: "Accessibility and entrances", icon: Accessibility, hue: "teal" },
-};
+/** What the groups of a classroom's rows (roomFacts.ts) are called where they are listed together; how to get in has a section of its own. */
+const TOPICS: Record<string, string> = { Teaching: "Teaching equipment", Seating: "Seating", Room: "Room features", Other: "Other details" };
 
 /** What the list says of a thing: it is there, not certain, or not there, in that order. */
 const MARKS: { has: boolean | null; icon: LucideIcon; name: string }[] = [
@@ -110,29 +105,24 @@ function Points({ rows }: { rows: [string, string][] }) {
   );
 }
 
-/** The Classroom Search Tool's details of a room and its photo page, as sections of its card. */
+/** The Classroom Search Tool's details of a room, as two sections of its card: what is in it, by topic, and how to get in. */
 export function RoomDetails({ room }: { room: RoomRef }) {
   const c = useFacts(room)?.classroom;
   if (!c) return null;
+  const rows = Object.fromEntries(classroomRows(c)), inside = Object.keys(TOPICS).filter((g) => rows[g]), title = "What’s inside";
   return <>
-    {classroomRows(c).map(([group, rows]) => {
-      const { title, icon, hue } = TOPICS[group] ?? { title: "Other details", icon: Info };
-      return (
-        <Fold key={group} value={group} icon={icon} hue={hue} title={title} hint={roomHint(rows)}>
-          <Points rows={rows} />
-        </Fold>
-      );
-    })}
+    {!!inside.length && (
+      <Fold value="inside" icon={Projector} title={title} hint={roomHint(title, inside.flatMap((g) => rows[g]))}>
+        <VStack gap={6} paddingBlock={2}>
+          {inside.map((g) => (
+            <VStack key={g} gap={3}>
+              <Text weight="semibold">{TOPICS[g]}</Text>
+              <Points rows={rows[g]} />
+            </VStack>
+          ))}
+        </VStack>
+      </Fold>
+    )}
+    {rows.Access && <Fold value="access" icon={Accessibility} title="Accessibility" hint={roomHint("Accessibility", rows.Access)}><Points rows={rows.Access} /></Fold>}
   </>;
-}
-
-/** The room's page with its photos, on the university's site. */
-export function RoomPhotos({ room }: { room: RoomRef }) {
-  const url = useFacts(room)?.classroom?.url;
-  return url ? (
-    <List edge="flush">
-      <ListItem style={{ gap: "var(--spacing-3)" }} label={<Text weight="semibold">Classroom photos</Text>} description="On ucalgary.ca" startContent={<Disc icon={Camera} hue="pink" />}
-        endContent={<ExternalLink size={16} aria-hidden />} href={url} target="_blank" rel="noopener noreferrer" />
-    </List>
-  ) : null;
 }

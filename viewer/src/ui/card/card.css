@@ -11,12 +11,20 @@
   width: 3rem;
   height: 3rem;
 }
-/* a Fold's or Status's line keeps to the card's width, so a long hint is cut and the arrow stays in view */
-.astryx-collapsible-trigger:has(.ui-disc) {
+/* a Fold's or Status's line keeps to the card's width, so the arrow stays in view */
+.astryx-collapsible-trigger:has(.ui-disc, .ui-fold) {
   gap: var(--spacing-2);
 }
-.astryx-collapsible-trigger > span:has(.ui-disc) {
+.astryx-collapsible-trigger > span:has(.ui-disc, .ui-fold) {
   min-width: 0;
+}
+.ui-fold-icon {
+  flex: none;
+  color: var(--color-icon-secondary);
+}
+/* the hint under its title, where a large text size leaves no room beside it */
+.ui-fold-line {
+  row-gap: 0;
 }
 .overlay .ui-actions {
   gap: 0;

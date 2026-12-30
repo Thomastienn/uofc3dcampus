@@ -13,11 +13,11 @@ import type { CourseRef, Lead, Term } from "./courses";
 export function LeadsTo({ leads, term, onOpen }: { leads: Lead[]; term: Term | undefined; onOpen: (c: CourseRef) => void }) {
   const runs = (l: Lead) => !!term && l.terms.includes(term.id);
   const what = leads.every((l) => l.co) ? "corequisites" : leads.some((l) => l.co) ? "pre- or corequisites" : "prerequisites";
-  const sorted = [...leads.filter(runs), ...leads.filter((l) => !runs(l))];
+  const sorted = [...leads.filter(runs), ...leads.filter((l) => !runs(l))], title = `Named in ${leads.length === 1 ? "1 course" : `${leads.length} courses`}`;
   return (
-    <Fold value="leads" icon={Workflow} hue="blue" title={`Named in ${leads.length === 1 ? "1 course" : `${leads.length} courses`}`} hint={`In their ${what}: ${firstOf(sorted.map((l) => `${l.subject} ${l.number}`))}`}>
+    <Fold value="leads" icon={Workflow} title={title} hint={firstOf(title, sorted.map((l) => `${l.subject} ${l.number}`))}>
       <VStack gap={1} paddingBlock={2} hAlign="stretch">
-        <Text type="supporting">It may be one of several options. Open a course to see all it needs.</Text>
+        <Text type="supporting">{`Named in their ${what}. It may be one of several options. Open a course to see all it needs.`}</Text>
         <List density="compact" edge="flush">
           {sorted.map((l) => (
             <ListItem key={`${l.subject} ${l.number}`} label={`${l.subject} ${l.number}`} description={l.co ? `${l.title} · as a corequisite` : l.title}

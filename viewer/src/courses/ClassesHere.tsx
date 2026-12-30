@@ -55,7 +55,7 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
   );
   return (
     // closed at first: the card's own facts (hours, what's inside) come before a guess, and the hint says how much is in here
-    <Fold value="classes" icon={GraduationCap} hue="blue" title={`Classes ${today ? "today" : `on ${day(date)}`}`}
+    <Fold value="classes" icon={GraduationCap} title={`Classes ${today ? "today" : `on ${day(date)}`}`}
       hint={<>{on > 0 && `${on} on now, `}<Guess>{likely.length ? `${likely.length} probably here${maybe.length ? `, ${maybe.length} maybe` : ""}` : `${count(maybe.length)} maybe here`}</Guess></>}>
       <VStack gap={1} paddingBlock={2}>
         <Text type="supporting">{`Classes and times are from the schedule; that they meet here is a guess. % is how often guesses like it were right in past terms.${list.some((x) => x.or) ? ` ${UNTRIED}` : ""}`}</Text>

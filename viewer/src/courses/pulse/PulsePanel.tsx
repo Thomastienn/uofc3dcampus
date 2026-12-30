@@ -80,7 +80,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
           ))}
         </List>
       )}
-      <Fold defaultIsOpen={false} icon={Info} hue="cyan" title="About these numbers" hint="Students enrolled, not people seen">
+      <Fold defaultIsOpen={false} icon={Info} title="About these numbers">
         <VStack gap={2} paddingBlock={2}>
           <Text type="supporting">{`Students enrolled, not people seen. Read ${day(campusIso(new Date(file.to)).slice(0, 10))}.`}</Text>
           <Text type="supporting">Quiet, steady and busy are our estimate.</Text>

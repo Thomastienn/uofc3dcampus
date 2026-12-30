@@ -1,6 +1,8 @@
 // What the findings (schema/findings.ts) say of one place, as its card shows it: the headings they go under, each value in words, and
 // the rows for the card's Sources. bake/findings.ts writes the files. Pure, shared by the bake and the app.
 import type { Finding, FindingSource, Method, Spot } from "../../../schema/findings.ts";
+import { fit, fits } from "../campus/facts/hints.ts";
+import { lower } from "../campus/facts/roomFacts.ts";
 import type { FactSource } from "../campus/facts/sources.ts";
 import { pageRead, readOn } from "../campus/facts/sources.ts";
 import { words } from "../map/places/query/match.ts";
@@ -72,12 +74,11 @@ export const said = (f: Finding) => (f.value === null || f.mark === "unknown" ? 
 /** What its tag says; null where the mark changes nothing for the reader. */
 export const markOf = (f: Finding) => ({ guess: "Guess", signal: "Signal", fact: null, unknown: null } as const)[f.mark];
 
-/** Letters a closed heading's line holds on a phone 390 px wide. */
-const HINT = 42;
-/** What is under a heading, in a line that fits: "Rooms and seats, 2 more"; of one topic, whose name is much the heading's, its first figure, without the walking time if that is what it takes. */
-export function hintOf({ parts }: Group): string | undefined {
+/** What is under a heading, in what the heading leaves of a line: its topics; of one topic, whose name is much the heading's, its first figure, without the walking time if that is what it takes. */
+export function hintOf({ title: heading, parts }: Group): string | undefined {
   const [{ title, findings: [first] }] = parts, whole = `${first.label}: ${said(first)}`;
-  return parts.length > 1 ? `${title}, ${parts.length - 1} more` : [whole, whole.replace(/, (under a minute|about \d+ min)$/, ""), first.label, title].find((s) => s.length <= HINT);
+  return parts.length > 1 ? fit(heading, parts.map((p, i) => (i ? lower(p.title) : p.title)))
+    : [whole, whole.replace(/, (under a minute|about \d+ min)$/, ""), first.label, title].find((s) => fits(heading, s));
 }
 /** The same line cut before the figure it quotes, where that is a guess; else undefined. */
 export function hintGuess(g: Group): [before: string, guess: string] | undefined {

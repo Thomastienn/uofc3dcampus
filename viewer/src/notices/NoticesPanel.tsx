@@ -26,7 +26,7 @@ function Rows({ rows, today }: { rows: Listed[]; today: string }) {
       {rows.map((n) => {
         const { title, text } = noticeSay(n);
         return (
-          <Fold key={n.page + n.title} value={n.page + n.title} icon={Megaphone} hue="orange" title={title} hint={noticeWhen(n, today)}>
+          <Fold key={n.page + n.title} value={n.page + n.title} icon={Megaphone} title={title} hint={noticeWhen(n, today)}>
             <VStack gap={1}>
               {text.split("\n").map((line, i) => <Text key={i}>{line}</Text>)}
               <Text type="supporting"><Link href={n.page} isExternalLink>{n.source}</Link>{` · ${readOn(n.read)}`}</Text>

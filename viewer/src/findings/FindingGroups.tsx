@@ -2,19 +2,15 @@
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { History, Info, Leaf, Presentation, ShieldCheck, Users, type LucideIcon } from "lucide-react";
-import type { Hue } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
 import { Guess } from "../ui/card/Guess";
-import type { Spot } from "../ui/store";
 import { Alike, Aside, Single } from "./figures/Figures";
 import { alike } from "./figures/alike";
 import { groupsOf, hintGuess, hintOf, type Found, type Group } from "./found";
-import { foundAt, inHand, useFound } from "./useFound";
 
-/** How each heading (found.ts GROUPS) looks. */
-const LOOK: Record<string, [LucideIcon, Hue]> = {
-  "Rooms and classes": [Presentation, "blue"], "People and research": [Users, "teal"], "Access and safety": [ShieldCheck, "red"],
-  "Past and planned": [History, "purple"], "Energy and nature": [Leaf, "green"],
+/** Each heading's (found.ts GROUPS). */
+const ICONS: Record<string, LucideIcon> = {
+  "Rooms and classes": Presentation, "People and research": Users, "Access and safety": ShieldCheck, "Past and planned": History, "Energy and nature": Leaf,
 };
 
 /** A heading's findings; each topic is named where there are several or its name carries a tag, and what all of a topic's figures share stands by its name. */
@@ -36,18 +32,7 @@ export const Parts = ({ parts }: Pick<Group, "parts">) => (
 export function FindingGroups({ found, place }: { found: Found | null | undefined | "failed"; place: string }) {
   if (found === "failed") return <Text type="supporting">What public records say of it did not load. Open the card again to retry.</Text>;
   return groupsOf(found, place).map((g) => {
-    const [icon, hue] = LOOK[g.title] ?? [Info, "gray"], cut = hintGuess(g);
-    return <Fold key={g.title} defaultIsOpen={false} icon={icon} hue={hue} title={g.title} hint={cut ? <>{cut[0]}<Guess>{cut[1]}</Guess></> : hintOf(g)}><Parts parts={g.parts} /></Fold>;
+    const cut = hintGuess(g);
+    return <Fold key={g.title} defaultIsOpen={false} icon={ICONS[g.title] ?? Info} title={g.title} hint={cut ? <>{cut[0]}<Guess>{cut[1]}</Guess></> : hintOf(g)}><Parts parts={g.parts} /></Fold>;
   });
-}
-
-/** The same on a room's or spot's card. */
-export function PlaceFindings({ place }: { place: Spot }) {
-  const at = foundAt(place), found = useFound(at?.file ?? null);
-  if (!at) return null;
-  if (at.file === "spots" && found !== "failed") { // all its card has: shown at once
-    const parts = groupsOf(inHand(found), at.key).flatMap((g) => g.parts);
-    return parts.length ? <Parts parts={parts} /> : null;
-  }
-  return <FindingGroups found={found} place={at.key} />;
 }

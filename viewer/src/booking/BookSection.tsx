@@ -105,7 +105,7 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
     return of.length > 1 ? [{ type: "section", title: d.groups[gid].name, options: of }] : of;
   });
   return (
-    <Fold icon={CalendarCheck} hue="green" title={items.length > 1 ? "Book a space" : `Book ${item.name}`} defaultIsOpen
+    <Fold icon={CalendarCheck} title={items.length > 1 ? "Book a space" : `Book ${item.name}`} defaultIsOpen
       hint={items.length > 1 ? `${items.length} spaces here` : said(item)}>
       <VStack gap={4} paddingBlockStart={3}>
         {items.length > 1 && <Selector size={size} label="Space" value={String(item.eid)} onChange={(v) => v && setEid(+v)} renderValue={(o) => o.label} options={options} />}

@@ -68,8 +68,8 @@ export function Years({ lot, photos }: { lot: Lot; photos: Photo[] }) {
 }
 
 /** How full, as a bar with its share: the bar says it at a glance, striped for a guess. */
-const Full = ({ label, share, tone = "neutral", guess }: { label: string; share: number; tone?: "neutral" | "success" | "warning" | "error"; guess?: boolean }) => (
-  <ProgressBar className={guess ? "occupancy-bar ui-guess-bar" : "occupancy-bar"}label={label} value={Math.round(share * 100)} hasValueLabel variant={tone} />
+const Full = ({ label, share, tone = "neutral", guess, isLabelHidden }: { label: string; share: number; tone?: "neutral" | "success" | "warning" | "error"; guess?: boolean; isLabelHidden?: boolean }) => (
+  <ProgressBar className={guess ? "occupancy-bar ui-guess-bar" : "occupancy-bar"} label={label} isLabelHidden={isLabelHidden} value={Math.round(share * 100)} hasValueLabel={!isLabelHidden} variant={tone} />
 );
 
 /** What was counted on a past year's photo; undefined while it loads (or for no year), null when it did not. */
@@ -114,11 +114,12 @@ export function LotSeen({ lot, kind }: { lot: Lot; kind: DayKind | null }) {
       <HStack gap={2} vAlign="center">
         <Gauge size={18} aria-hidden className="ui-fact-icon" />
         <StackItem size="fill"><Text weight="semibold">
-          {likely != null ? <Guess what="How full it is today is a guess" why="It goes by the cars on past aerial photos of days like today. Nobody counts them live.">{f.say}</Guess> : f.say}{" at midday"}
+          {likely != null ? <Guess what="How full it is today is a guess" why={`Today is ${TODAY[kind!]}. It goes by the cars on past aerial photos of days like it. Nobody counts them live.`}>{f.say}</Guess> : f.say}{" at midday"}
         </Text></StackItem>
+        <Text color="secondary" hasTabularNumbers>{`${pct(f.share)} full`}</Text>
       </HStack>
-      <Full guess={likely != null} label={likely != null ? `Likely today, ${TODAY[kind!]}` : "Fall term weekday, September 2026"} share={f.share} tone={f.share >= 0.9 ? "error" : f.share >= 0.7 ? "warning" : "success"} />
-      <Text type="supporting">{likely != null ? "From aerial photos, not live." : "Aerial photo, not live."}</Text>
+      <Full isLabelHidden guess={likely != null} label="How full" share={f.share} tone={f.share >= 0.9 ? "error" : f.share >= 0.7 ? "warning" : "success"} />
+      {likely == null && <Text type="supporting">On an aerial photo of a September 2026 weekday, not live.</Text>}
     </VStack>
   );
 }

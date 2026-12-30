@@ -132,7 +132,7 @@ const tour = (r: NonNullable<UIState["route"]>, stops: Spot[], listed = r.listed
  *  Then how they are ordered. It stays while the route is found again, so it is still open for the next change. */
 function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
   return (
-    <Fold {...planFold("stops")} icon={MapPin} title={`${r.stops.length} stops`} hint={fit(r.stops.map(spotName))}>
+    <Fold {...planFold("stops")} icon={MapPin} title={`${r.stops.length} stops`} hint={fit(`${r.stops.length} stops`, r.stops.map(spotName))}>
       <VStack gap={2} paddingBlock={2}>
         <List density="compact">
           {r.stops.map((x, k) => (

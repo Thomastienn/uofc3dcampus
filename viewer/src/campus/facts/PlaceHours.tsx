@@ -48,7 +48,8 @@ export function PlaceHours({ place, at }: { place: Spot; at: Date }) {
     </> } : null;
   const look = openLook(state, at) ?? (own ? { tone: "neutral" as const, say: "Hours", when: "" } : unlisted && { tone: "neutral" as const, say: "Building hours not listed today", when: "" });
   if (!look) return null;
-  const today = own?.today && /^\d/.test(own.today) ? `Today ${own.today.replaceAll("-", "–")}` : own?.sub;
+  // said only where the state above it does not: "Open until 19:00" has the half that matters
+  const today = look.tone === "neutral" && own?.today && /^\d/.test(own.today) ? `Today ${own.today.replaceAll("-", "–")}` : own?.sub;
   return (
     <HStack gap={2} vAlign="center">
       <StackItem size="fill">

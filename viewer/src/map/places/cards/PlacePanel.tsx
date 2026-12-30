@@ -3,19 +3,18 @@ import { Button } from "@astryxdesign/core/Button";
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft, MapPinCheck, Navigation, PersonStanding, Plus, SquareParking, Waypoints } from "lucide-react";
+import { ArrowLeft, Camera, MapPinCheck, Navigation, PersonStanding, Plus, Printer, SquareParking, StickyNote, Waypoints } from "lucide-react";
 import { BookSection } from "../../../booking/BookSection";
 import { placeQuery } from "../../../camera/link";
-import { OsmDetails, OsmMore } from "../../../campus/facts/OsmDetails";
-import { PlaceSources } from "../../../campus/facts/PlaceSources";
-import { PlaceFacts, Recreation, RoomDetails, RoomPhotos } from "../../../campus/facts/RoomFacts";
+import { OsmDetails, PlaceMore } from "../../../campus/facts/OsmDetails";
+import { PlaceFacts, Recreation, RoomDetails, useFacts } from "../../../campus/facts/RoomFacts";
 import { readOn } from "../../../campus/facts/sources";
 import { MAIN } from "../../../campus/sites";
+import { keyOf } from "../../../notes/find";
+import { notes } from "../../../notes/live";
 import { NotesFold } from "../../../notes/NotesFold";
 import { PlaceNotices } from "../../../notices/NoticesPanel";
-import { PlaceFindings } from "../../../findings/FindingGroups";
 import { reach } from "../../../route/reach/live";
-import { SheetButton } from "../../../route/sheet/SheetButton";
 import { ActionRow } from "../../../ui/card/ActionRow";
 import { Header, size } from "../../../ui/Header";
 import { actions, spotKey, spotName, ui, type Spot, type UIState } from "../../../ui/store";
@@ -28,16 +27,22 @@ import { spotSub } from "./SpotItem";
 
 /** onBack: picked while a route is on, so Directions keeps the route's start. onReturn: to the card it was opened from. */
 export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAdd, onBack, onReturn }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onSheet?: () => void; onAdd?: () => void; onBack?: () => void; onReturn?: () => void }) {
-  const { canExplore, campus, drone, credits } = ui.get();
+  const { canExplore, campus, drone, credits } = ui.get(), kind = "kind" in place ? place.kind : "room";
   const read = "kind" in place && credits.find((c) => c.what === place.credit)?.read;
-  const seen = "kind" in place && place.kind === "closed" && closedAt(place.x, place.z)?.seen;
+  const seen = "kind" in place && kind === "closed" && closedAt(place.x, place.z)?.seen;
   const tip = "kind" in place ? place.tip : undefined, heard = tip?.heard && credits.find((c) => c.what === tip.source)?.source;
-  const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
+  const lot = "kind" in place && kind === "lot" ? lotOf(parking ?? null, place) : undefined;
+  const photos = useFacts("kind" in place ? null : place)?.classroom?.url;
   return (
     <VStack gap={4}>
-      <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} back={onReturn} onClose={actions.clearPlace} share={placeQuery(place)} />
+      <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : spotSub(place)} back={onReturn} onClose={actions.clearPlace} share={placeQuery(place)} more={kind === "closed" ? [] : [
+        !!onPark && !!parking && kind !== "lot" && { label: "Parking nearby", icon: SquareParking, onClick: onPark },
+        !onBack && !("kind" in place && place.within && !place.floorId) && { label: "How far you can walk", icon: Waypoints, onClick: () => reach.open(place) },
+        onSheet && kind === "room" && { label: "Print directions", icon: Printer, onClick: onSheet },
+        !!keyOf(place) && { label: "Leave a note", icon: StickyNote, onClick: () => notes.show(place) },
+      ]} />
       <VStack gap={3} data-peek="open">
-        {"kind" in place && place.kind === "closed" ? <>
+        {kind === "closed" ? <>
           <Text>Routes go around this area, unless there is no other way.</Text>
           <Text type="supporting" color="secondary">{`Listed on the university’s map${read ? `, ${readOn(read)}` : ""}. It gives no end date.${seen ? ` The edge drawn is the fence as an aerial photo of ${seen} shows it.` : ""} The building site drawn on the map is a typical one, not how this one looks.`}</Text>
           {onBack && <Button size={size} label="Back to route" variant="secondary" width="100%" icon={<ArrowLeft size={16} />} onClick={onBack} />}
@@ -45,9 +50,8 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
           { label: onBack ? "Go here" : "Directions", hint: onBack ? "Route here instead" : undefined, icon: Navigation, onClick: onDirections },
           onAdd && { label: "Add stop", icon: Plus, onClick: onAdd },
           !onBack && canExplore && !drone && campus === MAIN && { label: "3D view", hint: "Walk here in 3D", icon: PersonStanding, onClick: () => actions.setExplore(true) },
-          !!onPark && !!parking && !("kind" in place && place.kind === "lot") && { label: "Parking", hint: "Find parking", icon: SquareParking, onClick: onPark },
+          !onBack && !!photos && { label: "Photos", hint: "Photos of this room on ucalgary.ca", icon: Camera, href: photos },
           exactSpot(place) && { label: "I'm here", hint: "Set your position to this place", icon: MapPinCheck, onClick: () => actions.imHere(place) },
-          !onBack && !("kind" in place && place.within && !place.floorId) && { label: "Reach", hint: "See how far you can walk from here", icon: Waypoints, onClick: () => reach.open(place) },
           onBack && !onReturn && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },
         ]} />}
         {tip && <VStack gap={0}>
@@ -56,20 +60,16 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
         </VStack>}
         <PlaceFacts place={place} />
         <PlaceNotices place={place} />
-        {onSheet && !("kind" in place) && <SheetButton onClick={onSheet} />}
       </VStack>
       {lot && <LotFacts lot={lot} p={parking!} />}
       <OsmDetails place={place} />
       <BookSection place={place} />
-      {!("kind" in place) && <RoomPhotos room={place} />}
       <CollapsibleGroup key={spotKey(place)} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
-        <NotesFold of={place} />
         <Recreation place={place} />
         {lot && <LotDetails lot={lot} p={parking!} />}
         {!("kind" in place) && <RoomDetails room={place} />}
-        <OsmMore place={place} />
-        <PlaceFindings place={place} />
-        <PlaceSources place={place} />
+        <NotesFold of={place} />
+        <PlaceMore place={place} />
       </CollapsibleGroup>
     </VStack>
   );

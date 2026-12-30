@@ -10,7 +10,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Ellipsis, Flag, StickyNote, Trash2 } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Fold } from "../ui/card/Fold";
 import { size } from "../ui/Header";
 import { keyOf, type Where } from "./find";
@@ -19,11 +19,13 @@ import { month, nameOf, NOTE_MAX, shownOn, tidy, wrong } from "./text";
 
 const HELD = "Held back, only you see it";
 
+/** Nothing while there are none, until the card's menu asks to leave the first. */
 export function NotesFold({ of }: { of: Where }) {
   const { latest, pages, mine, read } = useSyncExternalStore(notes.subscribe, notes.get), place = keyOf(of), asked = read === place;
   const [text, setText] = useState(""), [id, setId] = useState(notes.newId), [sending, setSending] = useState(false), [said, setSaid] = useState(""), [lost, setLost] = useState(false), [open, setOpen] = useState(asked);
   useEffect(() => void notes.load(), []);
-  useEffect(() => { if (place && asked) setOpen(true), void notes.more(place); }, [place, asked]);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (place && asked) setOpen(true), box.current?.scrollIntoView({ block: "nearest" }), void notes.more(place); }, [place, asked]);
   useEffect(() => () => void (place && notes.closed(place)), [place]);
   if (!place) return null;
   const page = pages[place], own = mine.filter((m) => shownOn(place, m.place)), here = [...own.filter((m) => m.held), ...(page?.notes ?? [])], last = here[0] ?? latest?.find((x) => shownOn(place, x.place)), line = tidy(text), bad = wrong(line), left = NOTE_MAX - line.length;
@@ -37,11 +39,12 @@ export function NotesFold({ of }: { of: Where }) {
   /** Changed after a try that got no answer it is another note: the first may be up, and its id would keep the old words. */
   const type = (t: string) => { setText(t.slice(0, NOTE_MAX)); if (lost) setLost(false), setId(notes.newId()); };
   const act =(did: Promise<boolean>) => void did.then((ok) => setLost(!ok));
+  if (!last && !asked && !open) return null;
   return (
-    <Fold key={String(asked)} defaultIsOpen={asked} icon={StickyNote} hue="orange" title="Notes" hint={!open && last && `“${last.text}”`}
-      onOpenChange={(o) => { setOpen(o); if (o && !page) void notes.more(place); }}>
+    <Fold key={String(asked)} defaultIsOpen={asked} icon={StickyNote} title="Notes" hint={!open && last && `“${last.text}”`}
+      onOpenChange={(o) => { setOpen(o); if (!o) notes.closed(place); else if (!page) void notes.more(place); }}>
       <VStack gap={3}>
-        <VStack gap={1}>
+        <VStack gap={1} ref={box} data-peek={asked ? "open" : undefined}>
           <HStack gap={2} vAlign="start">
             <StackItem size="fill"><TextInput size={size} width="100%" label="Leave a note" isLabelHidden placeholder="Leave a note" value={text} onChange={type} onEnter={() => void leave()} enterKeyHint="send"
               status={bad ? { type: "error", message: bad } : undefined} /></StackItem>

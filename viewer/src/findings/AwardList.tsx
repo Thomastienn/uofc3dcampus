@@ -21,7 +21,7 @@ export function AwardList({ found, building }: { found: Found | null; building?:
   const say = (list: typeof awards) => `${list.length.toLocaleString("en-CA")} ${list.length === 1 ? "award" : "awards"}, ${amount(list.reduce((n, a) => n + a.dollars, 0), "$")}`;
   const shown = all ? hits : hits.slice(0, FEW);
   return (
-    <Fold defaultIsOpen={false} icon={Award} hue="cyan" title="Research awards" hint={say(awards)}>
+    <Fold defaultIsOpen={false} icon={Award} title="Research awards" hint={say(awards)}>
       <VStack gap={3} paddingBlock={2}>
         <Text type="supporting">
           {`Federal grants and chairs, paid in the last fiscal year${building ? " to departments based here. The work may be elsewhere." : ", all campuses."} Without student awards and SSHRC.`}

@@ -53,7 +53,7 @@ export function StaffPanel({ person: p, teaches, onClose }: { person: Person; te
         </VStack>
       </VStack>
       {p.jobs.length > 1 && (
-        <Fold defaultIsOpen={false} icon={BriefcaseBusiness} hue="teal" title="Other roles" hint={p.jobs.slice(1).map((j) => j.title).join(", ")}>
+        <Fold defaultIsOpen={false} icon={BriefcaseBusiness} title="Other roles" hint={p.jobs.slice(1).map((j) => j.title).join(", ")}>
           <VStack gap={2} paddingBlock={2}>
             {p.jobs.slice(1).map((j, i) => <VStack key={i} gap={0}><Text>{j.title}</Text>{j.unit && <Text type="supporting">{j.unit}</Text>}</VStack>)}
           </VStack>

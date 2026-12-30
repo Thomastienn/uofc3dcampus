@@ -58,7 +58,7 @@ export function WorkPanel({ onClose }: { onClose: () => void }) {
         <VStack key={level} gap={2} data-peek={i ? undefined : "open"}>
           <Heading level={3}>{level}</Heading>
           <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"} type="single">
-            {file.programs.filter((p) => p.level === level).map((p) => <Fold key={p.name} value={p.name} icon={BriefcaseBusiness} hue="teal" title={p.name} hint={p.when.map((w) => w.text).join(" · ")}><Program p={p} file={file} /></Fold>)}
+            {file.programs.filter((p) => p.level === level).map((p) => <Fold key={p.name} value={p.name} icon={BriefcaseBusiness} title={p.name} hint={p.when.map((w) => w.text).join(" · ")}><Program p={p} file={file} /></Fold>)}
           </CollapsibleGroup>
         </VStack>
       ))}

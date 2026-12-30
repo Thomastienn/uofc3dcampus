@@ -74,8 +74,7 @@ test("bars run to their whole, else to the longest, and say nothing where all ar
 
 test("a closed heading's line fits a phone whole", () => {
   const part = (title: string, label: string) => ({ topic: "t", title, findings: [f(label, 12)] }), hint = (...parts: ReturnType<typeof part>[]) => hintOf({ title: "x", parts });
-  assert.equal(hint(part("Study places open late", "a"), part("Safety", "b"), part("Walks", "c")), "Study places open late, 2 more");
-  assert.equal(hint(part("Pools", "Lanes")), "Lanes: 12");
+  assert.equal(hint(part("Study places open late", "a"), part("Safety", "b"), part("Walks", "c")), "Study places open late, safety, walks");  assert.equal(hint(part("Pools", "Lanes")), "Lanes: 12");
   assert.equal(hint(part("Pools", "Outside doors that open by themselves or by a button")), "Pools");
   const near = (value: string) => hintOf({ title: "x", parts: [{ topic: "t", title: "Walks", findings: [f("Nearest washroom", value)] }] });
   assert.equal(near("AB 227W, floor 02, under a minute"), "Nearest washroom: AB 227W, floor 02"); // which one counts more than the time

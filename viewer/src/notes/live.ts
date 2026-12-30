@@ -78,9 +78,11 @@ export const notes = {
     set(without(n));
     return true;
   },
+  /** Opens the notes of the place whose card is up. */
+  show: (w: Where) => set({ read: keyOf(w) }),
   /** Opens a place's card at its notes. */
   open(w: Where) {
-    set({ read: keyOf(w) });
+    notes.show(w);
     if (isSpot(w)) actions.pickRoom(w);
     else actions.selectBuilding(w.id);
   },

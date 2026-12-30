@@ -10,7 +10,7 @@ import { Slider } from "@astryxdesign/core/Slider";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Box, Building2, Download, ExternalLink, Flag, Info, Layers3, ListTree, MapIcon, MapPin, MapPinned, Moon, RotateCcw, Smartphone, Square, Sun, Tags, Wrench } from "lucide-react";
+import { Box, Building2, Download, ExternalLink, FileText, Flag, Layers3, ListTree, MapIcon, MapPin, MapPinned, Moon, RotateCcw, ShieldCheck, Smartphone, Square, Tags, Trees, Wrench } from "lucide-react";
 import { memo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Credit } from "../../map/places/amenities";
 import { THEMES } from "../../life/clock";
@@ -30,7 +30,7 @@ import { Install } from "../../offline/InstallCard";
 import { OfflineDev, OfflineSettings } from "../../offline/OfflineUI";
 import { OsmSwitch } from "../../osm/OsmSwitch";
 import { ReachKey } from "../../route/reach/ReachPanel";
-import { AllSwitch, Details, DiscRow, enabled, KindSwitches, NEEDS_SCENERY, Pick, Toggle } from "./rows";
+import { AllSwitch, Details, enabled, IconRow, KindSwitches, Pick, Toggle } from "./rows";
 
 /** Layer switches with what each shows. */
 const LAYERS: [Layer, string][] = [["ground", "Roads, paths, grass and water"]];
@@ -78,18 +78,18 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
   const noScenery = !s.graphics.scenery, modelsOn = (names: object) => enabled(Object.keys(names).map((k) => s.models[k as ModelKind]));
   const tabs: Record<TabName, ReactNode> = {
     map: <>
-      <DiscRow icon={Moon} hue="purple">
+      <IconRow icon={Moon}>
         <VStack gap={1}>
           <Pick label="Theme" names={THEMES} value={s.theme} onChange={actions.setTheme} />
-          {s.theme === "auto" && <Text type="supporting" color="secondary">{s.graphics.sky ? "Dark at night, as the map." : "Light, or dark at night with Sky and seasons on in Graphics."}</Text>}
+          {s.theme === "auto" && <Text type="supporting" color="secondary">{s.graphics.sky ? "Dark at night." : "Light until Sky and seasons is on, in Graphics."}</Text>}
         </VStack>
-      </DiscRow>
+      </IconRow>
       <Divider />
       {canInstall && <>
-        <Details title="Use it like an app" icon={Smartphone} hue="blue" open><Install /></Details>
+        <Details title="Use it like an app" icon={Smartphone}><Install /></Details>
         <Divider />
       </>}
-      <Details title="Campus" icon={MapPinned} hue="red" summary={s.campus}>
+      <Details title="Campus" icon={MapPinned} hint={s.campus}>
         <Text type="supporting" color="secondary">The map opens here next time too.</Text>
         {/* onClick, not onChange: picking the campus already checked flies back to it */}
         <RadioList label="Campus" isLabelHidden value={s.campus} onChange={() => {}}>
@@ -97,13 +97,13 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
         </RadioList>
       </Details>
       <Divider />
-      <Details title="Labels" icon={Tags} hue="blue" summary={enabled(Object.values(s.labels))}>
+      <Details title="Labels" icon={Tags} hint={enabled(Object.values(s.labels))}>
         <Pick label="Label size" names={LABEL_SIZES} value={s.comfort.labels} onChange={(labels) => actions.setComfort({ ...s.comfort, labels })} />
         <AllSwitch label="All labels" names={LABEL_KINDS} value={s.labels} set={actions.setLabels} />
         <VStack gap={3} paddingInlineStart={5}><KindSwitches names={LABEL_KINDS} value={s.labels} set={actions.setLabels} /></VStack>
       </Details>
       <Divider />
-      <Details title="On the map" icon={Layers3} hue="green" summary={enabled([s.layers.osm, ...[...LAYERS, ...FLOOR_LAYERS].map(([k]) => s.layers[k])])} open>
+      <Details title="On the map" icon={Layers3} hint={enabled([s.layers.osm, ...[...LAYERS, ...FLOOR_LAYERS].map(([k]) => s.layers[k])])}>
         {LAYERS.map(layer)}
         <OsmSwitch on={s.layers.osm} />
         <Text type="label" color="secondary">Once you open a floor</Text>
@@ -112,11 +112,11 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
           formatValue={(v) => `${v.toFixed(1)}×`} width="100%" />
       </Details>
       <Divider />
-      <Details title="Offline maps" icon={Download} hue="teal" summary={s.offline.version ? `${s.offline.buildings} saved` : undefined}>
+      <Details title="Offline maps" icon={Download} hint={s.offline.version ? `${s.offline.buildings} saved` : undefined}>
         <OfflineSettings o={s.offline} />
       </Details>
       <Divider />
-      <Details title="Map key" icon={ListTree} hue="purple">
+      <Details title="Map key" icon={ListTree}>
         {Object.values(MAP_KINDS).map((k) => (
           <HStack key={k.label} gap={2} vAlign="center">
             <Square size={14} fill={hex(k.color)} color={hex(k.color)} aria-hidden />
@@ -133,35 +133,40 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
       </VStack>
     </>,
     models: <>
-      <DiscRow icon={Box} hue="blue"><AllSwitch label="All models" description="The 3D things that stand on the map." names={ALL_MODELS} value={s.models} set={actions.setModels} /></DiscRow>
+      <IconRow icon={Box}><AllSwitch label="All 3D models" names={ALL_MODELS} value={s.models} set={actions.setModels} /></IconRow>
       <Divider />
-      <Details title="Buildings and structures" icon={Building2} hue="green" summary={modelsOn(PLAIN_MODELS)} open>
+      <Details title="Buildings and structures" icon={Building2} hint={modelsOn(PLAIN_MODELS)}>
         <KindSwitches names={PLAIN_MODELS} value={s.models} set={actions.setModels} />
       </Details>
       <Divider />
-      <Details title="Part of Scenery" icon={Sun} hue="orange" summary={noScenery ? "Scenery is off" : modelsOn(SCENERY_MODELS)} open>
-        {noScenery && <Text type="supporting" color="secondary">Turn on Scenery in Graphics to show these.</Text>}
-        <KindSwitches names={SCENERY_MODELS} value={s.models} set={actions.setModels} off={noScenery ? NEEDS_SCENERY : undefined}
-          why={(k) => (k === "surroundings" && s.graphics.detail !== "high" ? "Needs High model detail (Graphics tab)." : undefined)} />
-        <Text type="supporting" color="secondary">Trees, parked cars and traffic are in Graphics.</Text>
+      <Details title="Scenery" icon={Trees} hint={noScenery ? "Off, in Graphics" : modelsOn(SCENERY_MODELS)}>
+        {noScenery ? <Text>Turn on Scenery in Graphics to pick what it shows.</Text> : <>
+          <KindSwitches names={SCENERY_MODELS} value={s.models} set={actions.setModels}
+            why={(k) => (k === "surroundings" && s.graphics.detail !== "high" ? "Needs High model detail (Graphics tab)." : undefined)} />
+          <Text type="supporting" color="secondary">Trees, parked cars and traffic are in Graphics.</Text>
+        </>}
       </Details>
     </>,
     graphics: <GraphicsTab s={s} onClose={onClose} />,
     about: <>
-      <Details title="Campus Finder" icon={Info} hue="gray" open>
-        <Text color="secondary">A student project independent of the University of Calgary. The university does not endorse it.</Text>
-        <Link href="/buildings/">Buildings, food, study spots, parking and dates as plain pages</Link>
+      <VStack gap={3} paddingBlockStart={2} paddingBlockEnd={3}>
+        <Text>A student project independent of the University of Calgary. The university does not endorse it.</Text>
         <Button size={size} label="Report a problem or idea" icon={<Flag size={16} />} onClick={() => report.open()} />
-        <Text type="supporting" color="secondary">A search that nothing here matches is sent to the student who makes this app: only its words and the day, never who or where you are. It is deleted after 90 days.</Text>
+      </VStack>
+      <Divider />
+      <Details title="Privacy" icon={ShieldCheck}>
+        <Text>A search that nothing here matches is sent to the student who makes this app: only its words and the day, never who or where you are. It is deleted after 90 days.</Text>
       </Details>
       <Divider />
-      <Details title="Map data" hint={`OpenStreetMap and ${MAP_CREDITS.length - 1} more sources`} icon={MapIcon} hue="green"><Credits of={MAP_CREDITS} /></Details>
+      <Details title="Map data" hint={`${MAP_CREDITS.length} sources`} icon={MapIcon}><Credits of={MAP_CREDITS} /></Details>
       {s.credits.length > 0 && <>
         <Divider />
-        <Details title="Buildings, amenities and places" hint={`${s.credits.length} sources`} icon={MapPin} hue="red"><Credits of={s.credits} /></Details>
+        <Details title="Buildings and places" hint={`${s.credits.length} sources`} icon={MapPin}><Credits of={s.credits} /></Details>
       </>}
+      <Divider />
+      <Details title="Without the map" icon={FileText}><Link href="/buildings/">Buildings, food, study spots, parking and dates as plain pages</Link></Details>
     </>,
-    dev: <Details title="Developer" icon={Wrench} hue="gray" open>
+    dev: <Details title="Developer" icon={Wrench} open>
         <Text type="supporting" color="secondary">Tools (graph, clock, fly-to) are in the Dev tools card over the map.</Text>
         {s.navKey.map((k) => (
           <HStack key={k.label} gap={2} vAlign="center">

@@ -38,7 +38,7 @@ export function BusyFold({ here: { file, when, days, odds } }: { here: Here }) {
   const { date, bars, now, peak, i } = barsAt(days, when, picked), words = bars.map((n) => LEVELS[levelOf(n)]), live = now >= 0;
   const at = clock(i + OPENS), sure = barsOf(odds, date)[i] * 10; // 0 on a weekend, which was not tested
   return (
-    <Fold value="busy" icon={Gauge} hue="cyan" title={`How busy${live ? "" : ` on ${day(date)}`}`} hint={<Guess>{live ? outlook(words, now) : `Busiest at ${clock(peak + OPENS)}`}</Guess>}>
+    <Fold value="busy" icon={Gauge} title={`How busy${live ? "" : ` on ${day(date)}`}`} hint={<Guess>{live ? outlook(words, now) : `Busiest at ${clock(peak + OPENS)}`}</Guess>}>
       <VStack gap={3} paddingBlock={2}>
         <DayChart guess bars={bars.map((n, k) => ({ share: n / 9, level: words[k] }))} i={i} now={now} value={words[i]} text={words[i]} onPick={(slot) => busy.pick({ date, slot })} />
         <HStack><Guess icon={Gauge} what="How busy it is here is our guess" why={guessWhy(file)}>{`${words[i]} at ${at}${sure ? `, ${sure}% sure` : ""}`}</Guess></HStack>

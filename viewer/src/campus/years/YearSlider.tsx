@@ -65,7 +65,7 @@ export function YearNote({ s }: { s: UIState }) {
           </StackItem>
         </HStack>
         {!done && <Text>{facts ? yearLine(playing ? lastBuilt(year, facts, buildings) : year, facts, buildings) : "The completion dates did not load, so every building is shown."}</Text>}
-        {!playing && !done && <Fold defaultIsOpen={false} icon={History} hue="cyan" title={`More about ${year}`} hint="Students, parked cars, what is not as it was">
+        {!playing && !done && <Fold defaultIsOpen={false} icon={History} title={`More about ${year}`}>
           <VStack gap={2} paddingBlockStart={1}>
             <Cars s={s} year={year} />
             <YearFigures year={year} />

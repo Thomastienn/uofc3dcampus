@@ -115,13 +115,13 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
       <VStack data-peek={plan ? undefined : "open"}>
         <CollapsibleGroup key={`${p.code} ${open.plan}`} hasDividers density={size === "lg" ? "spacious" : "balanced"} type="multiple" defaultValue={plan ? [] : ["guides"]}>
           {notes.length > 0 && (
-            <Fold value="notes" icon={StickyNote} hue="blue" title={`Notes on year ${year}`} hint={firstOf([...new Set(notes.flatMap((n) => n.on))])}>
+            <Fold value="notes" icon={StickyNote} title={`Notes on year ${year}`} hint={firstOf(`Notes on year ${year}`, [...new Set(notes.flatMap((n) => n.on))])}>
               <VStack gap={3} paddingBlock={2}>
                 {notes.map(({ note, on }) => <VStack key={note} gap={0}><Text weight="semibold">{on.join(", ")}</Text><Text color="secondary">{note}</Text></VStack>)}
               </VStack>
             </Fold>
           )}
-          <Fold value="guides" icon={FileText} hue="blue" title={editions ? "Faculty guides and calendar" : "University calendar"} hint={editions ? `PDF ${editions}, all requirements` : "All requirements"}>
+          <Fold value="guides" icon={FileText} title={editions ? "Faculty guides and calendar" : "University calendar"} hint={editions ? `PDF ${editions}, all requirements` : "All requirements"}>
             <List edge="flush" density={density}>
               {p.guides.map((g) => { const { label, sub } = guideSay(g, newest); return <LinkRow key={g.url} label={label} sub={sub} href={g.url} />; })}
               <LinkRow label="All requirements" sub="University calendar" href={p.url} />

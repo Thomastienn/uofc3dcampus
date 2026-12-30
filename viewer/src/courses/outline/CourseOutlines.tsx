@@ -79,7 +79,7 @@ export function CourseOutlines({ outlines, file, subject, number, term }: { outl
   const graded = file?.courses[number], { links, others, read } = pick(outlines, graded, term), shown = read[at] ?? read[0], said = shown?.said;
   const older = others.length ? ` and ${others.length} other term${others.length > 1 ? "s" : ""}` : "", note = termSay(links.term, term);
   return (
-    <Fold value="outlines" icon={FileText} hue="blue" title={`Course outline${links.links.length > 1 || others.length ? "s" : ""}`} hint={hintOf(read, links.term) ?? `${links.term}${older}`}>
+    <Fold value="outlines" icon={FileText} title={`Course outline${links.links.length > 1 || others.length ? "s" : ""}`} hint={hintOf(read, links.term) ?? `${links.term}${older}`}>
       <VStack gap={4} paddingBlock={2} hAlign="stretch">
         <VStack gap={2} hAlign="stretch">
           {note ? <Text weight={said ? "semibold" : undefined}>{note}</Text> : <Text type="supporting">{`For ${links.term}${said?.approved ? `, approved ${dayIn(said.approved)}` : ""}.`}</Text>}

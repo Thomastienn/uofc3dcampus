@@ -150,7 +150,7 @@ export function CoursePanel({ course, onClose, onOpen: open, onPerson }: { cours
             {/* keyed by course so the sections close on the next pick */}
             <CollapsibleGroup key={code} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
               {study.length > 0 && <PassCard pass={pass!} sessions={study} dates={dates} today={today} />}
-              <Fold value="about" icon={BookOpen} hue="blue" title="About this course" hint={[`${min === max ? min : `${min} to ${max}`} units`, c.components.map((k) => k.name).join(", ")].filter(Boolean).join(" · ")}>
+              <Fold value="about" icon={BookOpen} title="About this course" hint={[`${min === max ? min : `${min} to ${max}`} units`, c.components.map((k) => k.name).join(", ")].filter(Boolean).join(" · ")}>
                 <VStack gap={3} paddingBlock={2}>
                   {about.map((p, i) => <Text key={i}>{p}</Text>)}
                   {notes.map(requirement)}
@@ -161,7 +161,7 @@ export function CoursePanel({ course, onClose, onOpen: open, onPerson }: { cours
               <CourseOutlines key={term?.id} outlines={file!.outlines?.[number]} file={grading} subject={subject} number={number} term={term?.name} />
               {anti.length > 0 && <Fold value="anti" icon={Ban} title="Antirequisites" hint="Courses you cannot also get credit for"><VStack gap={3} paddingBlock={2}>{anti.map(requirement)}</VStack></Fold>}
               {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
-              {term && before && <Fold value="past" icon={History} hue="blue" title={usual.length ? "Past terms and usual times" : "Past terms"} hint={past ? `Ran before in ${past.length} ${past.length === 1 ? "term" : "terms"}, last ${past.at(-1)}` : before}><VStack paddingBlock={2}>{runs}</VStack></Fold>}
+              {term && before && <Fold value="past" icon={History} title={usual.length ? "Past terms and usual times" : "Past terms"} hint={past ? `Ran before in ${past.length} ${past.length === 1 ? "term" : "terms"}, last ${past.at(-1)}` : before}><VStack paddingBlock={2}>{runs}</VStack></Fold>}
               <FindingGroups found={found} place={code} />
               {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, sections),
               ...(usual.length ? ix.credits.filter((c) => c.what.startsWith("Days and start times of past")).map((c) => ({ what: "Usual times", kind: "guess" as const, source: c.source, url: c.url, date: readOn(c.read!), note: whyUsual(usual) })) : []),

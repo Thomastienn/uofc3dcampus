@@ -18,7 +18,7 @@ import { oddTime, passDay, sessionTime, type Pass, type Session } from "./pass";
 export function PassCard({ pass, sessions, dates, today }: { pass: Pass; sessions: Session[]; dates: AcademicDates | null; today: string }) {
   const { kind, say } = passDay(pass, dates, today), now = kind === "on" || kind === "off" || kind === "exams";
   return (
-    <Fold value="pass" icon={Users} hue="purple" title={`PASS study sessions, ${pass.term}`} hint={say || `${sessions.length} a week, led by students, not classes`}>
+    <Fold value="pass" icon={Users} title={`PASS study sessions, ${pass.term}`} hint={say || `${sessions.length} a week, led by students, not classes`}>
       <VStack gap={2} paddingBlock={2}>
         {say && <Text hasTabularNumbers>{`${say} Schedule ${readOn(pass.fetched)}.`}</Text>}
         {kind === "exams" && pass.examReviews && <Link href={pass.examReviews} isExternalLink>Final exam review sessions</Link>}

@@ -1,6 +1,6 @@
 // Car parks in the overlay. WhereToPark: the lots by the walk from each to the place the user is going, with who may
 // park there and the rate, so price trades against distance; a tap routes from that lot. LotFacts: a picked lot's kinds,
-// rates, stalls and how full it gets on the aerial photos (LotSeen). LotDetails: how to pay, and the photos. Kinds and rates are as the university's pages printed them on Parking.checked.
+// first rate, stalls and how full it gets on the aerial photos (LotSeen). LotDetails: how to pay, the other rates, and the photos. Kinds and rates are as the university's pages printed them on Parking.checked.
 // Each source and its date are under Sources, the card's last line (a lot's: campus/facts/PlaceSources.tsx).
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
@@ -8,7 +8,7 @@ import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/Segme
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Camera, Car, Construction, CreditCard, MoveVertical, SquareParking, SquareParkingOff } from "lucide-react";
+import { Camera, Car, Construction, CreditCard, MoveVertical, SquareParking, SquareParkingOff, Ticket } from "lucide-react";
 import { useEffect, useState } from "react";
 import { academicDay, offSay } from "../../../campus/facts/hours/academic";
 import { campusIso } from "../../../campus/facts/hours/hours";
@@ -82,20 +82,26 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
   );
 }
 
-/** One way to park and its price, large for the first, which most ask for; an evening rate goes under it. */
+/** What the pages say of a kind past its name: "Campus Service Centre, not sold online". */
+const said = (k: LotKind) => (k.detail === k.label ? undefined : (/\((.+)\)$/.exec(k.detail)?.[1] ?? k.detail).replace(/^./, (c) => c.toUpperCase()));
+
+/** One way to park and its price, large for the first, which most ask for; an evening rate goes under it, and for a permit who it is for and where it is sold. */
 function Price({ k, first }: { k: LotKind; first?: boolean }) {
-  const [rate, ...more] = k.rate?.split("; ") ?? [];
+  const [rate, ...more] = k.rate?.split("; ") ?? [], note = (!first || k.public === "no") && said(k);
   return (
     <VStack gap={0}>
       <Text type="supporting">{k.label}</Text>
       <Text type={first ? "large" : "body"} weight={first ? "semibold" : undefined} color={rate ? undefined : "secondary"} hasTabularNumbers>{rate ?? "Rate not listed"}</Text>
       {!!more.length && <Text color="secondary" hasTabularNumbers>{more.join("; ")}</Text>}
+      {note && <Text color="secondary">{note}</Text>}
     </VStack>
   );
 }
+/** A lot's ways to park: what anyone can use, before the permits. */
+const inOrder = (lot: Lot) => [...lot.kinds].sort((a, b) => +(a.public === "no") - +(b.public === "no"));
 
 /** A picked lot's facts, under its name and Directions, in the order a driver asks: can I park here now, what does it
- *  cost, how full it gets, how big is it. The long wording of each kind, how to pay and the photos fold (LotDetails). */
+ *  cost, how full it gets, how big is it. The other rates, how to pay and the photos fold (LotDetails). */
 export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
   const shut = ui.get().year === null && closedAt(lot.x, lot.z);
   const s = lot.stalls, limit = heightLimit(ui.get().osm?.lots[lot.name]);
@@ -103,15 +109,13 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
   const { academic, year } = ui.get(), at = sceneDate(location.search), today = academicDay(academic, campusIso(at).slice(0, 10));
   const now = publicKinds(lot, laterOpen(academic, at, p.publicAfter)).length > 0;
   const later = lot.kinds.some((k) => k.public === "later");
-  const kinds = [...lot.kinds].sort((a, b) => +(a.public === "no") - +(b.public === "no")); // what anyone can use, before the permits
   return (
     <VStack gap={3}>
       <VStack gap={3} data-peek="open">
         {shut ? <Status tone="error" icon={Construction} say="Closed" when={`· ${shut.note}`} /> : <Status tone={now ? "success" : "error"} icon={now ? SquareParking : SquareParkingOff} say={now ? "Open to the public now" : "Permit only now"}
           when={[!now && later && `· public from ${hourSay(p.publicAfter)}`, later && today.kind === "closure" && `· ${offSay(today)}`].filter(Boolean).join(" ") || undefined} />}
-        <Price k={kinds[0]} first />
+        <Price k={inOrder(lot)[0]} first />
       </VStack>
-      {kinds.slice(1).map((k) => <Price key={k.id} k={k} />)}
       {year === null ? !shut && <LotSeen lot={lot} kind={dayKind(p.terms ?? [], academic, at)} /> : <PastLot lot={lot} photo={photoOf(p, year)} year={year} />}
       {s && (
         <HStack gap={2} vAlign="start">
@@ -123,26 +127,31 @@ export function LotFacts({ lot, p }: { lot: Lot; p: Parking }) {
       {limit && (
         <HStack gap={2} vAlign="start">
           <MoveVertical size={18} aria-hidden className="ui-fact-icon" />
-          <Text hasTabularNumbers>{`Height limit ${limit}`}<Text color="secondary"> · lowest sign mapped on the way in</Text></Text>
+          <Text hasTabularNumbers>{`Height limit ${limit}`}</Text>
         </HStack>
       )}
     </VStack>
   );
 }
 
-/** The rest of a lot's card, as closed sections: how to pay and who each permit is for, and the lot on the aerial photos. */
+/** The rest of a lot's card, as closed sections: how to pay, the other rates and who each permit is for, and the lot on the aerial photos. */
 export function LotDetails({ lot, p }: { lot: Lot; p: Parking }) {
   if (!lot.kinds.length) return null;
-  const notes = lot.kinds.filter((k) => k.detail !== k.label).map((k) => k.detail), pay = lot.kinds.some((k) => k.public !== "no") ? p.payment : [];
+  const [first, ...rest] = inOrder(lot), rates = rest.every((k) => k.public === "no") ? "Permits" : "Other rates";
   const photos = p.photos ?? [], shot = photos.filter((x) => lot.photos?.[x.year] != null), drawn = ui.get().year === null && !!lot.seen;
   return <>
-    {!!(pay.length + notes.length) && (
-      <Fold value="pay" icon={CreditCard} hue="green" title={pay.length ? "How to pay" : "Permits"} hint={pay.length ? payHint(pay) : fit(notes.map((n) => lower(n.replace(/ \(.*\)/, ""))))}>
-        <VStack gap={2}>{[...pay, ...notes].map((n) => <Text key={n}>{n}</Text>)}</VStack>
+    {first.public !== "no" && (
+      <Fold value="pay" icon={CreditCard} title="How to pay" hint={payHint("How to pay", p.payment)}>
+        <VStack gap={2}>{[...p.payment, said(first)].map((n) => n && <Text key={n}>{n}</Text>)}</VStack>
+      </Fold>
+    )}
+    {!!rest.length && (
+      <Fold value="rates" icon={Ticket} title={rates} hint={fit(rates, rest.map((k) => lower(k.label.replace(/ permit$/, ""))))}>
+        <VStack gap={3}>{rest.map((k) => <Price key={k.id} k={k} />)}</VStack>
       </Fold>
     )}
     {(drawn || shot.length > 1) && (
-      <Fold value="photos" icon={Camera} hue="cyan" title="Seen from above" hint={shot.length > 1 ? `Cars on ${shot.length} aerial photos, ${shot[0].year} to ${shot[shot.length - 1].year}` : "Aerial photo, September 2026"}>
+      <Fold value="photos" icon={Camera} title="Seen from above" hint={shot.length > 1 ? `${shot[0].year} to ${shot[shot.length - 1].year}` : "September 2026"}>
         <VStack gap={3}>
           {drawn && <LotDrawing lot={lot} />}
           <Years lot={lot} photos={photos} />
