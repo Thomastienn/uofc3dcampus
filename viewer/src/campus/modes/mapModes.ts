@@ -42,8 +42,8 @@ const FACULTIES: Record<string, string> = {
   Arts: "#e8804a", Science: "#3d7dd8", Engineering: "#b8323f", Education: "#8a4fc0", Business: "#1f9e8f", Law: "#8d6238",
   Kinesiology: "#f2c53d", "Social Work": "#e58fc0", "Veterinary Medicine": "#7cb342",
 };
-/** Quiet, steady, busy, as a traffic map's: the busy ones stand out by day and by night. The How busy? chart has them too. */
-export const BUSY = ["#5fb8ad", "#f2a93b", "#d8372c"];
+/** Quiet, steady, busy, as a traffic map's green, amber and red: the busy ones stand out by day and by night. The How busy? chart has them too. */
+export const BUSY = [OPEN, "#f2a93b", "#d8372c"];
 const SEVERAL = "#2b3247";
 const LATER = "#f2b33d";
 /** The groups of buildings joined indoors, the largest first: three at most today, six in a past year (1969). */

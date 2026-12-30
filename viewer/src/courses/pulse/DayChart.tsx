@@ -1,7 +1,9 @@
 // A day in half hours, a bar each, with one slider over them: a tap, a drag and the arrow keys all pick a time.
+import { Button } from "@astryxdesign/core/Button";
 import { useSyncExternalStore, type CSSProperties } from "react";
 import { BUSY } from "../../campus/modes/mapModes";
-import { clock, OPENS } from "./pulse";
+import { busy, type Time } from "./live";
+import { clock, dayName, OPENS } from "./pulse";
 import "./pulse.css";
 
 /** The levels in the colours the How busy map mode has them in, so the chart's key is the map's too. */
@@ -23,4 +25,11 @@ export function DayChart({ bars, i, now, value, text, guess, onPick }: { bars: {
       <div className="pulse-hours" aria-hidden>{bars.map((_, k) => <span key={k} data-now={k === now || undefined}>{k === now ? "Now" : (k + OPENS) % 8 || (now >= 0 && Math.abs(k - now) < 4) ? "" : clock(k + OPENS)}</span>)}</div>
     </div>
   );
+}
+
+/** Back from a picked time to now, or, on a day with no classes, on to the `next` that has some. */
+export function OtherDay({ next, today }: { next: Time | null; today: string }) {
+  const { picked } = useSyncExternalStore(busy.subscribe, busy.get);
+  if (picked) return <Button size="sm" variant="secondary" label="Back to now" onClick={() => busy.pick(null)} />;
+  return next && next.date !== today && <Button size="sm" variant="secondary" label={`See ${dayName(next.date)}`} tooltip="The next weekday with classes" onClick={() => busy.pick(next)} />;
 }

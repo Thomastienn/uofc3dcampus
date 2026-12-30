@@ -65,11 +65,11 @@ export const LEVELS = ["Quiet", "Steady", "Busy"];
 export const level = (students: number, top: number) => (students === 0 ? "No classes" : LEVELS[students < top / 3 ? 0 : students < (top * 2) / 3 ? 1 : 2]);
 
 /** How it is at half hour i of a day's levels, from OPENS on, and when that changes: "Busy now, quieter from 16:00". A change counts
- *  once it holds for an hour, as the level can dip for the half hour between two classes. */
+ *  once it holds for an hour, as the level can dip for the half hour between two classes. Outside the levels it is night, and quiet. */
 export function outlook(levels: string[], i: number): string {
-  const rank = (k: number) => ["No classes", ...LEVELS].indexOf(levels[k] ?? "No classes"), at = rank(i);
+  const rank = (k: number) => Math.max(0, LEVELS.indexOf(levels[k])), at = rank(i);
   const turn = levels.findIndex((_, k) => k > i && rank(k) !== at && Math.sign(rank(k) - at) === Math.sign(rank(k + 1) - at));
-  return `${levels[i]} now, ${turn > 0 ? `${rank(turn) > at ? "busier" : "quieter"} from ${clock(turn + OPENS)}` : "and for the rest of the day"}`;
+  return `${levels[i] ?? "Quiet"} now, ${turn >= 0 ? `${rank(turn) > at ? "busier" : "quieter"} from ${clock(turn + OPENS)}` : "and for the rest of the day"}`;
 }
 
 const files = new Map<string, Promise<Enrolment | null>>();
