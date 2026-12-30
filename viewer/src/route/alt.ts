@@ -94,10 +94,13 @@ export function route(g: Graph, lm: Landmarks, s: number, t: number): { cost: nu
   // triangle inequality: |d(L,t) - d(L,v)| <= d(v,t) for every landmark L. Inf - Inf = NaN is skipped
   // by the `>`; a single Inf means v and t are in different components. Float32 rounding can overstate
   // the bound by ~1e-7 of the distances, so a route may be that much longer than optimal: negligible.
+  // One that cannot reach t says nothing of the nodes joined to t, the only ones that lead there: on campus that is 15 of the 16,
+  // each in a piece of a few rooms the plans join to nothing.
+  const from = Array.from({ length: k }, (_, i) => i * n).filter((at) => dist[at + t] < Infinity), far = from.map((at) => dist[at + t]);
   const h = (v: number) => {
     let b = 0;
-    for (let i = 0; i < k; i++) {
-      const x = Math.abs(dist[i * n + t] - dist[i * n + v]);
+    for (let i = 0; i < from.length; i++) {
+      const x = Math.abs(far[i] - dist[from[i] + v]);
       if (x > b) b = x;
     }
     return b;
