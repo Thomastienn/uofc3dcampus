@@ -32,5 +32,5 @@ export const KNOBS: Record<"main" | "inside" | "ground", Knob[]> = {
     { key: "roads", label: "Walking on roads", say: (k) => (k === Infinity ? less : `Paths, up to ${times(ROAD + k)} longer`) },
     { key: "rough", label: "Unpaved or rough paths", say: words("No preference", (k) => `Paved, up to ${times(1 + k)} longer`, less) },  ],
 };
-/** The names of the sliders not where Best has them, for a closed group. */
-export const tuned = (knobs: Knob[], p: Prefs) => knobs.filter(({ key }) => p[key] !== BEST[key]).map((k) => k.label).join(", ") || "As in Best";
+/** How many of these sliders are not where Best has them. byHand: the outdoor one was set by the user, not by the weather. */
+export const moved = (knobs: Knob[], p: Prefs, byHand = true) => knobs.filter(({ key }) => p[key] !== BEST[key] && (byHand || key !== "outdoor")).length;

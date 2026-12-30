@@ -21,7 +21,7 @@ import { Disc } from "../../ui/card/Disc";
 import { size, touch, useShare } from "../../ui/Header";
 import { actions, leaveWalk, openWalk, spotName, ui, type UIState, type View } from "../../ui/store";
 import { minutes } from "../prefs";
-import { stepAt } from "../steps";
+import { shortStep, stepAt } from "../steps";
 import { MAX_STOPS } from "../tour";
 import { VoiceButton, VoiceNote } from "../voice/VoiceButton";
 import { Caveats, Note, Warnings } from "./Notes";
@@ -93,7 +93,7 @@ export function WalkCard({ s, onAddStop }: { s: UIState; onAddStop: () => void }
   );
 }
 
-/** What to do next and how far off it is, then where the walker is now: "Leave MS on the north side", "In 53 m · MS Floor 01". */
+/** What to do next and how far off it is, then where the walker is now: "Leave MS on the north side", "In 53 m · MS floor 01". */
 function Next({ s, w, live }: { s: UIState; w: Walk; live: boolean }) {
   w = useWalk(w);
   const r = s.route!, left = leftOf(w, r.seconds), step = r.steps!.at(stepAt(r.steps!, w.cum, w.s).next)!; // none ahead (-1): the last, the arrival
@@ -103,14 +103,16 @@ function Next({ s, w, live }: { s: UIState; w: Walk; live: boolean }) {
       <Disc icon={icon} hue={hue} />
       <StackItem size="fill">
         <VStack gap={0}>
-          <Text type="large" weight="semibold">{left.arrived ? "Arrived" : step.text}</Text>
-          <Text color="secondary" hasTabularNumbers>
-            {left.arrived ? (r.loop ? "Back at the start" : spotName(r.to)) : <>
-              <Text color="primary" weight="semibold">{off > 0 ? `In ${off} m` : "Now"}</Text>
-              {` · ${w.here.b ? `${w.here.b} Floor ${w.here.level}` : "Outside"}`}
-              {!live && <>{" · "}<span style={{ whiteSpace: "nowrap" }}>{`${minutes(left.meters, s.pace, left.seconds)} min left`}</span></>}
-            </>}
-          </Text>
+          <Text type="large" weight="semibold">{left.arrived ? "Arrived" : shortStep(step.text)}</Text>
+          {left.arrived ? <Text color="secondary">{r.loop ? "Back at the start" : spotName(r.to)}</Text> : (
+            <HStack gap={2} hAlign="between" wrap="wrap">
+              <Text color="secondary" hasTabularNumbers>
+                <Text color="primary" weight="semibold">{off > 0 ? `In ${off} m` : "Now"}</Text>
+                {` · ${w.here.b ? `${w.here.b} floor ${w.here.level}` : "Outside"}`}
+              </Text>
+              {!live && <Text color="secondary" hasTabularNumbers>{`${minutes(left.meters, s.pace, left.seconds)} min left`}</Text>}
+            </HStack>
+          )}
         </VStack>
       </StackItem>
     </HStack>

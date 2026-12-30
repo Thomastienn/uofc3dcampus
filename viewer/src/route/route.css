@@ -21,7 +21,7 @@
   height: 100%;
   border-radius: var(--radius-inner);
 }
-/* a stretch says as much as it has room for: "771 m outside, icy", without the ice (its icon still tells), the metres, the icon, or its colour only */
+/* a stretch says as much as it has room for: "771 m outside, icy", without the ice (its icon still tells), the icon, or its colour only */
 .ui-way-part {
   container-type: inline-size;
 }
@@ -34,17 +34,7 @@
   font-variant-numeric: tabular-nums;
 }
 @container (max-width: 8.75rem) {
-  .ui-way-say > span > span:nth-child(2) {
-    display: none;
-  }
-}
-@container (max-width: 7rem) {
   .ui-way-say > span > span {
-    display: none;
-  }
-}
-@container (max-width: 3.75rem) {
-  .ui-way-say > span {
     display: none;
   }
 }

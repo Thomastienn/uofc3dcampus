@@ -1,5 +1,5 @@
-// The way at a glance: how long and when it gets there (Answer), then one bar, outside and inside in their colours and in proportion with
-// their metres on them, stairs and elevators marked where they come, and under it only what the bar cannot say.
+// The way at a glance: how long and when it gets there (Answer), then one bar, outside and inside in their colours and in proportion,
+// stairs and elevators marked where they come, the metres outside on it where they fit, and one line of what else decides (stretches.ts waySay).
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
@@ -12,7 +12,7 @@ import type { Hue } from "../../ui/card/Disc";
 import { ui, type UIState } from "../../ui/store";
 import { minutes } from "../prefs";
 import { FLOOR_ICON } from "./Steps";
-import { saysOutside, stretches } from "./stretches";
+import { saysOutside, stretches, waySay } from "./stretches";
 import "../route.css";
 
 /** The minutes, large, then the metres and the arrival (campus time, by the minutes shown): of the whole route from its leave time, or of what is `left` of it from now. */
@@ -33,12 +33,11 @@ export function Answer({ s, left }: { s: UIState; left?: { meters: number; secon
 const LOOK: Record<"outside" | "inside", [LucideIcon, Hue]> = { outside: [Trees, "green"], inside: [Building2, "purple"] };
 
 export function WayStrip({ r, w, icy }: { r: NonNullable<UIState["route"]>; w: NonNullable<UIState["walk"]>; icy: boolean }) {
-  const meters = r.meters!, outside = r.outside ?? 0, parts = stretches(r.steps ?? [], w.cum, meters, outside), ice = icy ? ", icy" : "";
-  const out = outside >= 5 && `${Math.round(outside)} m outside${ice}`, said = saysOutside(parts);
-  const under = [!said && out, r.via, !!r.stairs && `${r.stairs} ${r.stairs === 1 ? "floor" : "floors"} by stairs`, parts.some((x) => x.kind === "elevator") && "Elevator"].filter(Boolean).join(" · ");
+  const meters = r.meters!, outside = r.outside ?? 0, parts = stretches(r.steps ?? [], w.cum, meters, outside);
+  const drawn = saysOutside(parts), under = waySay(parts, { meters, outside, stairs: r.stairs ?? 0, icy });
   return (
     <VStack gap={1}>
-      <VisuallyHidden>{[said && out, meters - outside >= 5 && `${Math.round(meters - outside)} m inside`].filter(Boolean).join(", ")}</VisuallyHidden>
+      {drawn && <VisuallyHidden>{`${Math.round(outside)} m outside${icy ? ", icy" : ""}`}</VisuallyHidden>}
       <HStack gap={0.5} vAlign="center" className="ui-way" aria-hidden>
         {parts.map((x, k) => {
           const long = "meters" in x, [look, hue] = long ? LOOK[x.kind] : [FLOOR_ICON(x.kind, x.down), "cyan" as const];
@@ -48,14 +47,13 @@ export function WayStrip({ r, w, icy }: { r: NonNullable<UIState["route"]>; w: N
               style={{ flexGrow: long ? x.meters : 0, background: `var(--color-background-${hue})`, color: `var(--color-icon-${hue})` }}>
               <span className="ui-way-say">
                 <Icon size={16} />
-                {/* as much of it as the stretch has room for (route.css) */}
-                {long && <span>{`${Math.round(x.meters)} m`}<span>{` ${x.kind}`}</span>{x.kind === "outside" && ice && <span>{ice}</span>}</span>}
+                {drawn && long && x.kind === "outside" && <span>{`${Math.round(x.meters)} m outside`}{icy && <span>, icy</span>}</span>}
               </span>
             </span>
           );
         })}
       </HStack>
-      {under && <Text type="supporting" color="secondary">{under}</Text>}
+      {under && <Text color="secondary">{under}</Text>}
     </VStack>
   );
 }

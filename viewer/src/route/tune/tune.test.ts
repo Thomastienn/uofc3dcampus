@@ -5,7 +5,7 @@ import type { NavEdge, NavGraph, NavNode, OsmTags } from "../../../../schema/flo
 import { merge, navigator, PREFS, type Prefs } from "../nav.ts";
 import { BEST, PRESETS, toK } from "../prefs.ts";
 import { aroundEdges } from "./around.ts";
-import { KNOBS, tuned } from "./knobs.ts";
+import { KNOBS, moved } from "./knobs.ts";
 import { TUNES } from "./prices.ts";
 
 const node = (id: string, more: Partial<NavNode> = {}): NavNode => ({ id, floorId: "outdoor", point: [0, 0], kind: "outdoor", ...more });
@@ -105,8 +105,9 @@ test("every preference has one slider, and a closed group names those moved", ()
   const all = Object.values(KNOBS).flat();
   assert.deepEqual(all.map((k) => k.key).sort(), [...PREFS].sort());
   for (const { say, min = 0 } of all) for (let i = min * 20; i <= 21; i++) assert.doesNotMatch(say(toK(i / 20)), /NaN|Infinity|undefined|-\d/);
-  assert.equal(tuned(KNOBS.ground, BEST), "As in Best");
-  assert.equal(tuned(KNOBS.ground, { ...BEST, roads: 1, rough: Infinity }), "Walking on roads, Unpaved or rough paths");
+  assert.equal(moved(KNOBS.ground, BEST), 0);
+  assert.equal(moved(KNOBS.ground, { ...BEST, roads: 1, rough: Infinity }), 2);
+  assert.equal(moved(KNOBS.main, { ...BEST, outdoor: 1, stairs: 1 }, false), 1); // the weather moved the other
 });
 
 const DIR = new URL("../../../../data/graph/", import.meta.url);

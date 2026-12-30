@@ -193,7 +193,6 @@ export function router({ scene, camera, labels, redraw }: Stage, campus: CampusS
     const names = [...r.stops.map(spotName), ...(r.loop ? [""] : [])], reached = names.length > 1 ? lines.reached : [w.path.length - 1];
     const steps = stepsOf(w.path, names.map((name, k) => ({ i: reached[k], name })), r.loop);
     ui.set({ route: { ...r, steps, guess: guessedDoors(w.path, reached), short: w.o.short, busy: false, msg: "", stuck: w.o.stuck, meters, seconds, outside, stairs, locked: doorsSay(w.o.locked), unsure: doorsSay(w.o.unsure), emergency, ground: groundSay(w.o.ground, ui.get().prefs.stairs === Infinity), groundDay: osmDay, areas: w.o.areas, alts,
-      via: blds.length > 1 ? blds.join(" › ") : legs.length === 1 && floorIds.length > 1 ? `${floorIds.length} floors` : "",
       warnings: ui.get().facts ? warnings(w.o.entries, wayInHours, leave, ui.get().pace) : [], shut: [...round].filter((b) => !legs.includes(b)), buildings: [...new Set(blds)], passed: passed([...new Set(blds)], [r.from, ...r.stops]) } });
     lines.mark();
   }

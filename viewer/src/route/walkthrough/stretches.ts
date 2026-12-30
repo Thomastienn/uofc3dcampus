@@ -4,13 +4,22 @@ import type { Step } from "../steps.ts";
 
 export type Stretch = { kind: "outside" | "inside"; meters: number } | { kind: "stair" | "elevator"; down: boolean };
 
-/** px: the strip on a narrow phone, a stair or elevator's mark on it with its gap, and the least a stretch shows its metres in (route.css). */
-const STRIP = 288, MARK = 30, METRES = 60;
-/** The strip itself says how much is outside: all of it is one stretch, with room for its metres. */
+/** px: the strip on a narrow phone, a stair or elevator's mark on it with its gap, and what "300 m outside" takes with its icon. */
+const STRIP = 288, MARK = 30, WORDS = 112;
+/** The strip itself says how much is outside: all of it is one stretch beside some inside, with room for the words. */
 export function saysOutside(parts: Stretch[]) {
   const long = parts.filter((x) => "meters" in x), out = long.filter((x) => x.kind === "outside");
   const room = STRIP - MARK * (parts.length - long.length), all = long.reduce((m, x) => m + x.meters, 0);
-  return out.length === 1 && (out[0].meters / all) * room > METRES;
+  return out.length === 1 && long.length > 1 && (out[0].meters / all) * room > WORDS;
+}
+
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+/** What the way is like, for someone deciding, without what the strip says: "Inside all the way, 1 floor down by stairs". `stairs`: floors, up and down. */
+export function waySay(parts: Stretch[], { meters, outside, stairs, icy }: { meters: number; outside: number; stairs: number; icy: boolean }): string {
+  const ice = icy ? ", icy" : "", by = parts.flatMap((x) => (x.kind === "stair" ? [x.down] : [])), lifts = parts.filter((x) => x.kind === "elevator").length;
+  const out = outside < 1 ? "Inside all the way" : meters - outside < 1 ? `Outside all the way${ice}` : !saysOutside(parts) && `${Math.round(outside)} m outside${ice}`;
+  const way = !by.length || new Set(by).size > 1 ? "" : by[0] ? " down" : " up";
+  return [out, stairs > 0 && `${plural(stairs, "floor")}${way} by stairs`, lifts > 0 && plural(lifts, "elevator")].filter(Boolean).join(", ");
 }
 
 /** `cum`: metres along the walk at each node, which the steps count by. It counts storey heights too, so the lengths are scaled to the

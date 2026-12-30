@@ -65,13 +65,13 @@ function Question({ m }: { m: MeetState }) {
         <IconButton size={size} label="Close" icon={<X size={18} />} variant="ghost" onClick={() => meet.setAsk(false)} />
       </HStack>
       {m.id ? !!people.length && <HStack gap={1} vAlign="center" wrap="wrap">{people.map((p) => <Who key={p.n} p={p} />)}<Text color="secondary">{people.length === 1 ? "is on the map" : "are on the map"}</Text></HStack>
-        : <Text>Share where you are, then send one link. You see each other move, and where to meet.</Text>}
+        : <Text>Send one link, and see where to meet.</Text>}
       {full ? <Text role="status">{`This meeting is full: ${MAX_PEOPLE} people share already. You can still watch.`}</Text> : byHand ? <PickPlace name={name} /> : (
         <VStack gap={3}>
           <TextInput size={size} width="100%" label="Your name" isOptional value={name} onChange={(v) => setName(v.slice(0, NAME_MAX))} />
           <Button size={size} label={asked ? "Finding location…" : "Share my location"} width="100%" variant="primary" icon={<LocateFixed size={18} />} isDisabled={asked} onClick={share} />
           {failed && <Text role="status">{gps.msg && !gps.on ? gps.msg : "Your phone is not sure where you are."}</Text>}
-          <Text type="supporting" color="secondary">Anyone with the link sees you until you stop, or for 2 hours at most. Off campus, only that you are not here yet.</Text>
+          <Text type="supporting" color="secondary">Anyone with the link sees you move until you stop, 2 hours at most. Off campus, only that you are not here.</Text>
           <Button size={size} width="100%" variant={failed ? "secondary" : "ghost"} label="Pick a place instead" onClick={() => setByHand(true)} />
         </VStack>
       )}
