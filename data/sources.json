@@ -1900,14 +1900,24 @@
    "fetched": "2026-12-19"
   },
   {
-   "name": "Students' Union, Clubs Week",
-   "url": "https://su.ucalgary.ca/programs-services/students-union-clubs/clubs-week/",
+   "name": "Students' Union, ClubHub",
+   "url": "https://suuofc.campuslabs.ca/engage/organizations",
    "gives": [
-    "Student clubs by name"
+    "Student clubs: what each does, its categories and page"
    ],
    "script": "scripts/fetch_clubs.py",
    "licence": null,
-   "fetched": "2026-12-26"
+   "fetched": "2026-12-30"
+  },
+  {
+   "name": "Students' Union, Clubs Week",
+   "url": "https://su.ucalgary.ca/programs-services/students-union-clubs/clubs-week/",
+   "gives": [
+    "Clubs' tables at Clubs Week"
+   ],
+   "script": "scripts/fetch_clubs.py",
+   "licence": null,
+   "fetched": "2026-12-30"
   },
   {
    "name": "University of Calgary, floor plans (ArcGIS)",

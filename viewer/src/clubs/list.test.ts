@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { byLetter, clubMeanings, clubRows, current, findClubs, shortName, type ClubsFile } from "./list.ts";
+import { atWeek, byLetter, clubMeanings, clubRows, current, findClubs, isOld, kindsOf, shortName, type Club, type ClubsFile } from "./list.ts";
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../data/${f}`, import.meta.url), "utf8"));
 const file: ClubsFile = read("clubs.json"), clubs = file.clubs;
@@ -18,9 +18,44 @@ test("a club is found by a word of its name, and the general words find none", (
   const named = (q: string) => findClubs(some, q).hits.map((c) => c.name).sort();
   assert.deepEqual([named("chess"), named("muslim students association")], [["Chess and Go Society", "University of Calgary Chess Club"], ["Muslim Students' Association"]]);
   for (const c of clubs) assert.ok(findClubs(clubs, c.name).hits.includes(c), c.name);
-  assert.deepEqual(findClubs(clubs, "student clubs"), { hits: [], asked: true });
-  assert.deepEqual(findClubs(clubs, "society"), { hits: [], asked: false });
-  assert.deepEqual(findClubs(clubs, "zzzz"), { hits: [], asked: false });
+  assert.deepEqual(findClubs(clubs, "student clubs"), { hits: [], named: 0, asked: true });
+  for (const q of ["society", "zzzz"]) assert.deepEqual(findClubs(clubs, q), { hits: [], named: 0, asked: false });
+});
+
+test("a club is found by what it says it does, in any form of the word, under those that q names", () => {
+  const found = (q: string) => { const { hits, named } = findClubs(clubs, q); return { names: hits.map((c) => c.name), named }; };
+  const want = { mahjong: "Jade Tile Mahjong 玉牌麻将社", robotics: "Robotics Operation & Autonomous Mapping", volunteering: "Habitat For Humanity UCalgary Chapter", volunteers: "Habitat For Humanity UCalgary Chapter", dance: "UCalgary Bhangra Club", "club for poor children": undefined };
+  for (const [q, name] of Object.entries(want)) if (name) assert.ok(found(q).names.includes(name), q); else assert.deepEqual(found(q).names, [], q);
+  const dance = found("dance");
+  assert.ok(dance.named > 2 && dance.names.slice(0, dance.named).every((n) => /danc/i.test(n)) && dance.names.length > dance.named);
+  assert.deepEqual(found("university").names.filter((n) => !/university/i.test(n)), [], "a word most say is no answer");
+  const row = clubRows(clubs, "volunteering");
+  assert.ok(row.typed && row.all! > 4 && row.hits.length === 4);
+  assert.equal(clubRows([{ name: "Kind Hands", seen: "2026-12", about: "We volunteer.", place: "A room" }], "volunteering").typed, false);
+});
+
+test("a club is found by its short name", () => assert.equal(findClubs(clubs, "PASA").hits[0].name, "Physics and Astronomy Students' Association"));
+
+test("the categories are the clubs' own, A to Z, and each club is under all of its", () => {
+  const kinds = kindsOf(clubs);
+  assert.deepEqual(kinds.map(([k]) => k), [...kinds.map(([k]) => k)].sort());
+  assert.ok(kinds.length > 5 && kinds.every(([, n]) => n > 0));
+  assert.deepEqual(kindsOf([{ kinds: ["Sports", "Academic"] }, { kinds: ["Academic"] }, {}]), [["Academic", 2], ["Sports", 1]]);
+});
+
+test("a table is told while its day is today or ahead, and never after", () => {
+  // Clubs Week of September 2026, and a sheet that names no courtyard
+  const tables = [{ day: "2026-09-14", table: 3, courtyard: "North" }, { day: "2026-09-17", table: 90 }];
+  assert.deepEqual(atWeek(tables, "2026-09-12"), ["At Clubs Week on Mon, Sep 14, table 3, North Courtyard", "At Clubs Week on Thu, Sep 17, table 90"]);
+  assert.deepEqual(atWeek(tables, "2026-09-17"), ["At Clubs Week today, table 90"]);
+  assert.deepEqual([atWeek(tables, "2026-09-18"), atWeek(undefined, "2026-09-12")], [[], []]);
+});
+
+test("a file from before the clubs said what they do still lists and finds them", () => {
+  const old: Club[] = [{ name: "University of Calgary Chess Club", seen: "2026-09" }, { name: "CJSW", seen: "2026-09", place: "CJSW Radio" }];
+  assert.deepEqual([current({ read: "2026-12-26", week: "2026-09", page: "https://su.ucalgary.ca/", clubs: old }, "2026-12-30"), kindsOf(old), atWeek(old[0].tables, "2026-09-01")], [old, [], []]);
+  assert.deepEqual([isOld({ ...file, clubs: old }), isOld(file)], [true, false]);
+  assert.deepEqual([findClubs(old, "chess").hits, clubRows(old, "chess").typed, findClubs(old, "volunteering").hits], [[old[0]], true, []]);
 });
 
 test("search lists a few and counts them all, and leaves a club with a room to the places", () => {
@@ -45,9 +80,9 @@ test("a row says what tells the club from the others", () => {
 });
 
 test("the alphabet's list has every club once, a letter's rows in order", () => {
-  const rows = clubs.map((c) => ({ short: shortName(c.name) })), all = byLetter(rows);
+  const rows = clubs.map((c) => ({ label: shortName(c.name) })), all = byLetter(rows);
   assert.equal(all.flatMap(([, rs]) => rs).length, clubs.length);
-  assert.deepEqual(byLetter(["beta", "École", "Alpha", "3D Print", "Edge"].map((short) => ({ short }))).map(([l, rs]) => [l, ...rs.map((r) => r.short)]),
+  assert.deepEqual(byLetter(["beta", "École", "Alpha", "3D Print", "Edge"].map((label) => ({ label }))).map(([l, rs]) => [l, ...rs.map((r) => r.label)]),
     [["#", "3D Print"], ["A", "Alpha"], ["B", "beta"], ["E", "École", "Edge"]]);
 });
 

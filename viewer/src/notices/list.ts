@@ -12,7 +12,7 @@ export interface NoticesFile {
   formatVersion: 1;
   hours: { updated: string; fetched: string; buildings: Record<string, HoursRow[]> };
   sources: { id: string; name: string; page: string; read: string; notices: Notice[] }[];
-  /** The student clubs, which the same job reads; missing in a file from before it did. */
+  /** The student clubs, which the same job reads and the server hands out apart (/api/clubs): every visit loads this file, and few open the clubs. */
   clubs?: ClubsFile;
 }
 export type Listed = Notice & { source: string; page: string; read: string };

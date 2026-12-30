@@ -209,7 +209,7 @@ export function App() {
     : dates && "book" in dates ? <BookPanel find={dates.book} onFind={(book) => setDates({ book })} onClose={() => setDates(null)} />
     : dates && "courses" in dates ? <CoursesPanel at={dates.courses} onAt={(courses) => setDates({ courses })} onCourse={setCourse} onPrograms={(from) => setDates({ programs: { kind: null }, from })} onClose={() => setDates(null)} />
     : dates && "staff" in dates ? <DirectoryPanel at={dates.staff} onAt={(staff) => setDates({ staff })} onPerson={setPerson} onClose={() => setDates(null)} />
-    : dates && "club" in dates ? <ClubsPanel find={dates.club} kind={dates.kind} onAt={(club, kind) => setDates({ club, kind })} routed={!!s.route} onClose={() => setDates(null)} />
+    : dates && "club" in dates ? <ClubsPanel find={dates.club} kind={dates.kind} onAt={(club, kind) => setDates({ club, kind })} onEvent={setPicked} routed={!!s.route} onClose={() => setDates(null)} />
     : dates && "programs" in dates ? <ProgramsPanel at={dates.programs} onAt={(programs) => setDates({ ...dates, programs })} onDegree={setDegree} onBack={dates.from && (() => setDates({ courses: dates.from! }))} onClose={() => setDates(null)} />
     : dates && "awards" in dates ? <AwardsPanel key={dates.award?.id ?? dates.awards} find={dates.awards} pick={dates.picked} award={dates.award} onDates={() => setDates({ kind: "awards" })} onClose={() => setDates(null)} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
