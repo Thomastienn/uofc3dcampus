@@ -13,6 +13,7 @@
   // its id here: commit it. The limit is per address and minute, and all of campus Wi-Fi may share a few addresses
   // /api/missed: the words of searches that found nothing (src/report/missed.ts), in the same database, read with `npm run missed`. The same limit, counted apart
   // /api/notes: the lines people left at places, another table there (src/notes/keep.ts), each checked by a small model through AI (src/notes/judge.ts); `npm run notes`
+  // /api/discords: the Discord servers students added to a course, another table there (src/discord/keep.ts), the name checked by that model too; `npm run discords`
   "ai": { "binding": "AI" },
   "d1_databases": [{ "binding": "REPORTS", "database_name": "campusfinder-reports", "database_id": "69c578b9-77d1-471a-a7f7-70f7b9c3c5ea" }],
   "ratelimits": [

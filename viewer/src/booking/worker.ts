@@ -1,12 +1,13 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
 // /api/recreation (recreation/read.ts), /api/warnings (warnings/read.ts), /api/closed (map/works/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts), /api/notices (notices/feed.ts) and /api/occupancy/history
-// (occupancy/history.ts) with the timer that fills all four, and /api/report (report/receive.ts), /api/missed (report/missed.ts), /api/notes (notes/keep.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
+// (occupancy/history.ts) with the timer that fills all four, and /api/report (report/receive.ts), /api/missed (report/missed.ts), /api/notes (notes/keep.ts), /api/discords (discord/keep.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
 // page of the static site is served as an asset before it, and the app's own page through it (page below).
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
 // Never log a request: it carries names, emails and booking ids.
 import library from "../../../data/bookable.json" with { type: "json" };
 import { DATES, datesDue, refreshDates, serveDates } from "../dates/feed.ts";
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
+import { discords } from "../discord/keep.ts";
 import { fetchHours } from "../libraryhours/read.ts";
 import { isFine, type Ai } from "../notes/judge.ts";
 import { isKnown, notes } from "../notes/keep.ts";
@@ -14,7 +15,7 @@ import { noticesDue, refreshNotices, serveNotices } from "../notices/feed.ts";
 import { record, serveHistory } from "../occupancy/history.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
 import { fetchPage } from "../recreation/read.ts";
-import { readCard } from "../camera/cardLink.ts";
+import { cardQuery, readCard } from "../camera/cardLink.ts";
 import { unpack } from "../pages/packs.ts";
 import { saysFile, type Says } from "../pages/panelCards.ts";
 import { dress, shareCard, type ShareIndex } from "../pages/share.ts";
@@ -165,6 +166,8 @@ export default {
     if (path === "/api/report") return receive(req, env.REPORTS, env.REPORT_LIMIT);
     const known = async (place: string) => !!env.ASSETS && isKnown(place, await index(req, env.ASSETS));
     if (path === "/api/notes") return notes(req, { db: env.REPORTS, limit: env.NOTE_LIMIT, known, fine: (text) => isFine(env.AI, text) });
+    const taught = async (course: string) => !!env.ASSETS && Object.hasOwn(await saysOf(cardQuery({ card: "course", id: course }), req, env.ASSETS), course);
+    if (path === "/api/discords") return discords(req, { db: env.REPORTS, limit: env.NOTE_LIMIT, known: taught, fine: (text) => isFine(env.AI, text) });
     if (path === "/api/missed") return receiveMissed(req, env.REPORTS, env.REPORT_LIMIT);
     if (path.startsWith("/api/meet/")) return openRoom(req, env.MEET, env.MEET_LIMIT);
     if (DATES.test(path)) return serveDates(url, env.EVENTS);
