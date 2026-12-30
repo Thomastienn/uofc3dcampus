@@ -26,7 +26,7 @@ const SURFACES = {
   "place-cafe": ["place=tim%20hortons"],
   "place-lot": ["place=lot%2010"],
   "place-stop": ["place=university%20station"],
-  "place-art": ["place=wonderland"],
+  "place-art": ["place=prairie%20chicken"],
   directions: ["place=ST%20140", "Directions"],
   route: ["from=MS%20211&to=ST%20140"],
   "route-options": ["from=MS%20211&to=ST%20140", "Route options"],
