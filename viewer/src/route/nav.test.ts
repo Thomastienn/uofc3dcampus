@@ -57,7 +57,7 @@ test("merge joins graphs through link edges and drops links into graphs left out
 });
 
 test("prefs price the same edges: rooms and storeys on best, no stairs when step-free; meters stay true lengths", () => {
-  // S1 -> S2: stair (18 s up) or elevator (24 s, and 6 m to reach); costs are metres, a second is 4/3 m; A -> B: through a room (2 m, costs 6) or along 5 m of corridor
+  // S1 -> S2: stair (18 s up) or elevator (49 s, and 6 m to reach); costs are metres, a second is 4/3 m; A -> B: through a room (2 m, costs 6) or along 5 m of corridor
   const nav: NavGraph = {
     nodes: [node("S1"), node("S2", "F2"), node("E1", "F1", 0, "elevator"), node("E2", "F2", 0, "elevator"),
       node("A", "F1", 0, "corridor"), node("B", "F1", 0, "corridor"), node("R")],
@@ -70,14 +70,14 @@ test("prefs price the same edges: rooms and storeys on best, no stairs when step
   assert.ok(Math.abs(stair.cost - (18 * 4) / 3) < 1e-4);
   const lift = go(at("S1"), at("S2", "F2"), { ...best, stairs: Infinity })!;
   assert.deepEqual([lift.nodes.map((n) => n.id), lift.meters], [["S1", "E1", "E2", "S2"], 6]);
-  assert.ok(Math.abs(lift.cost - (6 + (24 * 4) / 3)) < 1e-4);
+  assert.ok(Math.abs(lift.cost - (6 + (49 * 4) / 3)) < 1e-4);
   assert.deepEqual(go(at("A"), at("B"), best)!.nodes.map((n) => n.id), ["A", "B"]); // corridor 5 < room 3 x 2
   assert.equal(go(at("A"), at("B"), best)!.meters, 5);
 });
 
 test("stairs are slower up than down; the elevator waits once a ride and stops more the higher it goes", () => {
-  // one shaft L0..L4 (one hop a storey) and one stair S0..S4, both 1 m off corridor C on each floor
-  const f = [0, 1, 2, 3, 4];
+  // one shaft L0..L6 (one hop a storey) and one stair S0..S6, both 1 m off corridor C on each floor
+  const f = [0, 1, 2, 3, 4, 5, 6];
   const nav: NavGraph = {
     nodes: f.flatMap((i) => [node(`C${i}`, `F${i}`, 0, "corridor"), node(`L${i}`, `F${i}`, 0, "elevator"), node(`S${i}`, `F${i}`, 0, "corridor")]),
     edges: f.flatMap((i) => [edge(`C${i}`, `L${i}`, 1), edge(`C${i}`, `S${i}`, 1),
@@ -85,12 +85,28 @@ test("stairs are slower up than down; the elevator waits once a ride and stops m
   };
   const go = navigator(nav), ride = (a: number, b: number) => go(at(`C${a}`, `F${a}`), at(`C${b}`, `F${b}`), best)!;
   const way = (a: number, b: number) => [ride(a, b).nodes[1].id[0], ride(a, b).seconds];
-  // stairs 18 s a storey up, 14 s down; elevator 20 s wait, 4 s a storey, a 10 s stop at 1 in 4 floors passed
-  assert.deepEqual(way(0, 1), ["S", 18]); // elevator 24
-  assert.deepEqual(way(0, 2), ["L", 20 + 8 + 2.5]); // stairs 36
-  assert.deepEqual(way(2, 0), ["S", 28]); // elevator 30.5
-  assert.deepEqual(way(3, 0), ["L", 20 + 12 + 5]); // stairs 42
-  assert.equal(ride(0, 2).meters, 2);
+  // stairs 18 s a storey up, 14 s down; elevator 45 s wait, 4 s a storey, a 10 s stop at 1 in 4 floors passed
+  assert.deepEqual(way(0, 1), ["S", 18]); // elevator 49
+  assert.deepEqual(way(0, 3), ["S", 54]); // elevator 62
+  assert.deepEqual(way(0, 4), ["L", 45 + 16 + 7.5]); // stairs 72
+  assert.deepEqual(way(5, 0), ["S", 70]); // elevator 75
+  assert.deepEqual(way(6, 0), ["L", 45 + 24 + 12.5]); // stairs 84
+  assert.equal(ride(0, 4).meters, 2);
+});
+
+test("a floor or two up, the elevator is worth its wait only when the stairs are well out of the way", () => {
+  // the elevator is at the start and the end; the stairs are `far` m of corridor out of the way in all
+  const up = (storeys: number, far: number) => {
+    const f = Array.from({ length: storeys + 1 }, (_, i) => i);
+    const nav: NavGraph = {
+      nodes: f.flatMap((i) => [node(`C${i}`, `F${i}`, 0, "corridor"), node(`L${i}`, `F${i}`, 0, "elevator"), node(`S${i}`, `F${i}`, 0, "corridor")]),
+      edges: f.flatMap((i) => [edge(`C${i}`, `L${i}`, 0), edge(`C${i}`, `S${i}`, far / 2),
+        ...(i ? [edge(`L${i - 1}`, `L${i}`, 0, { kind: "elevator", rise: 4 }), edge(`S${i - 1}`, `S${i}`, 0, { kind: "stair", rise: 4, accessible: false })] : [])]),
+    };
+    return navigator(nav)(at("C0", "F0"), at(`C${storeys}`, `F${storeys}`), best)!.nodes[1].id[0];
+  };
+  assert.deepEqual([up(1, 30), up(1, 50)], ["S", "L"]); // the wait costs 31 s more than the climb: 41 m of walking
+  assert.deepEqual([up(2, 20), up(2, 40)], ["S", "L"]); // 19.5 s: 26 m
 });
 
 test("a room's corridor doors count as through it, except the route's own rooms; Never still reaches a room behind another", () => {
