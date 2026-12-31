@@ -227,6 +227,8 @@ def other():
             ["Building sites as they stood in September 2026"], None, "Free to view, not to redistribute", note="Drawn off by eye: data/worksites_manual.json."),
         row("City of Calgary Open Data, Streetlight Poles", "https://data.calgary.ca/d/vt3t-jpfj", ["Street lights on public roads"],
             "scripts/fetch_lamps.py", OGL_CALGARY, day("lamps.json")),
+        row("City of Calgary Open Data, Streetlight Poles", "https://data.calgary.ca/d/vt3t-jpfj", ["The city's street lights seen from afar at night"],
+            "scripts/fetch_city_lights.py", OGL_CALGARY, "2026-12-31"),
         row(*ESRI, ["Satellite picture of the ground"], "scripts/fetch_satellite.py", "Non-commercial personal use"),
         row(*ESRI, ["Street lights inside campus, marked by eye"], "scripts/lamp_crops.py", "Non-commercial personal use"),
         row("Google Maps satellite and Street View", "https://www.google.com/maps", ["Tree kinds, checked by eye"],

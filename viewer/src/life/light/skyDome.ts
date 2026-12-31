@@ -51,9 +51,11 @@ void main() {
   float toward = max(dot(normalize(d.xz + 1e-6), normalize(sunDir.xz + 1e-6)), 0.0);
   float low = exp(-max(d.y, 0.0) * 9.0);
   c += glow * pow(toward, 4.0) * low * 0.8;
+  vec3 city = stars * stars * vec3(0.05, 0.032, 0.015); // the glow over a city of a hundred thousand lamps (cityLights.ts), on the clouds too
+  c += city * exp(-max(d.y, 0.0) * 14.0);
   // clouds under the same light, their sunlit sides warm at golden hour
   vec4 cloud = cfClouds(d);
-  c = c * (1.0 - cloud.a) + cloud.rgb * (tint + glow * (0.15 + 0.6 * toward * toward));
+  c = c * (1.0 - cloud.a) + cloud.rgb * (tint + glow * (0.15 + 0.6 * toward * toward) + city * 0.8);
   // from high up the horizon hazes over, as a map's horizon fog does: the fogged land's edge, the sky just over it and (below)
   // the Rockies melt into the haze, so nothing floats over the gap past the map; none below 150 m
   float far = smoothstep(150.0, 500.0, lift);

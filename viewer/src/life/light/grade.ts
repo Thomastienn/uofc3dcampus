@@ -102,16 +102,17 @@ export function grade() {
 }
 
 type V3 = { x: number; y: number; z: number };
-/** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1); `sun` is the app's light, set for the same moment. */
-export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0) {
+/** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1), the night's own light times `moon`; `sun` is the app's light, set for the same moment. */
+export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0, moon = 1) {
   const snow = snowCover(lookDate());
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
-  const { sunE, skyE, ev, low } = sunSky(l, e, from.y, o, cool, snow);
+  const dark = Math.min(1, Math.max(0, (-2 - e) / 6)), { sunE, skyE, ev, low } = sunSky(l, e, from.y, o, cool, snow);
+  for (const E of [sunE, skyE]) E.forEach((v, i) => (E[i] = v * (1 + (moon - 1) * dark)));
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
   on.value = 1;
   u.cfSunFrom.value.set(from.x, from.y, from.z);
   u.cfSunShade.value = 0.85 * Math.min(1, Math.max(0, e / 5));
-  u.cfDark.value = Math.min(1, Math.max(0, (-2 - e) / 6));
+  u.cfDark.value = dark;
   u.cfShafts.value = (0.35 + 0.35 * low) * Math.min(1, Math.max(0, (38 - e) / 14)) *Math.min(1, Math.max(0, (e + 1) / 3)) * (1 - o.grey);
   u.cfMist.value = 0.75 * low * Math.min(1, Math.max(0, (e + 1) / 4)) * (1 - o.grey);
   u.cfAir.value.fromArray(AIR.map((v) => 1 - (1 - v) * (1 - low) * (1 - o.grey)));

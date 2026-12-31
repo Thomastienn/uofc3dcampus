@@ -24,6 +24,9 @@ const GLOW = new THREE.Color(1, 0.45, 0.15);
  *  Outdoor surfaces take grade.ts's light instead; this is for the rest (floor plans, rooms, signs). */
 const SHADE = { sky: 0.78, sun: 1.15 }, HAZE = new THREE.Color(0.78, 0.86, 0.96);
 
+/** By night the city's lamps (cityLights.ts) light the air over it: land and sky meet in that glow. */
+const CITY = new THREE.Color(0.032, 0.02, 0.006), BLUE = new THREE.Color(0.001, 0.006, 0.02);
+
 export function timeOfDay(st: Stage) {
   const { scene, renderer, sun, hemi, fog } = st;
   const noon = sun.position.clone().sub(sun.target.position).normalize(); // stage.ts's fixed sun
@@ -67,6 +70,13 @@ export function timeOfDay(st: Stage) {
     const over = st.graphics().lighting && !st.graphics().ultra ? overcast(liveWeather(), p.day) : CLEAR;
     const dim = 0.4 + 0.6 * over.light; // the clouds are darker for the rain in them already (lighting/clouds.ts)
     p.fog.fromArray(greyed(p.fog.toArray(), over, dim));
+    if (st.graphics().lighting && !st.graphics().ultra) {
+      const hour = THREE.MathUtils.clamp(-s.elevation / 3, 0, 1) * THREE.MathUtils.clamp((s.elevation + 10) / 4, 0, 1) * (1 - over.grey); // the blue hour: with the sun under, ozone takes the red
+      p.fog.multiply(new THREE.Color(1, 1, 1).lerp(new THREE.Color(0.8, 0.95, 1.35), hour));
+      p.top.multiply(new THREE.Color(1, 1, 1).lerp(new THREE.Color(0.42, 0.8, 1.7), hour));
+      p.fog.add(CITY.clone().multiplyScalar((1 - p.day) ** 3));
+      p.top.add(BLUE.clone().multiplyScalar(1 - p.day));
+    }
     p.top.multiplyScalar(1 + (dim - 1) * over.grey); // its blue is hidden: greyed, it would tint the clouds brown
     ui.set({ mood: { night: isNight(date), season: season(date) } });
     const real = new THREE.Vector3(s.x, s.y, s.z);
@@ -85,7 +95,7 @@ export function timeOfDay(st: Stage) {
     hemi.groundColor.copy(p.ground);
     hemi.intensity = p.hemiI * (high ? 1 : lerp(2, 1.7, day)) * lerp(1, SHADE.sky, day);
     if (st.graphics().ultra) noGrade(), groundTint.value.setRGB(1, 1, 1);
-    else setGrade(real, s.elevation, from, sun, over, st.graphics().lighting && p.up ? p.gold : 0);
+    else setGrade(real, s.elevation, from, sun, over, st.graphics().lighting && p.up ? p.gold : 0, st.graphics().lighting ? 0.55 : 1); // the lamps and windows stand out against less
     fog.color.copy(p.fog);
     scene.environmentIntensity = p.env * over.light;
     scene.background = null; // the dome draws the sky

@@ -194,3 +194,6 @@ fallen-leaves ?shot&quality=high&off=labels&time=13:00&date=10-15&weather=8#cam=
 skyline-high ?shot&quality=high&off=labels&time=16:00&date=11-20&weather=0#cam=0,50,450,20,120 downtown's towers hung in the sky over a gap; none from this height
 roofs ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=60,120,160,30,20 roofs, lawns and paving looked airbrushed past 100 m: gravel, blades and slabs at every distance
 grey-sky ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=12,overcast#cam=-60,60,25,1,200 a closed sky had light curtains and fair-weather clouds: an even grey ceiling
+night-city ?shot&quality=high&off=labels&time=22:00&date=10-15&weather=8#cam=0,50,900,14,150 night was a day picture tinted blue: the city's lamps to the horizon, glow in the haze, warm windows and pools
+night-plaza ?shot&quality=high&off=labels&time=22:00&date=10-15&weather=8#cam=-60,60,40,6,20 lamps light the plaza in pools, none of them blown out to a white blob
+blue-hour ?shot&quality=high&off=labels&time=19:05&date=10-15&weather=8#cam=0,50,700,12,150 the sky after sunset was grey-brown: deep blue, lamps and windows warm under it

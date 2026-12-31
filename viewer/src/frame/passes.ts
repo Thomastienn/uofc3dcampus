@@ -6,6 +6,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { grownU } from "../map/ground/grown/band.ts";
 import { closedRoom } from "./closedRoom.ts";
+import { u as grade } from "../life/light/grade.ts";
 import { CONTRAST, POWER } from "./contrast.ts";
 import { moves, overlays } from "./over.ts";
 import { SETTLED, shareOf, STEADY, steady } from "./steady.ts";
@@ -60,11 +61,11 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
 
   /** A quad of map times the AO, faded by shade; weight: blends it into its target at that weight. */
   const layer = (blend: boolean) => {
-    const u = { map: { value: full.shot.texture }, ao: { value: ao.gtaoMap }, around: { value: full.shot.texture }, shade: { value: 0 }, weight: { value: 1 }, contrast: { value: 0 } };
+    const u = { map: { value: full.shot.texture }, ao: { value: ao.gtaoMap }, around: { value: full.shot.texture }, shade: { value: 0 }, weight: { value: 1 }, contrast: { value: 0 }, dark: grade.cfDark }; // dark: 1 by night
     const quad = new FullScreenQuad(new THREE.ShaderMaterial({
       uniforms: u,
       vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: `uniform sampler2D map, ao, around; uniform float shade, weight, contrast; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D map, ao, around; uniform float shade, weight, contrast, dark; varying vec2 vUv;
         ${CONTRAST}
         void main() {
           vec3 c = textureLod(map, vUv, 0.0).rgb;
@@ -81,8 +82,8 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
             // glow: the bright parts of the picture's small copies, which are there already
             float top = log2(float(textureSize(around, 0).y));
             vec3 glow = vec3(0.0);
-            for (int i = 0; i < 4; i++) { vec3 g = textureLod(around, vUv, top - 7.5 + float(i) * 1.1).rgb; glow += g * smoothstep(0.55, 0.95, dot(g, vec3(0.2126, 0.7152, 0.0722))); }
-            c = 1.0 - (1.0 - c) * (1.0 - 0.09 * glow * vec3(1.1, 1.0, 0.85));
+            for (int i = 0; i < 4; i++) { vec3 g = textureLod(around, vUv, top - 7.5 + float(i) * 1.1).rgb; glow += g * smoothstep(mix(0.55, 0.3, dark), 0.95, dot(g, vec3(0.2126, 0.7152, 0.0722))); }
+            c = 1.0 - (1.0 - c) * (1.0 - mix(0.09, 0.3, dark) * glow * vec3(1.1, 1.0, 0.85));
             // film: a deeper toe, shade a little cool and light a little warm, darker corners
             c = 1.0 - (1.0 - c) * (1.0 - vec3(0.85, 0.66, 0.42) * (1.0 - texture2D(ao, vUv).b)); // sunTrace.ts's shafts
             float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
