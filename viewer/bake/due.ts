@@ -73,7 +73,7 @@ export const SOURCES: Source[] = [
     mayShrink: ["sessions"] }, // spring has a few of winter's courses
   { id: "hours", group: "daily", files: ["hours.json"], days: 7, run: ["python3 scripts/fetch_hours.py"], minutes: 5 },
   { id: "clubs", group: "daily", files: ["clubs.json"], days: 30, run: ["python3 scripts/fetch_clubs.py"], minutes: 10,
-    reads: (d) => [{ read: d.read("clubs.json").read }] },
+    reads: (d) => [{ read: d.read("clubs.json").read }], mayEmpty: ["tables"] }, // a Clubs Week that is over
   { id: "transit_timetable", group: "daily", files: ["transit_timetable.json"], days: 14, run: ["python3 -I scripts/fetch_transit_timetable.py"], minutes: 10 },
   { id: "bookable", group: "daily", files: ["bookable.json"], days: 30, run: ["python3 scripts/fetch_bookable.py"], minutes: 20 },
   { id: "outlines", group: "daily", files: ["outlines.json"], days: 7, run: ["python3 scripts/fetch_outlines.py"], minutes: 20, mayEmpty: ["unread"],
@@ -99,9 +99,13 @@ export const SOURCES: Source[] = [
   { id: "analysis", group: "daily", files: ["findings/{walks,rooms-and-seats,courses,growth,access-hours}.json"], days: 0, run: ["python3 scripts/build_analysis.py"], minutes: 30, own: true },
 
   // the pages people once copied facts out of. One that did not answer, or no longer says what we have, keeps its old day: late after 180
-  { id: "page_facts", group: "map", files: ["page_facts.json", "findings/{units,labs}.json", "parking.json"], days: 7, minutes: 30, mayEmpty: ["now", "since", "gone"],
-    run: ["python3 scripts/fetch_page_facts.py", "python3 scripts/build_units.py", "python3 scripts/fetch_parking.py --offline"],
+  { id: "page_facts", group: "map", files: ["page_facts.json", "findings/{units,labs}.json", "parking.json", "student_awards.json"], days: 7, minutes: 30, mayEmpty: ["now", "since", "gone"],
+    run: ["python3 scripts/fetch_page_facts.py", "python3 scripts/build_units.py", "python3 scripts/fetch_parking.py --offline", "python3 scripts/fetch_student_awards.py --offline"],
     reads: (d) => { const f = d.read("page_facts.json"); return [{ read: f.fetched }, ...[f.pages, f.whole].flatMap((of) => Object.entries<{ read: string }>(of)).map(([url, p]) => ({ of: url, read: p.read, days: 90 }))]; } },
+  // before places, which are made with its banks: no `needs`, so that places are still read when the Students' Union does not answer
+  { id: "lockers", group: "map", files: ["lockers.json"], days: 7, run: ["python3 scripts/fetch_lockers.py"], minutes: 5,
+    reads: (d) => [{ read: d.read("lockers.json").read }] }, // the offer and the prices change by term
+  { id: "event_rooms", group: "map", files: ["event_rooms.json"], days: 90, run: ["python3 scripts/fetch_event_rooms.py"], minutes: 5 },
   { id: "places", group: "map", files: ["osm_pois.json", "places.json"], days: 7, run: ["python3 scripts/osm_places.py", "python3 scripts/fetch_places.py"], minutes: 15,
     reads: (d) => [{ read: credited(d, "places.json").at(-1) }] }, // the newest: the other days are of the pages in page_facts.json, whose new values it takes
   { id: "map_layers", group: "map", files: ["map_layers.json", "amenities.json", "parking.json", "loops.json"], days: 30, minutes: 15,
@@ -125,6 +129,7 @@ export const SOURCES: Source[] = [
   { id: "university_numbers", group: "map", files: ["records/university_numbers.json"], days: 90, run: ["python3 scripts/fetch_university_numbers.py"], minutes: 20 },
   { id: "research_totals", group: "map", files: ["records/openalex_ucalgary.json", "records/canada_research_chairs.json"], days: 90, run: (_, today) => [`python3 scripts/fetch_research_totals.py ${asked("research", today)}`], minutes: 10 },
   { id: "awards", group: "map", files: ["awards.json"], days: 180, run: ["python3 scripts/fetch_awards.py"], minutes: 15 },
+  { id: "teaching_awards", group: "map", files: ["records/teaching_awards.json"], days: 90, run: ["python3 scripts/fetch_teaching_awards.py"], minutes: 5 },
   { id: "nserc", group: "map", files: ["records/nserc_ucalgary.json"], days: 180, run: (_, today) => [`python3 scripts/fetch_nserc.py ${asked("nserc", today)}`], minutes: 90 },
   { id: "hard_surface", group: "map", files: ["records/campus_parcels.json", "records/city_impervious.json"], days: 180, run: ["python3 scripts/fetch_hard_surface.py"], minutes: 30 },
   { id: "landsat", group: "map", files: ["records/landsat_greenness.json"], days: 365, run: ["python3 scripts/fetch_landsat.py"], minutes: 100 },
@@ -151,6 +156,7 @@ export const DERIVED: Derived[] = [
   { id: "environment_lines", from: ["records/{climate,air_and_rain,power_plant,tree_cover,wildlife}.json"], files: ["findings/{climate-and-air,power,canopy,wildlife}.json"], run: "python3 scripts/build_environment.py" },
   { id: "people_and_money", from: ["records/university_numbers.json"], files: ["findings/people-and-money.json"], run: "python3 scripts/build_people_and_money.py" },
   { id: "research", from: ["instructor_offices.json", "records/{nserc_ucalgary,openalex_ucalgary,canada_research_chairs}.json"], files: ["findings/research.json"], run: "python3 scripts/build_research.py" },
+  { id: "teaching_award_lines", from: ["records/teaching_awards.json"], files: ["findings/teaching-awards.json"], run: "python3 scripts/build_teaching_awards.py" },
   { id: "sources", from: ["**"], files: ["sources.json"], run: "python3 scripts/build_sources.py" },
 ];
 

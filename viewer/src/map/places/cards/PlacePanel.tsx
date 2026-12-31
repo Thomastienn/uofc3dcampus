@@ -1,6 +1,7 @@
 // The card of a place or room picked in search or on the map: what can be done with it, then what is known about it.
 import { Button } from "@astryxdesign/core/Button";
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, MapPinCheck, Navigation, PersonStanding, Plus, SquareParking, Waypoints } from "lucide-react";
@@ -24,6 +25,7 @@ import { lotOf } from "../parking/parking";
 import { LotDetails, LotFacts } from "../parking/ParkingPanel";
 import { heardLongAgo } from "../places";
 import { exactSpot } from "../poi";
+import { LockerFacts, LockerRules } from "./LockerFacts";
 import { spotSub } from "./SpotItem";
 
 /** onBack: picked while a route is on, so Directions keeps the route's start. onReturn: to the card it was opened from. */
@@ -31,7 +33,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
   const { canExplore, campus, drone, credits } = ui.get();
   const read = "kind" in place && credits.find((c) => c.what === place.credit)?.read;
   const seen = "kind" in place && place.kind === "closed" && closedAt(place.x, place.z)?.seen;
-  const tip = "kind" in place ? place.tip : undefined, heard = tip?.heard && credits.find((c) => c.what === tip.source)?.source;
+  const service = "kind" in place ? place.service : undefined, tip = "kind" in place ? place.tip : undefined, heard = tip?.heard && credits.find((c) => c.what === tip.source)?.source;
   const lot = "kind" in place && place.kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   return (
     <VStack gap={4}>
@@ -55,6 +57,11 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
           {heard && <Text type="supporting" color="secondary">{`${heard}. We have not checked it${heardLongAgo(tip.heard!) ? ", and it is over 2 years old, so it may have changed" : ""}.`}</Text>}
         </VStack>}
         <PlaceFacts place={place} />
+        <LockerFacts place={place} />
+        {service && <VStack gap={2}>
+          {service.lines.map((x) => <Text key={x}>{x}</Text>)}
+          <HStack gap={2} wrap="wrap">{service.links.map((l) => <Button key={l.url} size={size} variant="secondary" label={l.label} href={l.url} {...(l.url.startsWith("http") && { target: "_blank", rel: "noreferrer" })} />)}</HStack>
+        </VStack>}
         <PlaceNotices place={place} />
         {onSheet && !("kind" in place) && <SheetButton onClick={onSheet} />}
       </VStack>
@@ -65,6 +72,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
       <CollapsibleGroup key={spotKey(place)} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
         <NotesFold of={place} />
         <Recreation place={place} />
+        <LockerRules place={place} />
         {lot && <LotDetails lot={lot} p={parking!} />}
         {!("kind" in place) && <RoomDetails room={place} />}
         <OsmMore place={place} />

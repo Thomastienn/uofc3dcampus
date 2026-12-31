@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { findEvents, groupDates, joinFeeds, timeText, type Listed } from "./events.ts";
-import type { CampusEvent } from "./read.ts";
+import { readHub, type CampusEvent } from "./read.ts";
 
 const BUILDINGS = [{ id: "ICT", name: "Information and Communications Technology" }, { id: "MTH", name: "Mathison Hall" }];
 /** ms of a Calgary time in December 2026. */
@@ -88,6 +89,24 @@ test("search: free finds what is priced free or says so in its title, alone or w
   assert.deepEqual(titles(find("free today").hits), ["Wind Ensemble", "Pancakes – Free"]);
   assert.deepEqual([titles(find("free jazz").hits), find("free jazz").asked], [["Jazz Combos"], false]);
   assert.deepEqual([find("free rooms").hits, find("free rooms").asked], [[], false]);
+});
+
+test("search: free food, pizza and stuff find the events that state it, a few on top, all when asked for", () => {
+  const now = Date.UTC(2027, 0, 3, 15), all = joinFeeds({
+    portal: { at: now, events: readHub(readFileSync(new URL("hub.fixture.json", import.meta.url), "utf8"), "A club") },
+    su: { at: now, events: [ev("Free Pizza Friday", now + 9e6, now + 9e7), ev("Pizza Making", now + 9e6, now + 9e7)] },
+  }, BUILDINGS, now), find = (q: string) => findEvents(all, q, now);
+  const food = ["Sunday Worship Service", "GeoGuessr Night!", "Oral Hygiene Kit Packing Night"];
+  assert.deepEqual([titles(find("free food").hits), find("free food").top, find("free food").asked], [food, true, false]);
+  assert.equal(find("free food").hits[0].later.length, 2, "its weeks are one row");
+  assert.deepEqual([titles(find("free pizza").hits), find("free pizza").more], [["Sunday Worship Service", "Free Pizza Friday", "GeoGuessr Night!"], 1]);
+  assert.deepEqual([titles(find("free pizza events").hits).length, find("free pizza events").more], [4, 0]);
+  assert.deepEqual(titles(find("free stuff").hits), ["Islam Awareness Week", "Oral Hygiene Kit Packing Night"]);
+  assert.deepEqual([titles(find("free food today").hits), find("free food today").asked], [["Sunday Worship Service"], false]);
+  assert.deepEqual(findEvents(all, "free food today", now - 864e5), { hits: [], more: 0, asked: false, top: false }, "none today: the Food Bank stays, with no word on events");
+  assert.deepEqual(titles(find("free food geography").hits), ["GeoGuessr Night!"]);
+  assert.deepEqual([titles(find("free events").hits), titles(find("free").hits)], [["Free Pizza Friday"], ["Free Pizza Friday"]], "free food is not free entry");
+  assert.deepEqual(find("free food bank"), { hits: [], more: 0, asked: false, top: false });
 });
 
 test("a show with no end given stays listed for 2 hours; one with no time given is there all day but never on now", () => {

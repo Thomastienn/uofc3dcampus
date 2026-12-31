@@ -20,11 +20,16 @@ export type FoundSpot = Omit<Spot, "findings"> & { /** its place in the source's
 /** One grant or research chair a federal funder paid in its last fiscal year (data/awards.json, scripts/fetch_awards.py). dollars: that year's payment.
  *  building: where its department is based, so not always where the work is done; null for none. */
 export interface Award { funder: string; id: string; title: string | null; holder: string | null; program: string; department: string | null; building: string | null; dollars: number }
+/** A school year's Teaching Excellence Awards of the Students' Union (data/records/teaching_awards.json, scripts/fetch_teaching_awards.py), without the teaching
+ *  assistants, who are students. Never joined to a staff or course card (../PRODUCT.md). */
+export interface TeachingYear { year: string; url: string; winners: { name: string; faculty: string | null; award: "winner" | "honourable" | "hall of fame" }[] }
 export interface Found {
   topics: FoundTopic[]; sources: Record<string, FindingSource>; methods: Record<string, Method>;
   offices?: Record<string, Office>; staff?: Record<string, Person>; spots?: FoundSpot[];
   /** Largest first: a building's file has those of the departments based there, campus.json all. Their sources are "awards/<funder>". */
   awards?: Award[];
+  /** campus.json only, newest first. */
+  teaching?: TeachingYear[];
 }
 /** The numbers a map mode colours by, by building code. */
 export interface FoundMode { unit?: string; values: Record<string, number> }
@@ -38,7 +43,7 @@ export type FoundModeName = keyof typeof MODE_KEYS;
 /** The headings of a card, in order, and the topics under each, in order. A topic of no heading goes under the last. */
 const GROUPS: [title: string, topics: string[]][] = [
   ["Rooms and classes", ["rooms-and-seats", "space", "courses"]],
-  ["People and research", ["units", "labs", "research", "people-and-money"]],
+  ["People and research", ["units", "labs", "research", "teaching-awards", "people-and-money"]],
   ["Access and safety", ["access-hours", "safety", "walks", "counts"]],
   ["Past and planned", ["history", "growth", "works", "planned"]],
   ["Energy and nature", ["energy", "power", "climate-and-air", "land", "canopy", "wildlife"]],
@@ -109,6 +114,11 @@ export function findAwards(awards: Award[], q: string): Award[] {
   const terms = words(q);
   return terms.length ? awards.filter((a) => { const ws = words([a.title, a.holder, a.program, a.department, a.funder].join(" ")); return terms.every((t) => ws.some((w) => w.startsWith(t))); }) : awards;
 }
+
+/** Whether q asks who won the Students' Union's Teaching Excellence Awards; "best professors" finds that list too, which ranks nobody. No name is looked up.
+ *  Not "teacher education awards" or "awards for teaching students": those are scholarships. */
+export const asksTeaching = (q: string) =>
+  /\bteach(?:ing|ers?)\s+(?:excellence\s+)?awards?\b|\bawards?\s+for\s+(?:the\s+)?(?:best\s+)?teach(?:ing|ers?)\s*$|\bteaching excellence\b|\b(?:best|award[ -]winning)\s+(?:prof(?:essor)?s?|teachers?|instructors?)\b/i.test(q);
 
 const saying = (label: string, unit?: string) => (unit && label.toLowerCase().split(/\W+/).includes(unit.toLowerCase()) ? undefined : unit); // not "Students: 22,222 students"
 /** What the campus figures over time say of one year, only those with a figure for it: how many students, how much floor, how warm first. */

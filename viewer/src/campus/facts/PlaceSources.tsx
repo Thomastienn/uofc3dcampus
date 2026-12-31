@@ -3,6 +3,7 @@ import { useBookable } from "../../booking/BookSection";
 import { useLibraryHours } from "../../libraryhours/LibraryToday";
 import { isLibrary } from "../../libraryhours/map";
 import { closedAt } from "../../map/places/closedAreas";
+import { useLockers } from "../../map/places/cards/LockerFacts";
 import { lotOf, lotSources } from "../../map/places/parking/parking";
 import { examRoom, examSources } from "../../recreation/exams";
 import { useRecreation } from "../../recreation/live";
@@ -20,11 +21,12 @@ export function PlaceSources({ place }: { place: Spot }) {
   const { credits, facts, dining, parking, academic, osm, year } = ui.get(), bookable = useBookable(), room = useFacts("kind" in place ? null : place);
   useLibraryHours(("kind" in place && !!place.placeId && isLibrary({ placeId: place.placeId })) || isLibrary({ building: buildingOf(place) ?? undefined })); // its live hours are a source once in
   const at = foundAt(place), found = inHand(useFound(at?.file ?? null));
+  const lockers = useLockers(place)?.credits.filter((c) => !credits.some((x) => x.what === c.what)) ?? []; // the bank's own is a place's credit
   const gym = examRoom(place), active = dropInPlace(place), rec = useRecreation(!!gym || !!active), drop = active && dropIns(rec, active, routeClock());
   const lot = "kind" in place && place.kind === "lot" && lotOf(parking, place);
   const list = lot ? lotSources(lot, parking!, academic) : placeSources(place, { credits, facts, dining, bookable, room, open: openAt(place, routeClock()) });
   const f = factOf(osm, place), signs = lot ? osm?.lots[lot.name] : undefined;
   const mapped = signs?.length ? osmRow(signs, "Height limit") : f && spotRow(f, spotName(place), !("kind" in place), mappedHours(place) !== f.tags.opening_hours);
   const shut = lot && year === null && closedAt(lot.x, lot.z) && credits.find((c) => c.what === "Construction areas");
-  return <Sources list={[...list, ...(shut ? [row(shut, "Closed for construction")] : []), ...(mapped ? [mapped] : []), ...(drop ? dropInSources(drop) : []), ...(gym ? examSources(rec, gym, routeClock()) : []), ...(at ? foundSources(found, [at.key]) : [])]} />;
+  return <Sources list={[...list, ...lockers.map((c) => row(c)), ...(shut ? [row(shut, "Closed for construction")] : []), ...(mapped ? [mapped] : []), ...(drop ? dropInSources(drop) : []), ...(gym ? examSources(rec, gym, routeClock()) : []), ...(at ? foundSources(found, [at.key]) : [])]} />;
 }

@@ -4,7 +4,7 @@ Which pages were read, which disagree and what is left out: docs/research/places
 """
 
 SU = "https://su.ucalgary.ca"
-CLUBHUB = "https://suuofc.campuslabs.ca/engage/organization"  # single club pages only: its robots.txt bars /engage/api/, which lists them all
+CLUBHUB = "https://suuofc.campuslabs.ca/engage/organization"  # single club pages; fetch_clubs.py reads the list of them all
 CLUBS_READ = "2026-12-26"
 
 # as places_list.py SOURCES

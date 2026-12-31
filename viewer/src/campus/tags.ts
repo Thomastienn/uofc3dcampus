@@ -116,10 +116,13 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
     return o;
   }
 
+  /** A locker bank's name is its building and floor, which the map shows already and a tag would cut off. */
+  const indoorText = (p: PoiRef) => (p.kind === "locker" ? "Lockers" : p.name);
+
   /** An indoor place's tag while its floor is not the open one, so a closed building still says what is in it. Not in
    *  placeTag: a pick opens the floor and marks floorTag's. */
   function closedTag(p: PoiRef, cls: string, near: number) {
-    const o = make(p, cls, p.name, null, false);
+    const o = make(p, cls, indoorText(p), null, false);
     o.position.set(p.x, st.y(p.x, p.z), p.z); // zoom() lifts it to its floor once the building is loaded
     Object.assign(o.userData, { near, floorId: p.floorId, code: p.floorId!.split("/")[0] });
     pois.add(o);
@@ -127,7 +130,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
 
   /** An indoor place's tag with its floor's room tags; a click picks it like search does. */
   function floorTag(f: BuiltFloor, { p, cls, near }: (typeof indoor)[number]) {
-    const o = make(p, cls, p.name);
+    const o = make(p, cls, indoorText(p));
     o.position.set(p.x, 0.6, p.z);
     o.userData.near = near;
     f.tags!.add(o);

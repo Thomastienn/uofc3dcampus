@@ -1,5 +1,5 @@
 // Cloudflare Worker for /api/booking/*, /api/occupancy (occupancy/read.ts), /api/hours (libraryhours/read.ts),
-// /api/recreation (recreation/read.ts), /api/warnings (warnings/read.ts), /api/closed (map/works/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts), /api/notices (notices/feed.ts) and /api/occupancy/history
+// /api/recreation (recreation/read.ts), /api/warnings (warnings/read.ts), /api/closed (map/works/read.ts), and /api/events (events/feeds.ts), /api/dates (dates/feed.ts), /api/notices and /api/clubs (notices/feed.ts) and /api/occupancy/history
 // (occupancy/history.ts) with the timer that fills all four, and /api/report (report/receive.ts), /api/missed (report/missed.ts), /api/notes (notes/keep.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
 // page of the static site is served as an asset before it, and the app's own page through it (page below).
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
@@ -10,7 +10,7 @@ import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
 import { fetchHours } from "../libraryhours/read.ts";
 import { isFine, type Ai } from "../notes/judge.ts";
 import { isKnown, notes } from "../notes/keep.ts";
-import { noticesDue, refreshNotices, serveNotices } from "../notices/feed.ts";
+import { noticesDue, refreshNotices, serveClubs, serveNotices } from "../notices/feed.ts";
 import { record, serveHistory } from "../occupancy/history.ts";
 import { fetchOccupancy } from "../occupancy/read.ts";
 import { fetchPage } from "../recreation/read.ts";
@@ -170,7 +170,7 @@ export default {
     if (DATES.test(path)) return serveDates(url, env.EVENTS);
     if (path === "/" && env.ASSETS) return page(req, env.ASSETS);
     if (path.startsWith("/card/") && env.ASSETS) return cardPicture(url, env.ASSETS);
-    return path === "/api/events" ? serveEvents(env.EVENTS) : path === "/api/notices" ? serveNotices(env.EVENTS) : path === "/api/occupancy/history" ? serveHistory(env.EVENTS) : handle(req);
+    return path === "/api/events" ? serveEvents(env.EVENTS) : path === "/api/notices" ? serveNotices(env.EVENTS) : path === "/api/clubs" ? serveClubs(env.EVENTS) : path === "/api/occupancy/history" ? serveHistory(env.EVENTS) : handle(req);
   },
   async scheduled(c: { scheduledTime: number }, env: Env) {
     if (!env.EVENTS) return;

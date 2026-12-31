@@ -4,7 +4,7 @@ Usage: python3 scripts/fetch_page_facts.py [--cache <folder outside the repo>]  
 
 Each claim of page_claims.py has one of four ends:
 - still there: its text is on its page. The page's day moves to today once that holds for all its claims;
-- a new value: the text is gone, but the words before and after it are each there once, in order, and hold one value of its kind (a room:
+- a new value: the text is gone, but the words before and after it are each there once, in order, and hold one value of its kind (hours, a price, a day, a room:
   one on our plans). That is taken as "now". A name or a sentence is never replaced: nothing tells a new name from another thing;
 - gone: anything else. The old value and its day stay, with the day the page was first seen without it;
 - no answer: nothing changes, so its day ages. A page drawn by a script we cannot read counts as this.
@@ -132,7 +132,8 @@ def check(c, was, text, plans, today):
         kept = {"now": said, "since": was["since"]} if said != c.text else {}
         return {"shape": c.shape, **beside(text, start, end), **kept}
     if not spot and new:
-        return {**{k: v for k, v in was.items() if k != "gone"}, "shape": c.shape, "now": new, "since": today}
+        kept = {"now": new, "since": today} if new != c.text else {}  # only the words around it changed
+        return {**{k: v for k, v in was.items() if k not in ("gone", "now", "since")}, "shape": c.shape, **kept}
     # also where the value is still elsewhere on the page, but another one stands where it was read: no telling which holds
     return {"shape": c.shape, "before": None, "after": None, **was, "gone": was.get("gone", today)}
 

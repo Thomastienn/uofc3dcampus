@@ -1,4 +1,4 @@
-// Campus places search lists by category: food, shops, ATMs, recreation, services, student clubs, vending, study spots, theatres, emergency
+// Campus places search lists by category: food, shops, ATMs, recreation, services, student clubs, vending, lockers, study spots, theatres, emergency
 // equipment and outdoor spots (data/places.json), and the residences, art and sports fields (their exterior models, poi.ts). Pure (no DOM, no three.js) so it can be tested.
 import { siteOf } from "../../campus/sites.ts";
 import type { PoiRef } from "../../ui/store.ts";
@@ -7,14 +7,27 @@ import type { Credit } from "./amenities.ts";
 export const PLACE_LABELS = {
   food: "Food", cafe: "Café", shop: "Shop", atm: "ATM or bank", gym: "Fitness and recreation",
   service: "Student service", club: "Student club", vending: "Vending", study: "Study spot", residence: "Residence",
-  microwave: "Microwave", venue: "Theatre", emergency: "Emergency equipment", outdoor: "Outdoor spot", art: "Public art", sport: "Sports",
+  microwave: "Microwave", locker: "Lockers", venue: "Theatre", emergency: "Emergency equipment", outdoor: "Outdoor spot", art: "Public art", sport: "Sports",
 } as const;
 export type PlaceKind = keyof typeof PLACE_LABELS;
 export const isPlace = (p: PoiRef) => p.kind in PLACE_LABELS;
 
+/** What its page says of using it (scripts/places_su.py). hours: as OpenStreetMap writes them, or as the page prints them where they could not be read; sources: their credits' `what`. */
+export interface Service { hours?: string; lines: string[]; links: { label: string; url: string }[]; sources: string[] }
 /** source: its credit's `what`; heard: the month a student wrote it on Reddit ("2025-09"), when that is all we have it from;
  *  only: the place is on the map for nothing else. */
 export interface Tip { text: string; source: string; heard?: string; only?: true }
+/** How many people a room for events takes, by how it is set up, as the event centre's chart says (scripts/fetch_event_rooms.py). made: the chart's
+ *  month; fixed: its furniture stays, so "banquet" is its restaurant seating. */
+export interface Holds { made: string; fixed?: true; seats: Partial<Record<keyof typeof SET_UPS, number>> }
+const SET_UPS = { reception: "standing reception", theatre: "rows of chairs", banquet: "round tables",classroom: "classroom", boardroom: "boardroom", ushape: "U-shape", hollow: "hollow square" };
+/** "Up to 130 people", then each set-up, most people first. */
+export function holdsSay({ seats, fixed, made }: Holds): { most: string; each: string; from: string } {
+  const all = (Object.entries(seats) as [keyof typeof SET_UPS, number][]).sort((a, b) => b[1] - a[1]);
+  const each = all.map(([k, n]) => `${fixed && k === "banquet" ? "restaurant seating" : SET_UPS[k]} ${n}`).join(", ");
+  const month = new Date(`${made}-01T12:00Z`).toLocaleDateString("en-CA", { month: "long", year: "numeric", timeZone: "UTC" });
+  return { most: `Up to ${all[0][1]} people`, each: each[0].toUpperCase() + each.slice(1), from: `From the event centre’s capacity chart of ${month}.` };
+}
 /** Whether a page says a place is there. The plain pages (pages/) list no other: they cannot mark a student's word. */
 export const stated = (p: Place) => !(p.tip?.only && p.tip.heard);
 /** Whether a student's word is over 2 years old: nobody reads Reddit again for it, so the card says so. */
@@ -33,8 +46,11 @@ export interface Place {
   type?: string;
   /** Its hours or whereabouts as its source states them, for a few listed by hand (scripts/places_list.py ABOUT). */
   note?: string;
+  /** How many people it takes, for a room the event centre lets. */
+  holds?: Holds;
   /** Something useful about it that most people do not know (scripts/places_tips.py). */
   tip?: Tip;
+  service?: Service;
   /** Its id on OpenStreetMap, for a place only OpenStreetMap has. */
   osm?: string;
   /** A study spot named by hand (scripts/places_list.py STUDY_NAMES); the others are named by their type. */
@@ -42,9 +58,11 @@ export interface Place {
   /** A study spot's whole row of the map's Study Spaces layer: CAPACITY (seats, may be null), NOTES (its type), and the rest as given. An `osm` place's: all its OSM tags. */
   attrs?: Record<string, string | number | null>;
 }
-/** Tagged on the map: every place but the study spots not picked by hand (hallway seats and the like, 245 of them);
- *  those are found by search and Nearest. */
-export const tagged = (p: Place) => p.kind !== "study" || !!p.picked;
+/** What data/places.json calls a room the event centre lets. */
+export const EVENT_ROOM = "Event room";
+/** Tagged on the map: every place but the study spots not picked by hand (hallway seats and the like, 245 of them) and
+ *  the rooms for events (22 in one building); those are found by search and Nearest. */
+export const tagged = (p: Place) => (p.kind !== "study" || !!p.picked) && p.type !== EVENT_ROOM;
 export interface Places { formatVersion: 1; credits: Credit[]; places: Place[] }
 let loading: Promise<Places> | undefined;
 /** data/places.json, fetched once; rejects without it. */
@@ -67,7 +85,7 @@ export function placeRef(p: Place): PoiRef {
   const a = p.kind === "study" ? p.attrs : undefined, type = String(a?.NOTES ?? "").trim(), seats = a?.CAPACITY;
   const facts = [type !== p.name && type, seats != null && `${seats} ${seats === 1 ? "seat" : "seats"}`];
   const at = [siteOf(p.b), ...where]; // a club's before its note: a row cuts the end, and its room is what is asked for
-  return { kind: p.kind, name: p.name, sub: [label, access, ...facts, ...(p.kind === "club" ? [...at, p.note] : [p.note, ...at])].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source, ...(p.tip && { tip: p.tip }),
+  return { kind: p.kind, name: p.name, sub: [label, access, ...facts, ...(p.kind === "club" ? [...at, p.note] : [p.note, ...at])].filter(Boolean).join(" · "), x: p.x, z: p.z, floorId: p.floorId ?? undefined, placeId: p.id, credit: p.source, ...(p.holds && { holds: p.holds }), ...(p.tip && { tip: p.tip }), ...(p.service && { service: p.service }),
     ...(rough && p.b && { within: p.b }), ...(!rough && p.room && { room: p.room }) };
 }
 
@@ -77,7 +95,7 @@ export const WORDS: Record<string, PlaceKind[]> = {
   breakfast: ["food", "cafe"], dinner: ["food", "cafe"], supper: ["food", "cafe"], meal: ["food", "cafe"], cafeteria: ["food", "cafe"], hungry: ["food", "cafe"], snack: ["food", "cafe", "vending"],
   coffee: ["cafe"], cafe: ["cafe"], atm: ["atm"], bank: ["atm"], cash: ["atm"],
   shop: ["shop"], store: ["shop"], shopping: ["shop"], gym: ["gym"], gymnasium: ["gym"], fitness: ["gym"], recreation: ["gym"], workout: ["gym"], exercise: ["gym"],
-  microwave: ["microwave"], service: ["service"], club: ["club"], vending: ["vending"], "vending machine": ["vending"],
+  microwave: ["microwave"], locker: ["locker"], "rent a locker": ["locker"], service: ["service"], club: ["club"], vending: ["vending"], "vending machine": ["vending"],
   residence: ["residence"], dorm: ["residence"], rez: ["residence"], housing: ["residence"],
   theatre: ["venue"], theater: ["venue"], concert: ["venue"], emergency: ["emergency"], "first aid": ["emergency"],
   outdoors: ["outdoor"], picnic: ["outdoor"], art: ["art"], sculpture: ["art"], statue: ["art"], sports: ["sport"], field: ["sport"],
@@ -114,6 +132,8 @@ export const UNIT_WORDS: Record<string, string[]> = {
 };
 /** What people call a place besides its name, by that name. SU: su.ucalgary.ca, read 2026-12-23. Sbux: its stock ticker, en.wikipedia.org/wiki/Starbucks, read 2026-12-26. */
 export const PLACE_NAMES: Record<string, string[]> = { "Tim Hortons": ["Tims", "Timmies"], Starbucks: ["Sbux"], "Students' Union Office": ["SU"], "Post box": ["Mailbox"],
+  // as the Students' Union's calendar and clubs name the event centre's rooms, read 2026-12-30
+  "That Empty Space": ["TES"], "SAR Lounge": ["Shirley Annastasia Robertson Lounge"], "MacEwan Ballroom": ["Mac Hall Ballroom"], "Cassio A & B": ["Cassio"], "The Black Lounge": ["Black Lounge"], // not its patio first
   "Lot 13 Closed for TFKB Construction": ["Taylor Family Kinesiology Building"] };
 const CALM = ["silent", "nap"];
 /** What someone who needs a service types, by the place's id. Counselling: ucalgary.ca/wellness-services/services/mental-health-services;
@@ -128,6 +148,8 @@ export const SERVICE_WORDS: Record<string, string[]> = {
   "campus-print-shop-edt": ["print", "printer", "printing", "photocopy"],
   "university-child-care-centre-cc": ["daycare", "day care", "childcare"],
   "enrolment-services-hnsc": ["registrar"],
+  "students-union-office-msc": ["tutor registry", "places4students", "off campus housing", "hardship fund"],
+  "good-food-box-mh": ["produce", "vegetables"],
 };
 /** Words that find a place only beside another of its words, as alone they ask for something else: "quiet study", "student id", "it help". */
 export const BESIDE_WORDS: Record<string, string[]> = {

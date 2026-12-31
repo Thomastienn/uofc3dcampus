@@ -2,6 +2,7 @@
 
 from page_facts import claim
 from places_list import ABOUT, LAUNDRY, LIVE
+from places_su import SU_PRINTED
 from places_tips import TIP_SOURCES
 
 IN_YAMNUSKA = "Yamnuska Hall Domino's / Starbucks / Subway"
@@ -50,6 +51,7 @@ PRINTED = {
     "Graduate Students' Association (GSA)": {"Tue to Thu 10:00 to 15:00": "Tuesday to Thursday, from 10 am to 3 pm"},
     "CJSW Radio": {"Mon to Sat 10:00 to 17:00": " ".join(f"{day} – 10:00am to 5:00pm" for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"))},
     "NUTV": {"Mon to Fri 9:00 to 16:00": " ".join(f"{day}: 9 AM – 4 PM" for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday"))},
+    **SU_PRINTED,
 }
 
 

@@ -212,11 +212,10 @@ the engineering makerspace, pool tables, a store of free clothes, a loan of crut
 A club is listed when a public page gives it a room: its own site, its page on the Students' Union's ClubHub, or its faculty's page.
 The SU says there are over 300 clubs; most have no room, only a mailbox at the SU (MSC 251), which is not listed as theirs.
 
-- All clubs by name: the Students' Union prints who has a table at each Clubs Week (September and January) as PDFs on
-  `su.ucalgary.ca`, and its event calendar names the hosts. `scripts/fetch_clubs.py` reads both (319 clubs on 2026-12-26). A name that
-  could be a person's and is on one sheet only is held back.
-- ClubHub's own list has descriptions too, but it comes from `/engage/api/`, which its `robots.txt` bars. Single club pages are allowed,
-  and were found from faculty pages and a web search, so clubs with a room may be missing.
+- All clubs, with what each does: ClubHub's own list, from `/engage/api/`. Its `robots.txt` bars that address; the owner decided to
+  read it, once a day (2026-12-30). `scripts/fetch_clubs.py` had 385 active clubs from it that day, and takes the tables of a Clubs
+  Week (September and January) from the PDFs on `su.ucalgary.ca`.
+- Rooms are not on that list. They were found from single club pages, faculty pages and a web search, so clubs with a room may be missing.
 - The university's own directory of clubs (`contacts.ucalgary.ca/directory/org`) was not read: its certificate expired in May 2025.
 - Religious and political clubs are listed like any other (owner's decision, 2026-12-26). The places above stay out.
 

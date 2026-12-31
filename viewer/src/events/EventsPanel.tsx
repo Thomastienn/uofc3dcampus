@@ -2,25 +2,29 @@
 // are pinned on the map (notes/marks.ts); closed, the map has none.
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
+import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CalendarDays } from "lucide-react";
-import { useEffect, useState } from "react";
+import { CalendarDays, Pizza } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { Disc } from "../ui/card/Disc";
 import { Header, size } from "../ui/Header";
 import { clock, readWeek } from "./around";
-import { placeText, timeText, type Listed } from "./events";
+import { Perks } from "./EventHits";
+import { PERKS, placeText, timeText, type Listed } from "./events";
 import { pinsOf } from "./locate";
 import { soon } from "./soon";
-import type { Week } from "./week";
+import { withPerk, type Week } from "./week";
 
 /** Later events shown at first and added by each tap on Show more. */
 const ROWS = 30;
 
 export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; onClose: () => void; onOpen: (e: Listed) => void }) {
-  const [week, setWeek] = useState<Week | "failed" | null>(null), [more, setMore] = useState(ROWS), now = clock();
+  const [all, setWeek] = useState<Week | "failed" | null>(null), [more, setMore] = useState(ROWS), [food, setFood] = useState(false), now = clock();
+  const fed = useMemo(() => (all && all !== "failed" ? withPerk(all, "food", clock()) : null), [all]), week = food ? fed : all;
   useEffect(() => {
     let on = true;
     void readWeek().then((w) => on && setWeek(w ?? "failed"));
@@ -36,6 +40,7 @@ export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; 
   return (
     <VStack gap={4}>
       <Header title="What’s on" sub="Public events by clubs and the university" share={cardQuery({ card: "list", id: "events" })} onClose={onClose} />
+      {fed && Object.values(fed).some((es) => es.length) && <HStack><ToggleButton size={size} label={PERKS.food} icon={<Pizza size={18} />} isPressed={food} onPressedChange={(on) => (setFood(on), setMore(ROWS))} /></HStack>}
       {!week ? <Text color="secondary" data-peek="open">Loading…</Text>
         : !shown.length ? <Text color="secondary" data-peek="open">{week === "failed" ? "Events could not be loaded. Try again later." : "Nothing is listed yet."}</Text>
         : shown.map(([title, es], i) => (
@@ -44,7 +49,7 @@ export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; 
             <List density="compact" edge="flush">
               {es.slice(0, title === "Later" ? more : undefined).map((e, j) => (
                 <ListItem key={`${e.feed}/${e.start}/${e.title}`} data-peek={i === 0 && j === Math.min(2, es.length - 1) ? "open" : undefined} label={e.title}
-                  description={`${timeText(e, now)} · ${placeText(e)}`} startContent={<Disc icon={CalendarDays} hue="pink" />} onClick={() => onOpen(e)} />
+                  description={`${timeText(e, now)} · ${placeText(e)}`} startContent={<Disc icon={CalendarDays} hue="pink" />} endContent={<Perks of={e.perks} />} onClick={() => onOpen(e)} />
               ))}
             </List>
             {title === "Later" && es.length > more && <Button size={size} label={`Show more (${es.length - more})`} onClick={() => setMore(more + ROWS)} />}

@@ -105,9 +105,9 @@ export function App() {
   const [comeBack, forget] = useCameFrom(s, !!s.route, course || picked || person || pulse || degree || listing || near || parkTo ? { course, picked, person, pulse, hour, degree, listing, near, parkTo } : null,
     (c) => (setCourse(c?.course ?? null), setPicked(c?.picked ?? null), setPerson(c?.person ?? null), setPulse(!!c?.pulse), c?.pulse && busy.pick(c.hour), setDegree(c?.degree ?? null), setDates(c?.listing ?? null), setNear(c?.near ?? null), setParkTo(c?.parkTo ?? null)));
   /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
-  const [numbers, setNumbers] = useState(false);
+  const [numbers, setNumbers] = useState<boolean | "teaching">(false);
   useEffect(() => setNumbers(false), [s.place, s.building?.id, !s.route, s.shown]);
-  useEffect(() => { if (new URLSearchParams(location.search).has(NUMBERS)) setNumbers(true); }, []);
+  useEffect(() => { const at = new URLSearchParams(location.search).get(NUMBERS); if (at !== null) setNumbers(at === "teaching" ? at : true); }, []);
   /** The card or list the page's link opens (camera/cardLink.ts), until it is open or something else is; lost: what to say where it opens none. */
   const [due, setDue] = useState(() => readCard(location.search)), dueNow = useRef(due), [lost, setLost] = useState<Miss | null>(null);
   dueNow.current = due;
@@ -133,7 +133,7 @@ export function App() {
   };
   // a place opened by any tap; one picked in search is noted already, and one under Directions is the route's
   useEffect(() => { if (s.place && !dirTo)notePlace(s.place, noteLooked); }, [s.place && spotKey(s.place)]);
-  const onNumbers = () => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null), setDirTo(null), setNumbers(true));
+  const onNumbers = (at: true | "teaching" = true) => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null), setDirTo(null), setNumbers(at));
   const onList = (l: typeof listing) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates(l));
   /** What's on, from its button among the map's controls or from search. */
   const onEvents = () => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("events"));
@@ -209,11 +209,11 @@ export function App() {
     : dates && "book" in dates ? <BookPanel find={dates.book} onFind={(book) => setDates({ book })} onClose={() => setDates(null)} />
     : dates && "courses" in dates ? <CoursesPanel at={dates.courses} onAt={(courses) => setDates({ courses })} onCourse={setCourse} onPrograms={(from) => setDates({ programs: { kind: null }, from })} onClose={() => setDates(null)} />
     : dates && "staff" in dates ? <DirectoryPanel at={dates.staff} onAt={(staff) => setDates({ staff })} onPerson={setPerson} onClose={() => setDates(null)} />
-    : dates && "club" in dates ? <ClubsPanel find={dates.club} kind={dates.kind} onAt={(club, kind) => setDates({ club, kind })} routed={!!s.route} onClose={() => setDates(null)} />
+    : dates && "club" in dates ? <ClubsPanel find={dates.club} kind={dates.kind} onAt={(club, kind) => setDates({ club, kind })} onEvent={setPicked} routed={!!s.route} onClose={() => setDates(null)} />
     : dates && "programs" in dates ? <ProgramsPanel at={dates.programs} onAt={(programs) => setDates({ ...dates, programs })} onDegree={setDegree} onBack={dates.from && (() => setDates({ courses: dates.from! }))} onClose={() => setDates(null)} />
     : dates && "awards" in dates ? <AwardsPanel key={dates.award?.id ?? dates.awards} find={dates.awards} pick={dates.picked} award={dates.award} onDates={() => setDates({ kind: "awards" })} onClose={() => setDates(null)} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />
-    : numbers ? <NumbersPanel onClose={() => setNumbers(false)} />
+    : numbers ? <NumbersPanel key={`${numbers}`} teaching={numbers === "teaching"} onClose={() => setNumbers(false)} />
     : lost ? <Header {...lost} onClose={() => setLost(null)} />
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} onReturn={comeBack} />
     : s.route && edit ? <DirectionsPanel edit={edit} to={s.route.to} onBack={() => setEdit(null)} onStart={editRoute} />
@@ -303,7 +303,7 @@ export function App() {
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} onTyped={setTyped} clear={clearQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onNumbers={onNumbers} onCourse={(c) => (setPulse(false), setDegree(null), setNumbers(false), setPerson(null), setDates(null), setDirTo(null), setCourse(c))}
+        <SearchBar s={s} onTyped={setTyped} clear={clearQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onNumbers={onNumbers} onTeaching={() => onNumbers("teaching")} onCourse={(c) => (setPulse(false), setDegree(null), setNumbers(false), setPerson(null), setDates(null), setDirTo(null), setCourse(c))}
           onEvent={(e) => (setCourse(null), setDegree(null), setNumbers(false), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setPicked(e))}
           onPerson={(p) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPulse(false), setDates(null), setDirTo(null), setPerson(p))}
           onPulse={onPulse}

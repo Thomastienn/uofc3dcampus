@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import { libraryHours } from "../../../libraryhours/live.ts";
+import type { Places } from "../../../map/places/places.ts";
 import { ui, type PoiRef } from "../../../ui/store.ts";
 import type { Facts } from "../facts.ts";
 import { PLACES, type Dining, type Schedule } from "./dining.ts";
@@ -90,4 +92,16 @@ test("a spot in TFDL goes by the library's own hours once they are in, not the p
   await new Promise<void>((done) => { const stop = libraryHours.subscribe(() => (setTimeout(() => stop()), done())); });
   const o = openAt(desk, night);
   assert.deepEqual([o.state, campusIso(o.until!).slice(5, 16), o.building, o.live?.name], ["open", "12-15T00:00", true, "TFDL Building Hours"]);
+});
+
+test("a place goes by the hours its own page prints, before its building's, and is closed when the building is", () => {
+  hours(false);
+  const { service, name } = (JSON.parse(readFileSync(new URL("../../../../../data/places.json", import.meta.url), "utf8")) as Places).places.find((p) => p.id === "campus-food-bank-mh")!;
+  const bank: PoiRef = { kind: "service", name, sub: "", x: 0, z: 0, floorId: "MSC/2", placeId: "campus-food-bank-mh", service: { ...service!, hours: "Mo,Tu,Th,Fr 10:00-16:00; We 10:00-18:00; Sa 10:00-14:00" } };
+  const at = (t: string) => { const s = openAt(bank, fromCampusIso(t)); return [s.state, s.until && campusIso(s.until), !!s.page]; };
+  assert.deepEqual(at("2026-12-14T12:00"), ["open", "2026-12-14T16:00", true]);
+  assert.deepEqual(at("2026-12-16T17:00"), ["open", "2026-12-16T18:00", true], "Wednesdays are longer");
+  assert.deepEqual(at("2026-12-14T17:00"), ["closed", "2026-12-15T10:00", true], "while its building is still open");
+  assert.equal(at("2026-12-20T12:00")[2], false, "the page does not name Sunday: only the building's hours are known");
+  assert.ok(service!.hours, "the data has hours");
 });

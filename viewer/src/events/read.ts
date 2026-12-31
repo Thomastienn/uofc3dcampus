@@ -1,6 +1,9 @@
-// Reads a public events feed (feeds.ts): an iCalendar file, or The Events Calendar's (a WordPress plugin) JSON. Only
-// events and places are kept, never people: organizers, attendees, emails and descriptions are dropped. Pure.
+// Reads a public events feed (feeds.ts): an iCalendar file, The Events Calendar's (a WordPress plugin) JSON, or that of
+// the clubs' portal, ClubHub. Only events and places are kept, never people: organizers, attendees, emails and descriptions are dropped. Pure.
 // The performing arts season is a web page: shows.ts.
+
+/** What an event gives those who come, by the boxes its host ticked. No source says what kind of credit "Credit" is. */
+export type Perk = "food" | "stuff" | "credit";
 
 /** One event on one date. start, end: ms since 1970. allDay: no clock times; end is then the midnight after its last day. */
 export interface CampusEvent {
@@ -20,6 +23,8 @@ export interface CampusEvent {
   url: string;
   /** The feed's categories, for search: "Workshop", "Arts", "Off-Campus". */
   tags: string[];
+  /** Only from a feed that states them, never guessed from a title or description; absent when it states none. */
+  perks?: Perk[];
 }
 
 /** When to stop listing an event. With no end given it stays 2 hours, about as long as a show; that guess is never shown. */
@@ -83,6 +88,8 @@ export function readIcs(text: string, host: string): CampusEvent[] {
   });
 }
 
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+
 /** What is read of an event in The Events Calendar's JSON; every field may be missing or odd. */
 interface TribeEvent { title?: unknown; url?: unknown; utc_start_date?: unknown; utc_end_date?: unknown; all_day?: unknown; is_virtual?: unknown; venue?: { venue?: unknown } | unknown[]; categories?: { name?: unknown }[] }
 
@@ -90,7 +97,7 @@ interface TribeEvent { title?: unknown; url?: unknown; utc_start_date?: unknown;
 export function readTribe(text: string, host: string): CampusEvent[] {
   const { events } = JSON.parse(text) as { events?: TribeEvent[] };
   if (!Array.isArray(events)) throw new Error("no events list");
-  const s = (v: unknown) => (typeof v === "string" ? v : ""), utc = (v: unknown) => Date.parse(`${s(v).replace(" ", "T")}Z`);
+  const s = str, utc = (v: unknown) => Date.parse(`${s(v).replace(" ", "T")}Z`);
   return events.flatMap((e) => {
     const title = plain(s(e.title), 200), start = utc(e.utc_start_date), last = utc(e.utc_end_date);
     if (!title || !(last >= start)) return [];
@@ -98,4 +105,29 @@ export function readTribe(text: string, host: string): CampusEvent[] {
     // an all-day event ends at 23:59:59 here
     return [{ title, host, start, end: e.all_day === true ? last + 1000 : last, ...(e.all_day === true && { allDay: true as const }), place, url: web(s(e.url)), tags: (e.categories ?? []).map((c) => plain(s(c.name), 80)).filter(Boolean) }];
   });
+}
+
+/** What is read of an event in ClubHub's JSON; every field may be missing or odd. */
+interface HubEvent { id?: unknown; name?: unknown; organizationName?: unknown; organizationNames?: unknown; location?: unknown; startsOn?: unknown; endsOn?: unknown; theme?: unknown; categoryNames?: unknown; benefitNames?: unknown; status?: unknown; visibility?: unknown }
+const PERKS = new Map<unknown, Perk>([["Free Food", "food"], ["Free Stuff", "stuff"], ["Credit", "credit"]]);
+
+/** The approved, public events of ClubHub's JSON; throws when it is not that or none reads. */
+export function readHub(text: string, host: string): CampusEvent[] {
+  const { value } = JSON.parse(text) as { value?: HubEvent[] };
+  if (!Array.isArray(value)) throw new Error("no events list");
+  const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+  const events = value.flatMap((e) => {
+    const title = plain(str(e.name), 200), start = Date.parse(str(e.startsOn)), end = Date.parse(str(e.endsOn));
+    if (!title || e.status !== "Approved" || e.visibility !== "Public" || !(end >= start)) return [];
+    const perks = list(e.benefitNames).flatMap((b) => PERKS.get(b) ?? []);
+    return [{
+      title,
+      // held by several clubs: the first, as its calendar file gives it, so links shared before still name it
+      host: plain(str(list(e.organizationNames)[0]) || str(e.organizationName), 120) || host, start, end, place: placeOf(str(e.location)),
+      url: /^\d+$/.test(str(e.id)) ? `https://suuofc.campuslabs.ca/engage/event/${e.id}` : "",
+      tags: [...new Set([e.theme, ...list(e.categoryNames)].map((t) => plain(str(t), 80)).filter(Boolean))], ...(perks.length && { perks }),
+    }];
+  });
+  if (!events.length) throw new Error("no events in the list");
+  return events;
 }

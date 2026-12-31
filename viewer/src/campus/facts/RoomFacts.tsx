@@ -9,6 +9,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { Accessibility, Armchair, BookOpen, Briefcase, Camera, Check, CircleHelp, ClipboardList, ExternalLink, FlaskConical, Hammer, Info, Lamp, LayoutGrid, MessagesSquare, Monitor, Music, Palette, Presentation, Projector, Sofa, Users, X, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DropInTimes } from "../../recreation/DropIns";
+import { holdsSay } from "../../map/places/places";
 import { bookedAt, examRoom, SEATING } from "../../recreation/exams";
 import { useRecreation } from "../../recreation/live";
 import { dropInPlace, dropIns } from "../../recreation/sessions";
@@ -47,8 +48,16 @@ const Fact = ({ icon: Icon, bold }: { icon: LucideIcon; bold: string }) => (
 /** All there is to know before picking a button: open or closed, what the room is, how many it fits. */
 export function PlaceFacts({ place }: { place: Spot }) {
   const now = routeClock(), f = useFacts("kind" in place ? null : place), type = f && typeLabel(f), seats = f && capacity(f);
+  const holds = "kind" in place && place.holds && holdsSay(place.holds);
   return <>
     <PlaceHours place={place} at={now} />
+    {holds && (
+      <VStack gap={0}>
+        <Fact icon={Users} bold={holds.most} />
+        <Text hasTabularNumbers>{holds.each}</Text>
+        <Text type="supporting" color="secondary">{holds.from}</Text>
+      </VStack>
+    )}
     {(type || seats) && (
       <HStack gap={4} wrap="wrap">
         {type && <Fact icon={ICONS.find(([re]) => re.test(type))?.[1] ?? LayoutGrid} bold={type} />}

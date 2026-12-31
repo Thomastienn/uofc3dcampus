@@ -13,4 +13,4 @@ No. A class's server is made for one term and mostly left after it, and no publi
 
 A field on the course card for students to paste an invite was built and taken out the same day: the owner does not want lists filled by hand.
 
-The Students' Union's club site bars `/engage/api/` to robots: do not read it. Single club pages are allowed.
+The Students' Union's club site bars `/engage/api/` to robots. Only its lists of clubs and events are read from there (owner's decision, 2026-12-30). Single club pages are allowed.
