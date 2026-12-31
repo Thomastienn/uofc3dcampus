@@ -12,7 +12,8 @@ float lifeNoLawn(vec3 raw) {
 // the colour of the lawn at p without its leaves: green gone to straw by the season, first where it is dry
 vec3 lifeSward(vec2 p, float green) {
   float big = 0.6 * lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 43.0).r + 0.4 * lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 17.0).g;
-  vec3 c = mix(vec3(0.057, 0.108, 0.025), vec3(0.12, 0.146, 0.046), smoothstep(0.3, 0.75, big));
+  // a lawn measures (0.06, 0.08, 0.028) (USGS splib05a): with less blue than that it goes mustard under a low sun
+  vec3 c = mix(vec3(0.06, 0.108, 0.033), vec3(0.113, 0.146, 0.052), smoothstep(0.3, 0.75, big));
   return mix(c, vec3(0.38, 0.33, 0.17), pow(1.0 - green, 1.3 - 0.6 * big));
 }
 // c with leaves and swells at p, t the ground's slope; k 1 near the eye to 0 far off, px: m a pixel
