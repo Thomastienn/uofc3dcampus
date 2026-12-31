@@ -14,15 +14,32 @@ const CLEAR = 0.006, THICK = 0.05, EDGE = 0.02;
 const CRISP = 3, TAPS = 16;
 
 const DECL = `uniform highp sampler2D tRest; // the depth of all but what moves about
-uniform vec3 sunView, sunSpot; // toward the sun; its place on screen and how strong its shafts are
+uniform vec3 sunView, sunUp, sunSpot; // toward the sun and straight up; its place on screen and how strong its shafts are
 uniform float sunShade, sunHigh; // how dark its shadows are; the sine of its height
+/** A blade of grass near the eye, z from it: the occlusion's depth leaves it out, and has the ground close behind. It takes no shadow
+ *  here: as thick as a wall to the ray, blades made each other dark specks on the lawn. */
+bool sunGrass(vec2 at, float d, float z) {
+  if (z < -45.0) return false;
+  float ground = getDepth(at);
+  vec3 over = getViewPosition(at, d) - getViewPosition(at, ground);
+  return ground < 0.9995 * d && over.z < 2.5 && abs(dot(over, sunUp)) < 0.3;
+}
 /** The sun's ray from this pixel, over the picture pixel by pixel. Depth runs straight along it, as reversed depth does on screen. */
 float sunBlocked(vec2 at) {
   float d0 = textureLod(tRest, at, 0.0).r;
   // a wall turned from the sun has none to lose, and one it only grazes shows blots; the ground, however low the sun, takes its shadows.
   // Leaves, which the occlusion's depth leaves out, are lit from any side and through
-  float lit = getDepth(at) == d0 ? smoothstep(0.25, 0.55, dot(computeNormalFromDepth(at), sunView) / max(sunHigh, 0.1)) : 0.6;
+  float lit = 0.6;
+  bool level = false;
+  if (getDepth(at) == d0) {
+    vec3 n = computeNormalFromDepth(at);
+    lit = smoothstep(0.25, 0.55, dot(n, sunView) / max(sunHigh, 0.1));
+    level = dot(n, sunUp) > 0.7;
+  }
   vec3 p = getViewPosition(at, d0);
+  if (sunGrass(at, d0, p.z)) return 0.0;
+  // on the ground what is lower than this throws none: the edge of one paving on the next is a line there, grass along it a row of specks
+  float low = 0.25 * max(1.0, -p.z / 40.0);
   lit *= 1.0 - smoothstep(600.0, 1600.0, -p.z); // land seen edge on, far off, would shade itself
   if (lit <= 0.0) return 0.0;
   vec4 c = cameraProjectionMatrix * vec4(p - sunView * p.z * 0.5, 1.0);
@@ -44,6 +61,7 @@ float sunBlocked(vec2 at) {
     float da = texelFetch(tRest, ivec2((vec2(clamp(a, ivec2(0), last)) + 0.5) * shares), 0).r, db = texelFetch(tRest, ivec2((vec2(clamp(a + side, ivec2(0), last)) + 0.5) * shares), 0).r;
     float d = abs(da - db) > ${EDGE} * max(da, db) ? (part < 0.5 ? da : db) : mix(da, db, part);
     float over = (d - d0 - way.z * n) / d0 - ${CLEAR};
+    if (level && over > -${CLEAR} && dot(getViewPosition(q / resolution, d) - p, sunUp) < low) continue;
     float miss = (over < 0.0 ? -over / ${CLEAR} : over / ${THICK}) + 0.75 * max(0.0, float(i - ${STEPS - FADE}) / ${FADE + 1}.0);
     if (i <= ${HARD}) hard = min(hard, miss);
     else off[i & 3] = min(off[i & 3], miss);
@@ -63,7 +81,7 @@ float sunShafts(vec2 at, float jitter) {
 
 /** Has the occlusion material write the sun's shadow in green and one less its shafts in blue. Returns what to call before it draws. */
 export function sunTrace(m: THREE.ShaderMaterial) {
-  const uniforms = { tRest: { value: null as THREE.Texture | null }, sunView: { value: new THREE.Vector3() }, sunSpot: { value: new THREE.Vector3() }, sunShade: { value: 0 }, sunHigh: { value: 1 } };
+  const uniforms = { tRest: { value: null as THREE.Texture | null }, sunView: { value: new THREE.Vector3() }, sunUp: { value: new THREE.Vector3() }, sunSpot: { value: new THREE.Vector3() }, sunShade: { value: 0 }, sunHigh: { value: 1 } };
   Object.assign(m.uniforms, uniforms);
   // the occlusion skips what it takes for sky, which leaves and bare trunks before the sky are to it: the sun does not
   m.fragmentShader = m.fragmentShader.replace("void main() {", `${DECL}\nvoid main() {
@@ -79,6 +97,7 @@ export function sunTrace(m: THREE.ShaderMaterial) {
     uniforms.sunShade.value = outdoors ? grade.cfSunShade.value : 0;
     uniforms.sunHigh.value = grade.cfSunFrom.value.y;
     uniforms.sunView.value.copy(grade.cfSunFrom.value).transformDirection(camera.matrixWorldInverse);
+    uniforms.sunUp.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
     at.copy(grade.cfSunAt.value).transformDirection(camera.matrixWorldInverse);
     const ahead = -at.z, e = camera.projectionMatrix.elements, x = (at.x * e[0]) / Math.max(ahead, 1e-3), y = (at.y * e[5]) / Math.max(ahead, 1e-3);
     const off = Math.max(Math.abs(x), Math.abs(y)); // 1 at the edge of the screen

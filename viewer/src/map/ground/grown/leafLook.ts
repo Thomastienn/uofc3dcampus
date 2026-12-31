@@ -65,7 +65,7 @@ export function leafMaterial(sheet: THREE.Texture) {
         vec3 lit = RECIPROCAL_PI * sun.color * material.diffuseColor;
         light.directDiffuse += saturate(nl) * lit;
         // light through the leaf: from behind it, and strongest looking at the sun
-        light.directDiffuse += leafThrough * lit * vec3(1.15, 1.2, 0.55) * (0.4 * clamp(0.4 - 0.6 * nl, 0.0, 1.0) + 0.3 * pow(saturate(-dot(view, sun.direction)), 3.0));
+        light.directDiffuse += leafThrough * lit * vec3(1.0, 1.1, 0.6) *(0.4 * clamp(0.4 - 0.6 * nl, 0.0, 1.0) + 0.3 * pow(saturate(-dot(view, sun.direction)), 3.0));
         // and what the leaves above let through, where the shadow map says none
         light.directDiffuse += 0.15 * leafThrough * RECIPROCAL_PI * directionalLights[0].color * material.diffuseColor * vec3(1.05, 1.2, 0.5);
       }
@@ -90,7 +90,7 @@ export function leafMaterial(sheet: THREE.Texture) {
       vec3 leaf = vTint.rgb * vTint.rgb;
       if (leaf.r > leaf.g && fruit < 0.5) leaf = leaf * vec3(1.2, 1.35, 1.4) + 0.008;
       float g = dot(leaf, vec3(0.2126, 0.7152, 0.0722));
-      leaf = mix(vec3(g), leaf, needle > 0.5 ? 0.65 : 0.72) * (needle > 0.5 ? 0.98 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.12, 1.05, 0.9), vTreeSeed);
+      leaf = mix(vec3(g), leaf, needle > 0.5 ? 0.65 : 0.6) * (needle > 0.5 ? 0.98 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.12, 1.05, 0.9), vTreeSeed);
       if (vTint.g >= vTint.r) leaf *= vPhoto;
       leaf *= mix(vec3(0.92, 0.97, 1.0), vec3(1.12, 1.04, 0.8), own); // no two leaves the same green
       float n = lifeN(vLifeW.xz * 0.12 + vLifeW.y * 0.05).r;

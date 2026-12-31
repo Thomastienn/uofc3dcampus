@@ -30,9 +30,13 @@ const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
 const on = satUniforms.cfSatFilm;
 export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() }, cfMist: { value: 0 }, cfSunAt: { value: new THREE.Vector3(0, 1, 0) },
   // for frame/sunTrace.ts: where the shadows come from, how dark the sun's own are, and how strong its shafts
-  cfSunFrom: { value: new THREE.Vector3(0, 1, 0) }, cfSunShade: { value: 0 }, cfShafts: { value: 0 }, cfDark: { value: 0 } };
+  cfSunFrom: { value: new THREE.Vector3(0, 1, 0) }, cfSunShade: { value: 0 }, cfShafts: { value: 0 }, cfDark: { value: 0 },
+  cfAir: { value: new THREE.Vector3(1, 1, 1) } }; // the horizon's haze over the app's, for skyDome.ts too
 
-const DECL = `uniform float cfGrade, cfMist, cfDark; uniform vec3 cfSunAt; // cfDark: 1 by night
+/** Haze under a high sun is blue and darker than the clouds: near white, the far land ends in a bank of fog. As the screen's colours, which three mixes fog in. */
+const AIR = [0.86, 0.905, 0.945];
+
+const DECL = `uniform float cfGrade, cfMist, cfDark; uniform vec3 cfSunAt, cfAir; // cfDark: 1 by night
 uniform vec3 cfSunK, cfSkyE, cfBounceE; // over the app's sun; irradiance from above and from below
 /** The aerial has its own shade in it, lit by blue sky alone: dark blue there is paving or, soft, grass, in our shade already. */
 vec3 cfUnshade(vec3 c, float soft) {
@@ -53,7 +57,7 @@ vec3 cfLook(vec3 c) {
  *  Past some 12 km it is the horizon's own colour. */
 vec3 cfThrough(vec3 c, vec3 sky, float d) {
   vec3 left = exp(-d * vec3(6.5e-5, 9.5e-5, 1.5e-4));
-  return c * left + sky * mix(vec3(0.72, 0.86, 1.04), vec3(1.0), smoothstep(3000.0, 12000.0, d)) * (1.0 - left);
+  return c * left + sky * mix(vec3(0.72, 0.86, 1.04), cfAir, smoothstep(3000.0, 12000.0, d)) * (1.0 - left);
 }`;
 
 /** Where the lit colour is whole: before the map modes paint over it (campus/modes/zoneShader.ts), so legend colours stay true. */
@@ -93,7 +97,7 @@ export function grade() {
         .replace("#include <fog_fragment>", `#ifdef USE_FOG
           float cfHaze = smoothstep(fogNear, fogFar, vFogDepth);
           if (cfGrade > 0.5) gl_FragColor.rgb = cfThrough(gl_FragColor.rgb, fogColor, vFogDepth); // contrast and colour go from the first kilometre on: the eye reads size by it
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, cfGrade > 0.5 ? cfHaze * cfHaze * cfHaze * mix(0.72, 1.0, smoothstep(150.0, 500.0, cameraPosition.y)) : cfHaze);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, cfGrade > 0.5 ? fogColor * cfAir : fogColor, cfGrade > 0.5 ? max(cfHaze * cfHaze * cfHaze * mix(0.72, 1.0, smoothstep(150.0, 500.0, cameraPosition.y)), smoothstep(5000.0, 16000.0, vFogDepth)) : cfHaze); // the land's edge is the sky's own colour
           if (cfGrade > 0.5 && cfMist > 0.0) { // a low sun lights the air: more of it toward the sun, and near the ground
             vec3 cfTo = vLifeW - cameraPosition; float cfD = length(cfTo), cfAt = max(dot(cfTo / cfD, cfSunAt), 0.0);
             float cfAir = cfMist * (1.0 - exp(-cfD / 1500.0)) * (0.35 + 0.65 * pow(cfAt, 3.0)) * exp(-max(vLifeW.y, 0.0) / 90.0);
@@ -121,6 +125,7 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   u.cfDark.value = Math.min(1, Math.max(0, (-2 - e) / 6));
   u.cfShafts.value = (0.35 + 0.35 * low) * Math.min(1, Math.max(0, (38 - e) / 14)) *Math.min(1, Math.max(0, (e + 1) / 3)) * (1 - o.grey);
   u.cfMist.value = 0.75 * low * Math.min(1, Math.max(0, (e + 1) / 4)) * (1 - o.grey);
+  u.cfAir.value.fromArray(AIR.map((v) => 1 - (1 - v) * (1 - low) * (1 - o.grey)));
   u.cfSunAt.value.set(real.x, real.y, real.z);
   u.cfSunK.value.fromArray(sunE.map((v, i) => (app[i] > 0 ? v / app[i] : 1)));
   u.cfSkyE.value.fromArray(skyE);

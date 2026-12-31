@@ -183,3 +183,5 @@ toy-houses ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-1
 toy-walk ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-120,40,18,8,60 the same up close: leaves in solid lumps, lawns like felt past 15 m, shrubs over the ground; leaves let sky through and grass has tufts all the way
 toy-low-sun ?shot&quality=high&off=labels&time=20:15&date=07-15&weather=20#cam=-160,20,18,3,300 a low sun hardly lit the lawns: sun and shade tell apart at a glance
 toy-campus ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=60,0,330,25,20 the same: thin crowns, black on one side
+pool ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-61,73,16,8,200 the campus pool was a flat white shape: dark water that mirrors the sky in its ripples
+pool-above ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-66,73,60,35,20 the same from above: dark, no white

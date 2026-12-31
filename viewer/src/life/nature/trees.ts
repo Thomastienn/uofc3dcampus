@@ -11,7 +11,7 @@ import { SPRAY_GLSL, sprayTexture } from "../../map/ground/instancing/foliage";
 import { satUniforms } from "../../map/ground/satellite";
 import { autumn, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
-import { GONE, grownU } from "../../map/ground/grown/band";
+import { DITHER, GONE, grownU } from "../../map/ground/grown/band";
 
 /** Season edits on (1, not very low and a season to show) or off; sway on (1 once animated) or off; wind time, s. */
 const onU = { value: 0 }, swayU = { value: 0 }, timeU = { value: 0 };
@@ -107,7 +107,7 @@ export function trees(st: Stage) {
             #endif
             ${SWAY}
           }`);
-      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL, `#ifdef TREE_GROWN\nvarying float vGone;\nvarying vec3 vPhoto;\n#endif`);
+      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL, `#ifdef TREE_GROWN\n${DITHER}\nvarying float vGone;\nvarying vec3 vPhoto;\n#endif`);
       // High: a tree near the eye is a grown one (map/ground/grown/), and this crown fades in behind it
       s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n#ifdef TREE_GROWN\nif (vGone < 1.0 && lifeTileHash(floor(vec2(vTreeP.x + 2.0 * vTreeP.y, vTreeP.z - 1.4 * vTreeP.y) * 2.3)) >= vGone) discard;\n#endif");
       afterNormal(s, `
@@ -127,7 +127,11 @@ export function trees(st: Stage) {
         #ifdef TREE_DROP
           twig = cut.z > 0.5 && vTreeNeedle < 0.5;
         #endif
-        off = cut.x < 0.5;
+        #ifdef TREE_GROWN
+          off = !hull && min(cut.x, 1.0) <= grownDither(); // leaves smaller than a pixel cover a part of it: cut at a half they are flat chunks
+        #else
+          off = cut.x < 0.5;
+        #endif
         if (off && !twig) discard;
         tone = cut.y;
         normal = normalize(vNormal);
@@ -189,7 +193,10 @@ export function trees(st: Stage) {
       #endif
       // from afar a crown's boughs run together: at full strength they are black and lime specks
       #ifdef TREE_GROWN
-        leafShade = mix(leafShade, 0.85, 0.6 * smoothstep(120.0, 700.0, distance(cameraPosition, vLifeW)));
+        // and most of the leaves one sees from there lie in the shade of others, which the cards are too few to cast: darker and duller than lawn
+        float away = smoothstep(120.0, 700.0, distance(cameraPosition, vLifeW));
+        leafShade = mix(leafShade, 0.85, 0.6 * away) * mix(1.0, 0.72, away);
+        if (lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), 0.25 * away * (1.0 - lifeGold));
       #endif
       diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth
       #ifdef TREE_GROWN

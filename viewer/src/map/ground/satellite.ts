@@ -124,13 +124,17 @@ vec3 cfRoofSat(vec3 c) {
   float k = cfSatRoof * cfSatCoreOn * cfSatEdge(uv) * step(0.5 * length(f), abs(f.y));
   if (k <= 0.0) return c;
   vec3 a = texture2D(cfSatCore, uv).rgb;
-  // up close the photo's own shadows and tree smudges read as stains: only the roof's colour stays, over ~13 m, greyed where trees tint it
-  float near = 1.0 - smoothstep(150.0, 450.0, distance(cameraPosition, vLifeW));
+  // up close the photo's own shadows and tree smudges read as stains: only the roof's colour stays, over ~13 m, greyed where trees tint it,
+  // and of what lies on it (seams, patches, drains) as much light and dark as a roof has by itself
+  float far = distance(cameraPosition, vLifeW), near = 1.0 - smoothstep(150.0, 450.0, far);
   if (near > 0.0) {
+    const vec3 L = vec3(0.2126, 0.7152, 0.0722);
     vec3 soft = textureLod(cfSatCore, uv, 5.0).rgb;
+    float own = clamp(dot(a, L) / max(dot(soft, L), 0.02), 0.84, 1.25); // no darker: that is a tree's shade
 #ifndef CF_ROOF_GREEN // modelLook.ts: a planted roof is green by itself
-    soft = mix(soft, vec3(dot(soft, vec3(0.2126, 0.7152, 0.0722))), smoothstep(0.0, 0.02, soft.g - max(soft.r, soft.b)));
+    soft = mix(soft, vec3(dot(soft, L)) / WHITE, smoothstep(0.0, 0.02, soft.g - max(soft.r, soft.b)));
 #endif
+    if (cfSatFilm > 0.5) soft *= mix(1.0, own, smoothstep(40.0, 260.0, far));
     a = mix(a, soft, near);
   }
   cfRoofAerial = vec4(cfSatLit(a), k);
