@@ -16,7 +16,7 @@ import { Fold } from "../../ui/card/Fold";
 import { size } from "../../ui/Header";
 import type { UIState } from "../../ui/store";
 import type { Facts } from "../facts/facts";
-import { MORE } from "../facts/OsmDetails";
+import { MORE } from "../facts/hints";
 import { readOn } from "../facts/sources";
 import { setYear, THIS_YEAR } from "./past";
 import { play } from "./play";

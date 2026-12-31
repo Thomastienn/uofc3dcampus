@@ -8,6 +8,8 @@ const upper = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
 const LINE = 38;
 export const fits = (title: string, hint: string) => title.length + hint.length <= LINE;
 
+/** A card's line for the rest: its hint names what is in it. */
+export const MORE = "More";
 /** As many of the parts, the most useful first, as fit, with how many more there are where that fits too: "1 projector, 5 more". */
 export function fit(title: string, parts: string[]): string | undefined {
   for (let n = parts.length; n; n--) {

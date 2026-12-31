@@ -11,15 +11,13 @@ import { groupsOf, quoteOf } from "../../findings/found";
 import { foundAt, inHand, useFound } from "../../findings/useFound";
 import { Fact, Fold } from "../../ui/card/Fold";
 import { ui, type Spot } from "../../ui/store";
-import { fit, fits } from "./hints";
+import { fit, fits, MORE } from "./hints";
 import { changingTable, contacts, details, factOf, offer, wheelchair } from "./osmFacts";
 import { PlaceSources } from "./PlaceSources";
 import { lower } from "./roomFacts";
 
 /** Ways to reach a place that its card shows at once: the first are its phone and its website. */
 const REACH = 2;
-/** A card's section for the rest: its hint names what is in it. */
-export const MORE = "More";
 
 const Links = ({ to }: { to: [label: string, href: string][] }) => (
   <HStack gap={3} wrap="wrap">

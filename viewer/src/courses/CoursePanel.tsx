@@ -1,7 +1,7 @@
 // A course's card, in the order a student asks: when its sections meet in the terms not over, with their seats and teachers
 // (Sections.tsx); then, a line each, what it needs first, the next deadline, its outlines (outline/), the courses that name it, its PASS
-// study sessions (pass/); and under one last line what the calendar says of it, past terms and usual times (where.ts) and
-// the sources. Directions go to a study session's room only: no source says which room a class is in (courses.ts).
+// study sessions (pass/); under More what the calendar says of it, past terms and usual times (where.ts); last the sources.
+// Directions go to a study session's room only: no source says which room a class is in (courses.ts).
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
@@ -15,12 +15,14 @@ import { cardQuery } from "../camera/cardLink";
 import { loadAcademic } from "../campus/facts/facts";
 import type { AcademicDates } from "../campus/facts/hours/academic";
 import { campusIso } from "../campus/facts/hours/hours";
+import { fit, MORE } from "../campus/facts/hints";
+import { lower } from "../campus/facts/roomFacts";
 import { Sources } from "../campus/facts/Sources";
 import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
 import { leftText, nearText } from "../dates/list";
 import { sceneDate } from "../life/clock";
 import { FindingGroups } from "../findings/FindingGroups";
-import { foundSources } from "../findings/found";
+import { foundSources, groupsOf } from "../findings/found";
 import { officeSources } from "../findings/OfficeLine";
 import { inHand, useFound } from "../findings/useFound";
 import { Fold } from "../ui/card/Fold";
@@ -174,7 +176,7 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
               <CourseOutlines key={`outlines ${term?.id}`} outlines={file!.outlines?.[number]} file={grading} subject={subject} number={number} term={term?.name} />
               {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
               {studyNow && study}
-              <Fold value="more" icon={Info} title="More about this course" hint={`${min === max ? min : `${min} to ${max}`} units`}>
+              <Fold value="more" icon={Info} title={MORE} hint={fit(MORE, [`${min === max ? min : `${min} to ${max}`} units`, ...(anti.length ? ["antirequisites"] : []), ...(term && before ? ["past terms"] : []), ...groupsOf(inHand(found), code).map((g) => lower(g.title))])}>
                 <VStack gap={3}>
                   {about.map((p, i) => <Text key={i}>{p}</Text>)}
                   {notes.map((r) => requirement(r))}
@@ -186,12 +188,12 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
                     {!studyNow && study}
                     {term && before && <Fold value="past" icon={History} title={usual.length ? "Past and usual times" : "Past terms"} hint={past ? `Last ${past.at(-1)}` : "No past term seen"}><VStack paddingBlock={2}>{runs}</VStack></Fold>}
                     <FindingGroups found={found} place={code} />
-                    {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, sections),
-                    ...(usual.length ? ix.credits.filter((c) => c.what.startsWith("Days and start times of past")).map((c) => ({ what: "Usual times", kind: "guess" as const, source: c.source, url: c.url, date: readOn(c.read!), note: whyUsual(usual) })) : []),
-                    ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : []), ...(study ? [passSource(pass!)] : []), ...outlineSources(ix, file!.outlines?.[number], grading, number, term?.name), ...foundSources(inHand(found), [code]), ...officeSources(offices, sections)]} />}
                   </CollapsibleGroup>
                 </VStack>
               </Fold>
+              {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, sections),
+                ...(usual.length ? ix.credits.filter((c) => c.what.startsWith("Days and start times of past")).map((c) => ({ what: "Usual times", kind: "guess" as const, source: c.source, url: c.url, date: readOn(c.read!), note: whyUsual(usual) })) : []),
+                ...(deadline ? dates!.credits.map((c) => ({ what: `Deadlines, ${term!.name}`, kind: "fact" as const, source: c.source, url: c.url, date: readOn(dates!.fetched) })) : []), ...(study ? [passSource(pass!)] : []), ...outlineSources(ix, file!.outlines?.[number], grading, number, term?.name), ...foundSources(inHand(found), [code]), ...officeSources(offices, sections)]} />}
             </CollapsibleGroup>
           </>
         )}
