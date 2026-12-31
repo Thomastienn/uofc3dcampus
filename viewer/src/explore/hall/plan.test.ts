@@ -6,7 +6,7 @@ import type { BuiltFloor } from "../../campus/scene";
 import { inside } from "../../geometry.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
 import { corners, height, well, within } from "../stairs/wells.ts";
-import { BASE, BASEMENT, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, hallCut, obstacles, overRail, reshape, setBackFloor, STAIR, STAIR_SPACE } from "./plan.ts";
+import { BASE, BASEMENT, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, hallCut, hallFromC, obstacles, overRail, reshape, setBackFloor, STAIR, STAIR_SPACE } from "./plan.ts";
 
 type P = [number, number];
 const segments = (...rings: P[][]) => rings.flatMap((r) => r.flatMap(([x, z], i) => [x, z, ...r[(i + 1) % r.length]]));
@@ -82,7 +82,7 @@ test("floor 02 of block C ends behind the stone wall, and at the rail where its 
   const ring: P[] = [[-126.43, -285.45], [-126.43, -281.84], [-147.94, -281.88], [-158.64, -281.94], [-158.64, -281.63], [-165, -281.65], [-165, -285.45]];
   const wall = [-158.74, -282.04, -147.94, -282.02], room = [-150, -285, -150, -290];
   const walls = Float32Array.from([...wall, ...room, ...segments(ring)]);
-  const f = setBackFloor({ walls, areas: [{ kind: "corridor", ring }] } as unknown as BuiltFloor, 8), lines = f.walls!, open: number[] = [];
+  const f = setBackFloor({ id: "ENC/F02", walls, areas: [{ kind: "corridor", ring }] } as unknown as BuiltFloor, 8), lines = f.walls!, open: number[] = [];
   for (let i = 0; i < lines.length; i += 4) {
     if (overRail(lines, i)) open.push(i);
     for (const k of [i, i + 2]) if (lines[k] > -157.6) assert.ok(lines[k + 1] < -282.399, "nothing in the hall");
@@ -93,4 +93,16 @@ test("floor 02 of block C ends behind the stone wall, and at the rail where its 
   const has = (x: number, z: number) => inside([x, z], f.areas![0].ring);
   assert.ok(has(-162, -281.7), "the link to the hall stays where it is");
   assert.ok(has(-150, -282.5) && !has(-150, -282.3) && !has(-140, -282.6));
+});
+
+test("floor 01 of block C keeps its openings to the court, and ends behind the stone wall by the pit", () => {
+  const outer = [-133.13, -282.07, -135.1, -282.07, -135.1, -282.39, -138.19, -282.41, -143.23, -281.86, -145.23, -281.86];
+  const { walls: w } = setBackFloor({ id: "ENC/F01", walls: Float32Array.from(outer) } as unknown as BuiltFloor, 0);
+  assert.deepEqual([...w!.slice(-4)], [...Float32Array.from(outer.slice(-4))]);
+  for (let i = 0; i < w!.length; i += 2) if (w![i] > -136.9) assert.ok(w![i + 1] < -282.69, "nothing in the hall");
+});
+
+test("block C's floor 02 draws the hall only while Engineering's is not there to", () => {
+  assert.ok(hallFromC(["ENC/F02"]) && hallFromC(["ENB/F02", "ENC/F02"]));
+  assert.ok(!hallFromC(["ENC/F02", "ENG/F02"]) && !hallFromC(["ENG/F02"]) && !hallFromC([]));
 });
