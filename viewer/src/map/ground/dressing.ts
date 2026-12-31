@@ -250,8 +250,8 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     const src = got[0][0].mat as THREE.MeshStandardMaterial;
     const treeMat = surface(new THREE.MeshLambertMaterial({ color: src.color, map: src.map, vertexColors: src.vertexColors, side: THREE.DoubleSide }));
     const copies = shown.map(({ x, z, h, want }): Copy => {
-      if (want === SHRUB) { // a dense crown whose trunk is under the ground
-        const kind = kinds.findIndex((v) => v.kind === BUSHY[+(hash(x, z) < 0.5)]), size = h / (CROWN * kinds[kind].h!);
+      if (want === SHRUB) { // a dense crown whose trunk and round underside are in the ground
+        const kind = kinds.findIndex((v) => v.kind === BUSHY[+(hash(x, z) < 0.5)]), size = (1.3 * h) / (CROWN * kinds[kind].h!);
         return { kind, off: 4, wide: 1.15 + 0.35 * hash(x, z, 4), x, y: st.y(x, z) + over(x, z, MAP_KINDS.grass.y) - (kinds[kind].h! * size - h), z, turn: hash(x, z, 1) * 6.28, size };
       }
       const v = pickTree(kinds, x, z, want);

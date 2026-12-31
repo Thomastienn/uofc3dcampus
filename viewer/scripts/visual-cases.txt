@@ -180,4 +180,6 @@ route-EDC01 ?quality=verylow&time=13:00&date=07-15&weather=20&from=EDC%20170D&to
 climb-KNB ?explore&place=KNB%20201Y&quality=low&time=13:00&date=07-15&weather=20 the floor before the stair up was a hole over the landing below, and W at its foot led back up; the floor goes on in front of the first flight
 toy-far ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,50,1300,30,0 looked like a toy: haze bleached the land behind campus, trees were black and lime specks; far land keeps its colour, crowns read as crowns
 toy-houses ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-150,850,350,30,0 the same: houses floated, with no shadow, none on them and no dark joint at the ground
+toy-walk ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-120,40,18,8,60 the same up close: leaves in solid lumps, lawns like felt past 15 m, shrubs over the ground; leaves let sky through and grass has tufts all the way
+toy-low-sun ?shot&quality=high&off=labels&time=20:15&date=07-15&weather=20#cam=-160,20,18,3,300 a low sun hardly lit the lawns: sun and shade tell apart at a glance
 toy-campus ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=60,0,330,25,20 the same: thin crowns, black on one side

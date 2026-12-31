@@ -63,7 +63,7 @@ vBlade = vec3(0.0); vBladeUp = vec3(0.0, 1.0, 0.0); vThin = 0.0;
       if (there.r > 0.5) p = q, at = there;
     }
     float foot = smoothstep(0.02, 0.25, round.a);
-    float edge = max(smoothstep(0.03, 0.45, bare), foot);
+    float edge = max(smoothstep(0.03, 0.45, bare), foot) * (1.0 - 0.75 * smoothstep(9.0, 24.0, d)); // from afar they were a line of specks
     keep *= 1.0 + 1.5 * edge; // some are kept for the edges
     float grown = flower ? 1.0 : smoothstep(0.0, 0.45, 1.0 - rank / max(keep, 1e-4)) * (rank < ${LAYERS[0].to} ? 1.0 : near);
     float lush = lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 9.0).g, wild = lifeN(mat2(0.6, -0.8, 0.8, 0.6) * p / 31.0).g;
@@ -109,7 +109,7 @@ vBlade = vec3(0.0); vBladeUp = vec3(0.0, 1.0, 0.0); vThin = 0.0;
       c *= mix(0.72, 1.32, h1.z) * mix(vec3(0.78, 0.95, 0.85), vec3(1.22, 1.06, 1.1), h2.x);
       c = mix(c, vec3(0.26, 0.235, 0.1) * at.b, step(0.94, h2.y) * 0.6);
       c = mix(c, c * vec3(0.66, 0.92, 0.8), weed);
-      c *= mix(mix(0.3, 0.75, smoothstep(8.0, 24.0, d)), 1.5, t); // in the others' shade at the root; from afar, where few stand, it made dark specks
+      c *= mix(mix(0.3, 0.85, smoothstep(5.0, 18.0, d)), 1.5, t); // in the others' shade at the root; from afar, where few stand, it made dark specks
       vThin = t * (1.0 - 0.6 * weed);
       if (blade.w > 1.5) {
         // a head: a disc tilted a little its own way
@@ -124,10 +124,14 @@ vBlade = vec3(0.0); vBladeUp = vec3(0.0, 1.0, 0.0); vThin = 0.0;
   }
 }`;
 
-/** The sun through a blade seen against it. */
+/** Grass stands: the sun strikes its blades from the side too, so that a low one lights a lawn more than a floor. Per colour of the lawn. */
+export const STANDING = "0.34 * sqrt(max(1.0 - pow(inverseTransformDirection(directLight.direction, viewMatrix).y, 2.0), 0.0)) * vec3(0.74, 1.1, 0.65)";
+
+/** The sun on a blade's side, and through one seen against it. */
 export const BLADE_LIGHT = `
 #if NUM_DIR_LIGHTS > 0
 {
+  reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * RECIPROCAL_PI * ${STANDING};
   float into = pow(max(dot(-geometryViewDir, directLight.direction), 0.0), 3.0);
   reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * vec3(1.15, 1.2, 0.5) * RECIPROCAL_PI * vThin * (0.12 + 1.1 * into);
 }

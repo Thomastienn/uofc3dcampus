@@ -21,7 +21,7 @@ export async function plantNear(st: Stage, kinds: Kind[], copies: Copy[], far: T
   made ??= (async () => {
     const bark = barkTexture(st.redraw), sheet = await paced(drawSheet(), {}, "tree sheet");
     await bark.ready.catch((e) => console.warn("no bark", e)); // plain bark then
-    return { wood: woodMaterial(bark.texture), leaves: leafMaterial(sheet, !!st.renderer.getContextAttributes()?.antialias), woodShadow: woodShadow(), leafShadow: leafShadows(sheet) };
+    return { wood: woodMaterial(bark.texture), leaves: leafMaterial(sheet), woodShadow: woodShadow(), leafShadow: leafShadows(sheet) };
   })();
   try {
     const mats = await made;

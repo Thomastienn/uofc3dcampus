@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
+import { grownU } from "../map/ground/grown/band.ts";
 import { CONTRAST, POWER } from "./contrast.ts";
 import { moves, overlays } from "./over.ts";
 import { SETTLED, shareOf, STEADY, steady } from "./steady.ts";
@@ -198,6 +199,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   /** The next frame of the steady picture (steady.ts). */
   function step(fewer: boolean, news: boolean) {
     const f = fewer ? plainSoft : plain, shift = steadied.next();
+    grownU.grownTurn.value = (grownU.grownTurn.value + 0.618034) % 1;
     draw(f, true, true, shift);
     lay(steadied.add(f.shot, f.depthRT.depthTexture!, f.restRT.depthTexture!, shift, camera, ao.gtaoMap, shade(), news), 0, true, f.shot.texture);
   }

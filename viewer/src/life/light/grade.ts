@@ -30,9 +30,9 @@ const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
 const on = satUniforms.cfSatFilm;
 export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() }, cfMist: { value: 0 }, cfSunAt: { value: new THREE.Vector3(0, 1, 0) },
   // for frame/sunTrace.ts: where the shadows come from, how dark the sun's own are, and how strong its shafts
-  cfSunFrom: { value: new THREE.Vector3(0, 1, 0) }, cfSunShade: { value: 0 }, cfShafts: { value: 0 } };
+  cfSunFrom: { value: new THREE.Vector3(0, 1, 0) }, cfSunShade: { value: 0 }, cfShafts: { value: 0 }, cfDark: { value: 0 } };
 
-const DECL = `uniform float cfGrade, cfMist; uniform vec3 cfSunAt;
+const DECL = `uniform float cfGrade, cfMist, cfDark; uniform vec3 cfSunAt; // cfDark: 1 by night
 uniform vec3 cfSunK, cfSkyE, cfBounceE; // over the app's sun; irradiance from above and from below
 /** The aerial has its own shade in it, lit by blue sky alone: dark blue there is paving or, soft, grass, in our shade already. */
 vec3 cfUnshade(vec3 c, float soft) {
@@ -41,10 +41,12 @@ vec3 cfUnshade(vec3 c, float soft) {
   return mix(c, 1.5 * l * mix(vec3(1.02, 1.0, 0.93), vec3(0.75, 1.17, 0.42), soft), k);
 }
 ${film.glsl}
-/** Living green is a little duller than the film curve leaves it, and its shade is lighter: light goes through leaves. In and out: linear sRGB. */
+/** Living green is a little duller than the film curve leaves it, and its shade is lighter: light goes through leaves. By night no light does,
+ *  and the eye sees hardly any green. In and out: linear sRGB. */
 vec3 cfLook(vec3 c) {
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), leaf = smoothstep(0.02, 0.3, (c.g - max(c.r, c.b)) / max(c.g, 1e-3));
-  c = mix(vec3(l), c, mix(1.0, 0.9, leaf)) * mix(vec3(1.0), vec3(1.85, 1.8, 1.6), leaf * (1.0 - smoothstep(0.05, 0.3, l)));
+  c = mix(vec3(l), c, mix(1.0, mix(0.9 - 0.18 * smoothstep(0.12, 0.4, l), 0.35, cfDark), leaf)) * mix(vec3(1.0), mix(vec3(1.85, 1.8, 1.6), vec3(0.75, 0.85, 1.05), cfDark), leaf * (1.0 - smoothstep(0.05, 0.3, l)));
+  c *= mix(vec3(1.0), vec3(0.72, 0.95, 1.4), cfDark * (1.0 - smoothstep(0.0, 0.03, c.r - c.b))); // what no lamp lights is blue
   return max(c, 0.0);
 }
 /** The clear air between: over d metres it takes light out and puts the sky's in, blue most of all, so that the far land turns blue and pale.
@@ -106,7 +108,7 @@ type V3 = { x: number; y: number; z: number };
 /** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1); `sun` is the app's light, set for the same moment. */
 export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0) {
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
-  const low = Math.min(1, Math.max(0, (18 - e) / 8)), warm = [1.12 + 2.03 * low, 1.05 + 1.45 * low, 0.94 + 0.3 * low]; // the sun a camera exposes for: strong, and gold when low
+  const low = Math.min(1, Math.max(0, (18 - e) / 8)), warm = [1.12 + 2.03 * low, 1.05 + 1.65 * low, 0.94 + 0.3 * low]; // the sun a camera exposes for: strong, and gold when low
   const clear = SUN.map((v, i) => v * l.sunE[i] * warm[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN * (1 + 0.45 * low) * (1 + COOL[i] * cool));
   // a closed sky gives all the light the ground gets, sun's share and all; a trace of sun stays, so walls still have a lit side
   const sun0 = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * from.y + bright(blue), sky0 = greyed(blue, o, (o.light * whole) / bright(blue));
@@ -116,6 +118,7 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   on.value = 1;
   u.cfSunFrom.value.set(from.x, from.y, from.z);
   u.cfSunShade.value = 0.6 * Math.min(1, Math.max(0, e / 5)) * (1 - o.grey);
+  u.cfDark.value = Math.min(1, Math.max(0, (-2 - e) / 6));
   u.cfShafts.value = (0.35 + 0.35 * low) * Math.min(1, Math.max(0, (e + 1) / 3)) * (1 - o.grey);
   u.cfMist.value = 0.75 * low * Math.min(1, Math.max(0, (e + 1) / 4)) * (1 - o.grey);
   u.cfSunAt.value.set(real.x, real.y, real.z);

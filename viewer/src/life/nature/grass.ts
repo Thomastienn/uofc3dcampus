@@ -11,6 +11,7 @@ import { afterNormal, fragDecl, world } from "../glsl";
 import { mirrorU } from "../light/windows/mirror";
 import { lookDate, onClock, onSurface, patch } from "../hooks";
 import { SAT_GLSL, satUniforms } from "../../map/ground/satellite";
+import { STANDING } from "./blades/sward";
 import { ASPHALT_GLSL } from "./ground/asphalt";
 import { CLAIMS_GLSL } from "./ground/claims";
 import { closeUniforms, freeClose, loadClose, RELIEF_GLSL } from "./ground/close";
@@ -141,7 +142,7 @@ export function grass(st: Stage) {
       }
       if (!snowFull && near > 0.0) {
         #ifdef LIT
-        if (lifeFar < 120.0) lifeTurf(p, 1.0 - smoothstep(60.0, 120.0, lifeFar), c, lifeSlope);
+        if (lifeFar < 240.0) lifeTurf(p, lifePx, 1.0 - smoothstep(100.0, 240.0, lifeFar), c, lifeSlope);
         #ifdef LIFE_SNOW
         lifeSlope *= 1.0 - lifeSnowK;
         #endif
@@ -184,7 +185,7 @@ export function grass(st: Stage) {
       vec3 paving = diffuseColor.rgb * mix(vec3(0.74, 0.72, 0.68), vec3(0.37, 0.36, 0.34), asphalt);
       #ifdef LIT
       float paint = lifeIsPaint(lifeBase), tar = slab > 0.5 ? 0.0 : lifeIsTar(lifeBase);
-      if (slab > 0.5) paving = mix(paving, vec3(dot(paving, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.98, 0.95), 0.6 * close); // poured concrete is grey
+      if (slab > 0.5) paving = mix(paving, vec3(dot(paving, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.86, 0.86, 0.83), 0.6 * close); // poured concrete is grey
       if (tar > asphalt) (asphalt = 1.0, paving = diffuseColor.rgb * vec3(0.31, 0.3, 0.29)); // the paths' asphalt, a paler fill than the roads'
       #endif
       diffuseColor.rgb = mix(diffuseColor.rgb, paving, lifeGrass);
@@ -269,5 +270,13 @@ export function grass(st: Stage) {
     }
     #endif
     #endif`);
+    s.fragmentShader = s.fragmentShader.replace("#include <lights_fragment_end>", `#if defined( GROUND ) && defined( LIT ) && NUM_DIR_LIGHTS > 0
+    if (lifeGrass > 0.0 && lifeIsSoft(lifeBase) > 0.5) reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * RECIPROCAL_PI * ${STANDING}
+    #ifdef LIFE_SNOW
+    * (1.0 - lifeSnowK)
+    #endif
+    ;
+    #endif
+    #include <lights_fragment_end>`);
   }));
 }
