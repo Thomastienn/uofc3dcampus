@@ -39,18 +39,18 @@ test("only the nearest stair each way is looked into, and a floor drawn stays un
 
 /** Floors that open when told to. `joined`: whether an open way joins two of them. */
 function rooms(joined = (_a: string, _b: string) => true) {
-  const log: string[] = [], waiting = new Map<string, { done(): void; fail(e: Error): void }>();
+  const log: string[] = [], told = new Map<string, string[]>(), waiting = new Map<string, { done(): void; fail(e: Error): void }>();
   // paced.ts takes a turn first, and gives them out in the order asked: once ours came, so did those before it, however busy the machine
   const turn = async () => { for (let i = 0; i < 3; i++) await new Promise((r) => setImmediate(r)), await paced(function* () {}(), {}, "test"); };
   const near = around({
     load: async () => [{ join: (a: Opened, b: Opened) => ({ count: +joined(a.f.id, b.f.id), dispose() {} }) }] as never,
     open: (_b: Built, f: BuiltFloor) => new Promise<Opened>((done, fail) => {
       log.push("build " + f.id);
-      waiting.set(f.id, { fail, done: () => done({ f, show: (on: boolean) => log.push(`${on ? "show" : "hide"} ${f.id}`), among() {}, dispose: () => log.push("drop " + f.id) } as unknown as Opened) });
+      waiting.set(f.id, { fail, done: () => done({ f, show: (on: boolean) => log.push(`${on ? "show" : "hide"} ${f.id}`), among: (ids: Set<string>) => told.set(f.id, [...ids].sort()), dispose: () => log.push("drop " + f.id) } as unknown as Opened) });
     }),
   }, function* () {}, () => 0, () => {}, () => {});
   const want = (...ids: string[]) => near.want(ids.map((id) => ({ b: { id: id.split("/")[0] } as Built, f: { id } as BuiltFloor })));
-  return { near, log, want, turn, done: async (id: string) => { waiting.get(id)!.done(); await turn(); }, fail: async (id: string) => { waiting.get(id)!.fail(new Error("offline")); await turn(); } };
+  return { near, log, told, want, turn, done: async (id: string) => { waiting.get(id)!.done(); await turn(); }, fail: async (id: string) => { waiting.get(id)!.fail(new Error("offline")); await turn(); } };
 }
 
 test("floors are built one at a time, nearest first, and one no longer wanted is dropped", async () => {
@@ -87,9 +87,8 @@ test("a floor that failed is not tried again until its door is left, and one tak
 });
 
 test("a floor two open ways off is drawn too, and one no way leads to is not", async () => {
-  const pairs = ["A/1 B/1", "B/1 C/1"], { near, log, want, turn, done } = rooms((a, b) => pairs.includes([a, b].sort().join(" ")));
-  let told: string[] = [];
-  const walked = { f: { id: "A/1" }, show() {}, among: (ids: Set<string>) => { told = [...ids].sort(); }, dispose() {} } as unknown as Opened;
+  const pairs = ["A/1 B/1", "B/1 C/1"], { near, log, told, want, turn, done } = rooms((a, b) => pairs.includes([a, b].sort().join(" ")));
+  const walked = { f: { id: "A/1" }, show() {}, among: (ids: Set<string>) => told.set("A/1", [...ids].sort()), dispose() {} } as unknown as Opened;
   near.walk(walked);
   want("C/1", "B/1", "D/1");
   await turn();
@@ -98,7 +97,9 @@ test("a floor two open ways off is drawn too, and one no way leads to is not", a
   await done("B/1");
   await done("D/1");
   assert.deepEqual(near.drawn.map((o) => o.f.id).sort(), ["B/1", "C/1"]);
-  assert.deepEqual(told, ["A/1", "B/1", "C/1"], "the hall gives way to each floor drawn");
+  near.climbs(new Map([["D/1", 0]])); // a stair to it is near
+  for (const id of ["A/1", "B/1"]) assert.deepEqual(told.get(id), ["A/1", "B/1", "C/1", "D/1"], "the hall gives way to each floor drawn");
+  near.climbs(new Map());
   assert.equal(log.filter((l) => l.endsWith("D/1")).at(-1), "hide D/1");
   want("C/1");
   assert.equal(near.drawn.length, 0, "the way to C/1 went through B/1");
