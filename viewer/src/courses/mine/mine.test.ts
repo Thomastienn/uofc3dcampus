@@ -5,7 +5,7 @@ import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Section, SubjectFile, Term } from "../courses.ts";
 import { classesIcs, icsEvents } from "./ics.ts";
 import { between, dayOf, join, readMine, rowsOf, update, whenSay, without, type Row } from "./mine.ts";
-import { asksMine, readPaste, readSchedule, subjectsIn } from "./paste.ts";
+import { asksMine, fileSay, readPaste, readSchedule, subjectsIn } from "./paste.ts";
 
 const section = (subject: string, number: string, classNbr: string, name: string, component: string, days: string, start: string, end: string): Section => ({
   subject, number, classNbr, section: name, component, session: "Regular", location: "Main UofC Campus", meetings: [{ days, start, end, from: "2027-01-11", to: "2027-04-13" }],
@@ -69,6 +69,14 @@ test("the portal's calendar file: titles only, each class by the course, term an
   assert.deepEqual(chosen(text), { found: ["2271 10890 SH", "2271 10899 ?", "2271 20005 ?"], out: ["2271 10891"], missed: ["Honours Thesis"] });
   assert.deepEqual(subjectsIn(text, KNOWN, IDS), ["ACCT", "CHEM"]);
   assert.deepEqual(readSchedule(text, KNOWN, IDS, FILES, TERMS, [...PLACES, { id: "MEB", name: "Mechanical Engineering Building" }]).found.at(-1)!.at, "MEB");
+});
+
+test("a file read again: a course it no longer has is said, not removed; so is a class we do not have", () => {
+  const before = read(LIST).found, file = (...uids: string[]) => readSchedule(calendar(...uids.map((u) => event("20270111", `UID:${u}@intrasee.studentSelfService`, "SUMMARY:Honours Thesis"))), KNOWN, IDS, FILES, TERMS, PLACES);
+  assert.equal(fileSay(file("10000112271102-1"), before), "Saved before but not in this file: CHEM 201. If you dropped it, remove it below.");
+  assert.equal(fileSay(file("10000112271101-1", "10000212271101-1", "10099912271101-1"), before), "Not in the public schedule, so not added: Honours Thesis.");
+  assert.deepEqual(file("exam-1").missed, ["Honours Thesis"], "a portal event of a form not seen yet");
+  assert.equal(fileSay(file("10000112271101-1"), []), "");
 });
 
 test("every class of every term read is found from its portal event", () => {

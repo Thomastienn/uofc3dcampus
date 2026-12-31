@@ -107,10 +107,19 @@ export function readSchedule(text: string, known: Parameters<typeof coursesIn>[1
   const all = Object.values(files).flatMap((f) => Object.values(f.sections).flatMap((by) => terms.flatMap((t) => by?.[t.id] ?? [])));
   const reads = events.flatMap((e) => {
     const p = portal(e);
+    if (!p && /@intrasee\b/.test(e.uid)) return [{ found: [], out: [], missed: [e.title] }]; // the portal's, in a form not seen yet
     return p ? [readPortal(e, p, ids, files, terms, buildings)] : all.some((s) => runs(s, e.on)) ? [readPaste(e.text, known, files, terms, buildings, e.on)] : [];
   });
   const found = new Map<string, Mine>();
   for (const m of reads.flatMap((r) => r.found)) { const key = keyOf(m.term, m.nbr); if (!found.get(key)?.at) found.set(key, m); }
   const named = new Set([...found.values()].map((m) => `${m.subject} ${m.number}`));
   return { found: [...found.values()], out: [...new Set(reads.flatMap((r) => r.out))].filter((k) => !found.has(k)), missed: [...new Set(reads.flatMap((r) => r.missed))].filter((c) => !named.has(c)) };
+}
+
+/** What to say once a file is read: its classes we do not have, and the courses saved for its terms that it does not have, as after a drop. Those
+ *  stay until removed by hand: one typed in, or with no set time, may not be in the file. before: what was saved. */
+export function fileSay({ found, out, missed }: Read, before: Mine[]): string {
+  const code = (m: Mine) => `${m.subject} ${m.number}`, terms = new Set(found.map((m) => m.term)), has = new Set(found.map(code));
+  const left = [...new Set(before.filter((m) => terms.has(m.term) && !has.has(code(m)) && !out.includes(keyOf(m.term, m.nbr))).map(code))];
+  return [missed.length && `Not in the public schedule, so not added: ${missed.join(", ")}.`, left.length && `Saved before but not in this file: ${left.join(", ")}. If you dropped ${left.length > 1 ? "them, remove them" : "it, remove it"} below.`].filter(Boolean).join(" ");
 }

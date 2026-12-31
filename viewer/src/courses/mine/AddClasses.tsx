@@ -13,7 +13,7 @@ import { ui } from "../../ui/store";
 import { loadCourses, loadIds, loadSubject } from "../courses";
 import { icsEvents } from "./ics";
 import { mine, update } from "./mine";
-import { readSchedule, subjectsIn } from "./paste";
+import { fileSay, readSchedule, subjectsIn } from "./paste";
 
 const NONE = "No class found. Type each course with its section, such as CPSC 217 L01.";
 const NONE_FILE = "No class of this term or the next found in that file. Pick the right term on that page and download it again, or type your classes below.";
@@ -30,10 +30,11 @@ export function AddClasses({ today, onAdded }: { today: string; onAdded: (say: s
       if (!ix) throw new Error("no index");
       const ids = icsEvents(from) ? await loadIds() : {};
       const files = Object.fromEntries(await Promise.all(subjectsIn(from, ix.subjects, ids).map(async (c) => [c, await loadSubject(c)] as const)));
-      const read = readSchedule(from, ix.subjects, ids, files, ix.terms.filter((t) => t.to >= today), ui.get().buildings), { found, missed } = read;
-      if (!found.length) return no(missed.length ? missedSay(missed) : of === "file" ? NONE_FILE : NONE);
-      mine.set(update(mine.get(), read));
-      setText(""), onAdded(missed.length ? missedSay(missed) : "");
+      const read = readSchedule(from, ix.subjects, ids, files, ix.terms.filter((t) => t.to >= today), ui.get().buildings), { found, missed } = read, before = mine.get();
+      const told = of === "file" ? fileSay(read, before) : missed.length ? missedSay(missed) : "";
+      if (!found.length) return no(told || (of === "file" ? NONE_FILE : NONE));
+      mine.set(update(before, read));
+      setText(""), onAdded(told);
     } catch {
       no("Could not load the schedule. Check your connection and try again.");
     } finally {
