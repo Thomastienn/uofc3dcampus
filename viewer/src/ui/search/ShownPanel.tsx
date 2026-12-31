@@ -13,6 +13,8 @@ import { cutAway } from "../../map/places/cards/cutAway";
 import { GroupRow, toggled } from "../../map/places/cards/GroupRow";
 import { hoursSay, isWashroom } from "../../map/places/cards/rowLine";
 import { Line, oneIcon, SpotItem, spotSub } from "../../map/places/cards/SpotItem";
+import { closedAt } from "../../map/places/closedAreas";
+import { brief, laterOpen, lotOf, publicKinds } from "../../map/places/parking/parking";
 import { Header, size } from "../Header";
 import { actions, spotKey, ui, type Spot, type UIState } from "../store";
 import { byBuilding, isLong, rowName, type InBuilding } from "./results";
@@ -34,7 +36,7 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
  *  listed too, nearest first, a long list by building, each with its hours. Study spots go best first once the user's position is known:
  *  the best few, then the buildings. onReturn: to the card they were pinned from. */
 export function ShownPanel({ shown: { q, spots, guess, open, best }, onReturn }: { shown: NonNullable<UIState["shown"]>; onReturn?: () => void }) {
-  const { facts, dining, osm, leaveAt, gps, buildings } = ui.get(); // App draws this again on every change
+  const { facts, dining, osm, leaveAt, gps, buildings, parking, academic } = ui.get(); // App draws this again on every change
   const hours = useLibraryHours(q === STUDY); // openAt takes them for the library's
   const [more, setMore] = useState(() => left.get(spots)?.more ?? ROWS), [opened, setOpened] = useState(() => left.get(spots)?.opened ?? new Set<string>());
   const body = useRef<HTMLDivElement>(null);
@@ -49,16 +51,20 @@ export function ShownPanel({ shown: { q, spots, guess, open, best }, onReturn }:
     studyOrder(actions.closest(q, true, true) as Spot[], here, at).then((o) => live && actions.showBest(o), (e) => console.warn("study spots stay nearest first", e));
     return () => void (live = false);
   }, [ranks, spots]); // not here: it is new on every fix, and rows must not move under a finger
+  const lotAt = (x: Spot) => ("kind" in x && x.kind === "lot" ? lotOf(parking, x) : undefined), later = !!parking && laterOpen(academic, at, parking.publicAfter);
+  /** A car park has no hours: it is open while anyone may park there. */
+  const stateOf = (x: Spot) => { const lot = lotAt(x); return !lot?.kinds.length ? openAt(x, at).state : publicKinds(lot, later).length && !closedAt(lot.x, lot.z) ? "open" : "closed"; };
   // the hours come in on their own time (facts, dining, osm)
-  const [isOpen, known] = useMemo(() => {
-    const states = spots.map((x) => openAt(x, at).state);
-    return [spots.filter((_, i) => states[i] === "open"), states.some((x) => x !== "unknown")];
-  }, [spots, facts, dining, osm, leaveAt, hours]);
+  const [isOpen, known, word] = useMemo(() => {
+    const states = spots.map(stateOf);
+    return [spots.filter((_, i) => states[i] === "open"), states.some((x) => x !== "unknown"), spots.some(lotAt) ? "Public" : "Open"];
+  }, [spots, facts, dining, osm, leaveAt, hours, parking, later]);
   const clubs = spots.every((x) => "kind" in x && x.kind === "club"); // only their building's hours are known, not when someone is in: no word of them
   const kind = spots.every(isWashroom) ? "washroom" : "place", all = !guess ? count(spots.length, "place") : spots.length === 1 ? "1 guess" : `${spots.length} guesses`;
   const row = (x: Spot, i?: number, inside = false) => {
     const own = openAt(x, at), said = "kind" in x ? own : { ...own, building: false }; // a washroom has no hours but its building's
-    return <SpotItem key={spotKey(x)} r={x} {...rowName(x, inside)} isPlain={isPlain} inside={inside} open={clubs || (inside && own.building) ? undefined : said} at={at}
+    const { label, first = lotAt(x)?.kinds.map(brief).join(", ") } = rowName(x, inside);
+    return <SpotItem key={spotKey(x)} r={x} label={label} first={first} isPlain={isPlain} inside={inside} open={clubs || (inside && own.building) ? undefined : said} at={at}
       data-peek={i === Math.min(PEEK, listed.length - 1) ? "open" : undefined} onPick={() => actions.pickRoom(x)} />;
   };
   const building = ({ b, spots: its, away }: InBuilding, i: number) => {
@@ -72,13 +78,13 @@ export function ShownPanel({ shown: { q, spots, guess, open, best }, onReturn }:
       <VStack gap={2} data-peek>
         <Header title={titleOf(q)} sub={`${all}, ${best ? "best first" : from ? `from ${from}` : gps.fixed ? "nearest first" : "from the map's centre"}`} back={onReturn} onClose={actions.clearShown} share={findQuery({ q, guess })} />
         {known && !clubs && (open || isOpen.length < spots.length) && <HStack>
-          <ToggleButton size={size} label="Open now" className="ui-filter" icon={<Clock size={16} />} pressedIcon={<Check size={16} />} isPressed={!!open} onPressedChange={(on) => (setMore(ROWS), actions.showOpen(on ? isOpen : null))}>{`Open now · ${isOpen.length}`}</ToggleButton>
+          <ToggleButton size={size} label={`${word} now`} className="ui-filter" icon={<Clock size={16} />} pressedIcon={<Check size={16} />} isPressed={!!open} onPressedChange={(on) => (setMore(ROWS), actions.showOpen(on ? isOpen : null))}>{`${word} now · ${isOpen.length}`}</ToggleButton>
         </HStack>}
       </VStack>
       {(!groups || best) && <List density="compact" edge={isPlain ? "flush" : undefined}>{listed.slice(0, groups ? BEST : more).map((x, i) => row(x, i))}</List>}
       {groups && best && <Text type="supporting" color="secondary">All by building</Text>}
       {groups && <VStack gap={0}>{groups.slice(0, more).map(building)}</VStack>}
-      {!listed.length && <Text color="secondary" data-peek="open">None is open now.</Text>}
+      {!listed.length && <Text color="secondary" data-peek="open">{`None is ${word.toLowerCase()} now.`}</Text>}
       {rest > 0 && <Button size={size} label={`Show more (${rest})`} onClick={() => setMore(more + ROWS)} />}
     </VStack>
   );

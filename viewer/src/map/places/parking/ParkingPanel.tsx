@@ -27,16 +27,13 @@ import { actions, spotName, ui, type Building, type PoiRef, type Spot, type UISt
 import { photoOf } from "../../../campus/years/years";
 import { closedAt } from "../closedAreas";
 import { LotDrawing, LotSeen, PastLot, Years } from "./LotSeen";
-import { dayKind, hourSay, laterOpen, lotSpot, publicKinds, ratesRow, type Lot, type LotKind, type Parking } from "./parking";
+import { brief, dayKind, hourSay, laterOpen, lotSpot, publicKinds, ratesRow, type Lot, type LotKind, type Parking } from "./parking";
 
 /** Who is parking, saved across reloads: "visitor" pays by the hour or day, "permit" holds a permit. */
 const WHO_KEY = "campusfinder.parking";
 /** Lots listed: enough to trade price against the walk. */
 const SHOWN = 5;
 type Who = "visitor" | "permit";
-
-/** A way to park in a few words: "$5.50 an hour", or its name where the price is not the lot's own or, as for a permit, already paid. */
-const brief = (k: LotKind) => (k.public !== "no" && k.rate?.startsWith("$") ? k.rate.split(/[,;]/)[0] : k.label);
 
 /** onPick: the lot and where its walk ends (the place, or a building's way in nearest the lot). */
 export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s: UIState; onBack: () => void; onPick: (lot: PoiRef, end: Spot) => void }) {

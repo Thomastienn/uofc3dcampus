@@ -54,6 +54,9 @@ export function laterOpen(a: AcademicDates | null, at: Date, after: number): boo
 /** The kinds of l a driver with no permit may use. later: laterOpen then. */
 export const publicKinds = (l: Lot, later: boolean): LotKind[] => l.kinds.filter((k) => k.public === "always" || (k.public === "later" && later));
 
+/** A way to park in a few words: "$5.50 an hour", or its name where the price is not the lot's own or, as for a permit, already paid. */
+export const brief = (k: LotKind) => (k.public !== "no" && k.rate?.startsWith("$") ? k.rate.split(/[,;]/)[0] : k.label);
+
 /** The kinds in a line ("Hourly, Motorcycle permit"), else what the university's map layer says of the lot; "" when neither says. */
 export const kindsSay = (l: Lot, kinds = l.kinds) => kinds.map((k) => k.label).join(", ") || (kinds === l.kinds && l.attrs?.DETAILS) || "";
 /** An hour of the day as signs print it: 15.5 is "3:30 p.m.", 9 is "9 a.m.". */

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../../../campus/facts/hours/academic.ts";
 import { fromCampusIso } from "../../../campus/facts/hours/hours.ts";
-import { dayKind, fullness, kindsSay, laterOpen, lotName, lotOf, lotSources, lotSpot, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
+import { brief, dayKind, fullness, kindsSay, laterOpen, lotName, lotOf, lotSources, lotSpot, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
 import { lotRef } from "../poi.ts";
 
 const kind = (id: string, pub: LotKind["public"], rate: string | null = null): LotKind => ({ id, label: id, detail: id, public: pub, rate });
@@ -36,6 +36,14 @@ test("a lot says its kinds, else the map layer's word; the hour reserved lots op
   assert.equal(lotSpot(lot("a", [])).sub, "Parking");
   assert.equal(lotName(lot("NOR", [], { label: "North Oval" })), "North Oval (NOR)");
   assert.deepEqual([15.5, 15, 9, 12, 0].map(hourSay), ["3:30 p.m.", "3 p.m.", "9 a.m.", "12 p.m.", "12 a.m."]);
+});
+
+test("a way to park is its price where anyone may use it, else its name", () => {
+  const of = (label: string, pub: LotKind["public"], rate: string | null) => brief({ ...kind("k", pub, rate), label });
+  assert.equal(of("Hourly", "always", "$5.50 an hour, $24 a day at most"), "$5.50 an hour");
+  assert.equal(of("Public after 3 p.m.", "later", "$10.50 an entry after 3:30 p.m."), "$10.50 an entry after 3:30 p.m.");
+  assert.equal(of("Some hourly stalls", "always", "Hourly lots are $5.50 an hour"), "Some hourly stalls"); // not this lot's own price
+  assert.equal(of("Annual permit", "no", "$130 + GST a month"), "Annual permit");
 });
 
 test("the university's lots replace OSM's markers for them, not a lot of the same name on another campus", () => {
