@@ -12,6 +12,9 @@ export const same = (a: string, b: string) => words(a).join(" ") === words(b).jo
  *  given, when only its building is on our plans. */
 export function locate(w: Where): { to: Spot | Building; noRoom?: string } | null {
   if (w.kind === "building") {
+    // by its name first: that card says how many it holds
+    const named = w.name && spots(w.name).find((p) => "kind" in p && !!p.holds && same(p.name.replace(/^The /, ""), w.name!.replace(/^The /, "")));
+    if (named) return { to: named };
     for (const n of w.rooms) {
       const room = findRoom(spots, w.b, n);
       if (room) return { to: room };

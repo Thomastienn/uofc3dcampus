@@ -1,6 +1,6 @@
 """Every claim of the hand-made files: which text of which page each says. Imported by fetch_page_facts.py.
 
-From places_list.py and places_printed.py, data/records/units_manual.json and data/parking_manual.json; and, for the pages whose facts are
+From places_list.py, places_printed.py and places_su.py, data/su_awards_manual.json, data/records/units_manual.json and data/parking_manual.json; and, for the pages whose facts are
 in our own words, data/work_terms_manual.json, data/needs_manual.json and places_tips.py.
 """
 
@@ -11,6 +11,7 @@ from findings import DATA
 from page_facts import claim
 from places_list import LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES
 from places_printed import place_claims
+from places_su import SU_READ, SU_SOURCES, service_claims
 from places_tips import PAGE_SOURCES, TIPS_READ
 
 
@@ -34,6 +35,11 @@ def parking_claims(doc):
             *((rates, claim(p)) for r in doc["rates"] for p in r["printed"])]
 
 
+def award_claims(doc):
+    """[(url, claim)] of the Students' Union's awards and funds."""
+    return [(url, claim(p)) for a in doc["awards"] for url, printed in a["claims"].items() for p in printed]
+
+
 def printed_claims():
     """{url: (the day it was read by hand, {key: claim})}; the oldest day where two files read the same page."""
     out = {}
@@ -48,6 +54,11 @@ def printed_claims():
         source = entry[-1]
         for _, c in place_claims(entry):
             add(SOURCES[source][2], READ_LATER.get(source, PAGES_READ), c)
+    for source, c in service_claims():
+        add(SU_SOURCES[source][2], SU_READ, c)
+    funds = manual("su_awards_manual.json")
+    for url, c in award_claims(funds):
+        add(url, funds["read"], c)
     units = manual("records/units_manual.json")
     for e in units["units"] + units["labs"]:
         for _, _, c in unit_claims(e):

@@ -56,7 +56,7 @@ test("what is no longer there says so", async () => {
 test("a list opens at its words and kind; a kind it does not have shows all", async () => {
   const at = async (id: "clubs" | "dates" | "programs" | "staff" | "book", q?: string, kind?: string) => (await open({ card: "list", id, q, kind }))?.list;
   assert.deepEqual(await at("clubs", "chess"), { club: "chess", kind: undefined });
-  assert.deepEqual([await at("clubs", "", "all"), await at("clubs", "", "arts"), await at("clubs", "", "x")], ["all", "arts", undefined].map((kind) => ({ club: "", kind })));
+  assert.deepEqual([await at("clubs", "", "all"), await at("clubs", "", "Interest / Hobby")], ["all", "Interest / Hobby"].map((kind) => ({ club: "", kind })));
   assert.deepEqual([await at("dates", "", "awards"), await at("dates", "", "x")], [{ kind: "awards" }, { kind: null }]);
   assert.deepEqual([await at("programs", "bio", "minor"), await at("programs", "", "x")], [{ programs: { q: "bio", kind: "minor" } }, { programs: { q: "", kind: null } }]);
   assert.deepEqual([await at("staff", "", "b"), await at("book", "for 6")], [{ staff: { q: "", letter: "b" } }, { book: "for 6" }]);

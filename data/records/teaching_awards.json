@@ -1,0 +1,1455 @@
+{
+ "formatVersion": 1,
+ "read": "2026-12-30",
+ "sources": [
+  {
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/",
+   "changed": "2026-09-10"
+  },
+  {
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/2025-2026-teaching-excellence-award-winners-gallery/",
+   "changed": "2026-09-02"
+  },
+  {
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/2024-2025-teaching-excellence-award-winners-gallery/",
+   "changed": "2025-05-26"
+  },
+  {
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/teaching-excellence-award-2023-gallery/",
+   "changed": "2024-06-14"
+  },
+  {
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/past-winners/",
+   "changed": "2024-04-24"
+  },
+  {
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/2020-award-winners/",
+   "changed": "2020-10-21"
+  },
+  {
+   "url": "https://su.ucalgary.ca/2023/su-announces-2023-students-union-teaching-excellence-award-winners/",
+   "changed": "2023-04-20"
+  },
+  {
+   "url": "https://su.ucalgary.ca/2022/2022-students-union-teaching-excellence-awards-winners/",
+   "changed": "2023-02-24"
+  }
+ ],
+ "years": [
+  {
+   "year": "2025-26",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/2025-2026-teaching-excellence-award-winners-gallery/",
+   "winners": [
+    {
+     "name": "Dr. Carol A. Kroeker",
+     "faculty": "Nursing",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Ricardo Moya-Barbera",
+     "faculty": "Architecture",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Saied Jalal Aboodarda",
+     "faculty": "Kinesiology",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Howard Kisclowicz",
+     "faculty": "Law",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Victoria Fast",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Brittany Lindsay",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Lucia Vojtassak",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Krista Osborne",
+     "faculty": "Social Work",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Joe Harrison",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Ann Quinney",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Mayada Khalil Shahada",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Tiffany Boulton",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Aliya Kassam",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Hussein Ahmed Warsame",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Catherine Burwell",
+     "faculty": "Education",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Maryam Badv",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Ismael Foroughi",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Schuyler Hinman",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Coleman Vollrath",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Justin Knibbe",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Craig Jenne",
+     "faculty": "Medicine",
+     "award": "honourable"
+    },
+    {
+     "name": "Rosalind Kang",
+     "faculty": "Social Work",
+     "award": "honourable"
+    },
+    {
+     "name": "Danika Lipman",
+     "faculty": "Science",
+     "award": "honourable"
+    },
+    {
+     "name": "Tina Petrick",
+     "faculty": "Business",
+     "award": "honourable"
+    },
+    {
+     "name": "Jerrod M. Smith",
+     "faculty": "Science",
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Maureen T. Duffy",
+     "faculty": "Law",
+     "award": "honourable"
+    },
+    {
+     "name": "Allen Habib",
+     "faculty": "Arts",
+     "award": "honourable"
+    },
+    {
+     "name": "Grant Maheu",
+     "faculty": "Business",
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Jalel Azaiez",
+     "faculty": "Engineering",
+     "award": "honourable"
+    },
+    {
+     "name": "Dr David R.M. Pattison",
+     "faculty": "Science",
+     "award": "hall of fame"
+    }
+   ]
+  },
+  {
+   "year": "2024-25",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/2024-2025-teaching-excellence-award-winners-gallery/",
+   "winners": [
+    {
+     "name": "Dr. Jessalyn Holodinsky",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr Meaghan Edwards",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Kaarina-Nancy Bauer",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Kim-Lee Tuxhorn",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Kathleen Hughes",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Brandon Carroll",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Leigh Gabel",
+     "faculty": null,
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Kellinde Wrightson",
+     "faculty": "Law",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Michelle Paul",
+     "faculty": "Nursing",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Ann Quinney",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Janet Leahy",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Jason Donev",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "David Irvine",
+     "faculty": "Social Work",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Catherine Wagg",
+     "faculty": "Veterinary Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr Hussein Ahmed Warsame",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Justin Weinhardt",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Volodymyr Amiot",
+     "faculty": "Architecture",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Bronwyn Chorlton",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Schuyler Hinman",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Tricia Stadnyk",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Sheilagh O’Dwyer",
+     "faculty": "Education",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Lorraine Reggin",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Noreen Irvine",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Dr Mohamed Elsheikh",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Cam Teskey",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Angela George",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Arne Dankers",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Elizabeth Steyn",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Jennifer Langille MN RN",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Heidi HeavyShield",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Karen Dittrick",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Safaneh Mohaghegh Neyshabouri",
+     "faculty": null,
+     "award": "hall of fame"
+    }
+   ]
+  },
+  {
+   "year": "2023-24",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/teaching-excellence-award-2023-gallery/",
+   "winners": [
+    {
+     "name": "Dr. Safaneh Mohaghegh Neyshabouri",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Anis Haque",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Saied Jalal Aboodarda",
+     "faculty": "Kinesiology",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Patrick F Lee",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Fabiola Aparicio-Ting",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Motilola Akinfemisoye-Adejare",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Mark Machacek",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Eleonora Buonocore",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. L. Daniel Wilson",
+     "faculty": "Law",
+     "award": "winner"
+    },
+    {
+     "name": "Sondra Elizabeth Wesner",
+     "faculty": "Nursing",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Stephen Lane",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Sean Stotyn",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Glory Chinonye Ilechukwu",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Daniel Holinda",
+     "faculty": "Social Work",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Marina McConkey",
+     "faculty": "Veterinary Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Ayah Metwali",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Uttandaraman Sundararaj",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Garry Jones",
+     "faculty": "Education",
+     "award": "winner"
+    },
+    {
+     "name": "Houston Peschl",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Elizabeth Whitsitt",
+     "faculty": "Law",
+     "award": "honourable"
+    },
+    {
+     "name": "Brian Moorman",
+     "faculty": "Science",
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Alan Santinele Martino",
+     "faculty": "Medicine",
+     "award": "honourable"
+    },
+    {
+     "name": "Jennifer Langille",
+     "faculty": "Nursing",
+     "award": "honourable"
+    },
+    {
+     "name": "Nazario Robles Bastida",
+     "faculty": "Arts",
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Peyman Yousefi",
+     "faculty": "Engineering",
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Leigh Gabel",
+     "faculty": "Kinesiology",
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. W. Schuyler Hinman",
+     "faculty": "Engineering",
+     "award": "honourable"
+    },
+    {
+     "name": "Shannon Clare",
+     "faculty": "Education",
+     "award": "honourable"
+    }
+   ]
+  },
+  {
+   "year": "2022-23",
+   "url": "https://su.ucalgary.ca/2023/su-announces-2023-students-union-teaching-excellence-award-winners/",
+   "winners": [
+    {
+     "name": "Alan Martino",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Patrick F. Lee",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. K. Sélom Gbanou",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Loïc Million",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Safaneh Mohaghegh Neyshabouri",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Prof. Tricia Stadnyk",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Rod T. Squance",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Saied Jalal Aboodarda",
+     "faculty": "Kinesiology",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Maureen T. Duffy",
+     "faculty": "Law",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Cydnee Seneviratne",
+     "faculty": "Nursing",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Kori Czuy",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Thi Dinh",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Jerrod M. Smith",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Chantel Aurora Large",
+     "faculty": "Social Work",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Anne E Kleffner",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Justin Weinhardt",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Maryam Badv",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Emmanuel Stefanakis",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Mr. Harrison Campbell",
+     "faculty": "Education",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Ning Cheng",
+     "faculty": "Veterinary Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Dinu S. Attalage",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Leigh Gabel",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Randolph (Randy) Head",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Janna Klostermann",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Justin Knibbe",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Erin McFarlane",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Mr. Eric S Myers",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Eve Robinson",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Stephen MacGregor",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Jason Stein",
+     "faculty": null,
+     "award": "honourable"
+    }
+   ]
+  },
+  {
+   "year": "2021-22",
+   "url": "https://su.ucalgary.ca/2022/2022-students-union-teaching-excellence-awards-winners/",
+   "winners": [
+    {
+     "name": "Jacques Rizkallah",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Eleonora Buonocore",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Brandy Callahan",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Paul Meunier",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Ruth Spivak",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Ryan Peters",
+     "faculty": "Kinesiology",
+     "award": "winner"
+    },
+    {
+     "name": "Lisa Silver",
+     "faculty": "Law",
+     "award": "winner"
+    },
+    {
+     "name": "Heather Bensler",
+     "faculty": "Nursing",
+     "award": "winner"
+    },
+    {
+     "name": "Erik Chan",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Jonathan Hudson",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Jerrod M. Smith",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Kerrie Moore",
+     "faculty": "Social Work",
+     "award": "winner"
+    },
+    {
+     "name": "Brent Snider",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Michael Wright",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Kunal Karan",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Qi Zhou",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Catherine Burwell",
+     "faculty": "Education",
+     "award": "winner"
+    },
+    {
+     "name": "Joy Camarao",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Nadia Delanoy",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Meysam Fereidouni",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Rachel Friedman",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Michael Holden",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "George Iskander",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Joe Kadi",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Janet Carmen Leahy",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "David Sigler",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Gail Zuk",
+     "faculty": null,
+     "award": "honourable"
+    },
+    {
+     "name": "Carol A. Gibbons Kroeker",
+     "faculty": null,
+     "award": "hall of fame"
+    },
+    {
+     "name": "Guido van Marle",
+     "faculty": null,
+     "award": "hall of fame"
+    }
+   ]
+  },
+  {
+   "year": "2020-21",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/past-winners/",
+   "winners": [
+    {
+     "name": "Eleonora Buonocore",
+     "faculty": "Arts",
+     "award": "honourable"
+    },
+    {
+     "name": "Edwin Cey",
+     "faculty": "Science",
+     "award": "honourable"
+    },
+    {
+     "name": "Corey Flynn",
+     "faculty": "Science",
+     "award": "honourable"
+    },
+    {
+     "name": "Tiffany Gloeckler",
+     "faculty": "Social Work",
+     "award": "honourable"
+    },
+    {
+     "name": "Barbara Martin",
+     "faculty": "Education",
+     "award": "honourable"
+    },
+    {
+     "name": "Steven Paget",
+     "faculty": "Business",
+     "award": "honourable"
+    },
+    {
+     "name": "Nigel Shrive",
+     "faculty": "Engineering",
+     "award": "honourable"
+    },
+    {
+     "name": "Richard Zach",
+     "faculty": "Arts",
+     "award": "honourable"
+    },
+    {
+     "name": "Ebba Kurz",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Derritt Mason",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Craig Maynes",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Mary Grantham O'Brien",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Annette Tézli",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Carol A. Gibbons Kroeker",
+     "faculty": "Kinesiology",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Fenner Stewart",
+     "faculty": "Law",
+     "award": "winner"
+    },
+    {
+     "name": "Krista Wollny",
+     "faculty": "Nursing",
+     "award": "winner"
+    },
+    {
+     "name": "Ryan Henry",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Sean Stotyn",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Mindi Summers",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Lola Emiko",
+     "faculty": "Social Work",
+     "award": "winner"
+    },
+    {
+     "name": "Søren R. Boysen",
+     "faculty": "Veterinary Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Justin Knibbe",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Ayesha Malhotra",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Alexander Mark Bruton",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Yves Pauchard",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Miwa A.Takeuchi",
+     "faculty": "Education",
+     "award": "winner"
+    },
+    {
+     "name": "Mayi Arcellana-Panlilio, PhD",
+     "faculty": "Medicine",
+     "award": "hall of fame"
+    },
+    {
+     "name": "Cari Din",
+     "faculty": "Kinesiology",
+     "award": "hall of fame"
+    }
+   ]
+  },
+  {
+   "year": "2019-20",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/2020-award-winners/",
+   "winners": [
+    {
+     "name": "Judy Anderson",
+     "faculty": "Arts",
+     "award": "honourable"
+    },
+    {
+     "name": "Kerry Black",
+     "faculty": "Engineering",
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Cari Din",
+     "faculty": "Kinesiology",
+     "award": "honourable"
+    },
+    {
+     "name": "Ryan Hamilton",
+     "faculty": "Science",
+     "award": "honourable"
+    },
+    {
+     "name": "Katherine Mueller",
+     "faculty": "Education",
+     "award": "honourable"
+    },
+    {
+     "name": "Thuntida Ngamkham",
+     "faculty": "Business",
+     "award": "honourable"
+    },
+    {
+     "name": "Allen Sandwell",
+     "faculty": "Engineering",
+     "award": "honourable"
+    },
+    {
+     "name": "David Wright",
+     "faculty": "Law",
+     "award": "honourable"
+    },
+    {
+     "name": "Dr. Fabiola Aparicio-Ting",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Rachel Friedman",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Kathleen Hughes",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Safaneh Mohaghegh Neyshabouri",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Alexander Whalley",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Carol A. Gibbons Kroeker",
+     "faculty": "Kinesiology",
+     "award": "winner"
+    },
+    {
+     "name": "Lorian Hardcastle",
+     "faculty": "Law",
+     "award": "winner"
+    },
+    {
+     "name": "Margarita Gil",
+     "faculty": "Nursing",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Ania Harlick",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Peter Hoyer",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Jerrod Smith",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Lesley Taylor",
+     "faculty": "Social Work",
+     "award": "winner"
+    },
+    {
+     "name": "Campbell Rolian",
+     "faculty": "Veterinary Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Phil Davidson",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Syed Rahat Ali Jafri",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Mina Iskander",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Qi Zhou",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Karen Dittrick",
+     "faculty": "Education",
+     "award": "winner"
+    },
+    {
+     "name": "Zenaida Roxas Boerhave",
+     "faculty": "Nursing",
+     "award": "hall of fame"
+    }
+   ]
+  },
+  {
+   "year": "2018-19",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/past-winners/",
+   "winners": [
+    {
+     "name": "Cameron Knight",
+     "faculty": "Veterinary Medicine",
+     "award": "hall of fame"
+    },
+    {
+     "name": "Leighton Wilks",
+     "faculty": "Business",
+     "award": "hall of fame"
+    }
+   ]
+  },
+  {
+   "year": "2017-18",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/past-winners/",
+   "winners": [
+    {
+     "name": "Larry A. Wood",
+     "faculty": "Business",
+     "award": "hall of fame"
+    }
+   ]
+  },
+  {
+   "year": "2016-17",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/past-winners/",
+   "winners": [
+    {
+     "name": "Robert L. Malach",
+     "faculty": "Business",
+     "award": "hall of fame"
+    }
+   ]
+  },
+  {
+   "year": "2014-15",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/past-winners/",
+   "winners": [
+    {
+     "name": "Norm Bartley",
+     "faculty": "Engineering",
+     "award": "hall of fame"
+    },
+    {
+     "name": "Dr. Robert Isaac",
+     "faculty": "Business",
+     "award": "hall of fame"
+    }
+   ]
+  },
+  {
+   "year": "2012-13",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/",
+   "winners": [
+    {
+     "name": "Ilan Danjoux",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Joe Kadi",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "William N. Holden",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. J. Kent Donlevy",
+     "faculty": "Education",
+     "award": "winner"
+    },
+    {
+     "name": "Robert Malach",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Carol Anne Gibbons Kroeker",
+     "faculty": "Kinesiology",
+     "award": "winner"
+    },
+    {
+     "name": "William C. Cole",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Aaron Li",
+     "faculty": "Nursing",
+     "award": "winner"
+    },
+    {
+     "name": "Norm Bartley",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Anil K. Mehrotra",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Anthony Patrick Russell",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Daved Feder",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Robert William Longair",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Søren R. Boysen",
+     "faculty": "Veterinary Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Christie Barron",
+     "faculty": "Arts",
+     "award": "honourable"
+    },
+    {
+     "name": "MaryWyatt Sindlinger",
+     "faculty": "Arts",
+     "award": "honourable"
+    },
+    {
+     "name": "Scott Radford",
+     "faculty": "Business",
+     "award": "honourable"
+    },
+    {
+     "name": "Diana Mansell",
+     "faculty": "Nursing",
+     "award": "honourable"
+    },
+    {
+     "name": "Jo-Anne Brown",
+     "faculty": "Science",
+     "award": "honourable"
+    },
+    {
+     "name": "Theodore D. Hellmann",
+     "faculty": "Science",
+     "award": "honourable"
+    },
+    {
+     "name": "Chee Ken Wong",
+     "faculty": "Engineering",
+     "award": "honourable"
+    },
+    {
+     "name": "Jennifer Davies",
+     "faculty": "Veterinary Medicine",
+     "award": "honourable"
+    },
+    {
+     "name": "Reed Ferber",
+     "faculty": "Kinesiology",
+     "award": "hall of fame"
+    },
+    {
+     "name": "William Laing",
+     "faculty": "Arts",
+     "award": "hall of fame"
+    }
+   ]
+  },
+  {
+   "year": "2011-12",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/",
+   "winners": [
+    {
+     "name": "Mila Gabruck",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Clara Joseph",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "William Laing",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Melissa Boyce",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Christian Olbey",
+     "faculty": "Arts",
+     "award": "winner"
+    },
+    {
+     "name": "Jim Paul",
+     "faculty": "Education",
+     "award": "winner"
+    },
+    {
+     "name": "Scott Radford",
+     "faculty": "Business",
+     "award": "winner"
+    },
+    {
+     "name": "Reed Ferber",
+     "faculty": "Kinesiology",
+     "award": "winner"
+    },
+    {
+     "name": "Guido Van Marle",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Mayi Arcellana-Panlilio",
+     "faculty": "Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Jennifer Langille",
+     "faculty": "Nursing",
+     "award": "winner"
+    },
+    {
+     "name": "Annette Lane",
+     "faculty": "Nursing",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Mark Petovello",
+     "faculty": "Engineering",
+     "award": "winner"
+    },
+    {
+     "name": "Jason Donev",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Anthony Russell",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Yousry Elsabrouty",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Dr. Kyla Flanagan",
+     "faculty": "Science",
+     "award": "winner"
+    },
+    {
+     "name": "Les Jerome",
+     "faculty": "Social Work",
+     "award": "winner"
+    },
+    {
+     "name": "Matt Read",
+     "faculty": "Veterinary Medicine",
+     "award": "winner"
+    },
+    {
+     "name": "Amy Warren",
+     "faculty": "Veterinary Medicine",
+     "award": "winner"
+    }
+   ]
+  },
+  {
+   "year": "2010-11",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/past-winners/",
+   "winners": [
+    {
+     "name": "John Humphrey",
+     "faculty": "Arts",
+     "award": "hall of fame"
+    },
+    {
+     "name": "Nicholas Rafferty",
+     "faculty": "Law",
+     "award": "hall of fame"
+    },
+    {
+     "name": "Donald Kline",
+     "faculty": "Medicine",
+     "award": "hall of fame"
+    },
+    {
+     "name": "David Taras",
+     "faculty": "Arts",
+     "award": "hall of fame"
+    },
+    {
+     "name": "Wayne Irvine",
+     "faculty": "Business",
+     "award": "hall of fame"
+    },
+    {
+     "name": "Nancy Moules",
+     "faculty": "Nursing",
+     "award": "hall of fame"
+    }
+   ]
+  },
+  {
+   "year": "2009-10",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/teaching-excellence-awards/past-winners/",
+   "winners": [
+    {
+     "name": "Allison Dube",
+     "faculty": "Arts",
+     "award": "hall of fame"
+    },
+    {
+     "name": "Isabelle Barrette-Ng",
+     "faculty": "Science",
+     "award": "hall of fame"
+    },
+    {
+     "name": "Linda Henderson",
+     "faculty": "Arts",
+     "award": "hall of fame"
+    },
+    {
+     "name": "Ronald Glasberg",
+     "faculty": "Arts",
+     "award": "hall of fame"
+    },
+    {
+     "name": "Ian Hunt",
+     "faculty": "Science",
+     "award": "hall of fame"
+    }
+   ]
+  }
+ ]
+}

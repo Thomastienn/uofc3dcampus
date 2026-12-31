@@ -1,11 +1,11 @@
 // Offline: data/findings/*.json (scripts/findings.py; schema/findings.ts) -> data/found/: what a card shows of one place, so opening
 // one fetches only its own. <CODE>.json a building, rooms/<CODE>.json its rooms, courses/<SUBJECT>.json its courses with their
-// teachers' offices (data/instructor_offices.json) and staff cards (data/instructor_staff.json), single research awards (data/awards.json) in their building's file and in campus.json, campus.json the campus and faculties, spots.json AEDs, help phones and street
+// teachers' offices (data/instructor_offices.json) and staff cards (data/instructor_staff.json), single research awards (data/awards.json) in their building's file and in campus.json, campus.json the campus and faculties, with who won a teaching award (data/records/teaching_awards.json), spots.json AEDs, help phones and street
 // counts, index.json which of them there are and the map modes' numbers. Shapes: src/findings/found.ts. Run: node bake/findings.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { Finding, FindingSource, FindingsFile } from "../../schema/findings.ts";
 import { instructors, type Section } from "../src/courses/courses.ts";
-import { MODE_KEYS, type Award, type Found, type FoundIndex, type FoundModeName, type Office } from "../src/findings/found.ts";
+import { MODE_KEYS, type Award, type Found, type FoundIndex, type FoundModeName, type Office, type TeachingYear } from "../src/findings/found.ts";
 import type { Person } from "../src/staff/staff.ts";
 
 /** The data folder, or one given, ending in a slash (src/findings/found.test.ts). */
@@ -81,6 +81,8 @@ for (const a of paid?.awards ?? []) for (const name of ["campus", ...(a.building
   (f.awards ??= []).push(a);
   f.sources[`awards/${a.funder}`] = paid!.sources[a.funder];
 }
+
+if (existsSync(DATA + "records/teaching_awards.json")) file("campus").teaching = (read("records/teaching_awards.json") as { years: TeachingYear[] }).years;
 
 // emptied, not removed: a running dev server can lose its watch on a folder removed and remade
 for (const dir of ["", "rooms/", "courses/"]) {

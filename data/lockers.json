@@ -1,0 +1,489 @@
+{
+ "formatVersion": 1,
+ "read": "2026-12-30",
+ "credits": [
+  {
+   "what": "Locker banks",
+   "source": "Students' Union, UCalgary: locker map",
+   "url": "https://www.google.com/maps/d/viewer?mid=1tcbVEZL8OE4_cA5kDnHFDYQ9nUHwWHg",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "Locker prices, dates and rules",
+   "source": "Students' Union, UCalgary: Lockers",
+   "url": "https://su.ucalgary.ca/programs-services/student-programs/lockers/",
+   "read": "2026-12-30"
+  }
+ ],
+ "rent": {
+  "who": "current undergraduate students",
+  "each": 1,
+  "about": 5000,
+  "offer": "LOCKERS 1/2 PRICE FOR WINTER 2027!",
+  "terms": [
+   {
+    "name": "Spring/Summer",
+    "semesters": 1,
+    "opens": "04-01",
+    "large": 25.0,
+    "small": 20.0
+   },
+   {
+    "name": "Fall/Winter",
+    "semesters": 2,
+    "opens": "08-01",
+    "large": 50.0,
+    "small": 40.0
+   }
+  ],
+  "how": "Lockers for all sessions can be rented through my.ucalgary.ca. Once you’re in the Student Centre, click on Locker Reservation from the quick access box at the bottom of the page.",
+  "notes": [
+   "Locker fees will automatically be added to the student’s fee schedule",
+   "There are no cancellations or refunds after the fee deadline",
+   "There are no changes after the combinations are released",
+   "There is a $25.00 replacement fee for damaged or missing locks",
+   "There is a $10.00 charge per bag to retrieve belongings left in lockers after the rental period has expired. Please keep in mind items will only be held for 60 days after the clean out has been completed."
+  ],
+  "cleanOut": "Locker must be cleared of personal contents by the last day of exams at the end of each Fall/Winter and Spring/Summer semesters. If lockers are not cleaned out by the designated time period items will be removed and held by your SU at Bound & Copied for a period of 60 days at which time contents will be donated to charity."
+ },
+ "banks": [
+  {
+   "id": "lockers-arts-building-and-parkade-6th-floor",
+   "name": "ARTS BUILDING - 6th Floor",
+   "title": "Lockers (Arts Building and Parkade, 6th floor)",
+   "b": "AB",
+   "floorId": "AB/F06",
+   "lat": 51.0754949,
+   "lon": -114.1302833,
+   "x": -19.8,
+   "z": 278.6,
+   "rows": [
+    {
+     "count": 210,
+     "for": "sculpture"
+    },
+    {
+     "count": 95,
+     "for": "portfolio"
+    }
+   ]
+  },
+  {
+   "id": "lockers-arts-building-and-parkade-7th-floor",
+   "name": "ARTS BUILDING - 7th Floor",
+   "title": "Lockers (Arts Building and Parkade, 7th floor)",
+   "b": "AB",
+   "floorId": "AB/F07",
+   "lat": 51.0753467,
+   "lon": -114.1301546,
+   "x": -10.8,
+   "z": 295.0,
+   "rows": [
+    {
+     "count": 126,
+     "for": "portfolio"
+    }
+   ]
+  },
+  {
+   "id": "lockers-craigie-hall-block-f-basement",
+   "name": "CRAIGIE HALL - F BLOCK - Basement",
+   "title": "Lockers (Craigie Hall Block F, basement)",
+   "b": "CHF",
+   "floorId": "CHF/FB1",
+   "lat": 51.0769962,
+   "lon": -114.1307855,
+   "x": -54.9,
+   "z": 111.6,
+   "rows": [
+    {
+     "count": 56,
+     "size": "assorted"
+    }
+   ],
+   "reserved": "music students"
+  },
+  {
+   "id": "lockers-craigie-hall-block-f-2nd-floor",
+   "name": "CRAIGIE HALL - F BLOCK - 2nd Floor",
+   "title": "Lockers (Craigie Hall Block F, 2nd floor)",
+   "b": "CHF",
+   "floorId": "CHF/F02",
+   "lat": 51.0769339,
+   "lon": -114.1307211,
+   "x": -50.4,
+   "z": 118.5,
+   "rows": [
+    {
+     "count": 20,
+     "size": "assorted"
+    }
+   ],
+   "reserved": "music students"
+  },
+  {
+   "id": "lockers-craigie-hall-block-e-basement",
+   "name": "CRAIGIE HALL - E BLOCK - Basement",
+   "title": "Lockers (Craigie Hall Block E, basement)",
+   "b": "CHE",
+   "floorId": "CHE/FB1",
+   "lat": 51.076507,
+   "lon": -114.1302848,
+   "x": -19.9,
+   "z": 166.0,
+   "rows": [
+    {
+     "count": 3,
+     "size": "assorted"
+    }
+   ],
+   "reserved": "music students"
+  },
+  {
+   "id": "lockers-craigie-hall-block-e-2nd-floor",
+   "name": "CRAIGIE HALL - E BLOCK - 2nd Floor",
+   "title": "Lockers (Craigie Hall Block E, 2nd floor)",
+   "b": "CHE",
+   "floorId": "CHE/F02",
+   "lat": 51.0764347,
+   "lon": -114.1301962,
+   "x": -13.7,
+   "z": 174.1,
+   "rows": [
+    {
+     "count": 54,
+     "size": "large, full height"
+    }
+   ]
+  },
+  {
+   "id": "lockers-craigie-hall-block-c-basement",
+   "name": "CRAIGIE HALL - C BLOCK - Basement",
+   "title": "Lockers (Craigie Hall Block C, basement)",
+   "b": "CHC",
+   "floorId": "CHC/FB1",
+   "lat": 51.0766538,
+   "lon": -114.1290736,
+   "x": 64.7,
+   "z": 149.7,
+   "rows": [
+    {
+     "count": 357,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  },
+  {
+   "id": "lockers-education-classroom-block-basement",
+   "name": "EDUCATION BLOCK - Basement",
+   "title": "Lockers (Education Classroom Block, basement)",
+   "b": "EDC",
+   "floorId": "EDC/FB1",
+   "lat": 51.0769046,
+   "lon": -114.1267201,
+   "x": 229.1,
+   "z": 121.8,
+   "rows": [
+    {
+     "count": 39,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  },
+  {
+   "id": "lockers-education-classroom-block-2nd-floor",
+   "name": "EDUCATION BLOCK - 2nd floor",
+   "title": "Lockers (Education Classroom Block, 2nd floor)",
+   "b": "EDC",
+   "floorId": "EDC/F02",
+   "lat": 51.0767119,
+   "lon": -114.1265459,
+   "x": 241.3,
+   "z": 143.2,
+   "rows": [
+    {
+     "count": 156,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  },
+  {
+   "id": "lockers-kinesiology-block-a-basement",
+   "name": "KINESIOLOGY - BLOCK A - basement",
+   "title": "Lockers (Kinesiology Block A, basement)",
+   "b": "KNA",
+   "floorId": "KNA/FB1",
+   "lat": 51.0774252,
+   "lon": -114.1332181,
+   "x": -224.8,
+   "z": 63.9,
+   "rows": [
+    {
+     "count": 127,
+     "size": "large",
+     "tiers": 2
+    }
+   ]
+  },
+  {
+   "id": "lockers-professional-faculties-main-floor",
+   "name": "PROFESSIONAL FACULTIES - Main floor",
+   "title": "Lockers (Professional Faculties, main floor)",
+   "b": "PF",
+   "floorId": "PF/F01",
+   "lat": 51.0774316,
+   "lon": -114.127199,
+   "x": 195.7,
+   "z": 63.2,
+   "rows": [
+    {
+     "count": 360,
+     "size": "large",
+     "tiers": 2
+    }
+   ]
+  },
+  {
+   "id": "lockers-professional-faculties-2nd-floor",
+   "name": "PROFESSIONAL FACULTIES - 2nd floor",
+   "title": "Lockers (Professional Faculties, 2nd floor)",
+   "b": "PF",
+   "floorId": "PF/F02",
+   "lat": 51.0772497,
+   "lon": -114.1270033,
+   "x": 209.3,
+   "z": 83.4,
+   "rows": [
+    {
+     "count": 148,
+     "size": "large",
+     "tiers": 2
+    }
+   ]
+  },
+  {
+   "id": "lockers-murray-fraser-hall-2nd-floor",
+   "name": "MURRAY FRASER HALL - 2nd floor",
+   "title": "Lockers (Murray Fraser Hall, 2nd floor)",
+   "b": "MFH",
+   "floorId": "MFH/F02",
+   "lat": 51.0770953,
+   "lon": -114.1282997,
+   "x": 118.8,
+   "z": 100.6,
+   "rows": [
+    {
+     "count": 28,
+     "size": "large",
+     "tiers": 2
+    }
+   ]
+  },
+  {
+   "id": "lockers-murray-fraser-hall-1st-floor",
+   "name": "MURRAY FRASER HALL - 1st floor",
+   "title": "Lockers (Murray Fraser Hall, 1st floor)",
+   "b": "MFH",
+   "floorId": "MFH/F01",
+   "lat": 51.0771976,
+   "lon": -114.1284258,
+   "x": 110.0,
+   "z": 89.2,
+   "rows": [
+    {
+     "count": 20,
+     "size": "large",
+     "tiers": 2
+    }
+   ]
+  },
+  {
+   "id": "lockers-kinesiology-block-a-main-floor",
+   "name": "KINESIOLOGY - BLOCK A - main floor",
+   "title": "Lockers (Kinesiology Block A, main floor)",
+   "b": "KNA",
+   "floorId": "KNA/F01",
+   "lat": 51.077328,
+   "lon": -114.1331295,
+   "x": -218.6,
+   "z": 74.7,
+   "rows": [
+    {
+     "count": 162,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  },
+  {
+   "id": "lockers-kinesiology-block-a-2nd-floor",
+   "name": "KINESIOLOGY - BLOCK A - 2nd floor",
+   "title": "Lockers (Kinesiology Block A, 2nd floor)",
+   "b": "KNA",
+   "floorId": "KNA/F02",
+   "lat": 51.0772387,
+   "lon": -114.133029,
+   "x": -211.6,
+   "z": 84.7,
+   "rows": [
+    {
+     "count": 32,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  },
+  {
+   "id": "lockers-social-sciences-basement",
+   "name": "SOCIAL SCIENCES - basement",
+   "title": "Lockers (Social Sciences, basement)",
+   "b": "SS",
+   "floorId": "SS/FB1",
+   "lat": 51.0792575,
+   "lon": -114.1269138,
+   "x": 215.6,
+   "z": -139.8,
+   "rows": [
+    {
+     "count": 654,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  },
+  {
+   "id": "lockers-science-theatres-basement",
+   "name": "SCIENCE THEATRES - basement",
+   "title": "Lockers (Science Theatres, basement)",
+   "b": "ST",
+   "floorId": "ST/FB1",
+   "lat": 51.0797524,
+   "lon": -114.1276012,
+   "x": 167.6,
+   "z": -194.9,
+   "rows": [
+    {
+     "count": 665,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  },
+  {
+   "id": "lockers-science-theatres-main-floor",
+   "name": "SCIENCE THEATRES - main floor",
+   "title": "Lockers (Science Theatres, main floor)",
+   "b": "ST",
+   "floorId": "ST/F01",
+   "lat": 51.0796021,
+   "lon": -114.1275072,
+   "x": 174.1,
+   "z": -178.1,
+   "rows": [
+    {
+     "count": 48,
+     "size": "large",
+     "tiers": 2
+    },
+    {
+     "count": 895,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  },
+  {
+   "id": "lockers-science-b-main-floor",
+   "name": "SCIENCE B - main floor",
+   "title": "Lockers (Science B, main floor)",
+   "b": "SB",
+   "floorId": "SB/F01",
+   "lat": 51.0796107,
+   "lon": -114.1291245,
+   "x": 61.2,
+   "z": -179.1,
+   "rows": [
+    {
+     "count": 120,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  },
+  {
+   "id": "lockers-science-a-main-floor",
+   "name": "SCIENCE A - main floor",
+   "title": "Lockers (Science A, main floor)",
+   "b": "SA",
+   "floorId": "SA/F01",
+   "lat": 51.0791291,
+   "lon": -114.1283225,
+   "x": 117.2,
+   "z": -125.6,
+   "rows": [
+    {
+     "count": 269,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  },
+  {
+   "id": "lockers-engineering-block-g-main-floor",
+   "name": "ENGINEERING - G BLOCK - main floor",
+   "title": "Lockers (Engineering Block G, main floor)",
+   "b": "ENG",
+   "floorId": "ENG/F01",
+   "lat": 51.0803059,
+   "lon": -114.1320033,
+   "x": -139.9,
+   "z": -256.4,
+   "rows": [
+    {
+     "count": 573,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  },
+  {
+   "id": "lockers-engineering-block-e-main-floor",
+   "name": "ENGINEERING - E BLOCK - main floor",
+   "title": "Lockers (Engineering Block E, main floor)",
+   "b": "ENE",
+   "floorId": "ENE/F1",
+   "lat": 51.0798488,
+   "lon": -114.1324862,
+   "x": -173.7,
+   "z": -205.6,
+   "rows": [
+    {
+     "count": 208,
+     "size": "small (square)",
+     "tiers": 4
+    }
+   ]
+  },
+  {
+   "id": "lockers-mathematical-sciences-main-floor",
+   "name": "MATH SCIENCES - main floor",
+   "title": "Lockers (Mathematical Sciences, main floor)",
+   "b": "MS",
+   "floorId": "MS/F01",
+   "lat": 51.0800664,
+   "lon": -114.1275654,
+   "x": 170.1,
+   "z": -229.8,
+   "rows": [
+    {
+     "count": 473,
+     "size": "small",
+     "tiers": 3
+    }
+   ]
+  }
+ ]
+}

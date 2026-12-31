@@ -7,7 +7,7 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Clock, ExternalLink, MapPin, Navigation, Ticket, type LucideIcon } from "lucide-react";
+import { Clock, ExternalLink, Gift, MapPin, Navigation, Ticket, type LucideIcon } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
@@ -17,9 +17,12 @@ import { Disc } from "../ui/card/Disc";
 import { Header } from "../ui/Header";
 import { eventCard, useLooked } from "../ui/search/recent/cards";
 import { actions, spotName, type Building, type Spot } from "../ui/store";
-import { dayOf, onDate, placeText, timeText, type Listed } from "./events";
+import { dayOf, onDate, PERKS, placeText, timeText, type Listed } from "./events";
 import { FEEDS } from "./feeds";
 import { locate, same } from "./locate";
+
+/** The one calendar that states perks. */
+const portal = FEEDS.find((f) => f.id === "portal")!;
 
 /** One of an event's facts, big enough to read at a glance; children: what to know about it. */
 const Fact = ({ icon, say, children }: { icon: LucideIcon; say: string; children?: ReactNode }) => (
@@ -54,6 +57,11 @@ export function EventPanel({ event: e, allFound, onClose, onOpen, onDirections }
               {offer && <Text color="secondary">{offer.text} <Link href={offer.url} isExternalLink>{offer.name}</Link></Text>}
             </Fact>
           )}
+          {e.perks && (
+            <Fact icon={Gift} say={e.perks.map((p) => PERKS[p]).join(" · ")}>
+              {e.perks.includes("credit") && <Text color="secondary">The clubs’ calendar does not say what the credit is for.</Text>}
+            </Fact>
+          )}
         </VStack>
         {(at || e.url) && (
           <ActionRow actions={[
@@ -77,7 +85,7 @@ export function EventPanel({ event: e, allFound, onClose, onOpen, onDirections }
       <Sources list={[{
         what: e.price === undefined ? "Title, time and place" : "Title, time, place and price", kind: "fact", source: feed.host, url: feed.page, date: readOn(dayOf(e.at)),
         note: at ? "Where it is on the map is worked out from the place as typed." : undefined,
-      }, ...(offer ? [{ what: "Free seats for students", kind: "fact" as const, source: offer.name, url: offer.url, date: readOn(offer.read) }] : [])]} />
+      }, ...(e.perks ? [{ what: e.perks.map((p) => PERKS[p]).join(", "), kind: "fact" as const, source: portal.host, url: portal.page, date: readOn(dayOf(e.at)), note: "As its host listed it for this event." }] : []), ...(offer ? [{ what: "Free seats for students", kind: "fact" as const, source: offer.name, url: offer.url, date: readOn(offer.read) }] : [])]} />
     </VStack>
   );
 }

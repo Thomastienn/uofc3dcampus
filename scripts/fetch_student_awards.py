@@ -3,12 +3,14 @@
 
 Usage: python3 scripts/fetch_student_awards.py [--raw]   (each September and March, then scripts/build_sources.py; about 45 minutes. A
 page already read today is not read again, so a run that stopped goes on. --raw: rebuild from the local copy, no fetch)
+       python3 scripts/fetch_student_awards.py --offline   (only the Students' Union's own, by what its pages say now, data/page_facts.json)
 
 The app holds the whole list, not a link to it: the university's own search is hard to use (owner's decision, 2026-12-28).
 Each page's own part goes whole to local/student_awards/, kept out of git.
 - awards: in the list's order. id: the end of its address. value, count: as printed ("up to $5500"). about: who it is for, line by line. donor,
   story: who gave it, and why. faculties, years, residency, majors, special, teams: left out where the page says any or nothing. apply: how, applyUrl:
   where, closes: the day it says to apply by, which can be long past
+  The Students' Union's own (data/su_awards_manual.json) come last, with "pages": what each was read from and the day, changed: since when it says otherwise
 - applications: the awards calendar's rows. who, group: the headings one stands under. Its days as printed: the page gives no year
 """
 import datetime
@@ -19,6 +21,9 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+
+import page_facts
+from places_su import WHO, retold
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCAL = ROOT / "local" / "student_awards"
@@ -108,6 +113,32 @@ def applications(page):
     return rows
 
 
+def su_awards(facts):
+    """The Students' Union's own awards, with the values its pages have now."""
+    doc = json.loads((ROOT / "data" / "su_awards_manual.json").read_text())
+    out = []
+    for a in doc["awards"]:
+        new = {c.text: v for url, printed in a["claims"].items() for c in map(page_facts.claim, printed) if (v := page_facts.now(facts, url, c))}
+        a = {k: [retold(x, new) for x in v] if k == "about" else retold(v, new) if isinstance(v, str) else v for k, v in a.items()}
+        urls = list(a.pop("claims"))
+        if "closes" in a and not (day := closes(a["closes"])):
+            raise SystemExit(f"{a['id']}: no day in {a['closes']}")
+        out.append({**a, **({"closes": day} if "closes" in a else {}), "donor": WHO, "applyUrl": urls[0],
+                    "pages": [{"url": u, **page_facts.seen(facts, u, doc["read"])} for u in urls]})
+    return out
+
+
+def write(out):
+    """The Registrar's awards of `out` and the Students' Union's, joined."""
+    listed = [a for a in out["awards"] if "pages" not in a]
+    ours = su_awards(page_facts.load())
+    if twice := {a["name"].lower() for a in listed} & {a["name"].lower() for a in ours}:
+        print("now in the Registrar's list too, so left out of the Students' Union's:", *sorted(twice))
+    out["awards"] = listed + [a for a in ours if a["name"].lower() not in twice]
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    print(len(out["awards"]), "awards,", len(out["applications"]), "applications")
+
+
 def main():
     raw, today = "--raw" in sys.argv, datetime.date.today().isoformat()
     LOCAL.mkdir(parents=True, exist_ok=True)
@@ -134,9 +165,8 @@ def main():
     awards = [award(i, *found[i], pages[i]) for i in found]
     read = today if not raw else datetime.date.fromtimestamp((LOCAL / "_list0.html").stat().st_mtime).isoformat()
     out = {"formatVersion": 1, "fetched": read, "credits": CREDITS, "applications": applications(kept("_calendar", CALENDAR)), "awards": awards}
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
-    print(len(awards), "awards,", len(out["applications"]), "applications")
+    write(out)
 
 
 if __name__ == "__main__":
-    main()
+    write(json.loads(OUT.read_text())) if "--offline" in sys.argv else main()

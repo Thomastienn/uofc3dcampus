@@ -1,100 +1,91 @@
-// The student clubs (list.ts), opened from More under the search field or by a club's row in search: what they are about as a grid of
-// icons, like search's topics, then those with a room. A tap on an icon lists its clubs. A club's row opens its room's card, or else the
-// Students' Union's page, which has what the club does.
+// The student clubs (list.ts), opened from More under the search field or by a club's row in search: the categories they are under, then
+// those with a room. A tap on a category lists its clubs, and one on a club opens what it does (ClubRows.tsx).
 import { Button } from "@astryxdesign/core/Button";
-import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Dices, ExternalLink, Flame, Globe, GraduationCap, HeartHandshake, HeartPulse, MapPinned, Palette, Users, Volleyball, type LucideIcon } from "lucide-react";
+import { Briefcase, Dices, Flame, Globe, GraduationCap, HeartHandshake, Landmark, Leaf, MapPinned, Sigma, Users, Volleyball, type LucideIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { readOn } from "../campus/facts/sources";
+import type { Listed } from "../events/events";
 import { loadPlaces, placeRef } from "../map/places/places";
 import { noticeDay } from "../notices/NoticesPanel";
 import { Disc, type Hue } from "../ui/card/Disc";
 import { Header, size } from "../ui/Header";
 import { CLUB } from "../ui/search/topics";
 import { actions, type PoiRef } from "../ui/store";
-import { kindOf, type Kind } from "./kinds";
-import { byLetter, current, findClubs, loadClubs, roomText, shortName, SU_LIST, type ClubsFile } from "./list";
+import { ClubRows, type Row } from "./ClubRows";
+import { byLetter, current, findClubs, kindsOf, loadClubs, shortName, SU_LIST, type ClubsFile } from "./list";
 
-/** A kind's name, icon and colour, the same on its tile and its clubs' rows; a club of no kind is gray. */
-const LOOK: Record<Kind, { label: string; icon: LucideIcon; hue: Hue }> = {
-  studies: { label: "Studies", icon: GraduationCap, hue: "blue" }, culture: { label: "Culture", icon: Globe, hue: "orange" },
-  sports: { label: "Sports", icon: Volleyball, hue: "teal" }, arts: { label: "Arts", icon: Palette, hue: "pink" },
-  hobbies: { label: "Hobbies", icon: Dices, hue: "green" }, health: { label: "Health", icon: HeartPulse, hue: "red" },
-  causes: { label: "Causes", icon: HeartHandshake, hue: "cyan" }, faith: { label: "Faith", icon: Flame, hue: "purple" },
+/** An icon and a colour for each category the list has; a new one gets the clubs' own. */
+const LOOK: Record<string, [LucideIcon, Hue]> = {
+  "Academic": [GraduationCap, "blue"], "Activism / Service": [HeartHandshake, "cyan"], "Cultural / Ethnic": [Globe, "orange"], "Greek Letter Association": [Sigma, "purple"], "Haskayne": [Briefcase, "blue"],
+  "Interest / Hobby": [Dices, "green"], "Political / Ideological": [Landmark, "purple"], "Religious / Spiritual": [Flame, "purple"], "Sports / Outdoors": [Volleyball, "teal"], "Sustainability": [Leaf, "green"],
 };
-interface Row { name: string; short: string; kind?: Kind; place?: PoiRef }
+const look = (kind: string): [LucideIcon, Hue] => LOOK[kind] ?? [Users, "pink"];
 
-/** peek: the row the sheet opens down to, so the map shows above it. */
-const Rows = ({ rows, title, peek = -1 }: { rows: Row[]; title?: string; peek?: number }) => (
-  <List density="balanced" edge="flush" header={title && <Heading level={3}>{title}</Heading>}>
-    {rows.map(({ name, short, kind, place }, i) => {
-      const { icon, hue } = kind ? LOOK[kind] : { icon: Users, hue: undefined };
-      const row = { label: <Text maxLines={2}>{short}</Text>, startContent: <Disc icon={icon} hue={hue} />, "data-peek": i === Math.min(peek, rows.length - 1) ? "open" : undefined };
-      return place
-        ? <ListItem key={name} {...row} endContent={<Token size="sm" label={roomText(place)} />} onClick={() => actions.pickRoom(place)} />
-        : <ListItem key={name} {...row} endContent={<ExternalLink size={16} color="var(--color-icon-secondary)" aria-label="Opens the Students' Union's page" />}
-            href={`${SU_LIST}?query=${encodeURIComponent(name)}`} target="_blank" />;
-    })}
-  </List>
-);
-
-/** find: what the field holds; kind: the page open; routed: a route is on, whose panel would cover the pins' list. */
-export function ClubsPanel({ find: q, kind: open, onAt, routed, onClose }: { find: string; kind?: Kind | "all"; onAt: (find: string, kind?: Kind | "all") => void; routed: boolean; onClose: () => void }) {
+/** find: what the field holds; kind: the category open, or "all"; routed: a route is on, whose panel would cover the pins' list. */
+export function ClubsPanel({ find: q, kind, onAt, onEvent, routed, onClose }: { find: string; kind?: string; onAt: (find: string, kind?: string) => void; onEvent: (e: Listed) => void; routed: boolean; onClose: () => void }) {
   const [file, setFile] = useState<ClubsFile | null>(), [places, setPlaces] = useState<PoiRef[]>([]);
-  const setOpen = (kind?: Kind | "all") => onAt(q, kind);
+  const setOpen = (kind?: string) => onAt(q, kind);
   useEffect(() => {
     void loadClubs().then(setFile);
     loadPlaces().then((p) => setPlaces(p.places.filter((x) => x.kind === CLUB).map(placeRef)), (e) => console.warn("no club rooms", e));
   }, []);
+  const letters = useMemo(() => {
+    const clubs = file ? current(file, noticeDay()) : [], room = new Map(places.map((p) => [p.name, p]));
+    return byLetter<Row>([
+      ...clubs.map((c) => ({ ...c, room: c.place ? room.get(c.place) : undefined })),
+      ...places.filter((p) => !clubs.some((c) => c.place === p.name)).map((p) => ({ name: p.name, room: p })),
+    ].map((r: Omit<Row, "label">) => ({ ...r, label: shortName(r.name) })));
+  }, [places, file]);
+  const rows = useMemo(() => letters.flatMap(([, rs]) => rs), [letters]), kinds = useMemo(() => kindsOf(rows), [rows]);
+  // a link may name a category there is none of
+  const open = kind === "all" || kinds.some(([k]) => k === kind) ? kind : undefined;
+  const found = useMemo(() => (q.trim() ? findClubs(rows, q) : null), [rows, q]), listed = found && !found.asked ? found.hits : null;
   // a page starts at its top, not where the one before was scrolled to
   const top = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { for (let e = top.current?.parentElement; e; e = e.parentElement) if (e.scrollTop) e.scrollTop = 0; }, [open]);
-  const letters = useMemo(() => byLetter<Row>([
-    ...places.map((place) => ({ name: place.name, place })),
-    ...(file ? current(file, noticeDay()) : []).filter((c) => !c.place).map((c) => ({ name: c.name })),
-  ].map((r) => ({ ...r, short: shortName(r.name), kind: kindOf(r.name) }))), [places, file]);
-  const rows = useMemo(() => letters.flatMap(([, rs]) => rs), [letters]);
-  const found = useMemo(() => (q.trim() ? findClubs(rows, q) : null), [rows, q]), listed = found && !found.asked ? found.hits : null;
   if (open) {
-    const mine = rows.filter((r) => r.kind === open);
+    const mine = rows.filter((r) => r.kinds?.includes(open)), [icon, hue] = look(open);
     return (
       <VStack gap={4} ref={top}>
-        <VStack data-peek><Header title={open === "all" ? "All clubs" : `${LOOK[open].label} clubs`} sub={open === "all" ? "Interests guessed from names" : `${mine.length}, guessed from their names`} share={cardQuery({ card: "list", id: "clubs", kind: open })} back={() => setOpen()} onClose={onClose} /></VStack>
-        {open === "all" ? letters.map(([letter, rs], i) => <Rows key={letter} title={letter} rows={rs} peek={i ? undefined : 3} />) : <Rows rows={mine} peek={4} />}
+        <VStack data-peek><Header title={open === "all" ? "All clubs" : open} sub={open === "all" ? undefined : `${mine.length} clubs under this category on ClubHub`} share={cardQuery({ card: "list", id: "clubs", kind: open })} back={() => setOpen()} onClose={onClose} /></VStack>
+        {open === "all" ? letters.map(([letter, rs], i) => <ClubRows key={letter} title={letter} rows={rs} peek={i ? undefined : 3} onEvent={onEvent} />) : <ClubRows rows={mine} icon={icon} hue={hue} peek={4} onEvent={onEvent} />}
       </VStack>
     );
   }
+  const only = listed?.find((r) => r.name === q.trim() || listed.length === 1)?.name;
   return (
     <VStack gap={4} ref={top}>
       <VStack gap={2} data-peek>
         <Header title="Student clubs" share={cardQuery({ card: "list", id: "clubs", q: q.trim() })} onClose={onClose}
           action={!routed && !!places.length && <IconButton size={size} label="Show rooms on map" tooltip="Show rooms on map" icon={<MapPinned size={18} />} variant="ghost" onClick={() => (actions.dropPlace(), actions.showAll(CLUB))} />} />
-        <TextInput size={size} width="100%" label="Search the clubs" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name or subject" value={q} onChange={(q) => onAt(q)} />
+        <TextInput size={size} width="100%" label="Search the clubs" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name or what it does" value={q} onChange={(q) => onAt(q)} />
       </VStack>
-      {listed ? !!listed.length && <Rows rows={listed} peek={3} /> : !!rows.length && (
+      {listed ? !!listed.length && <ClubRows rows={listed} first={only} peek={3} onEvent={onEvent} /> : !!rows.length && (
         <>
-          <Grid columns={4} gap={1}>
-            {(Object.keys(LOOK) as Kind[]).map((k) => <Button key={k} variant="ghost" label={LOOK[k].label} className="ui-topic" icon={<Disc icon={LOOK[k].icon} hue={LOOK[k].hue} size="lg" />} onClick={() => setOpen(k)} />)}
-          </Grid>
-          {!!places.length && <Rows title="With a room" rows={rows.filter((r) => r.place)} peek={1} />}
+          {!!kinds.length && (
+            <List density="balanced" edge="flush" header={<Heading level={3}>By category</Heading>}>
+              {kinds.map(([k, n], i) => {
+                const [icon, hue] = look(k);
+                return <ListItem key={k} label={k} startContent={<Disc icon={icon} hue={hue} />} endContent={<Text color="secondary">{n}</Text>} data-peek={i === 3 ? "open" : undefined} onClick={() => setOpen(k)} />;
+              })}
+            </List>
+          )}
           <Button size={size} label="All clubs, A to Z" onClick={() => setOpen("all")} />
+          {!!places.length && <ClubRows title="With a room" rows={rows.filter((r) => r.room)} onEvent={onEvent} />}
         </>
       )}
-      {file !== undefined && !(listed ?? rows).length && <Text color="secondary" data-peek="open">{rows.length ? `No club here is called “${q.trim()}”.` : "Could not load the clubs."}</Text>}
+      {file !== undefined && !(listed ?? rows).length && <Text color="secondary" data-peek="open">{rows.length ? `No club here says “${q.trim()}”.` : "Could not load the clubs."}</Text>}
       {file && (
         <Text type="supporting">
-          Interests are guessed from the clubs' names.{" "}
-          Seen in the last year at <Link href={file.page} isExternalLink>Clubs Week</Link>{` or a club event, ${readOn(file.read)}. `}
-          What each does: <Link href={SU_LIST} isExternalLink>Students' Union list</Link>
+          From the <Link href={SU_LIST} isExternalLink>Students' Union's list of clubs</Link>{`, ${readOn(file.read)}. A club can be under more than one category.`}
         </Text>
       )}
     </VStack>

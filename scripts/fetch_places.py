@@ -10,11 +10,15 @@ whole row in "attrs" (CAPACITY: seats, NOTES: type).
 A curated place with an entry in places_list.py ABOUT has its "type" and "note" (its hours or whereabouts, as its source states them).
 Rooms and hours are those its page has now, and a credit has "changed" where its page no longer says all we took from it (data/page_facts.json).
 A place most people do not know something about has "tip": its text, its source and, for a student's word, the month it was written (places_tips.py).
+A place the Students' Union tells how to use has "service": its hours as OpenStreetMap writes them, lines, links and its sources (places_su.py).
 x, z are world metres in the viewer's frame. precision, best first:
 - room: the printed room number is the Space.label of exactly one room in data/<b>.json; x, z = its centroid.
 - point: a map or OSM point inside the main campus grounds or a UCalgary building. floorId only when a source states the floor.
 - building: the building's centre from data/layout.json, or a residence's middle for its laundry (places_list.py LAUNDRY) or lounge.
 A place with none of the three is dropped.
+Then come the rooms for events (data/event_rooms.json, refresh that first): kind "venue", "type" Event room. "holds": how many people each set-up
+takes, and the month of the chart that says so; a room listed as a place already (The Den) gets only that.
+Last come the Students' Union's locker banks (kind "locker"), from data/lockers.json: refresh that first (fetch_lockers.py).
 credits: each source with the day it was read; a place's "source" is the "what" of its credit.
 """
 
@@ -31,11 +35,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nav_geometry import to_world as page_to_world  # noqa: E402  page points -> world, same as the viewer
 from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS, arcgis, building_at, footprints, match_room  # noqa: E402
+from fetch_lockers import places as locker_places  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
 from osm_places import osm_entries  # noqa: E402
 import page_facts  # noqa: E402
 from places_list import LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
 from places_printed import told  # noqa: E402
+from places_su import SERVICES, SU_SOURCES, service  # noqa: E402
 from places_tips import TIP_SOURCES, TIPS, tip  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -162,6 +168,24 @@ def osm_place(name, kind, what, poi, campus):
             "osm": poi["osm"], "attrs": poi["tags"]}
 
 
+def event_rooms(doc, places, campus):
+    """data/event_rooms.json -> places of the rooms that hold people. One that is in `places` gets its "holds" there instead."""
+    known = {(p["b"], p["name"].removeprefix("The ")): p for p in places if p["kind"] != "study"}
+    out = []
+    for r in doc["rooms"]:
+        if not r["seats"]:  # the performers' own rooms
+            continue
+        holds = {"made": doc["made"], **({"fixed": True} if r.get("fixed") else {}), "seats": r["seats"]}
+        if twin := known.get((r["b"], r["name"].removeprefix("The "))):
+            twin["holds"] = holds
+            continue
+        fid, label, x, z = campus.room(r["b"], r["rooms"][0])
+        out.append({"name": r["name"], "kind": "venue", "b": r["b"], "floorId": fid, "room": label, "x": round(float(x), 1), "z": round(float(z), 1),
+                    "precision": "room", "source": doc["credits"][0]["what"], "type": "Event room", "holds": holds,
+                    **({"note": f"Rooms {' and '.join(r['rooms'])}"} if len(r["rooms"]) > 1 else {})})
+    return out
+
+
 def on_campus(lat, lon, grounds, shapes):
     """Inside the main campus grounds (lon/lat), or, on the other campuses, inside one of our building footprints."""
     (x, z), = to_world([[lat, lon]])
@@ -218,15 +242,23 @@ def main():
     found, skipped = osm_entries(pois, [p for p in places if p["kind"] != "study"], used)
     places += [osm_place(*e, campus) for e in found]  # last, so the ids of the others stay (data/interiors names them)
     notes += skipped
+    chart = json.loads((DATA / "event_rooms.json").read_text())
+    places += event_rooms(chart, places, campus)
     today = date.today().isoformat()
     credits = [{"what": w, "source": s, "url": u, **({"read": today} if k in LIVE else (page_facts.seen_own if k in TIP_SOURCES else page_facts.seen)(facts, u, READ_LATER.get(k, PAGES_READ)))}
                for k, (w, s, u) in SOURCES.items()]  # position and fact sources
+    credits += chart["credits"]
     for p in unique_ids(places):
         if said := tip(p["id"], p["name"]):
             p["tip"] = said
-    notes += [f"tip with no place: {pid}" for pid in TIPS.keys() - {p["id"] for p in places}]
+        if does := service(p["id"], lambda key, c: page_facts.now(facts, SU_SOURCES[key][2], c)):
+            p["service"] = does
+    notes += [f"tip with no place: {pid}" for pid in TIPS.keys() - {p["id"] for p in places}] + [f"service with no place: {pid}" for pid in SERVICES.keys() - {p["id"] for p in places}]
+    lockers, credit = locker_places()  # with their own ids
+    places += lockers
+    credits.append(credit)
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
-    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "note", "tip", "osm", "picked", "attrs") if k in p} for p in places]}
+    doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "note", "holds", "tip", "service", "osm", "picked", "attrs") if k in p} for p in places]}
     (DATA / "places.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
 
     listed = {(r[1], r[2]) for r in (p[5] for p in PLACES) if r and r[0] == "map"}

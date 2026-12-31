@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import chart from "../../../data/event_rooms.json" with { type: "json" };
+import type { Places } from "../map/places/places.ts";
 import { findRoom, sameRoom, whereIs } from "./place.ts";
 
 const campus = JSON.parse(readFileSync(new URL("../../../data/campus.json", import.meta.url), "utf8")) as { buildings: { id: string; names: string[] }[] };
@@ -43,18 +45,38 @@ const CASES: [string, string][] = [
   ["Mathison Hall, 215 Haskayne Pl NW, Calgary, AB T2M 4G4, Canada", "MTH"],
   ["Hunter Student Commons, 460 Campus Ln NW, Calgary, AB T2N 1N4, Canada", "HNSC"],
   ["Science A, 731 Campus Pl NW, Calgary, AB T2N 1N4, Canada", "SA"],
-  ["North Courtyard: MSC", "MSC"],
+  ["North Courtyard: MSC", "MSC 249E"],
+  ["North Courtyard, Mac Hall", "MSC 249E"],
+  ["South Courtyard, Mac Hall", "MSC 249C"],
+  ["Council Chambers: MSC", "MSC 280"],
+  ["That Empty Space: TES", "MH 135"],
+  ["TES", "MH 135"],
+  ["MacEwan Hall", "MH"],
+  ["MacEwan Hall: A", "MH 104"],
+  ["MacEwan Hall: B", "MH 102"],
+  ["MacEwan Hall: Foyer", "MH 101Z"],
+  ["MacEwan Ballroom", "MH 301"],
+  ["Mac Hall Ballroom", "MH 301"],
+  ["Mac Hall a great party", "MH"],
+  ["Cassio", "MH 228 230"],
+  ["Cassio A/B in MacEwan Hall", "MH 228 230"],
+  ["Cassio B", "MH 230"],
+  ["Guildenstern", "MH 237"],
+  ["Hamlet, Reeve Theatre", "RT"],
+  ["The Den/Black Lounge", "MH 101"],
+  ["Shirley Annastasia Robertson Lounge", "MH 250"],
   ["MacEwan Student Centre", "MSC"],
   ["Firmitas B in the Vitruvian Space in the Dining Centre", "DC"],
   ["Online", "online"],
   ["Virtual Space, Online", "online"],
   ["", "none"],
   ["University of Calgary", "none"],
-  ["That Empty Space", "other: That Empty Space"],
+  ["That Empty Space", "MH 135"],
   ["Kampus Brewing", "other: Kampus Brewing"],
-  ["Cassio AB", "other: Cassio AB"],
+  ["Cassio AB", "MH 228 230"],
   ["Red Paperclip (near Olympic Oval)", "other: Red Paperclip"],
-  ["The Den, 2500 University Dr NW, Calgary, AB T2N 1N4, Canada", "other: The Den"],
+  ["The Den, 2500 University Dr NW, Calgary, AB T2N 1N4, Canada", "MH 101"],
+  ["Council Chambers, 800 Macleod Trail SE, Calgary", "off: Council Chambers"],
   ["Indigo Room, Alt Hotel, University District", "off: Indigo Room"],
   ["The Banquet (University District), 3953 Univ Ave NW #220, Calgary, AB T3B 6K3, Canada", "off: The Banquet"],
 ];
@@ -64,6 +86,13 @@ test("the feed's own Off-Campus mark counts, but not over a campus building", ()
   assert.equal(read("Camp Evergreen", ["Off-Campus"]), "off: Camp Evergreen");
   assert.equal(read("ICT 122", ["Off-Campus"]), "ICT 122");
   assert.equal(read("Bella Concert Hall", ["Music", "Off-Campus"]), "off: Bella Concert Hall");
+});
+
+test("a room the event centre lets keeps the centre's name, by which its card is found", () => {
+  assert.deepEqual(whereIs("The Black Lounge", [], buildings), { kind: "building", b: "MH", rooms: ["211"], name: "Black Lounge" });
+  const { places, credits } = JSON.parse(readFileSync(new URL("../../../data/places.json", import.meta.url), "utf8")) as Places, bare = (n: string) => n.replace(/^The /, "");
+  // a refresh reads the chart first, and the places may fail
+  if (credits.some((c) => c.what === chart.credits[0].what && c.read === chart.credits[0].read)) for (const r of chart.rooms) if (Object.keys(r.seats).length) assert.ok(places.some((p) => p.holds && p.b === r.b && bare(p.name) === bare(r.name)), r.name);
 });
 
 test("a time or a street number is not a room", () => {

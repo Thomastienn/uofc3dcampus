@@ -195,13 +195,13 @@ test("same-name places stacked on two floors both stay; a repeat on one floor st
   assert.deepEqual(u.ofKind(["study"]).map((x) => (x as PoiRef).floorId), ["EEEL/F02", "EEEL/F03"]);
 });
 
-/** Search over the campus's real buildings, what is in them and its places, seen from the middle of campus. floors: made up, by building; the rest have no rooms. */
-function real(floors: Record<string, unknown[]> = {}) {
+/** Search over the campus's real buildings, what is in them and its places, seen from the middle of campus. floors: made up, by building; the rest have no rooms. from: its places. */
+function real(floors: Record<string, unknown[]> = {}, from = read("places.json") as Places) {
   const at = read("layout.json").buildings as Record<string, { center: [number, number] }>;
   const bs = (read("campus.json").buildings as { id: string; names: string[] }[]).filter((b) => at[b.id])
     .map((b) => ({ id: b.id, name: b.names[0], entry: { center: at[b.id].center }, floors: floors[b.id] ?? [] }));
   const u = campusSearch({ buildings: () => bs, current: null, resolve: () => null, floor: () => undefined } as unknown as CampusScene, () => ({ x: 0, z: 0 }));
-  u.add((read("places.json") as Places).places.map(placeRef));
+  u.add(from.places.map(placeRef));
   u.setInside(Object.fromEntries(Object.entries(read("building_info.json").buildings as Record<string, { inside?: string[] }>).map(([b, f]) => [b, f.inside])));
   return u;
 }
@@ -465,6 +465,16 @@ test("no two rows share a key: React would leave one on the list for every later
   assert.equal(u.search("help phone").length, 2, "both phones list");
 });
 
+test("the event centre's rooms are found by what people call them, and none is a theatre", () => {
+  const u = real({}, JSON.parse(readFileSync(new URL("places.json", DATA), "utf8")));
+  for (const [q, first] of Object.entries({ cassio: "Cassio A & B", "cassio b": "Cassio B", "that empty space": "That Empty Space", TES: "That Empty Space", "mac hall ballroom": "MacEwan Ballroom", ballroom: "MacEwan Ballroom",
+    "south courtyard": "South Courtyard", "SAR lounge": "SAR Lounge", "council chambers": "Council Chambers", "the den": "The Den", den: "The Den", "black lounge": "The Black Lounge", "macewan hall": "MH", "mac hall": "MSC" })) assert.equal(name(u.search(q)[0]), first, q);
+  const cassio = u.search("cassio")[0] as PoiRef;
+  assert.deepEqual([cassio.floorId, cassio.room, cassio.holds?.seats.reception], ["MH/F02", "228", 130]);
+  assert.deepEqual(u.search("theatre").filter((h) => "holds" in h), []);
+  assert.ok(u.search("event room").slice(0, 20).every((h) => "holds" in h));
+});
+
 test("nearly every place of data/places.json, as it is now, is found by its own name", () => {
   const { places } = JSON.parse(readFileSync(new URL("places.json", DATA), "utf8")) as Places, u = campusSearch(campus, () => ({ x: 0, z: 0 }));
   u.add(places.map(placeRef));
@@ -508,4 +518,24 @@ test("what blind testers typed finds what they had in mind: search.fixture.json,
   // the whole card has the right row first for 87%: courses, clubs and dates are lists of their own, and washrooms, stops and parking come from the bake
   assert.ok(share(1) >= 0.78, `first row: ${share(1)}`);
   assert.ok(share(7) >= 0.84, `first seven: ${share(7)}`);
+});
+
+test("the Students' Union's lockers are found by the word, by how people ask for one and by building", () => {
+  const { places } = JSON.parse(readFileSync(new URL("places.json", DATA), "utf8")) as Places, u = real(), banks = places.filter((p) => p.kind === "locker").map((p) => p.name).sort();
+  u.add(places.filter((p) => p.kind === "locker").map(placeRef)); // the frozen data of real() is older than they are
+  const found = (q: string) => u.search(q, true, true).map(name); // as Show all on map lists them
+  assert.ok(banks.length >= 12);
+  for (const q of ["lockers", "locker", "rent a locker"]) assert.deepEqual(found(q).filter((n) => n.startsWith("Lockers (")).sort(), banks, q);
+  assert.deepEqual(found("lockers").slice(0, banks.length).sort(), banks, "the topic: every bank before anything else named so");
+  for (const q of ["locker in science theatres", "lockers st"]) { const st = banks.filter((n) => n.includes("Science Theatres")); assert.deepEqual(found(q).slice(0, st.length).sort(), st, q); }
+  u.setNeeds(needFinder(read("needs_manual.json") as Phrases, null));
+  for (const q of ["my bag is too heavy", "somewhere to leave my bag", "store my stuff"]) assert.ok(u.find(q).maybe.slice(0, 3).some((h) => name(h).startsWith("Lockers (")), `${q}: ${u.find(q).maybe.map(name).join(", ")}`);
+});
+
+test("what the Students' Union does for students is found by name and by need", () => {
+  const u = real(), firsts = (q: string) => { const f = u.find(q), { maybe, hits } = f.maybe.length || f.hits.length ? f : u.guess(q); return [...maybe, ...hits].slice(0, 3).map(name); };
+  u.setNeeds(needFinder(read("needs_manual.json") as Phrases, null));
+  for (const [q, want] of [["food bank", "Campus Food Bank"], ["i can't afford food", "Campus Food Bank"], ["broke this month", "Campus Food Bank"], ["good food box", "Good Food Box"], ["peer support", "Student Support Program"],
+    ["tutor registry", "Students' Union Office"], ["find a tutor", "Students' Union Office"], ["apartment near campus", "Students' Union Office"], ["someone to talk to", "Health and Wellness Clinic"]])
+    assert.ok(firsts(q).includes(want), `${q}: ${firsts(q).join(", ")}`);
 });

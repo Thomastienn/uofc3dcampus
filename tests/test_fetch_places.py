@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import fetch_places as fp  # noqa: E402
 from places_list import ABOUT, PLACES, SOURCES  # noqa: E402
+from places_su import SERVICES  # noqa: E402
 from places_tips import TIPS  # noqa: E402
 
 KINDS = {"art", "microwave", "food", "cafe", "shop", "atm", "gym", "service", "club", "vending", "study"}
@@ -92,7 +93,7 @@ def test_locate_off_campus_point_and_unknown_building():
 
 
 def test_every_list_entry_is_well_formed():
-    used = {key for _, key in TIPS.values()}
+    used = {key for _, key in TIPS.values()} | {key for s in SERVICES.values() for key in s["claims"]}
     for name, kind, b, level, number, ref, source in PLACES:
         assert kind in KINDS, name
         assert source in SOURCES, name
@@ -119,6 +120,7 @@ def test_a_room_that_changed_on_its_page_reaches_places_json_with_its_day(tmp_pa
 
     url = SOURCES["psychs"][2]
     (tmp_path / "osm_pois.json").write_text('{"pois": []}')
+    (tmp_path / "event_rooms.json").write_text('{"made": "2020-06", "credits": [], "rooms": []}')
     (tmp_path / "facts.json").write_text(json.dumps({"pages": {url: {"read": "2027-01-05", "claims": {"B 100": {"now": "200", "since": "2027-01-05"}}}}, "whole": {}}))
     monkeypatch.setattr(fp, "PLACES", [("Club", "club", "B", "01", "100", None, "psychs")])
     monkeypatch.setattr(fp, "DATA", tmp_path)
@@ -126,9 +128,11 @@ def test_a_room_that_changed_on_its_page_reaches_places_json_with_its_day(tmp_pa
     monkeypatch.setattr(fp, "Campus", Campus)
     layers = {k: [] for k in (fp.STUDY, "Food_Services_Points", "Retail_Services", "University_Services_Points")}
     monkeypatch.setattr(fp, "fetch", lambda: (layers, {}, box(0, 0, 1, 1)))
+    monkeypatch.setattr(fp, "locker_places", lambda: ([{"id": "lockers-b", "name": "Lockers (B)", "kind": "locker", "precision": "point", "room": None, "floorId": "B/F01"}], {"what": "Locker banks", "url": "x"}))
     fp.main()
     doc = json.loads((tmp_path / "places.json").read_text())
-    assert [(p["room"], p["floorId"]) for p in doc["places"]] == [("200", "B/F02")]
+    assert [(p["room"], p["floorId"]) for p in doc["places"]] == [("200", "B/F02"), (None, "B/F01")]
+    assert doc["places"][1]["id"] == "lockers-b" and doc["credits"][-1]["what"] == "Locker banks", "the locker banks come last, by their own ids"
     assert next(c["read"] for c in doc["credits"] if c["url"] == url) == "2027-01-05"
 
 

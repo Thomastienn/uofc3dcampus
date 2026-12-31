@@ -7,7 +7,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
-import { readOn } from "../campus/facts/sources";
+import { pageRead, readOn } from "../campus/facts/sources";
 import { loadCourses, type CourseIndex } from "../courses/courses";
 import { leftText, whenText } from "../dates/list";
 import { Header } from "../ui/Header";
@@ -25,7 +25,7 @@ function Apply({ a, file, today }: { a: Award; file: AwardsFile; today: string }
         {a.closes ? <Text weight="semibold">{isPast(a, today) ? `Closed ${day}, ${a.closes.slice(0, 4)}` : `Apply by ${day}, ${a.closes.slice(0, 4)} · ${leftText({ from: a.closes }, today)}`}</Text>
           : form ? <Text weight="semibold">{[form.open && `Opens ${form.open}`, form.close && `closes ${form.close}`].filter(Boolean).join(", ")}</Text>
           : <Text weight="semibold">{noForm(a) ?? "No exact day to apply by is given"}</Text>}
-        {isPast(a, today) && <Text>It may open again. The Registrar's page still has the old day.</Text>}
+        {isPast(a, today) && <Text>{`It may open again. The ${a.pages ? "Students' Union" : "Registrar"}'s page still has the old day.`}</Text>}
         {form && !a.closes && <Text>{`One form covers this and every award under “${form.name}”.`}</Text>}
         {form?.papers && !a.closes && <Text type="supporting">{`Documents: ${form.papers}`}</Text>}
         {a.apply && (a.applyUrl ? <Link href={a.applyUrl} isExternalLink>{a.apply}</Link> : <Text type="supporting">{a.apply}</Text>)}
@@ -57,7 +57,7 @@ export function AwardCard({ award: a, file, today, onBack, onClose }: { award: A
         {a.donor && <MetadataListItem label="Given by">{a.donor}</MetadataListItem>}
       </MetadataList>
       {a.story && <Text color="secondary">{a.story}</Text>}
-      <Sources list={[{ what: "This award", kind: "fact", source: form.source.replace(/,.*/, ""), url: pageOf(a), date }, { what: calendar.what, kind: "fact", source: calendar.source, url: calendar.url, date }]} />
+      <Sources list={a.pages ? a.pages.map((p) => ({ what: "This award", kind: "fact", source: a.donor!, url: p.url, date: pageRead(p) })) : [{ what: "This award", kind: "fact", source: form.source.replace(/,.*/, ""), url: pageOf(a), date }, { what: calendar.what, kind: "fact", source: calendar.source, url: calendar.url, date }]} />
     </VStack>
   );
 }
