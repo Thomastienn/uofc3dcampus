@@ -26,8 +26,8 @@ const PRESET_HINT: Record<Quality, string> = {
   auto: "Starts with your device’s recommended settings and lowers detail if the map slows down.",
   high: "Full detail, lighting and motion.",
   ultra: "Experimental and not recommended: trees may turn black. High with photo ground, every real tree and bounced light, on the main campus. Needs a strong graphics card and a 650 MB download.",
-  medium: "Lighter models and simpler lighting.",
-  low: "Saves battery with fewer trees and cars and no motion.",
+  medium: "Balanced: satellite ground, finer buildings and moving scenery, with simpler lighting.",
+  low: "Fast: real buildings on a plain map, a few trees and no motion.",
   verylow: "Simple map without textures, trees, cars or sky effects.",
   custom: "Your own mix of the settings below.",
 };
