@@ -1,5 +1,6 @@
 // How much each part of the overlay shows before anyone taps or scrolls: a picture and a count of words, controls and lines, on a phone and on a desktop.
-// Fails when a phone's screen, its sheet raised, says more words than first-look.json allows it. CI runs it on the phone's width.
+// Fails when a phone's screen, its sheet raised, says more words than first-look.json allows it, when a card does not end with its sources, or when one row holds
+// more than five actions. CI runs it on the phone's width.
 // node viewer/scripts/first-look.mjs <app url> <out dir> [<name>...]        needs a server (dev-up.sh); PHONE=1 or PHONE=0: only that width, so both can run at once; TABS=3: pages at once
 // node viewer/scripts/first-look.mjs --compare <before dir> <after dir>     the counts side by side
 import { spawnSync } from "node:child_process";
@@ -16,6 +17,7 @@ const SURFACES = {
   "search-course": ["", { type: "cpsc 331" }],
   "search-need": ["", { type: "warm up my lunch" }],
   "search-none": ["", { type: "qqzz 999" }],
+  lost: ["x=1&place=zzz%20999"],
   "find-food": ["find=food"],
   "find-study": ["find=study"],
   "building-MS": ["b=MS"],
@@ -29,6 +31,7 @@ const SURFACES = {
   "place-stop": ["place=university%20station"],
   "place-art": ["place=prairie%20chicken"],
   "room-book": ["place=TFDL%20330D"],
+  "room-site": ["place=ENG%20107"],
   "place-service": ["place=campus%20food%20bank"],
   "place-lockers": ["place=lockers%20(mathematical%20sciences,%20main%20floor)"],
   directions: ["place=ST%20140", "Directions"],
@@ -44,17 +47,28 @@ const SURFACES = {
   settings: ["", "Settings"],
   "settings-graphics": ["", "Settings", "Graphics"],
   "settings-about": ["", "Settings", "About"],
+  "settings-labels": ["", "Settings", "Labels"],
+  "settings-map": ["", "Settings", "On the map"],
+  "settings-campus": ["", "Settings", "Campus"],
+  "settings-app": ["", "Settings", "App and offline"],
+  "settings-key": ["", "Settings", "Map key"],
+  "settings-sky": ["", "Settings", "Graphics", "Sky and seasons"],
+  "settings-scenery": ["", "Settings", "Graphics", "Scenery"],
+  "settings-models": ["", "Settings", "Graphics", "Buildings and structures"],
+  "settings-advanced": ["", "Settings", "Graphics", "Advanced graphics"],
   busy: ["list=busy"],
   book: ["list=book"],
   classes: ["", { focus: true }, "More", "My classes"],
   "classes-mine": ["", { focus: true }, "More", "My classes", "No file?", { in: ".overlay textarea", type: "CPSC 331 L01, CPSC 331 T03, MATH 211 L01, STAT 205 L01" }, "Add these classes"],
   clubs: ["list=clubs"],
   courses: ["list=courses"],
+  "courses-one": ["list=courses&kind=SC"],
   dates: ["list=dates"],
   events: ["list=events"],
   notes: ["list=notes"],
   notices: ["list=notices"],
   programs: ["list=programs"],
+  "programs-one": ["list=programs&kind=SC"],
   staff: ["list=staff"],
   person: ["person=profiles.ucalgary.ca/philip-fong"],
   work: ["list=work"],
@@ -130,7 +144,8 @@ const count = () => {
   }
   const controls = roots.flatMap((r) => [...r.querySelectorAll("button, a[href], input, select, textarea, [role=slider], [role=switch], [role=radio], [role=tab]")])
     .filter((c, i, all) => all.indexOf(c) === i && c.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && visible(c, c.getBoundingClientRect())).length;
-  return { words, controls, lines: lines.size, text: roots.map((r) => r.innerText).join("\n").replace(/\n+/g, " | ").slice(0, 6000) };
+  const acts = Math.max(0, ...[...document.querySelectorAll(".ui-actions")].map((r) => r.querySelectorAll(".ui-action").length));
+  return { words, controls, lines: lines.size, acts, last: roots[0].innerText.trim().split("\n").at(-1), text: roots.map((r) => r.innerText).join("\n").replace(/\n+/g, " | ").slice(0, 6000) };
 };
 /** Runs in the page: presses the control of that name, once it is there. */
 const press = (name) => {
@@ -209,6 +224,12 @@ const MOST = JSON.parse(readFileSync(new URL("first-look.json", import.meta.url)
 for (const n of Object.keys(SURFACES)) {
   const words = Math.max(...["phone", "up"].map((v) => counts[`${n}.${v}`]?.words ?? 0));
   if (words > (MOST[n] ?? 0)) failed.push(`${n}: ${words} words, ${MOST[n] ? `${MOST[n]} at most. Put something behind a tap or draw it (DESIGN.md, the First Look Rule)` : "and no limit in first-look.json yet"}`);
+}
+for (const [n, [suffix, ...steps]] of Object.entries(SURFACES)) {
+  const c = counts[`${n}.phone`];
+  if (c?.acts > 5) failed.push(`${n}: ${c.acts} actions in one row, 5 at most. The rest goes in the header's menu`);
+  // the card of one thing; an artwork's comes from the app's own model and has none
+  if (c && !steps.length && n !== "place-art" && /^(b|place|person|award|course|degree)=/.test(suffix) && !/^\d+ sources?/.test(c.last)) failed.push(`${n}: ends with "${c.last}", not with its sources`);
 }
 if (failed.length) {
   console.log(`FAILED\n${failed.join("\n")}`);
