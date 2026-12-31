@@ -204,7 +204,7 @@ export function App() {
     : dates === "notices" ? <NoticesPanel onClose={() => setDates(null)} />
     : dates === "events" ? <EventsPanel allFound={s.allFound} onClose={() => setDates(null)} onOpen={setPicked} />
     : dates === "notes" ? <NotesPanel allFound={s.allFound} onClose={() => setDates(null)} />
-    : dates === "mine" ? <ClassesPanel onClose={() => setDates(null)} onCourse={setCourse} onDirections={s.route ? undefined : setDirTo} />
+    : dates === "mine" ? <ClassesPanel allFound={s.allFound} onClose={() => setDates(null)} onCourse={setCourse} onDirections={s.route ? undefined : setDirTo} />
     : dates === "work" ? <WorkPanel onClose={() => setDates(null)} />
     : dates && "book" in dates ? <BookPanel find={dates.book} onFind={(book) => setDates({ book })} onClose={() => setDates(null)} />
     : dates && "courses" in dates ? <CoursesPanel at={dates.courses} onAt={(courses) => setDates({ courses })} onCourse={setCourse} onPrograms={(from) => setDates({ programs: { kind: null }, from })} onClose={() => setDates(null)} />

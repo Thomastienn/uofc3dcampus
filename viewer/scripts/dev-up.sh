@@ -41,7 +41,7 @@ fi
 [[ ../data/bin/feet.bin -nt ../data/terrain.json ]] || node bake/feet.ts >>"$log" 2>&1 # as above
 [[ ../data/bin/plain.bin -nt ../data/models.json ]] || node bake/plain.ts >>"$log" 2>&1 # as above
 [[ -e ../data/bin/under.bin ]] || node bake/under.ts >>"$log" 2>&1 # missing: as above
-[[ -e ../data/grading/CPSC.json ]] || node bake/courses.ts >>"$log" 2>&1 # seconds, and never linked: it writes this worktree's data/. Its newest file: missing in a checkout baked before it existed
+[[ -e ../data/course_ids.json ]] || node bake/courses.ts >>"$log" 2>&1 # seconds, and never linked: it writes this worktree's data/. Its newest file: missing in a checkout baked before it existed
 [[ -e ../data/osm/elements.json ]] || node bake/osm.ts >>"$log" 2>&1 # as above
 [[ -e ../data/found/index.json ]] || node bake/findings.ts >>"$log" 2>&1 # as above; run it again after a change in data/findings
 # first free port from 5173

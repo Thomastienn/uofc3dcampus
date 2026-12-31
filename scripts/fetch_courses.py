@@ -58,6 +58,7 @@ def fetch():
 def slim(c):
     """The fields a student sees on the calendar page. No editor names or emails (createdBy etc.): the page does not show them."""
     return {
+        "id": c["sisId"],  # its number and offering in the student system: the calendar file students download names a class by it
         "code": c["code"], "subject": c["subjectCode"], "number": c["courseNumber"],
         "title": c["longName"], "shortTitle": c["name"],
         "description": c["description"],  # includes the prerequisite, antirequisite and notes text as printed

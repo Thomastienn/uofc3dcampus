@@ -1,53 +1,62 @@
-// Puts classes on My classes: the schedule copied from the student portal in one paste, or a class typed with its section. It is read in the
-// browser (paste.ts); the text itself goes nowhere and is dropped once read.
+// Puts classes on My classes: the calendar file the student portal gives, its page copied and pasted, or a class typed with its section. It is
+// read in the browser (ics.ts, paste.ts); the file or text itself goes nowhere and is dropped once read.
 import { Button } from "@astryxdesign/core/Button";
+import { FileInput } from "@astryxdesign/core/FileInput";
 import { Link } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ClipboardPaste } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { size } from "../../ui/Header";
 import { ui } from "../../ui/store";
-import { loadCourses, loadSubject } from "../courses";
+import { loadCourses, loadIds, loadSubject } from "../courses";
+import { icsEvents } from "./ics";
 import { mine, update } from "./mine";
-import { coursesIn, readPaste } from "./paste";
+import { fileSay, readSchedule, subjectsIn } from "./paste";
 
-const NONE = "No class found. Copy the whole schedule page, or type a course with its section, such as CPSC 217 L01.";
-const missedSay = (missed: string[]) => `No section found for ${missed.join(", ")}. Type ${missed.length > 1 ? "each" : "it"} with its section, such as ${missed[0]} L01.`;
+const NONE = "No class found. Type each course with its section, such as CPSC 217 L01.";
+const NONE_FILE = "No class of this term or the next found in that file. Pick the right term on that page and download it again, or type your classes below.";
+const missedSay = (missed: string[]) => `No section found for ${missed.join(", ")}. Type ${missed.length > 1 ? "each" : "it"} with its section, such as CPSC 217 L01.`;
 
 /** onAdded: some were found; what to say of those that were not, else "". */
 export function AddClasses({ today, onAdded }: { today: string; onAdded: (say: string) => void }) {
-  const [text, setText] = useState(""), [say, setSay] = useState(""), [busy, setBusy] = useState(false), field = useRef<HTMLTextAreaElement>(null);
-  async function take(from: string) {
-    setText(from), setSay(""), setBusy(true);
+  const [text, setText] = useState(""), [say, setSay] = useState<{ of: "file" | "text"; message: string } | null>(null), [busy, setBusy] = useState(false);
+  async function take(from: string, of: "file" | "text") {
+    const no = (message: string) => setSay({ of, message });
+    setSay(null), setBusy(true);
     try {
       const ix = await loadCourses();
       if (!ix) throw new Error("no index");
-      const codes = [...new Set(coursesIn(from, ix.subjects).map((c) => c.subject))];
-      const files = Object.fromEntries(await Promise.all(codes.map(async (c) => [c, await loadSubject(c)] as const)));
-      const read = readPaste(from, ix.subjects, files, ix.terms.filter((t) => t.to >= today), ui.get().buildings.map((b) => b.id));
-      const { found, missed } = read;
-      if (!found.length) return setSay(missed.length ? missedSay(missed) : NONE);
-      mine.set(update(mine.get(), read));
-      setText(""), onAdded(missed.length ? missedSay(missed) : "");
+      const ids = icsEvents(from) ? await loadIds() : {};
+      const files = Object.fromEntries(await Promise.all(subjectsIn(from, ix.subjects, ids).map(async (c) => [c, await loadSubject(c)] as const)));
+      const read = readSchedule(from, ix.subjects, ids, files, ix.terms.filter((t) => t.to >= today), ui.get().buildings), { found, missed } = read, before = mine.get();
+      const told = of === "file" ? fileSay(read, before) : missed.length ? missedSay(missed) : "";
+      if (!found.length) return no(told || (of === "file" ? NONE_FILE : NONE));
+      mine.set(update(before, read));
+      setText(""), onAdded(told);
     } catch {
-      setSay("Could not load the schedule. Check your connection and try again.");
+      no("Could not load the schedule. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
   }
-  const byHand = () => (setSay("Your browser did not let us read what you copied. Paste it in the field instead."), field.current?.focus());
-  const paste = () => (navigator.clipboard?.readText ? navigator.clipboard.readText().then(take, byHand) : byHand());
+  const status = (of: "file" | "text") => (say?.of === of ? { type: "warning" as const, message: say.message } : undefined);
   return (
-    <VStack gap={3}>
-      <Text>Open your class schedule in <Link href="https://my.ucalgary.ca/" isExternalLink>My UCalgary</Link>, select all of the page, copy it, and come back here.</Text>
-      <Button size={size} variant="primary" width="100%" label="Paste my schedule" icon={<ClipboardPaste size={18} />} isLoading={busy} onClick={paste} />
-      <TextArea ref={field} size={size} width="100%" rows={2} label="Or type your classes" placeholder="CPSC 217 L01, CPSC 217 T03" value={text} onChange={setText} hasSpellCheck={false}
-        status={say ? { type: "warning", message: say } : undefined}
-        onPaste={(e) => { if (!text) e.preventDefault(), void take(e.clipboardData.getData("text")); }} />
-      {text.trim() && <Button size={size} width="100%" label="Add these classes" isDisabled={busy} onClick={() => void take(text)} />}
-      <Text type="supporting" color="secondary">Only each class and its building are kept, on this device. Your name, student number and rooms are not kept, and nothing you paste is sent.</Text>
+    <VStack gap={4}>
+      <List listStyle="decimal" density="compact">
+        <ListItem label={<Text>Sign in to <Link href="https://my.ucalgary.ca/" isExternalLink>My UCalgary</Link>.</Text>} />
+        <ListItem label={<Text>On its Home page, pick your term, then under Enrolled Courses click <Text weight="semibold">Download Calendar</Text>.</Text>} />
+        <ListItem label={<Text>Choose the downloaded file here.</Text>} />
+      </List>
+      <FileInput mode="dropzone" width="100%" label="Calendar file" isLabelHidden placeholder="Choose calendar file" maxSize={1_000_000} value={null} isLoading={busy} status={status("file")} statusVariant="detached"
+        onChange={(f) => { if (f instanceof File) void f.text().then((t) => take(t, "file")); }} />
+      <VStack gap={2}>
+        <TextArea size={size} width="100%" rows={2} label="No file? Type your classes, or paste that page" placeholder="CPSC 217 L01, CPSC 217 T03" value={text} onChange={setText} hasSpellCheck={false} status={status("text")}
+          onPaste={(e) => { if (text) return; const t = e.clipboardData.getData("text"); e.preventDefault(), setText(t), void take(t, "text"); }} />
+        {text.trim() && <Button size={size} width="100%" label="Add these classes" isDisabled={busy} onClick={() => void take(text, "text")} />}
+      </VStack>
+      <Text type="supporting" color="secondary">Read on this device and never sent. Your classes and rooms are kept here only. Your name and student number are not kept.</Text>
     </VStack>
   );
 }
