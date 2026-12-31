@@ -1,4 +1,4 @@
-// Hybrid seasonal satellite ground (the Graphics Satellite ground setting: Standard on Low and Medium, Sharp on High): world-aligned Esri aerials over the
+// Hybrid seasonal satellite ground (the Graphics Satellite ground setting: Standard on Medium, Sharp on High): world-aligned Esri aerials over the
 // terrain.json window, full on outer hills and campus soft ground, nearly full on paved fills, water vector; grass.ts fades it underfoot.
 import * as THREE from "three";
 import { onYear } from "../../campus/years/past.ts";
