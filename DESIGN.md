@@ -147,7 +147,7 @@ Neutral white-and-gray surfaces with one warm accent and one blue position mark.
 - **Hairline** (hairline): Astryx's 8% black border on inputs and dividers.
 
 ### Named Rules
-**The One Accent Rule.** Use route orange to guide action and show progress. The map floor switcher and segmented controls use neutral selection fills. Building hover and Explore's current choices use the accent.
+**The One Accent Rule.** Use route orange to guide action and show progress. The map floor switcher, segmented controls and picture tiles mark the picked one in neutral ink. Building hover and Explore's current choices use the accent.
 
 **The Blue Is Position Rule.** Walker blue is reserved for the walker's position; no control uses it.
 
@@ -273,11 +273,17 @@ Press `/` to focus search. Up and Down move through results, Enter opens the fir
 A 22rem dialog on every screen: four kinds as big tiles, a Disc over two or three words. A tap sends at once and the title says "Sent, thank you!"; one optional text field follows, with one orange button that reads Done, or Send once something is typed. Keep it to that: no required field, no second question.
 
 ### Settings & Defaults
-Use a 30rem dialog on desktop and a tall bottom sheet on phones. Map, Models, Graphics and About separate common controls from detail. Every tab is a list of rows under dividers: a gray icon, the name, then its control or a closed fold whose hint is the current choice or how many are on. A choice that needs a switch shows once that switch is on. Sources are rows that open their link, in folds.
+Use a 30rem dialog on desktop and a tall bottom sheet on phones, with three tabs: Map, Graphics and About. A tab opens on what people come for, then closed folds under dividers: a gray icon, the name, and as its hint the current choice or how many are on. Controls stand inside the folds.
 
-- **Graphics** defaults to Very low on every device, to keep the map smooth and the focus on finding places. Auto stays at Very low on phones; on desktop it starts at High, reuses a learned level and steps down if movement stays slow. Each level adds one kind of thing to the one below: Low the real buildings, on the plain map and held still; Medium the aerial ground, finer buildings and moving scenery at 30 frames a second; High the lighting, the finest models and every tree and car. Very low switches Sky and seasons, Textures and Scenery off; each is a switch of its own, so one can be on alone. Very low in 2D is a plain flat map, to spare the battery: no shadows, hills or roof shapes, each building one even colour with a thin blue-gray line round it. Trees, Parked cars and Traffic stand under Scenery while it is on; keep the other adjustments under Advanced graphics.
+- **A choice that shows on the map is picked by its picture** (`Tiles`): the theme and the graphics level, each a real view of the map, the picked one in a dark ring. The pictures are `viewer/levels/`, taken by `node scripts/level-pics.ts`: run it again when a level looks different.
+- **A choice of a few words shows them all** (`Segments`), an icon over each where it says something: a time of day, a season, the weather, a size. No list to open.
+- **What the map draws is a pill per kind** (`Pills`) with the mark it has there: a tap hides it, and it turns gray with a crossed eye. How far apart and with which walls an opened building stands is a small drawing that follows its switches and slider.
+- A choice that needs a switch shows once that switch is on. Where it needs one from elsewhere, a line names it and a button turns it on (`Needs`): never "see the other tab".
+- Sources are rows that open their link, in folds.
+
+- **Graphics** defaults to Very low on every device, to keep the map smooth and the focus on finding places. Auto stays at Very low on phones; on desktop it starts at High, reuses a learned level and steps down if movement stays slow. Each level adds one kind of thing to the one below: Low the real buildings, on the plain map and held still; Medium the aerial ground, finer buildings and moving scenery at 30 frames a second; High the lighting, the finest models and every tree and car. Very low switches Sky and seasons, Textures and Scenery off; each is a switch of its own, so one can be on alone. Very low in 2D is a plain flat map, to spare the battery: no shadows, hills or roof shapes, each building one even colour with a thin blue-gray line round it. Trees, Parked cars, Traffic and the other kinds of scenery stand under Scenery while it is on; keep the other adjustments under Advanced graphics. One of them changed is a mix of the user's own: no picture has the ring, Advanced graphics says so, and offers it again after a level is picked.
 - **Time of day** and **Season** default to Auto, which follows Calgary's clock, calendar and weather. Users can pin a particular light or season, and a **Weather** for the map alone: the weather pill and routes keep the real one, and so does the snow on the ground. They stand under Sky and seasons while it is on.
-- **Theme** is the first row of the Map tab: Auto, Device (as the phone or computer is set), Light or Dark, at every graphics level.
+- **Theme** heads the Map tab: Auto, Device (as the phone or computer is set), Light or Dark, at every graphics level.
 - **Label size** (Small, Normal, Large) heads the Labels fold. **Look speed** and **Field of view** are for Explore 3D, in Graphics.
 - Every setting is kept for the next visit. **Reset settings** ends the Map tab and asks for a second tap.
 

@@ -41,7 +41,6 @@ const SURFACES = {
   "mode-busy": ["", "Layers", "How busy"],
   year: ["year=1990"],
   settings: ["", "Settings"],
-  "settings-models": ["", "Settings", "Models"],
   "settings-graphics": ["", "Settings", "Graphics"],
   "settings-about": ["", "Settings", "About"],
   busy: ["list=busy"],
