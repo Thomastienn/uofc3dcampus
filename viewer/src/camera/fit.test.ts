@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PerspectiveCamera, Vector3 } from "three";
-import { fitView, FLOORS } from "./fit.ts";
+import { ROOM_NEAR } from "../campus/tags.ts";
+import { ui } from "../ui/store.ts";
+import { fitView, FLOORS, framer } from "./fit.ts";
 
 /** The screen px each point lands on, seen as fitView says along `back`, with the view shifted into the free area as stage.ts does. */
 function onScreen(points: Vector3[], back: Vector3, w: number, h: number, insets: { top: number; bottom: number; left: number }, edge = 0) {
@@ -35,4 +37,12 @@ test("on a desktop they show beside the panel, clear of the minimap at the top r
 
 test("a screen all but covered still gets a finite view", () => {
   assert.ok(fitView(across, new Vector3(), tilted, 45, 390, 844, { top: 60, bottom: 780, left: 0 }).away < 4000);
+});
+
+test("a room on a phone is seen from near enough for its neighbours' numbers, though the floor list is open", () => {
+  Object.assign(globalThis, { addEventListener() {}, innerWidth: 390, innerHeight: 844 });
+  ui.set({ insets: { top: 60, bottom: 330, left: 0 }, building: { id: "MS", name: "", floors: [] } });
+  let from = Infinity;
+  framer(new PerspectiveCamera(45), (_, size) => void (from = size * tilted.length()), () => tilted)([new Vector3(5, 0, 5)], () => true);
+  assert.ok(from < ROOM_NEAR, `${from} m`);
 });

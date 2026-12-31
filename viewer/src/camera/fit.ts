@@ -46,11 +46,13 @@ export function framer(camera: PerspectiveCamera, look: (at: Vector3, size: numb
   });
   return Object.assign((points: Vector3[], shown: () => boolean, tilt?: number) => {
     const center = new Box3().setFromPoints(points).getCenter(new Vector3());
-    const all = [...points, ...[[AROUND, 0], [-AROUND, 0], [0, AROUND], [0, -AROUND]].map(([x, z]) => new Vector3(x, 0, z).add(center))];
+    const around = [[AROUND, 0], [-AROUND, 0], [0, AROUND], [0, -AROUND]].map(([x, z]) => new Vector3(x, 0, z).add(center));
     again = () => {
       if (!shown()) return void (again = null);
-      const back = offset(1, tilt), { at, away } = fitView(all, center, back, camera.fov, innerWidth, innerHeight, insets, building ? FLOORS : 0);
-      look(at, away / back.length(), 1200, tilt);
+      const back = offset(1, tilt), fit = (some: Vector3[], edge = 0) => fitView(some, center, back, camera.fov, innerWidth, innerHeight, insets, edge);
+      // only the points must end short of the floor list: kept clear of it too, what is around a room would be too far off for its numbers (campus/tags.ts)
+      const { at, away } = fit(points, building ? FLOORS : 0);
+      look(at, Math.max(away, fit(around).away) / back.length(), 1200, tilt);
     };
     again();
   }, { stop: () => (again = null) });
