@@ -25,6 +25,9 @@ export const holds = (bank: Bank) => bank.rows.map((r) => {
 /** Whether anyone may rent here: the Students' Union's page gives prices and a way to rent, but not for the banks its map keeps for some. */
 export const forAll = (bank: Bank) => !bank.reserved && !bank.rows.some((r) => r.for);
 
+/** The page's offer without its shouting: "LOCKERS 1/2 PRICE FOR WINTER 2027!" is "Lockers 1/2 price for winter 2027". */
+export const offerSay = (offer: string) => (offer === offer.toUpperCase() ? offer[0] + offer.slice(1).toLowerCase() : offer).replace(/!+$/, "");
+
 const dollars = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 /** What a locker of that size costs: "$20 Spring/Summer · $40 Fall/Winter". */
 export const price = (size: "large" | "small", terms: LockerTerm[]) => terms.map((t) => `${dollars(t[size])} ${t.name}`).join(" · ");

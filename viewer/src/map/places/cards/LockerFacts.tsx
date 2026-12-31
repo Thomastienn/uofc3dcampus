@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { campusIso } from "../../../campus/facts/hours/hours";
 import { Fact, Fold } from "../../../ui/card/Fold";
 import type { Spot } from "../../../ui/store";
-import { forAll, holds, loadLockers, opensNext, price, priceRange, type Lockers } from "./lockers";
+import { forAll, holds, loadLockers, offerSay, opensNext, price, priceRange, type Lockers } from "./lockers";
 
 /** The file once it is in, for a locker bank; null for any other place. */
 export function useLockers(place: Spot): Lockers | null {
@@ -33,7 +33,7 @@ export function LockerLines({ place }: { place: Spot }) {
     {rows.map(({ say, doors = 1 }) => <Fact key={say} icon={LockKeyhole} title={say} hint={doors > 1 && `${doors}-tier`} />)}
     {bank.reserved && <Fact icon={Users} title="For" hint={`Only ${bank.reserved}`} />}
     {!forAll(bank) ? <Fact data-peek="open" icon={Banknote} title="Price, and how to get one" hint="Not listed" /> : <>
-      <Fold value="price" data-peek="open" icon={Banknote} title="Price" hint={<>{offer && <><span style={{ color: "var(--color-text-green)" }}>Offer on</span> · </>}{priceRange(sizes, terms)}</>}>
+      <Fold value="price" data-peek="open" icon={Banknote} title="Price" hint={priceRange(sizes, terms)} sub={offer && offerSay(offer)}>
         <VStack gap={1}>
           {offer && <Text>{`The Students’ Union’s page says “${offer}”`}</Text>}
           {sizes.map((s) => <Text key={s} hasTabularNumbers>{`${s === "small" ? "Small" : "Large"}: ${price(s, terms)}`}</Text>)}

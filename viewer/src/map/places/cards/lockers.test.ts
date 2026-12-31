@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { forAll, holds, opensNext, price, priceRange, type Bank, type LockerTerm, type Lockers } from "./lockers.ts";
+import { forAll, holds, offerSay, opensNext, price, priceRange, type Bank, type LockerTerm, type Lockers } from "./lockers.ts";
 import { exactSpot } from "../poi.ts";
 import { placeRef, type Places } from "../places.ts";
 import { chipText } from "../shown.ts";
@@ -19,6 +19,10 @@ test("a bank says how many of what size, only as the map gives it, with the door
 test("each size has its price for every term", () => {
   assert.deepEqual([price("small", TERMS), price("large", TERMS)], ["$20 Spring/Summer · $40 Fall/Winter", "$25 Spring/Summer · $50 Fall/Winter"]);
   assert.deepEqual([priceRange(["small"], TERMS), priceRange(["small", "large"], TERMS), priceRange(["small"], TERMS.slice(0, 1))], ["$20 to $40", "$20 to $50", "$20"]);
+});
+
+test("an offer in capitals is said, not shouted", () => {
+  assert.deepEqual(["LOCKERS 1/2 PRICE FOR WINTER 2027!", "Half price for SU members"].map(offerSay), ["Lockers 1/2 price for winter 2027", "Half price for SU members"]);
 });
 
 test("a bank kept for some is not said to be for anyone to rent", () => {
