@@ -101,7 +101,7 @@ def load():
                    if ft["kind"] == "neighbour_building" and ft.get("refBuildingId") and (u := union(ft))]
             frame = f["annotations"]["mapFrame"]
             keys = [(m[1] if (m := STAIR_KEY.match(s["label"])) else s["label"], s["centroid"])
-                    for s in f["spaces"] if s["kind"] in ("stair", "elevator") and s["label"]]
+                    for s in f["spaces"] if s["kind"] in ("stair", "elevator") and s["label"] and s["shapeIds"]]  # a traced one is too rough
             n = Counter(k for k, _ in keys)
             floors.append({"id": f["id"], "mpp": f["scale"]["metersPerPoint"], "page": f["pageSize"],
                            "frame": frame["bbox"] if frame else None, "fp": largest("building_footprint"),

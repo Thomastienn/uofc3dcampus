@@ -54,20 +54,14 @@ class Graph:
 
 
 def by_hand(plans, floors, facts=MANUAL):
-    """A building's plans with what was read by eye (data/graph_manual.json) in them: space kinds, stairs, elevators and
-    whole halls the data lacks, and each floor's `doors`, `steps` and `solid` lines and rooms `linked` to the next building,
+    """A building's plans with what was read by eye (data/graph_manual.json) in them: space kinds, stairs and elevators
+    the data lacks, and each floor's `doors`, `steps` and `solid` lines and rooms `linked` to the next building,
     each with where. floors: its layout entry's."""
     kinds = {k["space"]: k["kind"] for k in facts["kinds"]}
     for f in (f for f in plans["floors"] if f["id"] in floors):
         xf = floors[f["id"]]
         c, s, (ox, oy) = math.cos(xf.get("rot", 0)), math.sin(xf.get("rot", 0)), xf["origin"]
         page = lambda x, z: [(c * (x - ox) + s * (z - oy)) / xf["mpp"], (c * (z - oy) - s * (x - ox)) / xf["mpp"]]  # noqa: E731
-        halls = [h for h in facts["halls"] if h["floor"] == f["id"]]
-        if halls:  # the plan draws the floor as one room: its corridors are the lines read
-            f["spaces"] = [sp for sp in f["spaces"] if sp["id"] not in {h["instead"] for h in halls}]
-            for i, (h, line) in enumerate((h, line) for h in halls for line in h["lines"]):
-                run = LineString([page(*p) for p in line]).buffer(h["wide"] / 2 / xf["mpp"], cap_style="square", join_style="mitre")
-                f["spaces"].append({"id": f"{f['id']}/h{i}", "label": None, "kind": "corridor", "polygon": [list(c) for c in run.exterior.coords[:-1]]})
         for sp in f["spaces"]:
             sp["kind"] = kinds.get(sp["id"], sp["kind"])
         h = SHAFT / 2 / xf["mpp"]
