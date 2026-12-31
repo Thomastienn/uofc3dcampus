@@ -1,6 +1,6 @@
 // Mown grass near the eye on High: short leaves with relief over soft swells, its colour the painted lawn's with the aerial's broad
 // tone in it. The aerial itself shows walls and roof edges on the lawn beside a building, as it was not taken from straight above.
-import { TILE } from "./relief.ts";
+import { SIZE, TILE } from "./relief.ts";
 
 export const TURF_GLSL = `
 // how far a spot of the aerial, seen as raw, is no lawn: bright blue (a roof, glass) or pale (a wall, a verge gone white). Dark blue
@@ -15,8 +15,17 @@ vec3 lifeSward(vec2 p, float green) {
   vec3 c = mix(vec3(0.057, 0.108, 0.025), vec3(0.12, 0.146, 0.046), smoothstep(0.3, 0.75, big));
   return mix(c, vec3(0.38, 0.33, 0.17), pow(1.0 - green, 1.3 - 0.6 * big));
 }
-// c with leaves and swells at p, t the ground's slope; k 1 near the eye to 0 far off
-void lifeTurf(vec2 p, float k, inout vec3 c, inout vec2 t) {
+// c with leaves and swells at p, t the ground's slope; k 1 near the eye to 0 far off, px: m a pixel
+void lifeTurf(vec2 p, float px, float k, inout vec3 c, inout vec2 t) {
+  // past the reach of the leaves: tufts, a tile of them always some 350 to 700 pixels wide, or a mown lawn is felt from 15 m on
+  float mid = k * smoothstep(0.005, 0.014, px), z = log2(max(px, 0.004) * 350.0), tile = exp2(floor(z));
+  if (mid > 0.0) {
+    vec2 q = mat2(0.6, 0.8, -0.8, 0.6) * p / tile;
+    float lod = log2(px * ${SIZE}.0 / tile);
+    vec4 m = mix(textureLod(lifeRelief, vec3(q, 3.0), lod), textureLod(lifeRelief, vec3(0.5 * q, 3.0), lod - 1.0), fract(z));
+    c *= mix(vec3(1.0), max(1.0 + 1.5 * (m.b - 0.5), 0.3) * mix(vec3(0.86, 0.96, 0.9), vec3(1.14, 1.04, 1.1), m.a), mid);
+    t += 0.35 * mid * lifeSteep * (mat2(0.6, -0.8, 0.8, 0.6) * (m.xy - 0.5));
+  }
   vec4 l = texture(lifeRelief, vec3(mat2(0.8, -0.6, 0.6, 0.8) * p / ${TILE.blades.toFixed(1)}, 2.0));
   vec4 s = texture(lifeRelief, vec3(mat2(0.96, 0.28, -0.28, 0.96) * p / ${TILE.tufts.toFixed(1)}, 3.0));
   vec4 w = texture(lifeRelief, vec3(mat2(0.28, -0.96, 0.96, 0.28) * p / ${(TILE.tufts * 2.6).toFixed(1)}, 3.0));

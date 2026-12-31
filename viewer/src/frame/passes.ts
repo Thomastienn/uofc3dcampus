@@ -4,10 +4,12 @@
 import * as THREE from "three";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
+import { grownU } from "../map/ground/grown/band.ts";
 import { CONTRAST, POWER } from "./contrast.ts";
 import { moves, overlays } from "./over.ts";
 import { SETTLED, shareOf, STEADY, steady } from "./steady.ts";
 
+import { sunTrace } from "./sunTrace.ts";
 /** What post.ts draws through while settings use it; the parameters are post()'s. */
 export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, mobile: boolean, exact: () => boolean) {
   // GTAO unprojects standard or reversed depth; three falls back to log depth without EXT_clip_control, which GTAO would misread
@@ -40,6 +42,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   ao.pdRenderTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, depthBuffer: false });
   ao.pdMaterial.uniforms.tDiffuse.value = ao.gtaoRenderTarget.texture;
   ao.output = GTAOPass.OUTPUT.Off; // compute the AO only; lay() below multiplies the frame by it
+  const trace = sunTrace(ao.gtaoMaterial);
   // metres: a 5 m reach shades wall-ground joints, steps and corners, not whole facades. A room is no larger than that: it would go dark
   const REACH = 5, REACH_IN = 0.8;
   let inside = false;
@@ -63,15 +66,38 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
       fragmentShader: `uniform sampler2D map, ao, around; uniform float shade, weight, contrast; varying vec2 vUv;
         ${CONTRAST}
         void main() {
-          vec3 c = textureLod(map, vUv, 0.0).rgb * mix(vec3(1.0), texture2D(ao, vUv).rgb, shade);
-          gl_FragColor = vec4(contrast > 0.0 ? spotContrast(c, around, vUv, contrast) : c, weight);
+          vec3 c = textureLod(map, vUv, 0.0).rgb;
+          float warm = smoothstep(0.1, 0.35, c.r - c.b); // lit windows, lamps and low sun: light of their own, so corners shade them less
+          c *= mix(1.0, texture2D(ao, vUv).r, shade * (1.0 - 0.6 * warm));
+          if (contrast > 0.0) {
+            // sharper than the smoothing over frames leaves it, least where it is sharp already (AMD's Contrast Adaptive Sharpening)
+            ivec2 at = ivec2(gl_FragCoord.xy), last = textureSize(map, 0) - 1;
+            vec3 n = texelFetch(map, min(at + ivec2(0, 1), last), 0).rgb, s = texelFetch(map, max(at - ivec2(0, 1), 0), 0).rgb, e = texelFetch(map, min(at + ivec2(1, 0), last), 0).rgb, w = texelFetch(map, max(at - ivec2(1, 0), 0), 0).rgb;
+            vec3 lo = min(c, min(min(n, s), min(e, w))), hi = max(c, max(max(n, s), max(e, w)));
+            float k = -0.15 * sqrt(clamp(min(lo.g, 1.0 - hi.g) / max(hi.g, 1e-3), 0.0, 1.0));
+            c = clamp((c + (n + s + e + w) * k) / (1.0 + 4.0 * k), 0.0, 1.0);
+            c = spotContrast(c, around, vUv, contrast);
+            // glow: the bright parts of the picture's small copies, which are there already
+            float top = log2(float(textureSize(around, 0).y));
+            vec3 glow = vec3(0.0);
+            for (int i = 0; i < 4; i++) { vec3 g = textureLod(around, vUv, top - 7.5 + float(i) * 1.1).rgb; glow += g * smoothstep(0.55, 0.95, dot(g, vec3(0.2126, 0.7152, 0.0722))); }
+            c = 1.0 - (1.0 - c) * (1.0 - 0.09 * glow * vec3(1.1, 1.0, 0.85));
+            // film: a deeper toe, shade a little cool and light a little warm, darker corners
+            c = 1.0 - (1.0 - c) * (1.0 - vec3(0.85, 0.66, 0.42) * (1.0 - texture2D(ao, vUv).b)); // sunTrace.ts's shafts
+            float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+            c *= mix(1.0, l * (3.0 - 2.0 * l), 0.27 * (1.0 - warm)); // on the brightness alone: channel by channel it turned lawns to lime
+            c *= mix(vec3(0.97, 1.0, 1.05), vec3(1.01, 1.0, 0.98), max(warm, smoothstep(0.05, 0.35, l)));
+            vec2 q = vUv - 0.5;
+            c *= 1.0 - 0.1 * smoothstep(0.25, 0.9, dot(q, q) * 1.7);
+          }
+          gl_FragColor = vec4(c, weight);
         }`,
       transparent: blend, depthTest: false, depthWrite: false,
     }));
     return { u, quad };
   };
   const show = layer(false), add = layer(true);
-  const shade = () => (inside ? 0.4 : 0.7); // how much of the AO shows: a room's light map has shaded its edges already
+  const shade = () => (inside ? 0.4 : 0.85); // how much of the AO shows: a room's light map has shaded its edges already
 
   // Idle supersampling on high: once the view stops changing, frames with the projection jittered under a pixel are averaged
   // into the still frame, smoothing edges, thin lines and shadow and AO edges: each is blended into sum at 1/(n+1), a running mean
@@ -161,8 +187,15 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     else renderer.render(scene, camera);
     renderer.setOpaqueSort(null!); // three's own again, for Ultra
     mark.visible = markRest.visible = false;
+    if (stale && !inside) {
+      const reach = Math.min(30, Math.max(REACH, camera.position.y * 0.05)); // from high up, the shade between whole buildings
+      ao.updateGtaoMaterial({ radius: reach, thickness: reach });
+    }
     if (stale) {
-      ao.gtaoMaterial.uniforms.tDepth.value = ao.pdMaterial.uniforms.tDepth.value = depthRT.depthTexture;
+      const rest = (kept ? restRT : depthRT).depthTexture!; // leaves and all
+      ao.gtaoMaterial.uniforms.tDepth.value = depthRT.depthTexture;
+      ao.pdMaterial.uniforms.tDepth.value = rest;
+      trace(rest, camera, !inside);
       ao.render(renderer, null!, null!, 0, false); // output Off reads neither buffer
     }
     camera.projectionMatrix.copy(proj);
@@ -172,6 +205,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   /** The next frame of the steady picture (steady.ts). */
   function step(fewer: boolean, news: boolean) {
     const f = fewer ? plainSoft : plain, shift = steadied.next();
+    grownU.grownTurn.value = (grownU.grownTurn.value + 0.618034) % 1;
     draw(f, true, true, shift);
     lay(steadied.add(f.shot, f.depthRT.depthTexture!, f.restRT.depthTexture!, shift, camera, ao.gtaoMap, shade(), news), 0, true, f.shot.texture);
   }

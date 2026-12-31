@@ -8,6 +8,9 @@ export type Plant = [number, number, string];
 /** A LiDAR tree top: x, z, height (m), and a guessed "c" or "b", or a models/_trees kind from a city record. */
 export type Top = [number, number, number, string];
 
+/** The kind of what is no tree but a shrub or a piece of hedge (dressing.ts draws it as a crown on the ground). */
+export const SHRUB = "shrub";
+
 const STEP = 14; // m between scattered trees in wooded areas
 const DUP = 4; // m: an OSM tree this close to a LiDAR top is that tree
 const ROW_STEP = 11; // m between trees of a row: the median gap of the LiDAR tops along the rows mapped round the campus

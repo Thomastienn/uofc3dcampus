@@ -6,7 +6,7 @@ import { barriers } from "./barriers/build.ts";
 import { bleachers, DROPPED, PAVING, PLACED, POSTS, SURFACES, treads } from "./outdoor.ts";
 import { FURNITURE, SIGNALS } from "./furniture.ts";
 import { kerb, nearest, props, segDist, settleAll, settler, type Seg, type Settle } from "./placing.ts";
-import { away, hash, leafOf, mergeTrees, plantRow, scatter, type Plant, type Top } from "./planting.ts";
+import { away, hash, leafOf, mergeTrees, plantRow, scatter, SHRUB, type Plant, type Top } from "./planting.ts";
 import { clearCars, type Stall } from "./paint/lots.ts";
 import { coat } from "./paint/coat.ts";
 import { groundPaint, painted, TONES } from "./paint/paint.ts";
@@ -93,6 +93,8 @@ export interface OsmGround {
   stands?: { rings: number[][][]; tags: Tags }[];
   /** LiDAR tree tops (data/trees.json from scripts/fetch_trees.py): [lat, lon, height m, kind ("c", "b" or a models/_trees kind), city record id when the kind is that record's species]. */
   lidar?: [number, number, number, string, string?][];
+  /** Shrubs (data/shrubs.json from scripts/build_shrubs.py): [lat, lon, height m]. */
+  shrubs?: [number, number, number][];
   /** Road marks on the main campus (scripts/osm_roads.py): painted crosswalks, traffic signals, stop / yield signs; dir in degrees or null. */
   crossings?: { at: number[]; style: string; signals: boolean; dir: number | null }[];
   signals?: { at: number[]; dir: number | null }[];
@@ -211,7 +213,7 @@ export const sitesNow = <S extends Site>(sites: S[], closed: { ring: number[][] 
 export function withSites(doc: OsmGround, sites: Site[]): OsmGround {
   const earth = sites.flatMap((s) => s.earth), cleared = [...earth, ...sites.flatMap((s) => s.felled ?? [])];
   const stands = (at: number[], gone = cleared) => !gone.some((r) => inside(at as Point, r as Point[]));
-  return { ...doc, cleared, props: doc.props?.filter((p) => stands(p.at, earth)), trees: doc.trees.filter((t) => stands(t.at)), lidar: doc.lidar?.filter((t) => stands([t[0], t[1]])),
+  return { ...doc, cleared, props: doc.props?.filter((p) => stands(p.at, earth)), trees: doc.trees.filter((t) => stands(t.at)), lidar: doc.lidar?.filter((t) => stands([t[0], t[1]])), shrubs: doc.shrubs?.filter((t) => stands([t[0], t[1]])),
     areas: [...doc.areas, ...earth.map((r) => ({ kind: "site" as const, rings: [r] }))] };
 }
 /** Over a bridge, in a tunnel or under a building. */
@@ -292,6 +294,11 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
     const q = settle([trees[i], trees[i + 1]], 0, "tree");
     if (q) [trees[i], trees[i + 1]] = q.map(r1);
   }
+  for (const [lat, lon, h] of doc.shrubs ?? []) { // only on what is grass: the laser saw a car or a rack elsewhere
+    const [x, z] = project([lat, lon]);
+    if (footing(heights, x, z) <= MAP_KINDS.wood.y) trees.push(r1(x), r1(z), h, treeKinds.length);
+  }
+  treeKinds.push(SHRUB);
   const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE, ...SIGNALS], [...segsOf("road"), ...segsOf("path")], project, settle),
     ...Object.fromEntries(Object.entries(road.props).map(([k, v]) => [k, settleAll(k, v, settle)])), plug_post: plugs };
   const bins = ["dumpster", "dumpster_grey", "rolloff"].flatMap((k) => placed[k] ?? []);

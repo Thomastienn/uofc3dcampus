@@ -6,7 +6,7 @@
 export type Layer = { cell: number; reach: number; blades: number; from: number; to: number; steps: number; flowers: number };
 const FAR = 70, NEAR = 730; // blades a m²
 export const LAYERS: Layer[] = [
-  { cell: 2, reach: 30, blades: FAR * 4, from: 0, to: FAR / (FAR + NEAR), steps: 0, flowers: 0 },
+  { cell: 2, reach: 44, blades: FAR * 4, from: 0, to: FAR / (FAR + NEAR), steps: 0, flowers: 0 },
   { cell: 1, reach: 10, blades: NEAR, from: FAR / (FAR + NEAR), to: 1, steps: 1, flowers: 5 },
 ];
 /** A flower's number, from here up; its head's corners are at height HEAD, the middle one at side MIDDLE. */

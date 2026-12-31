@@ -127,8 +127,9 @@ export function* drawSheet(): Steps<THREE.DataTexture> {
           if (q > 0.4) for (const v of [0, 0.09]) needle(px, py, b + v, m * q, 0.0033, 0.25 + 0.6 * u * r() + 0.2 * r());
         }
       };
-      for (const w of [-1, 1]) brush(0.5 - Math.sin(w * 0.7) * 0.12, 0.36, UP + w * 0.7, 0.26, 130);
-      brush(0.5, 0.24, UP, 0.42, 260);
+      // sky between the needles: closed brushes make the crown a heap of dark balls
+      for (const w of [-1, 1]) brush(0.5 - Math.sin(w * 0.7) * 0.12, 0.36, UP + w * 0.7, 0.26, 48);
+      brush(0.5, 0.24, UP, 0.42, 95);
     },
     larch: () => {
       // soft rosettes along thin twigs

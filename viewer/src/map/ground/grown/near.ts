@@ -47,7 +47,7 @@ export function nearTrees(kinds: Grown[], copies: Copy[], mats: { wood: THREE.Ma
   copies.forEach((c, i) => {
     o.position.set(c.x, c.y, c.z);
     o.rotation.y = c.turn;
-    o.scale.setScalar(c.size);
+    o.scale.set(c.size * (c.wide ?? 1), c.size, c.size * (c.wide ?? 1));
     o.updateMatrix();
     for (const [b, id] of [[w, ids[c.kind].wood[0]], [l, ids[c.kind].leaves?.[0] ?? 0]] as const) b.addInstance(id), b.setMatrixAt(i, o.matrix), b.setVisibleAt(i, false);
   });

@@ -153,6 +153,14 @@ test("a building site is bare earth over the path it took, and nothing old stand
   assert.equal(Math.max(...now.fills.fillPos.filter((_, i, p) => i % 3 === 1 && p[i - 1] >= x0 && p[i - 1] <= x1)), MAP_KINDS.site.y);
 });
 
+test("a shrub stands on grass alone, and in no building site", () => {
+  const lot = [[51.0776, -114.1302], [51.0776, -114.1298], [51.0784, -114.1298], [51.0784, -114.1302]], site = [[51.0776, -114.1282], [51.0776, -114.1278], [51.0784, -114.1278], [51.0784, -114.1282]];
+  const doc = { areas: [{ kind: "parking" as const, rings: [lot] }], lines: [], trees: [], stops: [], stations: [], trainStops: [], lots: [],
+    shrubs: [[51.078, -114.13, 1.5], [51.078, -114.129, 1.2], [51.078, -114.128, 1]] as [number, number, number][] };
+  const { trees, treeKinds } = bakeOsmGround(withSites(doc, [{ earth: [site] }]));
+  assert.deepEqual([trees.length, trees[2], treeKinds[trees[3]]], [4, 1.2, "shrub"]);
+});
+
 test("a building site is drawn while the university lists its ground as closed", () => {
   const ring = [[-10, -10], [10, -10], [10, 10], [-10, 10], [-10, -10]], box = (lon: number) => ({ earth: [[[51.07799, lon], [51.07801, lon], [51.078, lon + 0.00001]]] }), here = box(-114.13), there = box(-114.12);
   assert.deepEqual([sitesNow([here, there], [{ ring }]), sitesNow([here, there], [])], [[here], []]);

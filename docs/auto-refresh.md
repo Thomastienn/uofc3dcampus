@@ -66,7 +66,7 @@ Finished history, which cannot go stale:
 - `built_history.json`: the Archives' pages are gone, only the Internet Archive has them.
 - `energy_plan.json`: a plan of 2021 with the energy of 2018/19.
 - In `power_plant.json` the electricity made: the grid operator's hourly file stops in July 2025. In `air_and_rain.json` the air at Calgary Northwest: it stops in 2018. The rest of both files is read again.
-- `terrain.json` and where trees stand in `trees.json`: one laser survey of 2020.
+- `terrain.json`, `shrubs.json` and where trees stand in `trees.json`: one laser survey of 2020.
 - `stars.json` (a catalogue of 1991), `horizon.png` (a height model of the Rockies) and `clouds/` (one photo): they do not change.
 
 Changes, but nothing can read it unattended:

@@ -11,6 +11,7 @@ import { afterNormal, fragDecl, world } from "../glsl";
 import { mirrorU } from "../light/windows/mirror";
 import { lookDate, onClock, onSurface, patch } from "../hooks";
 import { SAT_GLSL, satUniforms } from "../../map/ground/satellite";
+import { STANDING } from "./blades/sward";
 import { ASPHALT_GLSL } from "./ground/asphalt";
 import { CLAIMS_GLSL } from "./ground/claims";
 import { closeUniforms, freeClose, loadClose, RELIEF_GLSL } from "./ground/close";
@@ -31,6 +32,7 @@ const DRY = 0.7;
 
 /** lifeNear: 1 underfoot to 0 where the aerial has pixels enough. lifeAsphalt: road and parking fills, the only bluish paving.
  *  lifeGrain: clumps to blades at world xz p, mean 0.5, each size gone before it is under two pixels (px: metres a pixel).
+ *  lifeDetail: grain and stains over the aerial past the reach of the grounds below, as its 0.4 m pixels look airbrushed there.
  *  lifeHeads: dandelion heads, a share `thick` of the places for one; from afar the tint they add up to. */
 const NEAR_GLSL = `
 float lifeNear(vec3 w) { return 1.0 - smoothstep(30.0, 260.0, distance(cameraPosition, w)); }
@@ -56,6 +58,14 @@ float lifeHeads(vec2 p, float thick, float px) {
     k = max(k, step(h, thick) * smoothstep(r + e, r - e, distance(fract(q), at)));
   }
   return mix(0.08 * thick, k, close);
+}
+float lifeDetail(vec2 p, float far, float power, float from) {
+  float k = power * smoothstep(from, 2.7 * from, far);
+  if (k <= 0.0) return 1.0;
+  mat2 turn = mat2(0.8, 0.6, -0.6, 0.8);
+  vec2 a = turn * p / 11.3, b = p / 37.0;
+  float fine = lifeN(a).r - textureLod(lifeNoise, a, 5.0).r, wide = lifeN(b).g - textureLod(lifeNoise, b, 6.0).g; // less what is broad in each, which would show the repeat
+  return clamp(1.0 + k * (1.1 * fine + 0.8 * wide), 0.6, 1.4);
 }`;
 
 export function grass(st: Stage) {
@@ -132,7 +142,7 @@ export function grass(st: Stage) {
       }
       if (!snowFull && near > 0.0) {
         #ifdef LIT
-        if (lifeFar < 120.0) lifeTurf(p, 1.0 - smoothstep(60.0, 120.0, lifeFar), c, lifeSlope);
+        if (lifeFar < 240.0) lifeTurf(p, lifePx, 1.0 - smoothstep(100.0, 240.0, lifeFar), c, lifeSlope);
         #ifdef LIFE_SNOW
         lifeSlope *= 1.0 - lifeSnowK;
         #endif
@@ -147,6 +157,9 @@ export function grass(st: Stage) {
       }
       #ifdef LIT
       c *= 1.0 - 0.22 * lifeSoaked;
+      #endif
+      #ifdef LIT
+      c *= lifeDetail(p, lifeFar, 1.9, 12.0);
       #endif
       diffuseColor.rgb = cfSatLit(mix(diffuseColor.rgb, c, lifeGrass));
     } else if (lifeGrass > 0.0 && lifeIsWater(lifeBase) < 0.5) {
@@ -172,7 +185,7 @@ export function grass(st: Stage) {
       vec3 paving = diffuseColor.rgb * mix(vec3(0.74, 0.72, 0.68), vec3(0.37, 0.36, 0.34), asphalt);
       #ifdef LIT
       float paint = lifeIsPaint(lifeBase), tar = slab > 0.5 ? 0.0 : lifeIsTar(lifeBase);
-      if (slab > 0.5) paving = mix(paving, vec3(dot(paving, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.98, 0.95), 0.6 * close); // poured concrete is grey
+      if (slab > 0.5) paving = mix(paving, vec3(dot(paving, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.86, 0.86, 0.83), 0.6 * close); // poured concrete is grey
       if (tar > asphalt) (asphalt = 1.0, paving = diffuseColor.rgb * vec3(0.31, 0.3, 0.29)); // the paths' asphalt, a paler fill than the roads'
       #endif
       diffuseColor.rgb = mix(diffuseColor.rgb, paving, lifeGrass);
@@ -188,6 +201,18 @@ export function grass(st: Stage) {
           if (close > 0.0) satC = mix(satC, cfSatSoft(p, satC), 0.85 * close), satK *= 1.0 - 0.45 * (1.0 - tar) * close;
           #endif
           satC = cfSatSeason(satC, lifeGreen);
+          #ifdef LIT
+          // the shadows of the hour it was taken lie in the photo as soft stains, under those of the hour shown: its brightness goes to that of
+          // the paving round it, or to the fill's where all of that is in shade
+          float even = 1.0 - smoothstep(300.0, 1100.0, lifeFar);
+          if (even > 0.0) {
+            const vec3 k = vec3(0.2126, 0.7152, 0.0722);
+            vec3 round = cfSatSoft(p, satC), fill = 0.85 * diffuseColor.rgb;
+            if (dot(round, k) < dot(fill, k)) round = fill;
+            float own = dot(round, k) / max(dot(satC, k), 0.02);
+            satC = mix(satC * mix(1.0, clamp(own, 0.6, 4.0), 0.75 * even), round, even * smoothstep(1.1, 2.0, own));
+          } // shade is blue too: none of its colour stays
+          #endif
           diffuseColor.rgb = mix(diffuseColor.rgb, satC, satK * lifeGrass);
         }
       }
@@ -221,6 +246,9 @@ export function grass(st: Stage) {
         #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), sand);
       }
+      #ifdef LIT
+      if (paint < 0.5) diffuseColor.rgb *= lifeDetail(p, lifeFar, 0.7, 40.0);
+      #endif
       diffuseColor.rgb = cfSatLit(diffuseColor.rgb);
       #ifdef LIT
       if (lifeSoaked > 0.0) {
@@ -242,5 +270,13 @@ export function grass(st: Stage) {
     }
     #endif
     #endif`);
+    s.fragmentShader = s.fragmentShader.replace("#include <lights_fragment_end>", `#if defined( GROUND ) && defined( LIT ) && NUM_DIR_LIGHTS > 0
+    if (lifeGrass > 0.0 && lifeIsSoft(lifeBase) > 0.5) reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * RECIPROCAL_PI * ${STANDING}
+    #ifdef LIFE_SNOW
+    * (1.0 - lifeSnowK)
+    #endif
+    ;
+    #endif
+    #include <lights_fragment_end>`);
   }));
 }
