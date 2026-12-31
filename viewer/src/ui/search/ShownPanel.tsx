@@ -55,11 +55,12 @@ export function ShownPanel({ shown: { q, spots, guess, open, best }, onReturn }:
   /** A car park has no hours: it is open while anyone may park there. */
   const stateOf = (x: Spot) => { const lot = lotAt(x); return !lot?.kinds.length ? openAt(x, at).state : publicKinds(lot, later).length && !closedAt(lot.x, lot.z) ? "open" : "closed"; };
   // the hours come in on their own time (facts, dining, osm)
-  const [isOpen, known, word] = useMemo(() => {
+  const [isOpen, known] = useMemo(() => {
     const states = spots.map(stateOf);
-    return [spots.filter((_, i) => states[i] === "open"), states.some((x) => x !== "unknown"), spots.some(lotAt) ? "Public" : "Open"];
+    return [spots.filter((_, i) => states[i] === "open"), states.some((x) => x !== "unknown")];
   }, [spots, facts, dining, osm, leaveAt, hours, parking, later]);
-  const clubs = spots.every((x) => "kind" in x && x.kind === "club"); // only their building's hours are known, not when someone is in: no word of them
+  const only = (kind: string) => spots.every((x) => "kind" in x && x.kind === kind), word = only("lot") ? "Public" : "Open";
+  const clubs = only("club"); // only their building's hours are known, not when someone is in: no word of them
   const kind = spots.every(isWashroom) ? "washroom" : "place", all = !guess ? count(spots.length, "place") : spots.length === 1 ? "1 guess" : `${spots.length} guesses`;
   const row = (x: Spot, i?: number, inside = false) => {
     const own = openAt(x, at), said = "kind" in x ? own : { ...own, building: false }; // a washroom has no hours but its building's

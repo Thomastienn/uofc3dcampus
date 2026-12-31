@@ -104,7 +104,7 @@ export function App() {
   /** These close when a place or a route opens; Back from it opens them again (cameFrom.ts). */
   const [comeBack, forget] = useCameFrom(s, !!s.route, course || picked || person || pulse || degree || listing || near || parkTo ? { course, picked, person, pulse, hour, degree, listing, near, parkTo } : null,
     (c) => (setCourse(c?.course ?? null), setPicked(c?.picked ?? null), setPerson(c?.person ?? null), setPulse(!!c?.pulse), c?.pulse && busy.pick(c.hour), setDegree(c?.degree ?? null), setDates(c?.listing ?? null), setNear(c?.near ?? null), setParkTo(c?.parkTo ?? null)));
-  /** Campus in numbers, opened from its chip under the search field, the campus menu or its link. After the reset above, which also runs as the overlay mounts. */
+  /** Campus in numbers, opened from More under the search field or its link. After the reset above, which also runs as the overlay mounts. */
   const [numbers, setNumbers] = useState<boolean | "teaching">(false);
   useEffect(() => setNumbers(false), [s.place, s.building?.id, !s.route, s.shown]);
   useEffect(() => { const at = new URLSearchParams(location.search).get(NUMBERS); if (at !== null) setNumbers(at === "teaching" ? at : true); }, []);
@@ -224,7 +224,7 @@ export function App() {
     : sheet ? <SheetPanel s={s} to={sheet} onBack={() => setSheet(null)} />
     : walks.from ? <ReachPanel s={s} r={walks} from={walks.from} />
     : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} onSheet={() => setSheet(s.place)} onReturn={comeBack} />
-    : s.shown ? <ShownPanel shown={s.shown} onReturn={comeBack} />
+    : s.shown ? <ShownPanel key={s.shown.q} shown={s.shown} onReturn={comeBack} />
     : party.on && !atMeet ? <MeetPanel m={party} />
     : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow}
       onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onSheet={() => setSheet(s.building)} onCourse={setCourse} onReturn={comeBack} />
