@@ -129,7 +129,7 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
     vec2 hand = vec2(0.0);
     if (px < 0.08) { // near the eye: crumbs, and the crust the wind has cut, long along it and blue under its edge
       float close = smoothstep(0.08, 0.02, px), n = lifeN(mat2(0.92, -0.39, 0.39, 0.92) * p / vec2(9.0, 3.4)).r + 0.25 * boot.x;
-      hand = (lifeN(p.yx / 0.47).rg - 0.5) * close;
+      hand = (lifeTex(lifeNoise, p.yx / 0.83).rg - 0.5) * close;
       crust = close * smoothstep(0.5, 0.51, n) * smoothstep(0.58, 0.51, n) * smoothstep(0.0, 0.12, lump.y); // in some stretches
     }
     #ifdef GROUND

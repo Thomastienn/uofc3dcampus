@@ -47,9 +47,9 @@ float lifeTileHash(vec2 c) {
   return fract((p.x + p.y) * p.z);
 }
 float lifeSpeck(vec2 p, float px) {
-  float z = log2(max(px, 0.006) * 2.0);
-  vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * p / exp2(floor(z));
-  return mix(lifeTileHash(floor(q)), lifeTileHash(floor(0.5 * q) + 71.0), fract(z)) - 0.5;
+  float z = log2(max(px, 0.006) * 2.0), i = floor(z);
+  vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * p / exp2(i);
+  return mix(lifeTileHash(floor(q) + 71.0 * i), lifeTileHash(floor(0.5 * q) + 71.0 * (i + 1.0)), z - i) - 0.5; // each size its own grains, or all of them swap at a step
 }
 vec4 lifeTex(sampler2D t, vec2 uv) {
   vec2 c = floor(uv), f = fract(uv);

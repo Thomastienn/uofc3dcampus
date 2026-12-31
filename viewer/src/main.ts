@@ -135,7 +135,7 @@ const under = underTap(st, campus, exteriors);
 /** The route's closed tint (campus/closedLook.ts). */
 const closed = closedLook(st, exteriors.tint);
 mapZones(st, exteriors.triangles, campus);
-const sat = satelliteGround(st);
+const sat = satelliteGround(st, phone);
 const surr = surroundings(st, loadGlb);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
 const props = propMeshes(st, campus, (code) => exteriors.visible(code) || gone(code));

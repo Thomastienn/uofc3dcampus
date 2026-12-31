@@ -31,7 +31,8 @@ export function satelliteCoreUrl(s: Sat): string | null {
  *  the Ultra city's aerial (city/pipeline/config.py "mid", 6700 m each way) in world metres, by city/web/src/orbit.js's fit; equals FAR_RECT
  *  in scripts/fetch_satellite.py. */
 export const SAT_FAR_RECT: [number, number, number, number] = [-6679, -6730, 13358, 13393];
-export function satelliteFarUrl(s: Sat): string | null {
+export function satelliteFarUrl(s: Sat, phone = false): string | null {
+  if (phone && s === "sharp") s = "standard"; // its memory is dear, its screen small
   return s === "sharp" ? "/images/satellite_far_hi.webp" : s === "standard" ? "/images/satellite_far.webp" : null;
 }
 
@@ -168,7 +169,7 @@ export const satUniforms = {
 };
 
 /** Manage lazy loading and disposal of the tiered satellite textures (base + campus core) as the Satellite ground setting changes. */
-export function satelliteGround(st: Stage) {
+export function satelliteGround(st: Stage, phone: boolean) {
   const loader = new THREE.TextureLoader();
   let hasBounds = false;
 
@@ -231,7 +232,7 @@ export function satelliteGround(st: Stage) {
   const u = satUniforms;
   const base = slot(u.cfSatMap, u.cfSatOn, satelliteUrl);
   const core = slot(u.cfSatCore, u.cfSatCoreOn, satelliteCoreUrl);
-  const far = slot(u.cfSatFar, u.cfSatFarOn, satelliteFarUrl);
+  const far = slot(u.cfSatFar, u.cfSatFarOn, (s) => satelliteFarUrl(s, phone));
   let lean = false;
   /** Fetch the roof lean map the first time Sharp is wanted (~80 kB); roofs stay plain until it is in, and on Standard, whose aerial
    *  shows a roof as blots. */

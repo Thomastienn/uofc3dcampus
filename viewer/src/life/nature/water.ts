@@ -28,7 +28,7 @@ export function water(st: Stage) {
           vec2 g = (lifeN((p - 0.22 * wind) / 6.1).rg - 0.5) * (1.0 - smoothstep(0.3, 1.0, px)) + 0.9 * (lifeN((q + 0.13 * wind) / 2.3).gr - 0.5) * (1.0 - smoothstep(0.12, 0.4, px));
           // and small ones near the eye, long across the wind: with the big ones alone the sky lay on it in swirls, like oil
           vec2 c = mat2(0.92, -0.39, 0.39, 0.92) * p - vec2(0.3 * t, 0.0);
-          g = 0.7 * g + (1.3 * (lifeN(c / vec2(1.1, 2.9)).rg - 0.5) + 1.1 * (lifeN((c.yx + 0.2 * t) / vec2(1.3, 0.47)).rg - 0.5)) * (1.0 - smoothstep(0.03, 0.12, px));
+          g = 0.7 * g + (1.3 * (lifeTex(lifeNoise, c / vec2(1.1, 2.9)).rg - 0.5) + 1.1 * (lifeTex(lifeNoise, (c.yx + 0.2 * t) / vec2(1.3, 0.47)).rg - 0.5)) * (1.0 - smoothstep(0.03, 0.12, px));
           g *= 0.06 + 0.26 * smoothstep(0.35, 0.65, lifeN((p - 0.5 * wind) / 60.0).r); // calmer and choppier stretches
           vec3 up = normalize(vec3(-g.x, 1.0, -g.y)), ray = normalize(vLifeW - cameraPosition), r = reflect(ray, up);
           normal = normalize(mix(normal, mat3(viewMatrix) * up, lifeWet));

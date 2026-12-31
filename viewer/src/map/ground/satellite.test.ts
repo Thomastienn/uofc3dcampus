@@ -19,6 +19,8 @@ test("satelliteUrl and the core follow the Satellite ground setting", () => {
   assert.equal(satelliteFarUrl("off"), null);
   assert.equal(satelliteFarUrl("standard"), "/images/satellite_far.webp");
   assert.equal(satelliteFarUrl("sharp"), "/images/satellite_far_hi.webp");
+  assert.equal(satelliteFarUrl("sharp", true), "/images/satellite_far.webp"); // a phone keeps the small one
+  assert.equal(satelliteFarUrl("off", true), null);
   assert.equal(satelliteCoreUrl("off"), null);
   assert.equal(satelliteCoreUrl("standard"), "/images/satellite_core_md.webp");
   assert.equal(satelliteCoreUrl("sharp"), "/images/satellite_core.webp");
