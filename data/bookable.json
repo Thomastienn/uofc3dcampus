@@ -1,7 +1,7 @@
 {
  "source": "https://workrooms.ucalgary.ca/reserve/workrooms",
- "fetched": "2026-12-19",
- "note": "University of Calgary Libraries booking system (Springshare LibCal), fetched 2026-12-19. Items with every field the page gives; groups with the form each one asks for (read, never submitted).",
+ "fetched": "2026-12-30",
+ "note": "University of Calgary Libraries booking system (Springshare LibCal) and Schulich School of Engineering's, fetched 2026-12-30. Items with every field the page gives; groups with the form each one asks for (read, never submitted).",
  "groups": [
   {
    "name": "Workrooms",
@@ -24,6 +24,7 @@
      "lname",
      "email"
     ],
+    "questions": [],
     "emailDomains": [
      "@ucalgary.ca"
     ],
@@ -51,7 +52,6 @@
      "q2784[]",
      "q4326[]",
      "q4343[]",
-     "E-mail",
      "q4344[]"
     ],
     "required": [
@@ -59,14 +59,69 @@
      "lname",
      "email",
      "q3866",
-     "q1237",
-     "E-mail"
+     "q1237"
     ],
-    "emailDomains": [],
+    "questions": [
+     {
+      "name": "q3866",
+      "label": "Project name",
+      "kind": "text",
+      "options": [],
+      "required": true
+     },
+     {
+      "name": "q1237",
+      "label": "I have read and understand the terms and conditions of use",
+      "kind": "radio",
+      "options": [
+       "I agree"
+      ],
+      "required": true
+     },
+     {
+      "name": "q2784[]",
+      "label": "Have you completed the AV Editing Suite Orientation at https://ucalgary.libwizard.com/f/avsuites_access",
+      "kind": "checkbox",
+      "options": [
+       "Yes"
+      ],
+      "required": true
+     },
+     {
+      "name": "q4326[]",
+      "label": "By checking the box, I understand that my AV booking privilege will be suspended if I or my guest violate the AV Suite usage rules.",
+      "kind": "checkbox",
+      "options": [
+       "I agree to follow the AV suite usage rules"
+      ],
+      "required": true
+     },
+     {
+      "name": "q4343[]",
+      "label": "By checking this box, I acknowledge and agree to inspect all equipment and immediately report any damage, defects, or malfunctions.",
+      "kind": "checkbox",
+      "options": [
+       "I agree"
+      ],
+      "required": true
+     },
+     {
+      "name": "q4344[]",
+      "label": "By checking this box, I understand that I may be held financially responsible for any damage or loss resulting from my failure to report pre-existing damage.",
+      "kind": "checkbox",
+      "options": [
+       "I understand"
+      ],
+      "required": true
+     }
+    ],
+    "emailDomains": [
+     "ucalgary.ca"
+    ],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 4,
-    "terms": "id=\"s-lc-eq-terms\" method=\"post\" autocomplete=\"off\"> A/V Suites: Terms & Conditions No &nbsp;food or drinks in the room. Maximum occupancy is &nbsp;1 &nbsp; people&nbsp;in TFDL 340 C &amp; 340 D. Maximum occupancy is &nbsp; 2 &nbsp; people in TFDL 340 A. Door must be closed at all times Lights must be ON at all times Do not unplug or rearrange cables Individuals are responsible for making their own room reservations.&nbsp; No bookings may be made on behalf of others. If you wish to use headphones you may either bring your own or borrow&nbsp;headphones from the main floor desk (bookable at&nbsp; https://workrooms.ucalgary.ca/equipment/item?id=15442 . Library room-booking privileges will be suspended for violations of the AV Suite usage rules. Examples of violations include, but are not limited to, the following: Adding chairs or exceeding the maximum capacity Eating and drinking in the room Vaping or smoking in the room Rearrange cables or unplug equipment without permission Booking the room on behalf of someone else Propping the door open Increasing volume to a level that can be heard outside the suite Using the space for purposes other than AV editing or recording Turning off the lights while using the room Remaining in the room beyond the allotted booking time Failing to follow instructions from library staff 340C: Terms & Conditions Terms and Conditions Please read the Terms and Conditions thoroughly before submitting your booking: You must take the orientation and pass the quiz at&nbsp; https://ucalgary.libwizard.com/f/avsuites_cardaccess In this room, you&nbsp;cannot use a&nbsp;personal laptop, you must use a library computer.&nbsp; (If you wish to connect a personal device, please book 340 A) Maximum occupancy is 2 people The use of the room and all equipment is for academic, non-commercial use. Room and equipment is for Audio/Video recording, editing and research, development and learning. You will be asked to forfeit your reservation if you are using the rooms for reasons other than these. Libraries and Cultural Resources staff reserve the right to enter the A/V Editing Suites at any time and will quietly do so on a regular basis All damage must be reported at the beginning of your booking to avoid liability.&nbsp; You are responsible for leaving the room in the same (or better!) condition you found it in. The individual making the booking is responsible for all people using the space, and will be held financially accountable for any damage or loss that occurred during the time of your booking. Prohibited Activities: Use of equipment that violates the&nbsp; public workstation policy Tampering with or changing the technical equipment, components or default setup Any actions of a lewd or otherwise inappropriate or disruptive&nbsp; nature , including any activity that violates the&nbsp; non-academic misconduct policy Bringing in or consuming of food or drinks Removal of any equipment or furniture from the room Have fun using the A/V Edit Suites and create something nice! &nbsp; &nbsp; Continue"
+    "endOptions": 2,
+    "terms": "id=\"s-lc-eq-terms\" method=\"post\" autocomplete=\"off\"> A/V Suites: Terms & Conditions No &nbsp;food or drinks in the room. Maximum occupancy is &nbsp;1 &nbsp; people&nbsp;in TFDL 340 C &amp; 340 D. Maximum occupancy is &nbsp; 2 &nbsp; people in TFDL 340 A. Door must be closed at all times Lights must be ON at all times Do not unplug or rearrange cables Individuals are responsible for making their own room reservations.&nbsp; No bookings may be made on behalf of others. If you wish to use headphones you may either bring your own or borrow&nbsp;headphones from the main floor desk (bookable at&nbsp; https://workrooms.ucalgary.ca/equipment/item?id=15442 . Library room-booking privileges will be suspended for violations of the AV Suite usage rules. Examples of violations include, but are not limited to, the following: Adding chairs or exceeding the maximum capacity Eating and drinking in the room Vaping or smoking in the room Rearrange cables or unplug equipment without permission Booking the room on behalf of someone else Propping the door open Increasing volume to a level that can be heard outside the suite Using the space for purposes other than AV editing or recording Turning off the lights while using the room Remaining in the room beyond the allotted booking time Failing to follow instructions from library staff 340B: Terms & Conditions Terms and Conditions Please read the Terms and Conditions thoroughly before submitting your booking: In this room, you&nbsp;cannot use a&nbsp;personal laptop, you must use a library computer.&nbsp; (If you wish to connect a personal device, please book 340 A) Maximum occupancy is 2 people The use of the room and all equipment is for academic, non-commercial use. Room and equipment is for Audio/Video recording, editing and research, development and learning. You will be asked to forfeit your reservation if you are using the rooms for reasons other than these. Libraries and Cultural Resources staff reserve the right to enter the A/V Editing Suites at any time and will quietly do so on a regular basis At the beginning of your booking, Library staff will inspect the equipment and technology in the room with you to note any existing damage or irregularities. All damage must be reported at the beginning of your booking to avoid liability.&nbsp; You are responsible for leaving the room in the same (or better!) condition you found it in. The individual making the booking is responsible for all people using the space, and will be held financially accountable for any damage or loss that occurred during the time of your booking. Prohibited Activities: Use of equipment that violates the&nbsp; public workstation policy Tampering with or changing the technical equipment, components or default setup Any actions of a lewd or otherwise inappropriate or disruptive&nbsp; nature , including any activity that violates the&nbsp; non-academic misconduct policy Bringing in or consuming of food or drinks Removal of any equipment or furniture from the room Have fun using the A/V Edit Suites and create something nice! &nbsp; &nbsp; Continue"
    }
   },
   {
@@ -114,17 +169,28 @@
      "fname",
      "lname",
      "email",
-     "q1221",
-     "DOB"
+     "q1221"
     ],
     "required": [
      "fname",
      "lname",
      "email",
-     "q1221",
-     "DOB"
+     "q1221"
     ],
-    "emailDomains": [],
+    "questions": [
+     {
+      "name": "q1221",
+      "label": "There is a strict no food/drink policy in this room. Infractions will result in loss of use.",
+      "kind": "radio",
+      "options": [
+       "Read & understood"
+      ],
+      "required": true
+     }
+    ],
+    "emailDomains": [
+     "ucalgary.ca"
+    ],
     "redirect": null,
     "limitIssues": null,
     "endOptions": 2,
@@ -189,7 +255,10 @@
      "lname",
      "email"
     ],
-    "emailDomains": [],
+    "questions": [],
+    "emailDomains": [
+     "ucalgary.ca"
+    ],
     "redirect": null,
     "limitIssues": null,
     "endOptions": 2,
@@ -212,8 +281,7 @@
      "q2245",
      "q1205",
      "q1207",
-     "q1237",
-     "Zip"
+     "q1237"
     ],
     "required": [
      "fname",
@@ -222,10 +290,52 @@
      "q2245",
      "q1205",
      "q1207",
-     "q1237",
-     "Zip"
+     "q1237"
     ],
-    "emailDomains": [],
+    "questions": [
+     {
+      "name": "q2245",
+      "label": "How many are in your group? (Maximum 4 - including graduate)",
+      "kind": "select",
+      "options": [
+       "2",
+       "3",
+       "4"
+      ],
+      "required": true
+     },
+     {
+      "name": "q1205",
+      "label": "University Status",
+      "kind": "radio",
+      "options": [
+       "Faculty",
+       "Graduate Student",
+       "Staff",
+       "Undergraduate Student"
+      ],
+      "required": true
+     },
+     {
+      "name": "q1207",
+      "label": "How will you use the space?",
+      "kind": "textarea",
+      "options": [],
+      "required": true
+     },
+     {
+      "name": "q1237",
+      "label": "I have read and understand the terms and conditions of use",
+      "kind": "radio",
+      "options": [
+       "I agree"
+      ],
+      "required": true
+     }
+    ],
+    "emailDomains": [
+     "ucalgary.ca"
+    ],
     "redirect": null,
     "limitIssues": null,
     "endOptions": 2,
@@ -251,7 +361,10 @@
      "lname",
      "email"
     ],
-    "emailDomains": [],
+    "questions": [],
+    "emailDomains": [
+     "ucalgary.ca"
+    ],
     "redirect": null,
     "limitIssues": null,
     "endOptions": 1,
@@ -279,7 +392,10 @@
      "lname",
      "email"
     ],
-    "emailDomains": [],
+    "questions": [],
+    "emailDomains": [
+     "ucalgary.ca"
+    ],
     "redirect": null,
     "limitIssues": null,
     "endOptions": 2,
@@ -328,15 +444,31 @@
      "lname",
      "email",
      "q3925[]",
-     "Feedback",
      "q1235"
     ],
     "required": [
      "fname",
      "lname",
      "email",
-     "Feedback",
      "q1235"
+    ],
+    "questions": [
+     {
+      "name": "q3925[]",
+      "label": "I acknowledge that I am a currently in the *SAS Program (*False declaration can result in suspension of all workroom booking privileges)",
+      "kind": "checkbox",
+      "options": [
+       "Yes"
+      ],
+      "required": true
+     },
+     {
+      "name": "q1235",
+      "label": "UCID",
+      "kind": "text",
+      "options": [],
+      "required": true
+     }
     ],
     "emailDomains": [
      "@ucalgary.ca"
@@ -366,6 +498,7 @@
      "lname",
      "email"
     ],
+    "questions": [],
     "emailDomains": [
      "@ucalgary.ca"
     ],
@@ -394,12 +527,13 @@
      "lname",
      "email"
     ],
+    "questions": [],
     "emailDomains": [
      "@ucalgary.ca"
     ],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 2,
+    "endOptions": 16,
     "terms": null
    }
   },
@@ -422,12 +556,13 @@
      "lname",
      "email"
     ],
+    "questions": [],
     "emailDomains": [
      "@ucalgary.ca"
     ],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 4,
+    "endOptions": 16,
     "terms": null
    }
   },
@@ -450,14 +585,57 @@
      "lname",
      "email"
     ],
+    "questions": [],
     "emailDomains": [
      "@ucalgary.ca"
     ],
     "redirect": null,
     "limitIssues": null,
-    "endOptions": 2,
+    "endOptions": 8,
     "terms": null
    }
+  },
+  {
+   "name": "Group Study Rooms",
+   "listed": true,
+   "page": "https://schulich.libcal.com/reserve/studyrooms",
+   "about": null,
+   "lid": 2167,
+   "gid": 4063,
+   "location": "Study and meeting rooms",
+   "items": 2,
+   "form": {
+    "fields": [],
+    "required": [],
+    "questions": [],
+    "emailDomains": [],
+    "redirect": "/spaces/auth?returnUrl=%2F",
+    "limitIssues": null,
+    "endOptions": 4,
+    "terms": null
+   },
+   "site": "https://schulich.libcal.com"
+  },
+  {
+   "name": "Teams and Clubs Meeting Rooms",
+   "listed": true,
+   "page": "https://schulich.libcal.com/reserve/clubs-meeting-room",
+   "about": "Book this space for meetings with your team/club.",
+   "lid": 2167,
+   "gid": 7696,
+   "location": "Study and meeting rooms",
+   "items": 1,
+   "form": {
+    "fields": [],
+    "required": [],
+    "questions": [],
+    "emailDomains": [],
+    "redirect": "/spaces/auth?returnUrl=%2F",
+    "limitIssues": null,
+    "endOptions": 4,
+    "terms": null
+   },
+   "site": "https://schulich.libcal.com"
   }
  ],
  "items": [
@@ -1527,6 +1705,51 @@
    "gBookingSelectableTime": false,
    "capacity": 1,
    "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_28661",
+   "title": "ICT 216A",
+   "url": "/space/28661",
+   "eid": 28661,
+   "gid": 4063,
+   "lid": 2167,
+   "grouping": "Group Study Rooms",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 1,
+   "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_28662",
+   "title": "ICT 216B",
+   "url": "/space/28662",
+   "eid": 28662,
+   "gid": 4063,
+   "lid": 2167,
+   "grouping": "Group Study Rooms",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 1,
+   "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_15275",
+   "title": "EN G 107",
+   "url": "/space/15275",
+   "eid": 15275,
+   "gid": 7696,
+   "lid": 2167,
+   "grouping": "Teams and Clubs Meeting Rooms",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 6,
+   "hasInfo": true,
    "thumbnail": "",
    "filterIds": []
   }

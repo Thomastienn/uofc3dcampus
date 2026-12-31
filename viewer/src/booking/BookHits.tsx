@@ -19,11 +19,11 @@ export function useBookHits(q: string) {
 export function BookHits({ hits, onPick, onAll, peek }: { hits: Item[]; onPick?: () => void; onAll?: () => void; peek?: number }) {
   const d = useBookable();
   if (!d) return null;
-  if (onAll && hits.length === d.items.length) return <ListItem label="Book a room" description={`All ${hits.length} rooms and spaces the library lends`} startContent={<Disc icon={CalendarCheck} hue="green" />} onClick={onAll} />;
+  if (onAll && hits.length === d.items.length) return <ListItem label="Book a room" description={`All ${hits.length} rooms and spaces to book`} startContent={<Disc icon={CalendarCheck} hue="green" />} onClick={onAll} />;
   return hits.map((i, n) => {
     const sub = itemSub(d, i), open = n === peek ? "open" : undefined;
     if (!i.label) return <ListItem key={i.eid} data-peek={open} label={i.name} description={`${sub} · Not on the map: opens the library's page`}
-      startContent={<Disc icon={ExternalLink} hue="green" />} href={itemUrl(i.eid)} target="_blank" rel="noopener noreferrer" />;
+      startContent={<Disc icon={ExternalLink} hue="green" />} href={itemUrl(i.eid, d.groups[i.gid].site)} target="_blank" rel="noopener noreferrer" />;
     const bName = ui.get().buildings.find((b) => b.id === i.b)?.name ?? i.b!;
     // level is not in the data: picking looks the room up by building, floor and label, and its panel has the level
     const pick = () => {

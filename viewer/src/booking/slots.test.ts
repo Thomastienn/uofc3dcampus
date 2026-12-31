@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addDays, calgaryNow, dayLabel, freeDays, freeLabel, lengthLabel, nextFree, roomState, slotState, soonestFree, week, type Slot } from "./slots.ts";
+import { addDays, calgaryNow, dayLabel, freeByDay, freeLabel, lengthLabel, nextFree, roomState, slotState, soonestFree, week, type Slot } from "./slots.ts";
 
 const slot = (eid: number, h: number, free = true, d = "2026-12-14"): Slot =>
   ({ eid, start: `${d} ${String(h).padStart(2, "0")}:00:00`, end: `${d} ${String(h + 1).padStart(2, "0")}:00:00`, free });
@@ -56,13 +56,6 @@ test("soonestFree and freeLabel: the item's first free hour not yet begun, today
   assert.equal(freeLabel(soonestFree(slots, 3, now), now), "No free hour this week");
 });
 
-test("freeDays: free hours in a row joined, split by a taken one and by day", () => {
-  const now = "2026-12-14 10:20:00";
-  const slots = [slot(1, 9, true, "2026-12-16"), slot(1, 10), slot(1, 12), slot(1, 11), slot(1, 13, false), slot(2, 13), slot(1, 14), slot(1, 11, false, "2026-12-15")];
-  assert.deepEqual(freeDays(slots, 1, now), [["2026-12-14", ["11:00–13:00", "14:00–15:00"]], ["2026-12-16", ["09:00–10:00"]]]);
-  assert.deepEqual(freeDays(slots, 3, now), []);
-});
-
 test("roomState for the rest of today: any later hour free, all taken, or none left", () => {
   const now = "2026-12-14 10:20:00";
   assert.equal(roomState([slot(1, 17, false), slot(2, 18, true)], [1, 2], now), "free");
@@ -70,4 +63,12 @@ test("roomState for the rest of today: any later hour free, all taken, or none l
   assert.equal(roomState([slot(1, 10), slot(1, 9)], [1], now), "closed"); // begun or past
   assert.equal(roomState([], [1], now), "closed");
   assert.equal(roomState([{ eid: 1, start: "2026-12-15 11:00:00", end: "2026-12-15 12:00:00", free: true }], [1], now), "closed"); // tomorrow
+});
+
+test("freeByDay: one item's free slots under their day, soonest first; past, taken and held ones out", () => {
+  const at = (eid: number, day: number, h: number, free = true) => ({ eid, start: `2026-12-${day} ${h}:00:00`, end: `2026-12-${day} ${h + 1}:00:00`, free });
+  const slots = [at(1, 16, 10), at(1, 14, 15), at(1, 14, 13), at(1, 14, 10), at(1, 15, 11, false), at(2, 15, 12), at(1, 14, 17)];
+  const got = freeByDay(slots, 1, "2026-12-14 11:00:00", [at(1, 14, 17)]);
+  assert.deepEqual([...got].map(([d, s]) => [d, s.map((x) => x.start.slice(11, 13))]), [["2026-12-14", ["13", "15"]], ["2026-12-16", ["10"]]]);
+  assert.equal(freeByDay(slots, 3, "2026-12-14 11:00:00").size, 0);
 });
