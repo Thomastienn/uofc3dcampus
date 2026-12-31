@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PoiRef } from "../../../ui/store.ts";
-import { hoursSay, rowLine } from "./rowLine.ts";
+import { hoursSay, iconSays, rowLine } from "./rowLine.ts";
 
 const at = new Date("2027-01-13T19:00:00Z"), hour = (h: number) => new Date(at.getTime() + h * 3600e3);
 const poi = (kind: PoiRef["kind"], sub: string, more: Partial<PoiRef> = {}): PoiRef => ({ kind, name: "x", sub, x: 0, z: 0, placeId: "p", ...more });
@@ -40,4 +40,10 @@ test("what a line leaves out of a place's sub, and what it keeps", () => {
   assert.equal(text(poi("art", "Public art", { placeId: undefined }), { listed: true }), "");
   assert.equal(text({ b: "MS", bName: "Mathematical Sciences", f: "MS/F02", level: "02", room: "211", note: "Classroom · 50 seats · 275 m" }), "Classroom, 50 seats · Floor 02");
   assert.equal(text({ b: "MS", bName: "Mathematical Sciences", f: "MS/F02", level: "02", room: "211Y" }), "Mathematical Sciences · Floor 02");
+});
+
+test("a kind the line leaves out is there for a screen reader", () => {
+  assert.equal(iconSays(poi("microwave", "Microwave · MSC floor 02 · 126 m")), "Microwave");
+  assert.equal(iconSays(poi("service", "Post box · MSC floor 02")), undefined, "the line says it");
+  assert.equal(iconSays({ b: "MS", bName: "Mathematical Sciences", f: "MS/F02", level: "02", room: "211" }), undefined);
 });

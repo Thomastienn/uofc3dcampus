@@ -90,7 +90,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
             <Text type="supporting">{`Students enrolled, not people seen. Read ${day(campusIso(new Date(file.to)).slice(0, 10))}.`}</Text>
             {guess && <Text type="supporting">{`The map shows buildings and halls at the same time, each against its own busiest. ${guessWhy(guess)}`}</Text>}
             <Text type="supporting">{`Left out: online classes, classes with no set time${file.gone.length ? `, ${file.gone.length} no longer in the class search` : ""}${unknown ? `, ${unknown} with no number given` : ""}${file.subjects < file.subjectsOf ? `, ${file.subjectsOf - file.subjects} subjects not read yet` : ""}.`}</Text>
-            <Text type="supporting">{dates && academicDay(dates, date).kind !== "unknown" ? `${why && `Today: ${why}. `}Holidays and term breaks are the Registrar’s, read ${day(dates.fetched)}.` : "Holidays and term breaks are not known for this day, so it shows as a normal one."}</Text>
+            <Text type="supporting">{dates && academicDay(dates, date).kind !== "unknown" ? `${why && `${dayName(date)}: ${why}. `}Holidays and term breaks are the Registrar’s, read ${day(dates.fetched)}.` : "Holidays and term breaks are not known for this day, so it shows as a normal one."}</Text>
           </VStack>
         </Fold>
       </CollapsibleGroup>

@@ -1,6 +1,7 @@
 // A room, map place or building as a list row, with its kind's icon: search results, a route's start, pinned searches, Nearest.
 import { ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { ArrowUpDown, Armchair, Banknote, Bed, Bike, Building2, Bus, ChartNoAxesColumn, Coffee, Construction, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, Toilet, TrainFront, Trees, Trophy, Users, Utensils, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { openParts } from "../../../campus/facts/hours/dining";
@@ -9,7 +10,7 @@ import { Disc, type Hue } from "../../../ui/card/Disc";
 import { isSpot, spotName, type Hit, type PoiRef, type Spot } from "../../../ui/store";
 import { OPENS } from "../places";
 import { cutAway } from "./cutAway";
-import { hoursSay, isWashroom, rowLine, spotSub } from "./rowLine";
+import { hoursSay, iconSays, isWashroom, rowLine, spotSub } from "./rowLine";
 
 export const ICONS: Record<PoiRef["kind"], typeof Bus> = {
   stop: Bus, station: TrainFront, lot: SquareParking, loop: Route, art: Palette, sport: Trophy, water: Droplet, microwave: Microwave, elevator: ArrowUpDown, here: Navigation, entrance: DoorOpen, count: ChartNoAxesColumn,
@@ -41,8 +42,9 @@ export const Line = ({ sub, hours }: ReturnType<typeof rowLine>) => (sub || hour
 export const SpotItem = ({ r, onPick, end, status, label = spotName(r), sub, open, at, isPlain, inside, first, ...rest }: { r: Spot; onPick: () => void; end?: ReactNode; status?: ReactNode; label?: string; sub?: string; isPlain?: boolean; "data-peek"?: "open" } & Parameters<typeof rowLine>[1]) => {
   const [icon, hue] = iconOf(r), said = sub ?? spotSub(r);
   const cut = "kind" in r && r.kind === "loop" ? { sub: said } : cutAway(said); // a loop's own length is not how far it is
-  return <ListItem {...rest} label={label} description={sub === undefined && !status ? <Line {...rowLine(r, { open, at, inside, listed: isPlain, first })} /> : <Text type="supporting" color="secondary" maxLines={1}>{status}{status && cut.sub && " · "}{cut.sub}</Text>}
-    startContent={!isPlain && <Disc icon={icon} hue={hue} />} endContent={end ?? (cut.away && <Text type="supporting" color="secondary" hasTabularNumbers>{cut.away}</Text>)} onClick={onPick} />;
+  const line = sub === undefined && !status && rowLine(r, { open, at, inside, listed: isPlain, first }), kind = line && line.sub !== iconSays(r) && iconSays(r);
+  return <ListItem {...rest} label={label} description={line ? <Line {...line} /> : <Text type="supporting" color="secondary" maxLines={1}>{status}{status && cut.sub && " · "}{cut.sub}</Text>}
+    startContent={!isPlain && <><Disc icon={icon} hue={hue} />{kind && <VisuallyHidden>{kind}</VisuallyHidden>}</>} endContent={end ?? (cut.away && <Text type="supporting" color="secondary" hasTabularNumbers>{cut.away}</Text>)} onClick={onPick} />;
 };
 /** Anything search lists: a room or place as above, or a building. hours: also say if one that people do not go to for its hours is open. why: the phrase it was guessed by. */
 export function HitItem({ h, onPick, hours, why }: { h: Hit; onPick: () => void; hours?: boolean; why?: string }) {

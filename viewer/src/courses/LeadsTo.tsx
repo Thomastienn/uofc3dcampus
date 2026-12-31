@@ -12,8 +12,8 @@ import type { CourseRef, Lead, Term } from "./courses";
 /** term: the newest term not over, the one a student plans for. */
 export function LeadsTo({ leads, term, onOpen }: { leads: Lead[]; term: Term | undefined; onOpen: (c: CourseRef) => void }) {
   const runs = (l: Lead) => !!term && l.terms.includes(term.id);
-  const what = leads.every((l) => l.co) ? "corequisites" : leads.some((l) => l.co) ? "pre- or corequisites" : "prerequisites";
-  const sorted = [...leads.filter(runs), ...leads.filter((l) => !runs(l))], title = `Leads to ${leads.length === 1 ? "1 course" : `${leads.length} courses`}`;
+  const beside = leads.every((l) => l.co), what = beside ? "corequisites" : leads.some((l) => l.co) ? "pre- or corequisites" : "prerequisites";
+  const sorted = [...leads.filter(runs), ...leads.filter((l) => !runs(l))], title = `${beside ? "Taken with" : "Leads to"} ${leads.length === 1 ? "1 course" : `${leads.length} courses`}`;
   return (
     <Fold value="leads" icon={Workflow} title={title} hint={/* of many, the count says more than one of them does */ leads.length < 10 && firstOf(title, sorted.map((l) => `${l.subject} ${l.number}`))}>
       <VStack gap={1} paddingBlock={2} hAlign="stretch">

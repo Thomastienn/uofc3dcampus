@@ -23,13 +23,15 @@ const say = (...parts: (string | undefined)[]) => {
 
 /** What a row's icon says already. */
 const BY_ICON = new Set<string>([...Object.values(PLACE_LABELS), ...Object.values(POINT_LABELS), "Campus service", "Drinking water", "Elevator", "Parking", "Walking and running loop"]);
+/** The kind a row leaves to its icon, for who cannot see one. */
+export const iconSays = (r: Spot) => { const kind = "kind" in r && cutAway(r.sub).sub.split(" · ")[0]; return kind && BY_ICON.has(kind) ? kind : undefined; };
 /** what: what kind of thing, or who may use it, where that is said; where: its building and floor; seats: a study spot's; icon: a kind its icon says too. */
 function bits(r: Spot): { what?: string; where?: string; seats?: string; icon?: string } {
   if (!("kind" in r)) {
     const note = cutAway(r.note ?? "").sub.split(" · ").slice(0, 2).join(", ");
     return { what: note || r.bName, where: unnamedSite(r.b, r.bName) ?? `Floor ${r.level}` };
   }
-  const [kind, ...rest] = cutAway(r.sub).sub.split(" · "), icon = BY_ICON.has(kind) ? kind : undefined, type = icon ? undefined : kind;
+  const [kind, ...rest] = cutAway(r.sub).sub.split(" · "), icon = iconSays(r), type = icon ? undefined : kind;
   if (!r.placeId && r.kind !== "water") return { what: type ?? rest[0], where: type ? rest[0] : rest[1], icon };
   const floor = rest.find((p) => /^\S+ floor \S/.test(p))?.replace(/, room .+/, ""), lost = rest.some((p) => /floor.* not known$/.test(p));
   const b = floor?.split(" ")[0] ?? r.within ?? rest.find((p) => /^[A-Z]{2,5}$/.test(p)), site = siteOf(b ?? null);

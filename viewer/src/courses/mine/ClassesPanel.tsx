@@ -9,12 +9,13 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CalendarPlus, Clock, Footprints, MapPin, Navigation, Trash2 } from "lucide-react";
+import { CalendarHeart, CalendarPlus, Clock, Footprints, MapPin, Navigation, Trash2 } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 import { Sources } from "../../campus/facts/Sources";
 import { readOn } from "../../campus/facts/sources";
 import { minutes } from "../../route/prefs";
 import { ActionRow } from "../../ui/card/ActionRow";
+import { Fold } from "../../ui/card/Fold";
 import { Guess } from "../../ui/card/Guess";
 import { Status } from "../../ui/card/Status";
 import { Header, size } from "../../ui/Header";
@@ -55,7 +56,7 @@ function Walk({ from, to, wait }: { from: string; to: string; wait: number }) {
   if (took === null) return null;
   const late = took > wait;
   return <ListItem label={<Text color={late ? undefined : "secondary"} weight={late ? "semibold" : undefined} hasTabularNumbers>
-    {late ? (wait <= 0 ? `No time to walk to ${to}, about ${took} min away` : `Tight: about ${took} min to walk to ${to}, ${wait} min between classes`) : `About ${took} min to walk to ${to}`}</Text>} startContent={<Footprints size={18} aria-hidden />} />;
+    {late ? (wait <= 0 ? `No time to walk to ${to}, about ${took} min away` : `Tight: about ${took} min to walk to ${to}, ${wait} min between classes`) : `About ${took} min to ${to}`}</Text>} startContent={<Footprints size={18} role="img" aria-label="Walk" />} />;
 }
 
 const Day = ({ list, where, onCourse }: { list: Slot[]; where: Where | null; onCourse: (c: CourseRef) => void }) => (
@@ -86,7 +87,7 @@ export function ClassesPanel({ onClose, onCourse, onDirections }: { onClose: () 
   const add = <AddClasses today={today} onAdded={(say) => (setNote(say), setAdding(false))} />;
   const calendar = () => (setNote(`Open my-classes.ics to add them to your calendar, with a reminder ${REMIND} minutes before each class. Google Calendar may use its own reminder time instead.`), save(classesIcs(rows, file!.dates, (code) => ({ name: `${building(code)?.name ?? code}, University of Calgary`, url: `${location.origin}/?${new URLSearchParams({ place: code })}` }), today)));
   const head = <Header title="My classes" sub="Saved on this device only" onClose={onClose} />;
-  if (!list.length) return <VStack gap={4} data-peek="open">{head}<Text>See your next class, its building and the way there, without signing in each time.</Text>{add}</VStack>;
+  if (!list.length) return <VStack gap={4} data-peek="open">{head}<Text>Your next class, its building and the way there.</Text>{add}</VStack>;
   return (
     <VStack gap={5}>
       <VStack gap={4} data-peek="open">
@@ -102,8 +103,7 @@ export function ClassesPanel({ onClose, onCourse, onDirections }: { onClose: () 
         ]} />}
       </VStack>
       {day && <VStack gap={1}><Heading level={3}>{day.date === today ? "Today" : dayName(day.date)}</Heading><Day list={day.list} where={where} onCourse={onCourse} /></VStack>}
-      <VStack gap={3}>
-        <Heading level={3}>All classes</Heading>
+      <Fold defaultIsOpen={false} icon={CalendarHeart} title="All classes" hint={gone.length ? `${list.length}, ${gone.length} not in the schedule` : list.length}><VStack gap={3} paddingBlock={2}>
         {[...rows, ...gone.map((m) => ({ m, s: null }))].map(({ m, s }) => {
           const name = s ? nameOf({ m, s }) : `${m.subject} ${m.number}`;
           return (
@@ -119,7 +119,7 @@ export function ClassesPanel({ onClose, onCourse, onDirections }: { onClose: () 
           );
         })}
         {adding ? add : <HStack gap={2}><Button size={size} label="Add classes" onClick={() => setAdding(true)} /><Button size={size} variant="ghost" label="Remove all" onClick={() => mine.set([])} /></HStack>}
-      </VStack>
+      </VStack></Fold>
       {term && <Sources list={[
         { what: "Days and times", kind: "fact", source: "University of Calgary Class Schedule (public class search)", url: "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes", date: readOn(term.fetched), note: "A time can change after we read it. Your buildings are from what you pasted or picked." },
         ...(where && rows.some((r) => !r.m.at) ? [whereSource(where, "Buildings with a percentage", "Guessed from where the course, its subject or its school met in past terms. The percentage is how often guesses like it were right.")] : []),

@@ -11,6 +11,8 @@ test("the closed line says the final, the tests and the term", () => {
   const hint = (outlines: Outline[], shown = "Fall 2026") => hintOf("Course outlines", outlines, "Fall 2026", shown);
   assert.equal(hint([outline([FINAL, ...MIDTERMS])]), "Final 40%, 2 midterms");
   assert.equal(hint([outline([FINAL, ...MIDTERMS])], "Winter 2027"), "Final 40%, Fall 2026", "another term is said before the tests, as they do not fit too");
+  assert.equal(hint([outline([part("Test 1", 50, "exam"), part("Essay", 50, "paper")])], "Winter 2027"), "No final, Fall 2026");
+  assert.equal(hint([outline([FINAL, ...MIDTERMS]), outline([part("Final", 30, "final")])], "Winter 2027"), undefined, "never another term's final without that term");
   assert.equal(hint([outline([part("Test 1", 50, "exam"), part("Essay", 50, "paper")])]), "No final exam, 1 test");
   assert.equal(hint([outline([FINAL, part("Tests (best 2 of 3)", 60, "exam")])]), "Final 40%", "one row for several tests does not say how many");
   assert.equal(hint([outline([FINAL, ...MIDTERMS]), outline([part("Final", 30, "final"), part("Test", 70, "exam")])]), "Final 30 to 40%", "that sections differ is in the range where it does not fit");

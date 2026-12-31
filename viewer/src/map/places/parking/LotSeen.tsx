@@ -116,9 +116,9 @@ export function LotSeen({ lot, kind }: { lot: Lot; kind: DayKind | null }) {
         <StackItem size="fill"><Text weight="semibold">
           {likely != null ? <Guess what="How full it is today is a guess" why={`Today is ${TODAY[kind!]}. It goes by the cars on past aerial photos of days like it. Nobody counts them live.`}>{f.say}</Guess> : f.say}{" at midday"}
         </Text></StackItem>
-        <Text color="secondary" hasTabularNumbers>{`${pct(f.share)} full`}</Text>
+        <Text color="secondary" hasTabularNumbers>{likely != null ? <Guess>{`${pct(f.share)} full`}</Guess> : `${pct(f.share)} full`}</Text>
       </HStack>
-      <Full isLabelHidden guess={likely != null} label="How full" share={f.share} tone={f.share >= 0.9 ? "error" : f.share >= 0.7 ? "warning" : "success"} />
+      <Full isLabelHidden guess={likely != null} label={likely != null ? `Likely today, ${TODAY[kind!]}` : "How full"} share={f.share} tone={f.share >= 0.9 ? "error" : f.share >= 0.7 ? "warning" : "success"} />
       {likely == null && <Text type="supporting">On an aerial photo of a September 2026 weekday, not live.</Text>}
     </VStack>
   );

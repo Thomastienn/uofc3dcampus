@@ -54,8 +54,16 @@ export function laterOpen(a: AcademicDates | null, at: Date, after: number): boo
 /** The kinds of l a driver with no permit may use. later: laterOpen then. */
 export const publicKinds = (l: Lot, later: boolean): LotKind[] => l.kinds.filter((k) => k.public === "always" || (k.public === "later" && later));
 
-/** A way to park in a few words: "$5.50 an hour", or its name where the price is not the lot's own or, as for a permit, already paid. */
-export const brief = (k: LotKind) => (k.public !== "no" && k.rate?.startsWith("$") ? k.rate.split(/[,;]/)[0] : k.label);
+/** A way to park in a few words: "$5.50 an hour", "$6.50 to $10.50 a day" where the time sets the price, or its name where the price is
+ *  not the lot's own or, as for a permit, already paid. */
+export function brief(k: LotKind): string {
+  if (k.public === "no" || !k.rate?.startsWith("$")) return k.label;
+  const [a, b] = k.rate.split("; ").map((r) => /^\$([\d.]+) (\w+ \w+)/.exec(r));
+  if (a && b && a[2] === b[2]) return `$${[a[1], b[1]].sort((x, y) => +x - +y).join(" to $")} ${a[2]}`;
+  return k.rate.split(/[,;]/)[0];
+}
+/** The same for who picks a lot by its price: also the most a day costs, and that no price is listed. */
+export const priceLine = (k: LotKind) => (k.public === "no" ? k.label : !k.rate ? `${k.label}, price not listed` : /^\$[^;]+$/.test(k.rate) ? k.rate : brief(k));
 
 /** The kinds in a line ("Hourly, Motorcycle permit"), else what the university's map layer says of the lot; "" when neither says. */
 export const kindsSay = (l: Lot, kinds = l.kinds) => kinds.map((k) => k.label).join(", ") || (kinds === l.kinds && l.attrs?.DETAILS) || "";

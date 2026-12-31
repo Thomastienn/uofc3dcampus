@@ -39,6 +39,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
       <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : what} back={onReturn} onClose={actions.clearPlace} share={placeQuery(place)} more={kind === "closed" ? [] : [
         !!onPark && !!parking && kind !== "lot" && { label: "Parking nearby", icon: SquareParking, onClick: onPark },
         !onBack && !("kind" in place && place.within && !place.floorId) && { label: "How far you can walk", icon: Waypoints, onClick: () => reach.open(place) },
+        !!onBack && !!photos && { label: "Photos", icon: Camera, onClick: () => void window.open(photos, "_blank", "noopener") },
         onSheet && kind === "room" && { label: "Print directions", icon: Printer, onClick: onSheet },
         !!keyOf(place) && { label: "Leave a note", icon: StickyNote, onClick: () => notes.show(place) },
       ]} />

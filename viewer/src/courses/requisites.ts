@@ -129,15 +129,17 @@ export function needsHint(title: string, text: string, self: string, ix: CourseI
     codes.push(`${b.subject} ${b.number}`), subject = b.subject;
     return short;
   }).join("");
-  const units = /^\d+ units\b/.exec(own)?.[0], others = new Set(codes).size - 1;
+  const has = (re: RegExp) => re.test(own), others = new Set(codes).size - 1, units = /^\d+ units\b/.exec(own)?.[0], and = has(/\band\b|;/), one = rows.length === 1;
+  // what else a list, a consent or an admission can ask for
+  const besides = has(/\b(units|standing|minimum|must)\b/);
   return [own,
     all && (all === "all" ? `${rows.length} needed` : `Any 1 of ${rows.length}`),
     // most courses are 3 units, so 3 units from a list is one of them
-    rows.length === 1 && others > 0 && !/\band\b/.test(own) && (!units || units === "3 units") && `${codes[0]} or ${others} ${others > 1 ? "others" : "other"}`,
-    rows.length === 1 && units && `${units} needed`,
-    codes.length > 0 && `${codes[0]} and more`,
-    /^consent\b/i.test(own) && "Consent needed",
-    /^admission\b(?!.*(consent|units))/i.test(own) && "Admission needed",
+    one && others > 0 && !and && (/^3 units from\b(?!.*\b(units|minimum)\b)/.test(own) || (has(/\bor\b/) && !besides)) && `${codes[0]} or ${others} ${others > 1 ? "others" : "other"}`,
+    one && units && !has(/ units or\b|\bor [a-z]/) && (and || has(/\bincluding\b|\bof which\b|\. [A-Z]/) ? `${units}, with conditions` : `${units} needed`),
+    codes.length > 0 && and && !units && !has(/\b(or|either|one of)\b/i) && `${codes[0]} and more`,
+    !codes.length && !besides && has(/^consent\b/i) && "Consent needed",
+    !codes.length && !besides && has(/^admission\b(?!.*consent)/i) && "Admission needed",
   ].find((s): s is string => !!s && fits(title, s));
 }
 

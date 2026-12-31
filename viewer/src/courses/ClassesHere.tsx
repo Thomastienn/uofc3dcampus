@@ -45,6 +45,8 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
   const named = (id: string) => ui.get().buildings.find((b) => b.id === id)?.name ?? id;
   const likely = list.filter((x) => x.pct >= LIKELY), maybe = list.filter((x) => x.pct < LIKELY), top = likely.length ? likely : maybe;
   const now = maybe.filter((x) => x.on).length, on = top.filter((x) => x.on).length;
+  // the sum of the odds is how many of these guesses come true
+  const about = Math.round(list.reduce((n, x) => n + x.pct, 0) / 100);
   // the odds are the place's, so the dashes are on them and not on the time, which is a fact
   const row = (x: Here) => (
     <ListItem key={`${x.s.classNbr} ${x.start}`} label={`${x.s.subject} ${x.s.number} ${(KIND[x.s.component] ?? x.s.component).toLowerCase()}`}
@@ -55,7 +57,7 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
   return (
     // closed at first: the card's own facts (hours, what's inside) come before a guess, and the hint says how much is in here
     <Fold value="classes" icon={GraduationCap} title={today ? "Classes today" : "Classes here"}
-      hint={!today ? "None now" : <Guess>{likely.length ? `About ${likely.length}` : `Maybe ${maybe.length}`}</Guess>}>
+      hint={!today ? "None now" : <Guess>{about ? `About ${about}` : "Maybe"}</Guess>}>
       <VStack gap={1} paddingBlock={2}>
         {!today && <Text>{`Next in the schedule: ${day(date)}`}</Text>}
         {on > 0 && <Text>{`${on} on now`}</Text>}

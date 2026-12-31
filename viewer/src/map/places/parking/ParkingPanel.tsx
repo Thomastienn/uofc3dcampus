@@ -27,7 +27,7 @@ import { actions, spotName, ui, type Building, type PoiRef, type Spot, type UISt
 import { photoOf } from "../../../campus/years/years";
 import { closedAt } from "../closedAreas";
 import { LotDrawing, LotSeen, PastLot, Years } from "./LotSeen";
-import { brief, dayKind, hourSay, laterOpen, lotSpot, publicKinds, ratesRow, type Lot, type LotKind, type Parking } from "./parking";
+import { dayKind, hourSay, laterOpen, lotSpot, priceLine, publicKinds, ratesRow, type Lot, type LotKind, type Parking } from "./parking";
 
 /** Who is parking, saved across reloads: "visitor" pays by the hour or day, "permit" holds a permit. */
 const WHO_KEY = "campusfinder.parking";
@@ -64,7 +64,7 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
         : (
           <List density="compact">
             {walks.slice(0, SHOWN).map(({ place, walk }) => (
-              <ListItem key={place.name} label={place.name} align="first-line" description={place.kinds.map(brief).join(", ")}
+              <ListItem key={place.name} label={place.name} align="first-line" description={place.kinds.map(priceLine).join(" · ")}
                 endContent={<Text hasTabularNumbers>{`${mins(walk)} min walk`}</Text>} onClick={() => onPick(place, walk.end)} />
             ))}
           </List>

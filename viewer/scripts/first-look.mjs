@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
-/** name: [url suffix, ...steps]. A step is a button's name to press, or { type } for the search field, { focus: true } for a tap on it. */
+/** name: [url suffix, ...steps]. A step is a button's name to press, or { type } for the search field (in: another one), { focus: true } for a tap on it. */
 const SURFACES = {
   map: [""],
   "search-empty": ["", { focus: true }],
@@ -43,6 +43,8 @@ const SURFACES = {
   "settings-about": ["", "Settings", "About"],
   busy: ["list=busy"],
   book: ["list=book"],
+  classes: ["", { focus: true }, "More", "My classes"],
+  "classes-mine": ["", { focus: true }, "More", "My classes", { in: ".overlay textarea", type: "CPSC 331 L01, CPSC 331 T03, MATH 211 L01, STAT 205 L01" }, "Add these classes"],
   clubs: ["list=clubs"],
   courses: ["list=courses"],
   dates: ["list=dates"],
@@ -57,6 +59,7 @@ const SURFACES = {
   degree: ["degree=CPSCBSC"],
   nearby: ["", { focus: true }, "Nearby"],
   parking: ["", { focus: true }, "Parking"],
+  "park-near": ["b=MS", "Parking"],
   numbers: ["numbers"],
   reach: ["reach=MS%20211&min=5"],
   meet: ["", { focus: true }, "More", "Meet in the middle"],
@@ -139,8 +142,8 @@ const sheetTop = () => {
   const { top } = s.getBoundingClientRect(), hit = document.elementFromPoint(innerWidth / 2, top + 12), over = hit?.closest("[popover]:popover-open, dialog[open]");
   return s.contains(hit) && (!over || over.contains(s)) ? top : null;
 };
-const settled = async (p, most) => { // the overlay is there and nothing in it has changed for 0.6 s
-  await p.waitForFunction(() => { const said = document.querySelector(".overlay")?.innerText.trim(), t = said + document.querySelectorAll("dialog[open]").length, now = performance.now(); if (window.__t !== t) { window.__t = t; window.__at = now; } return said && now - window.__at > 600; }, { timeout: most, polling: 100 }).catch(() => {});
+const settled = async (p, most) => { // the overlay is there, no button of it is busy and nothing in it has changed for 0.6 s
+  await p.waitForFunction(() => { const said = document.querySelector(".overlay")?.innerText.trim(), t = said + document.querySelectorAll("dialog[open]").length, now = performance.now(); if (window.__t !== t) { window.__t = t; window.__at = now; } return said && now - window.__at > 600 && !document.querySelector(".overlay [aria-busy=true]"); }, { timeout: most, polling: 100 }).catch(() => {});
 };
 
 // GitHub has no graphics card, and only the app's own server answers there
@@ -154,24 +157,28 @@ const tab = async () => {
   const ctx = await b.createBrowserContext(); // its own storage, and the files of the page before
   for (let j = jobs[next++]; j; j = jobs[next++]) {
     const p = await ctx.newPage(), key = `${j.n}.${j.v}`, [suffix, ...steps] = SURFACES[j.n], most = j.n === "walk" ? 2500 : 25000; // a walk never stands still
+    const card = /^(b|place|find|list|course|degree|from|numbers|reach)\b/.test(suffix);
     try {
       await p.evaluateOnNewDocument(() => localStorage.clear());
       await p.setViewport(j.view);
+      await p.emulateTimezone("Etc/GMT+6"); // the campus's (hours.ts CAMPUS_TZ), which time= below is read in: GitHub's machines are on UTC
       await p.goto(`${url}/?${[suffix, j.view.q, "quality=verylow", "time=13:00", "date=2027-01-13", "weather=-5"].filter(Boolean).join("&")}`, { timeout: 90000 });
       await p.waitForFunction("document.documentElement.dataset.ready", { timeout: 100000, polling: 100 });
-      if (/^(b|place|find|list|course|degree|from|numbers|reach)\b/.test(suffix)) await p.waitForSelector(".overlay h2", { timeout: 60000 }); // the card of the link: on a slow machine it comes after the map
+      if (card) await p.waitForSelector(".overlay h2", { timeout: 60000 }); // the card of the link: on a slow machine it comes after the map
       await settled(p, most);
       for (const s of steps) {
         if (typeof s === "string") {
           if (!(await p.waitForFunction(press, { timeout: 8000, polling: 200 }, s).then(() => true, () => false))) throw new Error(`no "${s}"`);
         } else {
-          await p.click(".overlay input");
+          await p.click(s.in ?? ".overlay input");
           if (s.type) await p.keyboard.type(s.type, { delay: 10 });
         }
         await settled(p, most);
       }
       counts[key] = await p.evaluate(count);
       await p.screenshot({ path: `${out}/${key}.jpg`, type: "jpeg", quality: 82 });
+      // a card that says so has few words, and would pass
+      if (counts[key].text.includes("Could not load")) failed.push(`${key}: could not load`);
       // a phone's sheet, raised as a tap on its handle does
       const top = j.v === "phone" ? await p.evaluate(sheetTop) : null;
       if (top !== null) {
@@ -180,7 +187,7 @@ const tab = async () => {
         await new Promise((r) => setTimeout(r, 500));
         counts[`${j.n}.up`] = await p.evaluate(count);
         await p.screenshot({ path: `${out}/${j.n}.up.jpg`, type: "jpeg", quality: 82 });
-      }
+      } else if (card && !steps.length && j.v === "phone") failed.push(`${key}: no sheet to raise, so its words were not counted`);
     } catch (e) { failed.push(`${key}: ${String(e.message).split("\n")[0]}`); await p.screenshot({ path: `${out}/${key}.jpg`, type: "jpeg", quality: 60 }).catch(() => {}); }
     await p.close();
   }

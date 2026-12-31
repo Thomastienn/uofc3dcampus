@@ -150,13 +150,13 @@ export function CoursePanel({ course, onClose, onOpen: open, onPerson }: { cours
             {/* keyed by course so the sections close on the next pick */}
             <CollapsibleGroup key={code} hasDividers density={density}>
               {needs.length > 0 && (
-                <Fold value="needs" icon={ListChecks} title={needTitle} hint={ix && needsHint(needTitle, needs[0].text, code, ix)}>
+                <Fold value="needs" icon={ListChecks} title={needTitle} hint={ix && needs.length === 1 ? needsHint(needTitle, needs[0].text, code, ix) : undefined}>
                   <VStack gap={3} paddingBlock={2}>{needs.map((r) => requirement(r, needs.length > 1))}</VStack>
                 </Fold>
               )}
               {deadline && <Fold value="deadline" icon={CalendarClock} title="Next deadline" hint={deadline.when}><VStack paddingBlock={2}><Text>{deadline.what}</Text></VStack></Fold>}
               {/* keyed by term too: which section's outline is picked is that term's */}
-              <CourseOutlines key={`outlines ${term?.id}`}outlines={file!.outlines?.[number]} file={grading} subject={subject} number={number} term={term?.name} />
+              <CourseOutlines key={`outlines ${term?.id}`} outlines={file!.outlines?.[number]} file={grading} subject={subject} number={number} term={term?.name} />
               {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
               {studyNow && study}
               <Fold value="more" icon={Info} title="More about this course" hint={`${min === max ? min : `${min} to ${max}`} units`}>

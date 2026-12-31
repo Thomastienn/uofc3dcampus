@@ -82,6 +82,14 @@ test("a closed requirement says what it asks for, and never less than all of it"
   assert.equal(says("Computer Science 319 and consent of the Department of Art."), "CPSC 319 and more");
   assert.equal(says("Consent of the School of Languages, Linguistics, Literatures and Cultures."), "Consent needed");
   assert.equal(says("Admission to a graduate program in Mathematics or consent of the Department."), undefined);
+  assert.equal(says("3 units from Computer Science 319, 331, 449 and 3 units from Philosophy 279."), "3 units, with conditions");
+  assert.equal(says("60 units including 3 units from Computer Science 319, 331 or 449."), "60 units, with conditions");
+  assert.equal(says("54 units and consent of the Department."), "54 units, with conditions");
+  assert.equal(says("Computer Science 319 (minimum grade of B) or Philosophy 279 or 377."), undefined);
+  assert.equal(says("Computer Science 319 or consent of the Department."), undefined);
+  assert.equal(says("Admission to the Honours program and Computer Science 319."), "CPSC 319 and more");
+  assert.equal(says("Admission to the Schulich School and fourth-year standing in it, or in another."), undefined);
+  assert.equal(says("Consent of the Faculty of Arts and Sciences and completion of 30 units."), undefined);
 });
 
 test("clauses combine as all, one, or as written", () => {
