@@ -5,7 +5,7 @@ import type { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import type { CampusScene } from "../../campus/scene.ts";
 import type { Stage } from "../../stage.ts";
 import { ui, type PoiRef } from "../../ui/store.ts";
-import { chipText, declutter, nameless, shownPins, stacks } from "./shown.ts";
+import { chipText, declutter, isNamed, shownPins, stacks } from "./shown.ts";
 
 const room = (room: string, level: string) => ({ b: "ES", bName: "Earth Sciences", f: `ES-${level}`, level, room });
 const water = (name: string) => ({ kind: "water" as const, name, sub: "Drinking water", x: 0, z: 0 });
@@ -22,32 +22,42 @@ test("spots within r of a group's first share its pin, in order", () => {
   assert.deepEqual(stacks(ps, 6), [[0, 2], [1], [3]]);
 });
 
-test("a pin whose chips would cover one placed before it folds; off-screen pins stay open", () => {
-  const p = (x: number, y: number) => ({ x, y, w: 100, h: 44 });
-  assert.deepEqual(declutter([p(0, 100), p(50, 120), p(300, 100), null, p(300, 300)]), [false, true, false, false, false]);
+const on = (x: number, y: number, named = true) => ({ x, y, w: 100, h: 26, named });
+
+test("a pin has its name on the side with room: right, else left, else its disc alone, and none covers a disc or runs off the screen", () => {
+  assert.deepEqual(declutter([on(50, 100), on(300, 100)], 400), ["right", "right"]);
+  assert.deepEqual(declutter([on(350, 100)], 400), ["left"], "its name would leave the screen");
+  assert.deepEqual(declutter([on(200, 100), on(240, 100, false)], 400), ["left", "disc"], "a later pin's disc is in the way");
+  assert.deepEqual(declutter([on(200, 100), on(240, 100, false), on(160, 100, false)], 400), ["disc", "disc", "disc"]);
+  assert.deepEqual(declutter([on(200, 100, false)], 400), ["disc"]);
 });
 
-test("a tower of chips folds even with nothing under it", () => {
-  assert.deepEqual(declutter([{ x: 100, y: 400, w: 90, h: 264, tall: true }, { x: 300, y: 400, w: 90, h: 44 }]), [true, false]);
+test("pins that would cover each other are one disc with their count, and one behind the camera is none", () => {
+  assert.deepEqual(declutter([on(200, 100), on(210, 110), null, on(300, 300)], 400), ["disc", 0, "disc", "right"]);
 });
 
 /** An element as far as the pins need one. */
 function el() {
   const classes = new Set<string>(), children: unknown[] = [];
   return {
-    style: {}, dataset: {} as Record<string, string>, children, title: "", append: (x: unknown) => void children.push(x), setAttribute() {}, removeAttribute() {}, ownerDocument: { defaultView: { Element: class {} } },
-    classList: { add: (c: string) => classes.add(c), contains: (c: string) => classes.has(c), toggle: (c: string, on: boolean) => (on ? classes.add(c) : classes.delete(c), on) },
+    style: { setProperty() {} }, dataset: {} as Record<string, string>, children, title: "", append: (x: unknown) => void children.push(x), setAttribute() {}, removeAttribute() {}, ownerDocument: { defaultView: { Element: class {} } },
+    classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c), contains: (c: string) => classes.has(c), toggle: (c: string, on: boolean) => (on ? classes.add(c) : classes.delete(c), on) },
   };
 }
 /** The pins of these spots, on a flat map, and what they asked the camera to frame. */
 function pinned(spots: PoiRef[], first?: number) {
   const scene = new THREE.Scene(), asked: { points: THREE.Vector3[]; shown: () => boolean }[] = [];
-  const st = { scene, y: () => 0, redraw() {} } as unknown as Stage;
+  const st = { scene, y: () => 0, redraw() {}, labels: { domElement: el() } } as unknown as Stage;
   const pins = shownPins(st, {} as CampusScene, () => {}, (points, shown) => asked.push({ points, shown }), () => {});
   pins.show(spots, first);
   const os = scene.children[0].children as CSS2DObject[];
-  const draw = () => os[0].onBeforeRender({ getSize: () => ({ width: 400, height: 800 }) } as never, null as never, new THREE.PerspectiveCamera());
-  return { pins, os, asked: asked[0], draw };
+  const draw = (away = 0) => {
+    const cam = new THREE.PerspectiveCamera();
+    cam.position.z = away;
+    cam.updateMatrixWorld();
+    os[0].onBeforeRender({ getSize: () => ({ width: 400, height: 800 }) } as never, null as never, cam);
+  };
+  return { pins, os, asked: asked[0], draw, layer: st.labels.domElement };
 }
 /** Runs f with a document that makes such elements, and the state put back after it. */
 function withPage(f: () => void) {
@@ -58,8 +68,9 @@ function withPage(f: () => void) {
 
 test("the camera frames the first pins only, until they are cleared or a place is picked", () => withPage(() => {
   const spots = [0, 100, 200].map((x) => ({ ...water(`${x}`), x }));
-  const { pins, asked } = pinned(spots, 2);
+  const { pins, asked, layer } = pinned(spots, 2);
   assert.deepEqual(asked.points.map((p) => p.x), [0, 100]);
+  assert.ok(layer.classList.contains("listed"), "the map's other places are off");
   assert.equal(asked.shown(), true);
   ui.set({ place: spots[2] });
   assert.equal(asked.shown(), false);
@@ -67,6 +78,7 @@ test("the camera frames the first pins only, until they are cleared or a place i
   assert.equal(asked.shown(), true);
   pins.clear();
   assert.equal(asked.shown(), false);
+  assert.ok(!layer.classList.contains("listed"));
 }));
 
 test("the place whose card is open has no chip of its own, and no pin where it stood alone", () => withPage(() => {
@@ -84,7 +96,15 @@ test("the place whose card is open has no chip of its own, and no pin where it s
   assert.deepEqual(picked(), [[false, false, false], [false, false]]);
 }));
 
-test("among many pins only the first keep their names, the rest once the camera is near", () => {
-  assert.deepEqual([nameless(0, 200, 1, 400), nameless(0, 200, 7, 400), nameless(50, 200, 1, 400), nameless(50, 200, 7, 90), nameless(30, 40, 1, 400)], [false, true, true, false, false]);
-  assert.deepEqual(declutter([{ x: 0, y: 100, w: 90, h: 44, nameless: true }, { x: 60, y: 100, w: 60, h: 44 }]), [true, false]);
+test("from far the first few pins have names, none among very many; near, every one may, but for a tower of them", () => {
+  assert.deepEqual([isNamed(0, 40, 1, 400, 5), isNamed(0, 40, 7, 400, 20), isNamed(20, 40, 1, 400, 5), isNamed(0, 200, 1, 400, 5)], [true, false, false, false]);
+  assert.deepEqual([isNamed(150, 200, 7, 90, 12), isNamed(0, 5, 12, 120, 40)], [true, false]);
 });
+
+test("two places too close to tell apart from here are one count, which names both; nearer they part", () => withPage(() => {
+  const { os, draw } = pinned([water("Fountain"), { ...water("Tap"), x: 20 }]), look = () => os.map(({ element: e }) => [["many", "in"].filter((c) => e.classList.contains(c)).join(), e.title]);
+  draw(2000);
+  assert.deepEqual(look(), [["many", "Fountain, Tap"], ["in", ""]]);
+  draw(100);
+  assert.deepEqual(look().map(([c]) => c), ["", ""]);
+}));

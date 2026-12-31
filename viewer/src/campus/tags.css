@@ -1,16 +1,17 @@
 /* Map tags (tags.ts, route/line/draw.ts): building chips, room numbers, icon discs, route readouts and the picked pin. The tag layer itself is style.css, which loads first. */
-/* tag switches in Settings: ui/settings/apply.ts sets .no-<kind> per hidden kind (labels.ts there); the search pin and the picked tag never hide.
+/* tag switches in Settings: ui/settings/apply.ts sets .no-<kind> per hidden kind (labels.ts there); the search pin, the picked tag and a list's pins (map/places/shown.ts) never hide.
    Washroom room tags follow Washrooms only. */
-.labels.no-building .tag[data-id],
-.labels.no-microwave .tag.microwave:not(.picked),
-.labels.no-room .tag.room:not(.washroom, .picked),
-.labels.no-washroom .tag.washroom:not(.picked),
-.labels.no-water .tag.water:not(.picked),
-.labels.no-place .tag.place:not(.residence, .microwave, .picked),
-.labels.no-residence .tag.residence:not(.picked),
-.labels.no-stop .tag.stop:not(.picked),
-.labels.no-station .tag.station:not(.picked),
-.labels.no-lot .tag.lot:not(.picked) {
+.labels.no-building > .tag[data-id],
+.labels.no-microwave > .tag.microwave:not(.picked),
+.labels.no-room > .tag.room:not(.washroom, .picked),
+.labels.no-washroom > .tag.washroom:not(.picked),
+.labels.no-water > .tag.water:not(.picked),
+.labels.no-place > .tag.place:not(.residence, .microwave, .picked),
+.labels.no-residence > .tag.residence:not(.picked),
+.labels.no-stop > .tag.stop:not(.picked),
+.labels.no-station > .tag.station:not(.picked),
+.labels.no-lot > .tag.lot:not(.picked),
+.labels.listed > .tag.poi:not(.picked, .closed) { /* a list is pinned: its places are the only ones */
   display: none;
 }
 /* building tags: a white chip with the code; tags.ts adds .named (the full name) when the camera is close.
