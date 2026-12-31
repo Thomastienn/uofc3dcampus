@@ -32,11 +32,13 @@ test("a pin has its name on the side with room: right, else left, else its disc 
   assert.deepEqual(declutter([on(200, 100, false)], 400), ["disc"]);
 });
 
-test("several places the camera is near show their names though the screen's edge cuts one, on the side with more room", () => {
-  const phone = 390, column = (x: number, opens: boolean) => ({ x, y: 300, w: 210, h: 52, named: true, opens });
-  assert.deepEqual(declutter([column(195, false)], phone), ["disc"]);
+test("a tapped count shows its names, first of all and on the side with more room", () => {
+  const phone = 390, column = (x: number, asked: boolean) => ({ x, y: 300, w: 210, h: 52, named: true, asked });
+  assert.deepEqual(declutter([column(195, false)], phone), ["disc"], "too wide for either side");
   assert.deepEqual([declutter([column(190, true)], phone), declutter([column(200, true)], phone)], [["right"], ["left"]]);
-  assert.deepEqual(declutter([column(195, true), on(240, 300, false), on(150, 300, false)], phone), ["disc", "disc", "disc"], "never over another pin");
+  const above = { ...on(230, 270, true), w: 180 };
+  assert.deepEqual([declutter([above, column(195, false)], phone), declutter([above, column(195, true)], phone)], [["left", "disc"], ["disc", "left"]], "before a nearer pin's name");
+  assert.deepEqual(declutter([on(240, 300, false), on(230, 280, false), on(150, 300, false), column(195, true)], phone).at(-1), "left", "over the fewest pins where there is no free side");
 });
 
 test("pins that would cover each other are one disc with their count, and one behind the camera is none", () => {
