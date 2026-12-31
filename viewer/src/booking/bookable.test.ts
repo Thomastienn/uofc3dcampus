@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findItems, inset, itemGroups, listItems, type Bookable } from "./bookable.ts";
+import { findItems, inset, itemGroups, itemUrl, listItems, type Bookable } from "./bookable.ts";
 
 const item = (eid: number, name: string, gid: number, label?: string) => ({ eid, name, gid, lid: 1, ...(label && { b: "TFDL", f: "TFDL/F02", label }) });
 const d = {
@@ -68,4 +68,9 @@ test("the list goes by kind and building, what is alone of its kind last, and sa
   assert.deepEqual(of(all.slice(0, 1)), [["Workrooms", "1 in TFDL · 4 people"]]);
   const lost = all.slice(0, 2).map(({ b, ...i }) => i) as unknown as Bookable["items"];
   assert.deepEqual(itemGroups({ ...d, items: lost } as Bookable, lost).map((g) => g.line), ["2 spaces · 4 people each"], "no building known");
+});
+
+test("itemUrl: the library's page, or another site's with a time picked", () => {
+  assert.equal(itemUrl(7), "https://workrooms.ucalgary.ca/space/7");
+  assert.equal(itemUrl(7, "https://eng.example", "2027-01-06 14:00:00"), "https://eng.example/space/7?date=2027-01-06%2014%3A00%3A00");
 });

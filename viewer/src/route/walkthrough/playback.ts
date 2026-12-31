@@ -82,7 +82,7 @@ export function playback(st: Stage, campus: CampusScene, { cam, route, mini, cli
   let speed = 1;
   /** Route being played back: its nodes and track, metres walked, the route's heading and the user's look offset (turn, pitch). */
   let walk: { nodes: NavNode[]; meters: number; track: Track; s: number; playing: boolean; yaw: number; turn: number; pitch: number; eye: number } | null = null;
-  /** Building the walker is in ("" outside); its exterior is hidden in walk view. */
+  /** Building the walker is in ("" outside); in walk view its floors are drawn inside its exterior. */
   let walkIn = "";
   /** Other buildings the route passes within NEAR m of the walker: opened with walkIn in follow view. */
   let near = new Set<string>();

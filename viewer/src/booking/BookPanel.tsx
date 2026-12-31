@@ -1,5 +1,5 @@
-// Every room and space the library lends (bookable.ts), opened by the Book a room topic or from search: a day to pick, how many of each kind are free on it,
-// and under a kind the free hours of each of its rooms as a bar. A tap on one opens the room's card on that day, or the library's page.
+// Every room and space to book, the library's and engineering's (bookable.ts), opened by the Book a room topic or from search: a day to pick, how many of each
+// kind are free on it, and under a kind the free hours of each of its rooms as a bar. A tap on one opens the room's card on that day, or its booking page.
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -17,7 +17,7 @@ import { ui } from "../ui/store";
 import { itemGroups, listItems, loadBookable, type Bookable, type Item } from "./bookable";
 import { BookRow } from "./BookHits";
 import { useGrids } from "./BookSection";
-import { calgaryNow, freeDays, hoursOn, week } from "./slots";
+import { calgaryNow, freeByDay, hoursOn, joined, week } from "./slots";
 import { loadMine } from "./visitor";
 import "./hours.css";
 
@@ -67,7 +67,7 @@ export function BookPanel({ find: q, onFind, onClose }: { /** what the field hol
 
 function Rooms({ d, found, q, its }: { d: Bookable; found: Item[]; q: string; its: typeof left }) {
   const [opened, setOpened] = useState(its.opened), [picked, setPicked] = useState(its.day), grids = useGrids(d, d.items), [mine] = useState(loadMine);
-  const now = calgaryNow(), free = new Map(found.map((i) => [i.eid, new Map(freeDays(grids?.get(i.gid) ?? [], i.eid, now, mine))])), on = (day: string, items: Item[]) => items.filter((i) => free.get(i.eid)!.has(day)).length;
+  const now = calgaryNow(), free = new Map(found.map((i) => [i.eid, freeByDay(grids?.get(i.gid) ?? [], i.eid, now, mine)])), on = (day: string, items: Item[]) => items.filter((i) => free.get(i.eid)!.has(day)).length;
   const days = week(now).map((day) => ({ day, n: on(day, found) })), day = days.find((x) => x.day === picked && x.n)?.day ?? days.find((x) => x.n)?.day ?? days[0].day;
   const groups = itemGroups(d, found), isRead = !!grids && [...grids.values()].some((g) => g);
   return (
@@ -80,8 +80,8 @@ function Rooms({ d, found, q, its }: { d: Bookable; found: Item[]; q: string; it
             isOpen={opened.has(key) === (key === id)} onOpenChange={(on) => setOpened((its.opened = toggled(opened, key, on === (key === id))))} note={items.some((i) => i.guess) && <Text type="supporting" color="secondary">{isGuess ? <Guess>Location approximate</Guess> : <><Guess>Dashed</Guess>, location approximate</>}</Text>}
             rows={() => { const span = hoursOn([...new Set(items.map((i) => i.gid))].flatMap((gid) => grids?.get(gid) ?? []), day, now); return <>
               {span && <li aria-hidden className="book-top"><Scale span={span} /></li>}
-              {[...items].sort((a, b) => +free.get(b.eid)!.has(day) - +free.get(a.eid)!.has(day)).map((i) => { const kind = d.groups[i.gid]?.name; return <BookRow key={i.eid} i={i} isPlain count={!same} guess={isGuess ? "none" : "dashes"} day={day} sub={id ? undefined : [kind !== i.name && kind, i.b].filter(Boolean).join(", ")}
-                hours={span && grids?.get(i.gid) && <Hours free={free.get(i.eid)!.get(day) ?? []} span={span} />} />; })}
+              {[...items].sort((a, b) => +free.get(b.eid)!.has(day) - +free.get(a.eid)!.has(day)).map((i) => { const kind = d.groups[i.gid]?.name; return <BookRow key={i.eid} i={i} site={d.groups[i.gid]?.site} isPlain count={!same} guess={isGuess ? "none" : "dashes"} day={day} sub={id ? undefined : [kind !== i.name && kind, i.b].filter(Boolean).join(", ")}
+                hours={span && grids?.get(i.gid) && <Hours free={joined(free.get(i.eid)!.get(day) ?? [])} span={span} />} />; })}
             </>; }} />;
         })}
       </VStack>

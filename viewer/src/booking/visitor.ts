@@ -38,9 +38,9 @@ export function readMine(raw: string | null): Mine[] {
     && Number.isInteger(b.eid) && TIME.test(b.start) && TIME.test(b.end) && typeof b.made === "string");
 }
 
-/** The email ends in one of the group's domains ("@ucalgary.ca"); any email does when the group names none. */
+/** The email ends in one of the group's domains ("@ucalgary.ca", or "ucalgary.ca" with those under it); any email does when the group names none. */
 export const emailOk = (email: string, domains: string[]) =>
-  !domains.length || domains.some((d) => email.trim().toLowerCase().endsWith(d.toLowerCase()));
+  !domains.length || domains.some((d) => (d.startsWith("@") ? [d] : ["@" + d, "." + d]).some((end) => email.trim().toLowerCase().endsWith(end.toLowerCase())));
 
 export type Phone = "android" | "ios" | null;
 /** iPadOS says Macintosh; only its touch points tell it apart. */
