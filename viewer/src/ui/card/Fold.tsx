@@ -18,7 +18,7 @@ const Row = ({ icon: Icon, title, hint, sub }: Line) => (
       <StackItem size="fill">
         <HStack gap={2} vAlign="center" justify="between" wrap="wrap" className="ui-fold-line">
           <Text weight="medium">{title}</Text>
-          {hint && <Text color="secondary" maxLines={1} hasTabularNumbers>{hint}</Text>}
+          {hint && <Text color="secondary" maxLines={2} hasTabularNumbers>{hint}</Text>}
         </HStack>
       </StackItem>
     </HStack>

@@ -66,7 +66,7 @@ export function AwardsPanel({ find, pick = {}, award = null, onDates, onClose }:
               const { say, state } = closing(a, file.applications, today), facts = [a.pages && "Students’ Union", picked.faculties && a.majors && !a.faculties && "Some majors only"].filter(Boolean).join(" · ");
               return (
                 <ListItem key={a.id} data-peek={i === Math.min(2, found.length - 1) ? "open" : undefined} align="start" startContent={<Price value={a.value} />}
-                  label={<><Text maxLines={2}>{a.name}</Text>{a.value && <VisuallyHidden>{`, ${a.value}`}</VisuallyHidden>}</>}
+                  label={<><Text>{a.name}</Text>{a.value && <VisuallyHidden>{`, ${a.value}`}</VisuallyHidden>}</>}
                   description={(say || facts) && <>{say && <span style={state && { color: `var(--color-icon-${state === "past" ? "red" : "orange"})` }}>{say}</span>}{say && facts && " · "}{facts}</>}
                   onClick={() => ((top.current = scroller(body.current)?.scrollTop ?? 0), setOpen(a))} />
               );

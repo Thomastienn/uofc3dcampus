@@ -67,7 +67,7 @@ export function ClubsPanel({ at, onAt, onEvent, routed, onClose }: { at: ClubsAt
       </VStack>
       {listed ? !!listed.length && <ClubRows rows={listed} mixed peek={3} {...row} open={at.open ?? only ?? ""} /> : !!rows.length && (
         <>
-          <Grid columns={4} gap={1}>
+          <Grid columns={4} gap={1} className="ui-tiles">
             {kinds.map(([k]) => {
               const { label, icon, hue } = lookOf(k);
               return <Button key={k} variant="ghost" label={label} className="ui-topic" icon={<Disc icon={icon} hue={hue} size="lg" />} onClick={() => setOpen(k)} />;

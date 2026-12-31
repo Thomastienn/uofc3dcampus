@@ -53,6 +53,8 @@
   }
 }
 .overlay .ui-actions {
+  container-type: inline-size;
+  flex-wrap: wrap;
   gap: 0;
   align-items: flex-start;
 }
@@ -64,15 +66,23 @@
   height: auto;
   padding: var(--spacing-1) 0;
   background: none;
-  font-size: var(--font-size-sm);
+  font-size: min(var(--font-size-sm), 4.1cqi); /* "Directions" whole where five share a 360 px phone */
   line-height: 1.25;
+}
+/* three to a row on a smaller phone or with large text, where five circles would touch */
+@container (width < 20rem) {
+  .overlay .ui-action {
+    flex: 0 0 33.33%;
+    max-width: none;
+    font-size: var(--font-size-sm);
+  }
 }
 .ui-action > span:has(.ui-action-icon) {
   flex-direction: column;
   gap: var(--spacing-1);
   min-width: 0;
 }
-/* the word takes a second line where four share a narrow phone or the type is large */
+/* the word takes a second line where the type is large */
 .ui-action span:has(> .ui-action-icon) + span {
   max-width: 100%;
   white-space: normal;

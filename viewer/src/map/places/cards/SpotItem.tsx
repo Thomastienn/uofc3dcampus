@@ -36,12 +36,12 @@ export function OpenNow({ open, at }: { open: Parameters<typeof openParts>[0]; a
 
 /** A row's second line, "Open until 20:00 · TFDL floor 01": the state is its only colour, first so that a list is scanned down it. */
 export const Line = ({ sub, hours: h }: ReturnType<typeof rowLine>) => (sub || h) && (
-  <Text type="supporting" color="secondary" maxLines={1} hasTabularNumbers>{h && <><span style={{ color: `var(--color-text-${h.tone})` }}>{h.say}</span>{h.when}</>}{h && sub && " · "}{sub}</Text>
+  <Text type="supporting" color="secondary" maxLines={2} hasTabularNumbers>{h && <><span style={{ color: `var(--color-text-${h.tone})` }}>{h.say}</span>{h.when}</>}{h && sub && " · "}{sub}</Text>
 );
 
 /** A row's name and, at the end of its line, how far it is: the line under it keeps the row's whole width, so its floor is not cut. */
 const titled = (name: string, away: string | undefined) => (away ? (
-  <HStack gap={2} justify="between" vAlign="center"><Text maxLines={1}>{name}</Text><Text type="supporting" color="secondary" hasTabularNumbers textWrap="nowrap">{away}</Text></HStack>
+  <HStack gap={2} justify="between" vAlign="center"><Text maxLines={2}>{name}</Text><Text type="supporting" color="secondary" hasTabularNumbers textWrap="nowrap">{away}</Text></HStack>
 ) : name);
 
 export const SpotDisc = ({ r }: { r: Spot }) => { const [icon, hue] = iconOf(r); return <Disc icon={icon} hue={hue} />; };

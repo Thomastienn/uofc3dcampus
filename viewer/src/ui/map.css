@@ -129,6 +129,11 @@ body:has(.drop-preview) .labels .tag[data-id] {
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+/* four icons over their names in a row, fewer where large text or a small phone leaves a name no room */
+.overlay .ui-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(max(4.5rem, 25% - 0.125rem), 1fr));
+  column-gap: 0.125rem;
+}
 /* a topic: its disc over its name, the whole cell the button. As ui-action (card/card.css) */
 .overlay .ui-topic {
   height: auto;

@@ -55,8 +55,8 @@
   background: var(--color-neutral);
   color: var(--color-text-primary);
 }
-.day-strip:has([aria-pressed="true"]) .day-cell[aria-pressed="false"] i::before {
-  background: var(--day-rest);
+.day-cell[aria-pressed="true"] i:empty::before {
+  background: var(--day-hue);
 }
 @media (hover: hover) {
   .day-cell:enabled:hover {

@@ -47,7 +47,7 @@ export function MapModes({ s, weather, warnings, onHide, button }: { s: UIState;
   return (
     <Popover label="Layers" placement="above" alignment="end" width={400} isOpen={open} onOpenChange={setOpen} content={
       <VStack gap={2} className="ui-modes">
-        <Grid columns={4} gap={1}>{(Object.keys(MAP_MODES) as MapMode[]).filter((m) => !LAND.includes(m)).map(tile)}</Grid>
+        <Grid columns={4} gap={1} className="ui-tiles">{(Object.keys(MAP_MODES) as MapMode[]).filter((m) => !LAND.includes(m)).map(tile)}</Grid>
         {/* key: open again when its mode is on, however it was left */}
         <Fold key={`${LAND.includes(mode)}`} defaultIsOpen={LAND.includes(mode)} icon={Building2} title="Buildings and land">
           <Grid columns={3} gap={1}>{LAND.map(tile)}</Grid>
@@ -60,7 +60,7 @@ export function MapModes({ s, weather, warnings, onHide, button }: { s: UIState;
         </VStack>
         {warnings.length > 0 && <HStack><WarningPill items={warnings} weather="" /></HStack>}
         {((weather && s.weather) || onHide) && (
-          <HStack gap={2} vAlign="center">
+          <HStack gap={2} vAlign="center" justify="end" wrap="wrap">
             <StackItem size="fill">{weather && s.weather && <Text type="supporting" color="secondary" hasTabularNumbers>{`Weather now: ${s.weather}`}</Text>}</StackItem>
             {onHide && <Button size={size} variant="ghost" label="Hide controls" icon={<Maximize size={16} />} onClick={onHide} />}
           </HStack>

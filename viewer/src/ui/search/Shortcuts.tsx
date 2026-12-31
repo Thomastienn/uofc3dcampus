@@ -27,7 +27,7 @@ export function Shortcuts({ onRoute, onTopic, onPulse, onNumbers, onMeet, onMine
     <VStack gap={2} className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
       <NextClass onMine={onMine} />
       <RecentList {...recent} />
-      <Grid columns={4} gap={1}>
+      <Grid columns={4} gap={1} className="ui-tiles">
         {TOPICS.filter((t) => !onRoute || !("open" in t) || (t.open !== "nearest" && t.open !== "dates")).map((t) => (
           <Button key={t.label} variant="ghost" label={t.label} className="ui-topic" icon={<Disc icon={t.icon} hue={t.hue} size="lg" />} onClick={() => onTopic(t)} />
         ))}
