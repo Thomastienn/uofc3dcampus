@@ -43,6 +43,10 @@
 .ui-fact:first-child {
   border-block-start: 0;
 }
+/* the room a Fold's arrow takes, so all the answers of a card end in one column */
+.ui-fact > .ui-fold {
+  padding-inline-end: calc(var(--font-size-lg) + var(--spacing-2));
+}
 @media (pointer: coarse), (max-width: 640px) {
   .ui-fact {
     padding-block: var(--spacing-3);

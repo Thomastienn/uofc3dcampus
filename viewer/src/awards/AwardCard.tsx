@@ -63,7 +63,7 @@ export function AwardCard({ award: a, file, today, onBack, onClose }: { award: A
   return (
     <VStack gap={4}>
       <VStack gap={3} data-peek="open">
-        <Header title={a.name} sub={[a.value, a.pages && "Students’ Union"].filter(Boolean).join(" · ")} share={cardQuery({ card: "award", id: a.id })} back={onBack} onClose={onClose} />
+        <Header title={a.name} sub={[a.value.replace(/\d{4,}/g, (n) => Number(n).toLocaleString("en-CA")), a.pages && "Students’ Union"].filter(Boolean).join(" · ")} share={cardQuery({ card: "award", id: a.id })} back={onBack} onClose={onClose} />
         <When a={a} file={file} today={today} />
         <ActionRow actions={[
           !!a.applyUrl && { label: "How to apply", icon: FilePen, hint: a.apply, href: a.applyUrl },

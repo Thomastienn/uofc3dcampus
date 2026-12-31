@@ -1,4 +1,5 @@
 // The latest note of each place, opened from search: a row opens the place's card at its notes.
+import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -40,7 +41,10 @@ export function NotesPanel({ allFound, onClose }: { allFound: boolean; onClose: 
           })}
         </List>
       )}
-      <VStack data-peek={listed?.length ? undefined : "open"}><Taps of={[[MapPin, "Any place"], [StickyNote, "Notes"]]} /></VStack>
+      <HStack gap={2} vAlign="center" wrap="wrap" data-peek={listed?.length ? undefined : "open"}>
+        <Text color="secondary">To leave one:</Text>
+        <Taps of={[[MapPin, "Any place"], [StickyNote, "Notes"]]} />
+      </HStack>
     </VStack>
   );
 }

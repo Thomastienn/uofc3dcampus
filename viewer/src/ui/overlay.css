@@ -190,7 +190,7 @@
 .ui-modes {
   max-height: calc(100dvh - 6rem);
   overflow-y: auto;
-  padding: var(--spacing-0-5); /* room for a focus ring */
+  padding: var(--spacing-1); /* room for a focus ring */
 }
 /* locate me: bottom right; on phones App sets bottom above the sheet */
 .ui-locate {
