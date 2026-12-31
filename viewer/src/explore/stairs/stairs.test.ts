@@ -90,6 +90,14 @@ test("where the next flight stands right ahead of a stair's end, W goes round it
   assert.ok(Math.hypot(r.p.x - x, r.p.z - z) > 1.5, `stays at ${r.p.x},${r.p.z}, came from ${x},${z}`);
 });
 
+test("a stair of three flights comes out on a floor as wide as the landing under it", () => {
+  const south = (after: number) => pad(0, 2.1, 2.7, 1.3, after), north = pad(0, -2.1, 2.7, 1.3, 1);
+  const three = well(prop([run(-0.7, 0, 0), run(0.7, 0, Math.PI), run(-0.7, 0, 0)], [south(0), north, { ...south(2), x: -0.7, w: 1.3 }]), "A/1", "A/2", 4);
+  const { ground } = storey([three], "A/2");
+  assert.equal(ground(0.7, 2.1, 0), 0); // before the foot of the next stair up
+  assert.equal(ground(0, -2.1, 0), null); // over the landing at the other end
+});
+
 test("a hole is cut out of a slab and nothing else", () => {
   const slab: [number, number][] = [[-5, -5], [5, -5], [5, 5], [-5, 5]], left = without([slab], back.holes);
   const area = (r: [number, number][]) => Math.abs(r.reduce((s, [x, z], i) => s + x * r[(i + 1) % r.length][1] - r[(i + 1) % r.length][0] * z, 0)) / 2;

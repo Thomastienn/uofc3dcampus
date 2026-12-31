@@ -176,3 +176,4 @@ plan-EDT03 ?quality=verylow&time=13:00&date=07-15&weather=20&b=EDT&floor=03 the 
 plan-PF02 ?quality=verylow&time=13:00&date=07-15&weather=20&b=PF&floor=02 the same: 2210Z is one wide hall with stairs in it, the bridge to EDC stays
 plan-SAB1 ?quality=verylow&time=13:00&date=07-15&weather=20&b=SA&floor=B1 the same: 07 is one big room
 route-EDC01 ?quality=verylow&time=13:00&date=07-15&weather=20&from=EDC%20170D&to=EDT%20314 rooms of EDC 01 were found by no search; the way leaves by the door of 170D
+climb-KNB ?explore&place=KNB%20201Y&quality=low&time=13:00&date=07-15&weather=20 the floor before the stair up was a hole over the landing below, and W at its foot led back up; the floor goes on in front of the first flight

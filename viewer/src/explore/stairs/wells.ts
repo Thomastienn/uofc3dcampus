@@ -12,6 +12,7 @@ export interface Well { prop: BoxProp; from: string; to: string; rise: number; s
 const LEAST = 3.4, STOREY = 4; // m: a storey lower than the walls and ceiling drawn (3.2 m) is walked as a usual one
 /** Metres a storey is drawn and climbed as. A mezzanine, or a building whose storeys layout.json fits lower, would stand in the corridor below. */
 export const drawnRise = (rise: number) => (rise < LEAST ? STOREY : rise);
+const UNDER = 1.55; // m: the highest landing with room to stand under the ceiling drawn (3.2 m)
 const LAP = 0.06; // m the boxes reach over each other, as their edges are whole centimetres
 
 /** The box's corners in order, `more` metres larger all round. */
@@ -98,7 +99,9 @@ export function well(prop: BoxProp, from: string, to: string, rise: number): Wel
     return py === y && y > 0.01 && y < rise - 0.01 && d > 0.01 ? [{ x: (x + px) / 2, z: (z + pz) / 2, rot: Math.atan2(x - px, z - pz), w: 0.7, d, foot: y, head: y }] : [];
   });
   const slopes = [...flights.map(({ r, foot, head }): Slope => ({ x: r.x, z: r.z, rot: r.rot, w: r.w, d: r.d, foot, head })), ...pads.filter((p) => p.head < rise - 0.01), ...joins];
-  const top = pads.filter((p) => p.head >= rise - 0.01).map((p) => corners(p));
+  // the floor it comes out on also goes on over a low landing there, one of three flights: the next stair up starts from it
+  const last = runs.at(-1), past = (p: Slope) => last && (p.x - last.x) * Math.sin(last.rot) + (p.z - last.z) * Math.cos(last.rot) > last.d / 2;
+  const top = pads.filter((p) => p.head >= rise - 0.01 || p.head <= UNDER && past(p)).map((p) => corners(p, 0.02));
   const at = [0];
   for (let i = 1; i < line.length; i++) at.push(at[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][2] - line[i - 1][2]));
   return { prop, from, to, rise, slopes, line, at, holes: without(slopes.map((s) => corners(s, 0.02)), top) };
