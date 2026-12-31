@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readAnswers, unmet, type Question } from "./questions.ts";
+import { readAnswers, tickText, unmet, type Question } from "./questions.ts";
 
 const ucid: Question = { name: "q1", label: "UCID", kind: "text", options: [], required: true };
 const agree: Question = { name: "q2[]", label: "Terms", kind: "checkbox", options: ["I agree"], required: true };
@@ -23,4 +23,9 @@ test("readAnswers: an entry per question, unasked fields dropped, null when one 
   assert.equal(readAnswers([ucid], { q1: "30000000" }), null);
   assert.equal(readAnswers([note], { q3: [1] }), null);
   assert.deepEqual(readAnswers([], { q1: ["x"] }), {});
+});
+
+test("tickText: the page a tick names leaves its words, without the stop after it", () => {
+  assert.deepEqual(tickText("Done the orientation at https://a.example/f/x_y."), { text: "Done the orientation at the page below.", page: "https://a.example/f/x_y" });
+  assert.deepEqual(tickText("I agree"), { text: "I agree" });
 });

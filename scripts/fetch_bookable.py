@@ -104,6 +104,11 @@ def questions(html):
     return out
 
 
+def domains(html):
+    """The email endings the form's script accepts, as it writes them: "@ucalgary.ca" or "ucalgary.ca"."""
+    return re.findall(r"email\.search\(/(@?[^/]+)/i\)", html)
+
+
 def form(site, lid, gid, slot, d0, d1):
     """The form the library asks for when booking this group: field names, which are required, its questions, email domains."""
     ref = f"{BASE}/spaces?lid={lid}&gid={gid}"
@@ -119,7 +124,7 @@ def form(site, lid, gid, slot, d0, d1):
         "fields": names(False),
         "required": names(True),
         "questions": questions(html),
-        "emailDomains": re.findall(r"email\.search\(/(@?[^/]+)/i\)", html),
+        "emailDomains": domains(html),
         "redirect": t.get("redirect"),  # set when the library sends the patron to sign in first
         "limitIssues": a.get("limitIssues"),
         "endOptions": len(a["bookings"][0].get("options") or []) if a["bookings"] else 0,

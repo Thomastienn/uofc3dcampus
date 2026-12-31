@@ -36,3 +36,7 @@ def test_the_form_s_questions_are_read_in_its_words_without_the_input_it_removes
         {"name": "q2245", "label": "Group size", "kind": "select", "options": ["2", "3"], "required": True},
         {"name": "q7", "label": "Anything else", "kind": "textarea", "options": [], "required": False},
     ]
+
+
+def test_email_endings_are_read_with_or_without_the_at_sign():
+    assert fb.domains("if (email.search(/ucalgary.ca/i) !== -1) {} email.search(/@ucalgary.ca/i)") == ["ucalgary.ca", "@ucalgary.ca"]

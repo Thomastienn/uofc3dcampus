@@ -74,3 +74,7 @@ test("storage blocked: nothing saved reads as nothing, and saving does not throw
     else delete (globalThis as { localStorage?: unknown }).localStorage;
   }
 });
+
+test("emailOk: a domain without @ takes addresses at it and under it, not one that only ends alike", () => {
+  assert.deepEqual(["a@ucalgary.ca", "a@cpsc.UCalgary.ca", "a@notucalgary.ca"].map((e) => emailOk(e, ["ucalgary.ca"])), [true, true, false]);
+});
