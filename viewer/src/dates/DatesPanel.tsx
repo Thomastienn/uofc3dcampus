@@ -11,7 +11,7 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Award, CalendarDays, CalendarPlus, CircleDollarSign, ClipboardPen, GraduationCap, Presentation, TreePalm, type LucideIcon } from "lucide-react";
+import { Award, CalendarDays, CalendarPlus, CircleDollarSign, ClipboardPen, ExternalLink, GraduationCap, Presentation, TreePalm, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { loadAcademic } from "../campus/facts/facts";
@@ -43,8 +43,8 @@ function FollowCalendar({ kind, label }: { kind: Kind | null; label: string }) {
   return (
     <Card ref={card} variant="muted" padding={3}>
       <List edge="flush" header={<VStack gap={0}><Text weight="semibold">{label}</Text><Text type="supporting">Updates when the university changes a date.</Text></VStack>}>
-        <ListItem label="Apple or Outlook" href={feed} />
-        <ListItem label="Google Calendar" description="On a computer only" href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(feed)}`} target="_blank" rel="noopener noreferrer" />
+        <ListItem label="Apple or Outlook" startContent={<CalendarPlus size={18} aria-hidden />} href={feed} />
+        <ListItem label="Google Calendar" description="On a computer only" startContent={<CalendarPlus size={18} aria-hidden />} endContent={<ExternalLink size={16} aria-hidden />} href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(feed)}`} target="_blank" rel="noopener noreferrer" />
       </List>
     </Card>
   );

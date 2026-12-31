@@ -88,7 +88,7 @@ export function DirectionsPanel({ to, onBack, onStart, edit, again }: { to: Spot
       </> : !starts ? (
         // room for the four rows to come (suggest.ts), or they would push the button up from under a finger
         <VStack gap={2} paddingBlock={2}>{[0, 1, 2, 3].map((k) => <Skeleton key={k} index={k} height="var(--spacing-10)" />)}</VStack>
-      ) : !!starts.length && <List density="compact">{starts.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>)}
+      ) : !!starts.length && <List density="compact">{starts.filter((h) => !edit || !s.route || hitKey(h) !== hitKey(s.route.from)).map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>)}
     </VStack>
   );
 }

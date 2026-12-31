@@ -74,7 +74,7 @@ export function ClubRows({ rows, title, mixed, first, peek = -1, onEvent }: { ro
               <HStack gap={3} vAlign="center" className="ui-fold" data-peek={i === Math.min(peek, rows.length - 1) ? "open" : undefined}>
                 {mixed && <Disc icon={icon} hue={hue} />}
                 <StackItem size="fill"><VStack gap={0}><Text maxLines={2}>{c.label}</Text>{table && <Text type="supporting" color="secondary" maxLines={1}>{table}</Text>}</VStack></StackItem>
-                {c.room && <Token size="sm" label={roomText(c.room)} />}
+                {c.room && <Token size="sm" label={roomText(c.room)} style={{ flexShrink: 0 }} />}
               </HStack>
             }>
               {/* only the open one: each reads the events */}

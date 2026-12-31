@@ -9,8 +9,9 @@ import { cardQuery } from "../camera/cardLink";
 import { fit, fits } from "../campus/facts/hints";
 import { Sources } from "../campus/facts/Sources";
 import { pageRead, readOn } from "../campus/facts/sources";
-import { loadCourses, type CourseIndex } from "../courses/courses";
+import { day, loadCourses, type CourseIndex } from "../courses/courses";
 import { leftText, whenText } from "../dates/list";
+import type { Window } from "../dates/strips/year";
 import { YearStrip } from "../dates/strips/YearStrip";
 import { ActionRow } from "../ui/card/ActionRow";
 import { FactRow } from "../ui/card/FactRow";
@@ -21,22 +22,31 @@ import { awardCard, useLooked } from "../ui/search/recent/cards";
 import "./awards.css";
 import { applicationOf, closing, daysOf, lastDay, noForm, opensOn, pageOf, paragraphs, whoOf, type Award, type AwardsFile } from "./list";
 
+/** The year from this month on, with the days to apply in, or the last of them alone. */
+const Year = ({ today, ...of }: { window: Window; say: string; today: string }) => (
+  <span className="award-year">
+    <span className="award-months" aria-hidden>{[..."JFMAMJJASOND"].map((_, i, all) => <span key={i}>{all[(i + Number(today.slice(5, 7)) - 1) % 12]}</span>)}</span>
+    <YearStrip windows={[of]} today={today} hue="pink" isFirst />
+  </span>
+);
+
 /** Whether one can apply now, or from when: the award's own day, or the days of the application that covers it along the year. */
 function When({ a, file, today }: { a: Award; file: AwardsFile; today: string }) {
   const form = applicationOf(a, file.applications), days = form && daysOf(form), last = lastDay(a, file.applications, today), { state } = closing(a, file.applications, today);
   if (a.closes) {
-    const day = `${whenText({ from: a.closes })}, ${a.closes.slice(0, 4)}`, opens = opensOn(a);
-    return state === "past" ? <Status tone="error" icon={CalendarClock} say="Closed" when={day} sub={<Text color="secondary">It may open again.</Text>} />
-      : <Status tone={state ? "warning" : "neutral"} icon={CalendarClock} say={`Apply by ${day}`} sub={<Text color="secondary">{opens && opens > today ? `Opens ${whenText({ from: opens })}` : leftText({ from: a.closes }, today)}</Text>} />;
+    const by = `${whenText({ from: a.closes })}, ${a.closes.slice(0, 4)}`, opens = opensOn(a);
+    return state === "past" ? <Status tone="error" icon={CalendarClock} say="Closed" when={by} sub={<Text color="secondary">It may open again.</Text>} /> : (
+      <VStack gap={2}>
+        <Status tone={state ? "warning" : "neutral"} icon={CalendarClock} say={`Apply by ${by}`} sub={<Text color="secondary">{opens && opens > today ? `Opens ${whenText({ from: opens })}` : leftText({ from: a.closes }, today)}</Text>} />
+        <Year window={{ from: opens?.slice(5), to: a.closes.slice(5) }} say={[opens, a.closes].flatMap((x) => (x ? [day(x)] : [])).join(" to ")} today={today} />
+      </VStack>
+    );
   }
   if (days)
     return (
       <VStack gap={2}>
         <Status tone={state ? "warning" : last ? "success" : "neutral"} icon={CalendarClock} say={last ? "Open now" : `Opens ${days.open}`} when={last && `until ${days.last}`} sub={state && <Text color="secondary">{`Closes ${leftText({ from: last! }, today).toLowerCase()}`}</Text>} />
-        <span className="award-year">
-          <span className="award-months" aria-hidden>{[..."JFMAMJJASOND"].map((_, i, all) => <span key={i}>{all[(i + Number(today.slice(5, 7)) - 1) % 12]}</span>)}</span>
-          <YearStrip windows={[{ window: days.window, say: `${days.open} to ${days.last}` }]} today={today} hue="pink" isFirst />
-        </span>
+        <Year window={days.window} say={`${days.open} to ${days.last}`} today={today} />
         {days.more && <Text color="secondary">{days.more}</Text>}
       </VStack>
     );

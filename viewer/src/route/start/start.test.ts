@@ -38,6 +38,12 @@ test("places used lately come first, where the last route led before where it st
   assert.deepEqual(names(await starts(room("ES"))), ["ICT", "MH 162", "Good Earth", "University station", "Bus Terminal"]);
 });
 
+test("a place used lately says how far it is from the destination, not from where the map looks", async () => {
+  noteTrip({ from: cafe, stops: [door("ICT", "Information Technology")] });
+  const rows = await starts(room("KNB"));
+  assert.deepEqual(rows.slice(0, 2).map((h) => "sub" in h && h.sub), ["ICT · 100 m", "Café · 210 m"]);
+});
+
 test("the place gone to is not offered, a building by name or by its door either", async () => {
   noteTrip({ from: door("MH", "MacEwan Hall"), stops: [room("ES")] });
   assert.deepEqual(names(await starts({ id: "MH", name: "MacEwan Hall" })).filter((n) => n === "MH"), []);
