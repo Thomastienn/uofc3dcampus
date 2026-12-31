@@ -21,7 +21,7 @@ const nameOf = (h: Spot | BuildingRef) => (isSpot(h) ? spotName(h) : h.name);
 
 /** Picks the start of a route to `to`. `edit`: for the route on screen, another "start", or one more "stop" (no "near you": a stop is
  *  not where you are). onStart: false when there is no way between them, said here. again: a route done before, started by itself from where it did, or (null) from the user's position, asked for at once. */
-export function DirectionsPanel({ to, onBack, onStart, edit, again }: { to: Spot | Building; onBack: () => void; onStart: (from: Spot | BuildingRef) => Promise<boolean>; edit?: "start" | "stop"; again?: { from: Hit | null } | null }) {
+export function DirectionsPanel({ to, onBack, onClose, onStart, edit, again }: { to: Spot | Building; onBack: () => void; onClose?: () => void; onStart: (from: Spot | BuildingRef) => Promise<boolean>; edit?: "start" | "stop"; again?: { from: Hit | null } | null }) {
   const stop = edit === "stop";
   const [q, setQ] = useState("");
   /** Opened with a good fix on: the route starts there with nothing to pick, and only the wait shows. */
@@ -60,7 +60,7 @@ export function DirectionsPanel({ to, onBack, onStart, edit, again }: { to: Spot
   const name = "floors" in to ? to.name : spotName(to);
   return (
     <VStack gap={3}>
-      <Header title={stop ? "Add a stop" : edit ? "Change start" : `Directions to ${name}`} back={onBack} />
+      <Header title={stop ? "Add a stop" : edit ? "Change start" : `Directions to ${name}`} back={onBack} onClose={onClose} />
       {!norm(q) && !stop && !busy && (!here || asked) && <LocateButton {...mine} />}
       {!auto && <TextInput size={size} width="100%" label={stop ? "New stop" : "Starting point"} isLabelHidden type="search" startIcon="search"
         hasClear hasAutoFocus={!touch} placeholder={stop || here ? "Room, building or place" : "Or a room, building or place"} value={q} onChange={(v) => (setQ(v), callOff(), setTried(null))} />}
@@ -72,23 +72,23 @@ export function DirectionsPanel({ to, onBack, onStart, edit, again }: { to: Spot
             {!results.length ? "No matches. Try a room number, or a building or place name."
               : stop ? "All matching stops are already on your route." : "That is where you are going. Try another start."}
           </Text>
-            : <List density="compact">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>}
+            : <List density="compact" edge="flush">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>}
         </VStack>
       )}
       {!norm(q) && stop && !busy && s.route && (s.route.busy || s.route.meters !== undefined) && <OnTheWay s={s} r={s.route} onAdded={onBack} />}
       {!norm(q) && !stop && !busy && (here && !asked ? <>
-        <List density="compact"><SpotItem r={here} onPick={() => void pick(here)} /></List>
+        <List density="compact" edge="flush"><SpotItem r={here} onPick={() => void pick(here)} /></List>
         {!!near.length && (
           <VStack gap={1}>
             <Text weight="semibold">Nearby rooms</Text>
             <Text type="supporting" color="secondary">Indoors, the number on the nearest door is more exact.</Text>
-            <List density="compact">{near.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => void pick(r)} />)}</List>
+            <List density="compact" edge="flush">{near.map((r) => <SpotItem key={spotKey(r)} r={r} onPick={() => void pick(r)} />)}</List>
           </VStack>
         )}
       </> : !starts ? (
         // room for the four rows to come (suggest.ts), or they would push the button up from under a finger
         <VStack gap={2} paddingBlock={2}>{[0, 1, 2, 3].map((k) => <Skeleton key={k} index={k} height="var(--spacing-10)" />)}</VStack>
-      ) : !!starts.length && <List density="compact">{starts.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>)}
+      ) : !!starts.length && <List density="compact" edge="flush">{starts.filter((h) => !edit || !s.route || hitKey(h) !== hitKey(s.route.from)).map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>)}
     </VStack>
   );
 }

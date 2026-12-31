@@ -1,5 +1,6 @@
 // What a course's outlines say of its grade (data/grading/<SUBJECT>.json, written by bake/courses.ts with bake/grading.ts), which of
 // them its card shows and how it words them. How it changed over the terms and compares: history.ts. Pure but for the fetch.
+import { fits } from "../../campus/facts/hints.ts";
 import { termOrder, type Outlines } from "../courses.ts";
 
 /** What a part of the grade is, as scripts/outline_facts.py reads it from its name. final: an exam; exam: any other test. */
@@ -75,14 +76,16 @@ function tests(parts: Part[]) {
   const word = all.every((p) => /mid-?\s?(term|session)/i.test(p.name)) ? "midterm" : "test";
   return `${all.length} ${word}${all.length > 1 ? "s" : ""}`;
 }
-/** The closed section's line: "Final 40% · 2 midterms · Winter 2027"; undefined when no outline could be read. It says that there is no
- *  final only when every outline was read and none leaves it open. */
-export function hintOf(outlines: Outline[], term: string): string | undefined {
+/** The closed section's line, as much of it as fits beside its title: "Final 40%, 2 midterms", and whose term it is where that is not the one
+ *  shown; undefined when no outline could be read, or that term, or that not all were read, does not fit too. It says that there is no final only when every outline was read and none leaves it open. */
+export function hintOf(title: string, outlines: Outline[], term: string, shown: string | undefined): string | undefined {
   const said = outlines.flatMap((o) => o.said ?? []), all = said.length === outlines.length;
   if (!said.length) return undefined;
-  const finals = said.map((s) => mixOf(s.parts).final ?? 0), counts = new Set(said.map((s) => tests(s.parts)));
-  const final = Math.max(...finals) ? `Final ${percent(finals)}` : all && !said.some(unsure) && "No final exam";
-  return [final, counts.size === 1 ? [...counts][0] : "differs by section", !all && "some sections not read", said[0].of ?? term].filter(Boolean).join(" · ");
+  const finals = said.map((s) => mixOf(s.parts).final ?? 0), counts = new Set(said.map((s) => tests(s.parts))), of = said[0].of ?? term, past = of !== shown && of;
+  const final = Math.max(...finals) ? `Final ${percent(finals)}` : all && !said.some(unsure) && (past ? "No final" : "No final exam");
+  const partly = !all && "not all read", parts = [final, past, partly, counts.size === 1 ? [...counts][0] : "sections differ"].filter((p) => !!p);
+  const least = [final, past, partly].filter((p) => !!p).length; // never less than these
+  for (let n = parts.length; n && n >= least; n--) { const say = parts.slice(0, n).join(", "); if (fits(title, say)) return say.replace(/^./, (c) => c.toUpperCase()); }
 }
 
 const clock = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;

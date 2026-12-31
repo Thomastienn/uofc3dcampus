@@ -2,7 +2,7 @@
 // (schedule.ts says when, sites.ts draws them). Starts only when asked (YearSlider.tsx), and does nothing until then.
 import { reach } from "../../route/reach/live.ts";
 import { ui } from "../../ui/store.ts";
-import { finished, setWorks, setYear, THIS_YEAR } from "./past.ts";
+import { came, finished, gone, setWorks, setYear, THIS_YEAR } from "./past.ts";
 import { BUILD, schedule, under, yearAt, type Schedule } from "./schedule.ts";
 import { FIRST_YEAR } from "./years.ts";
 
@@ -98,6 +98,11 @@ export const play = {
   pause,
   stop,
 };
+
+/** Not there yet in the year the map rests on: its footprint and its tag stand for it, with the year it came. While the years play it rises there. */
+export const later = (code: string) => state.status !== "playing" && gone(code);
+/** Completed in the year the map rests on, or a moment ago while the years play: its tag stands out. */
+export const fresh = (code: string) => (state.status === "playing" ? state.fresh.includes(code) : ui.get().year !== null && came(code) === ui.get().year);
 
 let open = false;
 ui.subscribe(() => {

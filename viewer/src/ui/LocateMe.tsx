@@ -5,7 +5,7 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { CalendarDays, Compass, Locate, LocateFixed, Minimize, Minus, Navigation2, Plus } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { soon } from "../events/soon";
 import { DropPerson } from "../explore/controls/DropPerson";
 import { MAIN } from "../campus/sites";
@@ -20,11 +20,11 @@ import { useWarnings } from "../warnings/live";
 export const LOCATE_H = 56;
 
 /** Locate me, Layers (how the map looks) and 2D or 3D at the bottom right, on phones above the sheet, `bottom` px up. A wide screen adds the
- *  weather, zoom and a compass; a phone shows its compass only while the map is turned. Over them Explore 3D, Locate me's message,
+ *  weather and zoom; the compass shows only while the map is turned. Over them Explore 3D, Locate me's message,
  *  the tracked floor, and in dev mode the raw fix, the tracker state and the recorder. onPulse: opens How busy?, from the legend. */
 export function LocateMe({ s, bottom, onEvents, onPulse }: { s: UIState; bottom: number | null; onEvents: () => void; onPulse: () => void }) {
   const g = s.gps, wide = bottom === null, legend = s.mapMode !== "none" && !bottom; // over a phone's open sheet it would cover what map is left
-  const [minimal, setMinimal] = useState(false), warnings = useWarnings(), on = useSyncExternalStore(soon.subscribe, soon.get);
+  const [minimal, setMinimal] = useState(false), warnings = useWarnings(), on = useSyncExternalStore(soon.subscribe, soon.get), flat = useRef<HTMLButtonElement>(null);
   const overview = !s.place && !s.building && !bottom && !s.drone && !s.route && !s.shown;
   /** Whether the warning's pill is on the map; else Layers has it. A phone's only on the plain map. */
   const shown = !legend && (wide || overview), warned = shown && warnings.length > 0;
@@ -36,10 +36,11 @@ export function LocateMe({ s, bottom, onEvents, onPulse }: { s: UIState; bottom:
       </Card>
     </VStack>
   );
-  // the needle points north on screen: camera/topDown.ts updates its transform directly once per frame
-  const compass = <IconButton size={size} variant={s.headingUp ? "secondary" : "ghost"} onClick={actions.compass}
-    label={s.headingUp ? "Turning with your phone: tap for north up" : s.turned ? "Turn the map north up" : "North up; tap again to turn with your phone"}
-    icon={<Navigation2 size={18} ref={actions.compassNeedle} />} />;
+  // the needle points north on screen: camera/topDown.ts updates its transform directly once per frame. Pressed it goes, so a keyboard's focus (no detail) moves on
+  const compass = (s.turned || s.headingUp) && <Card className="ui-tools" padding={1} elevation="med">
+    <IconButton size={size} variant={s.headingUp ? "secondary" : "ghost"} onClick={(e) => (actions.compass(), e.detail || flat.current?.focus())}
+      label={s.headingUp ? "Turning with your phone: tap for north up" : "Turn the map north up"} icon={<Navigation2 size={18} ref={actions.compassNeedle} />} />
+  </Card>;
   return (
     <VStack gap={2} hAlign="end" className="ui-locate" style={wide ? undefined : { bottom: bottom + 8 }}>
       {g.msg && <Card elevation="low" padding={2}><Text>{g.msg}</Text></Card>}
@@ -56,6 +57,8 @@ export function LocateMe({ s, bottom, onEvents, onPulse }: { s: UIState; bottom:
       <HStack gap={2} vAlign="end" className="ui-through">
         <Apart when={legend}>{legend && <MapLegend s={s} onPulse={onPulse} />}</Apart>
         <VStack gap={2} hAlign="end" className="ui-through">
+          {/* over the others on a wide screen, left of them on a phone: none of them moves when it comes or goes */}
+          {wide && compass}
           {s.canExplore && s.campus === MAIN && overview && <DropPerson />}
           <HStack gap={2} vAlign="center" className="ui-through">
             {/* a wide screen's live weather, a pill as tall as the map controls beside it; a phone has one only during a warning, without the degrees (Layers has them) */}
@@ -66,17 +69,15 @@ export function LocateMe({ s, bottom, onEvents, onPulse }: { s: UIState; bottom:
                 <IconButton size={size} variant="ghost" label="Zoom in" tooltip="Zoom in" icon={<Plus size={18} />} onClick={() => actions.zoom(true)} />
               </HStack>
             </Card>}
-            {/* a phone's compass is a card of its own, left of the others, so none of them moves when it comes or goes */}
-            {!wide && (s.turned || s.headingUp) && <Card className="ui-tools" padding={1} elevation="med">{compass}</Card>}
-            <Card className="ui-tools" elevation="med" padding={1} style={{ flexShrink: 0 }}>
+            {!wide && compass}
+            <Card className="ui-tools" elevation="med" padding={1}>
               <HStack gap={0.5}>
-                {/* first in the row, which ends at the screen's edge: the others stay where they are when it goes */}
-                {overview && !legend && s.year === null && <Button size={size} variant="ghost" label={on.label} tooltip={on.label} isIconOnly={!on.today} icon={<CalendarDays size={18} />} onClick={onEvents}>{on.today || null}</Button>}
+                {/* first in the row, which ends at the screen's edge: the others stay where they are when it goes. On a phone a warning needs the room of its word */}
+                {overview && !legend && s.year === null && <Button size={size} variant="ghost" label={on.label} tooltip={on.label} isIconOnly={!on.today} icon={<CalendarDays size={18} />} onClick={onEvents}>{!on.today ? null : warned && !wide ? on.today : `${on.today} ${on.today === 1 ? "event" : "events"}`}</Button>}
                 {/* after Events, which is only on the plain map: this one goes at eye level and in the drone, when Events is gone already */}
-                {!s.drone && (s.walk?.view ?? "map") === "map" && <IconButton size={size} variant="ghost" onClick={() => actions.setTopDown(!s.topDown)}
+                {!s.drone && (s.walk?.view ?? "map") === "map" && <IconButton ref={flat} size={size} variant="ghost" onClick={() => actions.setTopDown(!s.topDown)}
                   label={s.topDown ? "Switch to the 3D map" : "Switch to the 2D map"} tooltip={s.topDown ? "Switch to the 3D map" : "Switch to the 2D map"} icon={<Text weight="semibold">{s.topDown ? "3D" : "2D"}</Text>} />}
                 <MapModePicker s={s} weather={!wide} warnings={shown ? [] : warnings} onHide={overview && !s.loading ? () => setMinimal(true) : undefined} />
-                {wide && compass}
                 <IconButton size={size} variant={g.on && s.headingUp ? "secondary" : "ghost"} isLoading={g.on && !g.fixed} onClick={actions.locate}
                   label={!g.on ? "Show my location" : s.headingUp ? "Turning with your phone: tap to stop" : touch ? "Centre on my location; tap again to turn the map with your phone" : "Centre on my location"}
                   icon={!g.on ? <Locate size={18} /> : s.headingUp ? <Compass size={18} /> : <LocateFixed size={18} />} />

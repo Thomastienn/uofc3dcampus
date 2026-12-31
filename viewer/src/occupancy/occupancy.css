@@ -22,6 +22,10 @@
   --color-text-warning: light-dark(oklch(0.64 0.12 70), oklch(0.78 0.11 78));
   --color-text-error: light-dark(oklch(0.56 0.14 28), oklch(0.7 0.12 28));
 }
+/* on a phone Astryx draws at least 16 px, so a floor 1% full would look a tenth full */
+.occupancy-bar .astryx-progress-bar-fill {
+  --_progress-bar-min: 4px !important;
+}
 /* the names and numbers keep one width, so the bars between them start and end together */
 .occupancy-name {
   width: 6rem;

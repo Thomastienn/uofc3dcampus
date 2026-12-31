@@ -1,0 +1,133 @@
+/* a week of classes as a timetable (Week.tsx); --hour is an hour's height, so a class of 50 minutes holds two lines, and a finger */
+.week {
+  --hour: 2.75rem;
+  --week-head: 2.75rem;
+  display: grid;
+  grid-template-columns: 2rem repeat(var(--days), minmax(0, 1fr));
+  font-size: var(--font-size-sm);
+  line-height: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (pointer: coarse) {
+  .week {
+    --hour: 3.375rem;
+  }
+}
+/* where the theme's type is a size larger, a course's code still fits a fifth of a phone */
+@media (width < 1024px) and (pointer: coarse) {
+  .week {
+    font-size: var(--font-size-xs);
+  }
+}
+.week-hours {
+  position: relative;
+  margin-top: var(--week-head);
+  color: var(--color-text-secondary);
+}
+.week-hours span {
+  position: absolute;
+  inset-inline-start: 0;
+  transform: translateY(-50%);
+}
+.week-day {
+  min-width: 0;
+}
+.week-head {
+  height: var(--week-head);
+  padding-bottom: var(--spacing-2);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+.week-head b {
+  display: block;
+  width: 1.5rem;
+  margin-inline: auto;
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.25rem;
+  color: var(--color-text-primary);
+}
+.week-head[data-today] {
+  color: var(--color-text-primary);
+}
+.week-head[data-today] b {
+  background: var(--color-text-primary);
+  color: var(--color-background-popover);
+}
+/* a line an hour, drawn by each day so the columns' gaps stay clear */
+.week-body {
+  position: relative;
+  height: calc(var(--hour) * var(--hours));
+  border-bottom: 1px solid var(--color-border);
+  background: repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px var(--hour));
+}
+.week-body[data-off] {
+  background: var(--color-background-gray);
+}
+.week-off {
+  position: absolute;
+  inset: var(--spacing-2) var(--spacing-1);
+  overflow: hidden;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+.week-class {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 0.0625rem;
+  padding: 0.1875rem 0 0 0.1875rem;
+  border: 1px solid var(--color-background-popover);
+  border-radius: var(--radius-inner);
+  background: var(--color-background-blue);
+  color: var(--color-text-blue);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.week-class b {
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+}
+.week-class span {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-0-5);
+  min-width: 0;
+  white-space: nowrap;
+}
+.week-class svg {
+  flex: none;
+}
+.week-class:hover {
+  border-color: var(--color-icon-blue);
+}
+.week-class[aria-pressed="true"] {
+  background: var(--color-icon-blue);
+  color: var(--color-background-popover);
+}
+.week-class:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+/* now, as on the term's bar and the day charts: the line goes under a class, whose words it would strike out, its dot over it */
+.week-now {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--color-text-primary);
+}
+.week-dot {
+  position: absolute;
+  inset-inline-start: -0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  border-radius: var(--radius-full);
+  background: var(--color-text-primary);
+  box-shadow: 0 0 0 1.5px var(--color-background-popover);
+  pointer-events: none;
+}

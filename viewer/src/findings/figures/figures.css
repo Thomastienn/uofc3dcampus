@@ -1,5 +1,6 @@
 /* Findings of one kind (Figures.tsx): bars and tables, both in one tint of the accent, as the charts are. */
 .figure-bars,
+.figure-bar,
 .figure-table {
   --figure-tint: color-mix(in oklab, var(--color-accent) 22%, transparent);
   margin: 0;

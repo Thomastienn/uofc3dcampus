@@ -48,11 +48,22 @@ jobs:
           timeout 60 sh -c 'until curl -sfo /dev/null http://localhost:4173/; do sleep 1; done'
           node ../city/web/smoke.mjs http://localhost:4173 "$RUNNER_TEMP/smoke.png"
         working-directory: viewer
+      - name: Words on the screens people see most
+        if: ${{ !inputs.ref }} # new data is not held back for the length of its names
+        env:
+          PHONE: 1
+        # not events, as live feeds decide their length, and not a classroom, as its facts are not on GitHub
+        run: >
+          node scripts/first-look.mjs http://localhost:4173 "$RUNNER_TEMP/first-look"
+          map search-empty building-MS building-TFDL place-cafe place-lot route layers settings course degree dates clubs
+        working-directory: viewer
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: smoke
-          path: ${{ runner.temp }}/smoke.png
+          path: |
+            ${{ runner.temp }}/smoke.png
+            ${{ runner.temp }}/first-look
           if-no-files-found: ignore
   viewer:
     name: Viewer tests

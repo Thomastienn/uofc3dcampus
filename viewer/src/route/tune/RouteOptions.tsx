@@ -9,10 +9,11 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { DoorOpen, SlidersHorizontal, TrafficCone } from "lucide-react";
+import { Check, DoorOpen, SlidersHorizontal, TrafficCone } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { Prefs } from "../nav";
 import { minutes, PRESETS, presetOf, presetPrefs, SLIDER_MAX, SLIDER_STEP, type OutdoorMode, type Pace } from "../prefs";
+import { firstOf, fit } from "../../campus/facts/hints";
 import { Fold } from "../../ui/card/Fold";
 import { planFold } from "../../ui/card/kept";
 import { size } from "../../ui/Header";
@@ -23,14 +24,14 @@ import "../route.css";
 
 /** What each preset does, in words, in the preference list. */
 const PRESET_HINT: Record<string, string> = {
-  best: "Balances distance and shelter in bad weather",
-  fast: "Least time, with climbs, elevator waits and ice",
+  best: "Short, and sheltered in bad weather",
+  fast: "Least time, counting waits and ice",
   warm: "Stays inside when it can, even if longer",
   easy: "Stairs only to save a long detour",
   stepfree: "No mapped stairs, steps, raised kerbs or doors a wheelchair cannot use",
   outside: "Stays outside when it can, even if longer",
-  nolift: "Stairs instead, unless only an elevator goes there",
-  wheels: "Few stairs, and paved paths where they are known",
+  nolift: "Stairs, wherever there are some",
+  wheels: "Few stairs, paved where known",
   public: "Few doors and halls that may need a card",
   custom: "The sliders as you set them",
 };
@@ -46,7 +47,7 @@ const Row = ({ label, children }: { label: string; children: ReactNode }) => (
 
 const MIDDLE = [{ value: 0 }];
 
-/** Everything a first route does not need, folded away: the preference, the sliders it sets, pace, round trip, and what they did to the route.
+/** Everything a first route does not need, folded away; closed, the line says only what is not as usual. The preference, the sliders it sets, pace, round trip, and what they did to the route.
  *  A slider re-routes when let go, not while dragged. With no route on screen (route/reach/ReachPanel.tsx) there is no round trip. */
 export function RouteOptions({ s }: { s: UIState }) {
   const r = s.route;
@@ -68,10 +69,16 @@ export function RouteOptions({ s }: { s: UIState }) {
       </VStack>
     );
   };
-  const [outside, ...others] = KNOBS.main.map(knob);
+  const [outside, ...others] = KNOBS.main.map(knob), round = r ? s.around : [];
+  /** What is moved in a closed group: a name, or how many where none fits. */
+  const inside = (title: string, knobs: Knob[]) => { const names = tuned(knobs, draft); return firstOf(title, names) ?? (names.length ? `${names.length} changed` : undefined); };
   const way = r && !r.busy && r.meters !== undefined ? { meters: r.meters, seconds: r.seconds!, outside: r.outside!, stairs: r.stairs! } : null;
   return (
-    <Fold {...planFold("options")} icon={SlidersHorizontal} title="Route options" hint={`${CHOICES.find((p) => p.value === preset)!.label} · ${s.pace[0].toUpperCase()}${s.pace.slice(1)} pace`}>
+    <Fold {...planFold("options")} icon={SlidersHorizontal} title="Route options" hint={fit("Route options", [
+      ...(preset === "best" ? [] : [CHOICES.find((p) => p.value === preset)!.label]),
+      ...(s.pace === "normal" ? [] : [preset === "best" ? `${s.pace} pace` : s.pace]),
+      ...(round.length ? [`round ${round.length > 1 ? `${round.length} buildings` : round[0]}`] : []),
+    ])}>
       <VStack gap={4} paddingBlock={2}>
         <Row label="Preference">
           <Selector label="Route preference" isLabelHidden width="100%" size={size} value={preset} options={CHOICES.filter((c) => c.value !== "custom" || preset === "custom")}
@@ -87,10 +94,10 @@ export function RouteOptions({ s }: { s: UIState }) {
           {s.weatherSay && <Text type="supporting" color="secondary">{s.weatherSay}</Text>}
         </VStack>
         {others}
-        <Fold {...planFold("doors")} icon={DoorOpen} title="Doors and rooms" hint={tuned(KNOBS.inside, draft) || "As in Best"}>
+        <Fold {...planFold("doors")} icon={DoorOpen} title="Doors and rooms" hint={inside("Doors and rooms", KNOBS.inside)}>
           <VStack gap={4} paddingBlock={2}>{KNOBS.inside.map(knob)}</VStack>
         </Fold>
-        <Fold {...planFold("roads")} icon={TrafficCone} title="Roads and paths" hint={tuned(KNOBS.ground, draft) || "As in Best"}>
+        <Fold {...planFold("roads")} icon={TrafficCone} title="Roads and paths" hint={inside("Roads and paths", KNOBS.ground)}>
           <VStack gap={4} paddingBlock={2}>
             {KNOBS.ground.map(knob)}
             <Text type="supporting" color="secondary">From OpenStreetMap, which does not say of every path what it is made of.</Text>
@@ -111,7 +118,7 @@ export function RouteOptions({ s }: { s: UIState }) {
         {way && (
           <div className="ui-effect" role="status">
             <Text weight="semibold" hasTabularNumbers>{`${minutes(way.meters, s.pace, way.seconds)} min · ${Math.round(way.meters)} m`}</Text>
-            {r?.best && <Text type="supporting" color="secondary" display="block">{against(way, r.best, r.best.same, s.pace)}</Text>}
+            {r?.best && !(preset === "best" && r.best.same) && <Text type="supporting" color="secondary" display="block">{against(way, r.best, r.best.same, s.pace)}</Text>}
           </div>
         )}
       </VStack>
@@ -128,7 +135,7 @@ function Around({ s: { around, buildings }, passed, stuck }: { s: UIState; passe
       <Text weight="semibold">Go round a building</Text>
       <HStack gap={2} wrap="wrap">
         {ids.map((id) => (
-          <ToggleButton key={id} size={size} label={`Go round ${id}, ${buildings.find((b) => b.id === id)?.name ?? ""}`} isPressed={around.includes(id)}
+          <ToggleButton key={id} size={size} className="ui-filter" pressedIcon={<Check size={16} />} label={`Go round ${id}, ${buildings.find((b) => b.id === id)?.name ?? ""}`} isPressed={around.includes(id)}
             onPressedChange={(on) => actions.goRound(on ? [...around, id] : around.filter((x) => x !== id))}>{id}</ToggleButton>
         ))}
       </HStack>

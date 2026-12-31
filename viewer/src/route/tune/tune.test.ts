@@ -117,8 +117,8 @@ test("a slider with an opposite starts in the middle, any other at the left; it 
     }
   }
   assert.deepEqual([...moved].sort(), [...PREFS].sort());
-  assert.equal(tuned(KNOBS.ground, BEST), "");
-  assert.equal(tuned(KNOBS.ground, { ...BEST, roads: 1, rough: Infinity }), "Walking on roads, Unpaved or rough paths");
+  assert.deepEqual(tuned(KNOBS.ground, BEST), []);
+  assert.deepEqual(tuned(KNOBS.ground, { ...BEST, roads: 1, rough: Infinity }), ["Walking on roads", "Unpaved or rough paths"]);
 });
 
 test("the last step to the left counts as the one before it: no price goes under the landmarks'", () => {

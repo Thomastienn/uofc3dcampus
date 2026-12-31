@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../../../campus/facts/hours/academic.ts";
 import { fromCampusIso } from "../../../campus/facts/hours/hours.ts";
-import { dayKind, fullness, kindsSay, laterOpen, lotName, lotOf, lotSources, lotSpot, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
+import { brief, dayKind, fullness, kindsSay, laterOpen, likelyFull, lotName, lotOf, lotSources, lotSpot, permitLines, priceLines, publicKinds, hourSay, in24, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
 import { lotRef } from "../poi.ts";
 
 const kind = (id: string, pub: LotKind["public"], rate: string | null = null): LotKind => ({ id, label: id, detail: id, public: pub, rate });
@@ -29,13 +29,43 @@ test("a visitor may use hourly and flat lots always, a reserved lot only late on
   assert.deepEqual(publicKinds(lot("Lot 2", [kind("annual", "no")]), true), []);
 });
 
-test("a lot says its kinds, else the map layer's word; the hour reserved lots open is said as signs print it", () => {
+test("a lot says its kinds, else the map layer's word; the hour reserved lots open and the pages' printed times are on one clock", () => {
   assert.equal(kindsSay(lot("a", [kind("Hourly", "always"), kind("Motorcycle permit", "no")])), "Hourly, Motorcycle permit");
   assert.equal(kindsSay(lot("a", [], { attrs: { DETAILS: "Reserved" } })), "Reserved");
   assert.equal(kindsSay(lot("a", [kind("x", "no")], { attrs: { DETAILS: "Reserved" } }), []), ""); // none of the kinds asked for: not the layer's word
   assert.equal(lotSpot(lot("a", [])).sub, "Parking");
   assert.equal(lotName(lot("NOR", [], { label: "North Oval" })), "North Oval (NOR)");
-  assert.deepEqual([15.5, 15, 9, 12, 0].map(hourSay), ["3:30 p.m.", "3 p.m.", "9 a.m.", "12 p.m.", "12 a.m."]);
+  assert.deepEqual([15.5, 15, 9, 12, 0].map(hourSay), ["15:30", "15:00", "09:00", "12:00", "00:00"]);
+  assert.equal(in24("Public after 3 p.m., $9 (after 6:05 p.m.), 12 p.m. to 12 a.m., 9 a.m."), "Public after 15:00, $9 (after 18:05), 12:00 to 00:00, 09:00");
+});
+
+test("a way to park is its price where anyone may use it, else its name", () => {
+  const of = (label: string, pub: LotKind["public"], rate: string | null) => brief({ ...kind("k", pub, rate), label });
+  assert.equal(of("Hourly", "always", "$5.50 an hour, $24 a day at most"), "$5.50 an hour");
+  assert.equal(of("Public after 3 p.m.", "later", "$10.50 an entry after 3:30 p.m."), "$10.50 an entry after 3:30 p.m.");
+  assert.equal(of("Some hourly stalls", "always", "Hourly lots are $5.50 an hour"), "Some hourly stalls"); // not this lot's own price
+  assert.equal(of("Annual permit", "no", "$130 + GST a month"), "Annual permit");
+  assert.equal(of("Daily", "always", "$10.50 a day; $6.50 a day after 5 p.m. and on weekends"), "$6.50 to $10.50 a day");
+  assert.equal(of("Entry", "always", "$14 an entry; $9 an entry in the evening (after 6 p.m.)"), "$9 to $14 an entry");
+});
+
+test("a lot picked by its price says the most a day costs, from when a price holds, that only some stalls have it, and that none is listed", () => {
+  const lines = (...of: Parameters<typeof kind>) => { const { price, note, most } = priceLines(kind(...of)); return [price, note, most]; };
+  assert.deepEqual(lines("Hourly", "always", "$5.50 an hour, $24 a day at most"), ["$5.50 an hour", undefined, "$24 a day at most"]);
+  assert.deepEqual(lines("Public after 15:00", "later", "$10.50 an entry after 15:30"), ["$10.50 an entry", "after 15:30", undefined]);
+  assert.deepEqual(lines("Daily", "always", "$10.50 a day; $6.50 a day after 17:00"), ["$6.50 to $10.50 a day", undefined, undefined]);
+  assert.deepEqual(lines("Flat rate", "always"), ["Flat rate", "price not listed", undefined]);
+  assert.deepEqual(lines("Annual permit", "no", "$130 + GST a month"), ["Annual permit", undefined, undefined]);
+  assert.deepEqual(lines("someHourly", "always", "$6.50 an hour, $26 a day at most"), ["$6.50 an hour", "some stalls", "$26 a day at most"]);
+  assert.deepEqual(lines("someHourly", "always", "Hourly lots are $5.50 an hour, $24 a day at most"), ["someHourly", "Hourly lots: $5.50 an hour", undefined]);
+});
+
+test("someone with a permit sees what the first costs, then which a lot takes", () => {
+  const annual = kind("Annual permit", "no", "$130 + GST a month"), residence = kind("Residence permit", "no", "$520 + GST a semester");
+  assert.deepEqual(permitLines([annual]), { price: "$130 + GST a month", note: "Annual permit" });
+  assert.deepEqual(permitLines([annual, residence]), { price: "$130 + GST a month", note: "Annual permit, or residence" });
+  assert.deepEqual(permitLines([kind("Semester permit", "no", "$520 + GST a semester (student permit)")]), { price: "$520 + GST a semester", note: "Student semester permit" });
+  assert.deepEqual(permitLines([{ ...annual, rate: null }, residence]), { price: "Annual permit, or residence" });
 });
 
 test("the university's lots replace OSM's markers for them, not a lot of the same name on another campus", () => {
@@ -76,11 +106,14 @@ test("a lot's sources: each thing on its card once, a count from area is a guess
 
 test("a lot's fullness is the cars seen over its spaces, in words a driver reads at a glance", () => {
   const seen = (cars: number, n: number) => fullness(lot("a", [], { seen: { cars }, stalls: { n, basis: "estimate" } }));
-  assert.deepEqual(seen(95, 100), { share: 0.95, say: "Full" });
+  assert.deepEqual(seen(95, 100), { share: 0.95, say: "Full", tone: "error" });
   assert.deepEqual([seen(120, 100)!.share, seen(70, 100)!.say, seen(40, 100)!.say, seen(39, 100)!.say], [1, "Mostly full", "Some room", "Plenty of room"]);
+  assert.deepEqual([90, 89, 70, 69].map((n) => seen(n, 100)!.tone), ["error", "warning", "warning", "success"]);
   assert.equal(fullness(lot("a", [], { seen: { cars: 9 } })), null); // a parkade: no space count to measure against
   assert.equal(fullness(lot("a", [], { stalls: { n: 9, basis: "osm" } })), null);
-  assert.deepEqual(fullness(lot("a", [], { seen: { cars: 90 }, stalls: { n: 100, basis: "osm" } }), 5), { share: 0.05, say: "Plenty of room" }); // another photo's count
+  assert.deepEqual(fullness(lot("a", [], { seen: { cars: 90 }, stalls: { n: 100, basis: "osm" } }), 5), { share: 0.05, say: "Plenty of room", tone: "success" }); // another photo's count
+  const likely = lot("a", [], { expect: { term: 0.75 } as Lot["expect"], stalls: { n: 80, basis: "osm" } });
+  assert.deepEqual([likelyFull(likely, "term"), likelyFull(likely, "off"), likelyFull(likely, null), likelyFull({ ...likely, stalls: null }, "term")], [{ share: 0.75, say: "Mostly full", tone: "warning" }, null, null, null]);
 });
 
 test("a date's kind of day: classes, exams, spring and summer term, weekends, holidays and the closure between terms", () => {

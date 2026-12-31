@@ -63,6 +63,11 @@ test("the directory's own list has everyone, by the letter of a last name or by 
   assert.deepEqual([of("le"), of("chemistry"), of("chemistry staff"), of("staff").length, of("nobody")], [["Ann Lee", "Bo Leeson"], ["Ann Lee"], ["Ann Lee"], 6, []]);
 });
 
+test("a row says the job and the department, in its short name", () => {
+  const wrights = ["Faculty of Law", "Faculty of Arts, Department of History", "Haskayne School of Business", undefined].map((unit) => person("David Wright", "Associate Professor", unit));
+  assert.deepEqual(wrights.map(jobLine), ["Associate Professor, Law", "Associate Professor, History", "Associate Professor, Haskayne School of Business", "Associate Professor"]);
+});
+
 test("a card names the directory each fact came from", () => {
   const s = (name: string) => ({ name, url: `https://example.org/${name}`, licence: null, read: "2026-12-21", made: null }), file = { sources: { profiles: s("P"), haskayne: s("H") }, people: [] };
   assert.deepEqual(staffSources(file, ann).map((r) => [r.what, r.source]), [["Name, job, contact and office", "P"]]);
@@ -73,9 +78,4 @@ test("a card names the directory each fact came from", () => {
 test("only those with a teaching title are teachers, whichever job has it", () => {
   assert.deepEqual([ann, bo, person("Cy Day", "Sessional Instructor"), { ...bo, jobs: [...bo.jobs, ...ann.jobs] }].map(isTeacher), [true, false, true, true]);
   assert.deepEqual(["Ann Lee (On Leave)", "Ed Abel Jr.", "Ann Lee"].map((n) => plainName(person(n, "Professor"))), ["Ann Lee", "Ed Abel", "Ann Lee"]);
-});
-
-test("a row says the job and the unit, without its faculty", () => {
-  assert.equal(jobLine(ann), "Professor · Department of Chemistry");
-  assert.equal(jobLine(mac), "Dean");
 });

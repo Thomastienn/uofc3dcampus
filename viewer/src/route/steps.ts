@@ -137,6 +137,9 @@ export function routeSteps(path: RouteNode[], { floor, side, ends, back = false 
   return out.sort((a, b) => a.i - b.i); // stable: the arrivals come last at their spot
 }
 
+/** A step in fewer words, for a line of a card: "Stairs down to floor 01". */
+export const shortStep = (text: string) => text.replace(/^Take the (stairs|elevator) (up|down) \d+ floors? /, (_, by: string, way: string) => `${by[0].toUpperCase()}${by.slice(1)} ${way} `);
+
 /** Where a walker `s` metres along is in the steps: the one they are doing or come to first, and the next one ahead (-1: none).
  *  `cum`: metres along the path at each node. */
 export function stepAt(steps: Step[], cum: number[], s: number): { now: number; next: number } {

@@ -4,7 +4,7 @@ import { loadParking, loadYear } from "../../map/places/parking/parking.ts";
 import { meet } from "../../route/meet/live.ts";
 import { reach } from "../../route/reach/live.ts";
 import { actions, buildingOf, ui, type UIState } from "../../ui/store.ts";
-import { bridged, carSpots, dated, photoOf, stood } from "./years.ts";
+import { bridged, carSpots, dated, photoOf, stood, yearOf } from "./years.ts";
 
 /** This year: ?date= moves the season and the hours, never the year the slider ends at. */
 export const THIS_YEAR = new Date().getFullYear();
@@ -26,6 +26,8 @@ export const gone = (code: string) => there(code) === false || works.has(code) |
 export const rising = (code: string) => (works.get(code) ?? 0) > WALLS;
 /** How far a building is when its walls start. */
 export const WALLS = 0.42;
+/** The year the building was first completed; null: no source gives it. */
+export const came = (code: string) => yearOf(code, ui.get().facts, ui.get().buildings);
 /** A past year is shown and the source does not say whether the building stood. */
 export const undated = (code: string) => dated(code) && there(code) === null;
 

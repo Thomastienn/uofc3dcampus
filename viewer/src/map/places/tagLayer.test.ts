@@ -27,6 +27,7 @@ let watched: { target: unknown }[] = [], report = (_: unknown[]) => {};
 (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
   constructor(f: (e: unknown[]) => void) { report = f; }
   observe(target: unknown) { watched.push({ target }); }
+  unobserve() {}
   disconnect() {}
 };
 

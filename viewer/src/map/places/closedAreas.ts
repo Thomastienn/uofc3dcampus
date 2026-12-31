@@ -19,6 +19,9 @@ export const closedAt = (x: number, z: number) => areas.find(({ ring }) => insid
 /** One area of each the university lists: of one given by its fenced pieces, the first. */
 export const whole = (list: Area[]) => list.filter((a, i) => !a.listed || list.findIndex((b) => b.note === a.note && `${b.listed}` === `${a.listed}`) === i);
 
+/** The areas closed now, each once, for a list of them. */
+export const closedPlaces = () => whole(areas).map(closedRef);
+
 /** An area as a map place, named by the source's own note, at the middle of its outline's box. */
 export function closedRef({ note, ring }: Area): PoiRef {
   const mid = (k: 0 | 1) => (Math.min(...ring.map((p) => p[k])) + Math.max(...ring.map((p) => p[k]))) / 2;

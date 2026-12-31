@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { itemUrl, findItems, inset, listItems, type Bookable } from "./bookable.ts";
+import { findItems, inset, itemGroups, itemUrl, listItems, sized, type Bookable } from "./bookable.ts";
 
 const item = (eid: number, name: string, gid: number, label?: string) => ({ eid, name, gid, lid: 1, ...(label && { b: "TFDL", f: "TFDL/F02", label }) });
 const d = {
@@ -59,6 +59,20 @@ test("inset moves every corner inwards, either winding, the concave corner too",
   const want: [number, number][] = [[1, 1], [9, 1], [9, 4], [4, 4], [4, 9], [1, 9]];
   near(inset(L, 1), want);
   near(inset([...L].reverse(), 1), [...want].reverse());
+});
+
+test("the list goes by kind and building, what is alone of its kind last, and says once for how many", () => {
+  const all = [["211C", 1, 4], ["211D", 1, 4], ["VR Studio", 3, 6], ["Mac1", 2, 1], ["Mac2", 2, 3]].map(([name, gid, capacity], n) => ({ ...item(n, name as string, gid as number, "340"), capacity: capacity as number }));
+  const of = (items: typeof all) => itemGroups({ ...d, items: all } as Bookable, items as Bookable["items"]).map((g) => [g.title, g.line]);
+  assert.deepEqual(of(all), [["Workrooms", "2 in TFDL · 4 people each"], ["Mac Pro Workstations", "2 in TFDL · up to 3 people"], ["Other spaces", "1 space · 6 people"]]);
+  assert.deepEqual(of(all.slice(0, 1)), [["Workrooms", "1 in TFDL · 4 people"]]);
+  const lost = all.slice(0, 2).map(({ b, ...i }) => i) as unknown as Bookable["items"];
+  assert.deepEqual(itemGroups({ ...d, items: lost } as Bookable, lost).map((g) => g.line), ["2 spaces · 4 people each"], "no building known");
+});
+
+test("a room for groups said to hold 1 says no number; a workstation for 1 does", () => {
+  const items = [["ICT 216A", 1, 1], ["ICT 216B", 1, 4], ["Mac1", 2, 1]].map(([name, gid, capacity], n) => ({ ...item(n, name as string, gid as number), capacity }));
+  assert.deepEqual(sized({ ...d, groups: { ...d.groups, 1: { name: "Group Study Rooms" } }, items } as unknown as Bookable).items.map((i) => i.capacity), [undefined, 4, 1]);
 });
 
 test("itemUrl: the library's page, or another site's with a time picked", () => {

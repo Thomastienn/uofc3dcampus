@@ -19,7 +19,7 @@ export function TeachingAwards({ found, isOpen = false }: { found: Found | null;
   if (!years?.length) return null;
   const y = years.find((x) => x.year === picked) ?? years[0];
   return (
-    <Fold defaultIsOpen={isOpen} icon={Trophy} hue="orange" title="Teaching award winners" hint={`Chosen by students, ${years[0].year}`}>
+    <Fold defaultIsOpen={isOpen} icon={Trophy} title="Teaching award winners" hint={years[0].year}>
       <VStack gap={3} paddingBlock={2}>
         <Text type="supporting">The Students' Union's Teaching Excellence Awards. Students nominate and choose the winners. Teaching assistants are left out, and so are years its pages do not list.</Text>
         <Selector size={size} label="Year" value={y.year} options={years.map(({ year }) => ({ value: year, label: year }))} onChange={(v) => v && setPicked(v)} />

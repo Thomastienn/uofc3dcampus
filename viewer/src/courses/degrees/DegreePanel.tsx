@@ -9,6 +9,7 @@ import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/Segme
 import { Selector } from "@astryxdesign/core/Selector";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
 import { CalendarRange, ExternalLink, FileText, Info, Leaf, Snowflake, Sprout, StickyNote, Sun, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -35,8 +36,9 @@ type Open = { ix: CourseIndex | null; onCourse: (c: CourseRef, row: Element, lis
 
 function CourseRow({ code, join, ix, onCourse }: { code: string; join?: Line["join"] } & Open) {
   const c = courseRef(code, ix);
-  return <ListItem align="first-line" startContent={<VStack width={CODE}><Text weight="semibold" hasTabularNumbers>{code}</Text></VStack>}
-    label={<Text color="secondary">{join && `${join} `}{c.title}</Text>} onClick={(e) => onCourse(c, e.currentTarget)} />;
+  // the drawn code stands outside the row's button, so the button's name says it
+  return <ListItem align="first-line" startContent={<VStack width={CODE} aria-hidden><Text weight="semibold" hasTabularNumbers>{code}</Text></VStack>}
+    label={<Text color="secondary">{join && `${join} `}<VisuallyHidden>{code} </VisuallyHidden>{c.title}</Text>} onClick={(e) => onCourse(c, e.currentTarget)} />;
 }
 
 /** What to take: a row per course, and words for the rest, which open to the list they choose from where there is one. Where one of several
@@ -69,8 +71,8 @@ function ItemRows({ item, times, sets, id, list, ...open }: { item: Item; times:
   );
 }
 
-/** open: the plan and year shown, held by App, so they are still there when a course card closes. */
-export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDegree; onOpen: (d: OpenDegree) => void; onClose: () => void; onCourse: (c: CourseRef) => void }) {
+/** open: the plan and year shown, held by App, so they are still there when a course card closes. onBack: to the list it was opened from. */
+export function DegreePanel({ open, onOpen, onBack, onClose, onCourse }: { open: OpenDegree; onOpen: (d: OpenDegree) => void; onBack?: () => void; onClose: () => void; onCourse: (c: CourseRef) => void }) {
   useLooked(degreeCard(open));
   const { file, program: p } = open, plan = p.plans[open.plan], { field, credential } = titleOf(p.name);
   const [ix, setIx] = useState<CourseIndex | null>(), body = useRef<HTMLDivElement>(null);
@@ -79,11 +81,17 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
   useEffect(() => { if (ix !== undefined) requestAnimationFrame(() => requestAnimationFrame(() => scroller(body.current)?.scrollTo(0, open.top ?? 0))); }, [ix !== undefined]);
   const years = plan ? yearsOf(plan) : [], year = open.year ?? years[0], terms = plan?.terms.filter((t) => t.year === year) ?? [];
   const names = planNames(p), newest = newestEdition(file), notes = notesOf(terms, file.sets);
-  const editions = [...new Set(p.guides.map((g) => g.edition))].join(", ");
+  /** The faculty's guides, then the program's page in the calendar under the words given. */
+  const pages = (label: string, sub: string) => (
+    <List edge="flush" density={density}>
+      {p.guides.map((g) => { const { label, sub } = guideSay(g, newest); return <LinkRow key={g.url} label={label} sub={sub} href={g.url} hasDisc={!plan} />; })}
+      <LinkRow label={label} sub={sub} href={p.url} hasDisc={!plan} />
+    </List>
+  );
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek>
-        <Header title={field} sub={credential} share={cardQuery({ card: "degree", id: p.code, plan: open.plan ? plan.name : undefined })} onClose={onClose} />
+        <Header title={field} sub={credential} share={cardQuery({ card: "degree", id: p.code, plan: open.plan ? plan.name : undefined })} back={onBack} onClose={onClose} />
         {names.length > 1 && <Selector size={size} label="Plan" isLabelHidden value={String(open.plan)} hasSearch={names.length > 10} options={names.map((label, i) => ({ value: String(i), label }))}
           // whole, as long names differ at their end
           renderOption={(o) => <VStack paddingBlock={1}><Text>{o.label}</Text></VStack>}
@@ -111,24 +119,21 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
             onCourse={(c, row, list) => (onOpen({ ...open, top: scroller(row)?.scrollTop, list }), onCourse(c))} />)}
         </List>
       ))}
+      {/* with no plan the pages are all there is to open, so no fold holds them */}
+      {!plan && <VStack data-peek="open">{pages("All requirements", "University calendar")}</VStack>}
       <Divider />
-      <VStack data-peek={plan ? undefined : "open"}>
-        <CollapsibleGroup key={`${p.code} ${open.plan}`} hasDividers density={size === "lg" ? "spacious" : "balanced"} type="multiple" defaultValue={plan ? [] : ["guides"]}>
+      <VStack>
+        <CollapsibleGroup key={`${p.code} ${open.plan}`} hasDividers density={size === "lg" ? "spacious" : "balanced"} type="multiple">
           {notes.length > 0 && (
-            <Fold value="notes" icon={StickyNote} hue="blue" title={`Notes on year ${year}`} hint={firstOf([...new Set(notes.flatMap((n) => n.on))])}>
+            <Fold value="notes" icon={StickyNote} title={`Notes on year ${year}`} hint={firstOf(`Notes on year ${year}`, [...new Set(notes.flatMap((n) => n.on))])}>
               <VStack gap={3} paddingBlock={2}>
                 {notes.map(({ note, on }) => <VStack key={note} gap={0}><Text weight="semibold">{on.join(", ")}</Text><Text color="secondary">{note}</Text></VStack>)}
               </VStack>
             </Fold>
           )}
-          <Fold value="guides" icon={FileText} hue="blue" title={editions ? "Faculty guides and calendar" : "University calendar"} hint={editions ? `PDF ${editions}, all requirements` : "All requirements"}>
-            <List edge="flush" density={density}>
-              {p.guides.map((g) => { const { label, sub } = guideSay(g, newest); return <LinkRow key={g.url} label={label} sub={sub} href={g.url} />; })}
-              <LinkRow label="All requirements" sub="University calendar" href={p.url} />
-            </List>
-          </Fold>
+          {plan && <Fold value="guides" icon={FileText} title="All requirements" hint={p.guides.length ? "Guides and calendar" : "University calendar"}>{pages("University calendar", "The program's page")}</Fold>}
           {plan?.note && (
-            <Fold value="about" icon={Info} title="About this plan" hint="The calendar's own notes on it">
+            <Fold value="about" icon={Info} title="About this plan" hint="The calendar's notes">
               <VStack gap={2} paddingBlock={2}>{plan.note.split("\n").map((x, i) => <Text key={i}>{x}</Text>)}</VStack>
             </Fold>
           )}
@@ -139,6 +144,7 @@ export function DegreePanel({ open, onOpen, onClose, onCourse }: { open: OpenDeg
   );
 }
 
-const LinkRow = ({ label, sub, href }: { label: string; sub: string; href: string }) => (
-  <ListItem label={label} description={sub || undefined} href={href} target="_blank" rel="noopener noreferrer" endContent={<ExternalLink size={16} aria-hidden />} />
+/** hasDisc: on its own on the card, not in a fold that has the icon. */
+const LinkRow = ({ label, sub, href, hasDisc }: { label: string; sub: string; href: string; hasDisc: boolean }) => (
+  <ListItem startContent={hasDisc && <Disc icon={FileText} hue="blue" />} label={label}description={sub || undefined} href={href} target="_blank" rel="noopener noreferrer" endContent={<ExternalLink size={16} aria-hidden />} />
 );

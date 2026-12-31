@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavNode } from "../../../schema/floorplan.ts";
-import { doorsSay, guessedDoors, routeSteps, sideOf, stepAt, type FloorAt } from "./steps.ts";
+import { doorsSay, guessedDoors, routeSteps, shortStep, sideOf, stepAt, type FloorAt } from "./steps.ts";
 
 /** Two buildings a street apart, AB (B1, 01, 02) with its joined wing AC (its floors a level lower), and CD, 100 m east. */
 const LEVELS: Record<string, string[]> = { AB: ["B1", "01", "02", "03"], AC: ["B2", "B1", "01"], AD: ["B1", "01"], CD: ["01", "02"], EF: ["1"] };
@@ -115,4 +115,10 @@ test("a guessed door is told of when the route goes in or out by it, or reaches 
   assert.equal(guess([3]), ""); // a door on the way: the walker sees it
   assert.equal(guess([3], [4, 8]), "room door in AB"); // the last door before the first of two stops
   assert.equal(guess([1, 3, 6], [4, 8]), "room door in AB and outside door of CD"); // two of a kind in one building are said once
+});
+
+test("a stairs or elevator step in fewer words for a line of a card, any other as it is", () => {
+  assert.equal(shortStep("Take the stairs down 1 floor to floor 01"), "Stairs down to floor 01");
+  assert.equal(shortStep("Take the elevator up 3 floors to floor 04 of ST"), "Elevator up to floor 04 of ST");
+  assert.equal(shortStep("Walk about 60 m outside"), "Walk about 60 m outside");
 });

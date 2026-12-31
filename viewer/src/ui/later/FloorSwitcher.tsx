@@ -10,7 +10,7 @@ export function FloorSwitcher({ b, floor, insets }: { b: NonNullable<UIState["bu
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.querySelector('[aria-pressed="true"], [aria-checked="true"]')?.scrollIntoView({ block: "nearest" });
-  }, [floor]);
+  }, [floor, insets?.bottom]); // a raised sheet leaves the list less room
   // phones: between the search and locate me over the sheet
   const style = insets ? { top: insets.top + 8, maxHeight: Math.max(0, innerHeight - insets.top - insets.bottom - 16 - LOCATE_H) } : undefined;
   return (

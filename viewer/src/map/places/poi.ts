@@ -1,6 +1,7 @@
 // Places search finds besides rooms: the map's bus stops, stations and car parks, plus the art, sports and residence models.
 // Pure (no DOM, no three.js) so it can be tested.
 import type { BuildingModel } from "../../../../schema/model";
+import { OSM } from "../../campus/facts/placeSources.ts";
 import { modelPosition } from "../../campus/model.ts";
 import type { Marks } from "../ground/osmGround.ts";
 import type { PoiRef, Spot } from "../../ui/store.ts";
@@ -37,7 +38,7 @@ export function searchable(marks: Marks, models: BuildingModel[]): ModelPlace[] 
       const kind = RESIDENCES.includes(m.code) ? "residence" : MODEL_KINDS[m.code.split("_")[0]];
       if (!kind || !m.name) return [];
       const [x, , z] = modelPosition(m);
-      return [{ kind, name: m.name, sub: MODEL_SUBS[kind]!, x, z, model: m.code, ...(kind === "residence" ? { spotId: m.code } : {}) }];
+      return [{ kind, name: m.name, sub: MODEL_SUBS[kind]!, x, z, model: m.code, ...(kind === "residence" ? { spotId: m.code } : !m.approx && { credit: OSM.what }) }];
     }),
   ];
   const seen = new Set<string>();

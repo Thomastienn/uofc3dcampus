@@ -3,6 +3,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
+import { Kbd } from "@astryxdesign/core/Kbd";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { ArrowLeft, CircleQuestionMark, DoorOpen, Maximize, Minimize, Search, X } from "lucide-react";
@@ -11,6 +12,7 @@ import { actions } from "../../ui/store";
 import { size, touch } from "../../ui/Header";
 import type { Explorer } from "../explore";
 import { Arrival } from "./Arrival";
+import { Help } from "./Help";
 import { Navigator, type Panel } from "./Navigator";
 import { boot } from "../../first/boot";
 import { secondFinger } from "./secondFinger";
@@ -49,11 +51,6 @@ function Joystick({ game }: { game: Explorer }) {
     <circle r="17" fill="var(--color-accent)" stroke="var(--color-background-card)" strokeWidth="2" />
   </svg>;
 }
-
-/** Moving first, then looking, then leaving. */
-const KEYS = [["WASD", "Walk, also on stairs"], ["Shift", "Run"], ["Space", "Jump"], ["Click", "Move there"],
-  ["Mouse", "Look around once you walk"], ["Drag", "Look around with a free mouse"], ["Scroll", "Zoom"], ["Esc", "Free the mouse, then back to the map"]];
-const Help = () => <VStack gap={2}>{KEYS.map(([key, does]) => <Text key={key}><kbd>{key}</kbd> {does}</Text>)}</VStack>;
 
 export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean }) {
   const [panel, setPanel] = useState<Panel>(null);
@@ -119,7 +116,7 @@ export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean 
       icon={<DoorOpen size={18} />} onClick={() => game.building(ahead)} />}
     {mobile && <Joystick game={game} />}
     {hint === "shown" && looking && <Card className="explore-hint" elevation="med" padding={2}>
-      <Text role="status">The mouse looks around. <kbd>Esc</kbd> frees it.</Text>
+      <Text role="status">The mouse looks around. <Kbd keys="esc" /> frees it.</Text>
     </Card>}
     {game.failed && <Card className="explore-error" elevation="med" padding={3}>
       <HStack gap={2} vAlign="center">

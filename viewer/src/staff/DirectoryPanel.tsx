@@ -12,7 +12,7 @@ import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
 import { readOn } from "../campus/facts/sources";
 import "../dates/dates.css"; // .ui-kinds
-import { scroller } from "../ui/card/scroller";
+import { scroller, toPicked } from "../ui/card/scroller";
 import { Header, size } from "../ui/Header";
 import { listStaff, type Person } from "./staff";
 import { PersonRow, useDirectory } from "./StaffHits";
@@ -24,13 +24,14 @@ export interface StaffAt { q: string; letter?: string | null; rows?: number; top
 export function DirectoryPanel({ at, onAt, onPerson, onClose }: { at: StaffAt; onAt: (a: StaffAt) => void; onPerson: (p: Person) => void; onClose: () => void }) {
   const { q, letter = null, rows = ROWS } = at, { file, subjects } = useDirectory(true), dq = useDeferredValue(q), body = useRef<HTMLDivElement>(null);
   const found = useMemo(() => (file ? listStaff(file.people, dq, letter, subjects) : []), [file, dq, letter, subjects]), n = (k: number) => k.toLocaleString("en-CA");
+  const shown = found.slice(0, rows);
   useLayoutEffect(() => { if (file) scroller(body.current)?.scrollTo(0, at.top ?? 0); }, [file, dq, letter]);
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek>
-        <Header title="Staff" sub={file ? `${n(found.length)} of ${n(file.people.length)}` : file === null ? "Could not load the directory. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "staff", q: q.trim(), kind: letter ?? undefined })} onClose={onClose} />
+        <Header title="Staff" sub={file ? (found.length < file.people.length ? `${n(found.length)} of ${n(file.people.length)}` : `${n(found.length)} people`) : file === null ? "Could not load the directory. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "staff", q: q.trim(), kind: letter ?? undefined })} onClose={onClose} />
         <TextInput size={size} width="100%" label="Search the staff" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name or unit, like chemistry" value={q} onChange={(v) => onAt({ q: v })} />
-        {!q.trim() && <HStack className="ui-kinds">
+        {!q.trim() && <HStack ref={toPicked} className="ui-kinds">
           <ToggleButtonGroup size={size} label="Last name starts with" value={letter} onChange={(v) => onAt({ q, letter: v as string | null })}>
             {[..."abcdefghijklmnopqrstuvwxyz"].map((l) => <ToggleButton key={l} value={l} label={l.toUpperCase()} />)}
           </ToggleButtonGroup>
@@ -39,7 +40,7 @@ export function DirectoryPanel({ at, onAt, onPerson, onClose }: { at: StaffAt; o
       {file && (
         <>
           <List density="balanced" edge="flush">
-            {found.slice(0, rows).map((p, i) => <PersonRow key={`${p.url} ${p.name}`} p={p} peek={i === Math.min(2, found.length - 1)} onPerson={(x) => (onAt({ ...at, top: scroller(body.current)?.scrollTop }), onPerson(x))} />)}
+            {shown.map((p, i) => <PersonRow key={`${p.url} ${p.name}`} p={p} peek={i === Math.min(2, found.length - 1)} onPerson={(x) => (onAt({ ...at, top: scroller(body.current)?.scrollTop }), onPerson(x))} />)}
           </List>
           {!found.length && <Text color="secondary" data-peek="open">{`Nobody in the directory matches “${dq.trim()}”.`}</Text>}
           {found.length > rows && <Button size={size} label={`Show more (${n(found.length - rows)})`} onClick={() => onAt({ ...at, rows: rows + ROWS })} />}

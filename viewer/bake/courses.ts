@@ -7,7 +7,7 @@
 // data/seats/<term>.json (same script) joins each section by its class number.
 // Run: node bake/courses.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { addLoad, outlinesByTerm, seatsLeft, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile, type Topics, type Usual } from "../src/courses/courses.ts";
+import { addLoad, outlinesByTerm, seatsLeft, subjectsByFaculty, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile, type Topics, type Usual } from "../src/courses/courses.ts";
 import { listsNone, namedBy } from "../src/courses/requisites.ts";
 import { clearedOn, seatsOf, type SeatsRow } from "../src/courses/seats.ts";
 import { words } from "../src/map/places/query/match.ts";
@@ -19,7 +19,7 @@ const DATA = process.argv[2] ?? new URL("../../data/", import.meta.url).pathname
 const read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
 
 const catalog: { fetchedAt: string; credits: CourseIndex["credits"]; courses: Course[] } = read("courses.json");
-const index: CourseIndex = { credits: [...catalog.credits], fetched: catalog.fetchedAt, terms: [], subjects: {}, load: {}, names: {} };
+const index: CourseIndex = { credits: [...catalog.credits], fetched: catalog.fetchedAt, terms: [], subjects: {}, load: {}, names: {}, faculties: subjectsByFaculty(catalog.courses) };
 const files: Record<string, SubjectFile> = {};
 for (const c of catalog.courses) {
   (index.subjects[c.subject] ??= []).push([c.number, c.title]);

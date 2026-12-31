@@ -5,9 +5,10 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Bug, Lightbulb, MapPinX, Route, type LucideIcon } from "lucide-react";
+import { Bug, Lightbulb, MapPinOff, MapPinX, MonitorSmartphone, Route, Send, type LucideIcon } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { Disc } from "../ui/card/Disc";
+import { FactRow } from "../ui/card/FactRow";
 import { size, touch } from "../ui/Header";
 import { ui } from "../ui/store";
 import { report, send, type Subject } from "./live";
@@ -16,6 +17,13 @@ import { TEXT_MAX, type Kind } from "./receive";
 const KINDS: [Kind, string, LucideIcon, "red" | "orange" | "purple" | "green"][] = [
   ["info", "Wrong info", MapPinX, "red"], ["route", "Bad directions", Route, "orange"],
   ["broken", "Broken or slow", Bug, "purple"], ["idea", "I have an idea", Lightbulb, "green"],
+];
+
+/** What a tap does and sends, said before the tap. */
+const SENT: [LucideIcon, string][] = [
+  [Send, "One tap sends it to the app’s maker"],
+  [MonitorSmartphone, "With this card, browser, screen and graphics"],
+  [MapPinOff, "Never your location"],
 ];
 
 export function ReportDialog() {
@@ -53,7 +61,9 @@ function Form({ at }: { at: Subject }) {
           <Button key={k} variant="secondary" label={label} className="ui-topic" icon={<Disc icon={icon} hue={hue} size="lg" />} onClick={() => pick(k)} />
         ))}
       </Grid>
-      <Text type="supporting" color="secondary">One tap sends it to the student who makes this app, with the open card, your browser, screen size and graphics setting. Never your location.</Text>
+      <VStack gap={1}>
+        {SENT.map(([icon, say]) => <FactRow key={say} icon={icon}><Text type="supporting" color="secondary">{say}</Text></FactRow>)}
+      </VStack>
     </VStack>
   );
   const over = !!arrived, left = !over && !!words;

@@ -1,4 +1,4 @@
-// The report being written, if any: opened by the flag on a card (ui/Header.tsx), search's More menu and Settings; ReportDialog.tsx shows it.
+// The report being written, if any: opened from a card's three dots (ui/Header.tsx), search's More menu and Settings; ReportDialog.tsx shows it.
 import type { Report } from "./receive.ts";
 
 /** A card's title and its link's query, "" for none; neither ever holds the user's location (camera/link.ts). */

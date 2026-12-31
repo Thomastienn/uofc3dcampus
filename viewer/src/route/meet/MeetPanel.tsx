@@ -13,7 +13,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { placeText } from "../../camera/placeText";
 import { openAt, routeClock } from "../../campus/facts/hours/spotHours";
 import { OFF_CAMPUS } from "../../map/location/gps";
-import { OpenNow, spotSub } from "../../map/places/cards/SpotItem";
+import { OpenNow } from "../../map/places/cards/SpotItem";
 import { Header, size, useShare } from "../../ui/Header";
 import { rowWords } from "../../ui/search/results";
 import { actions, spotKey, spotName, ui, type Spot } from "../../ui/store";
@@ -28,7 +28,7 @@ const ROWS = 4;
 export function MeetPanel({ m }: { m: MeetState }) {
   if (m.ended) return (
     <VStack gap={3} data-peek="open">
-      <Header title={m.ended === "full" ? "This meeting is full" : "This meeting is over"} sub={m.ended === "full" ? "Too many people have it open. Try again later." : "A meeting lasts 2 hours, or until everyone leaves."} onClose={meet.close} />
+      <Header title={m.ended === "full" ? "This meeting is full" : "This meeting is over"} sub={m.ended === "full" ? "Too many have it open. Try later." : "It lasts 2 hours, or until all leave."} onClose={meet.close} />
       <Button size={size} width="100%" variant="primary" label="Start a new one" onClick={meet.start} />
     </VStack>
   );
@@ -68,7 +68,7 @@ function Live({ m, news }: { m: MeetState; news: News }) {
     else actions.pickRoom(to); // no way found: the place's own card, with Directions
   }
   const others = m.found.filter((x) => x !== picked), all = !!picked && m.there.length === m.who.length;
-  const { label, sub = "" } = picked ? { sub: spotSub(picked.place), ...words(picked.place), label: `Meet at ${spotName(picked.place)}` } : { label: alone ? "Now send the link" : "Meet in the middle" };
+  const { label, sub = "" } = picked ? { ...words(picked.place), label: `Meet at ${spotName(picked.place)}` } : { label: alone ? "Now send the link" : "Meet in the middle" };
   const link = <Button size={size} width="100%" variant={picked ? "secondary" : "primary"} label={said || "Send link"} icon={<Send size={18} />} onClick={() => void share()} />;
   const wait = !alone && !picked && !m.msg && (m.busy ? "Finding the middle…" : "Waiting for someone else on campus.");
   // the phone went quiet: the others see the last place it gave
@@ -76,12 +76,12 @@ function Live({ m, news }: { m: MeetState; news: News }) {
   return (
     <VStack gap={3}>
       <VStack gap={3} data-peek="open">
-        <Header title={label} sub={sub || (alone && !picked ? "Your friends show up here once they share too." : undefined)} onClose={meet.close} />
-        {picked && <Text>{open!.state !== "unknown" && <><OpenNow open={open!} at={there!} /> · </>}{all ? "everyone is there" : `everyone there in ${picked.longest} min`}</Text>}
+        <Header title={label} sub={sub || (alone && !picked ? "Friends show here once they share." : undefined)} onClose={meet.close} />
+        {picked && <Text>{open!.state !== "unknown" && <><OpenNow open={open!} at={there!} /> · </>}{all ? "everyone is there" : `everyone there in ${picked.longest}\u00a0min`}</Text>}
         {m.lost && <Text role="status">{m.leaving ? "No connection. The others still see where you were, until you are back online." : "No connection. The map shows where everyone was."}</Text>}
         {m.full && <Text role="status">{`This meeting is full: ${MAX_PEOPLE} people share already.`}</Text>}
         {quiet && <Text role="status">{gps.msg}</Text>}
-        {!!people.length && <List density="compact">{people.map(row)}</List>}
+        {!!people.length && <List density="compact" edge="flush">{people.map(row)}</List>}
         {news.watching > +(you === null) && <Text type="supporting" color="secondary">{watchers(news.watching - +(you === null))}</Text>}
         {!!m.msg && <Text role="status">{m.msg}</Text>}
         {wait && <Text color="secondary" role="status">{wait}</Text>}
@@ -95,9 +95,9 @@ function Live({ m, news }: { m: MeetState; news: News }) {
       {(!!m.found.length || !!m.msg) && <SegmentedControl size={size} label="Meet at" layout="fill" value={news.kind} onChange={(k) => (setMore(ROWS), meet.setKind(k as KindId))} isDisabled={!m.sharing}>
         {KINDS.map(({ id, label }) => <SegmentedControlItem key={id} value={id} label={label} />)}
       </SegmentedControl>}
-      {!!others.length && <List density="compact">
+      {!!others.length && <List density="compact" edge="flush">
         {others.slice(0, more).map((x) => {
-          const { label = spotName(x.place), sub = spotSub(x.place) } = words(x.place);
+          const { label = spotName(x.place), sub } = words(x.place);
           return <ListItem key={spotKey(x.place)} label={label} description={<Text type="supporting" color="secondary" maxLines={1}>{sub}</Text>} onClick={m.sharing ? () => meet.pick(placeText(x.place), news.rev, true) : undefined}
             endContent={<Text size="lg" weight="bold" hasTabularNumbers>{`${x.longest} min`}</Text>} />;
         })}

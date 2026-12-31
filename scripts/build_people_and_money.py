@@ -41,7 +41,9 @@ def research(book, pick):
     twice = lambda t: len(set(t["columns"])) < len(t["columns"])  # noqa: E731
     runs = [latest(book, "research", pick, only) for only in (twice, lambda t: not twice(t))]
     runs = [{y: round(v / 1000, 2) for y, v in r.items()} for r in runs]
-    note = "Years end in March. Sponsored research only. The way of counting changed in 2002, so a new line starts there."
+    note = "Years end in March. Sponsored research only."
+    if all(runs):
+        note += " The way of counting changed in 2002, so a new line starts there."
     return [fact("research-money", "Research money, a year", runs[-1], "factbook", "million $", note, [run(r) for r in runs if r])] if runs[-1] else []
 
 

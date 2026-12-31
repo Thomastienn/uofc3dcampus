@@ -36,12 +36,13 @@
   height: 9rem;
   border-bottom: 1px solid var(--color-border-emphasized);
 }
+/* a few students are 3 px: a bar one can see */
 .pulse-bars i {
   margin-inline: 1px;
-  background: linear-gradient(to top, var(--level) calc(var(--share) * 100%), transparent 0);
+  background: linear-gradient(to top, var(--level) max(3px, calc(var(--share) * 100%)), transparent 0);
 }
 .pulse-bars i[data-picked] {
-  background: linear-gradient(to top, var(--level) calc(var(--share) * 100%), var(--color-neutral) 0);
+  background: linear-gradient(to top, var(--level, transparent) max(3px, calc(var(--share) * 100%)), var(--color-neutral) 0);
   box-shadow: 0 3px 0 var(--color-text-primary);
 }
 /* a guessed amount is striped, as .ui-guess-bar */
@@ -65,7 +66,7 @@
 }
 /* now: a line up the whole chart, its word under it, whichever bar is picked */
 .pulse-bars i[data-now] {
-  outline: 1px dashed var(--color-text-primary);
+  outline: 1px solid var(--color-text-primary);
 }
 .pulse-hours [data-now] {
   color: var(--color-text-primary);
@@ -80,6 +81,10 @@
 }
 [data-level="Busy"] {
   --level: var(--busy);
+}
+/* a count without a level (courses/find/CourseShortcuts.tsx): the picked bar strong, the others in the tint around it */
+[data-level="picked"] {
+  --level: var(--color-icon-blue);
 }
 .pulse-key {
   width: 0.75rem;
@@ -124,4 +129,29 @@
   width: var(--slot);
   height: 9rem;
   border: 0;
+}
+/* the day in a closed section's line (BusyFold.tsx MiniDay): grey, and the hour it is now lit, its whole column too, as a quiet one is only a line */
+.pulse-mini,
+.pulse-mini i {
+  display: inline-flex;
+}
+.pulse-mini {
+  gap: 2px;
+  height: 1.25rem;
+}
+.pulse-mini i {
+  align-items: flex-end;
+  width: 5px;
+  border-radius: 1px;
+}
+.pulse-mini i::before {
+  content: "";
+  flex: 1;
+  height: max(2px, calc(var(--share) * 100%));
+  border-radius: 1px;
+  background: var(--level, color-mix(in srgb, var(--color-icon-secondary) 75%, transparent));
+}
+.pulse-mini i[data-level] {
+  background: var(--color-neutral);
+  box-shadow: 0 3px 0 -1px var(--color-text-primary);
 }

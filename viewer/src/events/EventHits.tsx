@@ -1,5 +1,5 @@
 // Public events as rows of the search list (events.ts findEvents): a tap opens the event's card. "events" lists the first
-// of them, then a row that opens What's on (EventsPanel.tsx), which has them all.
+// of them, then a row that opens the Events card (EventsPanel.tsx), which has them all.
 import { ListItem } from "@astryxdesign/core/List";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -37,7 +37,7 @@ export function useEventHits(q: string, buildings: { id: string; name: string }[
   }, [events, q, store]);
 }
 
-/** onMore: lists every event q finds. onAll: opens What's on. */
+/** onMore: lists every event q finds. onAll: opens the Events card. */
 export function EventHits({ hits, more, asked, note, onMore, onAll, onEvent }: ReturnType<typeof useEventHits> & { onMore: () => void; onAll: () => void; onEvent: (e: Listed) => void }) {
   const now = Date.now();
   return (

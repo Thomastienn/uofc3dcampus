@@ -110,21 +110,21 @@
 .explore-enter {
   bottom: max(12%, 5rem);
 }
-.explore-help {
-  width: auto;
+/* one height for every picture, so the words under them stand on one line */
+.explore-move {
+  display: grid;
+  place-items: center;
+  height: 3rem;
 }
-.explore-help kbd {
-  display: inline-block;
-  min-width: 3.5rem;
-  text-align: center;
-  margin-right: var(--spacing-2);
-  padding: var(--spacing-half) var(--spacing-1);
-  border-radius: var(--radius-inner);
-  background: var(--color-background-body);
-  color: var(--color-text-secondary);
-  font-family: var(--font-family-body);
-  font-weight: var(--font-weight-bold);
-  font-size: var(--font-size-sm);
+/* as they lie on a keyboard: W over S */
+.explore-wasd {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-items: center;
+  gap: var(--spacing-0-5);
+}
+.explore-wasd > :first-child {
+  grid-column: 1 / -1;
 }
 .explore-map canvas, .explore-atlas canvas {
   display: block;

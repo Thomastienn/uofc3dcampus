@@ -14,7 +14,7 @@ What users can do, how they get there, and what proves it works. Read this page,
 - Commands are literal. Names are exact: copy the `·` and the curly `’` from here or from `$U tree`.
 - `SB='Search rooms, buildings, places, courses, degrees, events and staff'` is the search field's label.
 - Phone: the same recipes with `PHONE=1 $U open ...`. The card is a bottom sheet there.
-- The sheet's rise (after an Astryx upgrade or a change to `viewer/patches/`): `PHONE=1 $U open '?b=MS&floor=2'`, then `node .claude/skills/verify-campusfinder/sheet-rise.mjs <SESSION of dev-up.sh> tap`, and again after a fresh `open` with `up200` and `body`. It must start low (`start top=660` of 844), end at `330`, and pass through 15 or more positions after the release (`distinct tops`); on `up200` the `max finger error` stays near 15 px. One position, or a start at the top, means the patch is not installed: `npm install` in `viewer/` where `node_modules` lives.
+- The sheet's rise (after an Astryx upgrade or a change to `viewer/patches/`): `PHONE=1 $U open '?b=MS&floor=2'`, then `node .claude/skills/verify-campusfinder/sheet-rise.mjs <SESSION of dev-up.sh> tap`, and again after a fresh `open` with `up200` and `body`. It must start low (`start top=628` of 844), end near `384`, and pass through 10 or more positions after the release (`distinct tops`); on `up200` the `max finger error` stays near 15 px. One position, or a start at the top, means the patch is not installed: `npm install` in `viewer/` where `node_modules` lives.
 
 ## Proof and skip reporting
 
@@ -35,5 +35,6 @@ An H1 and one paragraph, then four H2s: `Sub-features`, `How to get to it (user 
 - [Notes](./notes.md): one line left at a place, on cards, in a list and on the map.
 - [Explore 3D](./explore.md): eye-level view, teleport, back to the map.
 - [Courses](./courses.md): what a course leads to, how it is graded, past terms, courses with no prerequisites or no final exam.
+- [Lists to browse](./lists.md): what's on, rooms to book, my classes, programs, awards, co-op, parking.
 
-Not mapped yet: Settings, Nearby, events, room booking, location (GPS), offline, drone view, other campuses.
+Not mapped yet: Settings, Nearby, location (GPS), offline, drone view, other campuses.

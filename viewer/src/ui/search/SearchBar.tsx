@@ -8,6 +8,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Settings } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { MAIN } from "../../campus/sites";
 import { play } from "../../campus/years/play";
 import { boot } from "../../first/boot";
 import { CampusMenu } from "../CampusMenu";
@@ -27,7 +28,7 @@ import type { Topic } from "./topics";
 /** The link's missed text (UIState.linkMiss) last put in the search field: once per link, however often SearchBar mounts. */
 let missShown = "";
 
-export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, onPulse, onNearest, onMeet, onEvents, onNotes, onCard, onRoute, rowRef, ...opens }: Opens & { s: UIState; onTyped: (typed: boolean) => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onPulse: () => void; onNearest: () => void; onMeet: () => void; onEvents: () => void; onNotes: () => void; onCard: (l: CardLink) => void; onRoute: (l: RouteDone["route"]) => string | null; rowRef: React.Ref<HTMLDivElement> }) {
+export function SearchBar({ s, onTyped, onUse, clear, compact, onSettings, onNumbers, onPulse, onNearest, onMeet, onEvents, onNotes, onCard, onRoute, rowRef, ...opens }: Opens & { s: UIState; onTyped: (typed: boolean) => void; onUse: () => void; clear: React.RefObject<() => void>; compact: boolean; onSettings: () => void; onNumbers: () => void; onPulse: () => void; onNearest: () => void; onMeet: () => void; onEvents: () => void; onNotes: () => void; onCard: (l: CardLink) => void; onRoute: (l: RouteDone["route"]) => string | null; rowRef: React.Ref<HTMLDivElement> }) {
   const row = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const pending = useRef(""), listed = useRef("");
@@ -37,7 +38,8 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
   const [focus, setFocus] = useState(false), asks = (e: EventTarget | null) => e instanceof Element && !!e.closest("input, .ui-chips");
   useEffect(() => { clear.current = () => setQ(""); return () => onTyped(false); }, []); // Explore 3D takes this bar away, text and all
   useEffect(() => onTyped(!!norm(q)), [q]);
-  useEffect(() => { if (focus || norm(q)) searchUsed(); }, [focus, q]);
+  const used = focus || !!norm(q); // the topics or the results show
+  useEffect(() => { if (used) searchUsed(), onUse(); }, [used]);
   useEffect(() => { if (s.linkMiss !== missShown) setQ(missShown = s.linkMiss); }, [s.linkMiss]);
   useEffect(() => {
     function dismiss(e: PointerEvent) {
@@ -123,17 +125,16 @@ export function SearchBar({ s, onTyped, clear, compact, onSettings, onNumbers, o
       <VStack ref={row} onKeyDown={keys} onFocus={(e) => setFocus(asks(e.target))} onBlur={(e) => setFocus(asks(e.relatedTarget))} className="ui-search">
         <Card elevation="med" padding={2} className="ui-field">
           <VStack gap={2}>
-            {!compact && <HStack gap={2} vAlign="center">
-              <StackItem size="fill"><CampusMenu current={s.campus} onNumbers={() => (done(), onNumbers())} /></StackItem>
-              <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />
-            </HStack>}
             <HStack gap={1} vAlign="center">
+              {/* drawn after the field but before it for a keyboard, whose next stop from the field is then the topics or results under it */}
+              <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} style={{ order: 1 }} />
               <StackItem size="fill">
                 <TextInput size="lg" label="Search rooms, buildings, places, courses, degrees, events and staff" isLabelHidden type="search" startIcon="search" hasClear
                   placeholder="Search rooms, courses, staff…" value={q} onChange={setQ} enterKeyHint="search" />
               </StackItem>
-              {compact && <IconButton size={size} label="Settings" tooltip="Settings" icon={<Settings size={19} />} variant="ghost" onClick={onSettings} />}
             </HStack>
+            {/* under the field, which so stays where the loading screen had it */}
+            {!compact && s.campus && s.campus !== MAIN && <HStack><CampusMenu current={s.campus} /></HStack>}
           </VStack>
         </Card>
         <Apart when={chips}>

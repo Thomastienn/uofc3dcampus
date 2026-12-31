@@ -38,7 +38,7 @@ export function Teleport({ game, close }: { game: Explorer; close(): void }) {
       }} />
     <VStack key={q} className="teleport-list" isScrollable gap={2}>
       {!q.trim() && <>
-        <Grid columns={4} gap={1} role="group" aria-label="Shortcuts">
+        <Grid columns={4} gap={1} align="start" role="group" aria-label="Shortcuts">
           {(Object.keys(halls) as Hall[]).map((code) =>
             <Button key={code} variant="ghost" className="ui-topic" label={halls[code].name} tooltip={halls[code].hint}
               icon={<Disc icon={LOOK[code][0]} hue={LOOK[code][1]} size="lg" />} onClick={() => { close(); game.hall(code); }} />)}

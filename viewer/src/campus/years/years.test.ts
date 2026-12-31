@@ -8,7 +8,7 @@ import type { Actions } from "../../ui/actions.ts";
 import { bind, ui } from "../../ui/store.ts";
 import type { Facts } from "../facts/facts.ts";
 import { gone, onYear, onYearCars, setYear, undated } from "./past.ts";
-import { carCount, carSpots, photoOf, readYear, stood, yearLine } from "./years.ts";
+import { carCount, carSpots, completedIn, FIRST_YEAR, perYear, photoOf, readYear, stood, tally, yearLine } from "./years.ts";
 
 const data = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/${f}`, import.meta.url), "utf8"));
 const facts: Facts = data("building_info.json"), parking: Parking = data("parking.json");
@@ -30,11 +30,20 @@ test("a bridge goes with a building it leads to, and else has no known year", ()
   assert.deepEqual([in_("BR_EDT_SH", 1984), in_("BR_EDT_SH", 1985)], [false, null]);
 });
 
-test("the year's line names what was completed, blocks of one building together, or says nothing was listed", () => {
+test("the year's line names what was completed, blocks of one building together, and is none for a year without any", () => {
   assert.equal(yearLine(1987, facts, names), "Completed in 1987: Arts Building and Parkade, Heritage Medical Research Building (Foothills campus), MacEwan Student Centre and Olympic Oval.");
-  assert.match(yearLine(1966, facts, names), /Craigie Hall Blocks F and G/);
+  assert.match(yearLine(1966, facts, names)!, /Craigie Hall Blocks F and G/);
   assert.equal(yearLine(2010, facts, names), "Completed in 2010: Taylor Family High Density Library (Spy Hill campus).");
-  assert.equal(yearLine(1975, facts, names), "No building is listed as completed in 1975.");
+  assert.equal(yearLine(1975, facts, names), undefined);
+});
+
+test("each building is counted once, as standing, still to come or undated, and moves over in the year it was completed", () => {
+  const [before, then] = [1986, 1987].map((y) => tally(y, facts, names)), built = completedIn(1987, facts, names).length;
+  assert.equal(then.stood + then.later + then.undated, names.length);
+  assert.ok(built > 0);
+  assert.deepEqual(then, { stood: before.stood + built, later: before.later - built, undated: before.undated });
+  const bars = perYear(1987, facts, names);
+  assert.deepEqual([bars.length, bars.at(-1), bars.reduce((a, b) => a + b)], [1987 - FIRST_YEAR + 1, built, then.stood]);
 });
 
 test("a year has its own photo's cars or none: never a nearby year's", () => {

@@ -1,5 +1,5 @@
 // The buildings around campus, the Ultra city's made light (models/_surroundings/build.py):
-// lazy-loaded once on high when Settings -> Models -> Surrounding buildings is enabled.
+// lazy-loaded once on high when Settings, Graphics, Scenery, Surrounding buildings is enabled.
 import type * as THREE from "three";
 import type { Level } from "../../quality.ts";
 import { fragDecl, world } from "../../life/glsl.ts";

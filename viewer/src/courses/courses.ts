@@ -24,8 +24,8 @@ export interface Term { id: string; name: string; to: string; fetched: string; e
  *  fetched: the day the catalog was read. names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it.
  *  free: the undergraduate courses of the next term that list no prerequisite and had a seat left when its sections were read.
  *  noFinal: its courses whose posted outlines, read on the day `read`, all have no final exam, out of the `of` courses whose outlines could be read.
- *  since: the oldest term read, the name of the first in data/offered.json. */
-export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string, classes?: number][]>; load: Record<string, number[]>; names: Record<string, string>; free?: { term: string; subjects: CourseIndex["subjects"] }; noFinal?: { term: string; subjects: CourseIndex["subjects"]; of: number; read: string }; since?: string }
+ *  since: the oldest term read, the name of the first in data/offered.json. faculties: subjectsByFaculty; missing in an index cached before it came. */
+export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string, classes?: number][]>; load: Record<string, number[]>; names: Record<string, string>; faculties?: Record<string, string[]>; free?: { term: string; subjects: CourseIndex["subjects"] }; noFinal?: { term: string; subjects: CourseIndex["subjects"]; of: number; read: string }; since?: string }
 /** A course whose prerequisites or corequisites name another one (requisites.ts namedBy). co: as a corequisite only. terms: the ids of the terms it has sections in. */
 export interface Lead extends CourseRef { co?: boolean; terms: string[] }
 /** data/subjects/<SUBJECT>.json, all by course number: the courses, their sections by term id, the courses that name them,
@@ -40,12 +40,28 @@ export interface Outlines { term: string; links: { sections: string | null; url:
  *  ties: the other weeks as likely as the guess. */
 export type Usual = Record<string, Record<string, { guess: string; pct: number; terms: string[]; ties?: number }>>;
 
-/** term: the one picked on its card. */
-export interface CourseRef { subject: string; number: string; title: string; term?: string }
+/** term: the one picked on its card. from: the course whose card it was opened on. */
+export interface CourseRef { subject: string; number: string; title: string; term?: string; from?: CourseRef }
 /** A course search lists, or a subject with how many courses it has. said: the word of its description it was found by. */
 export type CourseHit = (CourseRef & { said?: string }) | { subject: string; name: string; count: number };
 /** data/course_topics.json: the courses with classes ("CPSC 217") by each word that only their descriptions have ("python"). */
 export type Topics = Record<string, string[]>;
+
+/** The subjects of each faculty by its code in the catalog ("SC"), in alphabetical order. A subject is under every faculty that gives a quarter of its courses: SENG under Science and Engineering. */
+export function subjectsByFaculty(courses: Pick<Course, "subject" | "faculty">[]): Record<string, string[]> {
+  const given = new Map<string, string[]>(), by: Record<string, string[]> = {};
+  for (const { subject, faculty } of courses) given.set(subject, [...(given.get(subject) ?? []), faculty.split(" - ")[0]]);
+  for (const [subject, codes] of [...given].sort(([a], [b]) => (a < b ? -1 : 1)))
+    for (const code of new Set(codes)) if (codes.filter((c) => c === code).length >= codes.length / 4) (by[code] ??= []).push(subject);
+  return by;
+}
+
+/** The Courses card's pages: the subjects of each of the faculties `codes`, and under "other" those of none of them. Empty with an index that does not say. */
+export function subjectPages({ subjects, faculties }: CourseIndex, codes: string[]): Map<string, string[]> {
+  if (!faculties) return new Map();
+  const given = codes.flatMap((c) => (faculties[c] ? [[c, faculties[c]] as const] : [])), within = new Set(given.flatMap(([, s]) => s)), rest = Object.keys(subjects).filter((s) => !within.has(s)).sort();
+  return new Map([...given, ...(rest.length ? [["other", rest] as const] : [])]);
+}
 
 /** Whether a course's sections have a seat in each kind it needs: an open lecture is no use when every lab is full. */
 export const seatsLeft = (sections: Section[]) =>
@@ -81,11 +97,25 @@ export const WEEK = ["Mo", "Tu", "We", "Th", "Fr"];
 export const weekOf = (list: Section[]) => [...WEEK, ...["Sa", "Su"].filter((d) => list.some((s) => s.meetings.some((m) => m.days?.includes(d))))];
 /** "Mon Wed 12:30–13:45". */
 export const when = (m: Meeting) => (m.days && m.start ? `${weekdays(m.days)} ${m.start}–${m.end}` : "Time to be announced");
-/** What a section's times leave out: its dates when it does not run the whole term, and where it is when not on main campus. */
+/** Whether one of a section's times leaves out more than two weeks between its first and last, as a lab every other week does. Up to two are the reading week and a week off. */
+export function skipsWeeks({ meetings }: Pick<Section, "meetings">): boolean {
+  const on = new Map<string, Set<number>>();
+  for (const { days, start, from, to } of meetings) {
+    if (!days || !start || !from || !to) continue;
+    for (const d of days.match(/../g)!) {
+      const at = Date.parse(from) / 864e5, met = on.get(d + start) ?? new Set();
+      for (let x = at + ((DAY_NO[d] - new Date(from).getUTCDay() + 7) % 7); x <= Date.parse(to) / 864e5; x += 7) met.add(x);
+      on.set(d + start, met);
+    }
+  }
+  return [...on.values()].some((met) => (Math.max(...met) - Math.min(...met)) / 7 + 1 - met.size > 2);
+}
+/** What a section's times leave out: its dates when it does not run the whole term, that it skips weeks, and where it is when not on main campus. */
 export function aside(s: Section): string {
   const dates = s.meetings.flatMap((m) => (m.from && m.to ? [m.from, m.to] : [])).sort();
   return [
     s.session !== "Regular" && dates.length && `${day(dates[0])} to ${day(dates.at(-1)!)}`,
+    skipsWeeks(s) && "Not every week",
     s.location !== MAIN && s.location,
   ].filter(Boolean).join(" · ");
 }
@@ -111,7 +141,7 @@ export const plusDays = (d: string, n: number) => new Date(Date.parse(d + "T00:0
 export const DAY_NO: Record<string, number> = { Su: 0, Mo: 1, Tu: 2, We: 3, Th: 4, Fr: 5, Sa: 6 };
 export const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
 /** Adds sections to load: the main campus classes in session in each half hour (48 a day) of every date one meets on.
- *  Holidays and term breaks are counted as the schedule has them; classesNow leaves them out. */
+ *  Holidays and term breaks are counted as the schedule has them; classesOn leaves them out. */
 export function addLoad(load: CourseIndex["load"], sections: Section[]) {
   for (const s of sections) {
     if (s.location !== MAIN) continue;
@@ -126,14 +156,8 @@ export function addLoad(load: CourseIndex["load"], sections: Section[]) {
     }
   }
 }
-/** The classes in session on main campus `min` minutes past midnight on `date`, and the most that day with the half hour
- *  it starts at ("11:00"); null on a date with none, as a holiday or a day of a term break is. */
-export function classesNow(load: CourseIndex["load"], a: AcademicDates | null, date: string, min: number) {
-  const day = load[date];
-  if (!day || classesOff(academicDay(a, date))) return null;
-  const peak = Math.max(...day), at = day.indexOf(peak) * 30;
-  return { now: day[Math.floor(min / 30)], peak, at: `${Math.floor(at / 60)}:${String(at % 60).padStart(2, "0")}` };
-}
+/** The classes in session on main campus in each half hour of `date`; null on a date with none, as a holiday or a day of a term break is. */
+export const classesOn = (load: CourseIndex["load"], a: AcademicDates | null, date: string) => (classesOff(academicDay(a, date)) ? null : load[date] ?? null);
 
 let index: Promise<CourseIndex | null> | undefined;
 /** The index, fetched once; null when the file is missing or the network is down, and tried again on the next open. */

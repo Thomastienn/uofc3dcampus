@@ -18,6 +18,6 @@ const el = () => ({ style: {}, dataset: {}, setAttribute() {}, append() {}, quer
 Object.assign(globalThis, {
   location: new URL("http://localhost/"),
   matchMedia: () => ({ matches: false }),
-  document: { getElementById: el, createElement: el },
+  document: { getElementById: el, createElement: el, addEventListener() {} },
   ProgressEvent: Event, // three's FileLoader makes one for each piece it reads
 });

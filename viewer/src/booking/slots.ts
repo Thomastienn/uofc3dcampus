@@ -62,6 +62,23 @@ export function freeByDay(slots: Slot[], eid: number, now: string, mine: Held[] 
   return days;
 }
 
+/** One day's free slots, those in a row as one: ["11:00–13:00", "14:00–15:00"]. */
+export function joined(slots: Slot[]): string[] {
+  const runs: { start: string; end: string }[] = [];
+  for (const { start, end } of slots) {
+    const last = runs[runs.length - 1];
+    if (last?.end === start) last.end = end;
+    else runs.push({ start, end });
+  }
+  return runs.map((r) => `${hhmm(r.start)}–${hhmm(r.end)}`);
+}
+
+/** From the first to the last whole hour the slots cover on a day, less those begun, in minutes past midnight (1440 at its end); null for none. */
+export function hoursOn(slots: Slot[], day: string, now: string): [number, number] | null {
+  const left = slots.filter((s) => s.start.startsWith(day) && s.start > now), at = (t: string) => +t.slice(11, 13) * 60 + +t.slice(14, 16);
+  return left.length ? [Math.floor(Math.min(...left.map((s) => at(s.start))) / 60) * 60, Math.ceil(Math.max(...left.map((s) => at(s.end) || 1440)) / 60) * 60] : null;
+}
+
 export type RoomState = "free" | "booked" | "closed";
 /** A room for the rest of today: free when any item has a later hour free, booked when all later hours are taken,
  *  closed when none is left. Not "this hour": on 2026-12-11 at 14:06 and 15:27 Calgary time the grid's first slot

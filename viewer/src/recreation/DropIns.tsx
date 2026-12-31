@@ -11,7 +11,7 @@ import { wall, type DropIns } from "./sessions";
 const time = (ms: number) => hhmm(wall(ms));
 
 export const DropInTimes = ({ drop }: { drop: DropIns }) => (
-  <Fold defaultIsOpen={false} icon={CalendarClock} hue="teal" title={drop.bold} hint={drop.rest.replace(/^· /, "") || undefined}>
+  <Fold defaultIsOpen={false} icon={CalendarClock} title={drop.bold} hint={drop.rest.replace(/^· /, "") || undefined}>
     <VStack gap={3}>
       <Text type="supporting">{drop.access}</Text>
       {!!drop.days.length && <Text weight="semibold">{drop.times.replace(/^./, (c) => c.toUpperCase())}</Text>}

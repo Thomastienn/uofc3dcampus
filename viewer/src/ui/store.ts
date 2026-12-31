@@ -46,8 +46,9 @@ export interface RoomRef {
   note?: string;
   /** A washroom's credit, the `what` of one of UIState.credits; none when no source names the washroom. */
   credit?: string;
-  /** The library item its panel opens on, when picked by that item's name (booking/BookHits.tsx). */
+  /** The library item its panel opens on, when picked by that item's name (booking/BookHits.tsx), and the day, where one was picked before it. */
   eid?: number;
+  day?: string;
 }
 
 /** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */
@@ -130,7 +131,7 @@ export interface UIState {
    *  `steps`: the way in words; `guess`: the doors on it that stand where nothing draws one, in words (route/steps.ts); `short`: it uses the corridor nearest a room no way is mapped to (route/nav.ts).
    *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts).
    *  `best`: the way Best takes there, `same` when it is this one (route/tune/effect.ts says how they differ); null when not looked for, as with several stops. */
-  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: string; unsure?: string; emergency?: number; ground?: GroundLine[]; groundDay?: string; via?: string; alts?: RouteAlt[];
+  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: string; unsure?: string; emergency?: number; ground?: GroundLine[]; groundDay?: string; alts?: RouteAlt[];
     areas?: string[]; warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; passed?: string[]; stuck?: boolean; steps?: Step[]; guess?: string; short?: boolean; best?: (Way & { same: boolean }) | null } | null;
   /** Buildings the route goes round, as the user picked; forgotten with the route or a new destination (route/tune/around.ts). */
   around: string[];
@@ -223,8 +224,8 @@ export interface UIState {
   /** The live weather in a few words, "−8° · Snow" (life/conditions.ts); "" without it (calendar mode, offline). */
   weather: string;
   /** Offline use (offline/offline.ts): network up, the cache's build ("" before the worker runs),
-   *  buildings saved and their bytes on disk, wire bytes left for the whole campus, its download's share done (null: not running), and why it stopped. */
-  offline: { online: boolean; version: string; buildings: number; bytes: number; left: number; progress: number | null; msg: string };
+   *  buildings saved, the bytes on disk of what is saved and of the whole campus (all), wire bytes left for it, its download's share done (null: not running), and why it stopped. */
+  offline: { online: boolean; version: string; buildings: number; bytes: number; all: number; left: number; progress: number | null; msg: string };
 }
 
 /** The selected building. */
@@ -291,7 +292,7 @@ let state: UIState = {
   parking: null,
   mood: { night: false, season: null },
   weather: "",
-  offline: { online: true, version: "", buildings: 0, bytes: 0, left: 0, progress: null, msg: "" },
+  offline: { online: true, version: "", buildings: 0, bytes: 0, all: 0, left: 0, progress: null, msg: "" },
 };
 const subs = new Set<() => void>();
 

@@ -126,7 +126,7 @@ test("search: rows held back are counted, never dropped in silence", () => {
   assert.deepEqual([few.hits.length + few.more, all.hits.length + all.more], [60, 60]);
   assert.ok(all.hits.length > few.hits.length);
   assert.equal(all.more, 0, "asked for by a word, all of them are listed");
-  assert.ok(findEvents(many, "events", NOW).more > 0, "all events are for What's on");
+  assert.ok(findEvents(many, "events", NOW).more > 0, "all events are for the Events card");
 });
 
 test("times in words, on Calgary's clock", () => {

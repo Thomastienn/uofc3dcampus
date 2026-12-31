@@ -45,12 +45,12 @@ export function useUsual(on: boolean): Usual | null {
   return now;
 }
 
-/** A floor, or an area of one, on one line: its name, how full it is as a bar, and the number. The library's word for it stands under the name and colours the bar. emptiest: bold, as the button over the floors names it. */
+/** A floor, or an area of one, on one line: its name, how full it is as a bar, and the number. The library's word for it colours the bar, and stands under the name of one that is not quiet. emptiest: bold, as the button over the floors names it. */
 const Bar = ({ r, name = r.name, emptiest }: { r: Row; name?: string; emptiest: boolean }) => (
   <HStack gap={2} vAlign="center">
     <VStack gap={0} className="occupancy-name">
       <Text type={r.depth ? "supporting" : "body"} weight={emptiest ? "semibold" : undefined}>{name}</Text>
-      <Text type="supporting">{r.status}</Text>
+      {tone(r.status) !== "success" && <Text type="supporting">{r.status}</Text>}
     </VStack>
     <StackItem size="fill"><ProgressBar className="occupancy-bar" label={`${name}, ${r.status}`} isLabelHidden value={r.percent} variant={tone(r.status)} /></StackItem>
     <Text className="occupancy-percent" justify="end" weight={emptiest ? "semibold" : undefined} hasTabularNumbers>{`${r.percent}%`}</Text>
@@ -69,7 +69,7 @@ export function OccupancySection({ b, closed, usually }: { b: Building; closed: 
   return (
     <VStack gap={2}>
       {area && (
-        <Button size={size} label={`Show the emptiest: ${bestName}, ${best.percent}%`} icon={<MapPin size={16} />} onClick={() => actions.pickRoom({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
+        <Button size={size} label={`Emptiest: ${bestName}, ${best.percent}% full`} icon={<MapPin size={16} />} onClick={() => actions.pickRoom({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
       )}
       {usually && <Text type="supporting" hasTabularNumbers>{usualLine(usually).map((x, i) => (i === 1 ? <Guess key={i} what="How full it usually is, is a guess" why="It is the middle of the library’s own counts at this time in past weeks.">{x}</Guess> : x))}</Text>}
       {live && closed && (

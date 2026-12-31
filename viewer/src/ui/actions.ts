@@ -102,7 +102,7 @@ export interface Actions {
   /** 2D (straight down) or 3D (tilted) map. */
   setTopDown(on: boolean): void;
   setMapMode(m: MapMode): void;
-  /** Compass: back to north up, or from north up turn the map with the phone. */
+  /** Compass: back to north up. */
   compass(): void;
   /** Turn the map with the phone, or stop and go back to north. */
   turnWithPhone(on: boolean): void;

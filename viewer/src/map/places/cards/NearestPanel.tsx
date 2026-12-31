@@ -21,7 +21,6 @@ import { Disc, type Hue } from "../../../ui/card/Disc";
 import { Header, size, touch } from "../../../ui/Header";
 import { actions, buildingOf, hitKey, isSpot, spotKey, type BuildingRef, type Spot, type UIState } from "../../../ui/store";
 import { eta } from "../../../campus/facts/hours/closed";
-import { openSay } from "../../../campus/facts/hours/dining";
 import { openAt, routeClock } from "../../../campus/facts/hours/spotHours";
 import { useRecreation } from "../../../recreation/live";
 import { dropInPlace, onNow } from "../../../recreation/sessions";
@@ -87,33 +86,32 @@ export function NearestPanel({ s, near, onNear, asking, onAsk, onClose, onPick }
     return () => void (live = false);
   }, [kind, from, s.prefs, s.pace, s.buildings.length, s.leaveAt, s.dining, s.facts, rec]);
   const clock = routeClock();
-  const preset = PRESETS.find((p) => p.id === presetOf(s.prefs))?.label ?? "Custom";
+  const preset = presetOf(s.prefs), way = PRESETS.find((p) => p.id === preset)?.label ?? "Custom";
   if (asking || !from) return (
     <VStack gap={3}>
-      <Header title={asking ? "Change start" : "Nearest"} back={asking ? () => onAsk(false) : undefined} onClose={onClose} />
+      <Header title={asking ? "Change start" : "Nearby"} back={asking ? () => onAsk(false) : undefined} onClose={onClose} />
       <StartPicker onPick={(x) => (onNear({ ...near, start: x }), onAsk(false))} />
     </VStack>
   );
   return (
     <VStack gap={3}>
       <VStack gap={0}>
-        <Header title="Nearest" onClose={onClose} />
+        <Header title="Nearby" onClose={onClose} />
         <HStack><FromButton name={isSpot(from) ? fromName(from) : `${from.name}, nearest door`} onClick={() => onAsk(true)} /></HStack>
       </VStack>
       <KindTiles of={KINDS} label="Nearest what" value={kind} onChange={(k) => onNear({ ...near, kind: k.id })} />
       {!walks ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Finding the shortest walks…</Text></HStack>
         : !walks.length ? <Text>{any ? `No ${kind.one} has a walking route from here on your route options.` : `No ${kind.one} is in the map data.`}</Text>
         : (
-          <List density="compact">
+          <List density="compact" edge="flush">
             {walks.map(({ place, walk }) => {
               const there = eta(clock, walk, s.pace), open = openAt(place, there, inside), on = onNow(rec, dropInPlace(place), there);
-              const status = on && open.state !== "closed" ? on : [on, openSay(open, there)].filter(Boolean).join(" · ");
-              return <SpotItem key={spotKey(place)} r={place} onPick={() => onPick(walk.start, walk.end)} status={status}
+              return <SpotItem key={spotKey(place)} r={place} listed onPick={() => onPick(walk.start, walk.end)} first={on || undefined} open={on && open.state !== "closed" ? undefined : open} at={there}
                 end={<Text size="lg" weight="bold" hasTabularNumbers>{`${minutes(walk.meters, s.pace, walk.seconds)} min`}</Text>} />;
             })}
           </List>
         )}
-      <Text type="supporting" color="secondary">{`${rec ? "Drop-in time on first, then open" : "Open ones first"}${s.leaveAt === null ? "" : " at your leave time"} · ${preset} route`}</Text>
+      <Text type="supporting" color="secondary">{`${rec ? "Drop-in time on first, then open" : "Open ones first"}${s.leaveAt === null ? "" : " at your leave time"}${preset === "best" ? "" : ` · ${way} route`}`}</Text>
     </VStack>
   );
 }
@@ -139,13 +137,13 @@ function StartPicker({ onPick }: { onPick: (from: Spot | BuildingRef) => void })
   const mine = useMyLocation(onPick), { here, asked } = mine;
   return (
     <VStack gap={3}>
-      {!q.trim() && (here && !asked ? <List density="compact"><SpotItem r={here} onPick={() => onPick(here)} /></List> : <LocateButton {...mine} />)}
+      {!q.trim() && (here && !asked ? <List density="compact" edge="flush"><SpotItem r={here} onPick={() => onPick(here)} /></List> : <LocateButton {...mine} />)}
       <TextInput size={size} width="100%" label="Where are you?" isLabelHidden type="search" startIcon="search" hasClear hasAutoFocus={!touch}
         placeholder="Or the room number on the nearest door" value={q} onChange={(v) => (setQ(v), mine.callOff())} />
       {!!q.trim() && (
         <VStack isScrollable className="ui-results">
           {dq === q && !hits.length ? <Text color="secondary">Nothing matches “{q}”.</Text>
-            : <List density="compact">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => onPick(h)} />)}</List>}
+            : <List density="compact" edge="flush">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => onPick(h)} />)}</List>}
         </VStack>
       )}
     </VStack>
