@@ -18,6 +18,9 @@ const SUN = [4.6, 4.14, 3.496], SKY = [0.466, 0.645, 0.982];
 /** Share of the sky the ground sees between buildings and trees (the city has it baked), and what sunlit ground sends back up. */
 const OPEN = 0.6, BOUNCE = [0.195, 0.19, 0.165];
 
+/** Light on open ground on a summer noon, and the most the exposure opens for less. */
+const NOON = 5.5, EV_MAX = 1.6;
+
 /** What `cool` adds to the sky's light: under a low sun only the sunlit side goes gold, the shade is lit by the blue overhead. */
 const COOL = [-0.2, -0.02, 0.3];
 
@@ -88,10 +91,12 @@ type V3 = { x: number; y: number; z: number };
 /** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1); `sun` is the app's light, set for the same moment. */
 export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0) {
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
-  const low = Math.min(1, Math.max(0, (24 - e) / 16)), warm = [1.2 + 2.3 * low, 1.2 + 1.35 * low, 1.2 + 0.35 * low]; // the sun a camera exposes for: strong, and gold when low
+  const low = Math.min(1, Math.max(0, (18 - e) / 8)), warm = [1.2 + 2.3 * low, 1.2 + 1.35 * low, 1.2 + 0.35 * low]; // the sun a camera exposes for: strong, and gold when low
   const clear = SUN.map((v, i) => v * l.sunE[i] * warm[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN * (1 + 0.45 * low) * (1 + COOL[i] * cool));
   // a closed sky gives all the light the ground gets, sun's share and all; a trace of sun stays, so walls still have a lit side
-  const sunE = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * from.y + bright(blue), skyE = greyed(blue, o, (o.light * whole) / bright(blue));
+  const sun0 = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * from.y + bright(blue), sky0 = greyed(blue, o, (o.light * whole) / bright(blue));
+  // a camera opens up as the day darkens, half way: the evening stays an evening, and what stands in it can be seen
+  const ev = Math.min(EV_MAX, Math.max(1, Math.sqrt(NOON / (bright(sun0) * from.y + bright(sky0))))), sunE = sun0.map((v) => v * ev), skyE = sky0.map((v) => v * ev);
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
   on.value = 1;
   u.cfMist.value = 0.75 * low * Math.min(1, Math.max(0, (e + 1) / 4)) * (1 - o.grey);
@@ -99,8 +104,8 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   u.cfSunK.value.fromArray(sunE.map((v, i) => (app[i] > 0 ? v / app[i] : 1)));
   u.cfSkyE.value.fromArray(skyE);
   u.cfBounceE.value.fromArray(up.map((v, i) => v * BOUNCE[i]));
-  glassU.cfPaneLow.value.fromArray(greyed(PANE_LOW.map((v, i) => v * l.uSkyH[i]), o));
-  glassU.cfPaneTop.value.fromArray(greyed(PANE_TOP.map((v, i) => v * l.uSkyTop[i]), o, 1.3 * o.light));
+  glassU.cfPaneLow.value.fromArray(greyed(PANE_LOW.map((v, i) => v * ev * l.uSkyH[i]), o));
+  glassU.cfPaneTop.value.fromArray(greyed(PANE_TOP.map((v, i) => v * ev * l.uSkyTop[i]), o, 1.3 * o.light));
   glassU.cfPaneFloor.value.fromArray(up.map((v) => v / Math.PI));
   mirrorU.cfPaneSun.value.fromArray(sunE.map((v) => v / Math.PI));
   mirrorU.cfPaneSky.value.fromArray(skyE.map((v) => v / Math.PI));
