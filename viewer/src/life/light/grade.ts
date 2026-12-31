@@ -7,23 +7,23 @@ import { satUniforms } from "../../map/ground/satellite.ts";
 import { cityLight } from "../../ultra/light.ts";
 import { bare } from "../clock.ts";
 import { fragDecl } from "../glsl.ts";
-import { lookDate, onSurface, patch } from "../hooks.ts";
+import { lookDate, onSurface, patch, snowCover } from "../hooks.ts";
 import { film } from "./film.ts";
 import { glass, glassU, PANE } from "./glass.ts";
 import { bright, CLEAR, greyed } from "./overcast.ts";
 import { sunSky } from "./sunSky.ts";
 import { mirrorU } from "./windows/mirror.ts";
 
-/** What sunlit ground sends back up. */
-const BOUNCE = [0.195, 0.19, 0.165];
+/** What sunlit ground sends back up, bare and under snow, with the plowed roads in it. */
+const BOUNCE = [0.195, 0.19, 0.165], BOUNCE_SNOW = [0.54, 0.56, 0.59];
 
 /** Mean radiance of the sky a pane mirrors, low and high, on that morning. */
 const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
 
 const on = satUniforms.cfSatFilm;
 export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() }, cfMist: { value: 0 }, cfSunAt: { value: new THREE.Vector3(0, 1, 0) },
-  // for frame/sunTrace.ts: where the shadows come from, how much of the sun they take, the sun's light over the sky's, and how strong its shafts
-  cfSunFrom: { value: new THREE.Vector3(0, 1, 0) }, cfSunShade: { value: 0 }, cfSunToSky: { value: 1 }, cfShafts: { value: 0 }, cfDark: { value: 0 },
+  // for frame/sunTrace.ts: where the shadows come from, how much of the sun they take, the sun's light and the ground's over the sky's, and how strong its shafts
+  cfSunFrom: { value: new THREE.Vector3(0, 1, 0) }, cfSunShade: { value: 0 }, cfSunOver: { value: new THREE.Vector2(1, 0.2) }, cfShafts: { value: 0 }, cfDark: { value: 0 },
   cfAir: { value: new THREE.Vector3(1, 1, 1) } }; // the horizon's haze over the app's, for skyDome.ts too
 
 /** Haze under a high sun is blue and darker than the clouds: near white, the far land ends in a bank of fog. As the screen's colours, which three mixes fog in. */
@@ -104,13 +104,13 @@ export function grade() {
 type V3 = { x: number; y: number; z: number };
 /** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1); `sun` is the app's light, set for the same moment. */
 export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0) {
+  const snow = snowCover(lookDate());
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
-  const { sunE, skyE, ev, low } = sunSky(l, e, from.y, o, cool);
+  const { sunE, skyE, ev, low } = sunSky(l, e, from.y, o, cool, snow);
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
   on.value = 1;
   u.cfSunFrom.value.set(from.x, from.y, from.z);
   u.cfSunShade.value = 0.85 * Math.min(1, Math.max(0, e / 5));
-  u.cfSunToSky.value = bright(sunE) / bright(skyE);
   u.cfDark.value = Math.min(1, Math.max(0, (-2 - e) / 6));
   u.cfShafts.value = (0.35 + 0.35 * low) * Math.min(1, Math.max(0, (38 - e) / 14)) *Math.min(1, Math.max(0, (e + 1) / 3)) * (1 - o.grey);
   u.cfMist.value = 0.75 * low * Math.min(1, Math.max(0, (e + 1) / 4)) * (1 - o.grey);
@@ -118,7 +118,9 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   u.cfSunAt.value.set(real.x, real.y, real.z);
   u.cfSunK.value.fromArray(sunE.map((v, i) => (app[i] > 0 ? v / app[i] : 1)));
   u.cfSkyE.value.fromArray(skyE);
-  u.cfBounceE.value.fromArray(up.map((v, i) => v * BOUNCE[i]));
+  const back = up.map((v, i) => v * (BOUNCE[i] + (BOUNCE_SNOW[i] - BOUNCE[i]) * snow));
+  u.cfBounceE.value.fromArray(back);
+  u.cfSunOver.value.set(bright(sunE) / bright(skyE), bright(back) / bright(skyE));
   glassU.cfPaneLow.value.fromArray(greyed(PANE_LOW.map((v, i) => v * ev * l.uSkyH[i]), o));
   glassU.cfPaneTop.value.fromArray(greyed(PANE_TOP.map((v, i) => v * ev * l.uSkyTop[i]), o, 1.3 * o.light));
   glassU.cfPaneFloor.value.fromArray(up.map((v) => v / Math.PI));

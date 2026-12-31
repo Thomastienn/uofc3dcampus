@@ -15,7 +15,8 @@ const CRISP = 3, TAPS = 16;
 
 const DECL = `uniform highp sampler2D tRest; // the depth of all but what moves about
 uniform vec3 sunView, sunUp, sunSpot; // toward the sun and straight up; its place on screen and how strong its shafts are
-uniform float sunShade, sunHigh, sunToSky; // how much of the sun its shadows take; the sine of its height; its light over the sky's
+uniform float sunShade, sunHigh; // how much of the sun its shadows take; the sine of its height
+uniform vec2 sunOver; // its light and what the ground sends back up, over the sky's
 /** A blade of grass near the eye, z from it: the occlusion's depth leaves it out, and has the ground close behind. It takes no shadow
  *  here: as thick as a wall to the ray, blades made each other dark specks on the lawn. */
 bool sunGrass(vec2 at, float d, float z) {
@@ -31,13 +32,13 @@ float sunBlocked(vec2 at) {
   // Leaves, which the occlusion's depth leaves out, are lit from any side and through
   float lit = 0.6;
   bool level = false;
-  vec2 light = vec2(0.6 * sunToSky, 0.6); // what it gets of the sun and of the sky
+  vec2 light = vec2(0.6 * sunOver.x, 0.6); // what it gets of the sun and of the sky
   if (getDepth(at) == d0) {
     vec3 n = computeNormalFromDepth(at);
     lit = smoothstep(0.25, 0.55, dot(n, sunView) / max(sunHigh, 0.1));
     float up = 0.5 + 0.5 * dot(n, sunUp);
     level = up > 0.85;
-    light = vec2(max(dot(n, sunView), 0.0) * sunToSky, up * up); // as life/light/grade.ts lights it: a low sun gives flat ground less than the sky does
+    light = vec2(max(dot(n, sunView), 0.0) * sunOver.x, mix(sunOver.y, 1.0, up * up)); // as life/light/grade.ts lights it: a low sun gives flat ground less than the sky does
   }
   vec3 p = getViewPosition(at, d0);
   if (sunGrass(at, d0, p.z)) return 0.0;
@@ -45,7 +46,7 @@ float sunBlocked(vec2 at) {
   float low = 0.25 * max(1.0, -p.z / 40.0);
   lit *= light.x / max(light.x + light.y, 1e-3);
   lit *= 1.0 - smoothstep(600.0, 1600.0, -p.z); // land seen edge on, far off, would shade itself
-  if (lit <= 0.0) return 0.0;
+  if (lit <= 0.08) return 0.0; // under cloud too: the sun has next to nothing to lose
   vec4 c = cameraProjectionMatrix * vec4(p - sunView * p.z * 0.5, 1.0);
   vec3 way = vec3((c.xy / c.w * 0.5 + 0.5 - at) * resolution, c.z / c.w - d0);
   bool wide = abs(way.x) > abs(way.y);
@@ -85,21 +86,21 @@ float sunShafts(vec2 at, float jitter) {
 
 /** Has the occlusion material write the sun's shadow in green and one less its shafts in blue. Returns what to call before it draws. */
 export function sunTrace(m: THREE.ShaderMaterial) {
-  const uniforms = { tRest: { value: null as THREE.Texture | null }, sunView: { value: new THREE.Vector3() }, sunUp: { value: new THREE.Vector3() }, sunSpot: { value: new THREE.Vector3() }, sunShade: { value: 0 }, sunHigh: { value: 1 }, sunToSky: { value: 1 } };
+  const uniforms = { tRest: { value: null as THREE.Texture | null }, sunView: { value: new THREE.Vector3() }, sunUp: { value: new THREE.Vector3() }, sunSpot: { value: new THREE.Vector3() }, sunShade: { value: 0 }, sunHigh: { value: 1 }, sunOver: { value: new THREE.Vector2(1, 0.2) } };
   Object.assign(m.uniforms, uniforms);
   // the occlusion skips what it takes for sky, which leaves and bare trunks before the sky are to it: the sun does not
   m.fragmentShader = m.fragmentShader.replace("void main() {", `${DECL}\nvoid main() {
     float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     vec2 sun = vec2(1.0);
     if (textureLod(tRest, vUv, 0.0).r > 0.0) {
-      if (sunShade > 0.0) sun.x -= sunShade * sunBlocked(vUv);
+      if (sunShade > 0.0) sun.x = pow(1.0 - sunShade * sunBlocked(vUv), 0.7); // the share of the light left, as the film curve and the screen show it on grey
       if (sunSpot.z > 0.0) sun.y -= sunShafts(vUv, dither);
     }`).replaceAll("discard;", "gl_FragColor = vec4(1.0, sun, 1.0);").replace("gl_FragColor = FRAGMENT_OUTPUT;", "gl_FragColor = vec4(ao, sun, 1.0);");
   const at = new THREE.Vector3();
   return (rest: THREE.Texture, camera: THREE.Camera, outdoors: boolean) => {
     uniforms.tRest.value = rest;
     uniforms.sunShade.value = outdoors ? grade.cfSunShade.value : 0;
-    uniforms.sunToSky.value = grade.cfSunToSky.value;
+    uniforms.sunOver.value = grade.cfSunOver.value;
     uniforms.sunHigh.value = grade.cfSunFrom.value.y;
     uniforms.sunView.value.copy(grade.cfSunFrom.value).transformDirection(camera.matrixWorldInverse);
     uniforms.sunUp.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);

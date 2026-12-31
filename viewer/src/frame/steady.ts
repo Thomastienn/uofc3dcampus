@@ -38,8 +38,8 @@ varying vec2 vUv;
 vec3 toY(vec3 c) { return vec3(dot(c, vec3(0.25, 0.5, 0.25)), 0.5 * (c.r - c.b), dot(c, vec3(-0.25, 0.5, -0.25))); }
 vec3 fromY(vec3 c) { float t = c.x - c.z; return vec3(t + c.y, c.x + c.z, t - c.y); }
 /** A corner is lit by what its own walls send back too, so white snow in it stays light where tar does not: the fit of Jimenez et al.
- *  (Practical Realtime Strategies for Accurate Indirect Occlusion, 2016), with the drawn brightness for the albedo. */
-float bounced(float ao, float l) { return max(ao, ((ao * (2.0404 * l - 0.3324) + 0.6417 - 4.7951 * l) * ao + 2.7552 * l + 0.6903) * ao); }
+ *  (Practical Realtime Strategies for Accurate Indirect Occlusion, 2016), with the drawn brightness, as light, for the albedo. */
+float bounced(float ao, float l) { l *= l; return max(ao, ((ao * (2.0404 * l - 0.3324) + 0.6417 - 4.7951 * l) * ao + 2.7552 * l + 0.6903) * ao); }
 /** past between its pixels, sharper than bilinear, which would blur a little more each frame (Catmull-Rom in 5 reads). */
 vec3 pastAt(vec2 uv, vec2 size) {
   vec2 p = uv * size, c = floor(p - 0.5) + 0.5, f = p - c;
