@@ -14,9 +14,8 @@ import { clock, readWeek } from "./around";
 import { dayOf, placeText, type Listed } from "./events";
 import { FEEDS } from "./feeds";
 import { pinsOf } from "./locate";
-import { rowTime } from "./rowTime";
 import { soon } from "./soon";
-import type { Week } from "./week";
+import { rowTime, type Week } from "./week";
 
 /** Later events shown at first and added by each tap on Show more. */
 const ROWS = 30;
