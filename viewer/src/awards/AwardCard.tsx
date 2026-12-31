@@ -26,7 +26,7 @@ import { applicationOf, closing, daysOf, lastDay, noForm, opensOn, pageOf, parag
 const Year = ({ today, ...of }: { window: Window; say: string; today: string }) => (
   <span className="award-year">
     <span className="award-months" aria-hidden>{[..."JFMAMJJASOND"].map((_, i, all) => <span key={i}>{all[(i + Number(today.slice(5, 7)) - 1) % 12]}</span>)}</span>
-    <YearStrip windows={[of]} today={today} hue="pink" isFirst />
+    <YearStrip windows={[of]} today={today} isFirst />
   </span>
 );
 
@@ -64,11 +64,11 @@ export function AwardCard({ award: a, file, today, onBack, onClose }: { award: A
     <VStack gap={4}>
       <VStack gap={3} data-peek="open">
         <Header title={a.name} sub={[a.value.replace(/\d{4,}/g, (n) => Number(n).toLocaleString("en-CA")), a.pages && "Students’ Union"].filter(Boolean).join(" · ")} share={cardQuery({ card: "award", id: a.id })} back={onBack} onClose={onClose} />
-        <When a={a} file={file} today={today} />
         <ActionRow actions={[
           !!a.applyUrl && { label: "How to apply", icon: FilePen, hint: a.apply, href: a.applyUrl },
           pageOf(a) !== a.applyUrl && { label: "Award page", icon: ExternalLink, hint: `Page on the ${whose}’s site`, href: pageOf(a) },
         ]} />
+        <When a={a} file={file} today={today} />
       </VStack>
       <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
         <Fold value="who" icon={Users} title="Who it is for" hint={fit("Who it is for", whoOf(a))}>

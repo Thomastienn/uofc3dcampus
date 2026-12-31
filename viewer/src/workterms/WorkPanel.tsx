@@ -73,7 +73,7 @@ function ProgramRow({ p, file, today, onLeave }: { p: WorkProgram; file: File; t
   const isFirst = p === file.programs[0];
   const { icon, hue } = FACULTIES.find((f) => f.label === p.who || p.name.startsWith(f.label)) ?? WORK;
   const windows = p.when.flatMap(({ text }) => { const window = windowOf(text); return window ? { window, say: whenShort(text) } : []; });
-  return <Row title={p.name} icon={<Disc icon={icon} hue={hue} />} line={windows.length > 0 && <YearStrip windows={windows} today={today} hue={WORK.hue} isFirst={isFirst} />}><Program p={p} file={file} onLeave={onLeave} /></Row>;
+  return <Row title={p.name} icon={<Disc icon={icon} hue={hue} />} line={windows.length > 0 && <YearStrip windows={windows} today={today} isFirst={isFirst} />}><Program p={p} file={file} onLeave={onLeave} /></Row>;
 }
 
 /** What App holds of the list, for Back from an office on the map. work: the program open, "" for none. */

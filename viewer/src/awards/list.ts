@@ -95,16 +95,18 @@ export function applicationOf(a: Award, all: Application[]): Application | undef
 /** What stands for a day to apply by where nobody applies, in the page's own terms. */
 export const noForm = (a: Award) => (/nominat/i.test(a.apply ?? "") ? "By nomination" : /no application/i.test(a.apply ?? "") ? "No application needed" : undefined);
 
+/** A printed day as the app writes one: "Sept. 30" as "Sep 30", "March 1" as "Mar 1". */
+const short = (say: string) => say.replace(/^([A-Z][a-z]{2})[a-z]*\.?/, "$1");
 /** The days a text names, as printed and as those of any year: "Oct. 1", "10-01". */
 const daysIn = (text = "") => (text.match(/[A-Z][a-z]+\.? \d+/g) ?? []).flatMap((say) => { const day = monthDay(say); return day ? { say, day } : []; });
-/** The days an application takes, every year. open, last: the first and the last as printed; more: what else is printed of the last, "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement". */
+/** The days an application takes, every year. open, last: the first and the last; more: what else is printed of the last, "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement". */
 export function daysOf({ open, close = "" }: Application): { window: Window; open: string; last: string; more: string } | undefined {
   const [first] = daysIn(open), after = (day: string) => `${day < first.day ? 1 : 0}${day}`;
   // of two last days the later one ends it, which in a window over New Year is the one in January
   const last = first && daysIn(close).sort((a, b) => after(a.day).localeCompare(after(b.day))).at(-1);
   if (!last) return;
   const more = close.startsWith(last.say) ? close.slice(last.say.length).trim() : close;
-  return { window: { from: first.day, to: last.day }, open: first.say, last: last.say, more: more.replace(/^[a-z]/, (c) => c.toUpperCase()) };
+  return { window: { from: first.day, to: last.day }, open: short(first.say), last: short(last.say), more: more.replace(/^[a-z]/, (c) => c.toUpperCase()) };
 }
 export const windowOf = (x: Application): Window | undefined => daysOf(x)?.window;
 
@@ -126,7 +128,7 @@ export function closing(a: Award, all: Application[], today: string): { say?: st
   const last = lastDay(a, all, today), state = isPast(a, today) ? "past" : last && nearText(last, today) ? "soon" : undefined;
   if (a.closes) return { say: `${state === "past" ? "Closed" : "Closes"} ${whenText({ from: a.closes })}${a.closes.slice(0, 4) === today.slice(0, 4) ? "" : `, ${a.closes.slice(0, 4)}`}`, state };
   // "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement", "Oct. 30 - Fall Selection Jan. 30 - Winter Selection": the card has it whole
-  const close = applicationOf(a, all)?.close ?? "", days = daysIn(close).map((d) => d.say), each = /; | - /.test(close);
+  const close = applicationOf(a, all)?.close ?? "", days = daysIn(close).map((d) => short(d.say)), each = /; | - /.test(close);
   return { say: days.length ? `Closes ${each ? days.join(" or ") : days[0]}${!each && days.length > 1 ? ", earlier for some" : /earlier/.test(close) ? " or sooner" : ""}` : noForm(a), state };
 }
 /** Who can get it, by the page's own filters, and only what they narrow: "Law", "2nd, 3rd year", "domestic". */

@@ -1,4 +1,4 @@
-/* the twelve months ahead (YearStrip.tsx): a cell each, the days to apply in filled, today as on the term's bar */
+/* the twelve months ahead (YearStrip.tsx): a cell each, the days to apply in filled in the green of "open", today as on the term's bar */
 .year-strip,
 .year-bar,
 .year-names {
@@ -15,7 +15,7 @@
   position: absolute;
   inset-block: 0;
   border-radius: var(--radius-inner);
-  background: var(--year-fill);
+  background: color-mix(in oklab, var(--color-icon-green) 62%, var(--color-background-green));
 }
 /* only the last day is given: a flag at it, no length */
 .year-bar i[data-point] {

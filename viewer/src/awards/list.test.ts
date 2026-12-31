@@ -80,13 +80,13 @@ test("an award the calendar has a row for by name goes with that row, whatever i
 
 const form = (open: string | undefined, close: string | undefined, name = "Law Awards"): Application => ({ who: "", name, open, close });
 test("an application's days are a window of any year, which the later of two last days ends", () => {
-  assert.deepEqual(daysOf(form("Oct. 1", "March 1")), { window: { from: "10-01", to: "03-01" }, open: "Oct. 1", last: "March 1", more: "" });
+  assert.deepEqual(daysOf(form("Oct. 1", "March 1")), { window: { from: "10-01", to: "03-01" }, open: "Oct 1", last: "Mar 1", more: "" });
   const days = (open: string, close: string) => { const { window, last, more } = daysOf(form(open, close))!; return [`${window.from} ${window.to}`, last, more]; };
-  assert.deepEqual(days("July 1", "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement"), ["07-01 01-15", "Jan. 15", "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement"]);
-  assert.deepEqual(days("Oct. 1", "Oct. 30 - Fall Selection Jan. 30 - Winter Selection"), ["10-01 01-30", "Jan. 30", "Oct. 30 - Fall Selection Jan. 30 - Winter Selection"]);
+  assert.deepEqual(days("July 1", "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement"), ["07-01 01-15", "Jan 15", "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement"]);
+  assert.deepEqual(days("Oct. 1", "Oct. 30 - Fall Selection Jan. 30 - Winter Selection"), ["10-01 01-30", "Jan 30", "Oct. 30 - Fall Selection Jan. 30 - Winter Selection"]);
   assert.deepEqual(days("Dec. 1", "May 1 Entering JD students must apply for awards by Apr. 1 to be considered"), ["12-01 05-01", "May 1", "Entering JD students must apply for awards by Apr. 1 to be considered"]);
-  assert.deepEqual(days("Oct. 1", "April 30 or until funds are exhausted, whichever earlier"), ["10-01 04-30", "April 30", "Or until funds are exhausted, whichever earlier"]);
-  assert.deepEqual(days("Sept. 1 Apply by completing the online application form .", "Aug. 31"), ["09-01 08-31", "Aug. 31", ""]);
+  assert.deepEqual(days("Oct. 1", "April 30 or until funds are exhausted, whichever earlier"), ["10-01 04-30", "Apr 30", "Or until funds are exhausted, whichever earlier"]);
+  assert.deepEqual(days("Sept. 1 Apply by completing the online application form .", "Aug. 31"), ["09-01 08-31", "Aug 31", ""]);
   assert.deepEqual([windowOf(form(undefined, "Dec. 1")), windowOf(form("Oct. 1", undefined)), windowOf(form("Oct. 1", "To be set"))], [undefined, undefined, undefined]);
 });
 test("one can apply for an award until its own last day, or while the application that covers it is open", () => {
@@ -102,15 +102,15 @@ test("a link keeps Open now with the filters, and nothing else it does not know"
   assert.deepEqual([readPicked("Arts,1st,Open now"), readPicked("Open now"), readPicked("Nope,1st"), readPicked()], [{ faculties: "Arts", years: "1st", open: true }, { open: true }, { years: "1st" }, {}]);
   assert.equal(pickedText({ open: false }), "");
 });
-test("a row says when an award closes, a day of its own by how near it is and a printed one as it is", () => {
+test("a row says when an award closes, a day of its own with its weekday and a printed one without", () => {
   const say = (a: Partial<Award>, close?: string) => closing({ id: "x", name: "x", value: "", ...a }, close ? [{ who: "", name: "Law Awards", close }] : [], TODAY);
   assert.deepEqual(say({ closes: "2026-12-30" }), { say: "Closes Wed, Dec 30", state: "soon" });
   assert.deepEqual(say({ closes: "2027-04-05" }), { say: "Closes Mon, Apr 5, 2027", state: undefined });
   assert.deepEqual(say({ closes: "2024-04-07" }), { say: "Closed Sun, Apr 7, 2024", state: "past" });
-  assert.equal(say({ apply: "Law Awards" }, "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement").say, "Closes Sept. 30 or Jan. 15");
-  assert.equal(say({ apply: "Law Awards" }, "Oct. 30 - Fall Selection Jan. 30 - Winter Selection").say, "Closes Oct. 30 or Jan. 30");
+  assert.equal(say({ apply: "Law Awards" }, "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement").say, "Closes Sep 30 or Jan 15");
+  assert.equal(say({ apply: "Law Awards" }, "Oct. 30 - Fall Selection Jan. 30 - Winter Selection").say, "Closes Oct 30 or Jan 30");
   assert.equal(say({ apply: "Law Awards" }, "May 1 Entering JD students must apply for awards by Apr. 1 to be considered").say, "Closes May 1, earlier for some");
-  assert.equal(say({ apply: "Law Awards" }, "April 30 or until funds are exhausted, whichever earlier").say, "Closes April 30 or sooner");
+  assert.equal(say({ apply: "Law Awards" }, "April 30 or until funds are exhausted, whichever earlier").say, "Closes Apr 30 or sooner");
   assert.equal(say({ apply: "Athletic Awards - No application required" }).say, "No application needed");
   assert.equal(say({}).say, undefined);
   const at = (today: string) => closing({ ...awards[0], apply: "Law Awards" }, [form("Dec. 1", "May 1")], today).state;
