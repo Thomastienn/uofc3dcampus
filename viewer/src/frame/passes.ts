@@ -7,8 +7,11 @@ import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { grownU } from "../map/ground/grown/band.ts";
 import { closedRoom } from "./closedRoom.ts";
 import { u as grade } from "../life/light/grade.ts";
+import { wetU } from "../life/nature/ground/wet.ts";
+import { frozenU } from "../life/winter/snow.ts";
 import { CONTRAST, POWER } from "./contrast.ts";
 import { moves, overlays } from "./over.ts";
+import { screenMirror } from "./screenMirror.ts";
 import { SETTLED, shareOf, STEADY, steady } from "./steady.ts";
 
 import { sunTrace } from "./sunTrace.ts";
@@ -152,10 +155,12 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   // GTAO reads depth as a perspective camera's: none on the flat 2D map (camera/flat.ts)
   const shaded = () => able && camera.projectionMatrix.elements[11] === -1;
 
+  /** Something there may mirror the scene. */
+  const waters = () => wetU.lifeSoaked.value > 0 || frozenU.value < 1;
   let drawn = full; // the one the scene last went into
   /** The small copies of a picture are needed. */
   const spotted = () => shaded() && !exact();
-  const steadied = steady(renderer), NONE = new THREE.Vector2();
+  const steadied = steady(renderer), mirror = screenMirror(renderer), NONE = new THREE.Vector2();
   /** The scene into f's shot (apart: but for what is drawn over it), and its AO unless off or it still holds (also between f and the other one, so no switch shows in it),
    *  by a camera shifted by so many of its pixels. */
   function draw(f: typeof full, withAo: boolean, apart = withAo, shift = NONE) {
@@ -208,7 +213,10 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     const f = fewer ? plainSoft : plain, shift = steadied.next();
     grownU.grownTurn.value = (grownU.grownTurn.value + 0.618034) % 1;
     draw(f, true, true, shift);
-    lay(steadied.add(f.shot, f.depthRT.depthTexture!, f.restRT.depthTexture!, shift, camera, ao.gtaoMap, shade(), news), 0, true, f.shot.texture);
+    const picture = steadied.add(f.shot, f.depthRT.depthTexture!, f.restRT.depthTexture!, shift, camera, ao.gtaoMap, shade(), news);
+    if (inside || !waters()) mirror.forget();
+    else mirror.keep(picture, f.shot.depthTexture!, f.shot.width, f.shot.height, camera);
+    lay(picture, 0, true, f.shot.texture);
   }
   /** map to the canvas, under the AO by shade; apart: with more contrast (against around), and what was drawn apart over it. */
   function lay(map: THREE.Texture, shade: number, apart: boolean, around = map) {
@@ -227,6 +235,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
       const withAo = on && shaded(), f = fewer ? soft : full;
       if (STEADY && withAo) return step(fewer, news);
       steadied.reset(false);
+      mirror.forget();
       if (withAo || fewer) return draw(f, withAo), lay(f.shot.texture, withAo ? shade() : 0, withAo);
       if (renderer.shadowMap.needsUpdate) aoDirty = true;
       renderer.setRenderTarget(null);

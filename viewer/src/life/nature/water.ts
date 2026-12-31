@@ -38,6 +38,8 @@ export function water(st: Stage) {
           sky *= 0.9 + 1.4 * sky * sky; // the screen's colours as light (light/windows/mirror.ts cfSkyAt)
           float line = 0.1 + 0.2 * lifeN(vec2(atan(r.x, r.z) * 0.6, 0.3)).g;
           sky = mix(vec3(0.075, 0.085, 0.06) * cfPaneSky, sky, smoothstep(line - 0.09, line + 0.12, abs(r.y)));
+          vec4 seen = cfScreenSeen(vLifeW, normalize(vec3(r.x, abs(r.y), r.z)), 0.1);
+          sky = mix(sky, seen.rgb, seen.a);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.06) * (1.0 - back), lifeWet);
           totalEmissiveRadiance += lifeWet * back * sky;
         }

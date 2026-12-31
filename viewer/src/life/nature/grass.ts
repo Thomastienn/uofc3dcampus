@@ -252,7 +252,7 @@ export function grass(st: Stage) {
       diffuseColor.rgb = cfSatLit(diffuseColor.rgb);
       #ifdef LIT
       if (lifeSoaked > 0.0) {
-        lifeMirrored = lifeWetted(p, normalize(vLifeW - cameraPosition), slab > 0.5 ? 0.85 : asphalt > 0.5 ? 1.0 : paint > 0.5 ? 0.9 : 0.3, slabLow, lifeFar, lifePx, diffuseColor.rgb, lifeSlope);
+        lifeMirrored = lifeWetted(p, vLifeW, normalize(vLifeW - cameraPosition), slab > 0.5 ? 0.85 : asphalt > 0.5 ? 1.0 : paint > 0.5 ? 0.9 : 0.3, slabLow, lifeFar, lifePx, diffuseColor.rgb, lifeSlope);
       }
       #ifdef LIFE_SNOW
       lifeMirrored *= 1.0 - lifeSnowK, lifeSlope *= 1.0 - lifeSnowK;
