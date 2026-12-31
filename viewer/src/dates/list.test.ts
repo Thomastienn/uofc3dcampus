@@ -94,6 +94,7 @@ test("a term is its classes, breaks and exams, laid end to end, with today on it
   // before it starts it is the next one, with no today on it; past the last there is none
   assert.equal(termParts(A, TODAY)!.at, null);
   assert.equal(termParts(A, "2027-04-28"), null);
-  // Spring prints no last day of classes
-  assert.equal(termParts({ ...A, breaks: [], terms: [{ name: "Spring 2027", classes: ["2027-05-03", null], exams: ["2027-06-18", "2027-06-22"] }] }, "2027-05-03")!.parts[0].to, "2027-06-17");
+  // Spring prints no last day of classes: drawn up to the exams, and none is said
+  const [classes, exams] = termParts({ ...A, breaks: [], terms: [{ name: "Spring 2027", classes: ["2027-05-03", null], exams: ["2027-06-18", "2027-06-22"] }] }, "2027-05-03")!.parts;
+  assert.deepEqual([classes.to, classes.end], [null, exams.start]);
 });

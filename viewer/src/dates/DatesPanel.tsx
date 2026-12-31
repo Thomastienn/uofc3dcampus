@@ -12,7 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Award, CalendarDays, CalendarPlus, CircleDollarSign, ClipboardPen, GraduationCap, Presentation, TreePalm, type LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { loadAcademic } from "../campus/facts/facts";
 import type { AcademicDates } from "../campus/facts/hours/academic";
@@ -35,11 +35,12 @@ const LOOK: Record<Kind, { icon: LucideIcon; hue: Hue }> = {
 /** Months shown before "Show later dates". */
 const MONTHS = 2;
 
-/** The calendars that can follow the dates of a kind, or all; from the card's menu. */
+/** The calendars that can follow the dates of a kind, or all; from the card's menu, so the first of them takes the focus. */
 function FollowCalendar({ kind, label }: { kind: Kind | null; label: string }) {
-  const feed = `webcal://${location.host}/api/dates.ics${kind ? `?kind=${kind}` : ""}`;
+  const feed = `webcal://${location.host}/api/dates.ics${kind ? `?kind=${kind}` : ""}`, card = useRef<HTMLDivElement>(null);
+  useEffect(() => card.current?.querySelector("a")?.focus(), []);
   return (
-    <Card variant="muted" padding={3}>
+    <Card ref={card} variant="muted" padding={3}>
       <List edge="flush" header={<VStack gap={0}><Text weight="semibold">{label}</Text><Text type="supporting">Updates when the university changes a date.</Text></VStack>}>
         <ListItem label="Apple or Outlook" href={feed} />
         <ListItem label="Google Calendar" description="On a computer only" href={`https://calendar.google.com/calendar/render?cid=${encodeURIComponent(feed)}`} target="_blank" rel="noopener noreferrer" />

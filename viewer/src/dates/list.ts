@@ -79,18 +79,18 @@ const NEAR = 14;
 /** leftText of a day in the next two weeks, else "". */
 export const nearText = (day: string, today: string) => (day <= addDays(today, NEAR) ? leftText({ from: day }, today) : "");
 
-/** A part of a term, its place along it from 0 to 1. */
-export interface TermPart { kind: "classes" | "break" | "exams"; from: string; to: string; start: number; end: number }
+/** A part of a term, its place along it from 0 to 1. to: null where no last day is printed (the classes of Spring 2027). */
+export interface TermPart { kind: "classes" | "break" | "exams"; from: string; to: string | null; start: number; end: number }
 /** The term `today` is in, or the next one: its classes, breaks and exams, and where along it today is, null before it starts. Null after the last. */
 export function termParts(a: AcademicDates, today: string): { name: string; parts: TermPart[]; at: number | null } | null {
   const t = a.terms.find((x) => x.exams[1] >= today);
   if (!t) return null;
   const { classes: [first, last], exams } = t, whole = daysFrom(first, exams[1]) + 1;
-  const part = (kind: TermPart["kind"], from: string, to: string): TermPart => ({ kind, from, to, start: daysFrom(first, from) / whole, end: (daysFrom(first, to) + 1) / whole });
+  // with no last day it is drawn up to the exams
+  const part = (kind: TermPart["kind"], from: string, to: string | null): TermPart => ({ kind, from, to, start: daysFrom(first, from) / whole, end: (daysFrom(first, to ?? addDays(exams[0], -1)) + 1) / whole });
   return {
     name: t.name,
-    // no last day of classes printed (Spring 2027): they run up to the exams
-    parts: [part("classes", first, last ?? addDays(exams[0], -1)), ...a.breaks.filter((b) => b.from > first && b.from < exams[0]).map((b) => part("break", b.from, b.to ?? b.from)), part("exams", ...exams)],
+    parts: [part("classes", first, last),...a.breaks.filter((b) => b.from > first && b.from < exams[0]).map((b) => part("break", b.from, b.to ?? b.from)), part("exams", ...exams)],
     at: today < first ? null : (daysFrom(first, today) + 0.5) / whole,
   };
 }

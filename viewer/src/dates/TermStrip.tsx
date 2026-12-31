@@ -14,9 +14,9 @@ export function TermStrip({ dates, today }: { dates: AcademicDates; today: strin
   const term = termParts(dates, today);
   if (!term) return null;
   const { name, parts, at } = term, along = (x: number) => `${x * 100}%`;
-  const title = at === null ? `${name}, ${leftText(parts[0], today).toLowerCase()}` : name;
+  const title = at === null ? `${name}, ${leftText({ from: parts[0].from }, today).toLowerCase()}` : name;
   return (
-    <div className="term-strip" role="img" aria-label={`${title}${at === null ? "" : `, today ${day(today)}`}: ${parts.map((p) => `${NAME[p.kind].toLowerCase()} ${day(p.from)} to ${day(p.to)}`).join(", ")}`}>
+    <div className="term-strip" role="img" aria-label={`${title}${at === null ? "" : `, today ${day(today)}`}: ${parts.map((p) => `${NAME[p.kind].toLowerCase()} ${p.to ? `${day(p.from)} to ${day(p.to)}` : `from ${day(p.from)}`}`).join(", ")}`}>
       {/* the name goes to the side today is not on */}
       <div className="term-name" data-side={at !== null && at < 0.45 ? "end" : undefined}>{title}</div>
       <div className="term-bar">
@@ -24,7 +24,7 @@ export function TermStrip({ dates, today }: { dates: AcademicDates; today: strin
         {at !== null && <b data-side={at < 0.06 ? "start" : at > 0.94 ? "end" : undefined} style={{ insetInlineStart: along(at) }}><span>Today</span></b>}
       </div>
       <div className="term-parts">
-        {parts.map((p) => <span key={p.from} data-part={p.kind} style={{ "--mid": along((p.start + p.end) / 2) } as CSSProperties}>{NAME[p.kind]}<br />{p.kind === "classes" ? day(p.from) : days(p.from, p.to)}</span>)}
+        {parts.map((p) => <span key={p.from} data-part={p.kind} style={{ "--mid": along((p.start + p.end) / 2) } as CSSProperties}>{NAME[p.kind]}<br />{p.kind === "classes" || !p.to ? day(p.from) : days(p.from, p.to)}</span>)}
       </div>
     </div>
   );
