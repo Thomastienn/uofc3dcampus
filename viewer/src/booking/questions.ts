@@ -6,10 +6,10 @@ export interface Question { name: string; label: string; kind: "text" | "textare
 /** Answers by field name; never kept or logged, as they can hold a student number. */
 export type Answers = Record<string, string[]>;
 
-/** A tick's words and the page they name, if any: the address would not fit a phone's line, and a label's text cannot be a link. */
+/** A tick's words, without "By checking this box,", and the page they name, if any: the address would not fit a phone's line, and a label's text cannot be a link. */
 export function tickText(label: string): { text: string; page?: string } {
-  const page = label.match(/https:\/\/[^\s),]*[^\s),.?]/)?.[0];
-  return page ? { text: label.replace(page, "the page below"), page } : { text: label };
+  const text = label.replace(/^by checking (the|this) box,\s*/i, ""), page = text.match(/https:\/\/[^\s),]*[^\s),.?]/)?.[0];
+  return page ? { text: text.replace(page, "the page below"), page } : { text };
 }
 
 /** Whether the library would send this answer back: missing, too long, or not one it offers. */

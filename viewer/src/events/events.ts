@@ -94,7 +94,7 @@ export function timeText(e: CampusEvent, now: number): string {
 /** Words that ask for events as such, and for when; with no other word they list every event. */
 const ASK = new Set(["event", "events", "happening", "happenings"]), NOW = new Set(["now"]), TODAY = new Set(["today", "tonight"]);
 const FILL = new Set(["what", "whats", "s", "is", "on", "at", "in", "the", "near", "club", "clubs", "campus"]);
-/** Rows listed when a search asks for events and says no more, as What's on has them all, and under a search that did not ask for them. */
+/** Rows listed when a search asks for events and says no more, as the Events card has them all, and under a search that did not ask for them. */
 const MOST = 50, FEW = 3;
 
 /** Priced free, or with the word in its own title or categories ("Film night – Free"); most feeds give no price, so

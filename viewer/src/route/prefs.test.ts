@@ -73,8 +73,8 @@ test("weather lean: Best down to 0 °C and up to 27 °C, then ECCC's wind chill 
 
 test("weatherSay and icy: says what the weather did, nothing on a mild dry day", () => {
   assert.equal(weatherSay({ feels: 15, falling: null, icy: false }), "");
-  assert.equal(weatherSay({ feels: -31.4, falling: null, icy: false }), "Feels like -31°: stays inside up to 3.3× longer"); // 0.57 snapped to 0.55
-  assert.equal(weatherSay({ feels: 2, falling: "snow", icy: true }), "Feels like 2°, snow falling: stays inside up to 1.4× longer · Avoids icy outdoor steps");
+  assert.equal(weatherSay({ feels: -31.4, falling: null, icy: false }), "Because it feels like -31°");
+  assert.equal(weatherSay({ feels: 2, falling: "snow", icy: true }), "Because it feels like 2° with snow falling · Avoids icy outdoor steps");
   assert.equal(weatherSay({ feels: -31.4, falling: null, icy: true }, "hand"), "Avoids icy outdoor steps");
   assert.equal(weatherSay({ feels: -31.4, falling: null, icy: true }, "fastest"), "Icy paths: walking outside counted 1.2× slower");
   assert.equal(weatherSay({ feels: -31.4, falling: null, icy: false }, "fastest"), ""); // Fastest ignores the cold

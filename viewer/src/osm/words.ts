@@ -1,5 +1,6 @@
 // An OpenStreetMap element in words: what it is, from its tags alone, and a row for every tag. A tag this file does not know
 // still shows, by its raw key. Pure.
+import type { PoiRef } from "../ui/store.ts";
 import type { OsmElement } from "./elements.ts";
 
 type Tags = Record<string, string>;
@@ -43,27 +44,32 @@ const SAY: Tags = {
 /** Values that say only yes or no to a question ("emergency=no": no emergency vehicles), not what the thing is. */
 const ACCESS = new Set(["no", "designated", "private", "permissive", "destination"]);
 
+const telling = (t: Tags) => KINDS.find(([k]) => t[k] !== undefined && (SAY[`${k}=${t[k]}`] || !(ACCESS.has(t[k]) || (k === "emergency" && t[k] === "yes"))));
+/** The tag that says what an element is, "highway=footway": else its first. */
+export const says = (t: Tags) => {
+  const k = telling(t)?.[0] ?? Object.keys(t)[0];
+  return `${k}=${t[k]}`;
+};
+const PLACES: [RegExp, PoiRef["kind"]][] = [
+  [/=cafe$/, "cafe"], [/=(fast_food|restaurant|pub|bar|food_court)$/, "food"], [/=vending_machine$/, "vending"], [/=(atm|bank)$/, "atm"], [/=drinking_water$/, "water"],
+  [/=(bench|picnic_table)$/, "bench"], [/bicycle|=cycleway$/, "bike"], [/=parking/, "lot"], [/=bus_stop$/, "stop"], [/^railway=/, "station"], [/=elevator$/, "elevator"],
+  [/^shop=/, "shop"], [/=artwork$|^historic=/, "art"], [/^leisure=(pitch|track|sports_centre|fitness)/, "sport"], [/^emergency=/, "emergency"], [/^entrance=/, "entrance"], [/^door=/, "door"],
+  [/^(natural|landuse|leisure|waterway)=/, "outdoor"],
+];
+/** The kind of the app's own map place that it is, whose icon it takes. */
+export const mapPlace = (t: Tags) => PLACES.find(([is]) => is.test(says(t)))?.[1];
 /** What it is, in plain words: the tags' own claim, nothing added. */
 export function kind(t: Tags): string {
-  for (const [k, say] of KINDS) {
-    const v = t[k];
-    if (v === undefined) continue;
-    if (SAY[`${k}=${v}`]) return SAY[`${k}=${v}`];
-    if (ACCESS.has(v) || (k === "emergency" && v === "yes")) continue;
-    return cap(plain(v === "yes" ? k : say ? say(v, t) : v));
-  }
-  const [[k, v]] = Object.entries(t);
-  return `${k}=${v}`;
+  const [k, say] = telling(t) ?? [], tag = says(t), v = k && t[k];
+  return SAY[tag] ?? (k && v ? cap(plain(v === "yes" ? k : say ? say(v, t) : v)) : tag);
 }
 
 /** Its name, else its number, else what it is. */
 export const title = (t: Tags) => t.name ?? (t.ref ? `${kind(t)} ${t.ref}` : kind(t));
 
-/** One line to tell it from its neighbours in a list. */
-export function brief({ tags: t }: OsmElement) {
-  const n = Object.keys(t).length;
-  return [t.name && (t.ref ? `${kind(t)} ${plain(t.ref)}` : kind(t)), t.level !== undefined && `Level ${plain(t.level)}`, t.operator && !t.name && t.operator, `${n} tag${n > 1 ? "s" : ""}`].filter(Boolean).join(" · ");
-}
+/** One line to tell it from its neighbours in a list; "" where the tags have no more to say. */
+export const brief = ({ tags: t }: OsmElement) =>
+  [t.name && (t.ref ? `${kind(t)} ${plain(t.ref)}` : kind(t)), t.level !== undefined && `Level ${plain(t.level)}`, t.operator && !t.name && t.operator].filter(Boolean).join(" · ");
 
 const LABELS: Tags = {
   name: "Name", old_name: "Old name", alt_name: "Other name", short_name: "Short name", official_name: "Official name", ref: "Number", "level:ref": "Floor name", level: "Level",

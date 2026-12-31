@@ -3,11 +3,12 @@
 // time meanwhile (live.ts, busyLayer.ts). The search field finds any course, so
 // the panel lists no more than those. Tried and dropped, as too much at a glance: a chart of classes starting and ending,
 // a list of stretches, day and term pickers, and every class on at a time.
+import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Gauge, Info } from "lucide-react";
+import { Gauge, Info, Presentation } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { cardQuery } from "../../camera/cardLink";
 import { loadAcademic } from "../../campus/facts/facts";
@@ -16,7 +17,7 @@ import { campusClock, campusIso } from "../../campus/facts/hours/hours";
 import { sceneDate } from "../../life/clock";
 import { Fold } from "../../ui/card/Fold";
 import { Guess } from "../../ui/card/Guess";
-import { Header } from "../../ui/Header";
+import { Header, size } from "../../ui/Header";
 import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "../courses";
 import { guessWhy, loadBusy, shows, type Busy } from "./busy";
 import { COLORS, DayChart, OtherDay, useMinute } from "./DayChart";
@@ -61,11 +62,11 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
   const title = (x: Section) => ix?.subjects[x.subject]?.find(([num]) => num === x.number)?.[1] ?? "";
   return (
     <VStack gap={5}>
-      <Header title={!peak ? `No classes ${isToday ? "today" : "that day"}` : isToday && (!time || s === now) ? outlook(slots.map((x) => level(x.students, top)), half - OPENS) : s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
-        sub={`${why && `${why}. `}${isToday ? "Today: " : ""}${dayName(date)}`} share={cardQuery({ card: "list", id: "busy", kind: timeText(time) })} onClose={onClose} />
+      <Header title={!peak ? `No classes ${isToday ? "today" : "that day"}` : isToday && (!time || s === now) ? outlook(slots.map((x) => level(x.students, top)), half - OPENS) : level(peak, top) === "Quiet" ? "Quiet all day" : s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
+        sub={`${why.split(", ")[0] || "Whole campus"} · ${dayName(date)}`} share={cardQuery({ card: "list", id: "busy", kind: timeText(time) })} onClose={onClose} />
       <VStack gap={3} data-peek="open">
         <DayChart bars={slots.map((x) => ({ share: x.students / (top || 1), level: level(x.students, top) }))} i={i} now={now ? slots.indexOf(now) : -1}
-          value={`${n(s.students)} students`} text={`${n(s.students)} students, ${is}`} onPick={(slot) => busy.pick({ date, slot })} />
+          value={`${n(s.students)} students${isToday && !now && !time && peak ? ` at ${clock(s.slot)}` : ""}`} text={`${n(s.students)} students, ${is}`} onPick={(slot) => busy.pick({ date, slot })} />
         <HStack gap={2} vAlign="center" wrap="wrap">
           <Guess icon={Gauge} what="Quiet, steady and busy are our estimate" why="The student numbers are from the class search. Where quiet ends and busy starts is ours. On the map, each building and hall is guessed against its own busiest time.">
             <span className="pulse-keys" style={COLORS}>{LEVELS.map((x) => <span key={x}><i className="pulse-key" data-level={x} /><Text type="supporting">{x}</Text></span>)}</span>
@@ -73,23 +74,26 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
           <OtherDay file={guess?.term === file.term ? guess : null} dates={dates} next={next} today={today} />
         </HStack>
       </VStack>
-      {s.on.length > 0 && (
-        <List edge="flush" header={<Text weight="semibold">{`Biggest classes at ${clock(s.slot)}`}</Text>}>
-          {s.on.slice(0, 3).map((x) => (
-            <ListItem key={x.classNbr} label={`${x.subject} ${x.number}`} endContent={<Text color="secondary" hasTabularNumbers>{x.enrolled == null ? "Not given" : `${n(x.enrolled)} students`}</Text>}
-              onClick={() => onCourse({ subject: x.subject, number: x.number, title: title(x) })} />
-          ))}
-        </List>
-      )}
-      <Fold defaultIsOpen={false} icon={Info} hue="cyan" title="About these numbers" hint="Students enrolled, not people seen">
-        <VStack gap={2} paddingBlock={2}>
-          <Text type="supporting">{`Students enrolled, not people seen. Read ${day(campusIso(new Date(file.to)).slice(0, 10))}.`}</Text>
-          <Text type="supporting">Quiet, steady and busy are our estimate.</Text>
-          {guess && <Text type="supporting">{`The map shows buildings and halls at the same time, each against its own busiest. ${guessWhy(guess)}`}</Text>}
-          <Text type="supporting">{`Left out: online classes, classes with no set time${file.gone.length ? `, ${file.gone.length} no longer in the class search` : ""}${unknown ? `, ${unknown} with no number given` : ""}${file.subjects < file.subjectsOf ? `, ${file.subjectsOf - file.subjects} subjects not read yet` : ""}.`}</Text>
-          <Text type="supporting">{dates && academicDay(dates, date).kind !== "unknown" ? `Holidays and term breaks are the Registrar’s, read ${day(dates.fetched)}.` : "Holidays and term breaks are not known for this day, so it shows as a normal one."}</Text>
-        </VStack>
-      </Fold>
+      <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+        {s.on.length > 0 && (
+          <Fold value="classes" icon={Presentation} title={`Biggest classes at ${clock(s.slot)}`} hint={`${s.on[0].subject} ${s.on[0].number}`}>
+            <List edge="flush">
+              {s.on.slice(0, 3).map((x) => (
+                <ListItem key={x.classNbr} label={`${x.subject} ${x.number}`} endContent={<Text color="secondary" hasTabularNumbers>{x.enrolled == null ? "Not given" : `${n(x.enrolled)} students`}</Text>}
+                  onClick={() => onCourse({ subject: x.subject, number: x.number, title: title(x) })} />
+              ))}
+            </List>
+          </Fold>
+        )}
+        <Fold value="about" icon={Info} title="About these numbers">
+          <VStack gap={2} paddingBlock={2}>
+            <Text type="supporting">{`Students enrolled, not people seen. Read ${day(campusIso(new Date(file.to)).slice(0, 10))}.`}</Text>
+            {guess && <Text type="supporting">{`The map shows buildings and halls at the same time, each against its own busiest. ${guessWhy(guess)}`}</Text>}
+            <Text type="supporting">{`Left out: online classes, classes with no set time${file.gone.length ? `, ${file.gone.length} no longer in the class search` : ""}${unknown ? `, ${unknown} with no number given` : ""}${file.subjects < file.subjectsOf ? `, ${file.subjectsOf - file.subjects} subjects not read yet` : ""}.`}</Text>
+            <Text type="supporting">{dates && academicDay(dates, date).kind !== "unknown" ? `${why && `${dayName(date)}: ${why}. `}Holidays and term breaks are the Registrar’s, read ${day(dates.fetched)}.` : "Holidays and term breaks are not known for this day, so it shows as a normal one."}</Text>
+          </VStack>
+        </Fold>
+      </CollapsibleGroup>
     </VStack>
   );
 }

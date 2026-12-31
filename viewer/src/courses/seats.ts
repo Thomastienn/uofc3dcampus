@@ -30,22 +30,19 @@ export const waitsGone = (read: string, cleared: string | undefined, today: stri
 
 /** The day a course's seats were read: one for all its sections, as a subject is read at once. */
 export const seatsRead = (sections: Section[]) => sections.find((s) => s.seats)?.seats!.read;
-/** How old a schedule is, in a sentence. times: the day its times were read, when that is long ago. Seats change within days, so their day always shows. */
+/** How old a schedule is, in a few words. times: the day its times were read, when that is long ago. Seats change within days, so their day always shows. */
 export const asOf = (times: string | undefined, seats: string | undefined) =>
-  !times && !seats ? ""
-    : `${!seats ? `Times and seats from ${day(times!)}` : `${times ? `Times from ${day(times)}, seats` : "Seats"} and waitlists from ${day(seats)}`}; they may have changed. `;
+  !times && !seats ? "" : !seats ? `Times and seats as of ${day(times!)}` : `${times ? `Times as of ${day(times)}, seats` : "Seats as of"} ${day(seats)}`;
 
-const count =(n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
-/** The lines under a section's times: seats left and how many wait, then each reservation in force on `today`. */
-export function seatLines(s: Seats, cleared: string | undefined, today: string): string[] {
-  const { status, left, waiting, waitCapacity: room } = s;
-  // a full or closed class can list a free seat (it goes to those waiting), which would read as one to take
-  const free = status === "Open" && left ? `${count(left, "seat")} left` : "";
+const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
+/** What stands at the end of an open section's row; "" for any other: a full or closed class can list a free seat (it goes to
+ *  those waiting), which would read as one to take. */
+export const seatsFree = ({ status, left }: Seats) => (status === "Open" && left ? `${count(left, "seat")} left` : "");
+/** How many wait for a section, "" where that says nothing. */
+export const waitLine = ({ status, waiting, waitCapacity: room, read }: Seats, cleared: string | undefined, today: string) =>
   // more can wait than the list now holds, so "of" only while it fits; an empty list matters only once the class is full
-  const queue = waiting == null || waitsGone(s.read, cleared, today) || !(waiting || (room && status !== "Open")) ? ""
+  waiting == null || waitsGone(read, cleared, today) || !(waiting || (room && status !== "Open")) ? ""
     : room && waiting <= room ? `${waiting} of ${room} waiting` : `${waiting} waiting`;
-  return [
-    [free, queue].filter(Boolean).join(" · "),
-    ...(s.reserved ?? []).filter((r) => r.from <= today && today <= r.to).map((r) => `${count(r.seats, "seat")} reserved until ${day(r.to)}: ${r.description}`),
-  ].filter(Boolean);
-}
+/** Each reservation in force on `today`. */
+export const reservedLines = (s: Seats, today: string) =>
+  (s.reserved ?? []).filter((r) => r.from <= today && today <= r.to).map((r) => `${count(r.seats, "seat")} reserved until ${day(r.to)}: ${r.description}`);

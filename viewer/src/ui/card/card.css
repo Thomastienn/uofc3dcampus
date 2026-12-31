@@ -11,15 +11,52 @@
   width: 3rem;
   height: 3rem;
 }
-/* a Fold's or Status's line keeps to the card's width, so a long hint is cut and the arrow stays in view */
-.astryx-collapsible-trigger:has(.ui-disc) {
+/* a Fold's or Status's line keeps to the card's width, so the arrow stays in view */
+.astryx-collapsible-trigger:has(.ui-disc, .ui-fold) {
   gap: var(--spacing-2);
 }
-.astryx-collapsible-trigger > span:has(.ui-disc) {
+.astryx-collapsible-trigger > span:has(.ui-disc, .ui-fold) {
   min-width: 0;
 }
+.ui-fold-icon {
+  flex: none;
+  color: var(--color-icon-secondary);
+}
+/* the hint under its title, where a large text size leaves no room beside it */
+.ui-fold-line {
+  row-gap: 0;
+}
+/* a small chart beside the answer's words */
+.ui-fold-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.ui-fold-sub {
+  padding-inline-start: 2rem; /* under the title, past the icon */
+}
+/* a Fact's line, as high as the Folds it stands among (their CollapsibleGroup's density) and divided from them alike */
+.ui-fact {
+  padding-block: var(--spacing-2);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+.ui-fact:first-child {
+  border-block-start: 0;
+}
+/* the room a Fold's arrow takes, so all the answers of a card end in one column */
+.ui-fact > .ui-fold {
+  padding-inline-end: calc(var(--font-size-lg) + var(--spacing-2));
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .ui-fact {
+    padding-block: var(--spacing-3);
+  }
+}
 .overlay .ui-actions {
+  container-type: inline-size;
+  flex-wrap: wrap;
   gap: 0;
+  align-items: flex-start;
 }
 /* the whole column takes the tap: its circle, its word and the room beside them */
 .overlay .ui-action {
@@ -29,11 +66,26 @@
   height: auto;
   padding: var(--spacing-1) 0;
   background: none;
-  font-size: var(--font-size-sm);
+  font-size: min(var(--font-size-sm), 4.1cqi); /* "Directions" whole where five share a 360 px phone */
+  line-height: 1.25;
+}
+/* three to a row on a smaller phone or with large text, where five circles would touch */
+@container (width < 20rem) {
+  .overlay .ui-action {
+    flex: 0 0 33.33%;
+    max-width: none;
+    font-size: var(--font-size-sm);
+  }
 }
 .ui-action > span:has(.ui-action-icon) {
   flex-direction: column;
   gap: var(--spacing-1);
+  min-width: 0;
+}
+/* the word takes a second line where the type is large */
+.ui-action span:has(> .ui-action-icon) + span {
+  max-width: 100%;
+  white-space: normal;
 }
 /* Astryx keeps an icon's slot at the icon's size: here it holds the circle */
 .ui-action span:has(> .ui-action-icon) {
@@ -54,6 +106,13 @@
 .ui-action[data-main] .ui-action-icon {
   background: var(--color-accent);
   color: var(--color-on-accent);
+}
+/* its disc and its words in line with the icons and words of the lines under it */
+.ui-status-line[data-tone="success"] .ui-disc,
+.ui-status-line[data-tone="neutral"] .ui-disc {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-inline: -0.25rem;
 }
 /* open or closed (Status): the word in its colour; closed and closing soon also fill the line, not the week under it.
    On the fill, which is the disc's own tint, the disc is card-coloured and the word takes the icon's darker red */
@@ -78,6 +137,23 @@
   padding: var(--spacing-2);
   border-radius: var(--radius-container);
   background: var(--ui-status-fill);
+}
+/* Taps: no fill, as these are not to be pressed here */
+.ui-taps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-taps > li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.ui-taps svg {
+  flex: none;
 }
 /* Guess: dashes round or under the words we worked out, the map's own sign for what is not surveyed. The same line on every guess, and on nothing else. */
 .ui-guess {

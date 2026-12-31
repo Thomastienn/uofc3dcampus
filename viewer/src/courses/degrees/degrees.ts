@@ -22,8 +22,8 @@ export const KINDS = [
   { id: "specialization", label: "Specializations", says: ["specialization", "specializations"] },
 ] as const;
 export type Kind = (typeof KINDS)[number]["id"];
-/** kind: null for a plan the calendar gives without naming its program. */
-export interface Program { code: string; kind: Kind | null; name: string; effective: string; url: string; plans: Plan[]; guides: Guide[] }
+/** kind: null for a plan the calendar gives without naming its program. departments: the calendar's codes of the faculties and departments that give it. */
+export interface Program { code: string; kind: Kind | null; name: string; departments: string[]; effective: string; url: string; plans: Plan[]; guides: Guide[] }
 export type Sets = Record<string, { name: string; courses: string[] }>;
 export interface ProgramsFile { fetched: string; credits: { what: string; source: string; url: string }[]; programs: Program[]; sets: Sets }
 
@@ -70,11 +70,51 @@ export function findDegrees(programs: Program[], q: string): { hits: Program[]; 
 }
 const order = (p: Program) => KINDS.findIndex((k) => k.id === p.kind);
 
-/** The programs of one kind, or all, that have each of q's words in their name, by field. */
+/** The programs of one kind, or all, that have each of q's words in their name. */
 export function listPrograms(programs: Program[], kind: Kind | null, q: string): Program[] {
   const ts = words(q);
-  return programs.filter((p) => (!kind || p.kind === kind) && ts.every((t) => words(p.name).some((w) => w.startsWith(t))))
-    .map((p) => ({ p, field: titleOf(p.name).field })).sort((a, b) => a.field.localeCompare(b.field) || order(a.p) - order(b.p)).map((x) => x.p);
+  return programs.filter((p) => (!kind || p.kind === kind) && ts.every((t) => words(p.name).some((w) => w.startsWith(t))));
+}
+
+/** "Bachelor of Education (BEd) Four-Year - Elementary Science - On-Campus Pathway": what is taught stands in the middle. */
+const PATHWAY = /^.+? \((\w+)\) (.+?) - (.+) - (.+) Pathway$/;
+/** "Biostatistics Interdisciplinary Specialization": the credential comes last. */
+const LAST = /^(.+?) (Interdisciplinary Specialization|(?:Post-Bachelor's )?Certificate)$/;
+/** A program's row in the list, and in a few words what it is there: "Computer Science", "BSc Honours". A name with no field is split at its letters: "Master of Laws", "LLM Thesis-based". */
+function placeOf({ name, kind }: Program): { field: string; as: string } {
+  const way = PATHWAY.exec(name), last = LAST.exec(name), { field, credential } = titleOf(name), as = (credential ?? name).replace(/^.+? \(([A-Za-z/]+)\),?/, "$1");
+  if (way) return { field: way[3].replace(/[()]/g, ""), as: `${way[1]} ${way[2]} ${way[4]}` };
+  if (credential) return { field, as };
+  if (last) return { field: last[1], as: last[2] };
+  return as !== name ? { field: name.slice(0, name.indexOf(" (")), as } : { field, as: KINDS.find((k) => k.id === kind)?.label ?? "Program" };
+}
+/** A way to take a field: "BSc Honours". */
+export interface Way { as: string; program: Program }
+/** The programs by field, A to Z, each field once with every way to take it, from bachelor's to doctoral. */
+export function byField(programs: Program[]): { field: string; ways: Way[] }[] {
+  const by = new Map<string, Way[]>();
+  for (const program of programs) { const { field, as } = placeOf(program); by.set(field, [...(by.get(field) ?? []), { as, program }]); }
+  const named = (w: Way, _: number, all: Way[]) => (all.some((x) => x !== w && x.as === w.as) ? { ...w, as: `${w.as}, ${w.program.code}` } : w); // the calendar has two of one name
+  return [...by].map(([field, ways]) => ({ field, ways: ways.sort((a, b) => order(a.program) - order(b.program) || a.as.localeCompare(b.as)).map(named) })).sort((a, b) => a.field.localeCompare(b.field));
+}
+/** What a field's row says of year-by-year plans: "Year by year" where each bachelor's has one, as few others do, else which have: "Year by year: BSc". A line of it ends only after a comma. */
+export function planSay(ways: Way[]): string {
+  const has = ways.filter((w) => w.program.plans.length), degrees = ways.filter((w) => w.program.kind === "degree");
+  return !has.length ? "" : (degrees.length ? degrees : ways).every((w) => has.includes(w)) ? "Year by year" : `Year by year:\u00a0${has.map((w) => w.as.replaceAll(" ", "\u00a0")).join(", ")}`;
+}
+
+/** Graduate studies and the university as a whole stand among a program's departments too. */
+const NO_FACULTY = new Set(["GS", "UCALG"]);
+/** Each faculty's programs, by its code. A program is in every faculty it names; one that names departments alone is in the faculty that stands beside
+ *  them most often in the file. A few name none and are in no faculty. */
+export function byFaculty(programs: Program[], codes: string[]): Map<string, Program[]> {
+  const named = (p: Program) => codes.filter((c) => p.departments.includes(c));
+  const beside = (d: string) => {
+    const all = NO_FACULTY.has(d) ? [] : programs.filter((p) => p.departments.includes(d)).flatMap(named), times = (c: string) => all.filter((x) => x === c).length;
+    return [...all].sort((a, b) => times(b) - times(a)).slice(0, 1);
+  };
+  const of = new Map(programs.map((p) => [p, named(p).length ? named(p) : p.departments.flatMap(beside)]));
+  return new Map(codes.map((c) => [c, programs.filter((p) => of.get(p)!.includes(c))]));
 }
 
 /** What tells a program's plans apart: their names without the words all share. The plan that adds nothing has the degree's own field. */

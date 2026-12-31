@@ -1,6 +1,8 @@
 // What the findings (schema/findings.ts) say of one place, as its card shows it: the headings they go under, each value in words, and
 // the rows for the card's Sources. bake/findings.ts writes the files. Pure, shared by the bake and the app.
 import type { Finding, FindingSource, Method, Spot } from "../../../schema/findings.ts";
+import { fit, fits } from "../campus/facts/hints.ts";
+import { lower } from "../campus/facts/roomFacts.ts";
 import type { FactSource } from "../campus/facts/sources.ts";
 import { pageRead, readOn } from "../campus/facts/sources.ts";
 import { words } from "../map/places/query/match.ts";
@@ -42,9 +44,9 @@ export type FoundModeName = keyof typeof MODE_KEYS;
 
 /** The headings of a card, in order, and the topics under each, in order. A topic of no heading goes under the last. */
 const GROUPS: [title: string, topics: string[]][] = [
-  ["Rooms and classes", ["rooms-and-seats", "space", "courses"]],
+  ["Rooms and classes", ["rooms-and-seats", "space", "courses", "access-hours"]],
   ["People and research", ["units", "labs", "research", "teaching-awards", "people-and-money"]],
-  ["Access and safety", ["access-hours", "safety", "walks", "counts"]],
+  ["Access and safety", ["safety", "walks", "counts"]],
   ["Past and planned", ["history", "growth", "works", "planned"]],
   ["Energy and nature", ["energy", "power", "climate-and-air", "land", "canopy", "wildlife"]],
 ];
@@ -77,12 +79,32 @@ export const said = (f: Finding) => (f.value === null || f.mark === "unknown" ? 
 /** What its tag says; null where the mark changes nothing for the reader. */
 export const markOf = (f: Finding) => ({ guess: "Guess", signal: "Signal", fact: null, unknown: null } as const)[f.mark];
 
-/** Letters a closed heading's line holds on a phone 390 px wide. */
-const HINT = 42;
-/** What is under a heading, in a line that fits: "Rooms and seats, 2 more"; of one topic, whose name is much the heading's, its first figure, without the walking time if that is what it takes. */
-export function hintOf({ parts }: Group): string | undefined {
+/** What is under a heading, in what the heading leaves of a line: its topics; of one topic, whose name is much the heading's, its first figure, without the walking time if that is what it takes. */
+export function hintOf({ title: heading, parts }: Group): string | undefined {
   const [{ title, findings: [first] }] = parts, whole = `${first.label}: ${said(first)}`;
-  return parts.length > 1 ? `${title}, ${parts.length - 1} more` : [whole, whole.replace(/, (under a minute|about \d+ min)$/, ""), first.label, title].find((s) => s.length <= HINT);
+  return parts.length > 1 ? fit(heading, parts.map((p, i) => (i ? lower(p.title) : p.title)))
+    : [whole, whole.replace(/, (under a minute|about \d+ min)$/, ""), first.label, title].find((s) => fits(heading, s));
+}
+/** "3 offices", or the name of the only one where it fits. */
+function offices(list: string): string {
+  const [name, ...more] = list.split("; ").map((x) => x.replace(/ \([^)]*\)$/, ""));
+  return more.length ? `${more.length + 1} offices` : fits("People and research", name) ? name : "1 office";
+}
+const count = (n: string, one: string) => `${n} ${one}${n === "1" ? "" : "s"}`;
+/** The figures a closed heading answers with, by key, the most telling first: the first that a place has stands for its topics' names. */
+const QUOTES: Record<string, Record<string, (value: string) => string>> = {
+  "Rooms and classes": { "classroom-seats": (n) => count(n, "seat"), "study-places": (n) => count(n, "study place"), "floor-space": (n) => `${n} m²`, "nearest-washroom": (at) => `Washroom: ${at.split(",")[0]}` },
+  "People and research": { students: (n) => `${n} students`, units: offices },
+  "Access and safety": { "step-free": (n) => `${n}% step-free`, "assembly-point": () => "Where to gather" },
+  "Past and planned": { built: (when) => `Built ${when.split(";")[0].match(/\d{4}/g)?.at(-1) ?? when}`, permits: (n) => count(n, "permit") },
+  "Energy and nature": { species: (n) => `${n} species seen`, "energy-per-m2": (n) => `${n} kWh/m² a year` },
+};
+export function quoteOf({ title, parts }: Group): { say: string; guess: boolean } | undefined {
+  const all = parts.flatMap((p) => p.findings);
+  for (const [key, say] of Object.entries(QUOTES[title] ?? {})) {
+    const f = all.find((x) => x.key === key && x.value !== null);
+    if (f) return { say: say(amount(f.value!)), guess: markOf(f) === "Guess" };
+  }
 }
 /** The same line cut before the figure it quotes, where that is a guess; else undefined. */
 export function hintGuess(g: Group): [before: string, guess: string] | undefined {

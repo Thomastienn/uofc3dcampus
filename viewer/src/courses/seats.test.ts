@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asOf, clearedOn, seatLines, seatsOf, type SeatsRow } from "./seats.ts";
+import { asOf, clearedOn, reservedLines, seatsFree, seatsOf, waitLine, type SeatsRow } from "./seats.ts";
 
 // rows of data/seats/2271.json, read 2026-12-11 in Calgary
 const row = (status: string, seatsLeft: number | null, waitListed: number | null, waitCapacity: number | null, reserved: SeatsRow["reserved"] = []): SeatsRow =>
   ({ classNbr: "10890", status, seatsLeft, waitListed, waitCapacity, reserved, read: "2026-12-12T00:12:41+00:00" });
-const lines = (r: SeatsRow, today = "2026-12-19", cleared: string | undefined = "2027-01-18") => seatLines(seatsOf(r), cleared, today);
+const lines = (r: SeatsRow, today = "2026-12-19", cleared: string | undefined = "2027-01-18") => { const s = seatsOf(r); return [seatsFree(s), waitLine(s, cleared, today), ...reservedLines(s, today)].filter(Boolean); };
 
 test("a full section says how many wait, of how many that can", () => {
   assert.deepEqual(lines(row("Wait List", 0, 12, 75)), ["12 of 75 waiting"]);
@@ -16,13 +16,13 @@ test("a full section says how many wait, of how many that can", () => {
 
 test("an open section says its seats, and who waits for them", () => {
   assert.deepEqual(lines(row("Open", 15, 0, 10)), ["15 seats left"]);
-  assert.deepEqual(lines(row("Open", 1, 3, 10)), ["1 seat left · 3 of 10 waiting"]);
+  assert.deepEqual(lines(row("Open", 1, 3, 10)), ["1 seat left", "3 of 10 waiting"]);
 });
 
 test("a row never contradicts its status or itself", () => {
   assert.deepEqual(lines(row("Closed", 1, 7, 1)), ["7 waiting"]); // MGST 217 03
   assert.deepEqual(lines(row("Wait List", 1, 1, 10)), ["1 of 10 waiting"]); // ECON 481 01
-  assert.deepEqual(lines(row("Open", 2, 1, 0)), ["2 seats left · 1 waiting"]); // CHEM 203 03
+  assert.deepEqual(lines(row("Open", 2, 1, 0)), ["2 seats left", "1 waiting"]); // CHEM 203 03
 });
 
 test("a class taught with others says its own queue only", () => {
@@ -45,20 +45,20 @@ test("reserved seats show from their first day to their last", () => {
 
 test("the note dates the seats always, the times once they are old", () => {
   assert.equal(asOf(undefined, undefined), "");
-  assert.equal(asOf("2026-12-10", undefined), "Times and seats from Dec 10; they may have changed. ");
-  assert.equal(asOf(undefined, "2026-12-11"), "Seats and waitlists from Dec 11; they may have changed. ");
-  assert.equal(asOf("2026-12-10", "2026-12-11"), "Times from Dec 10, seats and waitlists from Dec 11; they may have changed. ");
+  assert.equal(asOf("2026-12-10", undefined), "Times and seats as of Dec 10");
+  assert.equal(asOf(undefined, "2026-12-11"), "Seats as of Dec 11");
+  assert.equal(asOf("2026-12-10", "2026-12-11"), "Times as of Dec 10, seats Dec 11");
 });
 
 test("the day read is Calgary's, not UTC's", () => assert.equal(seatsOf(row("Open", 1, 0, 0)).read, "2026-12-11"));
 
 test("numbers of a wait list are gone from the day the registrar clears it", () => {
   const r = row("Open", 1, 3, 10);
-  assert.deepEqual(lines(r, "2027-01-17"), ["1 seat left · 3 of 10 waiting"]);
+  assert.deepEqual(lines(r, "2027-01-17"), ["1 seat left", "3 of 10 waiting"]);
   for (const d of ["2027-01-18", "2027-02-01"]) assert.deepEqual(lines(r, d), ["1 seat left"], d);
   // read after the clearing, or no day printed for it
-  assert.deepEqual(lines({ ...r, read: "2027-01-19T18:00:00+00:00" }, "2027-02-01"), ["1 seat left · 3 of 10 waiting"]);
-  assert.deepEqual(seatLines(seatsOf(r), undefined, "2027-02-01"), ["1 seat left · 3 of 10 waiting"]);
+  assert.deepEqual(lines({ ...r, read: "2027-01-19T18:00:00+00:00" }, "2027-02-01"), ["1 seat left", "3 of 10 waiting"]);
+  assert.equal(waitLine(seatsOf(r), undefined, "2027-02-01"), "3 of 10 waiting");
 });
 
 test("the day wait lists are cleared comes from the registrar's entry for that term", () => {

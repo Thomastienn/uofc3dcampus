@@ -1,30 +1,43 @@
-// Clubs as rows of a list, each opening to what the club does in its own words, its tables at Clubs Week, its coming events, its room and its page.
+// Clubs as rows of a list, a name and its room, each opening to what the club does in its own words, its tables at Clubs Week, its coming events and its page.
 import { Button } from "@astryxdesign/core/Button";
-import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
+import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CalendarDays, MapPin, Users, type LucideIcon } from "lucide-react";
+import { Briefcase, Dices, Flame, Globe, GraduationCap, HeartHandshake, Landmark, Leaf, MapPin, Sigma, Users, Volleyball, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { clock } from "../events/around";
 import { groupDates, joinFeeds, loadEvents, placeText, timeText, type Listed } from "../events/events";
 import { same } from "../events/locate";
 import { noticeDay } from "../notices/NoticesPanel";
 import { Disc, type Hue } from "../ui/card/Disc";
-import { Fold } from "../ui/card/Fold";
 import { size } from "../ui/Header";
-import { actions, ui, type PoiRef } from "../ui/store";
+import { ui, type PoiRef } from "../ui/store";
 import { atWeek, roomText, type Club } from "./list";
+
+interface Look { label: string; icon: LucideIcon; hue?: Hue }
+/** What each category of the list is called under its icon; a new one keeps its own words. */
+const LOOK: Record<string, Look> = {
+  "Academic": { label: "Academic", icon: GraduationCap, hue: "blue" }, "Activism / Service": { label: "Service", icon: HeartHandshake, hue: "cyan" },
+  "Cultural / Ethnic": { label: "Culture", icon: Globe, hue: "orange" }, "Greek Letter Association": { label: "Greek letter", icon: Sigma, hue: "pink" },
+  "Haskayne": { label: "Haskayne", icon: Briefcase, hue: "blue" }, "Interest / Hobby": { label: "Hobbies", icon: Dices, hue: "red" },
+  "Political / Ideological": { label: "Politics", icon: Landmark }, "Religious / Spiritual": { label: "Religion", icon: Flame, hue: "purple" },
+  "Sports / Outdoors": { label: "Sports", icon: Volleyball, hue: "teal" }, "Sustainability": { label: "Sustainability", icon: Leaf, hue: "green" },
+};
+export const lookOf = (kind = "Student club"): Look => LOOK[kind] ?? { label: kind, icon: Users };
 
 /** A club, or a room of a group that is on no list of clubs. label: what tells it from the others (list.ts shortName). */
 export interface Row extends Partial<Club> { name: string; label: string; room?: PoiRef }
-/** Events shown of one club; What's on has the rest. */
+/** Events shown of one club; the Events card has the rest. */
 const EVENTS = 3;
 
-function Detail({ club, onEvent }: { club: Row; onEvent: (e: Listed) => void }) {
+interface Picks { onEvent: (e: Listed) => void; onRoom: (room: PoiRef) => void }
+function Detail({ club, onEvent, onRoom }: { club: Row } & Picks) {
   const [events, setEvents] = useState<Listed[]>([]), { name, about, kinds, page, tables, room } = club, now = clock();
   useEffect(() => {
     let on = true;
@@ -38,30 +51,37 @@ function Detail({ club, onEvent }: { club: Row; onEvent: (e: Listed) => void }) 
       {atWeek(tables, noticeDay()).map((line) => <Text key={line}>{line}</Text>)}
       {!!events.length && (
         <List density="balanced" edge="flush" header={<Heading level={4}>Coming events</Heading>}>
-          {events.map((e) => <ListItem key={`${e.feed}/${e.start}/${e.title}`} label={e.title} description={`${timeText(e, now)} · ${placeText(e)}`} startContent={<Disc icon={CalendarDays} hue="pink" />} onClick={() => onEvent(e)} />)}
+          {events.map((e) => <ListItem key={`${e.feed}/${e.start}/${e.title}`} label={e.title} description={`${timeText(e, now)} · ${placeText(e)}`} onClick={() => onEvent(e)} />)}
         </List>
       )}
-      {room && <Button size={size} label={`Show ${roomText(room) || "its place"} on the map`} icon={<MapPin size={18} />} onClick={() => actions.pickRoom(room)} />}
+      {room && <Button size={size} label={`Show ${roomText(room) || "its place"} on the map`} icon={<MapPin size={18} />} onClick={() => onRoom(room)} />}
       {page && <Link href={page} isExternalLink>Its page on ClubHub</Link>}
     </VStack>
   );
 }
 
-/** first: the club open at first; peek: the row the sheet opens down to, so the map shows above it. */
-export function ClubRows({ rows, title, icon = Users, hue = "pink", first, peek = -1, onEvent }: { rows: Row[]; title?: string; icon?: LucideIcon; hue?: Hue; first?: string; peek?: number; onEvent: (e: Listed) => void }) {
-  const [open, setOpen] = useState(first ?? ""), today = noticeDay();
-  useEffect(() => { if (first) setOpen(first); }, [first]);
+/** mixed: of several categories, so each has the icon of its first. open: the name of the club whose row is open; peek: the row the sheet opens down to, so the map shows above it. */
+export function ClubRows({ rows, title, mixed, open, onOpen, peek = -1, ...picks }: { rows: Row[]; title?: string; mixed?: boolean; open: string; onOpen: (name: string) => void; peek?: number } & Picks) {
+  const today = noticeDay();
   return (
     <VStack gap={1}>
       {title && <Heading level={3}>{title}</Heading>}
-      <CollapsibleGroup hasDividers density="balanced" value={open} onChange={(v) => setOpen(String(v))}>
-        {rows.map((c, i) => (
-          <Fold key={c.name} value={c.name} icon={icon} hue={hue} title={c.label} hint={atWeek(c.tables, today)[0] ?? (c.about && `“${c.about}”`)}
-            end={c.room && <Token size="sm" label={roomText(c.room)} />} data-peek={i === Math.min(peek, rows.length - 1) ? "open" : undefined}>
-            {/* only the open one: each reads the events */}
-            {open === c.name && <Detail club={c} onEvent={onEvent} />}
-          </Fold>
-        ))}
+      <CollapsibleGroup density="balanced" value={open} onChange={(v) => onOpen(String(v))}>
+        {rows.map((c, i) => {
+          const { icon, hue } = lookOf(c.kinds?.[0]), table = atWeek(c.tables, today)[0];
+          return (
+            <Collapsible key={c.name} value={c.name} trigger={
+              <HStack gap={3} vAlign="center" className="ui-fold" data-peek={i === Math.min(peek, rows.length - 1) ? "open" : undefined}>
+                {mixed && <Disc icon={icon} hue={hue} />}
+                <StackItem size="fill"><VStack gap={0}><Text maxLines={2}>{c.label}</Text>{table && <Text type="supporting" color="secondary" maxLines={1}>{table}</Text>}</VStack></StackItem>
+                {c.room && <Token size="sm" label={roomText(c.room)} style={{ flexShrink: 0 }} />}
+              </HStack>
+            }>
+              {/* only the open one: each reads the events */}
+              {open === c.name && <Detail club={c} {...picks} />}
+            </Collapsible>
+          );
+        })}
       </CollapsibleGroup>
     </VStack>
   );

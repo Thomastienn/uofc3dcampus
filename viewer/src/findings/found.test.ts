@@ -8,7 +8,7 @@ import { methodSay } from "../campus/facts/sources.ts";
 import { colorOf, legend, type Facts } from "../campus/modes/mapModes.ts";
 import { latLonToWorld } from "../campus/model.ts";
 import { fixture } from "./fixture.test.ts";
-import { amount, asksTeaching, findAwards, foundSources, groupsOf, yearSays, type Found, type FoundIndex } from "./found.ts";
+import { amount, asksTeaching, findAwards, foundSources, groupsOf, quoteOf, yearSays, type Found, type FoundIndex } from "./found.ts";
 import { caption, charts, runs, scale } from "./figures/series.ts";
 import { countTags, spotRef } from "./spots.ts";
 import { foundAt } from "./useFound.ts";
@@ -98,6 +98,21 @@ test("a card's headings come in one order, whatever the topics' order, and its s
   assert.match(guess[0].date, /^2023\/24 · read .*2026 · Example Licence$/);
   assert.deepEqual(rows.filter((r) => r.kind === "signal").map((r) => r.what), ["Classroom seats"]);
   assert.equal(rows.find((r) => r.kind === "unknown")!.note, "This source does not say.");
+});
+
+test("a closed heading answers with the most telling figure its place has, and says where that is a guess", () => {
+  const say = (title: string, ...figures: [key: string, value: string | number | null, mark?: "guess"][]) =>
+    quoteOf({ title, parts: [{ topic: "t", title: "T", findings: figures.map(([key, value, mark]) => ({ key, label: key, value, mark: mark ?? "fact", sources: [] })) }] });
+  const fact = (say: string) => ({ say, guess: false });
+  assert.deepEqual(say("Rooms and classes", ["study-places", 12], ["classroom-seats", 1127]), fact("1,127 seats"));
+  assert.deepEqual(say("Rooms and classes", ["nearest-washroom", "MS 227W, floor 02, under a minute", "guess"]), { say: "Washroom: MS 227W", guess: true });
+  assert.deepEqual(say("Past and planned", ["built", "November 1963 to November 1964; September 2016 (expansion)"]), fact("Built 1964"), "when it was done, not when it was added to");
+  assert.deepEqual(say("Access and safety", ["step-free", null], ["assembly-point", "Scurfield Hall (Atrium)"]), fact("Where to gather"), "a figure not known is passed over");
+  assert.deepEqual(say("People and research", ["units", "French Centre (302)"]), fact("French Centre"));
+  assert.deepEqual(say("People and research", ["units", "Chemistry, department office (605); Physics and Astronomy, department office (605)"]), fact("2 offices"));
+  assert.deepEqual(say("People and research", ["units", "Biomedical Engineering, department office (208)"]), fact("1 office"));
+  assert.deepEqual([say("Rooms and classes", ["study-places", 1]), say("Past and planned", ["permits", 1])], [fact("1 study place"), fact("1 permit")]);
+  assert.equal(say("Energy and nature", ["solar-power", "43.4 kW on the roof"]), undefined);
 });
 
 test("a topic the app has no heading for still shows, last", () => {

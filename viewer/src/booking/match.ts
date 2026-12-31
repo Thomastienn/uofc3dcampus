@@ -67,7 +67,8 @@ export function matchBookable(
       const floor = b?.d.floors.find((f) => b.floors[f.id] && f.spaces.some((s) => s.label === label && s.polygon.length > 2));
       if (!b || !floor) continue;
       const space = floor.spaces.find((s) => s.label === label)!, x = b.floors[floor.id];
-      Object.assign(item, { b: b.d.id, f: floor.id, label, ...(m && { guess: m.why }) });
+      const code = `${b.d.id} ${label}`, isCode = item.name.replace(/ /g, "") === b.d.id + label; // "EN G 107" on the site
+      Object.assign(item, { b: b.d.id, f: floor.id, label, ...(m && { guess: m.why }), ...(isCode && { name: code }) });
       const key = `${floor.id} ${label}`;
       const room = rooms.get(key) ?? { b: b.d.id, f: floor.id, label, items: [], ring: space.polygon.map(([px, py]) => {
         const [wx, wz] = toWorld(x, px, py);

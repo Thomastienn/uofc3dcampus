@@ -46,5 +46,5 @@ export const KNOBS: Record<"main" | "inside" | "ground", Knob[]> = {
     one("rough", "Unpaved or rough paths", ["Don't mind", "Avoid"], words("No preference", (k) => `Paved, up to ${times(1 + k)} longer`, less)),
   ],
 };
-/** The names of the sliders not where Best has them; "" for none. */
-export const tuned = (knobs: Knob[], p: Prefs) => knobs.filter((k) => k.at(p) !== k.at(BEST)).map((k) => k.label).join(", ");
+/** The names of the sliders not where Best has them. */
+export const tuned = (knobs: Knob[], p: Prefs) => knobs.filter((k) => k.at(p) !== k.at(BEST)).map((k) => k.label);

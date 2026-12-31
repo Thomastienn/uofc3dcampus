@@ -1,0 +1,47 @@
+/* the hours of a day in the list of rooms to book (BookPanel.tsx): a cell an hour, the free ones filled */
+.book-hours {
+  position: relative;
+  display: block;
+  height: 0.625rem;
+  margin-block: var(--spacing-1);
+  border-radius: var(--radius-inner);
+  background: linear-gradient(to right, var(--color-background-gray) calc(100% - 1.5px), transparent 0);
+}
+.book-hours i {
+  position: absolute;
+  inset-block: 0;
+  border-radius: var(--radius-inner);
+  background: color-mix(in oklab, var(--color-icon-green) 62%, var(--color-background-green));
+}
+.book-top {
+  list-style: none;
+  padding-inline: var(--spacing-2);
+}
+.book-scale {
+  position: relative;
+  display: block;
+  height: 1.25rem;
+  font-size: var(--font-size-sm);
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+.book-scale span {
+  position: absolute;
+}
+.book-free {
+  color: var(--color-text-success);
+}
+/* start times, and answers to what a booking asks, stand in rows close together: each as high as a finger needs */
+@media (pointer: coarse) {
+  .overlay .book-pick {
+    min-height: 2.75rem;
+  }
+}
+/* a promise the booking asks for (BookCard.tsx): a sentence, so it reads as text, and its box stands at its first line */
+.book-tick .astryx-checkbox-label {
+  font-weight: var(--font-weight-normal);
+}
+.book-tick .astryx-checkbox-input > [data-astryx-pressable] {
+  align-items: flex-start;
+}

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { at, campusElements, GROUNDS, hidden, index, shapeOf, type OsmAll, type OsmElement } from "./elements.ts";
-import { brief, kind, osmUrl, rows, title } from "./words.ts";
+import { brief, kind, mapPlace, osmUrl, rows, title } from "./words.ts";
 
 const all: OsmAll = JSON.parse(readFileSync(new URL("../../../data/osm_all.json", import.meta.url), "utf8"));
 const layer = index(campusElements(all));
@@ -42,7 +42,7 @@ test("a card has every tag of its element, as OSM has it, and its last edit", ()
   for (const e of layer.elements) {
     const r = raw.get(e.osm)!;
     assert.deepEqual(Object.fromEntries(rows(e.tags).map((x) => [x.key, x.value])), r.tags, e.osm);
-    assert.ok(rows(e.tags).every((x) => x.label) && title(e.tags) && brief(e), e.osm);
+    assert.ok(rows(e.tags).every((x) => x.label) && title(e.tags), e.osm);
     assert.deepEqual([e.edited, e.v, e.members?.length], [r.edited, r.v, r.members?.length], e.osm);
   }
 });
@@ -81,6 +81,12 @@ test("what it is comes from its tags alone; one that says nothing shows its raw 
   assert.equal(title({ highway: "bus_stop", ref: "5408" }), "Bus stop 5408");
   assert.deepEqual(rows({ "catmp-RoadID": "7", website: "https://a.ca/" }), [
     { key: "catmp-RoadID", label: "catmp-RoadID", value: "7" }, { key: "website", label: "Website", value: "https://a.ca/", href: "https://a.ca/" }]);
-  assert.equal(brief({ osm: "r1", edited: "", v: 1, tags: { type: "route", route: "bus", name: "Sunridge", ref: "90" } }), "Bus route 90 · 4 tags");
+  assert.equal(brief({ osm: "r1", edited: "", v: 1, tags: { type: "route", route: "bus", name: "Sunridge", ref: "90" } }), "Bus route 90");
   assert.equal(osmUrl("w4814074"), "https://www.openstreetmap.org/way/4814074");
+});
+
+test("an element takes the icon of the app's own place of its kind, the closest one where two would do", () => {
+  const of = (tag: string) => { const [k, v] = tag.split("="); return mapPlace({ [k]: v }); };
+  assert.deepEqual(["amenity=cafe", "amenity=bicycle_parking", "amenity=parking", "highway=cycleway", "highway=bus_stop", "railway=station", "leisure=pitch", "leisure=garden", "historic=memorial", "building=yes"].map(of),
+    ["cafe", "bike", "lot", "bike", "stop", "station", "sport", "outdoor", "art", undefined]);
 });

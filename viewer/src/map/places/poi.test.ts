@@ -26,6 +26,7 @@ test("searchable: stops, stations, lots, art and sports near campus, each once",
   ]);
   assert.equal(all[0].sub, "Bus stop 5408 · Routes 9, 20");
   assert.equal(all[1].sub, "Bus stop · Routes 9");
+  assert.deepEqual(all.filter((p) => p.credit).map((p) => p.kind), ["art", "sport"], "their card credits the map they are placed by");
 });
 
 test("I'm here: rooms and exact points, with or without a floor; not areas, nor places known only by their building", () => {

@@ -39,8 +39,8 @@ export const Warnings = ({ r }: { r: Route }) => (
     {!!r.locked && <Note icon={IdCard} text={`Card or key needed: ${r.locked}`} />}
     {!!r.unsure && <Note icon={IdCard}
       text={<><Guess what="Not known if this door is open to the public" why="No map or photo we have read shows it as a public entrance.">May need a card</Guess>{`: ${r.unsure}`}</>} />}
-    {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}, which may sound an alarm`} />}
-    {r.areas?.map((note) => <Note key={note} icon={Construction} text={`Crosses a closed area, as no other way was found: “${note}”`} />)}
+    {!!r.emergency && <Note icon={Siren} text={`Leaves by ${r.emergency === 1 ? "an emergency exit" : `${r.emergency} emergency exits`}: alarm possible`} />}
+    {r.areas?.map((note) => <Note key={note} icon={Construction} text={`Crosses a closed area, no other way found: “${note}”`} />)}
     {r.stops.map((s) => ({ s, note: "kind" in s && closedAt(s.x, s.z)?.note })).filter(({ note }) => note && !r.areas?.includes(note))
       .map(({ s, note }) => <Note key={spotName(s)} icon={Construction} text={`${spotName(s)} is in a closed area: “${note}”`} />)}
     {groundNotes(r, ["barrier"])}
@@ -52,7 +52,7 @@ export const Caveats = ({ r }: { r: Route }) => (
   <Group>
     {!!r.guess && <Note icon={DoorOpen} quiet
       text={<>Look for the <Guess what="Where this door is, is a guess" why="No source draws it, so it is where the floor plan makes it likely.">{r.guess}</Guess></>} />}
-    {r.short && <Note icon={DoorOpen} text="No way to one of the rooms is mapped, so this uses the corridor nearest it" quiet />}
+    {r.short && <Note icon={DoorOpen} text="One room has no mapped way: this uses the corridor nearest it" quiet />}
     {groundNotes(r, ["rough"])}
   </Group>
 );

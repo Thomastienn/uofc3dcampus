@@ -1,0 +1,19 @@
+/* an award's days along the year (AwardCard.tsx): the months over the bar; the line over them already says that it is open now */
+.award-months {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  font-size: var(--font-size-sm);
+  line-height: 1rem;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+.award-year .year-names:has([data-on]) {
+  display: none;
+}
+/* the days' name keeps to the line, and clear of "Today" before it, in large text on a small phone */
+.award-year .year-names span:not([data-side]) {
+  left: clamp(var(--least, 3.6rem), var(--mid), 100% - 3.6rem);
+}
+.award-year .year-names [data-side] + span {
+  --least: 6.2rem;
+}

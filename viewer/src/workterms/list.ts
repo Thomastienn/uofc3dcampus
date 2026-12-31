@@ -1,4 +1,6 @@
 // Co-op and internship programs (data/work_terms_manual.json, which says its own shape), and whether a search asks for them.
+import { monthDay, type Window } from "../dates/strips/year.ts";
+
 export interface WorkProgram {
   name: string; who: string; level: "Undergraduate" | "Graduate"; length: string; when: { text: string; note: string }[]; needs: string[]; disagree?: string; steps: string[]; costs?: string;
   good: string[]; fields?: string[]; office?: { building: string; room: string }; email: string; phone?: string; sources: { source: string; url: string }[];
@@ -6,6 +8,19 @@ export interface WorkProgram {
 export interface WorkTerms { read: string; programs: WorkProgram[]; international: { text: string; source: string; url: string } }
 
 export const asksWork = (q: string) => /\b(?:co-?op|co op|intern|interns|internships?|work terms?)\b/i.test(q);
+
+/** The days a line on when to apply names: "Apply October 1 to 31", "Apply January to February", "Apply by October 15", "Employers hire all year"; undefined for any other. */
+export function windowOf(text: string): Window | undefined {
+  if (/ all year$/.test(text)) return { from: "01-01", to: "12-31" };
+  const [, by, from, to] = /^Apply (by )?([A-Z][a-z]+(?: \d+)?)(?: to ([A-Z]?[a-z]*\d*))?$/.exec(text) ?? [];
+  if (!from) return;
+  return by ? { to: monthDay(from)! } : { from: monthDay(from)!, to: monthDay(/^\d/.test(to) ? `${from.split(" ")[0]} ${to}` : to, "last")! };
+}
+/** The same line in a few words: "Oct 1 to 31", "By Oct 15", "Employers hire all year". */
+export function whenShort(text: string): string {
+  const say = text.replace(/^Apply /, "").replace(/\b(Jan|Feb|Aug|Sep|Oct|Nov|Dec)[a-z]+/g, "$1");
+  return say[0].toUpperCase() + say.slice(1);
+}
 
 /** Of data/page_facts.json: the day each page was last seen to say what we copied, and the first day it did not. */
 type Pages = Record<string, { read: string; gone?: string }>;

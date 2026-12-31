@@ -1,4 +1,7 @@
 /* the kinds wrap on a desktop card; on phones they stay on one row, scrolled sideways */
+.dates-kinds .astryx-toggle-button-group {
+  gap: var(--spacing-2);
+}
 @media (max-width: 640px) {
   .ui-kinds {
     overflow-x: auto;
@@ -7,6 +10,18 @@
   .ui-kinds .astryx-toggle-button-group {
     flex-wrap: nowrap;
     max-width: none;
+  }
+}
+/* a chip answers a finger on 44 px: the row, which cuts off what stands out of it where it scrolls, holds the room above and below */
+@media (pointer: coarse) {
+  .overlay .ui-kinds {
+    margin-block: -0.25rem;
+    padding-block: 0.25rem;
+  }
+  .ui-kinds button::after {
+    content: "";
+    position: absolute;
+    inset: -0.25rem 0;
   }
 }
 /* phones: the row of kinds runs to the card's edge and fades there, so the cut chip reads as more to come */

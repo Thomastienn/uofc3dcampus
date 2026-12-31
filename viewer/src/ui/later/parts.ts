@@ -9,6 +9,7 @@ export const ShownPanel = later(() => import("../search/ShownPanel").then((m) =>
 export const BuildingPanel = later(() => import("../../campus/facts/BuildingPanel").then((m) => m.BuildingPanel), "lift");
 export const FloorSwitcher = later(() => import("./FloorSwitcher").then((m) => m.FloorSwitcher), "lift");
 export const PlacePanel = later(() => import("../../map/places/cards/PlacePanel").then((m) => m.PlacePanel), "lift");
+export const CardMenu = later(() => import("../card/CardMenu").then((m) => m.CardMenu), "lift");
 export const DirectionsPanel = later(() => import("../../route/start/DirectionsPanel").then((m) => m.DirectionsPanel));
 export const RoutePanel = later(() => import("../../route/RoutePanel").then((m) => m.RoutePanel));
 export const NearestPanel = later(() => import("../../map/places/cards/NearestPanel").then((m) => m.NearestPanel));

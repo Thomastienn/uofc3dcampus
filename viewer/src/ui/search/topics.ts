@@ -1,6 +1,6 @@
 // What search offers before anything is typed: the topics of the strip on the map and of the grid under the field (Shortcuts.tsx),
 // and what fewer people look for, under More. A topic's hue is the same everywhere it shows.
-import { Accessibility, Armchair, Award, Banknote, Bike, BriefcaseBusiness, Bus, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, Coffee, Droplet, Dumbbell, Footprints, GraduationCap, House, Info, LampDesk, LockKeyhole, Megaphone, Microwave, Palette, ScrollText, ShoppingBag, Siren, SquareParking, StickyNote, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Users, Utensils, Waves, type LucideIcon } from "lucide-react";
+import { Accessibility, Armchair, Award, Banknote, Bike, BriefcaseBusiness, Bus, CalendarClock, CalendarDays, CalendarHeart, Coffee, Droplet, Dumbbell, GraduationCap, House, Info, KeyRound, LampDesk, LockKeyhole, MapPin, Megaphone, Microwave, Palette, ScrollText, ShoppingBag, Siren, SquareParking, StickyNote, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Users, Utensils, Waves, type LucideIcon } from "lucide-react";
 import type { Hue } from "../card/Disc";
 
 /** pins: places, each match on the map at once (ShownPanel); open: a panel, with everything of its kind. title: the list's, when not the label. */
@@ -18,25 +18,27 @@ export const TOPICS: Topic[] = [
   { label: "Parking", pins: "parking", icon: SquareParking, hue: "gray" },
   { label: "Events", open: "events", icon: CalendarDays, hue: "pink" },
   { label: "Courses", open: "courses", icon: GraduationCap, hue: "blue" },
-  { label: "Book a room", open: "book", icon: CalendarCheck, hue: "green" },
-  { label: "Nearby", open: "nearest", icon: Footprints, hue: "orange" },
+  { label: "Book a room", open: "book", icon: KeyRound, hue: "green" },
+  { label: "Nearby", open: "nearest", icon: MapPin, hue: "orange" },
   { label: "Dates", open: "dates", icon: CalendarClock, hue: "red" },
   { label: "Staff", open: "staff", icon: UserRound, hue: "teal" },
 ];
-/** The strip's (Strip.tsx, and index.html while the app loads). Events has its button among the map's controls (LocateMe.tsx): the strip is for finding a place. */
-export const PILLS = TOPICS.filter((t) => t.label !== "Events");
-/** The first goes above the menu's own Campus section (Shortcuts.tsx). */
+/** The strip's (Strip.tsx, and index.html while the app loads): the places everyone looks for, as many as fit one row. */
+export const PILLS = TOPICS.slice(0, 5);
+/** The first is the menu's Campus section, which has more of its own (Shortcuts.tsx). */
 export const MORE: [title: string, Topic[]][] = [
+  ["Campus", [
+    { label: "Student clubs", open: "clubs", icon: Users, hue: "pink" },
+    { label: "Notices", open: "notices", icon: Megaphone, hue: "orange" }, { label: "Notes people left", open: "notes", icon: StickyNote, hue: "orange" },
+  ]],
   ["Studies", [
     { label: "My classes", open: "mine", icon: CalendarHeart, hue: "blue" },
-    { label: "Programs and degrees", open: "programs", icon: ScrollText, hue: "blue" }, { label: "Scholarships and awards", open: "awards", icon: Award, hue: "pink" },
+    { label: "Programs and degrees", open: "programs", icon: ScrollText, hue: "blue" }, { label: "Scholarships", open: "awards", icon: Award, hue: "pink" },
     { label: "Co-op and internships", open: "work", icon: BriefcaseBusiness, hue: "teal" },
   ]],
-  ["University", [{ label: "Notices", open: "notices", icon: Megaphone, hue: "orange" }, { label: "Notes people left", open: "notes", icon: StickyNote, hue: "orange" }]],
   ["Places", [
     { label: "Gyms", pins: "gym", icon: Dumbbell, hue: "teal" }, { label: "Swimming", pins: "swimming", icon: Waves, hue: "teal" },
     { label: "Shops", pins: "shop", icon: ShoppingBag, hue: "blue" }, { label: "Student services", pins: "service", icon: Info, hue: "purple" },
-    { label: "Student clubs", open: "clubs", icon: Users, hue: "pink" },
     { label: "Residences", pins: "residence", icon: House, hue: "red" }, { label: "Theatres", pins: "theatre", icon: Theater, hue: "pink" },
     { label: "Sports fields", pins: "sports", icon: Trophy, hue: "teal" }, { label: "Public art", pins: "sculpture", icon: Palette, hue: "purple" },
     { label: "Outdoor spots", pins: "outdoors", icon: Trees, hue: "green" },

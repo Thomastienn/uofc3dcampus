@@ -92,6 +92,6 @@ test("engineering's rooms go to the building their name says, on their own site 
     groups: [{ lid: 2167, gid: 5, name: "Study", listed: true, site: "https://eng.example", form: { ...form([]), questions: [], redirect: "/spaces/auth" } }],
     items: [{ eid: 1, title: "EN G 107", gid: 5, lid: 2167 }, { eid: 2, title: "ICT 107", gid: 5, lid: 2167 }, { eid: 3, title: "107", gid: 5, lid: 2167 }],
   }, { hide: {}, rooms: {} }, new Map([["ICT", { d: at107("ICT"), floors: f }], ["ENG", { d: at107("ENG"), floors: f }]]));
-  assert.deepEqual(is.map((i) => i.b), ["ENG", "ICT", undefined]);
+  assert.deepEqual(is.map((i) => [i.name, i.b]), [["ENG 107", "ENG"], ["ICT 107", "ICT"], ["107", undefined]]);
   assert.deepEqual([g[5].oneTap, g[5].signIn, g[5].site], [false, true, "https://eng.example"]);
 });

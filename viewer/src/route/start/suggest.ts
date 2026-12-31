@@ -3,6 +3,7 @@
 import type { CampusScene } from "../../campus/scene";
 import { siteOf } from "../../campus/sites.ts";
 import { away } from "../../map/places/amenities.ts";
+import { cutAway } from "../../map/places/cards/cutAway.ts";
 import type { campusSearch } from "../../search.ts";
 import { buildingOf, hitKey, isSpot, type BuildingRef, type Hit, type Spot } from "../../ui/store.ts";
 import { waysIn } from "../graphs.ts";
@@ -27,7 +28,12 @@ export function startRows(campus: CampusScene, search: Pick<ReturnType<typeof ca
   return async (to: Spot | BuildingRef): Promise<Hit[]> => {
     const at = point(to), own = isSpot(to) ? buildingOf(to) : to.id, rows: Hit[] = [], seen = new Set([hitKey(to)]);
     const add = (h?: Hit) => { if (h && !seen.has(hitKey(h))) seen.add(hitKey(h)), rows.push(h); };
-    for (const r of recent()) if (rows.length < RECENT) for (const h of placesIn(r, search.search)) if (rows.length < RECENT) add(h);
+    // search measured these from where the map looks: every row here says how far it is from `to`
+    const measured = (h: Hit): Hit => {
+      const p = at && point(h), far = p ? away(Math.hypot(p[0] - at[0], p[1] - at[1])) : "";
+      return "sub" in h ? { ...h, sub: cutAway(h.sub).sub + far } : h.note ? { ...h, note: cutAway(h.note).sub + far } : h;
+    };
+    for (const r of recent()) if (rows.length < RECENT) for (const h of placesIn(r, search.search)) if (rows.length < RECENT) add(measured(h));
     if (!at) return rows;
     const near = <T>(xs: T[], xz: (x: T) => [number, number], max: number) => xs.map((x) => ({ x, m: Math.hypot(xz(x)[0] - at[0], xz(x)[1] - at[1]) }))
       .filter(({ m }) => m <= max).sort((a, b) => a.m - b.m);

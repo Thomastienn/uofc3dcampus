@@ -29,9 +29,9 @@ const plain = (v = "") => v.split(";").map((x) => x.trim().replaceAll("_", " "))
 /** The x of every "prefix:x" tag that says v. */
 const under = (t: Tags, prefix: string, v = "yes") => Object.keys(t).filter((k) => k.startsWith(`${prefix}:`) && t[k] === v).map((k) => k.slice(prefix.length + 1).replaceAll("_", " "));
 
-/** What a place serves and how: "Sushi · Vegan, halal options · Takeout". */
+/** What a place serves and how: "Sushi · Vegan, halal options · Takeout". That a café is a coffee shop is not said again. */
 export const offer = (t: Tags) => [
-  capital(plain(t.cuisine).join(", ")), under(t, "diet").length && `${capital(under(t, "diet").join(", "))} options`,
+  capital(plain(t.cuisine).filter((c) => c !== "coffee shop" || t.amenity !== "cafe").join(", ")), under(t, "diet").length && `${capital(under(t, "diet").join(", "))} options`,
   t.takeaway === "yes" && "Takeout", t.delivery === "yes" && "Delivery",
 ].filter(Boolean).join(" · ");
 

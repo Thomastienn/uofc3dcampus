@@ -10,6 +10,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { FileText } from "lucide-react";
 import { useEffect, useState } from "react";
+import { firstOf } from "../../campus/facts/hints";
 import { dayIn, readOn, type FactSource } from "../../campus/facts/sources";
 import { Fold } from "../../ui/card/Fold";
 import { size } from "../../ui/Header";
@@ -77,9 +78,9 @@ export function CourseOutlines({ outlines, file, subject, number, term }: { outl
   const [at, setAt] = useState(0);
   if (!outlines) return null;
   const graded = file?.courses[number], { links, others, read } = pick(outlines, graded, term), shown = read[at] ?? read[0], said = shown?.said;
-  const older = others.length ? ` and ${others.length} other term${others.length > 1 ? "s" : ""}` : "", note = termSay(links.term, term);
+  const note = termSay(links.term, term), title = `Course outline${links.links.length > 1 || others.length ? "s" : ""}`;
   return (
-    <Fold value="outlines" icon={FileText} hue="blue" title={`Course outline${links.links.length > 1 || others.length ? "s" : ""}`} hint={hintOf(read, links.term) ?? `${links.term}${older}`}>
+    <Fold value="outlines" icon={FileText} title={title} hint={hintOf(title, read, links.term, term) ?? firstOf(title, [links, ...others].map((o) => o.term))}>
       <VStack gap={4} paddingBlock={2} hAlign="stretch">
         <VStack gap={2} hAlign="stretch">
           {note ? <Text weight={said ? "semibold" : undefined}>{note}</Text> : <Text type="supporting">{`For ${links.term}${said?.approved ? `, approved ${dayIn(said.approved)}` : ""}.`}</Text>}

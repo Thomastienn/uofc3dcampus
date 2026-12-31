@@ -146,7 +146,7 @@ const buildings = shownBuildings(st, campus, { exteriors, props, cam, walker: ()
 /** A building's floors, fetched. fillFloors' settings run first: they wait on the same promise. */
 const fill = (b: Built) => { if (!buildings.filled(b.id)) buildings.fillFloors(b); return b.fill(); };
 /** The building, floor, room or place picked (campus/selection/select.ts). */
-const { select, showFloor, goToRoom, goToPoi, pickSpot, pickBuilding, clearPlace, dropPlace, before } = selection(st, campus, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search, pin: (spots) => shown.show(spots) });
+const { select, showFloor, goToRoom, goToPoi, pickSpot, pickBuilding, clearPlace, dropPlace, before } = selection(st, campus, { cam, framing, frame, tags, plans, props, loop, graph, buildings, walker: () => walker, search: () => search, pin: (spots) => (shown.show(spots), frame.stop()) }); // it puts its own view back
 /** Walk-in floor tracking: building and floor from the entrance, elevators and stairs (map/location/floorWatch.ts). */
 // Meet in the middle shows where everyone is: no building opens over it, till the user follows a route
 const meeting = () => meet.get().on && !ui.get().route;
@@ -210,7 +210,7 @@ const search = campusSearch(campus, () => controls.target);
 /** Directions: numbered rooms near the fix to start from (map/location/nearRooms.ts). */
 const near = roomsNearYou(st, campus, track.state, search.ref, (at, size) => look(at, size, 1200));
 /** A search's spots pinned all at once (map/places/shown.ts), until closed or a route starts. */
-const shown = shownPins(st, campus, (at, size) => look(at, size, 1200), (s) => pickSpot(s));
+const shown = shownPins(st, campus, (at, size) => look(at, size, 1200), frame, (s) => pickSpot(s));
 const clearShown = () => (shown.clear(), ui.set({ shown: null }));
 /** The notes people left, on the map (notes/marks.ts), once it is up. */
 let noted: ReturnType<typeof import("./notes/marks").noteMarks> | undefined;

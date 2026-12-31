@@ -1,11 +1,12 @@
 // The route on screen, one card at a time: planned here, or walked (walkthrough/WalkCard.tsx) once "Show me the way" is pressed.
-// The plan, top to bottom: where from and when (a tap changes them; App.tsx picks the start), warnings, the time, length and arrival, the
-// way as a strip (walkthrough/WayStrip.tsx), one "Show me the way" button with the add-stop button beside it (App.tsx searches for the
-// stop), then folded: the steps in words (walkthrough/Steps.tsx), the stops of a route with several, other routes, and Route options
-// (tune/RouteOptions.tsx).
-// On phones the sheet opens down to the first step ([data-peek="open"]) and folds to the time and length (the first [data-peek]).
+// The plan, top to bottom: where from and when (a tap changes them; App.tsx picks the start), the time, length and arrival, warnings, the
+// way as a strip and a line (walkthrough/WayStrip.tsx), one "Show me the way" button with the add-stop button beside it (App.tsx searches
+// for the stop), then at most three closed lines: the steps in words (walkthrough/Steps.tsx), the stops of a route with several or else
+// the other routes, and Route options (tune/RouteOptions.tsx).
+// On phones the sheet opens down to the first step ([data-peek="open"]) and folds to the time, length and warnings (the first [data-peek]).
 import { Button } from "@astryxdesign/core/Button";
 import { DateTimeInput, type ISODateTimeString } from "@astryxdesign/core/DateTimeInput";
+import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { List, ListItem } from "@astryxdesign/core/List";
@@ -15,7 +16,7 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowUp, ChevronDown, ChevronRight, Clock, IdCard, MapPin, MapPinPlus, Play, Route, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
+import { ArrowUp, ChevronDown, Clock, IdCard, MapPin, MapPinPlus, Play, Route, StairsArrowUpRight, ThermometerSun, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { FromButton, fromName } from "./start/FromButton";
 import { Caveats, Warnings } from "./walkthrough/Notes";
@@ -38,9 +39,9 @@ import { actions, openWalk, spotName, walking, type Spot, type UIState } from ".
 import "./route.css";
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
-/** What a route walks besides its length: "60 m outside · 2 floors by stairs". What may stop you comes first, as a row cuts off its end. */
+/** What a route walks besides its length: "60 m outside, 2 floors by stairs". What may stop you comes first. */
 const facts = (outside: number, stairs: number, locked = 0, unsure = 0, emergency = 0) =>
-  [locked > 0 ? "card needed" : unsure > 0 && "may need a card", emergency > 0 && "emergency exit", outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`].filter(Boolean).join(" · ");
+  [locked > 0 ? "card needed" : unsure > 0 && "may need a card", emergency > 0 && "emergency exit", outside >= 5 && `${Math.round(outside)} m outside`, stairs > 0 && `${plural(stairs, "floor")} by stairs`].filter(Boolean).join(", ");
 
 export function RoutePanel({ s, onEdit }: { s: UIState; onEdit: (what: "start" | "stop") => void }) {
   return walking(s) ? <WalkCard s={s} onAddStop={() => onEdit("stop")} /> : <Plan s={s} onEdit={onEdit} />;
@@ -56,18 +57,17 @@ function Plan({ s: now, onEdit }: { s: UIState; onEdit: (what: "start" | "stop")
   return (
     <VStack gap={3} ref={body}>
       <VStack gap={0}>
-        <Header title={r.loop ? "Round trip" : spotName(r.to)} onClose={actions.clearRoute} share={routeQuery(r)} />
+        <Header title={!r.loop ? spotName(r.to) : r.stops.length > 1 ? "Round trip" : `${spotName(r.to)} and back`} onClose={actions.clearRoute} share={routeQuery(r)} />
         {/* the same row in every state, so the leave time's picker stays open while the route is found again */}
         <HStack gap={2} wrap="wrap">
-          <FromButton name={fromName(r.from)} more={r.stops.length > 1 ? ` · ${r.stops.length} stops` : r.loop ? ` · ${spotName(r.to)} and back` : ""} onClick={() => onEdit("start")} />
+          <FromButton name={fromName(r.from)} more={r.stops.length > 1 ? ` · ${r.stops.length} stops` : ""} onClick={() => onEdit("start")} />
           <LeaveAt s={s} />
         </HStack>
       </VStack>
-      {found && <Warnings r={r} />}
       {r.busy ? <HStack gap={2} vAlign="center" data-peek="open"><Spinner size="sm" /><Text color="secondary">{r.msg}</Text></HStack>
         : !found ? <Text>{r.msg}</Text> // no way found: the sheet shows all of it, the options to change included
         : <VStack gap={2}>
-          <VStack data-peek><Answer s={s} /></VStack>
+          <VStack gap={2} data-peek><Answer s={s} /><Warnings r={r} /></VStack>
           {s.walk && <WayStrip r={r} w={s.walk} icy={s.icy} />}
         </VStack>}
       {found && <Caveats r={r} />}
@@ -80,12 +80,12 @@ function Plan({ s: now, onEdit }: { s: UIState; onEdit: (what: "start" | "stop")
           <IconButton size={size} label="Add stop" tooltip={full ? `A route takes at most ${MAX_STOPS} stops` : "Add stop"} isDisabled={full} icon={<MapPinPlus size={18} />} onClick={() => onEdit("stop")} />
         </HStack>
       )}
-      <VStack gap={1}>
+      <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
         {found && s.walk && <Steps r={r} w={s.walk} walking={false} />}
         {r.stops.length > 1 && <Stops r={r} />}
         {found && <Alternatives s={s} />}
         <RouteOptions s={s} />
-      </VStack>
+      </CollapsibleGroup>
     </VStack>
   );
 }
@@ -107,23 +107,23 @@ function LeaveAt({ s }: { s: UIState }) {
   );
 }
 
-/** Other ways to the same place, as their grey lines on the map offer them: "+1 min · 60 m outside". A tap walks that way. */
+/** Other ways to the same place, as their grey lines on the map offer them: what each is like, and what it adds. A tap walks that way. */
 function Alternatives({ s }: { s: UIState }) {
   const r = s.route!;
   if (!r.alts?.length) return null;
   const extra = (m: number, sec: number) => {
     const d = minutes(m, s.pace, sec) - minutes(r.meters!, s.pace, r.seconds), dm = Math.round(m - r.meters!);
-    return d ? `${d > 0 ? "+" : ""}${d} min` : `Same time (${dm >= 0 ? "+" : ""}${dm} m)`;
+    return d ? `${d > 0 ? "+" : ""}${d} min` : dm ? `${dm > 0 ? "+" : ""}${dm} m` : "Same time";
   };
   return (
-    <Fold {...planFold("alts")} icon={Route} title="Other routes" hint={r.alts.map((a) => minutes(a.meters, s.pace, a.seconds)).sort((a, b) => a - b).map((m) => `${m} min`).join(" · ")}>
-      <List density="compact">
+    <Fold {...planFold("alts")} icon={Route} title="Other routes" hint={[...new Set(r.alts.map((a) => minutes(a.meters, s.pace, a.seconds)))].sort((a, b) => a - b).map((m) => `${m} min`).join(", ")}>
+      <List density="compact" edge="flush">
         {r.alts.map((a) => {
           const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorMode))?.label ?? "Your options"
             : a.kind === "card" ? throughSay(a.through) : ALTERNATIVES.find((x) => x.id === a.kind)?.label ?? "Other way";
           const Icon = a.kind === "warm" ? ThermometerSun : a.kind === "easy" ? StairsArrowUpRight : a.kind === "card" ? IdCard : Route;
-          return <ListItem key={a.i} label={label} description={[extra(a.meters, a.seconds), facts(a.outside, a.stairs, a.locked + a.through.length, a.unsure, a.emergency)].filter(Boolean).join(" · ")}
-            startContent={<Disc icon={Icon} />} endContent={<ChevronRight size={18} />} onClick={() => actions.chooseRoute(a.i)} />;
+          return <ListItem key={a.i} label={label} description={facts(a.outside, a.stairs, a.locked + a.through.length, a.unsure, a.emergency) || undefined}
+            startContent={<Disc icon={Icon} />} endContent={<Text size="lg" weight="bold" hasTabularNumbers>{extra(a.meters, a.seconds)}</Text>} onClick={() => actions.chooseRoute(a.i)} />;
         })}
       </List>
     </Fold>
@@ -136,9 +136,9 @@ const tour = (r: NonNullable<UIState["route"]>, stops: Spot[], listed = r.listed
  *  Then how they are ordered. It stays while the route is found again, so it is still open for the next change. */
 function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
   return (
-    <Fold {...planFold("stops")} icon={MapPin} title={`${r.stops.length} stops`} hint={fit(r.stops.map(spotName))}>
+    <Fold {...planFold("stops")} icon={MapPin} title={`${r.stops.length} stops`} hint={fit(`${r.stops.length} stops`, r.stops.map(spotName))}>
       <VStack gap={2} paddingBlock={2}>
-        <List density="compact">
+        <List density="compact" edge="flush">
           {r.stops.map((x, k) => (
             <ListItem key={`${k} ${spotName(x)}`} label={spotName(x)} startContent={<Text color="secondary" hasTabularNumbers>{k + 1}</Text>}
               endContent={

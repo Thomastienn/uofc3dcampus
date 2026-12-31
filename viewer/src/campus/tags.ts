@@ -15,8 +15,8 @@ import { groundAt } from "../dev/groundAt.ts";
 import type { Marks } from "../map/ground/osmGround.ts";
 import { lotRef, stationRef, stopRef, type ModelPlace } from "../map/places/poi.ts";
 import type { PoiRef } from "../ui/store";
-import { gone, undated } from "./years/past.ts";
-import { play } from "./years/play.ts";
+import { came, gone, undated } from "./years/past.ts";
+import { fresh, later } from "./years/play.ts";
 import { bookableTints } from "../booking/tints.ts";
 
 /** Building tags show the code from afar and add the full name within NAME_NEAR m of the camera. */
@@ -78,7 +78,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
         && (!el.classList.contains("closed") || closed.shown());
     }
     for (const o of buildingTags) {
-      o.visible = !gone(o.userData.code);
+      o.visible = !gone(o.userData.code) || later(o.userData.code);
       const named = camera.position.distanceTo(o.position) < NAME_NEAR; // in the scene itself: its position is the world's
       if (named !== o.userData.named) o.element.classList.toggle("named", (o.userData.named = named));
     }
@@ -86,9 +86,13 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
     for (const f of campus.current?.floors ?? []) for (const o of f.tags?.children ?? [])
       o.visible = (o as CSS2DObject).element === picked || camera.position.distanceTo(at.set(o.position.x, campus.y(f), o.position.z)) < o.userData.near;
   };
-  /** The tags for the year shown (campus/years/past.ts): those not there yet go, those with no known year are marked, those the playback just finished stand out; no source dates a residence. */
+  /** The tags for the year shown (campus/years/past.ts): those not there yet stand on their footprint with the year they came, those with no known year are marked, the new ones stand out; no source dates a residence. */
   const year = () => {
-    for (const o of buildingTags) o.element.classList.toggle("undated", undated(o.element.dataset.id!)), o.element.classList.toggle("fresh", play.get().fresh.includes(o.element.dataset.id!));
+    for (const { element: el, position: at, userData: { code, top } } of buildingTags) {
+      el.classList.toggle("undated", undated(code)), el.classList.toggle("fresh", fresh(code)), el.classList.toggle("later", later(code));
+      at.y = later(code) ? st.y(at.x, at.z) : top;
+      el.dataset.year = String(came(code) ?? "");
+    }
     for (const o of pois.children) if ((o as CSS2DObject).element.classList.contains("residence")) (o as CSS2DObject).element.classList.toggle("undated", undated("residence"));
     zoom();
   };
@@ -159,7 +163,7 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
       tag.title = `${b.names.join(" / ")}${entry.status === "placed" ? "" : ` (${entry.status.replace("_", " ")}: position not on main campus map)`}`;
       const label = new CSS2DObject(tag);
       label.position.set(entry.center[0], top, entry.center[1]);
-      label.userData.code = b.id;
+      Object.assign(label.userData, { code: b.id, top });
       buildingTags.push(label);
       st.scene.add(label);
     },

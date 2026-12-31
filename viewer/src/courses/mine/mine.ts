@@ -1,9 +1,10 @@
 // The classes someone has, saved on their device only: never sent, shared or put in a link. When each meets is read from today's public
 // schedule each time, so a time the university moves moves here too. Which days, what is next and which walks are too short: below, pure.
-import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
+import { academicDay, offSay, type AcademicDates } from "../../campus/facts/hours/academic.ts";
 import { recall, remember } from "../../ui/settings/labels.ts";
 import { DAY_NO, mins, plusDays, type Section, type SubjectFile, type Term } from "../courses.ts";
 import { dayName, meeting } from "../pulse/pulse.ts";
+import { odds, type Place as Guessed } from "../where.ts";
 import { keyOf, type Meets, type Mine, type Place, type Read } from "./paste.ts";
 
 export const MINE_KEY = "campusfinder.classes";
@@ -56,6 +57,10 @@ export function placed({ at, room, by }: Mine, date: string, start: string): Pla
 }
 /** "ST 139", "ST", or the place as written where our map does not have it. */
 export const placeSay = ({ at, room }: Place) => [at, room].filter(Boolean).join(" ");
+/** The buildings to pick a class's from, those of our best guess first and marked so. */
+export const choices = (buildings: { id: string; name: string }[], best?: Guessed) =>
+  [...buildings.filter((b) => best?.in.includes(b.id)), ...buildings.filter((b) => !best?.in.includes(b.id))]
+    .map((b) => ({ value: b.id, label: `${b.id} · ${b.name}`, ...(best?.in.includes(b.id) && { description: `Our guess${best.in.length > 1 ? `, ${best.in.join(" or ")}` : ""}, ${odds(best)} likely` }) }));
 /** One meeting on a day, its class with the place it has then. */
 export interface Slot extends Row { start: string; end: string }
 
@@ -74,12 +79,38 @@ export function dayOf(rows: Row[], a: AcademicDates | null, today: string, min: 
   return null;
 }
 
+/** A class in its day's column: which of the `of` places side by side it takes, more than one only where classes overlap. */
+export interface Block { x: Slot; lane: number; of: number }
+function beside(list: Slot[]): Block[] {
+  let ends: number[] = [];
+  return list.map((x) => {
+    const from = mins(x.start);
+    if (ends.every((e) => e <= from)) ends = [];
+    const free = ends.findIndex((e) => e <= from), lane = free < 0 ? ends.length : free;
+    ends[lane] = mins(x.end);
+    return { x, lane, ends };
+  }).map(({ x, lane, ends }) => ({ x, lane, of: ends.length }));
+}
+/** The week a day is in, from Monday, the weekend only where a class falls on it. off: why a day has none, where the university says. */
+export function weekWith(day: string, rows: Row[], a: AcademicDates | null): { date: string; blocks: Block[]; off: string }[] {
+  const monday = plusDays(day, -((new Date(day + "T00:00Z").getUTCDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => plusDays(monday, i)).map((date) => {
+    const blocks = beside(slots(rows, a, date));
+    return { date, blocks, off: blocks.length ? "" : offSay(academicDay(a, date)) };
+  }).filter((d, i) => i < 5 || d.blocks.length);
+}
+
 /** A longer wait than this is no rush (min). */
 const RUSH = 30;
 /** The minutes between a class and the one after it, where the walk matters: both buildings known, not the same, and little time; negative when they overlap. */
 export function between(x: Slot, y: Slot | undefined) {
   const wait = y && x.m.at && y.m.at && x.m.at !== y.m.at ? mins(y.start) - mins(x.end) : null;
   return wait !== null && wait <= RUSH ? wait : null;
+}
+/** A walk of `min` minutes from a building where there are `wait` between the classes (between). late: it takes longer than there is. */
+export function walkSay(from: string, min: number, wait: number): { late: boolean; say: string } {
+  const late = min > wait;
+  return { late, say: !late ? `About ${min} min walk from ${from}` : wait <= 0 ? `No time to walk from ${from}, about ${min} min away` : `Tight: about ${min} min to walk from ${from}, ${wait} min between classes` };
 }
 
 /** When a class is, from now: "On now, until 13:45", "In 25 min, at 14:00", "Today at 14:00", "Mon, Jan 11 at 12:30". */

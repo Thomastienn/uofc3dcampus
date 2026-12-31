@@ -44,15 +44,16 @@ export function carryOver(old: Manifest, now: Manifest, saved: string[]) {
   return { copy, refetch };
 }
 
-/** What is saved: buildings with a floor plan, bytes on disk, and the files and wire bytes left for the whole campus. */
+/** What is saved: buildings with a floor plan, bytes on disk, those of the whole campus (all), and the files and wire bytes left for it. */
 export function stats(m: Manifest, saved: string[]) {
   const have = new Set(saved);
   const buildings = new Set(saved.filter((p) => /^\/bin\/.+\.floors\.bin$/.test(p))).size;
-  let bytes = 0, left = 0;
+  let bytes = 0, all = 0, left = 0;
   const todo: string[] = [];
   for (const [p, [, size, wire]] of Object.entries(m.files)) {
+    all += size;
     if (have.has(p)) bytes += size;
     else (todo.push(p), (left += wire));
   }
-  return { buildings, bytes, left, todo };
+  return { buildings, bytes, all, left, todo };
 }

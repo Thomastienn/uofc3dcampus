@@ -8,7 +8,7 @@ import { placeSay, whenSay } from "./mine";
 import { useMine } from "./useMine";
 
 export const MineHit = ({ onMine }: { onMine: () => void }) => (
-  <ListItem label="My classes" description="When and where your next class is, saved on this device" startContent={<Disc icon={CalendarHeart} hue="blue" />} onClick={onMine} />
+  <ListItem label="My classes" description="When and where your next class is" startContent={<Disc icon={CalendarHeart} hue="blue" />} onClick={onMine} />
 );
 
 export function NextClass({ onMine }: { onMine: () => void }) {

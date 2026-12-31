@@ -1,5 +1,5 @@
 // A term's sections on a course's card: a list per kind of class with the building it is probably in, and a row per section
-// that is read by shape: its days as marks, its times, a coloured word for its seats, who teaches it.
+// that is read by shape: its days as marks, its times, its seats (a coloured word where it has none), who teaches it.
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
@@ -18,11 +18,11 @@ import { Guess as Guessed } from "../ui/card/Guess";
 import { size } from "../ui/Header";
 import { ui } from "../ui/store";
 import { aside, instructors, MAIN, rateUrl, WEEK, weekdays, weekOf, when, type Meeting, type Section } from "./courses";
-import { seatLines } from "./seats";
+import { reservedLines, seatsFree, waitLine } from "./seats";
 import { guessOf, named, odds, type Guess, type Where } from "./where";
 
-/** The class search's status words, as short coloured ones. */
-const STATUS: Record<string, [word: string, color: "green" | "yellow" | "red"]> = { Open: ["Open", "green"], "Wait List": ["Wait list", "yellow"], Closed: ["Closed", "red"] };
+/** The class search's status words that have a colour: a section with a seat is the usual one, and quiet. "Closed" can be full or not taking students, so it does not say full. */
+const NOT_OPEN: Record<string, { label: string; color: "yellow" | "red" }> = { "Wait List": { label: "Wait list", color: "yellow" }, Closed: { label: "Closed", color: "red" } };
 export const KINDS: Record<string, string> = { LEC: "Lectures", LAB: "Labs", TUT: "Tutorials", SEM: "Seminars" };
 /** What a teacher's name opens. */
 export const NAMES = "A teacher's name opens their staff directory card where one person fits by name and department, else a search on Rate My Professors.";
@@ -55,17 +55,12 @@ const Meets = ({ m, week }: { m: Meeting; week: string[] }) => (m.days && m.star
   <HStack gap={2} vAlign="center" wrap="wrap"><Days days={m.days} week={week} /><Text weight="semibold" hasTabularNumbers>{`${m.start}–${m.end}`}</Text></HStack>
 ) : <Text>{when(m)}</Text>);
 
-/** A kind's name over the building it is likeliest in, its code first as the map's tags have it; the next likeliest are in Sources. */
-function Place({ kind, g: { at: [best] } }: { kind: string; g: Guess }) {
-  return (
-    <VStack gap={1} hAlign="start">
-      <Text weight="semibold">{kind}</Text>
-      <Guessed icon={MapPin} what="Only the building is a guess" why={`The university lists the days, times and seats, but not where these meet. ${best.in.join(" or ")} goes by past terms: guesses like it were right ${odds(best)} of the time.`}>
-        <Text weight="semibold">{best.in.join(" or ")}</Text><Text>{` ${named(best, ui.get().buildings)}`}</Text><Text color="secondary" hasTabularNumbers> · <Text type="inherit" textWrap="nowrap">{`${odds(best)} likely`}</Text></Text>
-      </Guessed>
-    </VStack>
-  );
-}
+/** The building a kind is likeliest in, with its odds; the next likeliest are in Sources. */
+const Place = ({ at: [best] }: Guess) => (
+  <Guessed icon={MapPin} what="Only the building is a guess" why={`The university lists the days, times and seats, but not where these meet. ${best.in.join(" or ")} goes by past terms: guesses like it were right ${odds(best)} of the time.`}>
+    <Text>{named(best, ui.get().buildings)}</Text><Text color="secondary" hasTabularNumbers textWrap="nowrap">{` ${odds(best)} likely`}</Text>
+  </Guessed>
+);
 
 interface Props { where: Where | null; cleared: string | undefined; today: string; offices: Record<string, Office> | undefined; staff: Record<string, Person> | undefined; onPerson: (p: Person) => void }
 
@@ -75,19 +70,24 @@ function Row({ s, week, cleared, today, offices, staff, onPerson }: Props & { s:
     return p ? <Link href={cardQuery({ card: "person", id: personId(p) })} onClick={(e) => (e.preventDefault(), onPerson(p))}>{n}</Link>
       : <Link href={rateUrl(n)} isExternalLink color="primary" tooltip="Search Rate My Professors">{n}</Link>;
   };
-  const status = s.seats?.status ?? s.status, [word, color] = STATUS[status ?? ""] ?? [status, "gray" as const], who = instructors(s);
+  const status = s.seats?.status ?? s.status, who = instructors(s);
   // a big lab has 16 teachers: only one with an office takes a line
-  const rest = who.filter((n) => !offices?.[n]), lines = [aside(s), ...(s.seats ? seatLines(s.seats, cleared, today) : [])].filter(Boolean);
+  const rest = who.filter((n) => !offices?.[n]), short = [aside(s), s.seats && waitLine(s.seats, cleared, today)].filter(Boolean).join(" · "), kept = s.seats ? reservedLines(s.seats, today) : [];
   return (
     <ListItem align="first-line" label={<VStack gap={1}>{[...new Map(s.meetings.map((m) => [when(m), m]))].map(([k, m]) => <Meets key={k} m={m} week={week} />)}</VStack>}
-      description={lines.length || who.length ? (
+      description={short || kept.length || who.length ? (
         <VStack>
           {who.map((n) => offices?.[n] && <Text key={n} color="secondary">{teacher(n)}<OfficeLine office={offices[n]} /></Text>)}
-          {rest.length > 0 && <Text color="secondary">{rest.map((n, i) => <Fragment key={n}>{i > 0 && ", "}{teacher(n)}</Fragment>)}</Text>}
-          {lines.map((l, i) => <Text key={i} color="secondary" hasTabularNumbers>{l}</Text>)}
+          {(rest.length > 0 || short) && (
+            <HStack wrap="wrap" style={{ columnGap: "var(--spacing-3)" }}>
+              {rest.length > 0 && <Text color="secondary">{rest.map((n, i) => <Fragment key={n}>{i > 0 && ", "}{teacher(n)}</Fragment>)}</Text>}
+              {short && <Text color="secondary" hasTabularNumbers>{short}</Text>}
+            </HStack>
+          )}
+          {kept.map((l) => <Text key={l} color="secondary" hasTabularNumbers>{l}</Text>)}
         </VStack>) : undefined}
       startContent={<VStack width="2rem"><Text color="secondary" hasTabularNumbers>{s.section}</Text></VStack>}
-      endContent={word && <Token size="sm" color={color} label={word} />} />
+      endContent={!status ? undefined : NOT_OPEN[status] ? <Token size="sm" {...NOT_OPEN[status]} /> : <Text type="supporting" hasTabularNumbers textWrap="nowrap">{(s.seats && seatsFree(s.seats)) || status}</Text>} />
   );
 }
 
@@ -99,11 +99,10 @@ function Kind({ k, list, open, ...rest }: Props & { k: string; list: Section[]; 
   return (
     <VStack gap={1} hAlign="stretch" data-peek={open ? "open" : undefined}>
       <List density="compact" edge="flush" header={
-        guess ? <Place kind={KINDS[k]} g={guess} /> : (
-          <VStack gap={0}>
-            <Text weight="semibold">{KINDS[k] ?? k}</Text>
-            {list.some((s) => s.location === MAIN) && <Text type="supporting">The university does not publish where these meet.</Text>}
-          </VStack>)}>
+        <HStack gap={2} vAlign="center" justify="between" wrap="wrap">
+          <Text weight="semibold">{KINDS[k] ?? k}</Text>
+          {guess ? <Place {...guess} /> : list.some((s) => s.location === MAIN) && <Text type="supporting">Building not published</Text>}
+        </HStack>}>
         {shown.map((s) => <Row key={s.section} s={s} week={week} {...rest} />)}
       </List>
       {shown.length < list.length && <Button size={size} variant="ghost" label={`Show all ${list.length} ${(KINDS[k] ?? "sections").toLowerCase()}`} onClick={() => setAll(true)} />}

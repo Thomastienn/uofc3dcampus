@@ -23,8 +23,8 @@ async function active(): Promise<{ m: Manifest; cache: Cache; saved: string[] } 
 export async function refresh() {
   const a = await active().catch(() => null);
   if (!a) return;
-  const { buildings, bytes, left } = stats(a.m, a.saved);
-  set({ version: a.m.version, buildings, bytes, left });
+  const { buildings, bytes, all, left } = stats(a.m, a.saved);
+  set({ version: a.m.version, buildings, bytes, all, left });
 }
 
 /** Save every file this build has, a few at a time; stops on the first failure (lost network) and says so. */

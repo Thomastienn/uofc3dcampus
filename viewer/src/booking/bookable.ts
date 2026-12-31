@@ -13,7 +13,10 @@ export const itemUrl = (eid: number, site = "https://workrooms.ucalgary.ca", sta
 let loading: Promise<Bookable | null> | undefined;
 /** data/bookable_rooms.json; null when it does not load (nothing is bookable then), and tried again on the next open. */
 export const loadBookable = () =>
-  (loading ??= fetch("/bookable_rooms.json").then((r) => r.json() as Promise<Bookable>).catch(() => ((loading = undefined), null)));
+  (loading ??= fetch("/bookable_rooms.json").then((r) => r.json() as Promise<Bookable>).then(sized).catch(() => ((loading = undefined), null)));
+/** A room for groups said to hold 1 has a number nobody set, so it says none; the file keeps it. */
+export const sized = (d: Bookable): Bookable =>
+  ({ ...d, items: d.items.map((i) => (i.capacity === 1 && /\bgroup\b/i.test(d.groups[i.gid]?.name) ? { ...i, capacity: undefined } : i)) });
 
 /** The bookable room on floor f labelled label, if any. */
 export const roomAt = (d: Bookable, f: string, label: string) => d.rooms.find((r) => r.f === f && r.label === label);
@@ -56,6 +59,20 @@ export function listItems(d: Bookable, q: string, nameOf: (b: string) => string)
   });
   const named = by(terms);
   return named.length ? named : by(terms.filter((t) => !ROOM.has(t) && !FILLER.has(t)));
+}
+
+export const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
+/** Items under what they share, their kind and building (Workrooms in TFDL), in the library's order; those alone of their kind together, last.
+ *  each: for how many, once for all of them, else the most any is for. */
+export function itemGroups(d: Bookable, items: Item[]) {
+  const of = (i: Item) => `${d.groups[i.gid]?.name}/${i.b ?? ""}`, alone = (i: Item) => d.items.filter((x) => of(x) === of(i)).length === 1;
+  const groups = new Map<string, Item[]>();
+  for (const i of items) { const id = alone(i) ? "" : of(i); groups.set(id, [...(groups.get(id) ?? []), i]); }
+  return [...groups].sort(([a], [b]) => +!a - +!b).map(([id, its]) => {
+    const seats = its.map((i) => i.capacity ?? 0), most = Math.max(...seats), same = seats.every((n) => n === most);
+    const many = `${its.length} ${id && its[0].b ? `in ${its[0].b}` : its.length === 1 ? "space" : "spaces"}`, each = same ? people(most) + (its.length > 1 ? " each" : "") : `up to ${people(most)}`;
+    return { id, title: id ? d.groups[its[0].gid].name : "Other spaces", items: its, same, line: most ? `${many} · ${each}` : many };
+  });
 }
 
 /** ring moved d inwards: each corner along the bisector of its two edges' inward normals (the ring is not closed by a repeat of its first point). */

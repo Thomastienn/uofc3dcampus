@@ -6,5 +6,6 @@
 .ui-warning[data-colour="yellow"] { background-color: var(--color-background-yellow); color: var(--color-text-yellow); }
 .ui-warning[data-colour="orange"] { background-color: var(--color-background-orange); color: var(--color-text-orange); }
 .ui-warning[data-colour="red"] { background-color: var(--color-background-red); color: var(--color-text-red); }
-/* a narrow phone with its compass out: the words are cut, never the controls */
-.ui-locate .ui-warning { flex: 0 1 auto; min-width: 0; }
+/* a phone's row is narrow: the words are cut, never the controls. The button is in its popover's box, and that in the rows of LocateMe.tsx */
+.ui-locate .ui-through, .ui-through > :has(> .ui-warning) { min-width: 0; }
+.ui-locate .ui-through, .ui-locate .ui-warning { max-width: 100%; }

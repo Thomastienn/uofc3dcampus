@@ -1,5 +1,7 @@
 // The undergraduate awards (data/student_awards.json, scripts/fetch_student_awards.py says its shape): which a student can get, which of
 // them a search finds, and when to apply. Pure but for loadAwards.
+import { nearText, whenText } from "../dates/list.ts";
+import { isOn, monthDay, type Window } from "../dates/strips/year.ts";
 import { words } from "../map/places/query/match.ts";
 
 export interface Award {
@@ -25,15 +27,27 @@ export const FILTERS = [
   { id: "special", label: "Only for", any: "All students", options: ["Indigenous students", "Mature students", "Single parents", "Students with disabilities"], strict: true },
 ] as const;
 type FilterId = (typeof FILTERS)[number]["id"];
-export type Picked = Partial<Record<FilterId, string>>;
-/** The filters in a link ("Arts,1st"): no two have an option of the same name. */
-export const pickedText = (p: Picked) => FILTERS.flatMap((f) => p[f.id] ?? []).join(",");
-export const readPicked = (text = ""): Picked => Object.fromEntries(FILTERS.flatMap((f) => f.options.filter((o) => text.split(",").includes(o)).slice(0, 1).map((o) => [f.id, o])));
+/** open: only what one can apply for today (isOpen). */
+export type Picked = Partial<Record<FilterId, string>> & { open?: boolean };
+export const OPEN_NOW = "Open now";
+/** The filters in a link ("Arts,1st,Open now"): no two have an option of the same name. */
+export const pickedText = (p: Picked) => [...FILTERS.map((f) => p[f.id]), p.open && OPEN_NOW].filter(Boolean).join(",");
+export const readPicked = (text = ""): Picked => {
+  const said = text.split(",");
+  return { ...Object.fromEntries(FILTERS.flatMap((f) => f.options.filter((o) => said.includes(o)).slice(0, 1).map((o) => [f.id, o]))), ...(said.includes(OPEN_NOW) && { open: true }) };
+};
 
 /** The most an award pays, null where its value is no amount ("Varies"). */
 export function most(value: string): number | null {
   const n = [...value.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/g)].map((m) => Number(m[1].replace(/,/g, "")));
   return n.length ? Math.max(...n) : null;
+}
+/** A value as a price list has it. pays: the most it comes to, written one way; without one, notes say what it is instead ("Gold Medal"). notes: what the amount alone would get wrong. */
+export function priceOf(value: string): { pays?: string; notes: string[] } {
+  const n = most(value.replace("€", "$")), has = (re: RegExp) => re.test(value);
+  if (n === null) return { notes: [/^variab/i.test(value) ? "Varies" : value.replace("max of ", "") || "Not given"] };
+  const notes = [has(/\/year/) && "a year", has(/minimum/) ? "or more" : has(/\bup t|\bmax|\$.*\$/i) && "at most", has(/\bU\.?S/) && "US dollars", has(/\(renewable/i) && "renewable"];
+  return { pays: `${has(/€/) ? "€" : "$"}${n.toLocaleString("en-CA", { minimumFractionDigits: n % 1 ? 2 : 0 })}`, notes: notes.filter((x) => x !== false) };
 }
 /** Its own day to apply by is over. It may well come again, so it is still listed. */
 export const isPast = (a: Award, today: string) => !!a.closes && a.closes < today;
@@ -71,14 +85,62 @@ export function findAwards(awards: Award[], q: string, picked: Picked, today: st
 /** What an award's page calls an application, where the calendar has another name for it. */
 const ALSO: Record<string, string> = {
   "High School Prestige Awards": "Prestige Awards", "Medical Elective Awards": "Cumming School of Medicine Elective Awards", "Undergraduate Continuing Awards": "Continuing Undergraduate Awards",
+  "Undergraduate Bursary": "Student Peer Assistance Bursaries",
 };
-/** The calendar's row for the application that covers an award; undefined where it names none we know. */
+/** The calendar's row for the application that covers an award: one of its own name before the one its page names; undefined where there is none we know. */
 export function applicationOf(a: Award, all: Application[]): Application | undefined {
   const name = a.apply?.replace(/^My UCalgary Portal:\s*/i, "");
-  return name ? all.find((x) => x.name.includes(ALSO[name] ?? name)) : undefined;
+  return name ? all.find((x) => a.name.startsWith(x.name)) ?? all.find((x) => x.name.includes(ALSO[name] ?? name)) : undefined;
 }
 /** What stands for a day to apply by where nobody applies, in the page's own terms. */
 export const noForm = (a: Award) => (/nominat/i.test(a.apply ?? "") ? "By nomination" : /no application/i.test(a.apply ?? "") ? "No application needed" : undefined);
+
+/** A printed day as the app writes one: "Sept. 30" as "Sep 30", "March 1" as "Mar 1". */
+const short = (say: string) => say.replace(/^([A-Z][a-z]{2})[a-z]*\.?/, "$1");
+/** The days a text names, as printed and as those of any year: "Oct. 1", "10-01". */
+const daysIn = (text = "") => (text.match(/[A-Z][a-z]+\.? \d+/g) ?? []).flatMap((say) => { const day = monthDay(say); return day ? { say, day } : []; });
+/** The days an application takes, every year. open, last: the first and the last; more: what else is printed of the last, "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement". */
+export function daysOf({ open, close = "" }: Application): { window: Window; open: string; last: string; more: string } | undefined {
+  const [first] = daysIn(open), after = (day: string) => `${day < first.day ? 1 : 0}${day}`;
+  // of two last days the later one ends it, which in a window over New Year is the one in January
+  const last = first && daysIn(close).sort((a, b) => after(a.day).localeCompare(after(b.day))).at(-1);
+  if (!last) return;
+  const more = close.startsWith(last.say) ? close.slice(last.say.length).trim() : close;
+  return { window: { from: first.day, to: last.day }, open: short(first.say), last: short(last.say), more: more.replace(/^[a-z]/, (c) => c.toUpperCase()) };
+}
+export const windowOf = (x: Application): Window | undefined => daysOf(x)?.window;
+
+/** The day an award's own page prints to apply from: "(Application Open: February 15, 2027)". */
+export function opensOn(a: Award): string | undefined {
+  const [, day, year] = /Open: ([A-Z][a-z]+ \d+), (\d{4})/.exec(a.apply ?? "") ?? [];
+  return day && `${year}-${monthDay(day)}`;
+}
+/** The last day to apply for it, with its year: its own, which may be over, or that of the application that covers it while that is open. */
+export function lastDay(a: Award, all: Application[], today: string): string | undefined {
+  const form = a.closes ? undefined : applicationOf(a, all), window = form && windowOf(form);
+  return window && isOn(window, today) ? `${Number(today.slice(0, 4)) + (window.to < today.slice(5) ? 1 : 0)}-${window.to}` : a.closes;
+}
+/** Whether one can apply for it today. */
+export const isOpen = (a: Award, all: Application[], today: string) => !noForm(a) && (opensOn(a) ?? today) <= today && (lastDay(a, all, today) ?? "") >= today;
+
+/** When an award closes, in a row's few words. state: over, or in the next two weeks. The calendar's days have no year, so only one whose application is open can be near. */
+export function closing(a: Award, all: Application[], today: string): { say?: string; state?: "past" | "soon" } {
+  const last = lastDay(a, all, today), state = isPast(a, today) ? "past" : last && nearText(last, today) ? "soon" : undefined;
+  if (a.closes) return { say: `${state === "past" ? "Closed" : "Closes"} ${whenText({ from: a.closes })}${a.closes.slice(0, 4) === today.slice(0, 4) ? "" : `, ${a.closes.slice(0, 4)}`}`, state };
+  // "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement", "Oct. 30 - Fall Selection Jan. 30 - Winter Selection": the card has it whole
+  const close = applicationOf(a, all)?.close ?? "", days = daysIn(close).map((d) => short(d.say)), each = /; | - /.test(close);
+  return { say: days.length ? `Closes ${each ? days.join(" or ") : days[0]}${!each && days.length > 1 ? ", earlier for some" : /earlier/.test(close) ? " or sooner" : ""}` : noForm(a), state };
+}
+/** Who can get it, by the page's own filters, and only what they narrow: "Law", "2nd, 3rd year", "domestic". */
+export function whoOf(a: Award): string[] {
+  const only = [
+    ...(a.special ?? []), ...(a.teams ?? []), a.faculties?.join(" or ") ?? (a.majors && "some majors"),
+    a.years && `${a.years.join(", ").toLowerCase()} year`, ...(a.residency ?? []).map((r) => r.toLowerCase()),
+  ].filter((x) => x !== undefined);
+  return only.length ? only : ["any faculty", "any year"];
+}
+/** A long text in paragraphs of a few sentences, as the page's own breaks are lost. No break after "Dr." or "Inc.". */
+export const paragraphs = (text: string) => (text.match(/.{200,}?[a-z\d)]{4}[.!?](?= [A-Z])|.+/g) ?? []).map((x) => x.trim());
 
 let file: Promise<AwardsFile | null> | undefined;
 /** Fetched when they are first asked for; null when it did not load, and tried again the next time. */

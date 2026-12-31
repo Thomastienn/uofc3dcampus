@@ -1,0 +1,81 @@
+/* the twelve months ahead (YearStrip.tsx): a cell each, the days to apply in filled in the green of "open", today as on the term's bar */
+.year-strip,
+.year-bar,
+.year-names {
+  display: block;
+}
+.year-bar {
+  position: relative;
+  height: 0.625rem;
+  margin-top: var(--spacing-1);
+  border-radius: var(--radius-inner);
+  background: repeating-linear-gradient(to right, var(--color-background-gray) 0 calc(100% / 12 - 1.5px), transparent 0 calc(100% / 12));
+}
+.year-bar i {
+  position: absolute;
+  inset-block: 0;
+  border-radius: var(--radius-inner);
+  background: color-mix(in oklab, var(--color-icon-green) 62%, var(--color-background-green));
+}
+/* only the last day is given: a flag at it, no length */
+.year-bar i[data-point] {
+  inset-block: -0.125rem;
+  min-width: 0.375rem;
+}
+.year-bar b {
+  position: absolute;
+  inset-block: -0.25rem;
+  width: 3px;
+  margin-inline-start: -1.5px;
+  border-radius: 2px;
+  background: var(--color-text-primary);
+  box-shadow: 0 0 0 1.5px var(--color-background-popover);
+}
+.year-names {
+  position: relative;
+  height: 1.25rem;
+  margin-top: var(--spacing-1);
+  font-size: var(--font-size-sm);
+  line-height: 1.25rem;
+  font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+.year-names span {
+  position: absolute;
+  left: var(--mid);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.year-names [data-side="start"] {
+  left: 0;
+  transform: none;
+}
+.year-names [data-side="end"] {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.year-names [data-on] {
+  color: var(--color-text-success);
+}
+/* on a narrow phone the words of an open window reach into the next one's: side by side, or one under the other */
+.year-strip {
+  container-type: inline-size;
+}
+@container (width < 14rem) {
+  .year-names:has([data-on]):has(span + span) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--spacing-2);
+    height: auto;
+  }
+  .year-names:has([data-on]):has(span + span) span {
+    position: static;
+    transform: none;
+  }
+  .year-names [data-on] {
+    order: -1;
+  }
+}

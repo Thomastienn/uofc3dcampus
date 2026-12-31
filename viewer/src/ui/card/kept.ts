@@ -4,13 +4,12 @@ import { ui } from "../store.ts";
 import { scroller } from "./scroller.ts";
 
 const tops = new WeakMap<object, number>();
-/** The panel round `body` opens as far down as it was left, while it is `of` the same thing. */
+/** The panel round `body` opens as far down as it was left, while it is `of` the same thing; else at its top, in a card another was scrolled in. */
 export function useTop(body: RefObject<Element | null>, of: object) {
   const now = useRef(of);
   now.current = of;
   useLayoutEffect(() => {
-    const top = tops.get(of);
-    if (top) scroller(body.current)?.scrollTo(0, top);
+    scroller(body.current)?.scrollTo(0, tops.get(of) ?? 0);
     return () => void tops.set(now.current, scroller(body.current)?.scrollTop ?? 0);
   }, []);
 }

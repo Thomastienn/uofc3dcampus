@@ -18,7 +18,7 @@ export function useDegreeHits(q: string): ReturnType<typeof findDegrees> & { fil
 }
 
 export const DegreeHits = ({ hits, browse, file, note, onDegree, onPrograms }: ReturnType<typeof useDegreeHits> & { onDegree: (d: OpenDegree) => void; onPrograms: (k: Kind | null) => void }) => browse !== undefined
-  ? <ListItem label="Programs and degrees" description={KINDS.find((k) => k.id === browse)?.label ?? "Undergraduate, minors, certificates, master's and doctoral"} startContent={<Disc icon={ScrollText} hue="blue" />} onClick={() => onPrograms(browse)} />
+  ? <ListItem label="Programs and degrees" description={KINDS.find((k) => k.id === browse)?.label ?? "Undergraduate to doctoral, and minors"} startContent={<Disc icon={ScrollText} hue="blue" />} onClick={() => onPrograms(browse)} />
   : note
   ? <ListItem label={note} startContent={<Disc icon={ScrollText} hue="blue" />} />
   : hits.map((p) => {

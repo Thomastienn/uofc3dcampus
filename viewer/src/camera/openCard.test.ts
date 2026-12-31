@@ -58,7 +58,8 @@ test("a list opens at its words and kind; a kind it does not have shows all", as
   assert.deepEqual(await at("clubs", "chess"), { club: "chess", kind: undefined });
   assert.deepEqual([await at("clubs", "", "all"), await at("clubs", "", "Interest / Hobby")], ["all", "Interest / Hobby"].map((kind) => ({ club: "", kind })));
   assert.deepEqual([await at("dates", "", "awards"), await at("dates", "", "x")], [{ kind: "awards" }, { kind: null }]);
-  assert.deepEqual([await at("programs", "bio", "minor"), await at("programs", "", "x")], [{ programs: { q: "bio", kind: "minor" } }, { programs: { q: "", kind: null } }]);
+  assert.deepEqual([await at("programs", "bio", "minor"), await at("programs", "", "x")], [["bio", "minor"], ["", null]].map(([q, kind]) => ({ programs: { q, faculty: undefined, kind } })));
+  assert.deepEqual([await at("programs", "", "SC"), await at("programs", "", "SC,minor"), await at("programs", "", "all"), await at("programs", "", "all,doctor")], [["SC", null], ["SC", "minor"], ["all", null], ["all", "doctor"]].map(([faculty, kind]) => ({ programs: { q: "", faculty, kind } })));
   assert.deepEqual([await at("staff", "", "b"), await at("book", "for 6")], [{ staff: { q: "", letter: "b" } }, { book: "for 6" }]);
   assert.ok((await open({ card: "list", id: "busy" }))?.busy);
 });

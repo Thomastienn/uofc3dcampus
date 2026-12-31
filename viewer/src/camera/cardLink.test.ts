@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { cardQuery, readCard, type CardLink } from "./cardLink.ts";
+import { cardQuery, LISTS, readCard, type CardLink } from "./cardLink.ts";
 
 test("a card's link opens the same card, whatever its name holds", () => {
   const links: CardLink[] = [
@@ -17,3 +18,8 @@ test("a link that is no card, or not a whole one, opens none", () => {
 });
 
 test("nothing searched for or picked stays out of the link", () => assert.equal(cardQuery({ card: "list", id: "clubs", q: "", kind: undefined }), "?list=clubs"));
+
+test("every list has a limit of words for its first look", () => {
+  const most = JSON.parse(readFileSync(new URL("../../scripts/first-look.json", import.meta.url), "utf8"));
+  assert.deepEqual(LISTS.filter((id) => !most[id]), [], "add it to scripts/first-look.mjs, and its limit to first-look.json");
+});

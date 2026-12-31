@@ -5,26 +5,16 @@ import type { LotKind } from "../../map/places/parking/parking.ts";
 import { amount, MODE_KEYS, type FoundIndex, type FoundMode, type FoundModeName } from "../../findings/found.ts";
 import { facultiesOf } from "./faculty.ts";
 
-/** The picker's sections, in reading order. */
-export const GROUPS = { life: "Campus life", land: "Buildings and land" } as const;
-/** A mode's name on its tile, what it shows (the legend's title and the tile's tooltip), and its section. */
+/** A mode's name on its tile and its legend, and the legend's line on what is coloured, where the name does not say it all. */
 export const MAP_MODES = {
-  none: ["Normal", "The map as it is", null],
-  open: ["Open now", "Which buildings are open", "life"],
-  busy: ["How busy", "How busy each place is", "life"],
-  study: ["Study spots", "Study spots listed in each building", "life"],
-  food: ["Food", "Food and coffee spots listed in each building", "life"],
-  seats: ["Seats", "Classroom seats in each building", "life"],
-  parking: ["Parking", "Who can park in each lot", "life"],
-  washrooms: ["Washrooms", "Classroom seats for each washroom", "life"],
-  indoors: ["Indoor links", "Same colour: joined indoors", "land"],
-  faculty: ["Faculty", "Faculty offices in each building", "land"],
-  year: ["Year built", "When each building was first completed", "land"],
-  height: ["Height", "How tall each building is", "land"],
-  energy: ["Energy", "Energy each building uses per m²", "land"],
-  ground: ["Elevation", "How high the ground is", "land"],
-} as const satisfies Record<string, readonly [string, string, keyof typeof GROUPS | null]>;
+  none: ["Normal"], open: ["Open now"], busy: ["How busy", "Lines are halls"], study: ["Study spots"],
+  food: ["Food", "Food and coffee spots"], seats: ["Classroom seats"], parking: ["Who can park"], washrooms: ["Washrooms", "Classroom seats for each"],
+  indoors: ["Indoor links", "Same colour: joined indoors"], faculty: ["Faculty", "By the offices inside"], year: ["Year built", "First completed"],
+  height: ["Height"], energy: ["Energy", "Used"], ground: ["Elevation", "Above sea level"],
+} as const satisfies Record<string, readonly [name: string, what?: string]>;
 export type MapMode = keyof typeof MAP_MODES;
+/** The modes the picker has behind "Buildings and land". */
+export const LAND: readonly MapMode[] = ["indoors", "faculty", "year", "height", "energy", "ground"];
 
 /** Colours are sRGB hex: the zones' paint and the legend's swatches are the same. Open and closed differ in lightness as well
  *  as hue, so they read without telling red from green. */
@@ -54,17 +44,17 @@ export interface Row { color: string; label: string }
 type Class = Row & { to: number };
 const classes = (tos: number[], label: (from: number, to: number) => string): Class[] =>
   [...tos, Infinity].map((to, i, a) => ({ to, color: SCALE[Math.round((i * (SCALE.length - 1)) / tos.length)], label: label(i ? a[i - 1] : -Infinity, to) }));
-const YEARS = classes([1970, 1980, 1990, 2000, 2010], (from, to) => (from < 0 ? `Before ${to}` : to === Infinity ? `${from} and later` : `${from} to ${to - 1}`));
-const HEIGHTS = classes([10, 15, 20, 30, 45], (from, to) => (from < 0 ? `Under ${to} m` : to === Infinity ? `${from} m and over` : `${from} to ${to} m`));
+const YEARS = classes([1970, 1980, 1990, 2000, 2010], (from, to) => (from < 0 ? `Before ${to}` : to === Infinity ? `Since ${from}` : `${from}s`));
+const HEIGHTS = classes([10, 15, 20, 30, 45], (from, to) => (from < 0 ? `Under ${to} m` : to === Infinity ? `${from} m or more` : `${from} to ${to} m`));
 const say = (n: number) => `${n}`.replace(/\B(?=(\d{3})+$)/g, ","); // not toLocaleString: these are said at the start (campus/facts/hours/hours.ts campusIso)
 /** "1 to 4", "5 to 9", "20 or more"; a class of one number is that number. */
 const counts = (tos: number[]) => classes(tos, (from, to) => (to === Infinity ? `${say(from)} or more` : to - 1 <= Math.max(from, 1) ? say(to - 1) : `${say(Math.max(from, 1))} to ${say(to - 1)}`));
 const STUDY = counts([5, 10, 15, 20]), FOOD = counts([2, 10]), SEATS = counts([100, 250, 500, 1000, 2000]);
-/** A mode made from findings: six classes with about as many buildings each, at round numbers, as the spread is only known once the data is in. */
-function foundClasses({ unit, values }: FoundMode): Class[] {
+/** A mode made from findings: six classes with about as many buildings each, at round numbers, as the spread is only known once the data is in. Their unit is in the legend's line under the title. */
+function foundClasses({ values }: FoundMode): Class[] {
   const vs = Object.values(values).sort((a, b) => a - b), round = (n: number) => +n.toPrecision(2);
   const tos = [...new Set([1, 2, 3, 4, 5].map((i) => round(vs[Math.floor((i * vs.length) / 6)])))].filter((t) => t > vs[0] && t <= vs.at(-1)!);
-  return tos.length ? classes(tos, (from, to) => (from < 0 ? `Under ${amount(to, unit)}` : to === Infinity ? `${amount(from, unit)} and over` : `${amount(from)} to ${amount(to, unit)}`)) : classes([], () => amount(vs[0], unit));
+  return tos.length ? classes(tos, (from, to) => (from < 0 ? `Under ${amount(to)}` : to === Infinity ? `${amount(from)} or more` : `${amount(from)} to ${amount(to)}`)) : classes([], () => amount(vs[0]));
 }
 export const isFound = (m: MapMode): m is FoundModeName => m in MODE_KEYS;
 const pick = (cs: Class[], v: number | null | undefined) => (v ? cs.find((c) => v < c.to)!.color : UNKNOWN);
@@ -125,19 +115,25 @@ export function lotColor(kinds: Pick<LotKind, "public">[]): string {
   return any("always") ? OPEN : any("later") ? LATER : any("no") ? CLOSED : UNKNOWN;
 }
 
-/** The legend's rows for mode `m`, in reading order. later: when "later" lots open to everyone, "3:30 p.m.". */
-export function legend(m: MapMode, later = "3:30 p.m.", found?: FoundIndex["modes"] | null): Row[] {
+/** Whether a phone's legend, about 18 letters wide beside the map controls, has room for these rows in two columns, each read down. */
+export function twoColumns(rows: Row[]): boolean {
+  const half = Math.ceil(rows.length / 2), longest = (rs: Row[]) => Math.max(0, ...rs.map((r) => r.label.length));
+  return longest(rows.slice(0, half)) + longest(rows.slice(half)) <= 18;
+}
+
+/** The legend's rows for mode `m`, in reading order. later: when "later" lots open to everyone, "15:30". */
+export function legend(m: MapMode, later = "15:30", found?: FoundIndex["modes"] | null): Row[] {
   const none = { color: UNKNOWN, label: "None listed" };
   if (isFound(m)) return [...(found?.[m] ? foundClasses(found[m]).reverse() : []), { color: UNKNOWN, label: "Not known" }];
   if (m === "busy") return [...["Quiet", "Steady", "Busy"].map((label, i) => ({ color: BUSY[i], label })).reverse(), { color: UNKNOWN, label: "Not known" }];
-  if (m === "open") return [{ color: OPEN, label: "Open" }, { color: CLOSED, label: "Closed" }, { color: UNKNOWN, label: "Hours not known" }];
-  if (m === "year") return [...YEARS, { color: UNKNOWN, label: "Year not known" }];
+  if (m === "open") return [{ color: OPEN, label: "Open" }, { color: CLOSED, label: "Closed" }, { color: UNKNOWN, label: "Not known" }];
+  if (m === "year") return [...YEARS, { color: UNKNOWN, label: "Not known" }];
   if (m === "height") return [...HEIGHTS].reverse();
   if (m === "ground") return GROUND.map((color, i) => ({ color, label: `${GROUND_M[0] + i * GROUND_M[1]} m` })).reverse();
   if (m === "study") return [...[...STUDY].reverse(), none];
   if (m === "food") return [...[...FOOD].reverse(), none];
   if (m === "seats") return [...[...SEATS].reverse(), none];
-  if (m === "faculty") return [...Object.entries(FACULTIES).map(([label, color]) => ({ color, label })), { color: SEVERAL, label: "Several faculties" }, none];
-  if (m === "parking") return [{ color: OPEN, label: "Public any time" }, { color: LATER, label: `Public after ${later} and weekends` }, { color: CLOSED, label: "Permit only" }, { color: UNKNOWN, label: "Not listed" }];
+  if (m === "faculty") return [...Object.entries(FACULTIES).map(([label, color]) => ({ color, label })), { color: SEVERAL, label: "Several" }, none];
+  if (m === "parking") return [{ color: OPEN, label: "Public any time" }, { color: LATER, label: `After ${later}, weekends` }, { color: CLOSED, label: "Permit only" }, { color: UNKNOWN, label: "Not listed" }];
   return [];
 }

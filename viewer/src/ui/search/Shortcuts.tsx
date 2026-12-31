@@ -27,21 +27,22 @@ export function Shortcuts({ onRoute, onTopic, onPulse, onNumbers, onMeet, onMine
     <VStack gap={2} className="ui-chips" onMouseDown={(e) => e.preventDefault()}>
       <NextClass onMine={onMine} />
       <RecentList {...recent} />
-      <Grid columns={4} gap={1}>
+      <Grid columns={4} gap={1} className="ui-tiles">
         {TOPICS.filter((t) => !onRoute || !("open" in t) || (t.open !== "nearest" && t.open !== "dates")).map((t) => (
           <Button key={t.label} variant="ghost" label={t.label} className="ui-topic" icon={<Disc icon={t.icon} hue={t.hue} size="lg" />} onClick={() => onTopic(t)} />
         ))}
         <DropdownMenu button={{ label: "More", variant: "ghost", className: "ui-topic", icon: <Disc icon={Ellipsis} size="lg" /> }} hasChevron={false} menuWidth={240} alignment="end"
           items={[
-            sections[0],
-            { type: "section", title: "Campus", items: [
-              ...(onRoute ? [] : [{ label: "Meet in the middle", icon: <UsersRound size={16} color="var(--color-icon-orange)" />, onClick: then(onMeet) }]),
+            { ...sections[0], items: [
               // how busy campus is through the day (PulsePanel)
               ...(onRoute ? [] : [{ label: "How busy?", icon: <Gauge size={16} color="var(--color-icon-cyan)" />, onClick: then(onPulse) }]),
-              { label: "Campus in numbers", icon: <ChartNoAxesColumn size={16} color="var(--color-icon-cyan)" />, onClick: then(onNumbers) },
-              { label: "Report a problem or idea", icon: <Flag size={16} />, onClick: then(() => report.open()) },
+              ...(onRoute ? [] : [{ label: "Meet in the middle", icon: <UsersRound size={16} color="var(--color-icon-orange)" />, onClick: then(onMeet) }]),
+              ...sections[0].items,
             ] },
             ...sections.slice(1),
+            { type: "divider" },
+            { label: "Campus in numbers", icon: <ChartNoAxesColumn size={16} color="var(--color-icon-cyan)" />, onClick: then(onNumbers) },
+            { label: "Report a problem", icon: <Flag size={16} />, onClick: then(() => report.open()) },
           ]} />
       </Grid>
     </VStack>

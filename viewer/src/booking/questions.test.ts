@@ -25,7 +25,8 @@ test("readAnswers: an entry per question, unasked fields dropped, null when one 
   assert.deepEqual(readAnswers([], { q1: ["x"] }), {});
 });
 
-test("tickText: the page a tick names leaves its words, without the stop after it", () => {
+test("tickText: the box needs no word of itself, and the page a tick names leaves its words, without the stop after it", () => {
+  assert.deepEqual(tickText("By checking this box, I agree to inspect it."), { text: "I agree to inspect it." });
   assert.deepEqual(tickText("Done the orientation at https://a.example/f/x_y."), { text: "Done the orientation at the page below.", page: "https://a.example/f/x_y" });
   assert.deepEqual(tickText("I agree"), { text: "I agree" });
 });

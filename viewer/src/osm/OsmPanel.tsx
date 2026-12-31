@@ -11,18 +11,21 @@ import { ExternalLink } from "lucide-react";
 import { day } from "../campus/facts/osmFacts";
 import { Sources } from "../campus/facts/Sources";
 import { readOn, type FactSource } from "../campus/facts/sources";
+import { Disc } from "../ui/card/Disc";
 import { Header, size } from "../ui/Header";
 import type { OsmElement, OsmIndex } from "./elements";
 import { osm, type OsmPick } from "./live";
+import { look } from "./look";
 import { brief, kind, osmUrl, rows, title } from "./words";
 import "./osm.css";
 
 /** Elements to open, each with the part it plays (its role) when it has one. */
 const Elements = ({ header, list }: { header?: string; list: [e: OsmElement, role?: string][] }) => (
   <List edge="flush" density={size === "lg" ? "balanced" : "compact"} header={header && <Text weight="semibold">{header}</Text>}>
-    {list.map(([e, role], i) => (
-      <ListItem key={i} label={title(e.tags)} description={<Text color="secondary" hasTabularNumbers>{[role && `As “${role}”`, brief(e)].filter(Boolean).join(" · ")}</Text>} onClick={() => osm.open(e)} />
-    ))}
+    {list.map(([e, role], i) => {
+      const line = [role && `As “${role}”`, brief(e)].filter(Boolean).join(" · ");
+      return <ListItem key={i} label={title(e.tags)} description={line && <Text type="supporting" color="secondary" hasTabularNumbers>{line}</Text>} startContent={<Disc {...look(e.tags)} />} onClick={() => osm.open(e)} />;
+    })}
   </List>
 );
 
@@ -54,7 +57,7 @@ export function OsmPanel({ pick, data }: { pick: OsmPick; data: OsmIndex }) {
   return (
     <VStack gap={4}>
       <VStack data-peek="">
-        <Header title={e ? title(e.tags) : `${pick.here.length} things here`} sub={e ? (title(e.tags) === kind(e.tags) ? "OpenStreetMap" : `${kind(e.tags)} · OpenStreetMap`) : "In OpenStreetMap, the nearest and smallest first"} back={back} onClose={osm.close} />
+        <Header title={e ? title(e.tags) : `${pick.here.length} things here`} sub={e ? (title(e.tags) === kind(e.tags) ? "OpenStreetMap" : `${kind(e.tags)} · OpenStreetMap`) : "OpenStreetMap, the nearest and smallest first"} back={back} onClose={osm.close} />
       </VStack>
       {e ? <Element key={e.osm} e={e} data={data} /> : <Elements list={pick.here.map((x) => [x])} />}
       <Sources list={[source]} />
