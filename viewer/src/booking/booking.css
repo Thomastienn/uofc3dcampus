@@ -32,9 +32,9 @@
 .book-free {
   color: var(--color-text-success);
 }
-/* start times stand in rows close together: each as high as a finger needs */
+/* start times, and answers to what a booking asks, stand in rows close together: each as high as a finger needs */
 @media (pointer: coarse) {
-  .overlay .book-time {
+  .overlay .book-pick {
     min-height: 2.75rem;
   }
 }

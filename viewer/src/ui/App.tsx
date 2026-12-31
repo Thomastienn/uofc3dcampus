@@ -231,7 +231,7 @@ export function App() {
     : walks.from ? <ReachPanel s={s} r={walks} from={walks.from} />
     : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} onSheet={() => setSheet(s.place)} onReturn={comeBack} />
     : s.shown ? <ShownPanel key={s.shown.q} shown={s.shown} onReturn={comeBack} />
-    : party.on && !atMeet ? <MeetPanel m={party} />
+    : party.on && (party.id || !party.ask) && !atMeet ? <MeetPanel m={party} /> // before there is a meeting, its question stands alone
     : s.building ? <BuildingPanel key={s.building.id} b={s.building} facts={s.facts} narrow={narrow}
       onDirections={() => setDirTo(s.building)} onPark={s.parking ? () => setParkTo(s.building) : undefined} onSheet={() => setSheet(s.building)} onCourse={setCourse} onReturn={comeBack} />
     : null;

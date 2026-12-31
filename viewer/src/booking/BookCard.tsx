@@ -80,7 +80,7 @@ function Ask({ q, answer, set, wrong }: { q: Question; answer: string[]; set: (a
     <VStack gap={2} data-wrong={wrong || undefined}>
       <Text weight="semibold">{label}{isOptional && " (optional)"}</Text>
       <ToggleButtonGroup size={size} label={label} value={answer[0] ?? null} onChange={(v) => set(typeof v === "string" ? [v] : [])}>
-        {options.map((o) => <ToggleButton key={o} value={o} elevation="low" label={o} />)}
+        {options.map((o) => <ToggleButton key={o} value={o} className="ui-filter book-pick" label={o} />)}
       </ToggleButtonGroup>
       {status && <FieldStatus {...status} variant="detached" />}
     </VStack>
@@ -170,7 +170,7 @@ export function BookCard({ d, item, slots, mine, onBooked, from }: { d: Bookable
             <Text weight="semibold">Start time</Text>
             <ToggleButtonGroup size={size} label="Start time" value={slot?.start ?? null} onChange={(v) => pick(typeof v === "string" ? v : null)}>
               {free.get(day)!.map((s) => (
-                <ToggleButton key={s.start} value={s.start} className="ui-filter book-time" label={hhmm(s.start)}>
+                <ToggleButton key={s.start} value={s.start} className="ui-filter book-pick" label={hhmm(s.start)}>
                   <Text color="inherit" hasTabularNumbers>{hhmm(s.start)}</Text>
                 </ToggleButton>
               ))}

@@ -21,9 +21,9 @@ export function toOpened({ target }: { target: EventTarget }) {
 /** A press that takes away its own button ("Show more", an award in the list) would drop the focus to the page. The card's new title takes it, else the first new row, else what now stands where the button was. */
 export function keepPlace({ target, currentTarget: card }: { target: EventTarget; currentTarget: Element }) {
   const all = (what: string) => [...card.querySelectorAll<HTMLElement>(what)], rows = new Set(all("li")), [title] = all("h2"), was = title?.textContent;
-  const at = all("button, a").indexOf((target as Element).closest<HTMLElement>("button, a")!);
-  if (at >= 0) requestAnimationFrame(() => {
-    if (document.activeElement !== document.body) return;
+  const on = (target as Element).closest<HTMLElement>("button, a"), at = all("button, a").indexOf(on!);
+  if (on && on === document.activeElement) requestAnimationFrame(() => {
+    if (on.isConnected || document.activeElement !== document.body) return;
     const [now] = all("h2"), row = all("li").find((x) => !rows.has(x));
     if (row) row.tabIndex = -1;
     (now?.textContent !== was ? now : row ?? all("button, a")[at])?.focus({ preventScroll: true });

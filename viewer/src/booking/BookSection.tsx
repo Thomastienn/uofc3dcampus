@@ -46,7 +46,7 @@ function TimeLinks({ group: g, eid, free, now, from }: { group: Group; eid: numb
           <HStack gap={1} vAlign="center"><Text type="supporting" color="secondary">{`On ${whose} site`}</Text><ExternalLink size={14} color="var(--color-icon-secondary)" aria-hidden /></HStack>
         </HStack>
         <HStack gap={2} wrap="wrap">
-          {free.get(day)!.map((s) => <Button key={s.start} {...out} variant="secondary" className="ui-filter book-time" label={hhmm(s.start)} href={itemUrl(eid, g.site, s.start)} />)}
+          {free.get(day)!.map((s) => <Button key={s.start} {...out} variant="secondary" className="ui-filter book-pick" label={hhmm(s.start)} href={itemUrl(eid, g.site, s.start)} />)}
         </HStack>
         <Text type="supporting" color="secondary">There: {["Submit Times", g.signIn && "UCalgary sign-in", "confirm"].filter(Boolean).join(" › ")}</Text>
       </VStack>
