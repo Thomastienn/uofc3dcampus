@@ -5,8 +5,10 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { X } from "lucide-react";
+import { Download, EllipsisVertical, Share, SquarePlus, X } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import icon from "../../icon.svg";
+import { Taps } from "../ui/card/Taps";
 import { size } from "../ui/Header";
 import { install } from "./install";
 
@@ -14,15 +16,21 @@ import { install } from "./install";
 export function Install() {
   const way = useSyncExternalStore(install.subscribe, install.way);
   if (way === "prompt") return <Button size={size} variant="primary" label="Add to home screen" onClick={install.prompt} />;
-  return <Text type="supporting" color="secondary">{way === "steps" ? "Tap Share in your browser (in Safari it may be under •••), then Add to Home Screen."
-    : "Look for Install or Add to Home screen in your browser's menu. Not every browser has it."}</Text>;
+  const steps = way === "steps";
+  return (
+    <VStack gap={0.5}>
+      <Taps of={steps ? [[Share, "Share"], [SquarePlus, "Add to Home Screen"]] : [[EllipsisVertical, "Browser menu"], [Download, "Install"]]} />
+      <Text type="supporting" color="secondary">{steps ? "In Safari, Share may be under •••" : "Or Add to Home screen. Not every browser has it."}</Text>
+    </VStack>
+  );
 }
 
 /** Under search on phones, until it is closed. */
 export const InstallCard = () => (
   <Card elevation="low" padding={2} className="ui-status">
     <HStack gap={2} vAlign="start">
-      <StackItem size="fill"><VStack gap={1} hAlign="start"><Text weight="medium">Use this map like an app</Text><Install /></VStack></StackItem>
+      <img src={icon} alt="" width={40} height={40} />
+      <StackItem size="fill"><VStack gap={1} hAlign="start"><Text weight="semibold">Use this map like an app</Text><Install /></VStack></StackItem>
       <IconButton size={size} variant="ghost" label="Close" icon={<X size={18} />} onClick={install.close} />
     </HStack>
   </Card>

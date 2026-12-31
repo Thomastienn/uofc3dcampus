@@ -43,27 +43,24 @@ const SAY: Tags = {
 /** Values that say only yes or no to a question ("emergency=no": no emergency vehicles), not what the thing is. */
 const ACCESS = new Set(["no", "designated", "private", "permissive", "destination"]);
 
+const telling = (t: Tags) => KINDS.find(([k]) => t[k] !== undefined && (SAY[`${k}=${t[k]}`] || !(ACCESS.has(t[k]) || (k === "emergency" && t[k] === "yes"))));
+/** The tag that says what an element is, "highway=footway": else its first. */
+export const says = (t: Tags) => {
+  const k = telling(t)?.[0] ?? Object.keys(t)[0];
+  return `${k}=${t[k]}`;
+};
 /** What it is, in plain words: the tags' own claim, nothing added. */
 export function kind(t: Tags): string {
-  for (const [k, say] of KINDS) {
-    const v = t[k];
-    if (v === undefined) continue;
-    if (SAY[`${k}=${v}`]) return SAY[`${k}=${v}`];
-    if (ACCESS.has(v) || (k === "emergency" && v === "yes")) continue;
-    return cap(plain(v === "yes" ? k : say ? say(v, t) : v));
-  }
-  const [[k, v]] = Object.entries(t);
-  return `${k}=${v}`;
+  const [k, say] = telling(t) ?? [], tag = says(t), v = k && t[k];
+  return SAY[tag] ?? (k && v ? cap(plain(v === "yes" ? k : say ? say(v, t) : v)) : tag);
 }
 
 /** Its name, else its number, else what it is. */
 export const title = (t: Tags) => t.name ?? (t.ref ? `${kind(t)} ${t.ref}` : kind(t));
 
-/** One line to tell it from its neighbours in a list. */
-export function brief({ tags: t }: OsmElement) {
-  const n = Object.keys(t).length;
-  return [t.name && (t.ref ? `${kind(t)} ${plain(t.ref)}` : kind(t)), t.level !== undefined && `Level ${plain(t.level)}`, t.operator && !t.name && t.operator, `${n} tag${n > 1 ? "s" : ""}`].filter(Boolean).join(" · ");
-}
+/** One line to tell it from its neighbours in a list; "" where the tags have no more to say. */
+export const brief = ({ tags: t }: OsmElement) =>
+  [t.name && (t.ref ? `${kind(t)} ${plain(t.ref)}` : kind(t)), t.level !== undefined && `Level ${plain(t.level)}`, t.operator && !t.name && t.operator].filter(Boolean).join(" · ");
 
 const LABELS: Tags = {
   name: "Name", old_name: "Old name", alt_name: "Other name", short_name: "Short name", official_name: "Official name", ref: "Number", "level:ref": "Floor name", level: "Level",

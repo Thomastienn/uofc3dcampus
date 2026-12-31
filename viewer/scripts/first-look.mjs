@@ -15,6 +15,7 @@ const SURFACES = {
   "search-room": ["", { type: "ms 211" }],
   "search-course": ["", { type: "cpsc 331" }],
   "search-need": ["", { type: "warm up my lunch" }],
+  "search-none": ["", { type: "qqzz 999" }],
   "find-food": ["find=food"],
   "find-study": ["find=study"],
   "building-MS": ["b=MS"],

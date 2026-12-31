@@ -82,6 +82,10 @@
 [data-level="Busy"] {
   --level: var(--busy);
 }
+/* a count without a level (courses/find/CourseShortcuts.tsx): the picked bar strong, the others in the tint around it */
+[data-level="picked"] {
+  --level: var(--color-icon-blue);
+}
 .pulse-key {
   width: 0.75rem;
   height: 0.75rem;

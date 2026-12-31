@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addLoad, aside, classesNow, instructors, openTerms, outlinesByTerm, plusDays, rateUrl, seasons, seatsLeft, skipsWeeks, subjectPages, subjectsByFaculty, termOrder, termStart, weekOf, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, aside, classesOn, instructors, openTerms, outlinesByTerm, plusDays, rateUrl, seasons, seatsLeft, skipsWeeks, subjectPages, subjectsByFaculty, termOrder, termStart, weekOf, when, type CourseIndex, type Section } from "./courses.ts";
 
 test("a section's instructors are listed once each, without the search's commas and its 'To be Announced'", () => {
   const of = (names?: string[]) => instructors({ instructors: names } as Section);
@@ -74,16 +74,13 @@ test("class load: main campus classes per half hour, on the dates and week days 
   // 2027-01-11 is a Monday
   addLoad(load, [s("Main UofC Campus", "MoWe", "09:00", "09:50"), s("Main UofC Campus", "Mo", "09:30", "10:45"), s("Web Based Course", "Mo", "09:00", "09:50")]);
   assert.deepEqual(Object.keys(load).sort(), ["2027-01-11", "2027-01-13"]);
-  const on = (date: string, min: number) => classesNow(load, null, date, min);
-  assert.deepEqual(on("2027-01-11", 9 * 60 + 10), { now: 1, peak: 2, at: "9:30" });
-  assert.deepEqual(on("2027-01-11", 10 * 60 + 40), { now: 1, peak: 2, at: "9:30" });
-  assert.equal(on("2027-01-11", 11 * 60)!.now, 0);
-  assert.equal(on("2027-01-13", 9 * 60 + 49)!.now, 1);
-  assert.equal(on("2027-01-12", 9 * 60), null);
+  assert.deepEqual(classesOn(load, null, "2027-01-11")!.slice(17, 23), [0, 1, 2, 1, 1, 0]);
+  assert.deepEqual(classesOn(load, null, "2027-01-13")!.slice(17, 23), [0, 1, 1, 0, 0, 0]);
+  assert.equal(classesOn(load, null, "2027-01-12"), null);
   // a closure that Monday: none, though the schedule counts them
   const dates = { formatVersion: 1 as const, source: "", fetched: "", credits: [], covers: ["2027-01-01", "2027-04-30"] as [string, string], closures: [{ from: "2027-01-11", name: "x" }], breaks: [], terms: [] };
-  assert.equal(classesNow(load, dates, "2027-01-11", 9 * 60 + 10), null);
-  assert.equal(classesNow(load, dates, "2027-01-13", 9 * 60 + 10)!.now, 1);
+  assert.equal(classesOn(load, dates, "2027-01-11"), null);
+  assert.equal(classesOn(load, dates, "2027-01-13")![18], 1);
 });
 
 test("a course's outlines go by term, newest first, each link once", () => {

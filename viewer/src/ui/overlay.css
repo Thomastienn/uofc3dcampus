@@ -212,6 +212,10 @@
     right: var(--spacing-2);
     transform: none;
   }
+  /* a notice under the search ends before the floors */
+  .overlay:has(.ui-floors) .ui-status:not(.ui-year) {
+    margin-inline-end: 3.5rem;
+  }
   /* clear of the keyboard */
   .ui-results {
     max-height: 38dvh;

@@ -10,14 +10,15 @@ import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { LocateFixed, X } from "lucide-react";
+import { Eye, LocateFixed, MapPinOff, Timer, X, type LucideIcon } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { HitItem } from "../../map/places/cards/SpotItem";
+import { FactRow } from "../../ui/card/FactRow";
 import { size } from "../../ui/Header";
 import { norm, nothingMatches } from "../../ui/search/results";
 import { actions, hitKey, ui, type Hit } from "../../ui/store";
 import { whereNow } from "./beacon";
-import { meet, type MeetState } from "./live";
+import { colour, meet, type MeetState } from "./live";
 import { myName } from "./share";
 import { MAX_PEOPLE, NAME_MAX } from "./room/talk";
 import { Who } from "./Who";
@@ -65,19 +66,54 @@ function Question({ m }: { m: MeetState }) {
         <IconButton size={size} label="Close" icon={<X size={18} />} variant="ghost" onClick={() => meet.setAsk(false)} />
       </HStack>
       {m.id ? !!people.length && <HStack gap={1} vAlign="center" wrap="wrap">{people.map((p) => <Who key={p.n} p={p} />)}<Text color="secondary">{people.length === 1 ? "is on the map" : "are on the map"}</Text></HStack>
-        : <Text>Send one link, and see where to meet.</Text>}
+        : <Picture />}
       {full ? <Text role="status">{`This meeting is full: ${MAX_PEOPLE} people share already. You can still watch.`}</Text> : byHand ? <PickPlace name={name} /> : (
         <VStack gap={3}>
           <TextInput size={size} width="100%" label="Your name" isOptional value={name} onChange={(v) => setName(v.slice(0, NAME_MAX))} />
           <Button size={size} label={asked ? "Finding location…" : "Share my location"} width="100%" variant="primary" icon={<LocateFixed size={18} />} isDisabled={asked} onClick={share} />
           {failed && <Text role="status">{gps.msg && !gps.on ? gps.msg : "Your phone is not sure where you are."}</Text>}
-          <Text type="supporting" color="secondary">Anyone with the link sees you move until you stop, 2 hours at most. Off campus, they only see that you are away.</Text>
+          <VStack gap={1}>
+            {SEEN.map(([icon, say]) => <FactRow key={say} icon={icon}><Text color="secondary">{say}</Text></FactRow>)}
+          </VStack>
           <Button size={size} width="100%" variant={failed ? "secondary" : "ghost"} label="Pick a place instead" onClick={() => setByHand(true)} />
         </VStack>
       )}
     </VStack>
   );
 }
+
+/** What Meet does, in the map's own signs: everyone's way in their colour, about as long, to one pin. You are the blue dot, as on the map. */
+const FROM: [x: number, y: number, way: string, minutes: string, n: number][] = [
+  [34, 108, "M34 108H98L166 74", "5 min", 0], [288, 104, "M288 104L230 96L166 74", "5 min", 2], [262, 24, "M262 24L220 44L166 74", "4 min", 3],
+];
+const YOU = "#1d4ed8"; // walker blue (DESIGN.md), as here.ts draws it
+
+function Picture() {
+  return (
+    <svg viewBox="0 0 320 136" className="ui-meet-picture" role="img" aria-label="Friends in three places, each with a way of about the same length to one place in the middle">
+      <rect width="320" height="136" rx="12" className="lawn" />
+      <path className="path" d="M-4 108H98L166 74L230 96L324 108M262 -4V24L166 74L120 -4M98 108L88 140M230 96L214 140" />
+      <path className="hall" d="M14 22h62v44H50v22H14ZM118 100h66v30h-66ZM184 8h42v22h-42ZM252 48h54v32h-54ZM128 46h40v18h-40Z" />
+      {FROM.map(([, , way, , n]) => <path key={n} className="edge" d={way} />)}
+      {FROM.map(([, , way, , n]) => <path key={n} className="way" d={way} stroke={n ? colour(n) : YOU} />)}
+      {FROM.map(([x, y, , minutes, n]) => (
+        <g key={n} transform={`translate(${x} ${y})`}>
+          <circle r="11" className="disc" fill={n ? colour(n) : YOU} />
+          {!!n && <text y="4" fill="#fff">{n}</text>}
+          <g transform={y > 60 ? "translate(0 -25)" : "translate(-38 -4)"}><rect x="-21" y="-9" width="42" height="18" rx="9" className="tag-back" /><text y="4" className="minutes">{minutes}</text></g>
+        </g>
+      ))}
+      <path className="pin" d="M166 74l-6 -7h12Z" />
+      <rect className="pin" x="126" y="45" width="80" height="23" rx="11.5" />
+      <text x="166" y="61" className="pin-word">Meet here</text>
+    </svg>
+  );
+}
+
+/** Who sees what, before anyone shares. */
+const SEEN: [LucideIcon, string][] = [
+  [Eye, "Anyone with the link sees you move"], [Timer, "Until you stop, 2 hours at most"], [MapPinOff, "Off campus, only that you are away"],
+];
 
 /** Where the phone cannot say: a building, room or place, which does not move with its person. */
 function PickPlace({ name }: { name: string }) {

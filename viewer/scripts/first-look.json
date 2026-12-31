@@ -6,6 +6,7 @@
  "search-room": 35,
  "search-course": 20,
  "search-need": 65,
+ "search-none": 25,
  "find-food": 165,
  "find-study": 185,
  "building-MS": 60,

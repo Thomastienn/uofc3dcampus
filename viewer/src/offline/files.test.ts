@@ -13,7 +13,7 @@ test("a new build copies unchanged files, fetches changed ones again, drops gone
 
 test("stats count buildings by their floors' file and what is left to download", () => {
   const s = stats(m({ "/bin/AB.bin": "1", "/bin/AB.floors.bin": "1", "/bin/ICT.floors.bin": "1", "/campus.json": "1" }), ["/bin/AB.bin", "/bin/AB.floors.bin", "/campus.json"]);
-  assert.deepEqual(s, { buildings: 1, bytes: 30, left: 4, todo: ["/bin/ICT.floors.bin"] });
+  assert.deepEqual(s, { buildings: 1, bytes: 30, all: 40, left: 4, todo: ["/bin/ICT.floors.bin"] });
 });
 
 test("bake input and debug output stay out, the shell has the page, code and map, and what only an opened building, a search or more graphics needs is saved after it", () => {

@@ -42,7 +42,7 @@ test("a card has every tag of its element, as OSM has it, and its last edit", ()
   for (const e of layer.elements) {
     const r = raw.get(e.osm)!;
     assert.deepEqual(Object.fromEntries(rows(e.tags).map((x) => [x.key, x.value])), r.tags, e.osm);
-    assert.ok(rows(e.tags).every((x) => x.label) && title(e.tags) && brief(e), e.osm);
+    assert.ok(rows(e.tags).every((x) => x.label) && title(e.tags), e.osm);
     assert.deepEqual([e.edited, e.v, e.members?.length], [r.edited, r.v, r.members?.length], e.osm);
   }
 });
@@ -81,6 +81,6 @@ test("what it is comes from its tags alone; one that says nothing shows its raw 
   assert.equal(title({ highway: "bus_stop", ref: "5408" }), "Bus stop 5408");
   assert.deepEqual(rows({ "catmp-RoadID": "7", website: "https://a.ca/" }), [
     { key: "catmp-RoadID", label: "catmp-RoadID", value: "7" }, { key: "website", label: "Website", value: "https://a.ca/", href: "https://a.ca/" }]);
-  assert.equal(brief({ osm: "r1", edited: "", v: 1, tags: { type: "route", route: "bus", name: "Sunridge", ref: "90" } }), "Bus route 90 · 4 tags");
+  assert.equal(brief({ osm: "r1", edited: "", v: 1, tags: { type: "route", route: "bus", name: "Sunridge", ref: "90" } }), "Bus route 90");
   assert.equal(osmUrl("w4814074"), "https://www.openstreetmap.org/way/4814074");
 });

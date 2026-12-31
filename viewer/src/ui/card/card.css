@@ -95,6 +95,23 @@
   border-radius: var(--radius-container);
   background: var(--ui-status-fill);
 }
+/* Taps: no fill, as these are not to be pressed here */
+.ui-taps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-taps > li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.ui-taps svg {
+  flex: none;
+}
 /* Guess: dashes round or under the words we worked out, the map's own sign for what is not surveyed. The same line on every guess, and on nothing else. */
 .ui-guess {
   position: relative;

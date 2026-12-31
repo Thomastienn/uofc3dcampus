@@ -141,7 +141,7 @@ export const plusDays = (d: string, n: number) => new Date(Date.parse(d + "T00:0
 export const DAY_NO: Record<string, number> = { Su: 0, Mo: 1, Tu: 2, We: 3, Th: 4, Fr: 5, Sa: 6 };
 export const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
 /** Adds sections to load: the main campus classes in session in each half hour (48 a day) of every date one meets on.
- *  Holidays and term breaks are counted as the schedule has them; classesNow leaves them out. */
+ *  Holidays and term breaks are counted as the schedule has them; classesOn leaves them out. */
 export function addLoad(load: CourseIndex["load"], sections: Section[]) {
   for (const s of sections) {
     if (s.location !== MAIN) continue;
@@ -156,14 +156,8 @@ export function addLoad(load: CourseIndex["load"], sections: Section[]) {
     }
   }
 }
-/** The classes in session on main campus `min` minutes past midnight on `date`, and the most that day with the half hour
- *  it starts at ("11:00"); null on a date with none, as a holiday or a day of a term break is. */
-export function classesNow(load: CourseIndex["load"], a: AcademicDates | null, date: string, min: number) {
-  const day = load[date];
-  if (!day || classesOff(academicDay(a, date))) return null;
-  const peak = Math.max(...day), at = day.indexOf(peak) * 30;
-  return { now: day[Math.floor(min / 30)], peak, at: `${Math.floor(at / 60)}:${String(at % 60).padStart(2, "0")}` };
-}
+/** The classes in session on main campus in each half hour of `date`; null on a date with none, as a holiday or a day of a term break is. */
+export const classesOn = (load: CourseIndex["load"], a: AcademicDates | null, date: string) => (classesOff(academicDay(a, date)) ? null : load[date] ?? null);
 
 let index: Promise<CourseIndex | null> | undefined;
 /** The index, fetched once; null when the file is missing or the network is down, and tried again on the next open. */

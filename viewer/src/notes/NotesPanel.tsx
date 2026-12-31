@@ -2,8 +2,10 @@
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { Ellipsis, MapPin, StickyNote } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { cardQuery } from "../camera/cardLink";
+import { Taps } from "../ui/card/Taps";
 import { Header } from "../ui/Header";
 import { isSpot, spotName } from "../ui/store";
 import { find, type Where } from "./find";
@@ -26,19 +28,19 @@ export function NotesPanel({ allFound, onClose }: { allFound: boolean; onClose: 
   const listed = where && all.filter((x) => where.has(x.place));
   return (
     <VStack gap={3}>
-      <Header title="Notes" sub="Leave one from any place’s card" share={cardQuery({ card: "list", id: "notes" })} onClose={onClose} />
-      {!listed ? <Text color="secondary" data-peek="open">{n.failed ? "Could not load the notes." : "Loading…"}</Text>
-        : listed.length ? (
-          <List density="compact" edge="flush" hasDividers>
-            {listed.map((x, i) => {
-              const w = where.get(x.place)!;
-              return (
-                <ListItem key={x.place} data-peek={i === Math.min(PEEK, listed.length - 1) ? "open" : undefined} label={<Text>{x.text}</Text>}
-                  description={`${isSpot(w) ? spotName(w) : w.name} · ${month(x.day)}${x.count > 1 ? ` · ${x.count} notes` : ""}`} onClick={() => notes.open(w)} />
-              );
-            })}
-          </List>
-        ) : <Text color="secondary" data-peek="open">Nobody has left one yet.</Text>}
+      <Header title="Notes" sub={listed ? (listed.length ? undefined : "None yet") : n.failed ? "Could not load them" : "Loading…"} share={cardQuery({ card: "list", id: "notes" })} onClose={onClose} />
+      {!!listed?.length && (
+        <List density="compact" edge="flush" hasDividers>
+          {listed.map((x, i) => {
+            const w = where!.get(x.place)!;
+            return (
+              <ListItem key={x.place} data-peek={i === Math.min(PEEK, listed.length - 1) ? "open" : undefined} label={<Text>{x.text}</Text>}
+                description={`${isSpot(w) ? spotName(w) : w.name} · ${month(x.day)}${x.count > 1 ? ` · ${x.count} notes` : ""}`} onClick={() => notes.open(w)} />
+            );
+          })}
+        </List>
+      )}
+      <VStack data-peek={listed?.length ? undefined : "open"}><Taps of={[[MapPin, "Any place"], [Ellipsis, "More"], [StickyNote, "Leave a note"]]} /></VStack>
     </VStack>
   );
 }

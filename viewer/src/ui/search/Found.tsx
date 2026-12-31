@@ -1,10 +1,11 @@
 // The results as you type, in a card that drops over the topics and whatever is under them (SearchBar.tsx has the field).
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
+import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { MapPinned } from "lucide-react";
+import { BookOpen, Coffee, DoorOpen, MapPinned, Microwave, type LucideIcon } from "lucide-react";
 import { Fragment, useDeferredValue, useEffect, useMemo, type RefObject } from "react";
 import { AwardHits, useAwardHits } from "../../awards/AwardHits";
 import { BookHits, useBookHits } from "../../booking/BookHits";
@@ -43,6 +44,8 @@ import { aboveSubject, arrange, asksHours, asksKind, failed, norm, nothingMatche
 export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void; onClubs: (q: string) => void; onPrograms: (k: ProgramKind | null) => void; onAwards: (find: string) => void; onTeaching: () => void; onWork: () => void; onMine: () => void; onCourses: () => void; onBook: () => void; onStaff: (q: string) => void }
 
 const NONE: Results = { maybe: [], hits: [] };
+/** What people search, one of each kind, for a search that found nothing. */
+const LIKE: [LucideIcon, string][] = [[DoorOpen, "MS 211"], [BookOpen, "CPSC 331"], [Coffee, "coffee"], [Microwave, "warm up my lunch"]];
 /** A line over the rows it is for. A Text, as a plain label is cut at the row's end. */
 const Over = ({ text }: { text: string }) => <ListItem label={<Text>{text}</Text>} />;
 
@@ -74,13 +77,14 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
   /** The list is final: while the campus, or what people need in their own words, loads, a better hit may still come. */
   const sure = !!ds?.allFound && !!ds.wording;
   // A quick Enter can arrive before the deferred search has committed, or while the campus loads. Never open the previous query's hit.
+  const any = hits > 0; // else the buttons are the examples, which Enter leaves alone
   useEffect(() => {
-    listed.current = sure ? dq : "";
+    listed.current = sure && any ? dq : "";
     if (pending.current !== q) pending.current = ""; // typed on since: that Enter is void
-    if (!pending.current || dq !== q || !sure) return;
+    if (!pending.current || dq !== q || !sure || !any) return;
     pending.current = "";
     rows.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.click();
-  }, [q, dq, sure]);
+  }, [q, dq, sure, any]);
   /** Every list that could still have something is in. */
   const loaded = !!s.wording?.phrases && !!s.wording.vectors && staff.loaded && events.loaded && courses.loaded && clubs.loaded;
   // a link's lost place was not typed
@@ -115,7 +119,10 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
       <VStack gap={1}>
         <VStack isScrollable className="ui-results" ref={rows}>
           {nothingMatches(q, dq, hits) ? (
-            <VStack padding={4}><Text color="secondary">{!sure ? ds?.allFound ? "Still loading…" : "Still loading the campus…" : q === s.linkMiss ? `The link's place “${q}” was not found. It may have been renamed or removed: try another search.` : `Nothing matches “${q}”. For a course, type its code or a word of its title, like CPSC 219 or algorithms.`}</Text></VStack>
+            <VStack padding={3} gap={3}>
+              <Text color="secondary">{!sure ? ds?.allFound ? "Still loading…" : "Still loading the campus…" : q === s.linkMiss ? `The link’s place “${q}” was not found. It may have a new name.` : `Nothing matches “${q}”. Try one like these.`}</Text>
+              {sure && <HStack gap={2} wrap="wrap">{LIKE.map(([Icon, say]) => <Button key={say} size={size} label={say} icon={<Icon size={16} />} onClick={() => setQ(say)} />)}</HStack>}
+            </VStack>
           ) : (
             <List density="balanced">
               {notices === "first" && noticeHit}

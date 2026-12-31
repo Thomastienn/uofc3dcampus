@@ -3,18 +3,22 @@
 import { Collapsible, CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Megaphone } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ExternalLink, Megaphone, Siren } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { loadNotices } from "../campus/facts/facts";
 import { campusIso } from "../campus/facts/hours/hours";
 import { readOn } from "../campus/facts/sources";
 import { sceneDate } from "../life/clock";
+import { HUES, ICONS } from "../map/places/cards/SpotItem";
+import { closedPlaces } from "../map/places/closedAreas";
+import { Disc } from "../ui/card/Disc";
 import { Fold } from "../ui/card/Fold";
 import { Header } from "../ui/Header";
-import { ui, type Spot } from "../ui/store";
+import { actions, ui, type Spot } from "../ui/store";
 import { listed, noticeSay, noticeWhen, type Listed } from "./list";
 
 const ALERTS = "https://www.ucalgary.ca/risk/emergency-management/emergency-notifications/active-incidents";
@@ -50,15 +54,19 @@ export function PlaceNotices({ place }: { place: Spot }) {
 
 export function NoticesPanel({ onClose }: { onClose: () => void }) {
   const [file, setFile] = useState(ui.get().notices), [failed, setFailed] = useState(false), today = noticeDay(), rows = listed(file, today);
+  const shut = useSyncExternalStore(ui.subscribe, () => ui.get().allFound) ? closedPlaces() : []; // read once their file is in
   useEffect(() => void loadNotices().then((f) => (setFile(f), setFailed(!f))), []);
   return (
     <VStack gap={4}>
-      <VStack gap={2} data-peek="open">
+      <VStack gap={2} data-peek={rows.length ? "open" : undefined}>
         <Header title="Notices" share={cardQuery({ card: "list", id: "notices" })} onClose={onClose} />
-        {!rows.length && <Text color="secondary">{failed ? "Could not load the notices." : !file ? "Loading…" : "No notices found. Something may still be closed."}</Text>}
+        {!rows.length && <Text color="secondary">{failed ? "Could not load the notices." : !file ? "Loading…" : "None found. Something may still be closed."}</Text>}
         {!!rows.length && <Rows rows={rows} today={today} />}
-        <Text type="supporting">Not for emergencies. See <Link href={ALERTS} isExternalLink>emergency alerts</Link>.</Text>
       </VStack>
+      <List density="balanced" edge="flush" data-peek={rows.length ? undefined : "open"}>
+        {shut.map((r) => <ListItem key={`${r.x},${r.z}`} label={r.name} startContent={<Disc icon={ICONS.closed} hue={HUES.closed} />} onClick={() => actions.pickRoom(r)} />)}
+        <ListItem href={ALERTS} target="_blank" rel="noopener noreferrer" label="Emergency alerts" startContent={<Disc icon={Siren} hue="red" />} endContent={<ExternalLink size={16} aria-hidden />} />
+      </List>
     </VStack>
   );
 }

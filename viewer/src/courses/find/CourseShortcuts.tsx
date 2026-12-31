@@ -4,15 +4,18 @@ import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Popover } from "@astryxdesign/core/Popover";
 import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { Clock, DoorOpen, FileCheck, ScrollText, type LucideIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { loadAcademic } from "../../campus/facts/facts";
-import { academicDay, offSay, type AcademicDates } from "../../campus/facts/hours/academic";
+import type { AcademicDates } from "../../campus/facts/hours/academic";
 import { campusClock, campusIso } from "../../campus/facts/hours/hours";
 import { sceneDate } from "../../life/clock";
 import { size } from "../../ui/Header";
-import { classesNow, day, loadCourses, openTerms, type CourseIndex, type Term } from "../courses";
+import { classesOn, day, loadCourses, openTerms, type CourseIndex, type Term } from "../courses";
 import { PassOffer } from "../pass/PassHits";
+import { DayChart } from "../pulse/DayChart";
+import { clock, HALVES, OPENS } from "../pulse/pulse";
 import type { Only } from "./find";
 
 /** The lists of what next term's courses do not have (find.ts Only): the words a search asks for one by, and what is said of it. */
@@ -25,15 +28,24 @@ export const LISTS: Record<Only, { ask: string; icon: LucideIcon; name: string; 
 
 /** The buttons are 44 px tall under a finger. */
 const touch = size === "lg" ? { minHeight: "2.75rem" } : undefined;
-/** The classes scheduled on main campus now: a number, and behind it what it counts. Classes, not people. */
-function OnNow({ ix, dates }: { ix: CourseIndex; dates: AcademicDates | null }) {
-  const at = sceneDate(location.search), date = campusIso(at).slice(0, 10);
-  const c = classesNow(ix.load, dates, date, campusClock(at).min), why = offSay(academicDay(dates, date)), n = (k: number) => `${k.toLocaleString("en-CA")} ${k === 1 ? "class" : "classes"}`;
+const classes = (k: number) => `${k} ${k === 1 ? "class" : "classes"}`;
+/** The classes scheduled on main campus through the day, from the half hour it is now or, outside the chart, the fullest one. */
+function Day({ load, half, read }: { load: number[]; half: number; read: string }) {
+  const bars = load.slice(OPENS, OPENS + HALVES), top = Math.max(...bars), now = bars[half - OPENS] === undefined ? -1 : half - OPENS;
+  const [i, pick] = useState(now < 0 ? bars.indexOf(top) : now), at = i === now ? "now" : `at ${clock(i + OPENS)}`;
   return (
-    <Popover label="Classes on now" width="17rem" content={<Text hasTabularNumbers>
-      {`${c ? `${c.now ? n(c.now) : "No classes"} scheduled now on main campus. Most today: ${n(c.peak)} at ${c.at}. ` : `No classes scheduled today on main campus. ${why ? `${why}. ` : ""}`}Classes, not people. Schedule as of ${day(openTerms(ix.terms, date)[0].fetched)}.`}
-    </Text>}>
-      <Button size={size} width="100%" style={touch} label={`On now, ${n(c?.now ?? 0)}`} icon={<Clock size={18} />}><>On now <Text hasTabularNumbers>{c?.now ?? 0}</Text></></Button>
+    <VStack gap={2} style={{ "--level": "var(--color-background-blue)" } as CSSProperties}>
+      <DayChart bars={bars.map((n, k) => ({ share: n / top, level: k === i ? "picked" : "" }))} i={i} now={now} value={`${bars[i]} ${at}`} text={`${classes(bars[i])} ${at}`} onPick={(slot) => pick(slot - OPENS)} />
+      <Text type="supporting">{`Classes on main campus, not people. Read ${read}.`}</Text>
+    </VStack>
+  );
+}
+/** The classes on now: a number, and behind it the day's. Nothing on a day without classes. */
+function OnNow({ ix, dates }: { ix: CourseIndex; dates: AcademicDates | null }) {
+  const at = sceneDate(location.search), date = campusIso(at).slice(0, 10), load = classesOn(ix.load, dates, date), half = Math.floor(campusClock(at).min / 30);
+  return load && (
+    <Popover label="Classes on now" width="18rem" content={<Day load={load} half={half} read={day(openTerms(ix.terms, date)[0].fetched)} />}>
+      <Button size={size} width="100%" style={touch} label={`On now, ${classes(load[half])}`} icon={<Clock size={18} />}><>On now <Text hasTabularNumbers>{load[half]}</Text></></Button>
     </Popover>
   );
 }
