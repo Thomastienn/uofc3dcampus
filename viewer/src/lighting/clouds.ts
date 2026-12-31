@@ -38,10 +38,11 @@ vec4 cfClouds(vec3 d) {
   if (cfCloudMix.y > 0.0) m += cfCloudMix.y * (1.0 - m.g) * textureLod(cfCloudMap, vec2(0.18 - uv.x, uv.y), 0.0).rg; // the photo mirrored: no cloud shows twice in one view
   m *= max(m.g - 0.04, 0.0) / max(0.96 * m.g, 1e-3); // the file's own noise
   if (cfCloudMix.z > 0.0) {
-    // the sheet: long soft folds, from the undersides of the photo's highest clouds
-    vec2 a = textureLod(cfCloudMap, vec2(uv.x + 0.12, 0.45 * uv.y + 0.42), 3.0).rg, b = textureLod(cfCloudMap, vec2(0.6 - 2.0 * uv.x, 0.7 * uv.y + 0.2), 4.5).rg;
-    float grey = mix(0.75, 0.4 + 0.22 * a.r + 0.2 * b.r, smoothstep(0.0, 0.25, d.y)); // paler low down
-    m = mix(m, vec2(mix(grey, m.r + (1.0 - m.g) * grey, 0.35), 1.0), cfCloudMix.z * smoothstep(-0.02, 0.05, d.y));
+    // the sheet: a ceiling overhead with soft folds, from the undersides of the photo's highest clouds. Round the horizon, as the photo lies, they were curtains
+    vec2 q = d.xz / (max(d.y, 0.0) + 0.14);
+    vec2 a = textureLod(cfCloudMap, vec2(0.045 * q.x, 0.62 + 0.22 * sin(0.42 * q.y + 0.5 * q.x)), 3.5).rg, b = textureLod(cfCloudMap, vec2(0.3 - 0.02 * q.y, 0.6 + 0.25 * sin(0.19 * q.x - 0.1 * q.y)), 4.5).rg;
+    float grey = mix(0.75, 0.42 + 0.2 * a.r + 0.18 * b.r, smoothstep(0.0, 0.3, d.y)); // paler low down
+    m = mix(m, vec2(mix(grey, m.r + (1.0 - m.g) * grey, 0.12), 1.0), cfCloudMix.z * smoothstep(-0.02, 0.05, d.y));
   }
   m *= mix(smoothstep(-0.12, 0.22, d.y), 1.0, cfCloudMix.z); // far ones, low down, hazed
   float lit = m.r / max(m.g, 1e-3);
