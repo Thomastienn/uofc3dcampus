@@ -1927,50 +1927,6 @@
     "note": "The map gives one answer for 5 washrooms here."
    }
   ],
-  "PF 2247W": [
-   {
-    "key": "washroom-accessible",
-    "label": "Accessible washroom",
-    "value": "Yes",
-    "mark": "fact",
-    "sources": [
-     "washrooms"
-    ],
-    "note": "The map gives one answer for 5 washrooms here."
-   },
-   {
-    "key": "washroom-baby-change",
-    "label": "Baby change table",
-    "value": "Yes",
-    "mark": "fact",
-    "sources": [
-     "washrooms"
-    ],
-    "note": "The map gives one answer for 5 washrooms here."
-   }
-  ],
-  "PF 3229W": [
-   {
-    "key": "washroom-accessible",
-    "label": "Accessible washroom",
-    "value": "Yes",
-    "mark": "fact",
-    "sources": [
-     "washrooms"
-    ],
-    "note": "The map gives one answer for 5 washrooms here."
-   },
-   {
-    "key": "washroom-baby-change",
-    "label": "Baby change table",
-    "value": "Yes",
-    "mark": "fact",
-    "sources": [
-     "washrooms"
-    ],
-    "note": "The map gives one answer for 5 washrooms here."
-   }
-  ],
   "PP": [
    {
     "key": "assembly-point",
@@ -2741,8 +2697,10 @@
   {
    "id": "aed-017",
    "kind": "aed",
-   "name": "AED, Education Classroom Block",
+   "name": "AED, Education Classroom Block, room 179",
    "building": "EDC",
+   "floor": "EDC/F01",
+   "room": "179",
    "findings": [
     {
      "key": "where",
@@ -2752,8 +2710,7 @@
      "sources": [
       "aeds"
      ],
-     "asOf": "2026-11-19",
-     "note": "Room 179 is not on our plan."
+     "asOf": "2026-11-19"
     }
    ]
   },
