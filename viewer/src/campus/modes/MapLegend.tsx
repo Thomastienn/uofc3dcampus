@@ -36,7 +36,7 @@ export function MapLegend({ s, onPulse }: { s: UIState; onPulse: () => void }) {
           </HStack>
         ))}
         {s.mapMode === "busy" && <HStack gap={2} vAlign="center"><Minus size={14} strokeWidth={5} aria-hidden style={{ flexShrink: 0 }} /><Text type="supporting">Halls, wider where more walk</Text></HStack>}
-        {s.mapMode === "busy" && <HStack><Guess icon={Gauge} what="How busy each place is is our guess" why="Each building and hall is against its own busiest time. Worked out from class times and sizes, and where such courses met before; nobody counts people there. The library is the exception: when the map shows now, its colour is how full it is, by its own live count.">Our guess</Guess></HStack>}
+        {s.mapMode === "busy" && <HStack><Guess icon={Gauge} what="How busy each place is is our guess" why="Each building and hall is against its own busiest time. Worked out from class times and sizes, where such courses met before, and where people between classes can eat or sit; nobody counts people there. The library is the exception: when the map shows now, its colour is how full it is, by its own live count.">Our guess</Guess></HStack>}
       </VStack>
     </Card>
   );

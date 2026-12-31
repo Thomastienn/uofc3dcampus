@@ -12,6 +12,7 @@ import re
 import numpy as np
 
 import build_class_buildings as past_lists
+import busy_stay
 from busy_place import MOST, OWN, chances, picked
 from busy_walk import HALVES, OPENS
 
@@ -20,7 +21,7 @@ TIME = re.compile(r"([MTWRF]+) (\d\d):(\d\d)\s*-\s*(\d\d):(\d\d)")
 OPENED = {"MTH": "w23", "HNSC": "f22"}  # no class before then
 STEADY, BUSY = 1 / 3, 2 / 3  # of its own busiest time
 DAY = slice(0, 20)  # 8:00 to 18:00: nearly all classes, so the evening's many quiet hours do not flatter the test
-IN_CLASS, PASSING = 100, 60  # students in class, people passing: with fewer at its busiest, a building or a hall is not guessed
+IN_CLASS, PASSING = 100, 60  # people in a building, of them students in class for the test, and people passing: with fewer at its busiest, a place is not guessed
 TERMS = {"f22": "f18", "w23": "w19"}  # never used to choose the method, nor to set the odds
 CHOOSING = {"f19": "f17", "w20": "w18", "f21": "f17", "w22": "w18"}  # used for both
 DRAWS = 40
@@ -56,11 +57,11 @@ def draw(chance, rng):
     return np.eye(chance.shape[1])[np.minimum(pick, chance.shape[1] - 1)]
 
 
-def odds(ways, chance, students, on, places, judged, said, rng):
+def odds(ways, chance, students, on, places, days, judged, said, rng):
     """(judged building, half hour): the share of DRAWS made-up terms that have the level `said` there."""
     same = np.zeros(said.shape)
     for _ in range(DRAWS):
-        people = ways.people(draw(chance, rng) * students[:, None], on, places)[0]
+        people = ways.people(draw(chance, rng) * students[:, None], on, places, days)[0]
         same += level(people[judged]) == said
     return same / DRAWS
 
@@ -115,13 +116,14 @@ def replay(ways, rooms, seats_of, usual, terms=TERMS):
         on = np.array([meets(c[4]) for c in classes])
         chance = chances(past, capacity, np.ones(len(classes), bool), np.array([c[2] == "LAB" for c in classes]),
                          np.array([places.index(b) for b, _ in open_]), np.minimum([s for _, s in open_], MOST), usual)
-        (true, true_halls), (guess, halls) = (ways.people(q * students[:, None], on, places) for q in (truth, chance))
+        days = busy_stay.days([(c[:2], c[2]) for c in classes], on, students)
+        (true, true_halls), (guess, halls) = (ways.people(q * students[:, None], on, places, days) for q in (truth, chance))
         used = busiest(halls)[:, 0] >= PASSING
         scores["halls"].append(judge(*(daytime(level(x[used])) for x in (true_halls, halls))))
         judged = np.flatnonzero(((chance * students[:, None]).T @ on.reshape(len(on), -1)).max(1) >= IN_CLASS)
         said, right = level(guess[judged]), level(true[judged]) == level(guess[judged])
         scores["buildings"].append(judge(daytime(level(true[judged])), daytime(said)))
-        tens = np.minimum((odds(ways, chance, students, on, places, judged, said, rng) * 10).astype(int), 9)
+        tens = np.minimum((odds(ways, chance, students, on, places, days, judged, said, rng) * 10).astype(int), 9)
         for t in range(3, 10):
             n = sure.setdefault(str(t * 10), [0, 0])
             n[0] += int(daytime(right & (tens == t)).sum())

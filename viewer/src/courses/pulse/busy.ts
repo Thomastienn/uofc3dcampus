@@ -1,5 +1,5 @@
 // How busy each building and hall probably is, half hour by half hour (data/busy.json, scripts/build_busy.py): our guess from the
-// class timetable, as nobody counts people there. This works out which half hour is shown and what the guess says of it.
+// class timetable, and from where people eat and sit between classes, as nobody counts them there. This works out which half hour is shown and what the guess says of it.
 import { academicDay, classesOff, type AcademicDates } from "../../campus/facts/hours/academic.ts";
 import { campusClock, campusIso } from "../../campus/facts/hours/hours.ts";
 import { readOn, type FactSource } from "../../campus/facts/sources.ts";
@@ -15,7 +15,7 @@ import { HALVES, OPENS } from "./pulse.ts";
 type Days = string[];
 /** Of past terms guessed the same way: the share of half hours with the right level, two levels off, and right by always saying the place's commonest. */
 export interface Score { right: number; off: number; same: number }
-/** peaks: each weekday's half hour with most students in class, from midnight. odds: how often such a guess was right, in tens (8 is 80%).
+/** peaks: each weekday's half hour with most students in class, from midnight. odds: how often such a guess was right, in tens (8 is 80%), 0 where few classes meet, as it was not tested there.
  *  halls: `wide` 3 where most people pass; at: x, z, x, z... on floors[floor]. */
 export interface Busy {
   formatVersion: 1; term: string; from: string; to: string; made: string; credits: (Credit & { read: string })[]; peaks: number[];
@@ -85,10 +85,10 @@ export const shows = (date: string, today: string, b: Busy | null, next?: { term
 export const onDay = (b: Busy, a: AcademicDates | null, date: string, slot?: number): Time => ({ date, slot: slot ?? b.peaks[rowOf(b, a, date) ?? -1] ?? 24 });
 
 const inTen = (share: number) => `${Math.round(share * 10)} in 10`;
-/** How the guess is made and how good it is. */
-export const guessWhy = ({ tested: { terms, buildings, halls } }: Busy) =>
-  `Worked out from class times and sizes, and where such courses met before. Nobody counts people here, so how many come and how they walk is assumed. With the real rooms of ${terms.join(" and ")} in place of guessed ones, the level was the same ${inTen(buildings.right)} times for buildings and ${inTen(halls.right)} for halls.`;
-export const busySource = (b: Busy): FactSource => ({ what: "How busy it is", kind: "guess", source: b.credits[0].source, url: b.credits[0].url, date: readOn(b.credits[0].read), note: guessWhy(b) });
+/** How the guess is made and how good it is; of building `id`, that it was not tested where few classes meet. */
+export const guessWhy = ({ tested: { terms, buildings, halls }, buildings: all }: Busy, id?: string) =>
+  `Worked out from class times and sizes, where such courses met before, and where people between classes can eat or sit. Nobody counts people here, so how many come, stay and eat is assumed. ` + (id && all[id]?.odds.every((d) => !+d) ? "Few classes meet in this building, so past terms cannot test the guess here." : `With the real rooms of ${terms.join(" and ")} in place of guessed ones, the level was the same ${inTen(buildings.right)} times for buildings and ${inTen(halls.right)} for halls.`);
+export const busySource = (b: Busy, id: string): FactSource => ({ what: "How busy it is", kind: "guess", source: b.credits[0].source, url: b.credits[0].url, date: readOn(b.credits[0].read), note: guessWhy(b, id) });
 
 let file: Promise<Busy | null> | undefined;
 /** Fetched once; null when the network is down, and tried again on the next open. */

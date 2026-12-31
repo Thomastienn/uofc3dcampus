@@ -167,3 +167,4 @@ notes-far ?quality=verylow&time=13:00&date=07-15&weather=20#cam=0,-50,900,80,0 n
 notes-near ?quality=verylow&time=13:00&date=07-15&weather=20#cam=-20,-260,130,60,0 the same place close up: ICT's note has its slip and its words
 busy-holidays ?quality=verylow&time=14:00&date=2026-12-30&weather=20&list=busy#cam=0,0,700,55,0 How busy showed the first class day, red all over, on a day with no classes; now it says No classes today and what is known is green
 busy-classes ?quality=verylow&time=11:00&date=2027-01-19&weather=20&list=busy#cam=0,0,700,55,0 quiet was teal, not green; green, amber and red. All gray with no time in the legend: taken before the levels loaded, look with ui.sh (see "Biggest classes")
+busy-lunch ?quality=verylow&time=12:30&date=2027-01-19&weather=20&list=busy#cam=0,0,700,55,0 MacEwan Hall and Student Centre were gray, as few classes meet there; at lunch they are busy
