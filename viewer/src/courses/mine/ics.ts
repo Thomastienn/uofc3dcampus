@@ -1,4 +1,5 @@
-// Someone's classes as a calendar file, made on their device: their calendar app reminds them, as a web page that is closed cannot. Pure.
+// Someone's classes as a calendar file. Written on their device: their calendar app reminds them, as a web page that is closed cannot. Read:
+// the one the student portal gives, or one written here on another device. Pure.
 import { closureDays, type AcademicDates } from "../../campus/facts/hours/academic.ts";
 import { esc, fold } from "../../dates/ics.ts";
 import { DAY_NO, plusDays } from "../courses.ts";
@@ -31,4 +32,18 @@ export function classesIcs(rows: Row[], a: AcademicDates | null, place: (code: s
     ];
   }));
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//campusfinder//my classes//EN", "X-WR-CALNAME:My classes", ...events, "END:VCALENDAR", ""].map(fold).join("\r\n");
+}
+
+/** What a calendar file says of each term's events, by the term's name ("Winter 2027"), for readPaste; null for any other text. */
+export function icsTexts(file: string): Map<string, string> | null {
+  if (!/^\s*BEGIN:VCALENDAR/.test(file)) return null;
+  const out = new Map<string, string>();
+  for (const event of file.replace(/\r?\n[ \t]/g, "").split("BEGIN:VEVENT").slice(1)) {
+    const on = event.match(/^DTSTART[^:\r\n]*:(\d{4})(\d\d)/m), of = (key: string) => event.match(new RegExp(`^${key}(?:;[^:\\r\\n]*)?:(.*)`, "m"))?.[1].replace(/\\n/gi, "\n").replace(/\\(.)/g, "$1").trim() ?? "";
+    if (!on) continue;
+    const month = Number(on[2]), term = `${month < 5 ? "Winter" : month < 7 ? "Spring" : month < 9 ? "Summer" : "Fall"} ${on[1]}`;
+    // the UID of a file written here holds the class number
+    out.set(term, `${out.get(term) ?? ""}${["SUMMARY", "UID", "DESCRIPTION", "LOCATION"].map(of).join("\n")}\n`);
+  }
+  return out;
 }

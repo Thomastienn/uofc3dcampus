@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Section, SubjectFile, Term } from "../courses.ts";
-import { classesIcs } from "./ics.ts";
+import { classesIcs, icsTexts } from "./ics.ts";
 import { between, dayOf, join, readMine, rowsOf, update, whenSay, without, type Row } from "./mine.ts";
 import { asksMine, readPaste } from "./paste.ts";
 
@@ -14,7 +14,8 @@ const CHEM = [section("CHEM", "201", "20001", "01", "LEC", "MoWeFr", "14:00", "1
 const file = (number: string, list: Section[]) => ({ courses: {}, sections: { [number]: { 2271: list } }, leads: {}, past: {} }) as unknown as SubjectFile;
 const KNOWN: Record<string, [string][]> = { ACCT: [["217"], ["301"]], CHEM: [["201"]] }, FILES = { ACCT: file("217", ACCT), CHEM: file("201", CHEM) };
 const TERMS = [{ id: "2271", name: "Winter 2027", to: "2027-04-13", fetched: "" }] as Term[];
-const read = (text: string) => readPaste(text, KNOWN, FILES, TERMS, ["SH", "ST", "EEEL", "MTH"]);
+const PLACES = [["SH", "Scurfield Hall"], ["ST", "Science Theatres"], ["EEEL", "EEEL"], ["MTH", "Mathison Hall"]].map(([id, name]) => ({ id, name }));
+const read = (text: string) => readPaste(text, KNOWN, FILES, TERMS, PLACES);
 const got = (text: string) => read(text).found.map((m) => `${m.subject} ${m.number} ${m.nbr} ${m.at ?? "?"}`);
 
 // PeopleSoft's usual list of a student's classes; made up, as the university's own page needs a login
@@ -45,6 +46,24 @@ test("without class numbers a class is known by its section, however written", (
   assert.deepEqual(got("CHEM 201 L01 ST B05"), ["CHEM 201 20001 ST"], "a room is not a lab");
 });
 
+test("the portal's Home page, with no dash before the section and full building names", () => {
+  assert.deepEqual(got("ACCT  217 02 (3/GRD)\tAnn Lee\tScience Theatres 148\t14:00 - 15:15\tTuTh\nCHEM\u00a0201\u00a0B05 (3/GRD)\tStaff\tEEEL 235"), ["ACCT 217 10891 ST", "CHEM 201 20005 EEEL"]);
+  assert.deepEqual(got("ACCT 217 12:30\nCHEM 201 01-LAB"), [], "a time or a lab's number is no lecture");
+});
+
+test("a calendar file: each term's events apart, folded and escaped lines read", () => {
+  const event = (day: string, ...lines: string[]) => ["BEGIN:VEVENT", `DTSTART;TZID=America/Edmonton:${day}T123000`, ...lines, "END:VEVENT"], file = (...e: string[][]) => ["BEGIN:VCALENDAR", ...e.flat(), "END:VCALENDAR"].join("\r\n");
+  const texts = icsTexts(file(event("20270111", "LOCATION:Scurfield Hall 157\\, Main", "SUMMARY:ACCT 2", " 17 - 01 Lecture"), event("20260908", "SUMMARY:CHEM 201 - 01")))!;
+  assert.deepEqual([...texts.keys()], ["Winter 2027", "Fall 2026"]);
+  assert.deepEqual(got(texts.get("Winter 2027")!), ["ACCT 217 10890 SH"]);
+  assert.equal(icsTexts("ACCT 217 L01"), null);
+});
+
+test("a calendar file written here gives the same classes on another device", () => {
+  const text = icsTexts(classesIcs(rows, null, (code) => ({ name: PLACES.find((p) => p.id === code)!.name, url: `https://x.test/?place=${code}` }), "2027-01-01"))!.get("Winter 2027")!;
+  assert.deepEqual(got(text), got(LIST));
+});
+
 test("a dropped course is left out; one with no class found is said", () => {
   assert.deepEqual(got(LIST.replace("Enrolled", "Dropped")), ["CHEM 201 20001 ST", "CHEM 201 20005 EEEL"]);
   assert.deepEqual(read("ACCT 217 and ACCT 301 L01, XYZZ 200"), { found: [], out: [], missed: ["ACCT 217", "ACCT 301"] });
@@ -52,7 +71,7 @@ test("a dropped course is left out; one with no class found is said", () => {
 
 test("with two terms open: a class number wins in either, then the term the page names, then the sooner", () => {
   const fall = [section("ACCT", "217", "70001", "01", "LEC", "TuTh", "08:00", "09:15")], both = { ACCT: { ...FILES.ACCT, sections: { 217: { 2267: fall, 2271: ACCT } } } as SubjectFile };
-  const terms = [{ id: "2267", name: "Fall 2026", to: "2026-12-09", fetched: "" }, ...TERMS] as Term[], nbr = (t: string) => readPaste(t, KNOWN, both, terms, ["SH"]).found.map((m) => `${m.term} ${m.nbr}`);
+  const terms = [{ id: "2267", name: "Fall 2026", to: "2026-12-09", fetched: "" }, ...TERMS] as Term[], nbr = (t: string) => readPaste(t, KNOWN, both, terms, PLACES).found.map((m) => `${m.term} ${m.nbr}`);
   assert.deepEqual(nbr("ACCT 217\n10890 01-LEC SH 157"), ["2271 10890"]);
   assert.deepEqual(nbr("Winter 2027\nACCT 217 - 01 Lecture"), ["2271 10890"]);
   assert.deepEqual(nbr("ACCT 217 L01"), ["2267 70001"]);

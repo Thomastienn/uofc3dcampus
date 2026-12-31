@@ -1,4 +1,4 @@
-// Someone's class schedule as copied from the student portal, or typed ("ACCT 217 L01"), read into the classes in it. What a class is comes
+// Someone's class schedule as copied from the student portal, taken from its calendar file (icsTexts in ics.ts), or typed ("ACCT 217 L01"), read into the classes in it. What a class is comes
 // from the public class schedule, by its class number or its section; the text only says which ones, and the building of each. Nothing else
 // in it is kept: a name, a student number, a room. Pure.
 import type { Section, SubjectFile, Term } from "../courses.ts";
@@ -14,7 +14,7 @@ export interface Read { found: Mine[]; out: string[]; missed: string[] }
 /** Whether a search is for the user's own classes. */
 export const asksMine = (q: string) => /\b(?:my|import|add)\s+(?:\w+\s+)?(?:class(?:es)?|courses|schedule|timetable)\b/i.test(q);
 
-const COURSE = /\b([A-Z]{3,4})[ \t-]*(\d{3}(?:\.\d{2})?[A-Z]?)\b/gi;
+const COURSE = /\b([A-Z]{3,4})[ \t\xa0-]*(\d{3}(?:\.\d{2})?[A-Z]?)\b/gi;
 interface Named { subject: string; number: string; from: number; to: number }
 
 /** Every course named in the text that the university has, in order. known: the index's subjects. */
@@ -24,22 +24,23 @@ export const coursesIn = (text: string, known: Record<string, [number: string, .
     return Object.hasOwn(known, subject) && known[subject].some(([n]) => n === number) ? [{ subject, number, from: m.index, to: m.index + m[0].length }] : [];
   });
 
-/** A section's name in the schedule ("01", "B05", "T12") from each way it is written: "L01", "LEC 1", "01-LEC", and "- 01" right after the course. */
+/** A section's name in the schedule ("01", "B05", "T12") from each way it is written: "L01", "LEC 1", "01-LEC", and "- 01" or "01" right after the course. */
 function labels(text: string): { name: string; i: number }[] {
   const two = (n: string) => n.padStart(2, "0"), KIND: Record<string, string> = { LEC: "", LAB: "B", TUT: "T", SEM: "S" };
   return [
-    ...[...text.matchAll(/^\s*-\s*([BTS]?\d{2})\b/g)].map((m) => ({ name: m[1], i: m.index })),
+    ...[...text.matchAll(/^(?:\s*-\s*|[ \t\xa0]+)([BTS]?\d{2})\b(?![:/]|[ \t]*-)/g)].map((m) => ({ name: m[1], i: m.index })),
     ...[...text.matchAll(/\b([LBTS])(\d{2})\b/gi)].map((m) => ({ name: m[1].toUpperCase().replace("L", "") + m[2], i: m.index })),
     ...[...text.matchAll(/\b(LEC|LAB|TUT|SEM)[A-Z]*[ \t-]*(\d{1,2})\b(?!:)/gi)].map((m) => ({ name: KIND[m[1].toUpperCase()] + two(m[2]), i: m.index })),
     ...[...text.matchAll(/\b(\d{2})[ \t]*-[ \t]*(LEC|LAB|TUT|SEM)/gi)].map((m) => ({ name: KIND[m[2].toUpperCase()] + m[1], i: m.index })),
   ];
 }
 
-/** files: the subject file of each course named, by subject. terms: those not over, soonest first. buildings: every building's code. */
-export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], files: Record<string, SubjectFile>, terms: Term[], buildings: string[]): Read {
+/** files: the subject file of each course named, by subject. terms: those not over, soonest first. buildings: every building. */
+export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], files: Record<string, SubjectFile>, terms: Term[], buildings: { id: string; name: string }[]): Read {
   const named = coursesIn(text, known), found = new Map<string, Mine>(), out = new Set<string>(), hit = new Set<string>(), asked = new Set<string>();
-  // a room, "SH 157", or a building alone at the end of a line
-  const place = () => new RegExp(!buildings.length ? "(?!)" : `\\b(${[...buildings].sort((a, b) => b.length - a.length).join("|")})(?:[ \\t-]?[A-Z]{0,2}\\d{1,4}[A-Z]{0,2}\\b|[ \\t]*$)`, "gm");
+  // a room, "SH 157" or "Scurfield Hall 157", or a building alone at the end of a line
+  const codes = new Map(buildings.flatMap((b) => [[b.id, b.id], [b.name, b.id]]));
+  const place = () => new RegExp(!codes.size ? "(?!)" : `\\b(${[...codes.keys()].sort((a, b) => b.length - a.length).map((x) => x.replace(/[^\w ]/g, "\\$&")).join("|")})(?:[ \\t-]?[A-Z]{0,2}\\d{1,4}[A-Z]{0,2}\\b|[ \\t]*$)`, "gm");
   // two terms can be open at once, with the same sections: the one the page names comes first
   const says = (t: Term) => text.toLowerCase().includes(t.name.toLowerCase()), order = [...terms.filter(says), ...terms.filter((t) => !says(t))];
   for (const [i, c] of named.entries()) {
@@ -62,7 +63,7 @@ export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], 
     if (!got) continue;
     hit.add(course);
     for (const [j, { s, at }] of got.hits.entries()) {
-      const key = keyOf(got.t.id, s.classNbr), b = places.find((p) => p.index > at && p.index < (got.hits[j + 1]?.at ?? Infinity))?.[1] ?? found.get(key)?.at;
+      const key = keyOf(got.t.id, s.classNbr), b = codes.get(places.find((p) => p.index > at && p.index < (got.hits[j + 1]?.at ?? Infinity))?.[1] ?? "") ?? found.get(key)?.at;
       found.set(key, { term: got.t.id, subject: c.subject, number: c.number, nbr: String(s.classNbr), ...(b && { at: b }) });
       for (const x of sectionsOf(got.t)) if (x.component === s.component) out.add(keyOf(got.t.id, x.classNbr));
     }
