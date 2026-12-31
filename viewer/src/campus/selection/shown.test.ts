@@ -47,3 +47,27 @@ test("an opened building's floors are fetched, tried again after a failure, and 
   await settle();
   assert.deepEqual(calls, ["fill", "fill", "unload", "fill"]);
 });
+
+test("at eye level the building walked in keeps its model round its floors, and one only selected hides them", async () => {
+  const campus = campusScene(() => 0);
+  for (const id of ["AB", "CD"]) campus.add({ id, base: 0, floors: [], group: new THREE.Group(), fill: async () => {}, unload() {} } as unknown as Built);
+  const models: Record<string, string | false> = {};
+  const exteriors = { visible: (c: string) => models[c] === "whole", cut: (c: string) => models[c] === "cut", show(as: (code: string) => string | false) { for (const c of campus.ids()) models[c] = as(c); return true; } };
+  const cam = { mode: "map" }, walker = { walkIn: "", beside: "", walls() {}, open: () => new Map() };
+  const b = shownBuildings({ renderer: { shadowMap: {} }, redraw() {} } as never, campus, {
+    exteriors, props: { ensure() {}, restack() {} }, cam, walker: () => walker, dev: false,
+  } as unknown as Parameters<typeof shownBuildings>[2]);
+  b.modelsDone();
+  campus.select("CD");
+  b.showExteriors();
+  await settle();
+  assert.deepEqual(models, { AB: "whole", CD: "cut" });
+  cam.mode = "walk";
+  b.showExteriors();
+  assert.deepEqual(models, { AB: "whole", CD: "whole" }, "outdoors, the selected one far ahead too");
+  walker.walkIn = "AB";
+  b.showExteriors();
+  await settle();
+  assert.deepEqual(models, { AB: "round", CD: "whole" });
+  assert.deepEqual([...campus.buildings()].map((o) => o.group.visible), [true, false]);
+});

@@ -58,14 +58,14 @@ export function shownBuildings({ renderer, redraw }: Stage, campus: CampusScene,
    *  renew: the shadow map even when no exterior changed (new floors in, other models toggled). */
   function showExteriors(renew = true) {
     const { models, layers, explore } = ui.get();
-    // in walk view, also the one the walker is in: from inside, its model would wall them in
     const route = new Set(ui.get().walk ? [...walker().open().keys()].map((b) => b.id) : []); // the way through its other buildings shows too
-    const open = (code: string) => code === campus.current?.id || (cam.mode === "walk" && (code === walker().walkIn || code === walker().beside)) || route.has(code);
+    // in walk view the one the walker is in and the next across a link, never the selected one: it may stand far ahead
+    const open = (code: string) => cam.mode === "walk" ? code === walker().walkIn || code === walker().beside : code === campus.current?.id || route.has(code);
     // an opened building keeps its model until its floors are in, so it never shows empty
     const inside = (code: string) => explore ? explore.indoor?.id === code || explore.beside.includes(code) : open(code);
-    // on the map its model stays round the floors, cut open over them; not with the floors spread apart, or at eye level
-    const cuts = layers.shells && campus.explode === 1 && !explore && cam.mode !== "walk";
-    if (exteriors.show((code) => models[exteriorKind(code)] && (!gone(code) || rising(code)) && (!(inside(code) && filled.has(code)) ? "whole" : cuts && "cut"))) renew = true;
+    // its model stays round the floors: cut open over them on the map, less the storey walked at eye level (explore/indoor/carve.ts); not with the floors spread apart
+    const round = campus.explode === 1 && (explore || cam.mode === "walk" ? "round" : layers.shells && "cut");
+    if (exteriors.show((code) => models[exteriorKind(code)] && (!gone(code) || rising(code)) && (!(inside(code) && filled.has(code)) ? "whole" : round))) renew = true;
     // a shown exterior is opaque and hides its building's floors: skip drawing them (most of the campus's draw calls).
     // ?dev keeps them, so a floor plan off its model pokes through and shows the misalignment
     for (const b of campus.buildings()) {
