@@ -71,7 +71,8 @@ export function priceLines(k: LotKind): [price: string, more?: string] {
 }
 /** The permits a lot takes in two lines for who has one or wants one: what the first costs, then which they are. */
 export function permitLines([first, ...others]: LotKind[]): [price: string, permits?: string] {
-  const all = [first.label, others.length && `or ${others.map((k) => k.label.replace(/ permit$/, "").toLowerCase()).join(", ")}`].filter(Boolean).join(", ");
+  const mine = /\(student permit\)$/.test(first.rate ?? "") ? `Student ${first.label.toLowerCase()}` : first.label;
+  const all = [mine, others.length && `or ${others.map((k) => k.label.replace(/ permit$/, "").toLowerCase()).join(", ")}`].filter(Boolean).join(", ");
   return first.rate ? [first.rate.replace(/ \(.*\)$/, ""), all] : [all];
 }
 /** A lot's ways to park: what anyone can use, before the permits. */

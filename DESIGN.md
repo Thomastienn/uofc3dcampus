@@ -156,10 +156,10 @@ Neutral white-and-gray surfaces with one warm accent and one blue position mark.
 **The Answer First Rule.** A card opens on what people came for: open or closed, when, how long, how many. The rest waits in folds that say what is in them. Prefer an icon, a bar or a number to a sentence, and never hide a guess's dashes, a date or a source to save room.
 
 **The First Look Rule.** Someone who sees a screen for the first time gets it in two seconds, and nothing is lost for who wants more.
-- A card opens on its name, one line under it, its state, at most four actions and at most five closed rows. A row is one line at 390 px.
+- A card opens on its name, one line under it, its state, at most four actions and at most five closed rows, six where people left notes or a course has PASS sessions this term. A row is one line at 390 px.
 - What every row shares is said once above them, or not at all: an icon, a building or a unit stands in the rows only where it differs. No sentence restates its title.
 - Normal is quiet. "until 20:00" in gray says open; closed, closing soon, full and warnings have colour and words.
-- A control that does nothing yet is not shown (the sky's settings while the sky is off). Three filters or more stand behind one button.
+- A control that does nothing yet is not shown (the sky's settings while the sky is off). Three filters or more of different sorts stand behind one button; the kinds of one list stay in view as a row of chips.
 - An empty list or a search with no match says so in a few words, then gives the next useful thing to tap: four searches to try, the areas closed now, how to leave the first note.
 - The rest is a tap away in one of three places: a Fold, the header's menu, or the last row with the records and Sources. How a number was made waits behind the guess itself or under Sources. The dashes, the date of what ages, and warnings about doors, closures and safety stay in view, short.
 
@@ -193,7 +193,7 @@ Neutral white-and-gray surfaces with one warm accent and one blue position mark.
 - A guess is striped. Where stripes are too fine to see, the word beside the picture has the dashes.
 - If someone needs a key or a second look to read it, words were better.
 
-`node viewer/scripts/first-look.mjs <app url> <out dir>` photographs every screen as it opens, on a phone and a desktop, and counts its words, controls and lines; `--compare` puts two runs side by side. It fails where a phone's screen says more words than `viewer/scripts/first-look.json` allows it, and CI runs it on the screens people see most.
+`node viewer/scripts/first-look.mjs <app url> <out dir>` photographs the screens listed in its `SURFACES` as they open, on a phone and a desktop, and counts their words, controls and lines; `--compare` puts two runs side by side. It fails where a phone's screen says more words than `viewer/scripts/first-look.json` allows it, and CI runs it on the screens people see most. A new card or list goes on that list.
 
 **The Dashes Are A Guess Rule.** Dashes on a card touch the words we worked out and no others (`Guess`, `viewer/src/ui/card/Guess.tsx`); what has none is as a source states it. Never a "Guess" tag beside a row or on a heading: it cannot say which part it means, and people read a guessed building as a guessed time. A guess that stands on its own is a dashed pill with an icon for what is guessed (a pin: where, a clock: when), its odds inside it. A guess inside a line is underlined, only its own words ("<u>Plenty of room</u> at midday"). A bar of a guess is striped. A tap says what is guessed, what is not, and why; inside something that is itself tapped, the dashes stand alone. Words that name the unsure part themselves ("floor 1 (floor not confirmed)") need none. Dashes mean nothing else on text or an outline in a card; lines of a chart may still be dashed to tell them apart.
 
@@ -297,7 +297,7 @@ Use a 30rem dialog on desktop and a tall bottom sheet on phones, with three tabs
 - **Background:** card white.
 - **Shadow Strategy:** medium elevation (see Elevation).
 - **Internal Padding:** 1rem.
-- **Header** (`viewer/src/ui/Header.tsx`) with optional Back on the left, a headline and one secondary line, then More options (three dots) and Close. The menu holds what is seldom needed, in words: the card's own rare actions (Print directions, Leave a note, How far you can walk, Parking nearby), then Share link and Report a problem, which every card has. A place opened from a card or a list (a course, someone of the staff, the clubs) has Back to it, with its term, page or search kept, and the list as high and as far down as it was left; the browser's Back does the same. Close leaves them all for the map. The new card's title takes the focus.
+- **Header** (`viewer/src/ui/Header.tsx`) with optional Back on the left, a headline and one secondary line, then More options (three dots) and Close. The menu holds what is seldom needed, in words: the card's own rare actions (Print directions, Leave a note, How far you can walk, Parking nearby), then Share link where the card has a link, and Report a problem, which every card has. A place opened from a card or a list (a course, someone of the staff, the clubs) has Back to it, with its term, page or search kept, and the list as high and as far down as it was left; the browser's Back does the same. Close leaves them all for the map. The new card's title takes the focus.
 - **A room or place named on any card or list** shows on the map when picked, never Directions: that asks for a start first, and is one tap away on the place's own card. Nearby and Parking are the exceptions: they list walks whose start is known, so a pick starts the route.
 - **Building and place actions** keep Directions first. On main campus, offer Go inside and Parking for a building, 3D view for a place and Photos for a classroom, all in one action row. A building's subtitle is its code and how many floors it has, or the floor that is open.
 - **Open state** (`viewer/src/ui/card/Status.tsx`) is the first line under the actions: green while open, amber with the minutes left in the last hour, a red band when closed, always in words too. On the red or amber fill the disc is card-coloured, and the red word takes the icon's darker red. A tap opens the week, with where the hours come from and how old they are.
@@ -333,7 +333,7 @@ Opened from More, or by a friend's link. It asks one thing, Share my location, o
 - **The chip** under the search says Sharing your location while anything covers the card, and turns orange with the new place when the one the user walks to has changed.
 
 ### Small cards
-- **Offline:** a low card under the search with a crossed-out signal, "Offline" and what still works. Settings has one bar of what is saved of the whole campus and a button for the rest.
+- **Offline:** a low card under the search with a crossed-out signal, "Offline" and what still works. Settings has one bar of what is saved of the whole campus, a line that says what saves a building, and a button for the rest.
 - **Install:** the app's icon beside "Use this map like an app", then the buttons to tap.
 - **Notices:** a row each, or "None found. Something may still be closed." Under them the areas closed for construction and, last, a link to the emergency alerts.
 - **Notes:** a row each, then the buttons to tap to leave one.

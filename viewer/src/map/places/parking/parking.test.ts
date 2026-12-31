@@ -61,7 +61,7 @@ test("someone with a permit sees what the first costs, then which a lot takes", 
   const annual = kind("Annual permit", "no", "$130 + GST a month"), residence = kind("Residence permit", "no", "$520 + GST a semester");
   assert.deepEqual(permitLines([annual]), ["$130 + GST a month", "Annual permit"]);
   assert.deepEqual(permitLines([annual, residence]), ["$130 + GST a month", "Annual permit, or residence"]);
-  assert.deepEqual(permitLines([kind("Semester permit", "no", "$520 + GST a semester (student permit)")]), ["$520 + GST a semester", "Semester permit"]);
+  assert.deepEqual(permitLines([kind("Semester permit", "no", "$520 + GST a semester (student permit)")]), ["$520 + GST a semester", "Student semester permit"]);
   assert.deepEqual(permitLines([{ ...annual, rate: null }, residence]), ["Annual permit, or residence"]);
 });
 

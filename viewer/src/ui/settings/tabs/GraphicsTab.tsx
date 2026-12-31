@@ -83,25 +83,25 @@ export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void })
   const level = auto ? (presetOf(g) ?? "high") : s.quality;
   /** Why k does nothing now, if so. */
   const idle = (k: keyof Graphics) => (g.ultra && ["satellite", "lighting", "shadows"].includes(k) ? "Part of Ultra" : undefined);
-  const { time, season, weather } = s.clock, pinned = [time !== "auto" && TIMES[time], season !== "auto" && SEASONS[season], weather !== "auto" && SKIES[weather]].filter(Boolean);
+  const { time, season, weather } = s.clock, light = asked(s.theme), pinned = [time !== "auto" && TIMES[time], season !== "auto" && SEASONS[season], weather !== "auto" && SKIES[weather]].filter(Boolean);
   return (
     <>
       <VStack gap={3} paddingBlockStart={2} paddingBlockEnd={3}>
         <Tiles big label="Graphics quality" value={level} off={busy} onChange={(v) => (v === "ultra" ? setAsking(true) : actions.setQuality(v))}
           of={s.ultra || g.ultra ? [...LEVEL_TILES, ULTRA] : LEVEL_TILES} />
         {level === "ultra" && <Text type="supporting" color="secondary">{ULTRA_HINT}</Text>}
-        <Toggle label="Auto" description="Goes lower when the map slows down." value={auto} onChange={(on) => actions.setQuality(on ? "auto" : level)} isDisabled={busy} />
+        <Toggle label="Auto" description="Starts at what suits this device, and goes lower when the map slows down." value={auto} onChange={(on) => actions.setQuality(on ? "auto" : level)} isDisabled={busy} />
       </VStack>
       <UltraNotice isOpen={asking} strongGpu={dedicated(s.gpu)} onClose={() => setAsking(false)} onUse={() => (setAsking(false), actions.setQuality("ultra"))} />
       <Divider />
-      <Details title="Sky and seasons" icon={Sun} hint={!g.sky ? "Off" : pinned.length ? pinned.join(", ") : "As it is now"}>
+      <Details title="Sky and seasons" icon={Sun} hint={!g.sky ? "Off" : pinned.length ? pinned.join(", ") : light ? (light === "dark" ? "Night" : "Day") : "As it is now"}>
         <Toggle label="Day and night, weather, snow" value={g.sky} onChange={(v) => set("sky", v)} isDisabled={busy} />
         {g.sky && <>
           <Segments label="Time of day" of={TIME_OF_DAY} value={time} onChange={(time) => actions.setClock({ ...s.clock, time })} />
           <Segments label="Season" of={SEASON} value={season} onChange={(season) => actions.setClock({ ...s.clock, season })} />
           <Segments label="Weather" of={WEATHER} value={weather} onChange={(weather) => actions.setClock({ ...s.clock, weather })} />
           {["rain", "snow"].includes(weather) && !g.motion && <Needs say="It falls with Moving scenery." off={busy} onClick={() => set("motion", true)} />}
-          <Text type="supporting" color="secondary">{s.theme !== "auto" && time === "auto" ? `The ${THEMES[s.theme]} theme sets Auto to ${asked(s.theme) === "dark" ? "night" : "day"}.` : "Auto is Calgary right now."}
+          <Text type="supporting" color="secondary">{s.theme !== "auto" && time === "auto" ? `The ${THEMES[s.theme]} theme sets Auto to ${light === "dark" ? "night" : "day"}.` : "Auto is Calgary right now."}
             {weather !== "auto" && " Routes keep to the real weather."}</Text>
         </>}
       </Details>
@@ -114,6 +114,7 @@ export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void })
           <Segments label="Traffic" of={named(TRAFFIC)} value={s.traffic} onChange={actions.setTraffic} />
           {!g.motion && s.traffic !== "off" && <Needs say="It stands still without Moving scenery." off={busy} onClick={() => set("motion", true)} />}
           <Pills label="Scenery on the map" names={g.detail === "high" ? SCENERY_HIGH : SCENERY} marks={MODEL_MARKS} value={s.models} set={actions.setModels} />
+          {g.detail !== "high" && <Needs say="Surrounding buildings need High model detail." off={busy} onClick={() => set("detail", "high")} />}
         </>}
       </Details>
       <Divider />

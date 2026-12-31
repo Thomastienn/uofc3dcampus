@@ -17,7 +17,7 @@ import { same } from "../events/locate";
 import { noticeDay } from "../notices/NoticesPanel";
 import { Disc, type Hue } from "../ui/card/Disc";
 import { size } from "../ui/Header";
-import { actions, ui, type PoiRef } from "../ui/store";
+import { ui, type PoiRef } from "../ui/store";
 import { atWeek, roomText, type Club } from "./list";
 
 interface Look { label: string; icon: LucideIcon; hue?: Hue }
@@ -36,7 +36,8 @@ export interface Row extends Partial<Club> { name: string; label: string; room?:
 /** Events shown of one club; What's on has the rest. */
 const EVENTS = 3;
 
-function Detail({ club, onEvent }: { club: Row; onEvent: (e: Listed) => void }) {
+interface Picks { onEvent: (e: Listed) => void; onRoom: (room: PoiRef) => void }
+function Detail({ club, onEvent, onRoom }: { club: Row } & Picks) {
   const [events, setEvents] = useState<Listed[]>([]), { name, about, kinds, page, tables, room } = club, now = clock();
   useEffect(() => {
     let on = true;
@@ -53,20 +54,19 @@ function Detail({ club, onEvent }: { club: Row; onEvent: (e: Listed) => void }) 
           {events.map((e) => <ListItem key={`${e.feed}/${e.start}/${e.title}`} label={e.title} description={`${timeText(e, now)} · ${placeText(e)}`} onClick={() => onEvent(e)} />)}
         </List>
       )}
-      {room && <Button size={size} label={`Show ${roomText(room) || "its place"} on the map`} icon={<MapPin size={18} />} onClick={() => actions.pickRoom(room)} />}
+      {room && <Button size={size} label={`Show ${roomText(room) || "its place"} on the map`} icon={<MapPin size={18} />} onClick={() => onRoom(room)} />}
       {page && <Link href={page} isExternalLink>Its page on ClubHub</Link>}
     </VStack>
   );
 }
 
-/** mixed: of several categories, so each has the icon of its first. first: the club open at first; peek: the row the sheet opens down to, so the map shows above it. */
-export function ClubRows({ rows, title, mixed, first, peek = -1, onEvent }: { rows: Row[]; title?: string; mixed?: boolean; first?: string; peek?: number; onEvent: (e: Listed) => void }) {
-  const [open, setOpen] = useState(first ?? ""), today = noticeDay();
-  useEffect(() => { if (first) setOpen(first); }, [first]);
+/** mixed: of several categories, so each has the icon of its first. open: the name of the club whose row is open; peek: the row the sheet opens down to, so the map shows above it. */
+export function ClubRows({ rows, title, mixed, open, onOpen, peek = -1, ...picks }: { rows: Row[]; title?: string; mixed?: boolean; open: string; onOpen: (name: string) => void; peek?: number } & Picks) {
+  const today = noticeDay();
   return (
     <VStack gap={1}>
       {title && <Heading level={3}>{title}</Heading>}
-      <CollapsibleGroup density="balanced" value={open} onChange={(v) => setOpen(String(v))}>
+      <CollapsibleGroup density="balanced" value={open} onChange={(v) => onOpen(String(v))}>
         {rows.map((c, i) => {
           const { icon, hue } = lookOf(c.kinds?.[0]), table = atWeek(c.tables, today)[0];
           return (
@@ -78,7 +78,7 @@ export function ClubRows({ rows, title, mixed, first, peek = -1, onEvent }: { ro
               </HStack>
             }>
               {/* only the open one: each reads the events */}
-              {open === c.name && <Detail club={c} onEvent={onEvent} />}
+              {open === c.name && <Detail club={c} {...picks} />}
             </Collapsible>
           );
         })}

@@ -207,13 +207,13 @@ export function App() {
     : event ? <EventPanel event={event} allFound={s.allFound} onBack={dates ? () => setPicked(null) : undefined} onClose={leave} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
     : dates === "notices" ? <NoticesPanel onClose={() => setDates(null)} />
     : dates === "notes" ? <NotesPanel allFound={s.allFound} onClose={() => setDates(null)} />
-    : dates && "work" in dates ? <WorkPanel open={dates.work} onOpen={(work) => setDates({ work })} onClose={() => setDates(null)} />
+    : dates && "work" in dates ? <WorkPanel at={dates} onAt={setDates} onClose={() => setDates(null)} />
     : dates && "mine" in dates ? <ClassesPanel allFound={s.allFound} picked={dates.mine} onPick={(mine) => setDates({ mine })} onClose={() => setDates(null)} onCourse={setCourse} onDirections={s.route ? undefined : setDirTo} />
     : dates && "events" in dates ? <EventsPanel at={dates.events} onAt={(events) => setDates({ events })} allFound={s.allFound} onClose={() => setDates(null)} onOpen={setPicked} />
     : dates && "book" in dates ? <BookPanel find={dates.book} onFind={(book) => setDates({ book })} onClose={() => setDates(null)} />
     : dates && "courses" in dates ? <CoursesPanel at={dates.courses} onAt={(courses) => setDates({ courses })} onCourse={setCourse} onPrograms={(from) => setDates({ programs: { kind: null }, from })} onClose={() => setDates(null)} />
     : dates && "staff" in dates ? <DirectoryPanel at={dates.staff} onAt={(staff) => setDates({ staff })} onPerson={setPerson} onClose={() => setDates(null)} />
-    : dates && "club" in dates ? <ClubsPanel find={dates.club} kind={dates.kind} onAt={(club, kind) => setDates({ club, kind })} onEvent={setPicked} routed={!!s.route} onClose={() => setDates(null)} />
+    : dates && "club" in dates ? <ClubsPanel at={dates} onAt={setDates} onEvent={setPicked} routed={!!s.route} onClose={() => setDates(null)} />
     : dates && "programs" in dates ? <ProgramsPanel at={dates.programs} onAt={(programs) => setDates({ ...dates, programs })} onDegree={setDegree} onBack={dates.from && (() => setDates({ courses: dates.from! }))} onClose={() => setDates(null)} />
     : dates && "awards" in dates ? <AwardsPanel key={dates.award?.id ?? dates.awards} find={dates.awards} pick={dates.picked} award={dates.award} onDates={() => setDates({ kind: "awards" })} onClose={() => setDates(null)} />
     : dates ? <DatesPanel kind={dates.kind} onKind={(kind) => setDates({ kind })} onClose={() => setDates(null)} />

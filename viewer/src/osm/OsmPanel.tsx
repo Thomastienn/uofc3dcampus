@@ -57,7 +57,7 @@ export function OsmPanel({ pick, data }: { pick: OsmPick; data: OsmIndex }) {
   return (
     <VStack gap={4}>
       <VStack data-peek="">
-        <Header title={e ? title(e.tags) : `${pick.here.length} things here`} sub={e ? (title(e.tags) === kind(e.tags) ? "OpenStreetMap" : `${kind(e.tags)} · OpenStreetMap`) : "OpenStreetMap, the nearest first"} back={back} onClose={osm.close} />
+        <Header title={e ? title(e.tags) : `${pick.here.length} things here`} sub={e ? (title(e.tags) === kind(e.tags) ? "OpenStreetMap" : `${kind(e.tags)} · OpenStreetMap`) : "OpenStreetMap, the nearest and smallest first"} back={back} onClose={osm.close} />
       </VStack>
       {e ? <Element key={e.osm} e={e} data={data} /> : <Elements list={pick.here.map((x) => [x])} />}
       <Sources list={[source]} />

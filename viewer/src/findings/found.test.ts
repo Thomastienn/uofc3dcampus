@@ -111,6 +111,7 @@ test("a closed heading answers with the most telling figure its place has, and s
   assert.deepEqual(say("People and research", ["units", "French Centre (302)"]), fact("French Centre"));
   assert.deepEqual(say("People and research", ["units", "Chemistry, department office (605); Physics and Astronomy, department office (605)"]), fact("2 offices"));
   assert.deepEqual(say("People and research", ["units", "Biomedical Engineering, department office (208)"]), fact("1 office"));
+  assert.deepEqual([say("Rooms and classes", ["study-places", 1]), say("Past and planned", ["permits", 1])], [fact("1 study place"), fact("1 permit since 1999")]);
   assert.equal(say("Energy and nature", ["solar-power", "43.4 kW on the roof"]), undefined);
 });
 

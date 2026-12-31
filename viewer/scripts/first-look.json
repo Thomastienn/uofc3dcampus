@@ -47,8 +47,10 @@
  "notices": 25,
  "programs": 35,
  "staff": 100,
+ "person": 35,
  "work": 70,
  "awards": 110,
+ "award": 75,
  "course": 125,
  "degree": 95,
  "nearby": 15,
@@ -61,5 +63,6 @@
  "explore-in": 30,
  "teleport": 50,
  "card-menu": 45,
- "report": 50
+ "report": 50,
+ "print-sheet": 100
 }

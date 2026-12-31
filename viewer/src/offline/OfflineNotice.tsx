@@ -13,7 +13,7 @@ export function OfflineNotice({ o }: { o: UIState["offline"] }) {
     <Card elevation="low" padding={2} className="ui-status">
       <HStack gap={2} vAlign="center">
         <WifiOff size={18} aria-hidden className="ui-fact-icon" />
-        <Text>Offline<Text color="secondary">{` · ${!o.version ? "only what is open works" : o.left > 0 ? saved(o) : "whole campus saved"}`}</Text></Text>
+        <Text>Offline<Text color="secondary">{` · ${!o.version ? "only what already loaded works" : o.left > 0 ? `${saved(o)}, others need a connection` : "whole campus saved"}`}</Text></Text>
       </HStack>
     </Card>
   );

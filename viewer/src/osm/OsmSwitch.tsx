@@ -22,8 +22,8 @@ export function OsmNote() {
   return (
     <Card elevation="low" padding={2} className="ui-status">
       <HStack gap={2} vAlign="center">
-        <StackItem size="fill"><Text hasTabularNumbers>{failed ? "OpenStreetMap did not load." : data ? `Tap one of ${data.elements.length.toLocaleString("en-CA")} things` : "Loading OpenStreetMap…"}</Text></StackItem>
-        {failed ? <Button size={size} label="Try again" onClick={() => void osm.load()} /> : data && <Button size={size} label="What is in the middle?" onClick={() => osm.middle()} />}
+        <StackItem size="fill"><Text hasTabularNumbers>{failed ? "OpenStreetMap did not load." : data ? `Tap one of ${data.elements.length.toLocaleString("en-CA")} OpenStreetMap things` : "Loading OpenStreetMap…"}</Text></StackItem>
+        {failed ? <Button size={size} label="Try again" onClick={() => void osm.load()} /> : data && <Button size={size} label="What is in the middle?" style={{ flexShrink: 0 }} onClick={() => osm.middle()} />}
       </HStack>
     </Card>
   );

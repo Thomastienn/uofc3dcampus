@@ -16,7 +16,7 @@ export function Pills<K extends string>({ label, names, marks, value, set }: { l
   return (
     <VStack gap={1}>
       <HStack gap={2} vAlign="center" justify="between">
-        <Text type="supporting" color="secondary">Tap one to hide it.</Text>
+        <Text type="supporting" color="secondary">Tap one to show or hide it.</Text>
         <Button size={size} variant="ghost" label={all ? "Hide all" : "Show all"} onClick={() => show(all ? [] : kinds)} />
       </HStack>
       <ToggleButtonGroup type="multiple" size={size} label={label} value={on} onChange={(v) => show(v as string[])}>

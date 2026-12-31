@@ -1,5 +1,5 @@
 // The buildings around campus, the Ultra city's made light (models/_surroundings/build.py):
-// lazy-loaded once on high when Settings -> Models -> Surrounding buildings is enabled, on NO_AO so shadows and GTAO skip them.
+// lazy-loaded once on high when Settings, Graphics, Scenery, Surrounding buildings is enabled, on NO_AO so shadows and GTAO skip them.
 import type * as THREE from "three";
 import type { Level } from "../../quality.ts";
 import { fragDecl, world } from "../../life/glsl.ts";

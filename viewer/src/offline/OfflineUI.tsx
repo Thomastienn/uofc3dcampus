@@ -20,6 +20,7 @@ export function OfflineSettings({ o }: { o: UIState["offline"] }) {
     <>
       {o.progress !== null ? <ProgressBar label="Downloading campus…" value={o.progress * 100} hasValueLabel />
         : <ProgressBar label={`${o.left > 0 ? saved(o) : "Whole campus saved"}, ${mb(o.bytes)}`} value={o.bytes} max={o.all} hasValueLabel />}
+      {o.progress === null && o.left > 0 && <Text type="supporting" color="secondary">Buildings you open are saved.</Text>}
       {o.progress === null && o.left > 0 && <Button size={size} label={`Download whole campus, ${mb(o.left)}`} icon={<Download size={16} />} isDisabled={!o.online} onClick={saveAll} />}
       {o.msg && <Text type="supporting" color="secondary">{o.msg}</Text>}
     </>

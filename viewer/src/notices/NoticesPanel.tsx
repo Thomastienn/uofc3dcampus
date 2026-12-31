@@ -65,7 +65,7 @@ export function NoticesPanel({ onClose }: { onClose: () => void }) {
       </VStack>
       <List density="balanced" edge="flush" data-peek={rows.length ? undefined : "open"}>
         {shut.map((r) => <ListItem key={`${r.x},${r.z}`} label={r.name} startContent={<Disc icon={ICONS.closed} hue={HUES.closed} />} onClick={() => actions.pickRoom(r)} />)}
-        <ListItem href={ALERTS} target="_blank" rel="noopener noreferrer" label="Emergency alerts" startContent={<Disc icon={Siren} hue="red" />} endContent={<ExternalLink size={16} aria-hidden />} />
+        <ListItem href={ALERTS} target="_blank" rel="noopener noreferrer" label="Emergency alerts" description="Not listed here" startContent={<Disc icon={Siren} hue="red" />} endContent={<ExternalLink size={16} aria-hidden />} />
       </List>
     </VStack>
   );

@@ -56,8 +56,10 @@ const SURFACES = {
   notices: ["list=notices"],
   programs: ["list=programs"],
   staff: ["list=staff"],
+  person: ["person=profiles.ucalgary.ca/philip-fong"],
   work: ["list=work"],
   awards: ["list=awards"],
+  award: ["award=charles-w-berard-undergraduate-scholarship-natural-resources-environmental-law"],
   course: ["course=CPSC%20331"],
   degree: ["degree=CPSCBSC"],
   nearby: ["", { focus: true }, "Nearby"],
@@ -71,6 +73,7 @@ const SURFACES = {
   teleport: ["explore", "Teleport"],
   "card-menu": ["b=MS", "More options"],
   report: ["b=MS", "More options", "Report a problem"],
+  "print-sheet": ["place=ST%20140", "More options", "Print directions"],
 };
 const VIEWS = { phone: { width: 390, height: 844, hasTouch: true, isMobile: true, q: "phone=1" }, desktop: { width: 1280, height: 800, q: "phone=0" } };
 
@@ -161,7 +164,7 @@ const tab = async () => {
   const ctx = await b.createBrowserContext(); // its own storage, and the files of the page before
   for (let j = jobs[next++]; j; j = jobs[next++]) {
     const p = await ctx.newPage(), key = `${j.n}.${j.v}`, [suffix, ...steps] = SURFACES[j.n], most = j.n === "walk" ? 2500 : 25000; // a walk never stands still
-    const card = /^(b|place|find|list|course|degree|from|numbers|reach)\b/.test(suffix);
+    const card = /^(b|place|find|list|course|degree|award|person|from|numbers|reach)\b/.test(suffix);
     try {
       await p.evaluateOnNewDocument(() => localStorage.clear());
       await p.setViewport(j.view);
