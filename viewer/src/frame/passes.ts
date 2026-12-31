@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { grownU } from "../map/ground/grown/band.ts";
+import { closedRoom } from "./closedRoom.ts";
 import { CONTRAST, POWER } from "./contrast.ts";
 import { moves, overlays } from "./over.ts";
 import { SETTLED, shareOf, STEADY, steady } from "./steady.ts";
@@ -120,7 +121,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   const late = (o: THREE.Object3D, m: THREE.Material) =>
     !(o.layers.mask & 1) || o.userData.cutout || "isLine" in o || "isPoints" in o || !m.depthTest || !m.depthWrite ? 2 : 0;
   type Item = { object: THREE.Object3D; material: THREE.Material; groupOrder: number; renderOrder: number; z: number; id: number };
-  const rank = (i: Item) => (i.object === mark ? 1 : i.object === markRest ? 3 : moves(i.object) ? 4 : late(i.object, i.material));
+  const rank = (i: Item) => (i.object === mark ? 1 : i.object === markRest ? 3 : moves(i.object) ? 4 : late(i.object, i.material) || room.turn(i.object));
   /** three's own order of opaque things (WebGLRenderLists painterSortStable), split by the marks. */
   const split = (a: Item, b: Item) =>
     rank(a) - rank(b) || a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.material.id - b.material.id || a.z - b.z || a.id - b.id;
@@ -145,7 +146,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, from);
   };
   const mark = marker("aoDepth", "depthRT"), markRest = marker("restDepth", "restRT");
-  const over = overlays(scene);
+  const over = overlays(scene), room = closedRoom(renderer, scene, camera);
 
   // GTAO reads depth as a perspective camera's: none on the flat 2D map (camera/flat.ts)
   const shaded = () => able && camera.projectionMatrix.elements[11] === -1;
@@ -183,8 +184,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     shot.texture.mipmapsAutoUpdate = apart && spotted();
     renderer.setOpaqueSort(split);
     renderer.setRenderTarget(shot);
-    if (apart) over.without(() => renderer.render(scene, camera));
-    else renderer.render(scene, camera);
+    room.draw(() => (apart ? over.without(() => renderer.render(scene, camera)) : renderer.render(scene, camera)));
     renderer.setOpaqueSort(null!); // three's own again, for Ultra
     mark.visible = markRest.visible = false;
     if (stale && !inside) {
@@ -229,12 +229,17 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
       if (withAo || fewer) return draw(f, withAo), lay(f.shot.texture, withAo ? shade() : 0, withAo);
       if (renderer.shadowMap.needsUpdate) aoDirty = true;
       renderer.setRenderTarget(null);
-      renderer.render(scene, camera);
+      renderer.setOpaqueSort(split);
+      room.draw(() => renderer.render(scene, camera));
+      renderer.setOpaqueSort(null!);
     },
+    /** What a room hid is in view: draw again. */
+    opened: () => inside && room.opened(),
     /** Whether the frames to come look round a room or outdoors. */
     indoors(on: boolean) {
       if (on === inside) return;
       inside = on;
+      room.indoors(on);
       ao.updateGtaoMaterial({ radius: on ? REACH_IN : REACH, thickness: on ? REACH_IN : REACH });
       aoDirty = true;
     },
