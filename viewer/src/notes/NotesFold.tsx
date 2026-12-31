@@ -19,6 +19,13 @@ import { month, nameOf, NOTE_MAX, shownOn, tidy, wrong } from "./text";
 
 const HELD = "Held back, only you see it";
 
+/** Whether a card's notes were asked for. They stand at its top then, where nothing that loads later moves them; no more once it closes. */
+export function useAsked(of: Where) {
+  const { read } = useSyncExternalStore(notes.subscribe, notes.get), place = keyOf(of);
+  useEffect(() => () => void (place && notes.closed(place)), [place]);
+  return !!place && read?.place === place;
+}
+
 /** Nothing while there are none, until the card's menu asks to leave the first. */
 export function NotesFold({ of }: { of: Where }) {
   const { latest, pages, mine, read } = useSyncExternalStore(notes.subscribe, notes.get), place = keyOf(of), asked = place && read?.place === place ? read : null;
@@ -33,7 +40,6 @@ export function NotesFold({ of }: { of: Where }) {
     box.current?.scrollIntoView({ block: "nearest" });
     if (asked.write && !touch) box.current?.querySelector("input")?.focus();
   }, [asked, open]);
-  useEffect(() => () => void (place && notes.closed(place)), [place]);
   if (!place) return null;
   const page = pages[place], own = mine.filter((m) => shownOn(place, m.place)), here = [...own.filter((m) => m.held), ...(page?.notes ?? [])], last = here[0] ?? latest?.find((x) => shownOn(place, x.place)), line = tidy(text), bad = wrong(line), left = NOTE_MAX - line.length;
   const leave = async () => {

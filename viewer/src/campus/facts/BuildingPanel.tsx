@@ -20,7 +20,7 @@ import { FindingGroups } from "../../findings/FindingGroups";
 import { foundSources } from "../../findings/found";
 import { inHand, useFound } from "../../findings/useFound";
 import { notes } from "../../notes/live";
-import { NotesFold } from "../../notes/NotesFold";
+import { NotesFold, useAsked } from "../../notes/NotesFold";
 import { ActionRow } from "../../ui/card/ActionRow";
 import { Fold } from "../../ui/card/Fold";
 import { Header } from "../../ui/Header";
@@ -119,7 +119,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
     ...(ramps ? [GUESSED_RAMPS] : []),
     ...foundSources(inHand(found), [b.id]),
   ];
-  const density = narrow ? "spacious" : "balanced";
+  const density = narrow ? "spacious" : "balanced", asked = useAsked(b);
   return (
     <VStack gap={3}>
       <VStack gap={3} data-peek={f?.hours?.length ? true : "open"}>
@@ -133,7 +133,8 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
           onPark && { label: "Parking", hint: "Find parking", icon: SquareParking, onClick: onPark },
         ]} />
       </VStack>
-      {!!f?.hours?.length && <VStack data-peek="open"><BuildingHours rows={f.hours} state={door} at={at} listed={listed}
+      {asked && <CollapsibleGroup density={density}><NotesFold of={b} /></CollapsibleGroup>}
+      {!!f?.hours?.length && <VStack data-peek={asked ? undefined : "open"}><BuildingHours rows={f.hours} state={door} at={at} listed={listed}
         lib={lib && { state: lib.state, body: <LibraryBody to={{ building: b.id }} at={at} /> }} /></VStack>}
       <CollapsibleGroup hasDividers density={density}>
         {b.id === "TFDL" && (
@@ -158,7 +159,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
             <VStack gap={1}>{lines(access.lines)}</VStack>
           </Fold>
         )}
-        <NotesFold of={b} />
+        {!asked && <NotesFold of={b} />}
         {(about || !!sources.length || found === "failed") && (
           <Fold value="more" icon={Info} title="More about this building">
             <VStack gap={3}>

@@ -13,7 +13,7 @@ import { readOn } from "../../../campus/facts/sources";
 import { MAIN } from "../../../campus/sites";
 import { keyOf } from "../../../notes/find";
 import { notes } from "../../../notes/live";
-import { NotesFold } from "../../../notes/NotesFold";
+import { NotesFold, useAsked } from "../../../notes/NotesFold";
 import { PlaceNotices } from "../../../notices/NoticesPanel";
 import { reach } from "../../../route/reach/live";
 import { ActionRow } from "../../../ui/card/ActionRow";
@@ -36,7 +36,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
   const photos = useFacts("kind" in place ? null : place)?.classroom?.url;
   // no distance: search measured it, often from the map's middle. A loop's is its own length
   const what = kind === "loop" ? spotSub(place) : cutAway(spotSub(place)).sub;
-  const service = "kind" in place ? place.service : undefined, rent = useRent(place);
+  const service = "kind" in place ? place.service : undefined, rent = useRent(place), asked = useAsked(place), density = size === "lg" ? "spacious" : "balanced";
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : what} back={onReturn} onClose={actions.clearPlace} share={placeQuery(place)} more={kind === "closed" ? [] : [
@@ -72,15 +72,16 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
         </VStack>}
         <PlaceNotices place={place} />
       </VStack>
+      {asked && <CollapsibleGroup density={density}><NotesFold of={place} /></CollapsibleGroup>}
       {lot && <LotFacts lot={lot} p={parking!} />}
       <OsmDetails place={place} />
       <BookSection place={place} />
-      <CollapsibleGroup key={spotKey(place)} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+      <CollapsibleGroup key={spotKey(place)} hasDividers density={density}>
         <Recreation place={place} />
         <LockerRules place={place} />
         {lot && <LotDetails lot={lot} p={parking!} />}
         {!("kind" in place) && <RoomDetails room={place} />}
-        <NotesFold of={place} />
+        {!asked && <NotesFold of={place} />}
         <PlaceMore place={place} />
       </CollapsibleGroup>
     </VStack>
