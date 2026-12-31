@@ -6,7 +6,7 @@ import type { walkClip } from "../../interior/walkClip";
 import { indoorSide, wallSide, type Door } from "../doors";
 import { dress } from "../dressing/dressing";
 import { buildHall } from "../hall/build";
-import { FACADE, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, STAIR, RAIL, STONE_FLOOR, hallCut, obstacles, overRail, prism, reshape, setBack, setBackFloor } from "../hall/plan";
+import { ACROSS, FACADE, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, STAIR, STONE_FLOOR, hallCut, inCorridor, obstacles, overRail, prism, reachesIn, reshape, setBack, setBackFloor } from "../hall/plan";
 import type { Steps } from "../../paced";
 import { locationOf } from "../places";
 import { decorate } from "./surfaces/decor";
@@ -34,8 +34,8 @@ export type Opened = ReturnType<typeof openFloor> extends Steps<infer O> ? O : n
 
 /** Per building with an opened floor shown: those floors, and which of its floors were on before. */
 const isolated = new Map<Built, { on: Set<BuiltFloor>; was: boolean[] }>();
-/** Draw only a building's opened floors, or all it had once none is. */
-function isolate(b: Built, f: BuiltFloor, show: boolean) {
+/** Draw only a building's opened floors, or all it had once none is. `f` of another building, whose hall stands there: none of them. */
+export function isolate(b: Built, f: BuiltFloor, show: boolean) {
   const own = isolated.get(b) ?? { on: new Set(), was: b.floors.map((o) => o.group.visible) };
   if (show) own.on.add(f);
   else own.on.delete(f);
@@ -54,11 +54,11 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const parts = new THREE.Group(), dressed = dress(b, { ...f, group: parts }, spaces); // `parts`: what is built, until the last step
   // The walked copy of floor 01: the plan's walls with the hall opened, and its rooms part of the open floor. The floor itself is not touched.
   const areas = f.areas?.map((a) => (a.label === "122" || a.label === "135" ? { kind: "corridor" as const, ring: a.ring } : a));
-  if (f.id === STONE_FLOOR) party = setBack(party);
+  if (reachesIn(f.id)) party = setBack(f.id, party);
   const ways = joints(doors), through = ways.map((w) => w.way), widened = (o: BuiltFloor) => extended(o, through, party);
-  const own: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, areas, ...reshape(f.walls!, shellStart(f)) } : dressed?.shown ?? (f.id === STONE_FLOOR && f.walls ? setBackFloor(f, shellStart(f)) : f), wide = widened(own), shown = wide.f;
+  const own: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, areas, ...reshape(f.walls!, shellStart(f)) } : dressed?.shown ?? (reachesIn(f.id) && f.walls ? setBackFloor(f, shellStart(f)) : f), wide = widened(own), shown = wide.f;
   yield;
-  const nav = navigation(shown, graph, cut ? obstacles(level, furnished) : dressed?.obstacles(furnished), through);
+  const nav = navigation(shown, graph, cut ? obstacles(level, furnished) : reachesIn(f.id) ? inCorridor : dressed?.obstacles(furnished), through);
   yield;
   const base = f.id === HALL_FLOOR ? dressed?.shown ?? f : own, spread = own === base ? wide : widened(base), plan = spread.f, walls = plan.walls ?? new Float32Array(), shell = shellStart(plan);
   const past = shell === walls.length ? party : [], box = outerWalls(shown); // of a scan
@@ -77,14 +77,13 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   parts.add(portal.group, shut.group, well.group);
   yield;
   const tall = yield* tallScene(dressed ? { ...b, floors: dressed.floors } : b, { ...plan, group: parts }, dressed?.spaces ?? spaces, shaft(through));
-  const empty = (i: number) => !!(tall?.open(i) || dressed?.glazed(spread.from(i))), bareWall = (i: number) => empty(i) || !!spread.solid(i); // no facade there
-  const none = (i: number) => empty(i) || f.id === STONE_FLOOR && overRail(walls, i);
+  const none = (i: number) => !!(tall?.open(i) || dressed?.glazed(spread.from(i))) || f.id === STONE_FLOOR && overRail(walls, i), bareWall = (i: number) => none(i) || !!spread.solid(i); // no facade there
   const held = (l: Fixture) => [-0.5, 0, 0.5].every((k) => !holes.ceiling.some((h) => within(h, l.x + k * l.length * Math.cos(l.yaw), l.z - k * l.length * Math.sin(l.yaw)))); // no lamp half over a stairwell
   const lit = (l: Fixture) => held(l) && (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true) && (dressed?.lit(l.x, l.z) ?? true);
   const outerGaps = [...through.flatMap(endings), ...mouths(shown.areas, box)], left = opened(walls, shell, gaps, outerGaps);
   const framed = dressed ? { ...graph, nodes: graph.nodes.filter((n) => n.floorId !== f.id || n.kind !== "door" || !dressed.replaces(...n.point)) } : graph;
   yield;
-  const from = parts.children.length, hall = cut && buildHall(f.y, furnished), undress = dressed?.build((id) => holesIn(wells, id), furnished), dressing = parts.children.slice(from);
+  const from = parts.children.length, hall = cut || f.id === STONE_FLOOR ? buildHall(f.y, furnished) : null, undress = dressed?.build((id) => holesIn(wells, id), furnished), dressing = parts.children.slice(from);
   yield;
   const where = whereabouts(own, graph, nav.world);
   yield;
@@ -106,15 +105,15 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const glazing: THREE.Mesh[] = [];
   if (hall) f.group.add(hall.group);
   // No window glazing along the void and the stone wall; the plan's stair and columns there give way to the hall's.
-  if (hall && f.id !== FOOT_FLOOR || f.id === STONE_FLOOR) for (const m of f.group.children) if (m instanceof THREE.Mesh && m.name === "facade") {
+  if (cut && f.id !== FOOT_FLOOR) for (const m of f.group.children) if (m instanceof THREE.Mesh && m.name === "facade") {
     m.material = (m.material as THREE.Material).clone();
     if (!m.material.transparent) lampLit(m.material); // a clone loses the patch
-    Object.assign(m.material, { clippingPlanes: hall ? prism(FACADE) : [], clipIntersection: true });
+    Object.assign(m.material, { clippingPlanes: prism(FACADE), clipIntersection: true });
     glazing.push(m);
   }
   // the hall has its own stair and columns, and a link its own doors
   const replaced = (p: BuiltFloor, x: number, z: number) => p === f && (links.some((l) => Math.hypot(l.x - x, l.z - z) < 1.2) || through.some((w) => inWay(w, x, z)) ||
-    !!dressed?.replaces(x, z) || !!hall && cut.inside(x, z));
+    !!dressed?.replaces(x, z) || !!cut?.inside(x, z));
   if (parts.children.length) f.group.add(...parts.children);
   // what this added to the floor, and what gives way to it
   const added = f.group.children.filter((o) => !before.has(o));
@@ -145,8 +144,8 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
     well.open(others);
     hall?.among(new Set([...others, f.id]));
     tall?.among(others, walked);
-    if (f.id === STONE_FLOOR) for (const m of glazing) (m.material as THREE.Material).clippingPlanes = others.has("ENG/F02") ? prism(RAIL) : []; // glass until the hall is there
-    for (const o of [...dressing, ...hall ? [hall.group] : []]) o.visible = walked;
+    for (const o of dressing) o.visible = walked;
+    if (hall) hall.group.visible = walked && (!!cut || !others.has(ACROSS));
   }
   hall?.among(new Set([f.id]));
   show(true);
@@ -155,7 +154,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
     b, f, shown, finish: style.finish, nav, where, thresholds, portal, start: { x: 0, z: 0, bearing: 0 }, location: locationOf(b, f),
     /** Whether p is where this scan ends in the next building (atEnd), but for the ways there: those have their own line. */
     ends: (p: { x: number; z: number }) => atEnd(box, past, p) && !through.some((w) => inWay(w, p.x, p.z)),
-    pit: [...cut ? [cut.ground] : [], ...tall?.pit ?? []],
+    pit: [...hall ? [(cut ?? hallCut(ACROSS)).ground] : [], ...tall?.pit ?? []],
     high: tall?.high ?? [],
     dispose() {
       show(false);

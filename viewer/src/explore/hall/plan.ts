@@ -111,10 +111,14 @@ export function hallCut(id: string): Cut {
     ground: ring(ground ? PIT : ALL) };
 }
 
+const round = (x: number, z: number, r: number): P[] =>
+  Array.from({ length: 8 }, (_, i) => [x + r * Math.cos((i + 0.5) * Math.PI / 4), z + r * Math.sin((i + 0.5) * Math.PI / 4)]);
+/** The round column in block C's open corridor, on floors 01 and 02 (walls.ts). */
+export const NORTH_COLUMN: P = [COLUMN_X[0], NORTH - 0.5];
+export const inCorridor = [round(...NORTH_COLUMN, COLUMN_R / Math.cos(Math.PI / 8))];
 /** Rings (closed outlines) a walker cannot enter: columns, and the seats where they are drawn (`furnished`). */
 export function obstacles(level: number, furnished = true): P[][] {
-  const ring = (x: number, z: number, r: number): P[] =>
-    Array.from({ length: 8 }, (_, i) => [x + r * Math.cos((i + 0.5) * Math.PI / 4), z + r * Math.sin((i + 0.5) * Math.PI / 4)]);
+  const ring = round;
   if (level === BASEMENT) return [
     ...COLUMN_X.filter((x) => ground(x) === BASEMENT).map((x) => ring(x, COLUMN_Z, COLUMN_R / Math.cos(Math.PI / 8))),
     [[LOW, STAIR_Z[1]], [BASE, STAIR_Z[1]], [BASE, SOUTH], [LOW, SOUTH]],
@@ -155,17 +159,20 @@ export function reshape(walls: Float32Array, shell: number) {
 
 /** Floor 02 of block C, whose plan reaches 0.7 m into the hall. The photos show one stone wall up to floor 03, and west of it the corridor open over a rail. */
 export const STONE_FLOOR = "ENC/F02";
+/** The floor across the hall from it. Until that one is drawn, block C's draws the hall itself. */
+export const ACROSS = "ENG/F02";
 const BEHIND = NORTH - 0.3, PIERS_WEST = -147.95; // just behind the stone wall, and the wall's west end
-/** Where that corridor's edge is open to the hall. */
-export const RAIL: Rect = [WEST, NORTH - 0.1, PIERS_WEST, NORTH + 0.1];
-const edge = (x: number) => (x > PIERS_WEST ? BEHIND : x > WEST ? NORTH : Infinity);
-/** Block C's lines [ax, az, bx, bz, ...] moved back out of the hall, bent where that takes them another way. */
-export function setBack(lines: ArrayLike<number>): number[] {
+/** How far each of block C's floors may reach south: from x on, up to z. On floor 01 only by the pit: the openings before it are links. */
+const EDGES: Record<string, [x: number, z: number][]> = { "ENC/F01": [[-137, BEHIND]], [STONE_FLOOR]: [[WEST, NORTH], [PIERS_WEST, BEHIND]] };
+export const reachesIn = (id: string) => id in EDGES;
+/** Lines [ax, az, bx, bz, ...] of block C's floor `id` moved back out of the hall, bent where that takes them another way. */
+export function setBack(id: string, lines: ArrayLike<number>): number[] {
+  const edges = EDGES[id], edge = (x: number) => edges.reduce((far, [from, z]) => (x > from ? z : far), Infinity);
   const out: number[] = [];
   const add = (...l: [...P, ...P]) => { if (l[0] !== l[2] || l[1] !== l[3]) out.push(...l); };
   for (let i = 0; i < lines.length; i += 4) {
     const [ax, az, bx, bz] = [lines[i], lines[i + 1], lines[i + 2], lines[i + 3]];
-    const ends = [0, ...[WEST, PIERS_WEST].map((x) => (x - ax) / (bx - ax)).filter((t) => t > 0 && t < 1).sort((a, b) => a - b), 1];
+    const ends = [0, ...edges.map(([x]) => (x - ax) / (bx - ax)).filter((t) => t > 0 && t < 1).sort((a, b) => a - b), 1];
     let last: P | null = null;
     for (let k = 0; k + 1 < ends.length; k++) {
       const far = edge(ax + (ends[k] + ends[k + 1]) / 2 * (bx - ax));
@@ -181,7 +188,7 @@ export function setBack(lines: ArrayLike<number>): number[] {
 export const overRail = (lines: ArrayLike<number>, i: number) => [i, i + 2].every((k) => Math.abs(lines[k + 1] - NORTH) < 0.001 && lines[k] > WEST - 0.001 && lines[k] < PIERS_WEST + 0.001);
 /** The walked copy of that floor. `shell`: the index of its first outer wall. */
 export function setBackFloor(f: BuiltFloor, shell: number): BuiltFloor {
-  const plan = setBack(f.walls!.subarray(0, shell)).filter((_, i, all) => !overRail(all, i - i % 4)), outer = setBack(f.walls!.subarray(shell));
-  const ring = (r: P[]) => { const l = setBack(r.flatMap((p, i) => [...p, ...r[(i + 1) % r.length]])); return l.flatMap((x, i) => (i % 4 ? [] : [[x, l[i + 1]] as P])); };
+  const plan = setBack(f.id, f.walls!.subarray(0, shell)).filter((_, i, all) => !overRail(all, i - i % 4)), outer = setBack(f.id, f.walls!.subarray(shell));
+  const ring = (r: P[]) => { const l = setBack(f.id, r.flatMap((p, i) => [...p, ...r[(i + 1) % r.length]])); return l.flatMap((x, i) => (i % 4 ? [] : [[x, l[i + 1]] as P])); };
   return { ...f, walls: Float32Array.from([...plan, ...outer]), shell: plan.length, areas: f.areas?.map((a) => ({ ...a, ring: ring(a.ring) })) };
 }

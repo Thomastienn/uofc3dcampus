@@ -1,7 +1,7 @@
 // The west end: stair 120Y behind a white frame with two inner columns, brick behind (ad_Schulich-Atrium1_.jpg,
 // hall_plans.png). Each floor that is drawn has its own stair prop; `flights` stands in for those of floors 02 and 03 while they are not.
 import type { Parts } from "./parts";
-import { LEVELS, ROOF, WEST, WEST_COLUMNS } from "./plan";
+import { COURT_WEST, LEVELS, ROOF, WEST, WEST_COLUMNS } from "./plan";
 import { stairPieces, type Stair } from "../../interior/stair";
 
 const WHITE = 0xf4f4f1, BRICK = 0x9a5a3e, STEP = 0xdcdad4, RAIL = 0x6d7478;
@@ -13,8 +13,10 @@ const STAIR: Stair = {
 };
 const Z0 = -281.5, Z1 = -270.3, BACK = -164.9;
 
-/** `own`: what stands in for floors 02 to 04 while they are not drawn. People walk through the sides of the stair there. */
-export function west(s: Parts, own: Parts[]) {
+/** `under`: what stands in for floor 01, and `own` for floors 02 to 04, while they are not drawn. People walk through the sides of the stair there. */
+export function west(s: Parts, under: Parts, own: Parts[]) {
+  under.floor(0xc6c7c3, BACK, Z0, COURT_WEST, -266.7, 0); // corridor 115Z and the foot of the stair
+  under.wall(BRICK, BACK, Z0, BACK, Z1, 0, 4);
   s.wall(BRICK, BACK, Z0, BACK, Z1, 4, ROOF);
   for (const [i, p] of own.entries()) for (const z of [Z0, Z1]) p.wall(BRICK, BACK, z, WEST, z, LEVELS[i + 1], LEVELS[i + 2] ?? ROOF);
   for (const y of [...LEVELS.slice(1), ROOF]) s.box(WHITE, WEST - 0.25, y - 0.6, Z0, WEST + 0.25, y, Z1);
