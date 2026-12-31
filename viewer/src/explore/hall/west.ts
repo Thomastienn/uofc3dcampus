@@ -13,10 +13,10 @@ const STAIR: Stair = {
 };
 const Z0 = -281.5, Z1 = -270.3, BACK = -164.9;
 
-export function west(s: Parts) {
+/** `own`: what stands in for floors 02 to 04 while they are not drawn. People walk through the sides of the stair there. */
+export function west(s: Parts, own: Parts[]) {
   s.wall(BRICK, BACK, Z0, BACK, Z1, 4, ROOF);
-  s.wall(BRICK, BACK, Z0, WEST, Z0, 4, ROOF);
-  s.wall(BRICK, BACK, Z1, WEST, Z1, 4, ROOF);
+  for (const [i, p] of own.entries()) for (const z of [Z0, Z1]) p.wall(BRICK, BACK, z, WEST, z, LEVELS[i + 1], LEVELS[i + 2] ?? ROOF);
   for (const y of [...LEVELS.slice(1), ROOF]) s.box(WHITE, WEST - 0.25, y - 0.6, Z0, WEST + 0.25, y, Z1);
   for (const [x, z] of WEST_COLUMNS) s.column(WHITE, x, z, 0, ROOF, 0.22);
 }
