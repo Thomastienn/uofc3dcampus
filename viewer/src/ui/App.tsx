@@ -298,7 +298,7 @@ export function App() {
       <Apart when={party.sharing}>{party.sharing && <MeetChip m={party} routed={false} onBack={() => (actions.setExplore(false), backToMeet())} explore />}</Apart>
     </>
   );
-  const osmOn = s.layers.osm && s.walk?.view !== "walk", years = s.year !== null || played;
+  const osmOn = s.layers.osm && s.walk?.view !== "walk", years = s.year !== null || played, floors = !!s.building && (!narrow || (s.walk?.view ?? "map") === "map");
 
   return (
     <>
@@ -324,7 +324,8 @@ export function App() {
         {!narrow && panel && <Card elevation="med" padding={4} className="ui-card"><VStack ref={panelRef}>{guarded}</VStack></Card>}
         <Apart when={s.dev}><DevPanel s={s} narrow={narrow} /></Apart>
       </VStack>
-      <Apart when={s.building}>{s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}</Apart>
+      {/* a phone's follow and walk views change floors by themselves; their map view has the list */}
+      <Apart when={floors}>{floors && s.building && <FloorSwitcher b={s.building} floor={s.floor} insets={narrow ? s.insets : null} />}</Apart>
       <LocateMe s={s} onEvents={onEvents} onPulse={onPulse} bottom={narrow ? Math.min(s.insets.bottom, Math.max(0, innerHeight - s.insets.top - LOCATE_H - 8)) : null} />
       <Apart when={s.switching !== null}><Switching done={s.switching} /></Apart>
       {narrow && <Apart when={panel} onFail={miss(close)}>
