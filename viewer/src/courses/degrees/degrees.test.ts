@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { asksDegrees, countItems, degreeSources, findDegrees, guideSay, linesOf, listPrograms, newestEdition, notesOf, planNames, titleOf, unitsOf, yearsOf, type Item, type Program, type ProgramsFile } from "./degrees.ts";
+import { asksDegrees, byFaculty, byField, countItems, degreeSources, findDegrees, guideSay, linesOf, listPrograms, newestEdition, notesOf, planNames, planSay, titleOf, unitsOf, yearsOf, type Item, type Program, type ProgramsFile } from "./degrees.ts";
+import { FACULTIES } from "./faculties.ts";
 
 const program = (code: string, name: string, ...plans: string[]): Program =>
-  ({ code, kind: /^Minor/.test(name) ? "minor" : /^Master/.test(name) ? "master" : "degree", name, effective: "2026-07-01", url: code, guides: [], plans: plans.map((n) => ({ name: n, terms: [{ year: 1, term: null, items: [] }] })) });
+  ({ code, kind: /^Minor/.test(name) ? "minor" : /^Master/.test(name) ? "master" : "degree", name, departments: [], effective: "2026-07-01", url: code, guides: [], plans: plans.map((n) => ({ name: n, terms: [{ year: 1, term: null, items: [] }] })) });
 const cs = program("CPSCBSC", "Bachelor of Science (BSc) in Computer Science", "BSc Computer Science"), csh = program("CPSCBSCH", "Bachelor of Science (BSc) in Computer Science - Honours", "BSc Honours Computer Science");
 const csa = program("CPSCBA", "Bachelor of Arts (BA) in Computer Science"), art = program("ARHIBA", "Bachelor of Arts (BA) in Art History", "x"), minor = program("DATA-MIN", "Minor in Data Science", "x"), com = program("BCOMMBCOMM", "Bachelor of Commerce (BComm)", "x");
 const all = [csa, csh, cs, art, minor, com], codes = (q: string) => findDegrees(all, q).hits.map((p) => p.code);
@@ -44,11 +45,36 @@ test("graduate leaves the undergraduate programs out", () => {
   assert.ok(hits.every((p) => p.kind !== "degree" && p.kind !== "minor"));
 });
 
-test("the list has every program once, by field, and narrows by kind and words", () => {
+test("the list has every program, and narrows by kind and words", () => {
   assert.equal(listPrograms(file.programs, null, "").length, file.programs.length);
   assert.deepEqual(listPrograms(all, null, "computer").map((p) => p.code), ["CPSCBSC", "CPSCBSCH", "CPSCBA"].sort((x, y) => all.findIndex((p) => p.code === x) - all.findIndex((p) => p.code === y)));
   assert.deepEqual(listPrograms(all, "minor", "").map((p) => p.code), ["DATA-MIN"]);
   assert.ok(listPrograms(file.programs, "doctor", "computer science").length > 0);
+});
+
+test("the list has each field once, A to Z, with every way to take it, bachelor's first", () => {
+  const rows = (...names: string[]) => byField(names.map((n) => program(n, n))).map((f) => [f.field, ...f.ways.map((w) => w.as)]);
+  assert.deepEqual(rows(minor.name, "Master of Science (MSc) Thesis-based in Computer Science", "Minor in Computer Science", csh.name, cs.name), [["Computer Science", "BSc", "BSc Honours", "Minor", "MSc Thesis-based"], ["Data Science", "Minor"]]);
+  // names put another way
+  assert.deepEqual(rows("Bachelor of Education (BEd) Four-Year - Elementary Science - On-Campus Pathway", "Biostatistics Interdisciplinary Specialization"), [["Biostatistics", "Interdisciplinary Specialization"], ["Elementary Science", "BEd Four-Year On-Campus"]]);
+  assert.deepEqual(rows("Master of Laws (LLM), Thesis-based", "Master of Laws (LLM), Course-based", "Master of Finance"), [["Master of Finance", "Master's"], ["Master of Laws", "LLM Course-based", "LLM Thesis-based"]]);
+  assert.equal(new Set(byField(file.programs).flatMap((f) => f.ways.map((w) => w.program))).size, file.programs.length);
+});
+
+test("a field's row says that its bachelor's degrees have a plan, or which of them do", () => {
+  const say = (...ps: Program[]) => planSay(byField(ps)[0].ways);
+  assert.deepEqual([say(cs, csh), say(cs, program("CPSC-MIN", "Minor in Computer Science")), say(minor)], ["Plan", "Plan", "Plan"]);
+  assert.deepEqual([say(csa, cs, csh), say(csa)], ["Plan:\u00a0BSc, BSc\u00a0Honours", ""]);
+});
+
+test("a program is in each faculty it names, and one that names its department alone in the faculty that is mostly beside it", () => {
+  const made = Object.entries({ a: ["HIST", "AR", "GS"], b: ["SC", "HIST", "AR"], c: ["HIST"], d: ["SC", "GS"], e: ["GS"], f: ["UCALG"], g: [] }).map(([code, departments]) => ({ ...program(code, code), departments }));
+  assert.deepEqual([...byFaculty(made, ["NU", "SC", "AR"])].map(([code, ps]) => [code, ...ps.map((p) => p.code)]), [["NU"], ["SC", "b", "d"], ["AR", "a", "b", "c"]]);
+  // in the calendar, only those that name neither are in none
+  const by = byFaculty(file.programs, FACULTIES.map((f) => f.code)), within = new Set([...by.values()].flat());
+  assert.deepEqual(file.programs.filter((p) => !within.has(p) && p.departments.some((d) => d !== "GS" && d !== "UCALG")).map((p) => p.name), []);
+  for (const [code, field] of [["SC", "Computer Science"], ["AR", "History"], ["NU", "Nursing"]]) assert.ok(byField(by.get(code)!).some((f) => f.field === field), field);
+  assert.ok([...by.values()].every((ps) => ps.length), "a faculty with no program");
 });
 
 test("a place search has no degrees, or has them under its places", () => {

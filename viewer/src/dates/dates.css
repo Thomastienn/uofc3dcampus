@@ -9,6 +9,18 @@
     max-width: none;
   }
 }
+/* a chip answers a finger on 44 px: the row, which cuts off what stands out of it where it scrolls, holds the room above and below */
+@media (pointer: coarse) {
+  .overlay .ui-kinds {
+    margin-block: -0.25rem;
+    padding-block: 0.25rem;
+  }
+  .ui-kinds button::after {
+    content: "";
+    position: absolute;
+    inset: -0.25rem 0;
+  }
+}
 /* phones: the row of kinds runs to the card's edge and fades there, so the cut chip reads as more to come */
 @media (max-width: 640px) {
   .overlay .dates-kinds {

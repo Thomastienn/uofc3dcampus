@@ -1,0 +1,15 @@
+/* four faculties in a row (FacultyTiles.tsx), fewer where large text or a narrow screen leaves a name no room */
+.overlay .faculty-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(max(5rem, 25% - 0.125rem), 1fr));
+}
+.faculty-tiles .ui-topic {
+  white-space: normal;
+}
+/* the programs list (ProgramsPanel.tsx): a way to take a field is a word or two, and in a few a line that has to wrap; its focus ring is inside, as the list cuts what stands out at its edge */
+.overlay .program-way {
+  height: auto;
+  padding-block: 0.375rem;
+  text-align: start;
+  white-space: normal;
+  outline-offset: -2px;
+}

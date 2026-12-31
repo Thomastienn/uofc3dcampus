@@ -30,12 +30,13 @@ const LISTED: Record<ListName, (q: string, kind?: string) => Opened> = {
   book: (book) => ({ list: { book } }),
   busy: (_, kind) => ({ busy: { picked: readTime(kind) } }),
   clubs: (club, kind) => ({ list: { club, kind } }), // the panel knows the categories, once its file is in
-  courses: (q) => ({ list: { courses: { q } } }),
+  courses: (q, faculty) => ({ list: { courses: { q, faculty } } }), // the panel knows the faculties, once its index is in
   dates: (_, kind) => ({ list: { kind: DATES.find((k) => k.id === kind)?.id ?? null } }),
   events: () => ({ list: { events: {} } }),
   notes: () => ({ list: "notes" }),
   notices: () => ({ list: "notices" }),
-  programs: (q, kind) => ({ list: { programs: { q, kind: PROGRAMS.find((k) => k.id === kind)?.id ?? null } } }),
+  // "SC,minor": a faculty's code or "all", a kind, or both
+  programs: (q, kind = "") => ({ list: { programs: { q, faculty: kind.match(/^(?:[A-Z]+|all)\b/)?.[0], kind: PROGRAMS.find((k) => kind.split(",").includes(k.id))?.id ?? null } } }),
   staff: (q, kind) => ({ list: { staff: { q, letter: kind?.match(/^[a-z]$/)?.[0] } } }),
   work: () => ({ list: "work" }),
 };

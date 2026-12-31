@@ -24,8 +24,8 @@ export interface Term { id: string; name: string; to: string; fetched: string; e
  *  fetched: the day the catalog was read. names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it.
  *  free: the undergraduate courses of the next term that list no prerequisite and had a seat left when its sections were read.
  *  noFinal: its courses whose posted outlines, read on the day `read`, all have no final exam, out of the `of` courses whose outlines could be read.
- *  since: the oldest term read, the name of the first in data/offered.json. */
-export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string, classes?: number][]>; load: Record<string, number[]>; names: Record<string, string>; free?: { term: string; subjects: CourseIndex["subjects"] }; noFinal?: { term: string; subjects: CourseIndex["subjects"]; of: number; read: string }; since?: string }
+ *  since: the oldest term read, the name of the first in data/offered.json. faculties: subjectsByFaculty; missing in an index cached before it came. */
+export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string, classes?: number][]>; load: Record<string, number[]>; names: Record<string, string>; faculties?: Record<string, string[]>; free?: { term: string; subjects: CourseIndex["subjects"] }; noFinal?: { term: string; subjects: CourseIndex["subjects"]; of: number; read: string }; since?: string }
 /** A course whose prerequisites or corequisites name another one (requisites.ts namedBy). co: as a corequisite only. terms: the ids of the terms it has sections in. */
 export interface Lead extends CourseRef { co?: boolean; terms: string[] }
 /** data/subjects/<SUBJECT>.json, all by course number: the courses, their sections by term id, the courses that name them,
@@ -46,6 +46,22 @@ export interface CourseRef { subject: string; number: string; title: string; ter
 export type CourseHit = (CourseRef & { said?: string }) | { subject: string; name: string; count: number };
 /** data/course_topics.json: the courses with classes ("CPSC 217") by each word that only their descriptions have ("python"). */
 export type Topics = Record<string, string[]>;
+
+/** The subjects of each faculty by its code in the catalog ("SC"), in alphabetical order. A subject is under every faculty that gives a quarter of its courses: SENG under Science and Engineering. */
+export function subjectsByFaculty(courses: Pick<Course, "subject" | "faculty">[]): Record<string, string[]> {
+  const given = new Map<string, string[]>(), by: Record<string, string[]> = {};
+  for (const { subject, faculty } of courses) given.set(subject, [...(given.get(subject) ?? []), faculty.split(" - ")[0]]);
+  for (const [subject, codes] of [...given].sort(([a], [b]) => (a < b ? -1 : 1)))
+    for (const code of new Set(codes)) if (codes.filter((c) => c === code).length >= codes.length / 4) (by[code] ??= []).push(subject);
+  return by;
+}
+
+/** The Courses card's pages: the subjects of each of the faculties `codes`, and under "other" those of none of them. Empty with an index that does not say. */
+export function subjectPages({ subjects, faculties }: CourseIndex, codes: string[]): Map<string, string[]> {
+  if (!faculties) return new Map();
+  const given = codes.flatMap((c) => (faculties[c] ? [[c, faculties[c]] as const] : [])), within = new Set(given.flatMap(([, s]) => s)), rest = Object.keys(subjects).filter((s) => !within.has(s)).sort();
+  return new Map([...given, ...(rest.length ? [["other", rest] as const] : [])]);
+}
 
 /** Whether a course's sections have a seat in each kind it needs: an open lecture is no use when every lab is full. */
 export const seatsLeft = (sections: Section[]) =>

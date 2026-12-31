@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addLoad, aside, classesNow, instructors, openTerms, outlinesByTerm, rateUrl, seasons, seatsLeft, termOrder, termStart, weekOf, when, type Section } from "./courses.ts";
+import { addLoad, aside, classesNow, instructors, openTerms, outlinesByTerm, rateUrl, seasons, seatsLeft, subjectPages, subjectsByFaculty, termOrder, termStart, weekOf, when, type CourseIndex, type Section } from "./courses.ts";
 
 test("a section's instructors are listed once each, without the search's commas and its 'To be Announced'", () => {
   const of = (names?: string[]) => instructors({ instructors: names } as Section);
@@ -15,6 +15,18 @@ test("a course has seats left only when every kind of section has an open one", 
   assert.equal(seatsLeft([s("LEC", "Closed"), s("LEC", "Open"), s("LAB", "Open")]), true);
   assert.equal(seatsLeft([s("LEC", "Open"), s("LAB", "Wait List")]), false);
   assert.equal(seatsLeft([]), false);
+});
+
+test("a subject is under each faculty that gives a quarter of its courses", () => {
+  const give = (subject: string, ...faculties: string[]) => faculties.map((faculty) => ({ subject, faculty }));
+  const [sc, en, ha] = ["SC - Faculty of Science", "EN - Schulich School of Engineering", "HA"]; // some have the code alone
+  assert.deepEqual(subjectsByFaculty([...give("SENG", sc, en, en), ...give("MATH", sc, sc, sc, sc, ha), ...give("DATA", sc, sc, sc, ha)]), { SC: ["DATA", "MATH", "SENG"], HA: ["DATA"], EN: ["SENG"] });
+});
+
+test("the Courses card has a page for each faculty with subjects, and one for the subjects of none", () => {
+  const ix = { subjects: { UNIV: [], COOP: [], MATH: [], SENG: [] }, faculties: { SC: ["MATH", "SENG"], EN: ["SENG"], UCALG: ["COOP", "UNIV"] } } as unknown as CourseIndex;
+  assert.deepEqual([...subjectPages(ix, ["EN", "LA", "SC"])], [["EN", ["SENG"]], ["SC", ["MATH", "SENG"]], ["other", ["COOP", "UNIV"]]]);
+  assert.equal(subjectPages({ ...ix, faculties: undefined }, ["SC"]).size, 0); // an index cached before it said so
 });
 
 test("past terms group by season", () => {

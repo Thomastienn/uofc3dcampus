@@ -46,7 +46,7 @@ export function CourseShortcuts({ onSearch, onPrograms }: { onSearch: (q: string
   if (!data) return null;
   return (
     <li style={{ paddingBlockEnd: "var(--spacing-2)" }}>
-      <Grid columns={2} gap={2}>
+      <Grid gap={2} style={{ gridTemplateColumns: "repeat(auto-fit, minmax(10.5rem, 1fr))" }}>{/* one column where "No prerequisites" would be cut off */}
         {!!ix?.terms.length && <OnNow ix={ix} dates={data[1]} />}
         <Button size={size} width="100%" style={touch} label="Programs" icon={<ScrollText size={18} />} onClick={onPrograms} />
         {/* none in a term whose outlines are not posted yet */}
