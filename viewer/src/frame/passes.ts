@@ -70,6 +70,12 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
           float warm = smoothstep(0.1, 0.35, c.r - c.b); // lit windows, lamps and low sun: light of their own, so corners shade them less
           c *= mix(1.0, texture2D(ao, vUv).r, shade * (1.0 - 0.6 * warm));
           if (contrast > 0.0) {
+            // sharper than the smoothing over frames leaves it, least where it is sharp already (AMD's Contrast Adaptive Sharpening)
+            ivec2 at = ivec2(gl_FragCoord.xy), last = textureSize(map, 0) - 1;
+            vec3 n = texelFetch(map, min(at + ivec2(0, 1), last), 0).rgb, s = texelFetch(map, max(at - ivec2(0, 1), 0), 0).rgb, e = texelFetch(map, min(at + ivec2(1, 0), last), 0).rgb, w = texelFetch(map, max(at - ivec2(1, 0), 0), 0).rgb;
+            vec3 lo = min(c, min(min(n, s), min(e, w))), hi = max(c, max(max(n, s), max(e, w)));
+            float k = -0.15 * sqrt(clamp(min(lo.g, 1.0 - hi.g) / max(hi.g, 1e-3), 0.0, 1.0));
+            c = clamp((c + (n + s + e + w) * k) / (1.0 + 4.0 * k), 0.0, 1.0);
             c = spotContrast(c, around, vUv, contrast);
             // glow: the bright parts of the picture's small copies, which are there already
             float top = log2(float(textureSize(around, 0).y));

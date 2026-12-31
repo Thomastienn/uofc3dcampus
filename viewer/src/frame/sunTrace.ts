@@ -22,8 +22,9 @@ float sunBlocked(vec2 at) {
   // a wall turned from the sun has none to lose, and one it only grazes shows blots; the ground, however low the sun, takes its shadows.
   // Leaves, which the occlusion's depth leaves out, are lit from any side and through
   float lit = getDepth(at) == d0 ? smoothstep(0.25, 0.55, dot(computeNormalFromDepth(at), sunView) / max(sunHigh, 0.1)) : 0.6;
-  if (lit <= 0.0) return 0.0;
   vec3 p = getViewPosition(at, d0);
+  lit *= 1.0 - smoothstep(600.0, 1600.0, -p.z); // land seen edge on, far off, would shade itself
+  if (lit <= 0.0) return 0.0;
   vec4 c = cameraProjectionMatrix * vec4(p - sunView * p.z * 0.5, 1.0);
   vec3 way = vec3((c.xy / c.w * 0.5 + 0.5 - at) * resolution, c.z / c.w - d0);
   bool wide = abs(way.x) > abs(way.y);
