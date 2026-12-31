@@ -17,17 +17,21 @@ if (cfSharp > 0.5) {
   vec2 p = abs(cfFace.y) > 0.7 ? vLifeW.xz : vec2(abs(cfFace.x) > abs(cfFace.z) ? vLifeW.z : vLifeW.x, vLifeW.y);
   // the noise repeats: the finer reads lose what is broad in them, as that is what shows the repeat
   vec2 wide = lifeN(p / 71.0).rg - 0.5, mid = lifeN(p.yx / 23.0 + 0.37).rg - 0.5, fine = lifeN(p / 5.3).rg - textureLod(lifeNoise, p / 5.3, 5.0).rg;
-  float tone;
+  float tone, px = sqrt(length(dFdx(p)) * length(dFdy(p))); // m a pixel
   if (roof) { // ponding leaves a dark patch with a paler rim, and gravel and dust drift
     float pond = lifeN(p / 31.0 + 0.61).g;
-    tone = 1.04 + 0.28 * wide.r + 0.26 * mid.r + 0.4 * fine.r - 0.09 * smoothstep(0.5, 0.68, pond) + 0.04 * smoothstep(0.09, 0.0, abs(pond - 0.5));
+    // gravel, its grains always some two pixels wide: patches alone look airbrushed
+    float z = log2(max(px, 0.006) * 2.0);
+    vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * p / exp2(floor(z));
+    float grit = mix(lifeTileHash(floor(q)), lifeTileHash(floor(0.5 * q) + 71.0), fract(z)) - 0.5;
+    tone = 1.04 + 0.25 * grit + 0.28 * wide.r + 0.14 * mid.r + 0.2 * fine.r - 0.09 * smoothstep(0.5, 0.68, pond) + 0.04 * smoothstep(0.09, 0.0, abs(pond - 0.5));
   } else { // rain runs down a wall in streaks
     float run = lifeN(vec2(p.x / 6.0, p.y / 140.0)).g - 0.5;
     tone = 1.02 + 0.22 * wide.r + 0.22 * mid.r + 0.28 * fine.r + 0.28 * run;
   }
   diffuseColor.rgb *= clamp(tone, 0.55, 1.3);
   roughnessFactor = clamp(roughnessFactor - 0.5 * mid.g, 0.05, 1.0);
-  cfSlope = 0.5 * fine + 0.25 * mid;
+  cfSlope = (0.5 * fine + 0.25 * mid) * (roof ? 0.4 : 1.0); // a roof is flat: more of it lights up as clouds
 }`;
 const BEND = `
 if (cfSharp > 0.5) {
