@@ -18,9 +18,9 @@ if (cfSharp > 0.5) {
   // the noise repeats: the finer reads lose what is broad in them, as that is what shows the repeat
   vec2 wide = lifeN(p / 71.0).rg - 0.5, mid = lifeN(p.yx / 23.0 + 0.37).rg - 0.5, fine = lifeN(p / 5.3).rg - textureLod(lifeNoise, p / 5.3, 5.0).rg;
   float tone;
-  if (roof) { // ponding leaves a dark patch with a pale rim, and gravel and dust drift
+  if (roof) { // ponding leaves a dark patch with a paler rim, and gravel and dust drift
     float pond = lifeN(p / 31.0 + 0.61).g;
-    tone = 1.0 + 0.5 * wide.r + 0.45 * mid.r + 0.5 * fine.r - 0.2 * smoothstep(0.56, 0.62, pond) + 0.12 * smoothstep(0.05, 0.0, abs(pond - 0.55));
+    tone = 1.0 + 0.5 * wide.r + 0.45 * mid.r + 0.5 * fine.r - 0.16 * smoothstep(0.5, 0.68, pond) + 0.06 * smoothstep(0.09, 0.0, abs(pond - 0.5));
   } else { // rain runs down a wall in streaks
     float run = lifeN(vec2(p.x / 6.0, p.y / 140.0)).g - 0.5;
     tone = 1.0 + 0.35 * wide.r + 0.35 * mid.r + 0.3 * fine.r + 0.45 * run;

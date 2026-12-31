@@ -95,8 +95,8 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   const clear = SUN.map((v, i) => v * l.sunE[i] * warm[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN * (1 + 0.45 * low) * (1 + COOL[i] * cool));
   // a closed sky gives all the light the ground gets, sun's share and all; a trace of sun stays, so walls still have a lit side
   const sun0 = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * from.y + bright(blue), sky0 = greyed(blue, o, (o.light * whole) / bright(blue));
-  // a camera opens up as the day darkens, half way: the evening stays an evening, and what stands in it can be seen
-  const ev = Math.min(EV_MAX, Math.max(1, Math.sqrt(NOON / (bright(sun0) * from.y + bright(sky0))))), sunE = sun0.map((v) => v * ev), skyE = sky0.map((v) => v * ev);
+  // a camera opens up as the day darkens, half way: the evening stays an evening, and what stands in it can be seen. Not by night, which the lit windows need dark
+  const open = Math.min(EV_MAX, Math.max(1, Math.sqrt(NOON / (bright(sun0) * from.y + bright(sky0))))), ev = 1 + (open - 1) * Math.min(1, Math.max(0, (e + 2) / 8)), sunE = sun0.map((v) => v * ev), skyE = sky0.map((v) => v * ev);
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
   on.value = 1;
   u.cfMist.value = 0.75 * low * Math.min(1, Math.max(0, (e + 1) / 4)) * (1 - o.grey);
