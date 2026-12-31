@@ -2,7 +2,7 @@
 import type { NavNode } from "../../../../schema/floorplan";
 import type { Door } from "../../explore/doors";
 import { carve } from "../../explore/indoor/carve";
-import { ACROSS, STONE_FLOOR } from "../../explore/hall/plan";
+import { ACROSS, hallFromC, STONE_FLOOR } from "../../explore/hall/plan";
 import { isolate, type join, type Opened } from "../../explore/indoor/floor";
 import type { Opening } from "../../explore/indoor/walking/partitions";
 import { toGpu } from "../../explore/indoor/toGpu";
@@ -55,7 +55,7 @@ export function walkInside(st: Stage, access: Omit<Access, "ready" | "finish">, 
   function settle() {
     floor?.among(new Set(beside ? [beside.f.id] : []), true);
     beside?.among(new Set(floor ? [floor.f.id] : []), true);
-    const open = [floor, beside].map((o) => o?.f), looks = open.some((f) => f?.id === ACROSS) ? null : open.find((f) => f?.id === STONE_FLOOR) ?? null;
+    const open = [floor, beside].flatMap((o) => (o ? [o.f] : [])), looks = hallFromC(open.map((f) => f.id)) ? open.find((f) => f.id === STONE_FLOOR)! : null;
     if (looks !== hall) {
       const b = campus.buildingOf(ACROSS)!; // its plain floors reach into the hall
       if (hall) isolate(b, hall, false);

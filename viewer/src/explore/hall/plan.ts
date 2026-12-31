@@ -161,6 +161,8 @@ export function reshape(walls: Float32Array, shell: number) {
 export const STONE_FLOOR = "ENC/F02";
 /** The floor across the hall from it. Until that one is drawn, block C's draws the hall itself. */
 export const ACROSS = "ENG/F02";
+/** Whether block C's floor draws the hall, with these floors drawn. */
+export const hallFromC = (floors: string[]) => floors.includes(STONE_FLOOR) && !floors.includes(ACROSS);
 const BEHIND = NORTH - 0.3, PIERS_WEST = -147.95; // just behind the stone wall, and the wall's west end
 /** How far each of block C's floors may reach south: from x on, up to z. On floor 01 only by the pit: the openings before it are links. */
 const EDGES: Record<string, [x: number, z: number][]> = { "ENC/F01": [[-137, BEHIND]], [STONE_FLOOR]: [[WEST, NORTH], [PIERS_WEST, BEHIND]] };

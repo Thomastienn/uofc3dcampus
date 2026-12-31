@@ -6,7 +6,7 @@ import type { BuiltFloor } from "../../campus/scene";
 import { inside } from "../../geometry.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
 import { corners, height, well, within } from "../stairs/wells.ts";
-import { BASE, BASEMENT, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, hallCut, obstacles, overRail, reshape, setBackFloor, STAIR, STAIR_SPACE } from "./plan.ts";
+import { BASE, BASEMENT, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, hallCut, hallFromC, obstacles, overRail, reshape, setBackFloor, STAIR, STAIR_SPACE } from "./plan.ts";
 
 type P = [number, number];
 const segments = (...rings: P[][]) => rings.flatMap((r) => r.flatMap(([x, z], i) => [x, z, ...r[(i + 1) % r.length]]));
@@ -100,4 +100,9 @@ test("floor 01 of block C keeps its openings to the court, and ends behind the s
   const { walls: w } = setBackFloor({ id: "ENC/F01", walls: Float32Array.from(outer) } as unknown as BuiltFloor, 0);
   assert.deepEqual([...w!.slice(-4)], [...Float32Array.from(outer.slice(-4))]);
   for (let i = 0; i < w!.length; i += 2) if (w![i] > -136.9) assert.ok(w![i + 1] < -282.69, "nothing in the hall");
+});
+
+test("block C's floor 02 draws the hall only while Engineering's is not there to", () => {
+  assert.ok(hallFromC(["ENC/F02"]) && hallFromC(["ENB/F02", "ENC/F02"]));
+  assert.ok(!hallFromC(["ENC/F02", "ENG/F02"]) && !hallFromC(["ENG/F02"]) && !hallFromC([]));
 });

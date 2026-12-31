@@ -6,7 +6,7 @@ import type { walkClip } from "../../interior/walkClip";
 import { indoorSide, wallSide, type Door } from "../doors";
 import { dress } from "../dressing/dressing";
 import { buildHall } from "../hall/build";
-import { ACROSS, FACADE, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, STAIR, STONE_FLOOR, hallCut, inCorridor, obstacles, overRail, prism, reachesIn, reshape, setBack, setBackFloor } from "../hall/plan";
+import { ACROSS, FACADE, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, STAIR, STONE_FLOOR, hallCut, hallFromC, inCorridor, obstacles, overRail, prism, reachesIn, reshape, setBack, setBackFloor } from "../hall/plan";
 import type { Steps } from "../../paced";
 import { locationOf } from "../places";
 import { decorate } from "./surfaces/decor";
@@ -145,7 +145,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
     hall?.among(new Set([...others, f.id]));
     tall?.among(others, walked);
     for (const o of dressing) o.visible = walked;
-    if (hall) hall.group.visible = walked && (!!cut || !others.has(ACROSS));
+    if (hall) hall.group.visible = walked && (!!cut || hallFromC([...others, f.id]));
   }
   hall?.among(new Set([f.id]));
   show(true);
