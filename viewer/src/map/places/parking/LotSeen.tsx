@@ -68,7 +68,7 @@ export function Years({ lot, photos }: { lot: Lot; photos: Photo[] }) {
 }
 
 /** How full, as a bar with its share: the bar says it at a glance, striped for a guess. */
-const Full = ({ label, share, tone = "neutral", guess, isLabelHidden }: { label: string; share: number; tone?: "neutral" | "success" | "warning" | "error"; guess?: boolean; isLabelHidden?: boolean }) => (
+export const Full = ({ label, share, tone = "neutral", guess, isLabelHidden }: { label: string; share: number; tone?: "neutral" | "success" | "warning" | "error"; guess?: boolean; isLabelHidden?: boolean }) => (
   <ProgressBar className={guess ? "occupancy-bar ui-guess-bar" : "occupancy-bar"} label={label} isLabelHidden={isLabelHidden} value={Math.round(share * 100)} hasValueLabel={!isLabelHidden} variant={tone} />
 );
 
@@ -101,13 +101,19 @@ export function PastLot({ lot, photo, year }: { lot: Lot; photo?: Photo; year: n
   );
 }
 
+const toneOf = (share: number) => (share >= 0.9 ? "error" : share >= 0.7 ? "warning" : "success") as "error" | "warning" | "success";
+/** How full a lot likely is at midday on that kind of day, in words and its bar's colour; null where the photos do not say. */
+export function likelyFull(lot: Lot, kind: DayKind | null) {
+  const likely = kind ? lot.expect?.[kind] : undefined, f = likely != null && lot.stalls ? fullness(lot, likely * lot.stalls.n) : null;
+  return f && { ...f, tone: toneOf(f.share) };
+}
+
 const TODAY: Record<DayKind, string> = { term: "a class day", exams: "a weekday outside regular classes", summer: "a summer term day", off: "a weekend or holiday" };
 
 /** The fullness fact of a picked lot: likely today where its expect has today's `kind`, else as on the 2026 photo; nothing for a
  *  lot the photo's count does not cover. */
 export function LotSeen({ lot, kind }: { lot: Lot; kind: DayKind | null }) {
-  const likely = kind ? lot.expect?.[kind] : undefined;
-  const f = likely != null && lot.stalls ? fullness(lot, likely * lot.stalls.n) : fullness(lot);
+  const likely = likelyFull(lot, kind), f = likely ?? fullness(lot);
   if (!f || !lot.seen || !lot.stalls) return null;
   return (
     <VStack gap={1}>
@@ -118,7 +124,7 @@ export function LotSeen({ lot, kind }: { lot: Lot; kind: DayKind | null }) {
         </Text></StackItem>
         <Text color="secondary" hasTabularNumbers>{likely != null ? <Guess>{`${pct(f.share)} full`}</Guess> : `${pct(f.share)} full`}</Text>
       </HStack>
-      <Full isLabelHidden guess={likely != null} label={likely != null ? `Likely today, ${TODAY[kind!]}` : "How full"} share={f.share} tone={f.share >= 0.9 ? "error" : f.share >= 0.7 ? "warning" : "success"} />
+      <Full isLabelHidden guess={likely != null} label={likely != null ? `Likely today, ${TODAY[kind!]}` : "How full"} share={f.share} tone={toneOf(f.share)} />
       {likely == null && <Text type="supporting">On an aerial photo of a September 2026 weekday, not live.</Text>}
     </VStack>
   );

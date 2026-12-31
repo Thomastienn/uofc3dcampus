@@ -116,6 +116,11 @@
 .lot-seen-car {
   fill: var(--color-icon-primary);
 }
+/* how full, in a lot's row (LotRow.tsx) */
+.lot-full {
+  flex: none;
+  width: 4rem;
+}
 /* A bar per year's photo, filled from the bottom as full as the lot was: dark in term (the drawing's day), grey on a summer weekday, pale on quiet days. */
 .lot-years {
   display: flex;

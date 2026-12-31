@@ -62,8 +62,14 @@ export function brief(k: LotKind): string {
   if (a && b && a[2] === b[2]) return `$${[a[1], b[1]].sort((x, y) => +x - +y).join(" to $")} ${a[2]}`;
   return k.rate.split(/[,;]/)[0];
 }
-/** The same for who picks a lot by its price: also the most a day costs, and that no price is listed. */
-export const priceLine = (k: LotKind) => (k.public === "no" ? k.label : !k.rate ? `${k.label}, price not listed` : /^\$[^;]+$/.test(k.rate) ? k.rate : brief(k));
+/** The same in two short lines for who picks a lot by its price: under it from when it holds, the most a day costs, or that no price is listed. */
+export function priceLines(k: LotKind): [price: string, more?: string] {
+  if (k.public === "no") return [k.label];
+  const [price, from] = brief(k).split(/ (?=after )/);
+  return [price, from ?? (k.rate ? /^\$[^;,]+, ([^;]+)$/.exec(k.rate)?.[1] : "price not listed")];
+}
+/** A lot's ways to park: what anyone can use, before the permits. */
+export const inOrder = (lot: Lot) => [...lot.kinds].sort((a, b) => +(a.public === "no") - +(b.public === "no"));
 
 /** The kinds in a line ("Hourly, Motorcycle permit"), else what the university's map layer says of the lot; "" when neither says. */
 export const kindsSay = (l: Lot, kinds = l.kinds) => kinds.map((k) => k.label).join(", ") || (kinds === l.kinds && l.attrs?.DETAILS) || "";
