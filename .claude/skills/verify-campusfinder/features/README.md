@@ -35,5 +35,6 @@ An H1 and one paragraph, then four H2s: `Sub-features`, `How to get to it (user 
 - [Notes](./notes.md): one line left at a place, on cards, in a list and on the map.
 - [Explore 3D](./explore.md): eye-level view, teleport, back to the map.
 - [Courses](./courses.md): what a course leads to, how it is graded, past terms, courses with no prerequisites or no final exam.
+- [Lists to browse](./lists.md): what's on, rooms to book, my classes, programs, awards, co-op, parking.
 
-Not mapped yet: Settings, Nearby, events, room booking, location (GPS), offline, drone view, other campuses.
+Not mapped yet: Settings, Nearby, location (GPS), offline, drone view, other campuses.

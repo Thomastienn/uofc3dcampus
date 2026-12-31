@@ -27,6 +27,7 @@ const SURFACES = {
   "place-lot": ["place=lot%2010"],
   "place-stop": ["place=university%20station"],
   "place-art": ["place=prairie%20chicken"],
+  "room-book": ["place=TFDL%20330D"],
   "place-service": ["place=campus%20food%20bank"],
   "place-lockers": ["find=lockers", "Lockers"],
   directions: ["place=ST%20140", "Directions"],
@@ -114,6 +115,7 @@ const count = () => {
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
       const text = n.data.trim(), el = n.parentElement;
       if (!text || seen.has(n) || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      if (el.getBoundingClientRect().width < 2) continue; // words for screen readers alone, in a box of one pixel
       const range = document.createRange();
       range.selectNodeContents(n);
       const rects = [...range.getClientRects()].filter((r) => visible(el, r));
