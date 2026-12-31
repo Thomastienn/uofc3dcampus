@@ -119,6 +119,16 @@ def test_semantics_keeps_the_number_nearer_the_middle_of_a_space():
     assert (s["label"], s["labelId"], s["kind"]) == ("2Z", "t2", "corridor")
 
 
+def test_semantics_gives_a_thin_space_the_number_printed_over_its_edge():
+    """Three rooms in a row, the numbers a little to the left: 12's lies mostly in room 11, whose own is printed low."""
+    prims = [shape("a", 0, 0, 40, 40, GREY), shape("b", 40, 0, 60, 40, GREY), shape("hall", 0, 40, 60, 60, CREAM),
+             words("t1", "12", 32, 15), words("t2", "11", 18, 34), words("t3", "9Z", 20, 47)]
+    spaces, _, _ = fs.semantics("AB/F01", prims, {}, set())
+    assert [s["label"] for s in spaces] == ["11", "12", "9Z"]
+    prims[1] = shape("b", 40, 0, 60, 40, CREAM)  # a hall takes no room's number
+    assert [s["label"] for s in fs.semantics("AB/F01", prims, {}, set())[0]] == ["12", None, "9Z"]
+
+
 def parse_run(monkeypatch, tmp_path, *argv):
     (tmp_path / "manifest.json").write_text(json.dumps([{"ids": [i], "buildings": [i], "file": f"{i}.pdf"} for i in ("AB", "BI")]))
     (tmp_path / "parse_log.txt").write_text("the full run's\n")
