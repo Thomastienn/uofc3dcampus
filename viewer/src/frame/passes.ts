@@ -121,7 +121,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   const late = (o: THREE.Object3D, m: THREE.Material) =>
     !(o.layers.mask & 1) || o.userData.cutout || "isLine" in o || "isPoints" in o || !m.depthTest || !m.depthWrite ? 2 : 0;
   type Item = { object: THREE.Object3D; material: THREE.Material; groupOrder: number; renderOrder: number; z: number; id: number };
-  const rank = (i: Item) => (i.object === mark ? 1 : i.object === markRest ? 3 : moves(i.object) ? 4 : late(i.object, i.material) || room.turn(i.object));
+  const rank = (i: Item) => (room.asks(i.object) ? 0.1 : i.object === mark ? 1 : i.object === markRest ? 3 : moves(i.object) ? 4 : late(i.object, i.material) || (room.behind(i.object) ? 0.2 : 0));
   /** three's own order of opaque things (WebGLRenderLists painterSortStable), split by the marks. */
   const split = (a: Item, b: Item) =>
     rank(a) - rank(b) || a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.material.id - b.material.id || a.z - b.z || a.id - b.id;
@@ -229,7 +229,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
       if (withAo || fewer) return draw(f, withAo), lay(f.shot.texture, withAo ? shade() : 0, withAo);
       if (renderer.shadowMap.needsUpdate) aoDirty = true;
       renderer.setRenderTarget(null);
-      renderer.setOpaqueSort(split);
+      if (inside) renderer.setOpaqueSort(split);
       room.draw(() => renderer.render(scene, camera));
       renderer.setOpaqueSort(null!);
     },

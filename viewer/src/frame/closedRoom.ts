@@ -3,17 +3,20 @@
 // outdoors is left out. By what is drawn and not by the plan: a gap, a door ajar or a glass wall is an open pixel like any other.
 import * as THREE from "three";
 
-/** Frames in a row with no open pixel before the outdoors goes: one frame alone may be a wall passed close by. */
-const SURE = 8;
-/** Turned (rad) or gone (m) further than this since the last frame, the view keeps the outdoors: the answer comes a frame or two late, and a window would show empty that long. */
-const TURN = 0.02, STEP = 0.4;
+/** Answers in a row of no open pixel before the outdoors goes: one alone may be a wall passed close by. */
+const SURE = 3;
+/** The answer comes some frames late, and a window would show empty that long: a view that turns (rad) or goes (m) further than this in the frames an answer takes keeps the outdoors. */
+const TURN = 0.03, STEP = 0.4;
 
 /** Whether `o` stands outdoors: in the ground (stage.ts marks it) or a building's outside model. */
 const outdoors = (o: THREE.Object3D) => !!o.userData.outdoors || o.name === "exterior";
 
 export function closedRoom(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
-  const gl = renderer.getContext() as WebGL2RenderingContext, query = gl.createQuery()!;
-  let inside = false, asked = false, closed = 0;
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  // lag: the frames an answer takes, by the last ones; age: those since it was asked
+  // asked: the answer is on its way, `old` if the view has jumped since; owed: the last frame left the outdoors out and asked nothing
+  let query = gl.createQuery()!, inside = false, asked = false, old = false, owed = false, closed = 0, age = 0, lag = 2;
+  renderer.domElement.addEventListener("webglcontextrestored", () => ((query = gl.createQuery()!), (asked = false), (closed = 0)));
   const last = { at: new THREE.Vector3(), way: new THREE.Quaternion() };
   const hidden: THREE.Object3D[] = [], known = new WeakMap<THREE.Object3D, boolean>();
   const probe = Object.assign(new THREE.Mesh(
@@ -31,7 +34,7 @@ export function closedRoom(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
   ), {
     name: "closedRoom", frustumCulled: false, visible: false,
     onBeforeRender: () => gl.beginQuery(gl.ANY_SAMPLES_PASSED, query),
-    onAfterRender: () => (gl.endQuery(gl.ANY_SAMPLES_PASSED), (asked = true)),
+    onAfterRender: () => (gl.endQuery(gl.ANY_SAMPLES_PASSED), (asked = true), (old = false), (age = 0)),
   });
   scene.add(probe);
   const out = (o: THREE.Object3D): boolean => {
@@ -40,28 +43,35 @@ export function closedRoom(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
     return is;
   };
   return {
-    /** Opaque things in turn: the rooms, the question, the outdoors. */
-    turn: (o: THREE.Object3D) => (!inside ? 0 : o === probe ? 0.1 : out(o) ? 0.2 : 0),
+    /** The question itself: to be drawn after all the opaque things of the rooms and before those `behind` it, or what fills a window would hide that it is open. */
+    asks: (o: THREE.Object3D) => o === probe,
+    behind: (o: THREE.Object3D) => inside && out(o),
     indoors: (on: boolean) => void ((inside = on), (closed = 0)),
-    /** Take in the GPU's answer, a frame or two late. True: a pixel opened while the outdoors was left out, so draw again. */
+    /** Take in the GPU's answer, some frames late. True: draw again, as a pixel opened while the outdoors was left out, or the last frame did not ask. */
     opened() {
       if (!asked || !gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) return false;
       asked = false;
-      const was = closed >= SURE;
-      closed = gl.getQueryParameter(query, gl.QUERY_RESULT) ? 0 : closed + 1;
-      return was && !closed;
+      lag = Math.max(1, age, lag * 0.9);
+      const was = closed >= SURE, again = owed;
+      owed = false;
+      closed = old || gl.getQueryParameter(query, gl.QUERY_RESULT) ? 0 : closed + 1;
+      return again || (was && !closed);
     },
     /** Draw by f, without the outdoors where it cannot be seen. */
     draw(f: () => void) {
       if (!inside) return f();
       probe.visible = !asked;
-      const calm = last.way.angleTo(camera.quaternion) < TURN && last.at.distanceTo(camera.position) < STEP;
+      age++;
+      const calm = last.way.angleTo(camera.quaternion) * lag < TURN && last.at.distanceTo(camera.position) * lag < STEP;
       last.way.copy(camera.quaternion), last.at.copy(camera.position);
+      if (!calm) (closed = 0), (old = asked);
       // shadows are drawn in the same go, and the outdoors casts them
-      if (closed >= SURE && calm && !renderer.shadowMap.needsUpdate) for (const o of scene.children) if (o.visible && outdoors(o)) (o.visible = false), hidden.push(o);
+      const { needsUpdate, autoUpdate } = renderer.shadowMap;
+      if (closed >= SURE && !needsUpdate && !autoUpdate) for (const o of scene.children) if (o.visible && outdoors(o)) (o.visible = false), hidden.push(o);
       try {
         f();
       } finally {
+        owed = hidden.length > 0 && !probe.visible;
         for (const o of hidden.splice(0)) o.visible = true;
         probe.visible = false;
       }

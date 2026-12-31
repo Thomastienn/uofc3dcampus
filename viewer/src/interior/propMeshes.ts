@@ -226,7 +226,8 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
       });
       made.push({ ims, base: new Float32Array(m), floors, own: [...new Set(floors)], stretch: STRETCH.has(k), shaft: k === "shaft", tint });
     }
-    for (const m of new Set(homes.map(([im]) => im.material as THREE.Material))) if (m !== shadeMat) lampLit(m, true);
+    const things = new Set(homes.filter(([, home]) => home !== scene).map(([im]) => im.material)); // the models share one with the doors; the shafts' own is lit as the walls are
+    for (const m of new Set(homes.map(([im]) => im.material as THREE.Material))) if (m !== shadeMat) lampLit(m, things.has(m));
     shades.push(...homes.flatMap(([im]) => im.material === shadeMat ? [im] : []));
     // their shaders first: left to the frame that shows them, they hold it up for a tenth of a second each
     await compiled({ renderer, scene, camera }, Object.assign(new THREE.Group(), { children: homes.map(([im]) => im) }));
