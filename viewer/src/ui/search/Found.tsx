@@ -140,7 +140,7 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
           )}
         </VStack>
         {pins > 1 && <Button size={size} label="Show all on map" icon={<MapPinned size={18} />}
-          onClick={() => (note({ find: dq.trim(), guess: none || pinsGuess }), actions.showAll(dq, none || pinsGuess), done())} />}
+          onClick={() => (note({ find: dq.trim(), guess: none || pinsGuess }), actions.dropPlace(), actions.showAll(dq, none || pinsGuess), done())} />}
       </VStack>
     </Card>
   );

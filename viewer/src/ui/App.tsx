@@ -234,13 +234,16 @@ export function App() {
   const cardIn = useSettled(wanted?.type), sheetIn = useSettled(narrow && wanted ? BottomSheet : null), panel = cardIn && sheetIn ? wanted : null;
   const searchRef = useRef<HTMLDivElement>(null), panelRef = useRef<HTMLDivElement>(null);
   /** What the sheet shows: a new one opens at its own height again. The walk is one too, so a raised route card gives the map back. */
-  const card = useMemo(() => ({}), [panel?.type, person, degree?.program, s.place, s.building?.id, walk]);
+  const [lowered, setLowered] = useState(0); // counted up to put a raised sheet back down
+  const card = useMemo(() => ({}), [panel?.type, person, degree?.program, s.place, s.building?.id, walk, lowered]);
   // a place opened from far down a card starts at its own name; the lists put back their scroll themselves
   useLayoutEffect(() => { if (panel?.type === PlacePanel || panel?.type === BuildingPanel) scroller(panelRef.current)?.scrollTo(0, 0); }, [card]);
   /** Phones: the sheet's stops (px), 0 for none. `open`: down to the panel's last [data-peek="open"] part, the height it opens at, so
    *  the map stays readable. `fold`: down to its first [data-peek] part (a route's header and summary). */
   const [stops, setStops] = useState({ card, open: 0, fold: 0 });
   const { open, fold } = stops.card === card ? stops : { open: 0, fold: 0 };
+  /** A raised sheet would cover the topics and the results. */
+  const onSearch = () => { if (s.insets.bottom > open + 1) setLowered((n) => n + 1); };
   // tell the scene which screen edges the overlay covers, so the camera centres in the rest
   useLayoutEffect(() => {
     const p = panelRef.current, sheet = narrow && panel ? p?.closest<HTMLElement>(".astryx-bottom-sheet") : null;
@@ -303,7 +306,7 @@ export function App() {
   return (
     <>
       <VStack gap={2} className="ui-left">
-        <SearchBar s={s} onTyped={setTyped} clear={clearQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onNumbers={onNumbers} onTeaching={() => onNumbers("teaching")} onCourse={(c) => (setPulse(false), setDegree(null), setNumbers(false), setPerson(null), setDates(null), setDirTo(null), setCourse(c))}
+        <SearchBar s={s} onTyped={setTyped} onUse={onSearch} clear={clearQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onNumbers={onNumbers} onTeaching={() => onNumbers("teaching")} onCourse={(c) => (setPulse(false), setDegree(null), setNumbers(false), setPerson(null), setDates(null), setDirTo(null), setCourse(c))}
           onEvent={(e) => (setCourse(null), setDegree(null), setNumbers(false), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setPicked(e))}
           onPerson={(p) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPulse(false), setDates(null), setDirTo(null), setPerson(p))}
           onPulse={onPulse}
