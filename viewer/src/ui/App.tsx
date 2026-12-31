@@ -12,7 +12,7 @@ import { SPOT } from "../camera/placeText";
 import { backCloses } from "./back";
 import { useCameFrom } from "./cameFrom";
 import { edited } from "../route/start/edited";
-import { scroller, toOpened } from "./card/scroller";
+import { keepPlace, scroller, toOpened } from "./card/scroller";
 import { Header } from "./Header";
 import { LOCATE_H, LocateMe } from "./LocateMe";
 import { Apart } from "./later/Apart";
@@ -135,7 +135,7 @@ export function App() {
   useEffect(() => { if (s.place && !dirTo)notePlace(s.place, noteLooked); }, [s.place && spotKey(s.place)]);
   const onNumbers = (at: true | "teaching" = true) => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null), setDirTo(null), setNumbers(at));
   const onList = (l: typeof listing) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates(l));
-  /** What's on, from its button among the map's controls or from search. */
+  /** The Events card, from its button among the map's controls or from search. */
   const onEvents = () => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates({ events: {} }));
   const onPulse = () => (osm.close(), setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setDates(null), setPulse(true));
   /** A spot tapped with the OpenStreetMap layer on (osm/layer.ts): what OSM has there shows over whatever is open, until that changes. */
@@ -285,7 +285,7 @@ export function App() {
     return () => (ro.disconnect(), mo.disconnect(), sheet?.removeEventListener("transitionend", measure));
   }, [narrow, !!panel, !!s.explore, card]);
   /** Whether the focus is in the card, and under which title. Where another title takes the place of what held it, that takes the focus: a keyboard goes on from there, and a screen reader says it. */
-  const focus = useRef({ held: false, title: "" }), holds = { onFocus: () => void (focus.current.held = true), onBlur: () => void (focus.current.held = false), onClick: toOpened };
+  const focus = useRef({ held: false, title: "" }), holds = { onFocus: () => void (focus.current.held = true), onBlur: () => void (focus.current.held = false), onClick: (e: React.MouseEvent) => (toOpened(e), keepPlace(e)) };
   useEffect(() => {
     const now = panelRef.current?.querySelector<HTMLElement>("h2"), title = now?.textContent ?? "", { held, title: was } = focus.current;
     if (!wanted) focus.current.held = false; // or the next card, opened from the map, would take the focus from it
