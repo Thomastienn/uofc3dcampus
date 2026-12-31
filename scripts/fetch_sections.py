@@ -39,7 +39,7 @@ class Search:
 
     def __init__(self):
         self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-        self.op.addheaders = [("User-Agent", "campusfinder (personal student project)")]
+        self.op.addheaders = [("User-Agent", "Mozilla/5.0 (compatible; python-urllib)")]
         form = self.open(URL + "?public=yes/&languageCd=ENG")
         self.form = form
         assert "id='ICSID'" in form, "the class search shows no form: down for maintenance, or changed"

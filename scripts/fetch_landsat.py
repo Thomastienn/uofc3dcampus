@@ -29,7 +29,7 @@ from fetch_hard_surface import write
 
 CACHE = land_area.DATA.parent / "local" / "landsat"
 API = "https://planetarycomputer.microsoft.com/api"
-AGENT = {"User-Agent": "campusfinder-research"}
+AGENT = {"User-Agent": "Mozilla/5.0 (compatible; python-urllib)"}
 SENSOR = {"landsat-4": "TM", "landsat-5": "TM", "landsat-7": "ETM", "landsat-8": "OLI", "landsat-9": "OLI"}
 WANT, TRIES = {"TM": 5, "ETM": 3, "OLI": 4}, 8
 BAD = 0b111111  # quality bits: fill, dilated cloud, cirrus, cloud, cloud shadow, snow

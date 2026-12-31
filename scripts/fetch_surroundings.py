@@ -62,7 +62,7 @@ def fetch_osm(lat_s: float, lon_w: float, lat_n: float, lon_e: float) -> dict:
         for attempt in range(3):
             try:
                 print(f"Fetching OSM buildings from {url}...", flush=True)
-                req = urllib.request.Request(url, data=body, headers={"User-Agent": "campusfinder-surroundings/1.0"})
+                req = urllib.request.Request(url, data=body, headers={"User-Agent": "Mozilla/5.0 (compatible; python-urllib)"})
                 with urllib.request.urlopen(req, timeout=130) as resp:
                     raw = resp.read()
                 data = json.loads(raw)
