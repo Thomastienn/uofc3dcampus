@@ -5,6 +5,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { FieldStatus } from "@astryxdesign/core/FieldStatus";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
@@ -16,11 +17,14 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { DayStrip } from "../dates/strips/DayStrip";
 import { size, touch } from "../ui/Header";
 import { itemUrl, type Bookable, type Item } from "./bookable";
 import { tickText, unmet, type Answers, type Question } from "./questions";
-import { calgaryNow, dayLabel, hhmm, lengthLabel, nextFree, slotState, week, type Slot } from "./slots";
+import { calgaryNow, freeByDay, hhmm, lengthLabel, nextFree, week, type Slot } from "./slots";
 import { addMine, emailOk, inboxFor, loadContact, loadMine, phoneOf, postBooking, saveContact, type BookOutcome, type Contact, type Mine } from "./visitor";
+import "./booking.css";
 
 const NONE: Contact = { fname: "", lname: "", email: "" };
 
@@ -43,29 +47,52 @@ function openApp(app: string, web: string) {
   location.href = app;
 }
 
-/** One of the group's questions, by what it takes: a tick for each answer it lists or its only one, a choice of several, or typed words. */
+/** The week as bars of a space's free hours, to pick a day from. free: its free slots by day. isPeek: a phone's sheet opens down to it. */
+export function FreeDays({ free, now, day, isPeek, onPick }: { free: Map<string, Slot[]>; now: string; day: string; isPeek: boolean; onPick: (day: string) => void }) {
+  return (
+    <div data-peek={isPeek ? "open" : undefined}>
+      <DayStrip days={week(now).map((d) => ({ day: d, n: free.get(d)?.length ?? 0 }))} say={(n) => `${n} free`} hue="green" picked={day} onPick={onPick} />
+    </div>
+  );
+}
+
+const isTick = (q: Question) => q.kind === "checkbox" || q.options.length === 1;
+
+/** One of the group's questions, by what it takes: a tick, whose only answer ("Yes", "I agree") goes unsaid, chips for a few answers, a list for many, or typed words. Marked only where it may be left out. */
 function Ask({ q, answer, set, wrong }: { q: Question; answer: string[]; set: (a: string[]) => void; wrong: boolean }) {
-  const { options, label } = q, need = q.required ? { isRequired: true } : { isOptional: true };
-  const status = wrong ? { type: "error" as const, message: answer[0] ? "Keep it under 500 characters." : "The library needs this to book." } : undefined;
-  if (q.kind === "checkbox" || options.length === 1) {
+  const { options, label } = q, isOptional = !q.required;
+  const status = wrong ? { type: "error" as const, message: answer[0] ? "Keep it under 500 characters." : "Needed to book." } : undefined;
+  if (isTick(q)) {
     const { text, page } = tickText(label);
-    const ticks = options.map((o, i) => (
-      <CheckboxInput key={o} {...need} label={options.length > 1 ? `${text}: ${o}` : text} description={options.length > 1 ? undefined : o} value={answer.includes(o)}
-        onChange={(on) => set(on ? [...answer, o] : answer.filter((x) => x !== o))} status={i === options.length - 1 ? status : undefined} />
-    ));
-    return page ? <VStack gap={1}>{ticks}<Link href={page} isExternalLink>Open the page</Link></VStack> : ticks;
+    return (
+      <VStack gap={1} className="book-tick">
+        {options.map((o, i) => (
+          <CheckboxInput key={o} isOptional={isOptional} label={options.length > 1 ? `${text}: ${o}` : text} value={answer.includes(o)}
+            onChange={(on) => set(on ? [...answer, o] : answer.filter((x) => x !== o))} status={i === options.length - 1 ? status : undefined} />
+        ))}
+        {page && <Link href={page} isExternalLink>Open the page</Link>}
+      </VStack>
+    );
   }
-  if (options.length)
-    return <Selector size={size} {...need} label={label} placeholder="Choose" value={answer[0]} onChange={(v) => set([v])} options={options.map((o) => ({ value: o, label: o }))} status={status} />;
+  if (options.length > 6)
+    return <Selector size={size} isOptional={isOptional} label={label} placeholder="Choose" value={answer[0]} onChange={(v) => set([v])} options={options.map((o) => ({ value: o, label: o }))} status={status} />;
+  if (options.length) return (
+    <VStack gap={2} data-wrong={wrong || undefined}>
+      <Text weight="semibold">{label}{isOptional && " (optional)"}</Text>
+      <ToggleButtonGroup size={size} label={label} value={answer[0] ?? null} onChange={(v) => set(typeof v === "string" ? [v] : [])}>
+        {options.map((o) => <ToggleButton key={o} value={o} elevation="low" label={o} />)}
+      </ToggleButtonGroup>
+      {status && <FieldStatus {...status} variant="detached" />}
+    </VStack>
+  );
   const Typed = q.kind === "textarea" ? TextArea : TextInput;
-  return <Typed size={size} {...need} label={label} value={answer[0] ?? ""} onChange={(v: string) => set(v ? [v] : [])} status={status} />;
+  return <Typed size={size} isOptional={isOptional} label={label} value={answer[0] ?? ""} onChange={(v: string) => set(v ? [v] : [])} status={status} />;
 }
 
 /** slots: the item's own, this week. mine: every booking made here, so its slots show taken before the grid knows. from: the day to open on, where an hour is free then. */
 export function BookCard({ d, item, slots, mine, onBooked, from }: { d: Bookable; item: Item; slots: Slot[]; mine: Mine[]; onBooked: (m: Mine[]) => void; from?: string }) {
-  const g = d.groups[item.gid], now = calgaryNow(), today = now.slice(0, 10), days = week(now);
-  const freeOn = (day: string) => slots.filter((s) => s.start.startsWith(day) && slotState(s, now, mine) === "free").length;
-  const [day, setDay] = useState(() => (from && freeOn(from) ? from : days.find(freeOn) ?? today));
+  const g = d.groups[item.gid], now = calgaryNow(), free = freeByDay(slots, item.eid, now, mine);
+  const [picked, setDay] = useState(from), day = picked && free.has(picked) ? picked : [...free.keys()][0];
   const [start, setStart] = useState<string | null>(null);
   const [hours, setHours] = useState("1");
   const [contact, setContact] = useState(loadContact);
@@ -75,15 +102,15 @@ export function BookCard({ d, item, slots, mine, onBooked, from }: { d: Bookable
   const [answers, setAnswers] = useState<Answers>({});
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<(BookOutcome & { email: string }) | null>(null);
-  const answer = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLDivElement>(null), answer = useRef<HTMLDivElement>(null);
   useEffect(() => { if (said?.ok) answer.current?.focus(); }, [said]); // the Book button that had the focus is gone
 
-  const asks = g.questions ?? [];
+  const asks = g.questions ?? [], ticks = asks.filter(isTick);
   const domains = g.emailDomains.join(" or ");
   // a saved email this group refuses opens the fields, saying why
   const refused = !!contact && !emailOk(contact.email, g.emailDomains);
-  // no saved contact: the fields wait for the first Book
-  const edit = editing || refused;
+  // no saved contact: the fields wait for the first Book, or stand with the group's own questions, where Book is far below them
+  const edit = editing || refused || (!contact && asks.length > 0);
   const who = edit || !contact ? draft : contact;
   const problem = {
     fname: !who.fname.trim() && "Enter your first name.",
@@ -92,8 +119,7 @@ export function BookCard({ d, item, slots, mine, onBooked, from }: { d: Bookable
   };
   const status =(k: keyof typeof problem) => ((checked || (k === "email" && refused)) && problem[k] ? { type: "error" as const, message: problem[k] } : undefined);
 
-  const daySlots = slots.filter((s) => s.start.startsWith(day) && slotState(s, now, mine) !== "past");
-  const slot = daySlots.find((s) => s.start === start && slotState(s, now, mine) === "free");
+  const slot = free.get(day)?.find((s) => s.start === start);
   const next = slot && nextFree(slots, slot, now, mine);
   const end = hours === "2" && next ? next.end : slot?.end;
   const inbox = said?.ok ? inboxFor(said.email, phoneOf(navigator.userAgent, navigator.maxTouchPoints)) : null;
@@ -102,13 +128,14 @@ export function BookCard({ d, item, slots, mine, onBooked, from }: { d: Bookable
   function pick(s: string | null) {
     setStart(s);
     setSaid(null);
-    const picked = slots.find((x) => x.start === s);
-    if (picked && !nextFree(slots, picked, now, mine)) setHours("1");
   }
 
   async function book() {
-    if (!contact && !editing) return setEditing(true);
-    setChecked(true);
+    if (!contact && !edit) return setEditing(true);
+    flushSync(() => setChecked(true));
+    const missing = form.current?.querySelector<HTMLElement>("[aria-invalid=true], [data-wrong] button"); // the first may be far above
+    missing?.focus({ preventScroll: true });
+    missing?.scrollIntoView({ block: "center" }); // with its name above it
     if (busy || !slot || !end || Object.values(problem).some(Boolean) || asks.some((q) => unmet(q, answers[q.name]))) return;
     const c = { fname: who.fname.trim(), lname: who.lname.trim(), email: who.email.trim() };
     saveContact(c);
@@ -128,35 +155,35 @@ export function BookCard({ d, item, slots, mine, onBooked, from }: { d: Bookable
     setSaid({ ...out, email: c.email });
   }
 
+  const ask = (q: Question) => <Ask key={q.name} q={q} answer={answers[q.name] ?? []} set={(a) => setAnswers({ ...answers, [q.name]: a })} wrong={checked && unmet(q, answers[q.name])} />;
   return (
-    <VStack gap={4}>
-      <Selector size={size} label="Day" value={day} onChange={(v) => v && (setDay(v), pick(null))}
-        options={days.map((x) => ({ value: x, label: dayLabel(x, today), description: freeOn(x) ? `${freeOn(x)} free` : "Nothing free" }))} />
-      {!daySlots.length ? <Text color="secondary">{day === today ? "No hours left today." : "The library offers no hours on this day."}</Text> : (
-        <VStack gap={2}>
-          <Text weight="semibold">Start time</Text>
-          <ToggleButtonGroup size={size} label="Start time" value={slot?.start ?? null} onChange={(v) => pick(typeof v === "string" ? v : null)}>
-            {daySlots.map((s) => {
-              const booked = slotState(s, now, mine) === "booked";
-              return (
-                <ToggleButton key={s.start} value={s.start} elevation={booked ? "none" : "low"} label={booked ? `${hhmm(s.start)}, booked` : hhmm(s.start)} isDisabled={booked}>
-                  <Text color="inherit" hasTabularNumbers hasStrikethrough={booked}>{hhmm(s.start)}</Text>
+    <VStack gap={4} ref={form}>
+      {day && (
+        <>
+          <FreeDays free={free} now={now} day={day} isPeek={!!from} onPick={(v) => (setDay(v), pick(null))} />
+          <VStack gap={2}>
+            <Text weight="semibold">Start time</Text>
+            <ToggleButtonGroup size={size} label="Start time" value={slot?.start ?? null} onChange={(v) => pick(typeof v === "string" ? v : null)}>
+              {free.get(day)!.map((s) => (
+                <ToggleButton key={s.start} value={s.start} elevation="low" label={hhmm(s.start)}>
+                  <Text color="inherit" hasTabularNumbers>{hhmm(s.start)}</Text>
                 </ToggleButton>
-              );
-            })}
-          </ToggleButtonGroup>
-          {slot && !next && <Text type="supporting" color="secondary">{lengthLabel(slot, 1)} only: the time after is not free.</Text>}
-        </VStack>
+              ))}
+            </ToggleButtonGroup>
+          </VStack>
+        </>
       )}
       {slot && (
         <>
-          <VStack gap={1} hAlign="start">
-            <Text weight="semibold">Length</Text>
-            <SegmentedControl size={size} label="Length" value={hours} onChange={setHours}>
-              <SegmentedControlItem value="1" label={lengthLabel(slot, 1)} />
-              <SegmentedControlItem value="2" label={lengthLabel(slot, 2)} isDisabled={!next} />
-            </SegmentedControl>
-          </VStack>
+          {next && (
+            <VStack gap={2} hAlign="start">
+              <Text weight="semibold">Length</Text>
+              <SegmentedControl size={size} label="Length" value={hours} onChange={setHours}>
+                <SegmentedControlItem value="1" label={lengthLabel(slot, 1)} />
+                <SegmentedControlItem value="2" label={lengthLabel(slot, 2)} />
+              </SegmentedControl>
+            </VStack>
+          )}
           {edit ? (
             <VStack gap={2}>
               <HStack gap={2} vAlign="center">
@@ -195,14 +222,13 @@ export function BookCard({ d, item, slots, mine, onBooked, from }: { d: Bookable
               </StackItem>
             </HStack>
           )}
-          {asks.map((q) => (
-            <Ask key={q.name} q={q} answer={answers[q.name] ?? []} set={(a) => setAnswers({ ...answers, [q.name]: a })} wrong={checked && unmet(q, answers[q.name])} />
-          ))}
+          {asks.filter((q) => !isTick(q)).map(ask)}
           {g.terms && (first || asks.length > 0) && (
-            <Collapsible defaultIsOpen={false} trigger={<Text color="secondary">Booking agrees to the library's terms</Text>}>
+            <Collapsible defaultIsOpen={false} trigger={<Text color="secondary">{ticks.length ? "The library's terms" : "Booking agrees to the library's terms"}</Text>}>
               <Text as="p" color="secondary">{g.terms}</Text>
             </Collapsible>
           )}
+          {ticks.map(ask)}
           <Button size={size} label={`Book ${hhmm(slot.start)}–${hhmm(end!)}`} isLoading={busy} onClick={book} />
         </>
       )}

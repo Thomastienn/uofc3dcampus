@@ -57,7 +57,9 @@ export function matchBookable(
   const items: Item[] = [];
   for (const it of src.items) {
     if (!groups[it.gid]) continue;
-    const item: Item = { eid: it.eid, name: itemName(it.title), gid: it.gid, lid: it.lid, capacity: it.capacity };
+    // a room for groups said to hold 1 has a number nobody set, so it says none
+    const capacity = it.capacity === 1 && /\bgroup\b/i.test(groups[it.gid].name) ? undefined : it.capacity;
+    const item: Item = { eid: it.eid, name: itemName(it.title), gid: it.gid, lid: it.lid, capacity };
     const m = manual.rooms[it.eid];
     // a room number standing alone: "150A", "VR Studio (340F)"; not "Mac30201"
     const labels = m ? [m.label] : [...item.name.matchAll(/(?<![\dA-Za-z])(\d{3}[A-Z]?)(?![\dA-Za-z])/g)].map((x) => x[1]);

@@ -16,7 +16,7 @@ import { Guess } from "../ui/card/Guess";
 import { Status } from "../ui/card/Status";
 import { size } from "../ui/Header";
 import type { Spot } from "../ui/store";
-import { BookCard } from "./BookCard";
+import { BookCard, FreeDays } from "./BookCard";
 import { itemsIn, itemUrl, loadBookable, people, roomAt, type Bookable, type Item } from "./bookable";
 import { calgaryNow, dayLabel, fetchGrid, freeByDay, freeLabel, hhmm, REFRESH, roomState, slotState, soonestFree, type Slot } from "./slots";
 import type { Group } from "./match";
@@ -32,23 +32,25 @@ export function useBookable() {
 /** For how many it is, and whether the room it is placed in is our guess. */
 const said = (i: Item) => (i.guess ? <>{i.capacity && `${people(i.capacity)} · `}<Guess>Location approximate</Guess></> : i.capacity && people(i.capacity));
 
-/** Booking on the item's own site, in as few steps as it allows: a tap on a free time opens it there with that time picked. */
-function TimeLinks({ group: g, eid, free, today }: { group: Group; eid: number; free: Map<string, Slot[]>; today: string }) {
-  const days = [...free.keys()], [picked, setDay] = useState(days[0]);
-  const day = days.includes(picked) ? picked : days[0], whose = g.site ? "engineering's" : "the library's";
+/** Booking on the item's own site, in as few steps as it allows: a tap on a free time opens it there with that time picked. from: the day to open on, where an hour is free then. */
+function TimeLinks({ group: g, eid, free, now, from }: { group: Group; eid: number; free: Map<string, Slot[]>; now: string; from?: string }) {
+  const [picked, setDay] = useState(from), day = picked && free.has(picked) ? picked : [...free.keys()][0], whose = g.site ? "engineering's" : "the library's";
   const out = { size, target: "_blank", rel: "noopener noreferrer" } as const;
   if (!day) return <Button {...out} label={`Book on ${whose} site`} href={itemUrl(eid, g.site)} icon={<ExternalLink size={16} />} />;
   return (
-    <VStack gap={3}>
-      <Selector size={size} label="Day" value={day} onChange={(v) => v && setDay(v)} options={days.map((x) => ({ value: x, label: dayLabel(x, today) }))} />
+    <VStack gap={4}>
+      <FreeDays free={free} now={now} day={day} isPeek={!!from} onPick={setDay} />
       <VStack gap={2}>
-        <Text weight="semibold">Start time</Text>
+        <HStack gap={2} vAlign="center" hAlign="between" wrap="wrap">
+          <Text weight="semibold">Start time</Text>
+          <HStack gap={1} vAlign="center"><Text type="supporting" color="secondary">{`On ${whose} site`}</Text><ExternalLink size={14} color="var(--color-icon-secondary)" aria-hidden /></HStack>
+        </HStack>
         <HStack gap={2} wrap="wrap">
           {free.get(day)!.map((s) => <Button key={s.start} {...out} variant="secondary" label={hhmm(s.start)} href={itemUrl(eid, g.site, s.start)} />)}
         </HStack>
+        <Text type="supporting" color="secondary">There: {["Submit Times", g.signIn && "UCalgary sign-in", "confirm"].filter(Boolean).join(" › ")}</Text>
       </VStack>
-      <Text color="secondary">{`Opens ${whose} site with that time picked. There, press Submit Times${g.signIn ? ", sign in with your UCalgary account" : ""} and confirm.`}</Text>
-      {g.site && <Text color="secondary">{`Listed under “${g.name}”. Engineering does not say if other faculties may book.`}</Text>}
+      {g.site && <Text type="supporting" color="secondary">{`Listed under “${g.name}”. Engineering does not say if other faculties may book.`}</Text>}
     </VStack>
   );
 }
@@ -132,7 +134,7 @@ function RoomBooking({ d, items, picked, day }: { d: Bookable; items: Item[]; pi
         {grids && (slots && d.groups[item.gid].oneTap ? (
           <BookCard key={item.eid} d={d} item={item} slots={slots.filter((s) => s.eid === item.eid)} mine={mine} onBooked={setMine} from={day} />
         ) : (
-          <TimeLinks key={item.eid} group={d.groups[item.gid]} eid={item.eid} free={freeByDay(slots ?? [], item.eid, now, mine)} today={today} />
+          <TimeLinks key={item.eid} group={d.groups[item.gid]} eid={item.eid} free={freeByDay(slots ?? [], item.eid, now, mine)} now={now} from={day} />
         ))}
         {yours.length > 0 && (
           <List density="compact" edge="flush" header={<Text weight="semibold">Booked in this browser</Text>}>

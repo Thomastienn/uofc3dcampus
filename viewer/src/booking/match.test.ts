@@ -66,6 +66,13 @@ test("a location's items match rooms of its own building only, and carry its pag
   assert.equal("locked" in g[2] || "page" in g[2], false);
 });
 
+test("a room for groups said to hold 1 says no number; a workstation for 1 does", () => {
+  const group = (gid: number, name: string): LibGroup => ({ lid: 1035, gid, name, listed: true, form: form([]) });
+  const of = [{ eid: 1, title: "ICT 216A", gid: 1, capacity: 1 }, { eid: 2, title: "ICT 216B", gid: 1, capacity: 4 }, { eid: 3, title: "Mac1", gid: 2, capacity: 1 }].map((i) => ({ ...i, lid: 1035 }));
+  const { items: is } = matchBookable({ source: "s", fetched: "2026-12-30", groups: [group(1, "Group Study Rooms"), group(2, "Mac Pro Workstations")], items: of }, { hide: {}, rooms: {} }, buildings);
+  assert.deepEqual(is.map((i) => i.capacity), [undefined, 4, 1]);
+});
+
 test("cleanTerms drops the form tag's tail and the Continue button, decodes entities", () => {
   const raw = 'id="s-lc-eq-terms" method="post" autocomplete="off"> Workrooms: Terms &amp; Conditions The&nbsp;TFDL&nbsp; rooms. User&#39;s ID, today&rsquo;s date, &#x41;&lt;b&gt; &bogus; Continue';
   assert.equal(cleanTerms(raw), "Workrooms: Terms & Conditions The TFDL rooms. User's ID, today’s date, A<b> &bogus;");

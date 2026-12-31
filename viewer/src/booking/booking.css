@@ -32,3 +32,10 @@
 .book-free {
   color: var(--color-text-success);
 }
+/* a promise the booking asks for (BookCard.tsx): a sentence, so it reads as text, and its box stands at its first line */
+.book-tick .astryx-checkbox-label {
+  font-weight: var(--font-weight-normal);
+}
+.book-tick .astryx-checkbox-input > [data-astryx-pressable] {
+  align-items: flex-start;
+}

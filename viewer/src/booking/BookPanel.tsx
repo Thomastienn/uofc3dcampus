@@ -19,13 +19,13 @@ import { BookRow } from "./BookHits";
 import { useGrids } from "./BookSection";
 import { calgaryNow, freeByDay, hoursOn, joined, week } from "./slots";
 import { loadMine } from "./visitor";
-import "./hours.css";
+import "./booking.css";
 
 /** The list as it was left, for who comes back from a room's card: its day, its groups open, and how far down it was (kept.ts); and what it lists, so it is that long at once. */
 let left: { day?: string; opened: ReadonlySet<string> } = { opened: new Set() }, data: Bookable | null = null;
 
 /** What a kind of room is for, by its name. */
-const KINDS: [RegExp, LucideIcon][] = [[/meeting/i, Presentation], [/workroom/i, NotebookPen], [/virtual/i, RectangleGoggles], [/a\/v|video/i, Clapperboard], [/lab|high perf/i, Cpu], [/mac|pc|workstation/i, Monitor]];
+const KINDS: [RegExp, LucideIcon][] = [[/meeting/i, Presentation], [/workroom|study/i, NotebookPen], [/virtual/i, RectangleGoggles], [/a\/v|video/i, Clapperboard], [/lab|high perf/i, Cpu], [/mac|pc|workstation/i, Monitor]];
 const iconOf = (kind: string) => KINDS.find(([re]) => re.test(kind))?.[1] ?? KeyRound;
 
 /** Hours of a day as a bar, a cell each from the first to the last there are, the free ones filled. free: "10:00–13:00". */
