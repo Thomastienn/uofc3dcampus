@@ -125,8 +125,8 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
      *  finer: with the finer square round it (nearShadow.ts). True when a shadow map must re-render. */
     frame(now: number, sharp: boolean, close: boolean, finer: boolean) {
       by?.set(finer);
-      const refit = fitted(now, sharp, close), { x, y, z } = camera.position;
-      return by?.frame(cur, u, v, dir, whole.r * 2, camera, finer ? groundY(x, z) : y) || refit;
+      const asked = renderer.shadowMap.needsUpdate, refit = fitted(now, sharp, close), { x, y, z } = camera.position;
+      return by?.frame(cur, u, v, dir, whole.r * 2, camera, finer ? groundY(x, z) : y, refit && !asked) || refit;
     },
   };
 }

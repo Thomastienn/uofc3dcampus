@@ -31,14 +31,11 @@ import { standKey, type Stands } from "./kerb/stand";
 import { gotBanks, type Banks } from "./snowbanks";
 import { drawRail, railY } from "./rail/draw";
 import type { Railway } from "./rail/line";
-import { hash, pickTree, type Variant } from "./instancing/variants";
+import { hash, pickTree, wider, type Variant } from "./instancing/variants";
 import { plantNear } from "./grown/plant";
 
 /** Trees step down once more, to very low's crown (foliage.ts CROWN): a hull and a few cards read as a tree from there. */
 const TREE_UNTIL: Record<Level, number> = { high: 100, medium: 260, low: 420, verylow: Infinity };
-/** A crown's width over the tree's height, by group: the middle half of the 14,400 crowns in the LiDAR canopy (data/ref/canopy.npy) is 0.85 to 1.19
- *  for a broadleaf and 0.72 to 0.99 for a conifer, less about 1.5 m that a 1 m canopy smears; the models are 0.68 and 0.39. A model is widened to it, but by WIDEST at most, so its kind still shows. */
-const CROWN_WIDTH: Record<string, number> = { b: 0.92, c: 0.58 }, WIDEST = 1.6;
 const CAR_UNTIL: Record<Level, number> = { high: 90, medium: 280, low: Infinity, verylow: Infinity };
 const PROP_UNTIL: Record<Level, number> = { high: 80, medium: 220, low: Infinity, verylow: Infinity };
 /** Props whose material or matrices life/ mutates per URL (flags, traffic signals, street lamps). */
@@ -252,7 +249,7 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     const copies = shown.map(({ x, z, h, want }): Copy => {
       const v = pickTree(kinds, x, z, want);
       const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;
-      const kind = index.get(v)!, wide = Math.min(WIDEST, Math.max(1, ((CROWN_WIDTH[v.group ?? ""] ?? 0) * (0.85 + 0.3 * hash(x, z, 4))) / slim[kind]));
+      const kind = index.get(v)!, wide = level() === "high" ? wider(v.group, slim[kind], hash(x, z, 4)) : 1;
       // on the grass: a trunk sinks into paving unseen
       return { kind, wide, x, y: st.y(x, z) + over(x, z, MAP_KINDS.grass.y), z, turn: hash(x, z, 1) * 6.28,
         size: h && H ? Math.min(2.2, Math.max(0.35, h / H)) : lo + hash(x, z, 2) * (hi - lo) };

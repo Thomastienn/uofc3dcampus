@@ -41,9 +41,9 @@ test("the two squares are drawn on their own: all when others ask, the near one 
   const shadowMap = { needsUpdate: false, autoUpdate: false }, sun = new THREE.DirectionalLight(), cam = new THREE.PerspectiveCamera();
   const s = nearShadow({ shadowMap, capabilities: { reversedDepthBuffer: true } } as unknown as THREE.WebGLRenderer, sun);
   /** A frame with the eye at x, up m over the ground: which parts are drawn, as three asks for them. */
-  const frame = (x: number, up = 2) => {
+  const frame = (x: number, up = 2, refit = false) => {
     cam.position.set(x, up, 0);
-    s.frame({ x: 0, y: 0, z: 0, r: 128 }, u, v, dir, BACK, cam, 0);
+    s.frame({ x: 0, y: 0, z: 0, r: 128 }, u, v, dir, BACK, cam, 0, refit);
     if (!shadowMap.needsUpdate && !shadowMap.autoUpdate) return "";
     const n = sun.shadow.getViewportCount();
     shadowMap.needsUpdate = false;
@@ -61,6 +61,12 @@ test("the two squares are drawn on their own: all when others ask, the near one 
   assert.equal(frame(90, 40), "near"); // from the map's height the wide square takes its place, drawn once
   assert.deepEqual([nearU[14], nearU[15]], [0, 1]);
   assert.equal(frame(400, 300), ""); // and stays, wherever the eye goes
+  shadowMap.needsUpdate = true;
+  assert.equal(frame(400, 300, true), "big"); // the big square moved: the wide one holds
+  assert.equal(frame(400, 300), "");
+  shadowMap.needsUpdate = true;
+  assert.equal(frame(400, 300), "big"); // something new casts: it follows
+  assert.equal(frame(400, 300), "near");
   assert.equal(frame(90), "near");
   assert.equal(nearU[15], 0);
   s.set(false);

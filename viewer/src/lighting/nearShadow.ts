@@ -104,14 +104,14 @@ export function nearShadow(renderer: THREE.WebGLRenderer, sun: THREE.Directional
   sun.add(lamp);
   /** Its middle, and whether it must be drawn again (ask), is drawn this frame (due), was ever drawn since it went on (known). */
   const mid = new THREE.Vector3();
-  let ask = false, due = false, known = false, wide = false;
+  let ask = false, due = false, known = false, wide = false, moved = false;
   const focus = new THREE.Vector3(), look = new THREE.Vector3(), d = new THREE.Vector3(), vp = new THREE.Matrix4();
 
   /** three asks this first, once each time it draws the shadows: what is drawn now. Others ask for all by needsUpdate; the near one alone goes by autoUpdate. */
   parts.getViewportCount = () => {
     const all = !on || shadowMap.needsUpdate;
     drawn = [...(all ? [big] : []), ...(due ? [near] : [])];
-    if (on) ask = all && !due; // what changed for the big one shows in the near one a frame later, so no frame pays for both
+    if (on) ask = all && !due && !(wide && moved); // what changed for the big one shows in the near one a frame later, so no frame pays for both
     if (on) due = shadowMap.autoUpdate = false;
     return drawn.length;
   };
@@ -151,10 +151,12 @@ export function nearShadow(renderer: THREE.WebGLRenderer, sun: THREE.Directional
     },
     /** The sun turned: what is drawn no longer fits. */
     turned: () => void (known = false),
-    /** Every frame, once the big square lies at f: u, v, dir: the light's axes; back: m its camera stands off; gy: the ground under the eye.
+    /** Every frame, once the big square lies at f: u, v, dir: the light's axes; back: m its camera stands off; gy: the ground under the eye;
+     *  refit: the shadows are drawn again only as the big square moved, which leaves the wide one as it is.
      *  True when a frame must be drawn for it. */
-    frame(f: Fit, u: THREE.Vector3, v: THREE.Vector3, dir: THREE.Vector3, back: number, camera: THREE.Camera, gy: number) {
+    frame(f: Fit, u: THREE.Vector3, v: THREE.Vector3, dir: THREE.Vector3, back: number, camera: THREE.Camera, gy: number, refit = false) {
       if (!on) return false;
+      moved = refit;
       const size = shadow.mapSize.x, texel = (2 * HALF.u) / size, eye = camera.position;
       const shows = THREE.MathUtils.clamp((FADE.from - (eye.y - gy)) / (FADE.from - FADE.full), 0, 1);
       if (wide !== !shows) (wide = !shows), (known = false);
