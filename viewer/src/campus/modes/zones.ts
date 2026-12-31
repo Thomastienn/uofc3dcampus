@@ -62,7 +62,7 @@ export function mapZones(st: Stage, triangles: Triangles, campus: Pick<CampusSce
     parking: () => Promise.all([loadParking(), loadSeen()]).then(([p, seen]) => (lots = lotZones(here(p), seen))),
   };
 
-  /** The buildings' zones, from their models; needs the models in. */
+  /** The ground each building stands on, from its model; needs the models in. */
   function build() {
     const ids = new Map<string, number>(), g = grid();
     triangles((code, ax, az, bx, bz, cx, cz) => {
@@ -71,11 +71,9 @@ export function mapZones(st: Stage, triangles: Triangles, campus: Pick<CampusSce
       fill(g, ids.get(code)!, gridX(ax), gridY(az), gridX(bx), gridY(bz), gridX(cx), gridY(cz));
     });
     if (!ids.size) return;
-    feet = { g: { ...g, cells: g.cells.slice() }, at: [] };
+    feet = { g, at: [] };
     g.cells.forEach((id, i) => id && feet!.at!.push(i));
-    spread(g, REACH / CELL);
     codes = [...ids.keys()];
-    zones = g;
   }
 
   function paint({ g, colors, at }: Zones) {
@@ -110,7 +108,8 @@ export function mapZones(st: Stage, triangles: Triangles, campus: Pick<CampusSce
     if (past && !feet) build();
     if (past && feet) paint({ ...feet, colors: codes.map((b) => (later(b) ? LATER : null)) });
     if (m !== "none" && m !== "ground" && m !== "parking") {
-      if (!zones) build();
+      if (!feet) build();
+      if (!zones && feet) spread(zones = { ...feet.g, cells: feet.g.cells.slice() }, REACH / CELL);
       if (zones) {
         u.cfZone.value = 1;
         const facts: Facts = {

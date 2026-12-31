@@ -56,7 +56,7 @@
 .tag.named .name {
   display: block;
 }
-/* just finished, while the past years play (campus/years/play.ts); the card names it */
+/* finished in the year shown, or just now while the past years play (campus/years/play.ts); the card names it */
 .labels .tag.fresh {
   background: var(--color-accent);
   box-shadow: var(--shadow-high);
@@ -70,6 +70,7 @@
   background: color-mix(in srgb, var(--color-background-card) 86%, transparent);
   box-shadow: none;
   color: var(--color-text-secondary);
+  pointer-events: none; /* a readout: it has no card in that year */
 }
 .tag.later::before {
   content: attr(data-year);
