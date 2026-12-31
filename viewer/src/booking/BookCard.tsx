@@ -47,11 +47,14 @@ function openApp(app: string, web: string) {
 function Ask({ q, answer, set, wrong }: { q: Question; answer: string[]; set: (a: string[]) => void; wrong: boolean }) {
   const { options, label } = q, need = q.required ? { isRequired: true } : { isOptional: true };
   const status = wrong ? { type: "error" as const, message: answer[0] ? "Keep it under 500 characters." : "The library needs this to book." } : undefined;
-  if (q.kind === "checkbox" || options.length === 1)
-    return options.map((o, i) => (
+  if (q.kind === "checkbox" || options.length === 1) {
+    const page = label.match(/https:\/\/\S+/)?.[0]; // what the tick says was done there: a label's own text cannot be a link
+    const ticks = options.map((o, i) => (
       <CheckboxInput key={o} {...need} label={options.length > 1 ? `${label}: ${o}` : label} description={options.length > 1 ? undefined : o} value={answer.includes(o)}
         onChange={(on) => set(on ? [...answer, o] : answer.filter((x) => x !== o))} status={i === options.length - 1 ? status : undefined} />
     ));
+    return page ? <VStack gap={1}>{ticks}<Link href={page} isExternalLink>Open that page</Link></VStack> : ticks;
+  }
   if (options.length)
     return <Selector size={size} {...need} label={label} placeholder="Choose" value={answer[0]} onChange={(v) => set([v])} options={options.map((o) => ({ value: o, label: o }))} status={status} />;
   const Typed = q.kind === "textarea" ? TextArea : TextInput;
