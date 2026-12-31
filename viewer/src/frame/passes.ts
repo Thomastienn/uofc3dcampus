@@ -64,14 +64,28 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
         ${CONTRAST}
         void main() {
           vec3 c = textureLod(map, vUv, 0.0).rgb * mix(vec3(1.0), texture2D(ao, vUv).rgb, shade);
-          gl_FragColor = vec4(contrast > 0.0 ? spotContrast(c, around, vUv, contrast) : c, weight);
+          if (contrast > 0.0) {
+            c = spotContrast(c, around, vUv, contrast);
+            // glow: the bright parts of the picture's small copies, which are there already
+            float top = log2(float(textureSize(around, 0).y));
+            vec3 glow = vec3(0.0);
+            for (int i = 0; i < 4; i++) { vec3 g = textureLod(around, vUv, top - 7.5 + float(i) * 1.1).rgb; glow += g * smoothstep(0.55, 0.95, dot(g, vec3(0.2126, 0.7152, 0.0722))); }
+            c = 1.0 - (1.0 - c) * (1.0 - 0.09 * glow * vec3(1.1, 1.0, 0.85));
+            // film: a deeper toe, shade a little cool and light a little warm, darker corners
+            float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+            c = mix(c, c * c * (3.0 - 2.0 * c), 0.35);
+            c *= mix(vec3(0.95, 1.0, 1.08), vec3(1.02, 1.0, 0.975), smoothstep(0.1, 0.7, l));
+            vec2 q = vUv - 0.5;
+            c *= 1.0 - 0.22 * smoothstep(0.25, 0.9, dot(q, q) * 1.7);
+          }
+          gl_FragColor = vec4(c, weight);
         }`,
       transparent: blend, depthTest: false, depthWrite: false,
     }));
     return { u, quad };
   };
   const show = layer(false), add = layer(true);
-  const shade = () => (inside ? 0.4 : 0.7); // how much of the AO shows: a room's light map has shaded its edges already
+  const shade = () => (inside ? 0.4 : 1); // how much of the AO shows: a room's light map has shaded its edges already
 
   // Idle supersampling on high: once the view stops changing, frames with the projection jittered under a pixel are averaged
   // into the still frame, smoothing edges, thin lines and shadow and AO edges: each is blended into sum at 1/(n+1), a running mean
@@ -161,6 +175,10 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     else renderer.render(scene, camera);
     renderer.setOpaqueSort(null!); // three's own again, for Ultra
     mark.visible = markRest.visible = false;
+    if (stale && !inside) {
+      const reach = Math.min(30, Math.max(REACH, camera.position.y * 0.05)); // from high up, the shade between whole buildings
+      ao.updateGtaoMaterial({ radius: reach, thickness: reach });
+    }
     if (stale) {
       ao.gtaoMaterial.uniforms.tDepth.value = ao.pdMaterial.uniforms.tDepth.value = depthRT.depthTexture;
       ao.render(renderer, null!, null!, 0, false); // output Off reads neither buffer

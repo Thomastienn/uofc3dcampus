@@ -16,7 +16,7 @@ import { mirrorU } from "./windows/mirror.ts";
 /** The city's sun irradiance and mean sky radiance on the summer morning it was baked for. */
 const SUN = [4.6, 4.14, 3.496], SKY = [0.466, 0.645, 0.982];
 /** Share of the sky the ground sees between buildings and trees (the city has it baked), and what sunlit ground sends back up. */
-const OPEN = 0.9, BOUNCE = [0.195, 0.19, 0.165];
+const OPEN = 0.6, BOUNCE = [0.195, 0.19, 0.165];
 
 /** What `cool` adds to the sky's light: under a low sun only the sunlit side goes gold, the shade is lit by the blue overhead. */
 const COOL = [-0.2, -0.02, 0.3];
@@ -25,9 +25,9 @@ const COOL = [-0.2, -0.02, 0.3];
 const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
 
 const on = satUniforms.cfSatFilm;
-export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() } };
+export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() }, cfMist: { value: 0 }, cfSunAt: { value: new THREE.Vector3(0, 1, 0) } };
 
-const DECL = `uniform float cfGrade;
+const DECL = `uniform float cfGrade, cfMist; uniform vec3 cfSunAt;
 uniform vec3 cfSunK, cfSkyE, cfBounceE; // over the app's sun; irradiance from above and from below
 /** The aerial has its own shade in it, lit by blue sky alone: dark blue there is paving or, soft, grass, in our shade already. */
 vec3 cfUnshade(vec3 c, float soft) {
@@ -74,6 +74,11 @@ export function grade() {
         .replace("#include <fog_fragment>", `#ifdef USE_FOG
           float cfHaze = smoothstep(fogNear, fogFar, vFogDepth);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, cfGrade > 0.5 ? cfHaze * cfHaze * cfHaze * mix(0.72, 1.0, smoothstep(150.0, 500.0, cameraPosition.y)) : cfHaze);
+          if (cfGrade > 0.5 && cfMist > 0.0) { // a low sun lights the air: more of it toward the sun, and near the ground
+            vec3 cfTo = vLifeW - cameraPosition; float cfD = length(cfTo), cfAt = max(dot(cfTo / cfD, cfSunAt), 0.0);
+            float cfAir = cfMist * (1.0 - exp(-cfD / 1500.0)) * (0.35 + 0.65 * pow(cfAt, 3.0)) * exp(-max(vLifeW.y, 0.0) / 90.0);
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(vec3(0.62, 0.55, 0.5), vec3(1.0, 0.72, 0.42), cfAt * cfAt), cfAir);
+          }
         #endif`);
     });
   });
@@ -83,11 +88,14 @@ type V3 = { x: number; y: number; z: number };
 /** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1); `sun` is the app's light, set for the same moment. */
 export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0) {
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
-  const clear = SUN.map((v, i) => v * l.sunE[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN * (1 + COOL[i] * cool));
+  const low = Math.min(1, Math.max(0, (24 - e) / 16)), warm = [1.2 + 2.3 * low, 1.2 + 1.35 * low, 1.2 + 0.35 * low]; // the sun a camera exposes for: strong, and gold when low
+  const clear = SUN.map((v, i) => v * l.sunE[i] * warm[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN * (1 + 0.45 * low) * (1 + COOL[i] * cool));
   // a closed sky gives all the light the ground gets, sun's share and all; a trace of sun stays, so walls still have a lit side
   const sunE = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * from.y + bright(blue), skyE = greyed(blue, o, (o.light * whole) / bright(blue));
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
   on.value = 1;
+  u.cfMist.value = 0.75 * low * Math.min(1, Math.max(0, (e + 1) / 4)) * (1 - o.grey);
+  u.cfSunAt.value.set(real.x, real.y, real.z);
   u.cfSunK.value.fromArray(sunE.map((v, i) => (app[i] > 0 ? v / app[i] : 1)));
   u.cfSkyE.value.fromArray(skyE);
   u.cfBounceE.value.fromArray(up.map((v, i) => v * BOUNCE[i]));
