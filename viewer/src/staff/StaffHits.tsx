@@ -5,7 +5,7 @@ import { UserRound } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { loadCourses } from "../courses/courses";
 import { Disc } from "../ui/card/Disc";
-import { findStaff, loadStaff, officeText, type Person, type StaffFile } from "./staff";
+import { findStaff, jobLines, loadStaff, officeText, type Person, type StaffFile } from "./staff";
 
 /** The directory and the subjects' names, once wanted; null: it did not load. */
 export function useDirectory(wanted: boolean): { file?: StaffFile | null; subjects?: Record<string, string> } {
@@ -20,18 +20,19 @@ export function useStaffHits(q: string): ReturnType<typeof findStaff> & { loaded
 }
 
 const icon = <Disc icon={UserRound} hue="teal" />;
-/** peek: the row a phone's sheet opens down to. mixed: among other finds, whose icons tell a person from them. */
-export const PersonRow = ({ p, peek, mixed, onPerson }: { p: Person; peek?: boolean; mixed?: boolean; onPerson: (p: Person) => void }) => (
-  <ListItem label={p.name} description={p.jobs[0].title} data-peek={peek ? "open" : undefined} startContent={mixed && icon}
+/** line: staff.ts jobLines. peek: the row a phone's sheet opens down to. mixed: among other finds, whose icons tell a person from them. */
+export const PersonRow = ({ p, line, peek, mixed, onPerson }: { p: Person; line: string; peek?: boolean; mixed?: boolean; onPerson: (p: Person) => void }) => (
+  <ListItem label={p.name} description={line} data-peek={peek ? "open" : undefined} startContent={mixed && icon}
     endContent={p.offices && <Text color="secondary" hasTabularNumbers>{officeText(p.offices[0])}</Text>} onClick={() => onPerson(p)} />
 );
 
 /** onStaff: opens the whole directory, at these words. */
 export function StaffHits({ q, hits, browse, all, count, onPerson, onStaff }: ReturnType<typeof useStaffHits> & { q: string; onPerson: (p: Person) => void; onStaff: (q: string) => void }) {
   if (browse) return <ListItem label="Staff directory" description={`${count ? `All ${count.toLocaleString("en-CA")}, by` : "By"} name or unit`} startContent={icon} onClick={() => onStaff("")} />;
+  const lines = jobLines(hits);
   return (
     <>
-      {hits.map((p) => <PersonRow key={`${p.url} ${p.name}`} p={p} mixed onPerson={onPerson} />)}
+      {hits.map((p, i) => <PersonRow key={`${p.url} ${p.name}`} p={p} line={lines[i]} mixed onPerson={onPerson} />)}
       {all && <ListItem label={`All ${all.toLocaleString("en-CA")} people for “${q.trim()}”`} startContent={icon} onClick={() => onStaff(q.trim())} />}
     </>
   );
