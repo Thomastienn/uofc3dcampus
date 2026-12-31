@@ -65,6 +65,17 @@
 .tag.fresh .name {
   color: inherit;
 }
+/* not there yet in the past year shown: on its footprint (modes/zones.ts), with the year it came */
+.tag.later {
+  background: color-mix(in srgb, var(--color-background-card) 86%, transparent);
+  box-shadow: none;
+  color: var(--color-text-secondary);
+}
+.tag.later::before {
+  content: attr(data-year);
+  order: 1;
+  font-weight: var(--font-weight-medium);
+}
 /* not placed on the campus map, or in a past year no source says the building stood (campus/years/): still pickable, visibly provisional */
 .tag.off,
 .tag.undated {

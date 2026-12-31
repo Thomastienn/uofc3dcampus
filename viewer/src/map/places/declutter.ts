@@ -23,7 +23,7 @@ const SURE = 2.5;
 
 /** A tag's turn for screen space, the highest first. */
 export const rank = (e: Pick<HTMLElement, "classList" | "dataset">) => e.classList.contains("picked") || e.classList.contains("pin") || e.classList.contains("fresh") || e.classList.contains("event") ? 3 :
-  e.classList.contains("route-locked") || e.classList.contains("shown-pin") ? SURE : e.dataset.id ? 2 : e.classList.contains("note") ? 1.5 : e.classList.contains("said") ? 0.25 : e.classList.contains("room") ? 0 : MINOR.some((k) => e.classList.contains(k)) ? 0.5 : 1;
+  e.classList.contains("route-locked") || e.classList.contains("shown-pin") ? SURE : e.dataset.id ? (e.classList.contains("later") ? 1.75 : 2) : e.classList.contains("note") ? 1.5 : e.classList.contains("said") ? 0.25 : e.classList.contains("room") ? 0 : MINOR.some((k) => e.classList.contains(k)) ? 0.5 : 1;
 
 /** The tags that compete for screen space; the rest (a route's other readouts, how full a library is) always show. */
 const COMPETES = ".tag[data-id], .tag.poi, .tag.room, .tag.pin, .tag.route-locked, .shown-pin";

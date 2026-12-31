@@ -5,7 +5,7 @@ import type { Actions } from "../../ui/actions.ts";
 import { bind, ui } from "../../ui/store.ts";
 import type { Facts } from "../facts/facts.ts";
 import { gone, onYear, onYearCars, setYear, THIS_YEAR } from "./past.ts";
-import { onSites, play } from "./play.ts";
+import { fresh, later, onSites, play } from "./play.ts";
 import { BUILD, schedule, stay, under, yearAt } from "./schedule.ts";
 import { completedIn, FIRST_YEAR, stood } from "./years.ts";
 
@@ -142,6 +142,18 @@ test("opening a building pauses it at the year shown", () => {
   assert.deepEqual([play.get().status, ui.get().year], ["paused", 1965]);
   clean(1965);
   ui.set({ building: null });
+});
+
+test("at rest a building is there, new that year or still to come; while the years play it rises instead, and today none is marked", () => {
+  const marks = () => ["CHE", "CHF", "TFDL"].map((c) => (later(c) ? "later" : fresh(c) ? "new" : ""));
+  reset(1966);
+  assert.deepEqual(marks(), ["", "new", "later"]);
+  play.start();
+  assert.deepEqual(marks(), ["", "", ""]);
+  play.pause();
+  assert.deepEqual(marks(), ["", "new", "later"]);
+  reset(null);
+  assert.deepEqual(marks(), ["", "", ""]);
 });
 
 test("a slow frame holds the clock instead of skipping years", () => {

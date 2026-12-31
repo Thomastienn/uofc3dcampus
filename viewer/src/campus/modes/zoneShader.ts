@@ -5,7 +5,7 @@ import { onSurface, patch } from "../../life/hooks";
 import { RECT } from "./territory";
 
 const STOPS = 6;
-/** cfZone: 0 the normal map, 1 zones (zones.ts paints cfZoneMap), 2 ground coloured by its height, 3 zones on the ground only. From 2 up the buildings are gray. */
+/** cfZone: 0 the normal map, 1 zones (zones.ts paints cfZoneMap), 2 ground coloured by its height, 3 zones on the ground only, with 2 and 3 the buildings gray, 4 zones on the ground and the buildings as they are. */
 export const zoneUniforms = {
   cfZone: { value: 0 },
   cfZoneMap: { value: null as THREE.Texture | null },
@@ -41,7 +41,7 @@ if (cfZone > 0.5) {
     vec3 zoneN = inverseTransformDirection(normal, viewMatrix);
     float shade = 0.62 + 0.38 * max(zoneN.y, 0.0) + 0.12 * zoneN.x;
     if (cfZone > 1.5) zoneC = vec3(0.62), zone.a = 1.0;
-    if (zone.a > 0.0) outgoingLight = mix(outgoingLight, zoneC * shade, 0.85);
+    if (zone.a > 0.0 && cfZone < 3.5) outgoingLight = mix(outgoingLight, zoneC * shade, 0.85);
   #endif
 }
 #include <opaque_fragment>`;

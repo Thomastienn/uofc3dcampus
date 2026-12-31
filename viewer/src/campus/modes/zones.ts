@@ -1,5 +1,6 @@
 // Draws the map mode picked on the map (mapModes.ts): each building and the ground around it in its colour, the car parks in
-// theirs, or the ground by its height. The zones come from the exterior models' own outlines, worked out when a mode is first picked.
+// theirs, or the ground by its height; and in a past year on the normal map, the footprint of each building not there yet.
+// The zones come from the exterior models' own outlines, worked out when a mode or a past year is first picked.
 import * as THREE from "three";
 import type { Stage } from "../../stage";
 import { onBuilt } from "../../life/hooks";
@@ -14,6 +15,8 @@ import { loadRoomFacts } from "../facts/facts.ts";
 import { loadModels } from "../model.ts";
 import type { CampusScene } from "../scene";
 import { gone, onYear } from "../years/past.ts";
+import { later, play } from "../years/play.ts";
+import { LATER } from "../years/years.ts";
 import { placesBy, seatsBy, type Counts } from "./counts.ts";
 import { colorOf, DATUM_M, GROUND, GROUND_M, lotColor, type Facts, type MapMode } from "./mapModes.ts";
 import { CELL, edge, fill, fillRing, grid, REACH, RECT, spread, type Grid } from "./territory.ts";
@@ -25,8 +28,8 @@ const INSIDE = 150, EDGE = 235;
 const MARK_R = 11;
 
 const gridX = (x: number) => (x - RECT[0]) / CELL, gridY = (z: number) => (z - RECT[1]) / CELL;
-/** Zones and the colour of each, null for none; ids count from 1. */
-interface Zones { g: Grid; colors: (string | null)[] }
+/** Zones and the colour of each, null for none; ids count from 1. at: the cells that are in one, where these are few (the footprints: a 20th of the grid, painted at each step of the year slider). */
+interface Zones { g: Grid; colors: (string | null)[]; at?: number[] }
 function lotZones(p: Parking, seen: Seen | null): Zones {
   const g = grid();
   p.lots.forEach((l, i) => {
@@ -42,7 +45,7 @@ type Triangles = (f: (code: string, ax: number, az: number, bx: number, bz: numb
 export function mapZones(st: Stage, triangles: Triangles, campus: Pick<CampusScene, "nodeY">) {
   u.cfStops.value.forEach((c, i) => c.set(GROUND[i]));
   u.cfStep.value.set(GROUND_M[0] - DATUM_M, GROUND_M[1]);
-  let map: THREE.DataTexture | null = null, zones: Grid | null = null, lots: Zones | null = null, codes: string[] = [], heights: Record<string, number> = {}, key = "none", modelsIn = false;
+  let map: THREE.DataTexture | null = null, zones: Grid | null = null, feet: Omit<Zones, "colors"> | null = null, lots: Zones | null = null, codes: string[] = [], heights: Record<string, number> = {}, key = "none", modelsIn = false;
   const counts: Partial<Record<MapMode, Counts>> = {};
   /** The file f, or an error when it did not load. */
   const here = <T>(f: T | null): T => {
@@ -68,12 +71,14 @@ export function mapZones(st: Stage, triangles: Triangles, campus: Pick<CampusSce
       fill(g, ids.get(code)!, gridX(ax), gridY(az), gridX(bx), gridY(bz), gridX(cx), gridY(cz));
     });
     if (!ids.size) return;
+    feet = { g: { ...g, cells: g.cells.slice() }, at: [] };
+    g.cells.forEach((id, i) => id && feet!.at!.push(i));
     spread(g, REACH / CELL);
     codes = [...ids.keys()];
     zones = g;
   }
 
-  function paint({ g, colors }: Zones) {
+  function paint({ g, colors, at }: Zones) {
     if (!map) {
       map = new THREE.DataTexture(new Uint8Array(g.w * g.h * 4), g.w, g.h);
       map.magFilter = map.minFilter = THREE.LinearFilter;
@@ -82,8 +87,8 @@ export function mapZones(st: Stage, triangles: Triangles, campus: Pick<CampusSce
     const rgb = [[0, 0, 0], ...colors.map((c) => { if (!c) return null; const n = parseInt(c.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; })];
     const { cells } = g, out = map.image.data!;
     out.fill(0); // the buildings' zones and the car parks share the texture
-    for (let i = 0; i < cells.length; i++) {
-      const c = rgb[cells[i]];
+    for (let k = 0; k < (at ?? cells).length; k++) {
+      const i = at ? at[k] : k, c = rgb[cells[i]];
       if (!cells[i] || !c) continue;
       const rim = edge(g, i), a = rim ? EDGE : INSIDE, dark = (rim ? 0.6 : 1) * a / 255;
       for (let j = 0; j < 3; j++) out[i * 4 + j] = c[j] * dark;
@@ -94,14 +99,16 @@ export function mapZones(st: Stage, triangles: Triangles, campus: Pick<CampusSce
 
   /** Bring the colours to the mode, clock and facts now; cheap when nothing changed. */
   function update() {
-    const s = ui.get(), m = s.mapMode, at = routeClock();
-    const k = [m, m === "open" && Math.floor(at.getTime() / 60_000), m === "indoors" && JSON.stringify(s.joined), m === "busy" && JSON.stringify(s.busy), s.facts?.made, s.year, !!s.foundModes].join("|");
+    const s = ui.get(), m = s.mapMode, at = routeClock(), past = m === "none" && s.year !== null && play.get().status !== "playing";
+    const k = [m, past, m === "open" && Math.floor(at.getTime() / 60_000), m === "indoors" && JSON.stringify(s.joined), m === "busy" && JSON.stringify(s.busy), s.facts?.made, s.year, !!s.foundModes].join("|");
     if (k === key || !modelsIn) return;
     key = k;
     const need = needs[m];
     delete needs[m];
     need?.().then(() => ((key = ""), update())).catch((e) => ((needs[m] = need), console.warn(`no data for the ${m} map mode`, e)));
-    u.cfZone.value = m === "ground" ? 2 : m === "parking" ? 3 : 0;
+    u.cfZone.value = m === "ground" ? 2 : m === "parking" ? 3 : past ? 4 : 0;
+    if (past && !feet) build();
+    if (past && feet) paint({ ...feet, colors: codes.map((b) => (later(b) ? LATER : null)) });
     if (m !== "none" && m !== "ground" && m !== "parking") {
       if (!zones) build();
       if (zones) {
@@ -121,5 +128,6 @@ export function mapZones(st: Stage, triangles: Triangles, campus: Pick<CampusSce
   onBuilt(() => ((modelsIn = true), update()));
   ui.subscribe(update);
   onYear(() => { if (ui.get().mapMode !== "none") (key = ""), update(); }); // while the years play, one is finished within its year too
+  play.subscribe(update);
   setInterval(update, 60_000); // opening and closing times pass
 }
