@@ -75,7 +75,7 @@ test("search lists a few and counts them all, and leaves a club with a room to t
   const six = ["A", "B", "C", "D", "E", "F"].map((x) => ({ name: `Chess ${x}`, seen: "2026-09" })), few = clubRows(six, "chess");
   assert.deepEqual([few.hits.length, few.all, clubRows(six.slice(2), "chess").all], [4, 6, undefined]);
   assert.deepEqual(clubRows(clubs, "ch").hits, []);
-  assert.deepEqual(clubRows(clubs, "gauntlet").hits, []);
+  assert.deepEqual(clubRows([...some, { name: "The Gauntlet", seen: "2026-12", place: "The Gauntlet" }], "gauntlet").hits, []);
 });
 
 test("every room a club is given is a club's place", () => {

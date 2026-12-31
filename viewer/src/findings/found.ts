@@ -115,9 +115,10 @@ export function findAwards(awards: Award[], q: string): Award[] {
   return terms.length ? awards.filter((a) => { const ws = words([a.title, a.holder, a.program, a.department, a.funder].join(" ")); return terms.every((t) => ws.some((w) => w.startsWith(t))); }) : awards;
 }
 
-/** Whether q asks who won the Students' Union's Teaching Excellence Awards; "best professors" finds that list too, which ranks nobody. No name is looked up. */
+/** Whether q asks who won the Students' Union's Teaching Excellence Awards; "best professors" finds that list too, which ranks nobody. No name is looked up.
+ *  Not "teacher education awards" or "awards for teaching students": those are scholarships. */
 export const asksTeaching = (q: string) =>
-  /\bteach(?:ing|ers?)\b.*\bawards?\b|\bawards?\b.*\bteach(?:ing|ers?)\b|\bteaching excellence\b|\b(?:best|award[ -]winning)\s+(?:prof(?:essor)?s?|teachers?|instructors?)\b/i.test(q);
+  /\bteach(?:ing|ers?)\s+(?:excellence\s+)?awards?\b|\bawards?\s+for\s+(?:the\s+)?(?:best\s+)?teach(?:ing|ers?)\s*$|\bteaching excellence\b|\b(?:best|award[ -]winning)\s+(?:prof(?:essor)?s?|teachers?|instructors?)\b/i.test(q);
 
 const saying = (label: string, unit?: string) => (unit && label.toLowerCase().split(/\W+/).includes(unit.toLowerCase()) ? undefined : unit); // not "Students: 22,222 students"
 /** What the campus figures over time say of one year, only those with a figure for it: how many students, how much floor, how warm first. */

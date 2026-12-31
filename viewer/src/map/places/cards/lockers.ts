@@ -21,7 +21,10 @@ export const holds = (bank: Bank) => bank.rows.map((r) => {
   return [[r.count, !sorts && size, r.count === 1 ? "locker" : "lockers", r.for && `for ${r.for}`].filter(Boolean).join(" "), sorts && "assorted sizes", more, r.tiers && `${r.tiers}-tier`].filter(Boolean).join(", ");
 });
 
-const dollars = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+/** Whether anyone may rent here: the Students' Union's page gives prices and a way to rent, but not for the banks its map keeps for some. */
+export const forAll = (bank: Bank) => !bank.reserved && !bank.rows.some((r) => r.for);
+
+const dollars =(n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 /** What a locker here costs, by size: both sizes where the map does not say which these are. */
 export function prices(bank: Bank, terms: LockerTerm[]): string[] {
   const sizes = (["small", "large"] as const).filter((s) => bank.rows.some((r) => r.size?.startsWith(s)));

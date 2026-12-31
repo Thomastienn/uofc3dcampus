@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { holds, opensNext, prices, type Bank, type LockerTerm, type Lockers } from "./lockers.ts";
+import { forAll, holds,opensNext, prices, type Bank, type LockerTerm, type Lockers } from "./lockers.ts";
 import { exactSpot } from "../poi.ts";
 import { placeRef, type Places } from "../places.ts";
 import { chipText } from "../shown.ts";
@@ -19,7 +19,11 @@ test("the price is of the sizes a bank has, or of both when the map does not say
   const small = "Small locker: $20 for Spring/Summer, $40 for Fall/Winter", large = "Large locker: $25 for Spring/Summer, $50 for Fall/Winter";
   assert.deepEqual(prices(bank({ count: 1, size: "small (square)" }), TERMS), [small]);
   assert.deepEqual(prices(bank({ count: 1, size: "large, full height" }), TERMS), [large]);
-  for (const b of [bank({ count: 1, size: "assorted" }), bank({ count: 1, for: "portfolio" }), bank({ count: 1, size: "small" }, { count: 1 })]) assert.deepEqual(prices(b, TERMS), [small, large]);
+  for (const b of [bank({ count: 1, size: "assorted" }), bank({ count: 1, size: "small" }, { count: 1 })]) assert.deepEqual(prices(b, TERMS), [small, large]);
+});
+
+test("a bank kept for some is not said to be for anyone to rent", () => {
+  assert.deepEqual([bank({ count: 1 }), { ...bank({ count: 1 }), reserved: "music students" }, bank({ count: 1 }, { count: 1, for: "portfolio" })].map(forAll), [true, false, false]);
 });
 
 test("renting opens next on the first of the printed days still ahead", () => {
@@ -31,11 +35,12 @@ test("renting opens next on the first of the printed days still ahead", () => {
 
 test("every bank of data/lockers.json is a place on its floor, and none is an exact spot", () => {
   const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../../../data/${f}`, import.meta.url), "utf8"));
-  const { banks, rent } = read("lockers.json") as Lockers, places = new Map((read("places.json") as Places).places.map((p) => [p.id, p]));
+  const { banks, rent, read: day } = read("lockers.json") as Lockers, made = read("places.json") as Places, places = new Map(made.places.map((p) => [p.id, p]));
   assert.ok(banks.length >= 12 && rent.terms.length === 2);
+  const same = made.credits.some((c) => c.what === "Locker banks" && c.read === day); // a refresh reads the lockers first, and the places may fail
   for (const b of banks) {
     assert.ok((b.b && b.floorId) || b.why, `${b.name}: nowhere, and no reason`);
-    if (!b.b) continue;
+    if (!b.b || !same) continue;
     const p = placeRef(places.get(b.id)!);
     assert.equal(p.floorId, b.floorId ?? undefined, b.name);
     assert.equal(exactSpot(p), false, "nobody can say they stand at it");

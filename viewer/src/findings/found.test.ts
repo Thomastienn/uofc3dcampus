@@ -60,7 +60,7 @@ test("teaching award winners are in the campus file alone, and a search for them
   assert.deepEqual(load("campus").teaching, years);
   assert.deepEqual(load<FoundIndex>("index").files, ["campus"]);
   for (const q of ["teaching awards", "teaching excellence", "best professors", "best prof", "award winning teachers", "awards for teaching"]) assert.equal(asksTeaching(q), true, q);
-  for (const q of ["awards", "teaching", "scholarships", "best coffee", "professor lee", "bubble tea", "teaching assistant"]) assert.equal(asksTeaching(q), false, q);
+  for (const q of ["awards", "teaching", "scholarships", "best coffee", "professor lee", "bubble tea", "teaching assistant", "teacher education awards", "awards for teaching students"]) assert.equal(asksTeaching(q), false, q);
 });
 
 test("a course's file has the staff card of its own teachers alone, and none of someone the directory dropped", () => {

@@ -8,7 +8,7 @@ import { campusIso } from "../../../campus/facts/hours/hours";
 import { Disc } from "../../../ui/card/Disc";
 import { Fold } from "../../../ui/card/Fold";
 import type { Spot } from "../../../ui/store";
-import { holds, loadLockers, opensNext, prices, type Lockers } from "./lockers";
+import { forAll, holds,loadLockers, opensNext, prices, type Lockers } from "./lockers";
 
 /** The file once it is in, for a locker bank; null for any other place. */
 export function useLockers(place: Spot): Lockers | null {
@@ -29,15 +29,15 @@ export function LockerFacts({ place }: { place: Spot }) {
         {bank.reserved && <Text>{`Reserved for ${bank.reserved}.`}</Text>}
         <Text type="supporting" color="secondary">The pin is only roughly where they are: look around this floor.</Text>
       </VStack>
-      <VStack gap={0}>
+      {forAll(bank) ? <VStack gap={0}>
         {rent.offer && <Text weight="semibold">{`Offer on the Students’ Union’s page: “${rent.offer}”`}</Text>}
         {prices(bank, rent.terms).map((x) => <Text key={x} hasTabularNumbers>{x}</Text>)}
         <Text>{`${opensNext(rent.terms, campusIso(new Date()).slice(0, 10))}.`}</Text>
         <Text type="supporting" color="secondary">{`For ${rent.who}, ${rent.each === 1 ? "one" : rent.each} each.`}</Text>
-      </VStack>
+      </VStack> : <Text>The Students’ Union’s page does not say how to get one of these, or the price.</Text>}
       <List edge="flush">
-        <ListItem style={{ gap: "var(--spacing-3)" }} label={<Text weight="semibold">Rent one on my.ucalgary.ca</Text>} description="In Student Centre, Locker Reservation" startContent={<Disc icon={KeyRound} hue="teal" />}
-          endContent={<ExternalLink size={16} aria-hidden />} href="https://my.ucalgary.ca/" target="_blank" rel="noopener noreferrer" />
+        {forAll(bank) && <ListItem style={{ gap: "var(--spacing-3)" }} label={<Text weight="semibold">Rent one on my.ucalgary.ca</Text>} description="In Student Centre, Locker Reservation" startContent={<Disc icon={KeyRound} hue="teal" />}
+          endContent={<ExternalLink size={16} aria-hidden />} href="https://my.ucalgary.ca/" target="_blank" rel="noopener noreferrer" />}
         <ListItem style={{ gap: "var(--spacing-3)" }} label={<Text weight="semibold">Students’ Union lockers page</Text>} description="On su.ucalgary.ca" startContent={<Disc icon={ScrollText} hue="gray" />}
           endContent={<ExternalLink size={16} aria-hidden />} href={page.url} target="_blank" rel="noopener noreferrer" />
       </List>
@@ -47,8 +47,8 @@ export function LockerFacts({ place }: { place: Spot }) {
 
 /** The rules as the page prints them, a closed section of the card. */
 export function LockerRules({ place }: { place: Spot }) {
-  const file = useLockers(place);
-  return file && (
+  const file = useLockers(place), bank = bankOf(file, place);
+  return file && bank && forAll(bank) && (
     <Fold defaultIsOpen={false} icon={ScrollText} hue="gray" title="Fees and clearing out" hint="As the Students’ Union prints them">
       <VStack gap={2}>
         <List listStyle="disc" density="compact">{file.rent.notes.map((x) => <ListItem key={x} label={<Text>{x}</Text>} />)}</List>
