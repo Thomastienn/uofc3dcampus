@@ -65,7 +65,7 @@ export function rowLine(r: Spot, { open, at, inside, listed, first }: { open?: H
   const h = open && at && hoursSay(open, at), { what, where, room = "", seats, icon } = bits(r);
   const own = inside ? where?.replace(/^[A-Z]{2,5}(,? |$)/, "") : where, full = own && own + room, lead = first ?? ((!isWashroom(r) && own) || what || ""); // of a washroom: whose it is
   if (h) {
-    for (const l of lead === own ? [full, own] : [lead]) if (l && `${l} · ${h.say}`.length <= LINE) return { sub: upper(l), hours: h };
+    for (const l of lead === own ? [full, own, own?.replace(", floor not known", "")] : [lead]) if (l && `${l} · ${h.say}`.length <= LINE) return { sub: upper(l), hours: h };
     if (h.tone || !lead) return { sub: "", hours: { ...h, say: upper(h.say) } };
   }
   const club = "kind" in r && r.kind === "club"; // its room alone: its card says the rest

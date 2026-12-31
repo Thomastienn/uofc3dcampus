@@ -23,6 +23,7 @@ test("a place's line is where it is and its hours; closed goes before where, if 
   assert.equal(text(cafe), "MSC floor 01");
   assert.equal(text(cafe, { first: "For “late lunch”" }), "For “late lunch” · MSC floor 01");
   assert.equal(text(poi("cafe", "Café · Foothills campus · HSC floor 01"), { open, at }), "HSC, Foothills campus");
+  assert.equal(text(poi("cafe", "Café · MSC · floor not known"), { open, at }), "MSC · building until 20:00", "its hours say more than a floor nobody knows");
   const washroom = (note: string) => ({ b: "SB", bName: "Science B", f: "SB/F01", level: "01", room: "103W", note });
   assert.equal(text(washroom("Women's washroom"), { open, at }), "Women's washroom · building until 20:00");
   assert.equal(text(washroom("Washroom · gender not listed"), { open, at }), "Washroom, gender not listed · Floor 01");
