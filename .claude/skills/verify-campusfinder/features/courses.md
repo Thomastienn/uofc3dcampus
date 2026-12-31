@@ -29,3 +29,7 @@ Preconditions: baseline. Counts change with each data fetch: read them with `$U 
 - **PASS.** `$U open '?course=ACCT%20217&date=2026-11-16'`, open the `PASS study sessions` section, click a session row (`$U tree` for its name): its room shows on the map with `Directions` on its card, and `Back` returns to the course. Once that term is over (`date=2027-01-13`) the section is under `More about this course`.
 - **Free.** `$U open ''`, `$U click searchbox "$SB"`, `$U click button Courses`, `$U click button 'No prerequisites'`, `$U see 'The calendar lists no prerequisites'`. A subject row then lists its courses.
 - **No final.** `$U open ''`, `$U fill "$SB" 'cpsc no final exam'`, `$U see 'Only Science courses with a posted outline are covered'`: the courses under it. `no final` alone lists the subjects.
+
+## Gotchas
+
+- On a phone a card pulled up goes back down once search is used: raise it again for what is lower on it.
