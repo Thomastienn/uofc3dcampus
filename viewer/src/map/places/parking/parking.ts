@@ -62,27 +62,29 @@ export function brief(k: LotKind): string {
   if (a && b && a[2] === b[2]) return `$${[a[1], b[1]].sort((x, y) => +x - +y).join(" to $")} ${a[2]}`;
   return k.rate.split(/[,;]/)[0];
 }
-/** The same in two short lines for who picks a lot by its price: under it from when it holds, the most a day costs, what hourly lots cost where only some
- *  stalls are, or that no price is listed. */
-export function priceLines(k: LotKind): [price: string, more?: string] {
-  if (k.public === "no") return [k.label];
+/** The same in short lines for who picks a lot by its price. note: from when it holds, that only some stalls have it, what hourly lots cost where these
+ *  stalls' own price is not given, or that none is listed. most: the most a day costs. */
+export function priceLines(k: LotKind): { price: string; note?: string; most?: string } {
+  if (k.public === "no") return { price: k.label };
   const [price, from] = brief(k).split(/ (?=after )/), hourly = /^Hourly lots are (\$[\d.]+ an hour)/.exec(k.rate ?? "")?.[1];
-  return [price, from ?? (hourly ? `Hourly lots: ${hourly}` : k.rate ? /^\$[^;,]+, ([^;]+)$/.exec(k.rate)?.[1] : "price not listed")];
+  const note = from ?? (hourly ? `Hourly lots: ${hourly}` : !k.rate ? "price not listed" : k.id === "someHourly" ? "some stalls" : undefined);
+  return { price, note, most: hourly ? undefined : /^\$[^;,]+, ([^;]+)$/.exec(k.rate ?? "")?.[1] };
 }
 /** The permits a lot takes in two lines for who has one or wants one: what the first costs, then which they are. */
-export function permitLines([first, ...others]: LotKind[]): [price: string, permits?: string] {
+export function permitLines([first, ...others]: LotKind[]): { price: string; note?: string } {
   const mine = /\(student permit\)$/.test(first.rate ?? "") ? `Student ${first.label.toLowerCase()}` : first.label;
   const all = [mine, others.length && `or ${others.map((k) => k.label.replace(/ permit$/, "").toLowerCase()).join(", ")}`].filter(Boolean).join(", ");
-  return first.rate ? [first.rate.replace(/ \(.*\)$/, ""), all] : [all];
+  return first.rate ? { price: first.rate.replace(/ \(.*\)$/, ""), note: all } : { price: all };
 }
 /** A lot's ways to park: what anyone can use, before the permits. */
 export const inOrder = (lot: Lot) => [...lot.kinds].sort((a, b) => +(a.public === "no") - +(b.public === "no"));
 
 /** The kinds in a line ("Hourly, Motorcycle permit"), else what the university's map layer says of the lot; "" when neither says. */
 export const kindsSay = (l: Lot, kinds = l.kinds) => kinds.map((k) => k.label).join(", ") || (kinds === l.kinds && l.attrs?.DETAILS) || "";
-/** An hour of the day as signs print it: 15.5 is "3:30 p.m.", 9 is "9 a.m.". */
-export const hourSay = (h: number) =>
-  `${Math.floor(h) % 12 || 12}${h % 1 ? `:${String(Math.round((h % 1) * 60)).padStart(2, "0")}` : ""} ${h < 12 ? "a.m." : "p.m."}`;
+/** An hour of the day on the app's clock: 15.5 is "15:30". */
+export const hourSay = (h: number) => [Math.floor(h), Math.round((h % 1) * 60)].map((x) => String(x).padStart(2, "0")).join(":");
+/** The pages' printed times on the same clock: "after 3:30 p.m." is "after 15:30". */
+export const in24 = (text: string) => text.replace(/\b(\d+)(?::(\d+))? ([ap])\.m\./g, (_, h, m = 0, half) => hourSay((h % 12) + (half === "p" ? 12 : 0) + m / 60));
 
 /** How full a lot looked with `cars` parked (by default those on the 2026 photo): the share of its spaces with a car,
  *  and that in words and as its bar's colour; null when not counted. */
@@ -159,10 +161,14 @@ export function withLots(osm: Marks["lots"], p: Parking | null): Marks["lots"] {
   return [...osm.filter((m) => !ours.some((o) => o.name === bare(m.name) && Math.hypot(o.x - m.x, o.z - m.z) < SAME_M)), ...p.lots.map(lotSpot)];
 }
 
+const kind24 = (k: LotKind): LotKind => ({ ...k, label: in24(k.label), detail: in24(k.detail), rate: k.rate && in24(k.rate) });
 let loading: Promise<Parking | null> | undefined;
 /** data/parking.json, fetched once; null without it: the map keeps OSM's markers and no lot has facts. */
 export const loadParking = () =>
-  (loading ??= fetch("/parking.json").then((r) => r.json()).then((parking: Parking) => (ui.set({ parking }), addCredits(parking.credits), parking))
+  (loading ??= fetch("/parking.json").then((r) => r.json()).then((file: Parking) => {
+    const parking = { ...file, lots: file.lots.map((l) => ({ ...l, kinds: l.kinds.map(kind24) })) };
+    return ui.set({ parking }), addCredits(parking.credits), parking;
+  })
     .catch((e) => (console.warn("no parking.json", e), (loading = undefined), null)));
 
 /** data/parking_seen.json (scripts/count_parked.py): fields names each car's numbers ("x", "z", "heading", "length", "width", ...); outline: world metres, x east, z south. */

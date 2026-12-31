@@ -6,7 +6,7 @@ import { loadCourses } from "../courses/courses.ts";
 import { loadParking, loadSeen } from "../map/places/parking/parking.ts";
 import { loadPlaces } from "../map/places/places.ts";
 
-const LOADS = { loadBookable, loadCourses, loadParking, loadPlaces, loadSeen }, FILE = { credits: [], items: [] };
+const LOADS = { loadBookable, loadCourses, loadParking, loadPlaces, loadSeen }, FILE = { credits: [], items: [], lots: [] };
 
 for (const [name, load] of Object.entries(LOADS)) test(`${name}: a failed fetch is not kept`, async (t) => {
   t.mock.method(console, "warn", () => {});

@@ -1,4 +1,4 @@
-// A car park in a list: its name, how full it likely gets as a striped bar, how far it is, and at the row's end what it costs or whose permit it takes.
+// A car park in a list: its name and what it costs or whose permit it takes, and under them how full it likely gets as a striped bar, how far it is and what else the price says.
 import { HStack } from "@astryxdesign/core/HStack";
 import { ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -16,8 +16,8 @@ export const FullNote = () => <Text type="supporting" color="secondary">Bars: <G
  *  lot: its map's word for it then ("Reserved"). isNow: the driver may use that one now, a permit's price shown too. day: the kind of day it is. away: "230 m", "2 min walk". */
 export function LotRow({ name, lot, kinds, isNow, day, away, onPick, ...rest }: { name: string; lot?: Lot; kinds: LotKind[]; isNow: boolean; day: DayKind | null; away?: string; onPick: () => void; "data-peek"?: "open" }) {
   const full = lot && likelyFull(lot, day), [first, ...others] = kinds, isPermit = first?.public === "no", permits = isPermit && others.map((k) => lower(k.label.replace(/ permit$/, ""))).join(", ");
-  const [price, more] = !first ? [] : isPermit && isNow ? permitLines(kinds) : priceLines(first), under = more ?? (permits && `or ${permits}`);
-  return <ListItem {...rest} label={name} onClick={onPick}
+  const { price, note } = !first ? {} : isPermit && isNow ? permitLines(kinds) : priceLines(first), under = isPermit ? note ?? (permits && `or ${permits}`) : [note, others.some((k) => k.public === "no") && "or permit"].filter(Boolean).join(", ");
+  return <ListItem {...rest} label={name} align="start" onClick={onPick}
     description={<HStack gap={2} vAlign="center">
       {full && <><span className="lot-full" aria-hidden><Full isLabelHidden guess label="How full at midday" share={full.share} tone={full.tone} /></span><VisuallyHidden>{`${full.say}, `}</VisuallyHidden></>}
       {away && <Text type="supporting" color="secondary" hasTabularNumbers>{away}</Text>}

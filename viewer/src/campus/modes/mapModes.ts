@@ -121,8 +121,8 @@ export function twoColumns(rows: Row[]): boolean {
   return longest(rows.slice(0, half)) + longest(rows.slice(half)) <= 18;
 }
 
-/** The legend's rows for mode `m`, in reading order. later: when "later" lots open to everyone, "3:30 p.m.". */
-export function legend(m: MapMode, later = "3:30 p.m.", found?: FoundIndex["modes"] | null): Row[] {
+/** The legend's rows for mode `m`, in reading order. later: when "later" lots open to everyone, "15:30". */
+export function legend(m: MapMode, later = "15:30", found?: FoundIndex["modes"] | null): Row[] {
   const none = { color: UNKNOWN, label: "None listed" };
   if (isFound(m)) return [...(found?.[m] ? foundClasses(found[m]).reverse() : []), { color: UNKNOWN, label: "Not known" }];
   if (m === "busy") return [...["Quiet", "Steady", "Busy"].map((label, i) => ({ color: BUSY[i], label })).reverse(), { color: UNKNOWN, label: "Not known" }];

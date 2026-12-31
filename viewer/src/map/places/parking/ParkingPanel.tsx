@@ -99,12 +99,13 @@ export function LotState({ lot, p }: { lot: Lot; p: Parking }) {
 /** The rest a driver asks, in that order, among the card's closed sections. */
 export function LotLines({ lot, p }: { lot: Lot; p: Parking }) {
   const { academic, year, osm } = ui.get(), kinds = inOrder(lot), [first] = kinds, s = lot.stalls, limit = heightLimit(osm?.lots[lot.name]);
-  const isPermit = first?.public === "no", [price, more] = !first ? [] : isPermit ? permitLines(kinds) : first.rate?.split("; ").length === 2 ? first.rate.split("; ") : priceLines(first);
+  const isPermit = first?.public === "no", two = !isPermit && first?.rate?.split("; ");
+  const { price, note, most }: Partial<ReturnType<typeof priceLines>> = !first ? {} : isPermit ? permitLines(kinds) : two && two.length === 2 ? { price: two[0], note: two[1] } : priceLines(first);
   const full = year === null && !closedAt(lot.x, lot.z) ? howFull(lot, dayKind(p.terms ?? [], academic, sceneDate(location.search))) : null;
   const photos = p.photos ?? [], shot = photos.filter((x) => lot.photos?.[x.year] != null), drawn = year === null && !!lot.seen, years = <Years lot={lot} photos={photos} />;
   return <>
     {first && (
-      <Fold value="price" data-peek="open" icon={isPermit ? Ticket : CreditCard} title={isPermit ? "Permits" : kinds.some((k) => k.public === "no") ? "Price and permits" : "Price"} hint={price} sub={more}>
+      <Fold value="price" data-peek="open" icon={isPermit ? Ticket : CreditCard} title={isPermit ? "Permits" : kinds.some((k) => k.public === "no") ? "Price and permits" : "Price"} hint={price} sub={[note, most].filter(Boolean).join(", ") || undefined}>
         <VStack gap={3}>
           {kinds.map((k) => <Rate key={k.id} k={k} />)}
           {!isPermit && <VStack gap={0}><Text type="supporting">How to pay</Text>{p.payment.map((x) => <Text key={x}>{x}</Text>)}</VStack>}

@@ -62,8 +62,8 @@ test("counts go by building: the kinds asked for, and teaching rooms' seats only
 
 test("a car park is as public as its most open stalls", () => {
   const lot = (...p: ("always" | "later" | "no")[]) => legend("parking").find((r) => r.color === lotColor(p.map((x) => ({ public: x }))))?.label;
-  assert.deepEqual([lot("no", "always"), lot("no", "later"), lot("no"), lot()], ["Public any time", "After 3:30 p.m., weekends", "Permit only", "Not listed"]);
-  assert.equal(hourSay(data("parking.json").publicAfter), "3:30 p.m."); // the legend's words until the file is in
+  assert.deepEqual([lot("no", "always"), lot("no", "later"), lot("no"), lot()], ["Public any time", "After 15:30, weekends", "Permit only", "Not listed"]);
+  assert.equal(hourSay(data("parking.json").publicAfter), "15:30"); // the legend's words until the file is in
 });
 
 test("buildings joined indoors share a colour, another group has its own, and one that stands alone keeps its look", () => {

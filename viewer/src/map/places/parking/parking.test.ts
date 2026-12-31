@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../../../campus/facts/hours/academic.ts";
 import { fromCampusIso } from "../../../campus/facts/hours/hours.ts";
-import { brief, dayKind, fullness, kindsSay, laterOpen, likelyFull, lotName, lotOf, lotSources, lotSpot, permitLines, priceLines, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
+import { brief, dayKind, fullness, kindsSay, laterOpen, likelyFull, lotName, lotOf, lotSources, lotSpot, permitLines, priceLines, publicKinds, hourSay, in24, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
 import { lotRef } from "../poi.ts";
 
 const kind = (id: string, pub: LotKind["public"], rate: string | null = null): LotKind => ({ id, label: id, detail: id, public: pub, rate });
@@ -29,13 +29,14 @@ test("a visitor may use hourly and flat lots always, a reserved lot only late on
   assert.deepEqual(publicKinds(lot("Lot 2", [kind("annual", "no")]), true), []);
 });
 
-test("a lot says its kinds, else the map layer's word; the hour reserved lots open is said as signs print it", () => {
+test("a lot says its kinds, else the map layer's word; the hour reserved lots open and the pages' printed times are on one clock", () => {
   assert.equal(kindsSay(lot("a", [kind("Hourly", "always"), kind("Motorcycle permit", "no")])), "Hourly, Motorcycle permit");
   assert.equal(kindsSay(lot("a", [], { attrs: { DETAILS: "Reserved" } })), "Reserved");
   assert.equal(kindsSay(lot("a", [kind("x", "no")], { attrs: { DETAILS: "Reserved" } }), []), ""); // none of the kinds asked for: not the layer's word
   assert.equal(lotSpot(lot("a", [])).sub, "Parking");
   assert.equal(lotName(lot("NOR", [], { label: "North Oval" })), "North Oval (NOR)");
-  assert.deepEqual([15.5, 15, 9, 12, 0].map(hourSay), ["3:30 p.m.", "3 p.m.", "9 a.m.", "12 p.m.", "12 a.m."]);
+  assert.deepEqual([15.5, 15, 9, 12, 0].map(hourSay), ["15:30", "15:00", "09:00", "12:00", "00:00"]);
+  assert.equal(in24("Public after 3 p.m., $9 (after 6:05 p.m.), 12 p.m. to 12 a.m., 9 a.m."), "Public after 15:00, $9 (after 18:05), 12:00 to 00:00, 09:00");
 });
 
 test("a way to park is its price where anyone may use it, else its name", () => {
@@ -48,21 +49,23 @@ test("a way to park is its price where anyone may use it, else its name", () => 
   assert.equal(of("Entry", "always", "$14 an entry; $9 an entry in the evening (after 6 p.m.)"), "$9 to $14 an entry");
 });
 
-test("a lot picked by its price says the most a day costs, from when a price holds, and that none is listed", () => {
-  assert.deepEqual(priceLines(kind("Hourly", "always", "$5.50 an hour, $24 a day at most")), ["$5.50 an hour", "$24 a day at most"]);
-  assert.deepEqual(priceLines(kind("Public after 3 p.m.", "later", "$10.50 an entry after 3:30 p.m.")), ["$10.50 an entry", "after 3:30 p.m."]);
-  assert.deepEqual(priceLines(kind("Daily", "always", "$10.50 a day; $6.50 a day after 5 p.m.")), ["$6.50 to $10.50 a day", undefined]);
-  assert.deepEqual(priceLines(kind("Flat rate", "always")), ["Flat rate", "price not listed"]);
-  assert.deepEqual(priceLines(kind("Annual permit", "no", "$130 + GST a month")), ["Annual permit"]);
-  assert.deepEqual(priceLines(kind("Some hourly stalls", "always", "Hourly lots are $5.50 an hour, $24 a day at most")), ["Some hourly stalls", "Hourly lots: $5.50 an hour"]);
+test("a lot picked by its price says the most a day costs, from when a price holds, that only some stalls have it, and that none is listed", () => {
+  const lines = (...of: Parameters<typeof kind>) => { const { price, note, most } = priceLines(kind(...of)); return [price, note, most]; };
+  assert.deepEqual(lines("Hourly", "always", "$5.50 an hour, $24 a day at most"), ["$5.50 an hour", undefined, "$24 a day at most"]);
+  assert.deepEqual(lines("Public after 15:00", "later", "$10.50 an entry after 15:30"), ["$10.50 an entry", "after 15:30", undefined]);
+  assert.deepEqual(lines("Daily", "always", "$10.50 a day; $6.50 a day after 17:00"), ["$6.50 to $10.50 a day", undefined, undefined]);
+  assert.deepEqual(lines("Flat rate", "always"), ["Flat rate", "price not listed", undefined]);
+  assert.deepEqual(lines("Annual permit", "no", "$130 + GST a month"), ["Annual permit", undefined, undefined]);
+  assert.deepEqual(lines("someHourly", "always", "$6.50 an hour, $26 a day at most"), ["$6.50 an hour", "some stalls", "$26 a day at most"]);
+  assert.deepEqual(lines("someHourly", "always", "Hourly lots are $5.50 an hour, $24 a day at most"), ["someHourly", "Hourly lots: $5.50 an hour", undefined]);
 });
 
 test("someone with a permit sees what the first costs, then which a lot takes", () => {
   const annual = kind("Annual permit", "no", "$130 + GST a month"), residence = kind("Residence permit", "no", "$520 + GST a semester");
-  assert.deepEqual(permitLines([annual]), ["$130 + GST a month", "Annual permit"]);
-  assert.deepEqual(permitLines([annual, residence]), ["$130 + GST a month", "Annual permit, or residence"]);
-  assert.deepEqual(permitLines([kind("Semester permit", "no", "$520 + GST a semester (student permit)")]), ["$520 + GST a semester", "Student semester permit"]);
-  assert.deepEqual(permitLines([{ ...annual, rate: null }, residence]), ["Annual permit, or residence"]);
+  assert.deepEqual(permitLines([annual]), { price: "$130 + GST a month", note: "Annual permit" });
+  assert.deepEqual(permitLines([annual, residence]), { price: "$130 + GST a month", note: "Annual permit, or residence" });
+  assert.deepEqual(permitLines([kind("Semester permit", "no", "$520 + GST a semester (student permit)")]), { price: "$520 + GST a semester", note: "Student semester permit" });
+  assert.deepEqual(permitLines([{ ...annual, rate: null }, residence]), { price: "Annual permit, or residence" });
 });
 
 test("the university's lots replace OSM's markers for them, not a lot of the same name on another campus", () => {
