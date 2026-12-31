@@ -2,7 +2,7 @@
  "formatVersion": 1,
  "hours": {
   "updated": "Updated December 2026",
-  "fetched": "2026-12-30",
+  "fetched": "2026-12-31",
   "buildings": {
    "AD": [
     {
@@ -521,7 +521,7 @@
    "id": "students",
    "name": "UCalgary Current Students",
    "page": "https://www.ucalgary.ca/current-students",
-   "read": "2026-12-30",
+   "read": "2026-12-31",
    "notices": [
     {
      "title": "Upcoming campus closure",
@@ -542,19 +542,13 @@
    "id": "enrolment",
    "name": "UCalgary Enrolment Services",
    "page": "https://www.ucalgary.ca/registrar/contact-and-support",
-   "read": "2026-12-30",
+   "read": "2026-12-31",
    "notices": [
     {
      "title": "Holiday office closure",
      "text": "Enrolment Services and the Undergraduate Admissions Office will be closed from noon on Dec. 24, 2026. Enrolment Services will reopen for advising on Jan. 4, 2027. The Undergraduate Admissions Office will reopen on Jan. 5, 2027.",
      "from": "2026-12-24",
      "to": "2027-01-05"
-    },
-    {
-     "title": "Upcoming scheduled outage of PeopleSoft (my.ucalgary.ca)",
-     "text": "Please be advised of an upcoming scheduled outage of PeopleSoft (my.ucalgary.ca) from noon on Thursday, Dec. 24, to noon on Wednesday, Dec. 30, 2026. During the scheduled outage, the Student Centre (my.ucalgary.ca) will be unavailable.\nAccess to the following information will not be available during the planned outage:\nAdd/drop/swap courses\nRequests for official or unofficial transcripts\nCompletion of awards applications\nTuition fee payments\nRequests for new Confirmation of Registration Letters\nRequests for CG grades\nService Requests\nInstructors will not be able to input fall term grades until after the outage.",
-     "from": "2026-12-24",
-     "to": "2026-12-30"
     }
    ]
   },
@@ -562,49 +556,49 @@
    "id": "parking",
    "name": "UCalgary Parking Services",
    "page": "https://www.ucalgary.ca/ancillary/parking",
-   "read": "2026-12-30",
+   "read": "2026-12-31",
    "notices": []
   },
   {
    "id": "residence",
    "name": "UCalgary Residence Services",
    "page": "https://www.ucalgary.ca/ancillary/residence",
-   "read": "2026-12-30",
+   "read": "2026-12-31",
    "notices": []
   },
   {
    "id": "food",
    "name": "UCalgary Food Services",
    "page": "https://www.ucalgary.ca/ancillary/food-services",
-   "read": "2026-12-30",
+   "read": "2026-12-31",
    "notices": []
   },
   {
    "id": "facilities",
    "name": "UCalgary Facilities",
    "page": "https://www.ucalgary.ca/facilities",
-   "read": "2026-12-30",
+   "read": "2026-12-31",
    "notices": []
   },
   {
    "id": "security",
    "name": "UCalgary Campus Security",
    "page": "https://www.ucalgary.ca/risk/campus-security",
-   "read": "2026-12-30",
+   "read": "2026-12-31",
    "notices": []
   },
   {
    "id": "wellness",
    "name": "UCalgary Wellness Services",
    "page": "https://www.ucalgary.ca/wellness-services",
-   "read": "2026-12-30",
+   "read": "2026-12-31",
    "notices": []
   },
   {
    "id": "bookstore",
    "name": "UCalgary Bookstore",
    "page": "https://shop.ucalgary.ca/",
-   "read": "2026-12-30",
+   "read": "2026-12-31",
    "notices": [
     {
      "title": "The Bookstore is closed for the Holidays",
@@ -617,7 +611,7 @@
   }
  ],
  "clubs": {
-  "read": "2026-12-30",
+  "read": "2026-12-31",
   "week": "2026-09",
   "page": "https://su.ucalgary.ca/programs-services/students-union-clubs/clubs-week/",
   "clubs": [
@@ -676,6 +670,10 @@
    {
     "name": "Anakbayan University of Calgary",
     "seen": "2026-09"
+   },
+   {
+    "name": "Anime Club, The",
+    "seen": "2026-12"
    },
    {
     "name": "Anxiety Awareness Club",
@@ -791,7 +789,7 @@
    },
    {
     "name": "Business Pride Club",
-    "seen": "2026-09"
+    "seen": "2026-12"
    },
    {
     "name": "Calgary eSports United",
@@ -913,7 +911,7 @@
    },
    {
     "name": "Early Care Pathways",
-    "seen": "2026-09"
+    "seen": "2026-12"
    },
    {
     "name": "Eastern Orthodox Christians",
@@ -1133,8 +1131,8 @@
     "seen": "2026-12"
    },
    {
-    "name": "Jade Tile Mahjong Club",
-    "seen": "2026-09"
+    "name": "Jade Tile Mahjong 玉牌麻将社",
+    "seen": "2026-12"
    },
    {
     "name": "Jafari Ethics Society",
@@ -1332,7 +1330,7 @@
    },
    {
     "name": "Palestine Advocacy Club",
-    "seen": "2026-09"
+    "seen": "2026-12"
    },
    {
     "name": "Persian Students Network",
@@ -1588,10 +1586,6 @@
    {
     "name": "Thai Student Society",
     "seen": "2026-01"
-   },
-   {
-    "name": "The Anime Club",
-    "seen": "2026-09"
    },
    {
     "name": "The Children's Health Advocates in support of the Alberta Children's Hospital Foundation",
