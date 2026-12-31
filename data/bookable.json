@@ -1,7 +1,7 @@
 {
  "source": "https://workrooms.ucalgary.ca/reserve/workrooms",
  "fetched": "2026-12-30",
- "note": "University of Calgary Libraries booking system (Springshare LibCal), fetched 2026-12-30. Items with every field the page gives; groups with the form each one asks for (read, never submitted).",
+ "note": "University of Calgary Libraries booking system (Springshare LibCal) and Schulich School of Engineering's, fetched 2026-12-30. Items with every field the page gives; groups with the form each one asks for (read, never submitted).",
  "groups": [
   {
    "name": "Workrooms",
@@ -594,6 +594,48 @@
     "endOptions": 8,
     "terms": null
    }
+  },
+  {
+   "name": "Group Study Rooms",
+   "listed": true,
+   "page": "https://schulich.libcal.com/reserve/studyrooms",
+   "about": null,
+   "lid": 2167,
+   "gid": 4063,
+   "location": "Study and meeting rooms",
+   "items": 2,
+   "form": {
+    "fields": [],
+    "required": [],
+    "questions": [],
+    "emailDomains": [],
+    "redirect": "/spaces/auth?returnUrl=%2F",
+    "limitIssues": null,
+    "endOptions": 4,
+    "terms": null
+   },
+   "site": "https://schulich.libcal.com"
+  },
+  {
+   "name": "Teams and Clubs Meeting Rooms",
+   "listed": true,
+   "page": "https://schulich.libcal.com/reserve/clubs-meeting-room",
+   "about": "Book this space for meetings with your team/club.",
+   "lid": 2167,
+   "gid": 7696,
+   "location": "Study and meeting rooms",
+   "items": 1,
+   "form": {
+    "fields": [],
+    "required": [],
+    "questions": [],
+    "emailDomains": [],
+    "redirect": "/spaces/auth?returnUrl=%2F",
+    "limitIssues": null,
+    "endOptions": 4,
+    "terms": null
+   },
+   "site": "https://schulich.libcal.com"
   }
  ],
  "items": [
@@ -1663,6 +1705,51 @@
    "gBookingSelectableTime": false,
    "capacity": 1,
    "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_28661",
+   "title": "ICT 216A",
+   "url": "/space/28661",
+   "eid": 28661,
+   "gid": 4063,
+   "lid": 2167,
+   "grouping": "Group Study Rooms",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 1,
+   "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_28662",
+   "title": "ICT 216B",
+   "url": "/space/28662",
+   "eid": 28662,
+   "gid": 4063,
+   "lid": 2167,
+   "grouping": "Group Study Rooms",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 1,
+   "hasInfo": false,
+   "thumbnail": "",
+   "filterIds": []
+  },
+  {
+   "id": "eid_15275",
+   "title": "EN G 107",
+   "url": "/space/15275",
+   "eid": 15275,
+   "gid": 7696,
+   "lid": 2167,
+   "grouping": "Teams and Clubs Meeting Rooms",
+   "gtype": 2,
+   "gBookingSelectableTime": false,
+   "capacity": 6,
+   "hasInfo": true,
    "thumbnail": "",
    "filterIds": []
   }

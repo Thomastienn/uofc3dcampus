@@ -1969,7 +1969,7 @@
    ],
    "script": "scripts/fetch_bookable.py",
    "licence": null,
-   "fetched": "2026-12-19"
+   "fetched": "2026-12-30"
   },
   {
    "name": "University of Calgary Libraries booking system (Springshare LibCal)",
@@ -1979,13 +1979,23 @@
    ],
    "script": "scripts/fetch_bookable.py",
    "licence": null,
-   "fetched": "2026-12-19"
+   "fetched": "2026-12-30"
   },
   {
    "name": "University of Calgary Libraries booking system (Springshare LibCal)",
    "url": "https://workrooms.ucalgary.ca",
    "gives": [
     "Free times of bookable rooms"
+   ],
+   "script": "viewer/src/booking/libcal.ts",
+   "licence": null,
+   "fetched": "live"
+  },
+  {
+   "name": "Schulich School of Engineering booking system (Springshare LibCal)",
+   "url": "https://schulich.libcal.com",
+   "gives": [
+    "Engineering's study and meeting rooms and their free times"
    ],
    "script": "viewer/src/booking/libcal.ts",
    "licence": null,

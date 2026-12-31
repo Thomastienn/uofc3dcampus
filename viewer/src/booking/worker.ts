@@ -79,7 +79,7 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
       // known groups and the library's bookable week only (a day of slack each side), so the cache keys stay few
       if (!KNOWN.has(`${lid}/${gid}`) || !DATE.test(start) || !DATE.test(end) || !(days > 0 && days <= 8)
         || start < addDays(today, -1) || start > addDays(today, 7)) return json({ error: "bad query" }, 400);
-      return minute(await cached(`${lid}/${gid}/${start}/${end}`, async () => JSON.stringify({ slots: await grid(+lid, +gid, start, end, fetcher) })));
+      return minute(await cached(`${lid}/${gid}/${start}/${end}`, async () => JSON.stringify({ slots: await grid(+lid, +gid, start, end, fetcher, KNOWN.get(`${lid}/${gid}`)!.site) })));
     }
     if (url.pathname === "/api/occupancy" && req.method === "GET") {
       const body = await cached("occupancy", async () => JSON.stringify(await fetchOccupancy(fetcher))).catch(() => null);
@@ -111,6 +111,7 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
       if (typeof r === "string") return json({ error: r }, 400);
       const group = KNOWN.get(`${r.lid}/${r.gid}`);
       if (!group) return json({ error: "Pick a room and a time." }, 400);
+      if (group.site || group.form?.redirect) return json({ error: "This room asks you to sign in. Book it on its own page." }, 400);
       const answers = readAnswers(group.form?.questions ?? [], sent.answers);
       if (!answers) return json({ error: "Answer the library's questions for this room." }, 400);
       const out = await book({ ...r, answers }, fetcher);

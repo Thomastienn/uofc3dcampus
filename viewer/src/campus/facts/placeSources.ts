@@ -82,7 +82,7 @@ function bookingRows(d: Bookable | null, f?: string, label?: string): Maybe[] {
   const room = d && f && label && roomAt(d, f, label);
   if (!room) return [];
   const items = itemsIn(d, room), group = items.map((i) => d.groups[i.gid]).find((g) => g?.page);
-  const library = { source: "University of Calgary Library bookings", url: group?.page ?? d.source };
+  const library = { source: group?.site ? "Schulich School of Engineering bookings" : "University of Calgary Library bookings", url: group?.page ?? d.source };
   return [
     { what: "Free times", kind: "fact", date: "read live", ...library },
     group?.locked && { what: "Number for a locked room", kind: "fact", date: readOn(group.locked.read), ...library },

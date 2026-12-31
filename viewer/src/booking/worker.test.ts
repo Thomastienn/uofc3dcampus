@@ -179,3 +179,11 @@ test("book: a question we have not read stops the booking and points to the libr
   assert.equal((await handle(post(BOOK), fetcher)).status, 502);
   assert.ok(!calls.some((c) => c.path === "/ajax/space/book"));
 });
+
+test("engineering's rooms: free times come from its own site, and a booking is refused before it is asked", async () => {
+  const E = (library.groups as LibGroup[]).find((g) => g.site)!, hosts: string[] = [];
+  const fetcher = (async (url: string) => (hosts.push(new URL(url).origin), Response.json({ slots: [SLOT] }))) as unknown as typeof fetch;
+  assert.equal((await gridAt(`lid=${E.lid}&gid=${E.gid}&start=2026-12-14&end=2026-12-15`, fetcher)).status, 200);
+  assert.equal((await handle(post({ ...BOOK, lid: E.lid, gid: E.gid }), fetcher)).status, 400);
+  assert.deepEqual(hosts, [E.site]);
+});

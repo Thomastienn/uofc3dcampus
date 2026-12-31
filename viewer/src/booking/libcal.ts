@@ -24,14 +24,14 @@ export class LibraryError extends Error {}
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 
 /** One visitor's session with LibCal: carries its cookies by hand, as a Worker's fetch keeps none. */
-export function session(fetcher: typeof fetch = fetch) {
+export function session(fetcher: typeof fetch = fetch, site = LIBCAL) {
   const jar = new Map<string, string>();
   return async (path: string, body?: URLSearchParams): Promise<string> => {
-    const res = await fetcher(LIBCAL + path, {
+    const res = await fetcher(site + path, {
       method: body ? "POST" : "GET",
       body,
       // LibCal answers 403 without a Referer
-      headers: { "User-Agent": "Mozilla/5.0", Referer: LIBCAL + "/reserve/workrooms", "X-Requested-With": "XMLHttpRequest", Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; ") },
+      headers: { "User-Agent": "Mozilla/5.0", Referer: site + "/reserve/workrooms", "X-Requested-With": "XMLHttpRequest", Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; ") },
       redirect: "manual",
     });
     for (const c of res.headers.getSetCookie?.() ?? []) {
@@ -55,8 +55,8 @@ async function rawGrid(get: ReturnType<typeof session>, lid: number, gid: number
 }
 
 /** Every slot of a group between two dates (YYYY-MM-DD, end exclusive). Booked and on-hold slots are not free. */
-export async function grid(lid: number, gid: number, start: string, end: string, fetcher?: typeof fetch): Promise<Slot[]> {
-  const slots = await rawGrid(session(fetcher), lid, gid, start, end);
+export async function grid(lid: number, gid: number, start: string, end: string, fetcher?: typeof fetch, site?: string): Promise<Slot[]> {
+  const slots = await rawGrid(session(fetcher, site), lid, gid, start, end);
   return slots.map((s) => ({ eid: s.itemId, start: s.start, end: s.end, free: !s.className }));
 }
 
