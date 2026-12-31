@@ -8,6 +8,7 @@ import type { Browse } from "../courses/degrees/ProgramsPanel";
 import { readTime, type Time } from "../courses/pulse/live.ts";
 import { KINDS as DATES, type Kind as DateKind } from "../dates/list.ts";
 import { groupDates, joinFeeds, loadEvents, onDate, type Listed } from "../events/events.ts";
+import type { EventsAt } from "../events/EventsPanel";
 import { sceneDate } from "../life/clock.ts";
 import type { StaffAt } from "../staff/DirectoryPanel";
 import { loadStaff, personId, type Person } from "../staff/staff.ts";
@@ -15,7 +16,7 @@ import { ui } from "../ui/store.ts";
 import type { CardLink, ListName } from "./cardLink.ts";
 
 /** A list as App holds it. programs' from: the courses it was opened in. award: the one open in the awards. */
-export type Listing = { kind: DateKind | null } | { club: string; kind?: string } | { programs: Browse; from?: CoursesAt } | { awards: string; picked?: Picked; award?: Award } | { courses: CoursesAt } | { staff: StaffAt } | { book: string } | "mine" | "work" | "notices" | "events" | "notes";
+export type Listing = { kind: DateKind | null } | { club: string; kind?: string } | { programs: Browse; from?: CoursesAt } | { awards: string; picked?: Picked; award?: Award } | { courses: CoursesAt } | { staff: StaffAt } | { book: string } | { events: EventsAt } | "mine" | "work" | "notices" | "notes";
 /** What a card says of a link that opens nothing. */
 export interface Miss { title: string; sub: string }
 /** One of these. */
@@ -31,7 +32,7 @@ const LISTED: Record<ListName, (q: string, kind?: string) => Opened> = {
   clubs: (club, kind) => ({ list: { club, kind } }), // the panel knows the categories, once its file is in
   courses: (q) => ({ list: { courses: { q } } }),
   dates: (_, kind) => ({ list: { kind: DATES.find((k) => k.id === kind)?.id ?? null } }),
-  events: () => ({ list: "events" }),
+  events: () => ({ list: { events: {} } }),
   notes: () => ({ list: "notes" }),
   notices: () => ({ list: "notices" }),
   programs: (q, kind) => ({ list: { programs: { q, kind: PROGRAMS.find((k) => k.id === kind)?.id ?? null } } }),

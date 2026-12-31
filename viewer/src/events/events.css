@@ -1,0 +1,37 @@
+/* What's on (EventsPanel.tsx). The left of a row is as wide as "until 16:00" */
+.event-when {
+  flex: none;
+  width: 5.25em;
+  font-size: var(--font-size-sm);
+}
+.event-when[data-now] > :first-child {
+  color: var(--color-text-success);
+}
+/* the date of the row above: not drawn again, still said by the row's name */
+.event-when[data-again] {
+  opacity: 0;
+}
+/* what it gives stands at the row's end, or under its place where the name would have too little room beside it */
+.event-what {
+  flex: 1;
+  min-width: 0;
+  row-gap: var(--spacing-1);
+}
+.event-what > :first-child {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+/* phones: the strip stays under the finger whichever day is picked. Low, the sheet ends the same way below it; raised, it is as tall as it gets */
+.event-top {
+  position: relative;
+}
+.event-low {
+  position: absolute;
+  top: 100%;
+  height: 21dvh;
+}
+@media (max-width: 640px) {
+  .event-list {
+    min-height: calc(92dvh - 2.625rem);
+  }
+}

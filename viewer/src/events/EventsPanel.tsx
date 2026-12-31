@@ -1,17 +1,19 @@
-// What's on, opened from the Events button: today's events, then the week's and every later one, a tap opening the event's card. While it is open the soonest ones
-// are pinned on the map (notes/marks.ts); closed, the map has none.
+// What's on, opened from the Events button: the next seven days as bars, then their events day by day and every later one, a tap opening the event's card. While it is
+// open the soonest of those listed are pinned on the map (notes/marks.ts); closed, the map has none.
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Pizza } from "lucide-react";
+import { Check, Pizza } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
 import { readOn } from "../campus/facts/sources";
+import { DayStrip } from "../dates/DayStrip";
 import { Header, size } from "../ui/Header";
 import { clock, readWeek } from "./around";
 import { Perks } from "./EventHits";
@@ -19,14 +21,41 @@ import { dayOf, PERKS, placeText, type Listed } from "./events";
 import { FEEDS } from "./feeds";
 import { pinsOf } from "./locate";
 import { soon } from "./soon";
-import { rowTime, withPerk, type Week } from "./week";
+import { count, dateOf, heading, LATER, partsOf, when, withPerk, type Week } from "./week";
+import "./events.css";
 
 /** Later events shown at first and added by each tap on Show more. */
 const ROWS = 30;
+/** Events that fill a day's bar where no day has more, so that a lone one never looks like a full day. */
+const FULL = 5;
+/** What App holds of the list, so it is the same after an event's card. day: the one picked, or "Later". food: only those with free food. */
+export interface EventsAt { day?: string | null; food?: boolean }
 
-export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; onClose: () => void; onOpen: (e: Listed) => void }) {
-  const [all, setWeek] = useState<Week | "failed" | null>(null), [more, setMore] = useState(ROWS), [food, setFood] = useState(false), now = clock();
+/** name: its part's. above: the event before it there. A later event has its date at the left, seen once a day, and its time before its place. */
+function EventRow({ e, name, above, now, onOpen }: { e: Listed; name: string; above?: Listed; now: number; onOpen: () => void }) {
+  const isLater = name === LATER, time = when(e, now, isLater ? undefined : name), [top, under] = isLater ? dateOf(e, now) : time;
+  return (
+    <ListItem onClick={onOpen} label={
+      <HStack gap={3}>
+        <VStack gap={0} className="event-when" data-now={top === "Now" || undefined} data-again={(isLater && above && dayOf(above.start) === dayOf(e.start)) || undefined}>
+          <Text weight="semibold" hasTabularNumbers>{top}</Text>
+          {under && <Text type="supporting" hasTabularNumbers>{under}</Text>}
+        </VStack>
+        <HStack gap={3} wrap="wrap" className="event-what">
+          <VStack gap={0}><Text maxLines={2}>{e.title}</Text><Text type="supporting">{`${isLater ? `${time.join(" ")} · ` : ""}${placeText(e)}`}</Text></VStack>
+          <Perks of={e.perks} />
+        </HStack>
+      </HStack>
+    } />
+  );
+}
+
+export function EventsPanel({ at: { day = null, food = false }, onAt, allFound, onClose, onOpen }: { at: EventsAt; onAt: (a: EventsAt) => void; allFound: boolean; onClose: () => void; onOpen: (e: Listed) => void }) {
+  const [all, setWeek] = useState<Week | "failed" | null>(null), [more, setMore] = useState(ROWS), now = clock();
   const fed = useMemo(() => (all && all !== "failed" ? withPerk(all, "food", clock()) : null), [all]), week = food ? fed : all;
+  const parts = week && week !== "failed" ? partsOf(week) : [];
+  // the filter may leave the day picked with none
+  const picked = parts.some(([name]) => name === day) ? day : null, shown = parts.filter(([name]) => !picked || name === picked);
   useEffect(() => {
     let on = true;
     void readWeek().then((w) => on && setWeek(w ?? "failed"));
@@ -34,27 +63,27 @@ export function EventsPanel({ allFound, onClose, onOpen }: { allFound: boolean; 
   }, []);
   useEffect(() => {
     // rooms are found once search has them all
-    if (week && week !== "failed" && allFound) soon.set({ pins: pinsOf(week.today.length || week.week.length ? [...week.today, ...week.week] : week.later, onOpen) });
-  }, [week, allFound]);
+    if (week && week !== "failed" && allFound) soon.set({ pins: pinsOf(picked ? shown[0][1] : week.days.some(([, es]) => es.length) ? week.days.flatMap(([, es]) => es) : week.later, onOpen) });
+  }, [week, picked, allFound]);
   useEffect(() => () => soon.set({ pins: null }), []);
-  const parts: [string, Listed[]][] = week && week !== "failed" ? [["Today", week.today], ["In the next 7 days", week.week], ["Later", week.later], ["Running for a while", week.running]] : [];
-  const shown = parts.filter(([, es]) => es.length);
   return (
-    <VStack gap={4}>
-      <Header title="What’s on" share={cardQuery({ card: "list", id: "events" })} onClose={onClose} />
-      {fed && Object.values(fed).some((es) => es.length) && <HStack><ToggleButton size={size} label={PERKS.food} icon={<Pizza size={18} />} isPressed={food} onPressedChange={(on) => (setFood(on), setMore(ROWS))} /></HStack>}
+    <VStack gap={4} className={shown.length ? "event-list" : undefined}>
+      <VStack gap={3} data-peek className="event-top">
+        <Header title="What’s on" share={cardQuery({ card: "list", id: "events" })} onClose={onClose} />
+        {week && week !== "failed" && shown.length > 0 && <DayStrip days={week.days.map(([day, es]) => ({ day, n: es.length }))} later={{ name: LATER, n: week.later.length }} say={count} full={FULL} hue="pink"
+          picked={picked} onPick={(name) => (onAt({ day: name === picked ? null : name, food }), setMore(ROWS))} />}
+        {fed && partsOf(fed).length > 0 && <HStack><ToggleButton size={size} className="ui-filter" label={PERKS.food} icon={<Pizza size={16} />} pressedIcon={<Check size={16} />} isPressed={food} onPressedChange={(on) => (onAt({ day, food: on }), setMore(ROWS))} /></HStack>}
+        {shown.length > 0 && <span className="event-low" data-peek="open" />}
+      </VStack>
       {!week ? <Text color="secondary" data-peek="open">Loading…</Text>
         : !shown.length ? <Text color="secondary" data-peek="open">{week === "failed" ? "Events could not be loaded. Try again later." : "Nothing is listed yet."}</Text>
-        : shown.map(([title, es], i) => (
-          <VStack gap={1} key={title}>
-            <Heading level={3}>{title}</Heading>
+        : shown.map(([name, es]) => (
+          <VStack gap={2} key={name}>
+            <HStack gap={2} vAlign="center"><StackItem size="fill"><Heading level={3}>{heading(name, now)}</Heading></StackItem>{picked && <Text color="secondary" hasTabularNumbers>{count(es.length)}</Text>}</HStack>
             <List density="compact" edge="flush">
-              {es.slice(0, title === "Later" ? more : undefined).map((e, j) => (
-                <ListItem key={`${e.feed}/${e.start}/${e.title}/${e.place}`} data-peek={i === 0 && j === Math.min(2, es.length - 1) ? "open" : undefined} label={e.title}
-                  description={`${rowTime(e, now)} · ${placeText(e)}`} endContent={<Perks of={e.perks} />} onClick={() => onOpen(e)} />
-              ))}
+              {es.slice(0, name === LATER ? more : undefined).map((e, i) => <EventRow key={`${e.feed}/${e.start}/${e.title}/${e.place}`} e={e} name={name} above={es[i - 1]} now={now} onOpen={() => onOpen(e)} />)}
             </List>
-            {title === "Later" && es.length > more && <Button size={size} label={`Show more (${es.length - more})`} onClick={() => setMore(more + ROWS)} />}
+            {name === LATER && es.length > more && <Button size={size} label={`Show more (${es.length - more})`} onClick={() => setMore(more + ROWS)} />}
           </VStack>
         ))}
       <VStack gap={1}>

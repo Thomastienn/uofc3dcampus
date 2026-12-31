@@ -136,7 +136,7 @@ export function App() {
   const onNumbers = (at: true | "teaching" = true) => (setCourse(null), setPicked(null), setPerson(null), setPulse(false), setDegree(null), setDates(null), setDirTo(null), setNumbers(at));
   const onList = (l: typeof listing) => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates(l));
   /** What's on, from its button among the map's controls or from search. */
-  const onEvents = () => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates("events"));
+  const onEvents = () => (setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setPulse(false), setDirTo(null), setDates({ events: {} }));
   const onPulse = () => (osm.close(), setCourse(null), setDegree(null), setNumbers(false), setPicked(null), setPerson(null), setDates(null), setPulse(true));
   /** A spot tapped with the OpenStreetMap layer on (osm/layer.ts): what OSM has there shows over whatever is open, until that changes. */
   const mapped = useSyncExternalStore(osm.subscribe, osm.get), spot = mapped.data && mapped.pick;
@@ -202,10 +202,10 @@ export function App() {
     : degree ? <DegreePanel key={degree.program.code} open={degree} onOpen={setDegree} onClose={() => setDegree(null)} onCourse={setCourse} />
     : event ? <EventPanel event={event} allFound={s.allFound} onClose={() => setPicked(null)} onOpen={setPicked} onDirections={s.route ? undefined : setDirTo} />
     : dates === "notices" ? <NoticesPanel onClose={() => setDates(null)} />
-    : dates === "events" ? <EventsPanel allFound={s.allFound} onClose={() => setDates(null)} onOpen={setPicked} />
     : dates === "notes" ? <NotesPanel allFound={s.allFound} onClose={() => setDates(null)} />
     : dates === "mine" ? <ClassesPanel allFound={s.allFound} onClose={() => setDates(null)} onCourse={setCourse} onDirections={s.route ? undefined : setDirTo} />
     : dates === "work" ? <WorkPanel onClose={() => setDates(null)} />
+    : dates && "events" in dates ? <EventsPanel at={dates.events} onAt={(events) => setDates({ events })} allFound={s.allFound} onClose={() => setDates(null)} onOpen={setPicked} />
     : dates && "book" in dates ? <BookPanel find={dates.book} onFind={(book) => setDates({ book })} onClose={() => setDates(null)} />
     : dates && "courses" in dates ? <CoursesPanel at={dates.courses} onAt={(courses) => setDates({ courses })} onCourse={setCourse} onPrograms={(from) => setDates({ programs: { kind: null }, from })} onClose={() => setDates(null)} />
     : dates && "staff" in dates ? <DirectoryPanel at={dates.staff} onAt={(staff) => setDates({ staff })} onPerson={setPerson} onClose={() => setDates(null)} />
