@@ -185,6 +185,7 @@ toy-low-sun ?shot&quality=high&off=labels&time=20:15&date=07-15&weather=20#cam=-
 toy-campus ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=60,0,330,25,20 the same: thin crowns, black on one side
 pool ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-61,73,16,8,200 the campus pool was a flat white shape: dark water that mirrors the sky in its ripples
 pool-above ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-66,73,60,35,20 the same from above: dark, no white
+winter-low ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=0,-250,420,35,200 snow and roofs beside walls were black as soot, and roads lilac: white snow up to the walls, grey roads
 snow-near ?shot&quality=high&off=labels&time=13:00&date=01-15&weather=-10,snow#cam=-90,90,14,30,60 snow was one blank white sheet, then had a faint square grid close up: lumps and grain that do not repeat
 snow-above ?shot&quality=high&off=labels&time=13:00&date=01-15#cam=-50,30,140,30,60 the same from above: trees cast blue shadows, walked paths are darker, ice shows in patches
 spruces ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-90,60,130,35,60 blue spruces looked frosted in July and turned purple beside a road: dark blue-green, about as bright as the other trees

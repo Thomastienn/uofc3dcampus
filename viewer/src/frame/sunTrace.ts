@@ -15,7 +15,7 @@ const CRISP = 3, TAPS = 16;
 
 const DECL = `uniform highp sampler2D tRest; // the depth of all but what moves about
 uniform vec3 sunView, sunUp, sunSpot; // toward the sun and straight up; its place on screen and how strong its shafts are
-uniform float sunShade, sunHigh; // how dark its shadows are; the sine of its height
+uniform float sunShade, sunHigh, sunToSky; // how much of the sun its shadows take; the sine of its height; its light over the sky's
 /** A blade of grass near the eye, z from it: the occlusion's depth leaves it out, and has the ground close behind. It takes no shadow
  *  here: as thick as a wall to the ray, blades made each other dark specks on the lawn. */
 bool sunGrass(vec2 at, float d, float z) {
@@ -24,22 +24,26 @@ bool sunGrass(vec2 at, float d, float z) {
   vec3 over = getViewPosition(at, d) - getViewPosition(at, ground);
   return ground < 0.9995 * d && over.z < 2.5 && abs(dot(over, sunUp)) < 0.3;
 }
-/** The sun's ray from this pixel, over the picture pixel by pixel. Depth runs straight along it, as reversed depth does on screen. */
+/** How much darker the sun's shadow makes this pixel: a ray to it, over the picture pixel by pixel. Depth runs straight along it, as reversed depth does on screen. */
 float sunBlocked(vec2 at) {
   float d0 = textureLod(tRest, at, 0.0).r;
   // a wall turned from the sun has none to lose, and one it only grazes shows blots; the ground, however low the sun, takes its shadows.
   // Leaves, which the occlusion's depth leaves out, are lit from any side and through
   float lit = 0.6;
   bool level = false;
+  vec2 light = vec2(0.6 * sunToSky, 0.6); // what it gets of the sun and of the sky
   if (getDepth(at) == d0) {
     vec3 n = computeNormalFromDepth(at);
     lit = smoothstep(0.25, 0.55, dot(n, sunView) / max(sunHigh, 0.1));
-    level = dot(n, sunUp) > 0.7;
+    float up = 0.5 + 0.5 * dot(n, sunUp);
+    level = up > 0.85;
+    light = vec2(max(dot(n, sunView), 0.0) * sunToSky, up * up); // as life/light/grade.ts lights it: a low sun gives flat ground less than the sky does
   }
   vec3 p = getViewPosition(at, d0);
   if (sunGrass(at, d0, p.z)) return 0.0;
   // on the ground what is lower than this throws none: the edge of one paving on the next is a line there, grass along it a row of specks
   float low = 0.25 * max(1.0, -p.z / 40.0);
+  lit *= light.x / max(light.x + light.y, 1e-3);
   lit *= 1.0 - smoothstep(600.0, 1600.0, -p.z); // land seen edge on, far off, would shade itself
   if (lit <= 0.0) return 0.0;
   vec4 c = cameraProjectionMatrix * vec4(p - sunView * p.z * 0.5, 1.0);
@@ -81,7 +85,7 @@ float sunShafts(vec2 at, float jitter) {
 
 /** Has the occlusion material write the sun's shadow in green and one less its shafts in blue. Returns what to call before it draws. */
 export function sunTrace(m: THREE.ShaderMaterial) {
-  const uniforms = { tRest: { value: null as THREE.Texture | null }, sunView: { value: new THREE.Vector3() }, sunUp: { value: new THREE.Vector3() }, sunSpot: { value: new THREE.Vector3() }, sunShade: { value: 0 }, sunHigh: { value: 1 } };
+  const uniforms = { tRest: { value: null as THREE.Texture | null }, sunView: { value: new THREE.Vector3() }, sunUp: { value: new THREE.Vector3() }, sunSpot: { value: new THREE.Vector3() }, sunShade: { value: 0 }, sunHigh: { value: 1 }, sunToSky: { value: 1 } };
   Object.assign(m.uniforms, uniforms);
   // the occlusion skips what it takes for sky, which leaves and bare trunks before the sky are to it: the sun does not
   m.fragmentShader = m.fragmentShader.replace("void main() {", `${DECL}\nvoid main() {
@@ -95,6 +99,7 @@ export function sunTrace(m: THREE.ShaderMaterial) {
   return (rest: THREE.Texture, camera: THREE.Camera, outdoors: boolean) => {
     uniforms.tRest.value = rest;
     uniforms.sunShade.value = outdoors ? grade.cfSunShade.value : 0;
+    uniforms.sunToSky.value = grade.cfSunToSky.value;
     uniforms.sunHigh.value = grade.cfSunFrom.value.y;
     uniforms.sunView.value.copy(grade.cfSunFrom.value).transformDirection(camera.matrixWorldInverse);
     uniforms.sunUp.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);

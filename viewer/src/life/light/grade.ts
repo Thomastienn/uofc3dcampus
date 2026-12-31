@@ -10,7 +10,7 @@ import { fragDecl } from "../glsl.ts";
 import { lookDate, onSurface, patch } from "../hooks.ts";
 import { film } from "./film.ts";
 import { glass, glassU, PANE } from "./glass.ts";
-import { CLEAR, greyed } from "./overcast.ts";
+import { bright, CLEAR, greyed } from "./overcast.ts";
 import { sunSky } from "./sunSky.ts";
 import { mirrorU } from "./windows/mirror.ts";
 
@@ -22,8 +22,8 @@ const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
 
 const on = satUniforms.cfSatFilm;
 export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() }, cfMist: { value: 0 }, cfSunAt: { value: new THREE.Vector3(0, 1, 0) },
-  // for frame/sunTrace.ts: where the shadows come from, how dark the sun's own are, and how strong its shafts
-  cfSunFrom: { value: new THREE.Vector3(0, 1, 0) }, cfSunShade: { value: 0 }, cfShafts: { value: 0 }, cfDark: { value: 0 },
+  // for frame/sunTrace.ts: where the shadows come from, how much of the sun they take, the sun's light over the sky's, and how strong its shafts
+  cfSunFrom: { value: new THREE.Vector3(0, 1, 0) }, cfSunShade: { value: 0 }, cfSunToSky: { value: 1 }, cfShafts: { value: 0 }, cfDark: { value: 0 },
   cfAir: { value: new THREE.Vector3(1, 1, 1) } }; // the horizon's haze over the app's, for skyDome.ts too
 
 /** Haze under a high sun is blue and darker than the clouds: near white, the far land ends in a bank of fog. As the screen's colours, which three mixes fog in. */
@@ -109,7 +109,8 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
   on.value = 1;
   u.cfSunFrom.value.set(from.x, from.y, from.z);
-  u.cfSunShade.value = 0.6 * Math.min(1, Math.max(0, e / 5)) * (1 - o.grey);
+  u.cfSunShade.value = 0.85 * Math.min(1, Math.max(0, e / 5));
+  u.cfSunToSky.value = bright(sunE) / bright(skyE);
   u.cfDark.value = Math.min(1, Math.max(0, (-2 - e) / 6));
   u.cfShafts.value = (0.35 + 0.35 * low) * Math.min(1, Math.max(0, (38 - e) / 14)) *Math.min(1, Math.max(0, (e + 1) / 3)) * (1 - o.grey);
   u.cfMist.value = 0.75 * low * Math.min(1, Math.max(0, (e + 1) / 4)) * (1 - o.grey);
