@@ -86,7 +86,7 @@ export function ShownPanel({ shown: { q, spots, guess, open, best }, onReturn }:
         </HStack>}
         {day && <FullNote />}
       </VStack>
-      {(!groups || best) && <List density="compact">{listed.slice(0, groups ? BEST : more).map((x, i) => row(x, i))}</List>}
+      {(!groups || best) && <List density="compact" edge="flush">{listed.slice(0, groups ? BEST : more).map((x, i) => row(x, i))}</List>}
       {groups && best && <Text type="supporting" color="secondary">All by building</Text>}
       {groups && <VStack gap={0}>{groups.slice(0, more).map(building)}</VStack>}
       {!listed.length && <Text color="secondary" data-peek="open">{`None is ${word.toLowerCase()} now.`}</Text>}

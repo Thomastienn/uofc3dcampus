@@ -34,13 +34,13 @@ const ACTS = 5;
 
 /** onBack: picked while a route is on, so Directions keeps the route's start. onReturn: to the card it was opened from. */
 export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAdd, onBack, onReturn }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onSheet?: () => void; onAdd?: () => void; onBack?: () => void; onReturn?: () => void }) {
-  const { canExplore, campus, drone, credits, graphics } = ui.get(), kind = "kind" in place ? place.kind : "room";
+  const { canExplore, campus, drone, credits, graphics, gps } = ui.get(), kind = "kind" in place ? place.kind : "room";
   const read = "kind" in place && credits.find((c) => c.what === place.credit)?.read;
   const tip = "kind" in place ? place.tip : undefined, heard = tip?.heard && credits.find((c) => c.what === tip.source)?.source;
   const lot = "kind" in place && kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   const photos = useFacts("kind" in place ? null : place)?.classroom?.url;
-  // no distance: search measured it, often from the map's middle. A loop's is its own length
-  const line = kind === "loop" ? spotSub(place) : cutAway(spotSub(place)).sub;
+  // how far it is only from the user's own position: search often measures from the map's middle. A loop's is its own length
+  const { sub: said, away, from } = cutAway(spotSub(place)), line = kind === "loop" ? spotSub(place) : [said, gps.fixed && !from && away].filter(Boolean).join(" · ");
   // a locker bank is named by where it is: "Lockers (Mathematical Sciences, main floor)"
   const [title, sub = lot?.kinds.length ? "Parking" : line] = (kind === "locker" && /^(.+?) \((.+)\)$/.exec(spotName(place))?.slice(1)) || [spotName(place)];
   const service = "kind" in place ? place.service : undefined, rent = useRent(place), asked = useAsked(place), density = size === "lg" ? "spacious" : "balanced";

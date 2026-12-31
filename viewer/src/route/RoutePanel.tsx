@@ -117,7 +117,7 @@ function Alternatives({ s }: { s: UIState }) {
   };
   return (
     <Fold {...planFold("alts")} icon={Route} title="Other routes" hint={[...new Set(r.alts.map((a) => minutes(a.meters, s.pace, a.seconds)))].sort((a, b) => a - b).map((m) => `${m} min`).join(", ")}>
-      <List density="compact">
+      <List density="compact" edge="flush">
         {r.alts.map((a) => {
           const label = a.kind === "best" ? PRESETS.find((p) => p.id === presetOf(s.prefs, s.outdoorMode))?.label ?? "Your options"
             : a.kind === "card" ? throughSay(a.through) : ALTERNATIVES.find((x) => x.id === a.kind)?.label ?? "Other way";
@@ -138,7 +138,7 @@ function Stops({ r }: { r: NonNullable<UIState["route"]> }) {
   return (
     <Fold {...planFold("stops")} icon={MapPin} title={`${r.stops.length} stops`} hint={fit(`${r.stops.length} stops`, r.stops.map(spotName))}>
       <VStack gap={2} paddingBlock={2}>
-        <List density="compact">
+        <List density="compact" edge="flush">
           {r.stops.map((x, k) => (
             <ListItem key={`${k} ${spotName(x)}`} label={spotName(x)} startContent={<Text color="secondary" hasTabularNumbers>{k + 1}</Text>}
               endContent={

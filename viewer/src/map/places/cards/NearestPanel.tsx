@@ -103,7 +103,7 @@ export function NearestPanel({ s, near, onNear, asking, onAsk, onClose, onPick }
       {!walks ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Finding the shortest walks…</Text></HStack>
         : !walks.length ? <Text>{any ? `No ${kind.one} has a walking route from here on your route options.` : `No ${kind.one} is in the map data.`}</Text>
         : (
-          <List density="compact">
+          <List density="compact" edge="flush">
             {walks.map(({ place, walk }) => {
               const there = eta(clock, walk, s.pace), open = openAt(place, there, inside), on = onNow(rec, dropInPlace(place), there);
               return <SpotItem key={spotKey(place)} r={place} listed onPick={() => onPick(walk.start, walk.end)} first={on || undefined} open={on && open.state !== "closed" ? undefined : open} at={there}
@@ -137,13 +137,13 @@ function StartPicker({ onPick }: { onPick: (from: Spot | BuildingRef) => void })
   const mine = useMyLocation(onPick), { here, asked } = mine;
   return (
     <VStack gap={3}>
-      {!q.trim() && (here && !asked ? <List density="compact"><SpotItem r={here} onPick={() => onPick(here)} /></List> : <LocateButton {...mine} />)}
+      {!q.trim() && (here && !asked ? <List density="compact" edge="flush"><SpotItem r={here} onPick={() => onPick(here)} /></List> : <LocateButton {...mine} />)}
       <TextInput size={size} width="100%" label="Where are you?" isLabelHidden type="search" startIcon="search" hasClear hasAutoFocus={!touch}
         placeholder="Or the room number on the nearest door" value={q} onChange={(v) => (setQ(v), mine.callOff())} />
       {!!q.trim() && (
         <VStack isScrollable className="ui-results">
           {dq === q && !hits.length ? <Text color="secondary">Nothing matches “{q}”.</Text>
-            : <List density="compact">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => onPick(h)} />)}</List>}
+            : <List density="compact" edge="flush">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => onPick(h)} />)}</List>}
         </VStack>
       )}
     </VStack>

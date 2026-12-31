@@ -46,7 +46,7 @@ export function AddClasses({ today, onAdded }: { today: string; onAdded: (say: s
   const status = (of: "file" | "text") => (say?.of === of ? { type: "warning" as const, message: say.message } : undefined);
   return (
     <VStack gap={3}>
-      <List density="compact">
+      <List density="compact" edge="flush">
         <ListItem label="Sign in to My UCalgary" startContent={<Disc icon={LogIn} hue="blue" />} endContent={<ExternalLink size={16} aria-hidden />} href="https://my.ucalgary.ca/" target="_blank" rel="noopener noreferrer" />
         <ListItem label="Click Download Calendar" startContent={<Disc icon={CalendarArrowDown} hue="blue" />} description={<Text type="supporting" color="secondary">On Home, pick your term. It is under Enrolled Courses.</Text>} />
       </List>

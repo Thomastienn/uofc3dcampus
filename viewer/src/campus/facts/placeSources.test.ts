@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PoiRef, RoomRef } from "../../ui/store.ts";
 import type { Facts } from "./facts.ts";
-import { placeSources, type Known } from "./placeSources.ts";
+import { OSM, placeSources, type Known } from "./placeSources.ts";
 
 const credit = (what: string, read?: string) => ({ what, source: `${what} list`, url: "https://example.org", read });
 const known = (o: Partial<Known> = {}): Known => ({
@@ -31,7 +31,7 @@ test("a water point's unconfirmed floor is a guess", () =>
 
 test("no source recorded: no row, and a map stop credits OpenStreetMap", () => {
   assert.deepEqual(rows(poi({ kind: "art" }), known()), []);
-  assert.match(placeSources(poi({ kind: "stop" }), known())[0].source, /OpenStreetMap/);
+  for (const p of [poi({ kind: "stop" }), poi({ kind: "art", credit: OSM.what })]) assert.match(placeSources(p, known())[0].source, /OpenStreetMap/);
 });
 
 test("a washroom: named by a source, placed by the nearest point, or named by none", () => {

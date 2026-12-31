@@ -94,9 +94,9 @@ const count = (n: string, one: string) => `${n} ${one}${n === "1" ? "" : "s"}`;
 /** The figures a closed heading answers with, by key, the most telling first: the first that a place has stands for its topics' names. */
 const QUOTES: Record<string, Record<string, (value: string) => string>> = {
   "Rooms and classes": { "classroom-seats": (n) => count(n, "seat"), "study-places": (n) => count(n, "study place"), "floor-space": (n) => `${n} m²`, "nearest-washroom": (at) => `Washroom: ${at.split(",")[0]}` },
-  "People and research": { students: (n) => `${n} students, all sites`, units: offices },
+  "People and research": { students: (n) => `${n} students`, units: offices },
   "Access and safety": { "step-free": (n) => `${n}% step-free`, "assembly-point": () => "Where to gather" },
-  "Past and planned": { built: (when) => `Built ${when.split(";")[0].match(/\d{4}/g)?.at(-1) ?? when}`, permits: (n) => `${count(n, "permit")} since 1999` },
+  "Past and planned": { built: (when) => `Built ${when.split(";")[0].match(/\d{4}/g)?.at(-1) ?? when}`, permits: (n) => count(n, "permit") },
   "Energy and nature": { species: (n) => `${n} species seen`, "energy-per-m2": (n) => `${n} kWh/m² a year` },
 };
 export function quoteOf({ title, parts }: Group): { say: string; guess: boolean } | undefined {

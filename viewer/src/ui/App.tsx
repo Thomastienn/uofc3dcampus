@@ -199,6 +199,8 @@ export function App() {
   };
   /** Closes a card opened from a list or another card, and what is under it; its Back leads there. */
   const leave = () => onList(null);
+  /** The Close of a step from a place's or building's card (directions, parking, its sheet): that card goes too. */
+  const shut = (step: (v: null) => void) => () => { step(null); if (s.place) actions.clearPlace(); else actions.selectBuilding(null); };
   const wanted = spot ? <OsmPanel pick={spot} data={mapped.data!} />
     : person ? <StaffPanel key={person.url + person.name} person={person} teaches={!!course} onBack={course || dates ? () => setPerson(null) : undefined} onClose={leave} />
     : course ? <CoursePanel course={course} onBack={course.from || pulse || degree || dates ? () => setCourse(course.from ?? null) : undefined} onClose={leave} onOpen={setCourse} onPerson={setPerson} />
@@ -222,10 +224,10 @@ export function App() {
     : over ? <PlacePanel place={s.place!} onDirections={() => actions.route(start(over), s.place!)} onAdd={addStop} onBack={actions.clearPlace} onReturn={comeBack} />
     : s.route && edit ? <DirectionsPanel edit={edit} to={s.route.to} onBack={() => setEdit(null)} onStart={editRoute} />
     : s.route ? <RoutePanel s={s} onEdit={setEdit} />
-    : dirTo ? <DirectionsPanel key={redo?.n ?? 0}to={dirTo} again={redo} onBack={() => setDirTo(null)} onStart={(from) => setOff(from, dirTo)} />
+    : dirTo ? <DirectionsPanel key={redo?.n ?? 0} to={dirTo} again={redo} onBack={() => setDirTo(null)} onClose={shut(setDirTo)} onStart={(from) => setOff(from, dirTo)} />
     : near ? <NearestPanel s={s} near={near} onNear={setNear} asking={nearFrom} onAsk={setNearFrom} onClose={() => setNear(null)} onPick={(from, to) => void actions.route(from, to)} />
-    : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onPick={(lot, end) => void actions.route(lot, end)} />
-    : sheet ? <SheetPanel s={s} to={sheet} onBack={() => setSheet(null)} />
+    : parkTo && s.parking ? <WhereToPark to={parkTo} s={s} onBack={() => setParkTo(null)} onClose={shut(setParkTo)} onPick={(lot, end) => void actions.route(lot, end)} />
+    : sheet ? <SheetPanel s={s} to={sheet} onBack={() => setSheet(null)} onClose={shut(setSheet)} />
     : walks.from ? <ReachPanel s={s} r={walks} from={walks.from} />
     : s.place ? <PlacePanel key={spotKey(s.place)} place={s.place} parking={s.parking} onDirections={() => setDirTo(s.place)} onPark={() => setParkTo(s.place)} onSheet={() => setSheet(s.place)} onReturn={comeBack} />
     : s.shown ? <ShownPanel key={s.shown.q} shown={s.shown} onReturn={comeBack} />

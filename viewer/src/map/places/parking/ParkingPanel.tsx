@@ -35,7 +35,7 @@ const SHOWN = 5;
 type Who = "visitor" | "permit";
 
 /** onPick: the lot and where its walk ends (the place, or a building's way in nearest the lot). */
-export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s: UIState; onBack: () => void; onPick: (lot: PoiRef, end: Spot) => void }) {
+export function WhereToPark({ to, s, onBack, onClose, onPick }: { to: Spot | Building; s: UIState; onBack: () => void; onClose: () => void; onPick: (lot: PoiRef, end: Spot) => void }) {
   const p = s.parking!, rates = ratesRow(p);
   const [who, setWho] = useState<Who>(() => (recall(WHO_KEY) === "permit" ? "permit" : "visitor"));
   const [walks, setWalks] = useState<{ place: PoiRef & { lot: Lot; kinds: LotKind[] }; walk: { meters: number; seconds: number; end: Spot } }[] | null>(null);
@@ -53,7 +53,7 @@ export function WhereToPark({ to, s, onBack, onPick }: { to: Spot | Building; s:
   }, [who, to, p, s.prefs, s.pace, open]);
   return (
     <VStack gap={3}>
-      <Header title="Where to park" sub={`For ${"floors" in to ? to.name : `${spotName(to)}${"kind" in to ? "" : `, ${to.bName}`}`}`} back={onBack} />
+      <Header title="Where to park" sub={`For ${"floors" in to ? to.name : `${spotName(to)}${"kind" in to ? "" : `, ${to.bName}`}`}`} back={onBack} onClose={onClose} />
       <SegmentedControl size={size} label="Who is parking" layout="fill" value={who} onChange={(v) => (remember(WHO_KEY, v), setWho(v as Who))}>
         <SegmentedControlItem value="visitor" label="Pay to park" />
         <SegmentedControlItem value="permit" label="I have a permit" />

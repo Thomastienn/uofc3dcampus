@@ -55,7 +55,7 @@ export function OnTheWay({ s, r, onAdded }: { s: UIState; r: NonNullable<UIState
         : got === "failed" ? <Text role="status">Could not look for stops. Check your connection.</Text>
         : !got.found.length ? <Text role="status">{got.any ? `No open ${asked.one} can be reached on this route.` : `No ${asked.one} is in the map data.`}</Text>
         : (
-          <List density="compact">
+          <List density="compact" edge="flush">
             {got.found.map((x) => {
               const at = new Date(got.leave.getTime() + x.there * 60_000);
               return <SpotItem key={spotKey(x.place)} r={x.place} {...rowName(x.place)} listed open={openAt(x.place, at, buildingOf(got.from))} at={at}

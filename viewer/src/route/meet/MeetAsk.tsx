@@ -129,7 +129,7 @@ function PickPlace({ name }: { name: string }) {
       <TextInput size={size} width="100%" label="Where are you, or will you be?" type="search" startIcon="search" hasClear hasAutoFocus placeholder="Building, room or place" value={q} onChange={(v) => (setQ(v), setMiss(false))} />
       {miss && <Text role="status">That place is not on the map yet. Pick another one near you.</Text>}
       {!!norm(q) && (nothingMatches(q, dq, hits.length) ? <Text color="secondary" role="status">No matches. Try a building or a room number.</Text>
-        : <List density="compact">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>)}
+        : <List density="compact" edge="flush">{hits.map((h) => <HitItem key={hitKey(h)} h={h} onPick={() => void pick(h)} />)}</List>)}
     </VStack>
   );
 }

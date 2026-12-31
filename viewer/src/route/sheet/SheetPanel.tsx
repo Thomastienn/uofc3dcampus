@@ -16,7 +16,7 @@ import { actions, isSpot, spotName, type BuildingRef, type Spot, type UIState } 
 import { SheetPage } from "./SheetPage";
 import type { Sheet } from "./ways";
 
-export default function SheetPanel({ s, to, onBack }: { s: UIState; to: Spot | BuildingRef; onBack: () => void }) {
+export default function SheetPanel({ s, to, onBack, onClose }: { s: UIState; to: Spot | BuildingRef; onBack: () => void; onClose: () => void }) {
   const [title, setTitle] = useState(""), [when, setWhen] = useState(""), [stepFree, setStepFree] = useState(s.prefs.stairs === Infinity);
   const [sheet, setSheet] = useState<Sheet | "failed" | null>(null);
   const name = isSpot(to) ? spotName(to) : to.name;
@@ -36,7 +36,7 @@ export default function SheetPanel({ s, to, onBack }: { s: UIState; to: Spot | B
     && <SheetPage to={to} sheet={sheet} title={title.trim()} when={when.trim()} stepFree={stepFree} link={location.origin + location.pathname + query} />;
   return (
     <VStack gap={3}>
-      <Header title="Directions sheet" sub={name} back={onBack} />
+      <Header title="Directions sheet" sub={name} back={onBack} onClose={onClose} />
       <TextInput size={size} width="100%" label="Event" isOptional placeholder="Thesis defence" value={title} onChange={setTitle} />
       <TextInput size={size} width="100%" label="When" isOptional placeholder="Friday, January 15, 2 pm" value={when} onChange={setWhen} />
       <Switch label="Step-free" width="100%" labelPosition="start" labelSpacing="spread" value={stepFree} onChange={setStepFree} />

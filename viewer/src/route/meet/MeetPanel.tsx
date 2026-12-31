@@ -81,7 +81,7 @@ function Live({ m, news }: { m: MeetState; news: News }) {
         {m.lost && <Text role="status">{m.leaving ? "No connection. The others still see where you were, until you are back online." : "No connection. The map shows where everyone was."}</Text>}
         {m.full && <Text role="status">{`This meeting is full: ${MAX_PEOPLE} people share already.`}</Text>}
         {quiet && <Text role="status">{gps.msg}</Text>}
-        {!!people.length && <List density="compact">{people.map(row)}</List>}
+        {!!people.length && <List density="compact" edge="flush">{people.map(row)}</List>}
         {news.watching > +(you === null) && <Text type="supporting" color="secondary">{watchers(news.watching - +(you === null))}</Text>}
         {!!m.msg && <Text role="status">{m.msg}</Text>}
         {wait && <Text color="secondary" role="status">{wait}</Text>}
@@ -95,7 +95,7 @@ function Live({ m, news }: { m: MeetState; news: News }) {
       {(!!m.found.length || !!m.msg) && <SegmentedControl size={size} label="Meet at" layout="fill" value={news.kind} onChange={(k) => (setMore(ROWS), meet.setKind(k as KindId))} isDisabled={!m.sharing}>
         {KINDS.map(({ id, label }) => <SegmentedControlItem key={id} value={id} label={label} />)}
       </SegmentedControl>}
-      {!!others.length && <List density="compact">
+      {!!others.length && <List density="compact" edge="flush">
         {others.slice(0, more).map((x) => {
           const { label = spotName(x.place), sub } = words(x.place);
           return <ListItem key={spotKey(x.place)} label={label} description={<Text type="supporting" color="secondary" maxLines={1}>{sub}</Text>} onClick={m.sharing ? () => meet.pick(placeText(x.place), news.rev, true) : undefined}
