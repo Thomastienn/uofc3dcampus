@@ -1,5 +1,6 @@
 // An OpenStreetMap element in words: what it is, from its tags alone, and a row for every tag. A tag this file does not know
 // still shows, by its raw key. Pure.
+import type { PoiRef } from "../ui/store.ts";
 import type { OsmElement } from "./elements.ts";
 
 type Tags = Record<string, string>;
@@ -49,6 +50,14 @@ export const says = (t: Tags) => {
   const k = telling(t)?.[0] ?? Object.keys(t)[0];
   return `${k}=${t[k]}`;
 };
+const PLACES: [RegExp, PoiRef["kind"]][] = [
+  [/=cafe$/, "cafe"], [/=(fast_food|restaurant|pub|bar|food_court)$/, "food"], [/=vending_machine$/, "vending"], [/=(atm|bank)$/, "atm"], [/=drinking_water$/, "water"],
+  [/=(bench|picnic_table)$/, "bench"], [/bicycle|=cycleway$/, "bike"], [/=parking/, "lot"], [/=bus_stop$/, "stop"], [/^railway=/, "station"], [/=elevator$/, "elevator"],
+  [/^shop=/, "shop"], [/=artwork$|^historic=/, "art"], [/^leisure=(pitch|track|sports_centre|fitness)/, "sport"], [/^emergency=/, "emergency"], [/^entrance=/, "entrance"], [/^door=/, "door"],
+  [/^(natural|landuse|leisure|waterway)=/, "outdoor"],
+];
+/** The kind of the app's own map place that it is, whose icon it takes. */
+export const mapPlace = (t: Tags) => PLACES.find(([is]) => is.test(says(t)))?.[1];
 /** What it is, in plain words: the tags' own claim, nothing added. */
 export function kind(t: Tags): string {
   const [k, say] = telling(t) ?? [], tag = says(t), v = k && t[k];

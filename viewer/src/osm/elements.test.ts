@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { at, campusElements, GROUNDS, hidden, index, shapeOf, type OsmAll, type OsmElement } from "./elements.ts";
-import { brief, kind, osmUrl, rows, title } from "./words.ts";
+import { brief, kind, mapPlace, osmUrl, rows, title } from "./words.ts";
 
 const all: OsmAll = JSON.parse(readFileSync(new URL("../../../data/osm_all.json", import.meta.url), "utf8"));
 const layer = index(campusElements(all));
@@ -83,4 +83,10 @@ test("what it is comes from its tags alone; one that says nothing shows its raw 
     { key: "catmp-RoadID", label: "catmp-RoadID", value: "7" }, { key: "website", label: "Website", value: "https://a.ca/", href: "https://a.ca/" }]);
   assert.equal(brief({ osm: "r1", edited: "", v: 1, tags: { type: "route", route: "bus", name: "Sunridge", ref: "90" } }), "Bus route 90");
   assert.equal(osmUrl("w4814074"), "https://www.openstreetmap.org/way/4814074");
+});
+
+test("an element takes the icon of the app's own place of its kind, the closest one where two would do", () => {
+  const of = (tag: string) => { const [k, v] = tag.split("="); return mapPlace({ [k]: v }); };
+  assert.deepEqual(["amenity=cafe", "amenity=bicycle_parking", "amenity=parking", "highway=cycleway", "highway=bus_stop", "railway=station", "leisure=pitch", "leisure=garden", "historic=memorial", "building=yes"].map(of),
+    ["cafe", "bike", "lot", "bike", "stop", "station", "sport", "outdoor", "art", undefined]);
 });
