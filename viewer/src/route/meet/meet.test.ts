@@ -82,10 +82,11 @@ test("on the real campus graph each one's minutes and way are the router's own f
   for (const m of meetings) for (const [i, w] of m.walks.entries()) {
     const r = route(at(starts[i]), m.place, BEST)!, say = `${starts[i].id} to ${m.place.name}`;
     assert.equal(w.minutes, minutes(r.meters, "normal", r.seconds), say);
-    // of two ways of one price either may be taken, such as past one more node of a straight corridor
-    const way = wayTo(people[i].reach, w.node), { cost, meters } = people[i].reach;
+    // of two ways of one price either may be taken: one may name one more node of a straight corridor
+    const way = wayTo(people[i].reach, w.node), [few, more] = [way, r.nodes].sort((a, b) => a.length - b.length);
     assert.deepEqual([way[0].id, way.at(-1)!.id], [r.nodes[0].id, r.nodes.at(-1)!.id], say);
-    assert.ok(Math.abs(meters[w.node] - r.meters) < 0.01 && Math.abs(long(way) - long(r.nodes)) < 0.05, `${say}: ${long(way)} m, not ${long(r.nodes)} m, at the price ${cost[w.node]}`);
+    assert.deepEqual(few.filter((n) => !more.includes(n)).map((n) => n.id), [], say);
+    assert.ok(Math.abs(long(way) - long(r.nodes)) < 0.05, `${say}: ${long(way)} m, not ${long(r.nodes)} m`);
   }
 });
 

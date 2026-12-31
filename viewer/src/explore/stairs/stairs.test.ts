@@ -96,6 +96,10 @@ test("a stair of three flights comes out on a floor as wide as the landing under
   const { ground } = storey([three], "A/2");
   assert.equal(ground(0.7, 2.1, 0), 0); // before the foot of the next stair up
   assert.equal(ground(0, -2.1, 0), null); // over the landing at the other end
+  // a landing as low, but on the way: a short flight, then a long one straight on
+  const straight = well(prop([{ ...run(0, -2, 0, 1.5), n: 5 }, run(0, 1.75, 0, 3.5)], [pad(0, -0.6, 1.3, 1.2, 0)]), "A/1", "A/2", 4);
+  assert.ok(straight.slopes[0].head < 1.5);
+  assert.equal(storey([straight], "A/2").ground(0, -0.6, 0), null);
 });
 
 test("a hole is cut out of a slab and nothing else", () => {
