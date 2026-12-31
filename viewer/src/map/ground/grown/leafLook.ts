@@ -56,7 +56,7 @@ export function leafMaterial(sheet: THREE.Texture) {
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${PHOTO}`)
       .replace("vBloom = bloom;", `vBloom = bloom;\n{ ${INSTANCE}\n  vPhoto = lifePhoto((modelMatrix * lifeI[3]).xz); }`);
     Object.assign(s.uniforms, photoU, grownU, { grownSheet: { value: sheet }, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom });
-    fragDecl(s, DECL, DITHER, LEAF_GLSL,"varying vec3 vPhoto;");
+    fragDecl(s, DECL, DITHER, LEAF_GLSL, "varying vec3 vPhoto;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <shadowmap_pars_fragment>", `#include <shadowmap_pars_fragment>
       #define lifeSnow 0.0 // these have a snow of their own (life/winter/snow.ts whitens whatever faces up)
