@@ -130,12 +130,17 @@ export function BookCard({ d, item, slots, mine, onBooked, from }: { d: Bookable
     setSaid(null);
   }
 
+  /** To the first answer asked for, which may be far above, with its name above it. */
+  function goTo(what: string) {
+    const field = form.current?.querySelector<HTMLElement>(what);
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: "center" });
+  }
+
   async function book() {
-    if (!contact && !edit) return setEditing(true);
+    if (!contact && !edit) return flushSync(() => setEditing(true)), goTo("[autocomplete=given-name]");
     flushSync(() => setChecked(true));
-    const missing = form.current?.querySelector<HTMLElement>("[aria-invalid=true], [data-wrong] button"); // the first may be far above
-    missing?.focus({ preventScroll: true });
-    missing?.scrollIntoView({ block: "center" }); // with its name above it
+    goTo("[aria-invalid=true], [data-wrong] button");
     if (busy || !slot || !end || Object.values(problem).some(Boolean) || asks.some((q) => unmet(q, answers[q.name]))) return;
     const c = { fname: who.fname.trim(), lname: who.lname.trim(), email: who.email.trim() };
     saveContact(c);

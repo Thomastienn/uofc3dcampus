@@ -76,12 +76,12 @@ function Rooms({ d, found, q, its }: { d: Bookable; found: Item[]; q: string; it
       <VStack gap={0}>
         {groups.map(({ id, title, items, same, line }, n) => {
           const isGuess = items.every((i) => i.guess), key = q ? `closed ${id}` : id, count = on(day, items); // open while something is searched, unless closed by hand
-          return <GroupRow key={id} icon={<Disc icon={id ? iconOf(title) : Shapes} hue="green" />} title={title} line={<Text type="supporting" color="secondary">{line}</Text>} end={isRead && (count ? <span className="book-free">{`${count} free`}</span> : "None free")} data-peek={n === Math.min(2, groups.length - 1) ? "open" : undefined}
+          return <GroupRow key={id} icon={<Disc icon={id ? iconOf(title) : Shapes} hue="green" />} title={title} line={<Text type="supporting" color="secondary">{line}</Text>} end={grids && (count ? <span className="book-free">{`${count} free`}</span> : items.every((i) => grids.get(i.gid)) ? "None free" : "Not loaded")} data-peek={n === Math.min(2, groups.length - 1) ? "open" : undefined}
             isOpen={opened.has(key) === (key === id)} onOpenChange={(on) => setOpened((its.opened = toggled(opened, key, on === (key === id))))} note={items.some((i) => i.guess) && <Text type="supporting" color="secondary">{isGuess ? <Guess>Location approximate</Guess> : <><Guess>Dashed</Guess>, location approximate</>}</Text>}
             rows={() => { const span = hoursOn([...new Set(items.map((i) => i.gid))].flatMap((gid) => grids?.get(gid) ?? []), day, now); return <>
               {span && <li aria-hidden className="book-top"><Scale span={span} /></li>}
               {[...items].sort((a, b) => +free.get(b.eid)!.has(day) - +free.get(a.eid)!.has(day)).map((i) => { const kind = d.groups[i.gid]?.name; return <BookRow key={i.eid} i={i} site={d.groups[i.gid]?.site} isPlain count={!same} guess={isGuess ? "none" : "dashes"} day={day} sub={id ? undefined : [kind !== i.name && kind, i.b].filter(Boolean).join(", ")}
-                hours={span && grids?.get(i.gid) && <Hours free={joined(free.get(i.eid)!.get(day) ?? [])} span={span} />} />; })}
+                hours={span && (grids!.get(i.gid) ? <Hours free={joined(free.get(i.eid)!.get(day) ?? [])} span={span} /> : <Text type="supporting" color="secondary">Not loaded</Text>)} />; })}
             </>; }} />;
         })}
       </VStack>
