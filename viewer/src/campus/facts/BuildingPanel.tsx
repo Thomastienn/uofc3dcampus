@@ -6,7 +6,7 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, Building2, DoorOpen, Info, LampDesk, MapPin, Navigation, Printer, SquareParking } from "lucide-react";
+import { Accessibility, Building2, Footprints, Info, LampDesk, MapPin, Navigation, Printer, SquareParking } from "lucide-react";
 import { useMemo } from "react";
 import { ClassesHere, useClasses } from "../../courses/ClassesHere";
 import type { CourseRef } from "../../courses/courses";
@@ -130,7 +130,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
         <Header title={b.name} sub={sub} share={`?${share}`} back={onReturn} onClose={() => actions.selectBuilding(null)} more={[{ label: "Print directions", icon: Printer, onClick: onSheet }]} />
         <ActionRow actions={[
           onDirections && { label: "Directions", icon: Navigation, onClick: onDirections },
-          explore && { label: "Go inside", hint: selected ? `Walk floor ${selected.level} in 3D` : "Walk inside in 3D", icon: DoorOpen, onClick: () => actions.setExplore(true) },
+          explore && { label: "Go inside", hint: selected ? `Walk floor ${selected.level} in 3D` : "Walk inside in 3D", icon: Footprints, onClick: () => actions.setExplore(true) },
           onPark && { label: "Parking", hint: "Find parking", icon: SquareParking, onClick: onPark },
         ]} />
       </VStack>

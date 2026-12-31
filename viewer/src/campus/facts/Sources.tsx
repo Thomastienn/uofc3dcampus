@@ -11,9 +11,9 @@ const KIND = { fact: "Fact", signal: "Signal", guess: "Guess", unknown: "Unknown
 
 export function Sources({ list }: { list: FactSource[] }) {
   if (!list.length) return null;
-  const guesses = list.filter((s) => s.kind === "guess").length;
+  const guesses = list.filter((s) => s.kind === "guess").length, dashed = <span className="ui-guess">{guesses === 1 ? "a guess" : "guesses"}</span>; // the key to every dashed word above it
   return (
-    <Collapsible defaultIsOpen={false} trigger={<Text type="supporting" hasTabularNumbers>{`${list.length} ${list.length === 1 ? "source" : "sources"}${guesses ? `, ${guesses} ${guesses === 1 ? "is a guess" : "are guesses"}` : ""}`}</Text>}>
+    <Collapsible defaultIsOpen={false} trigger={<Text type="supporting" hasTabularNumbers>{`${list.length} ${list.length === 1 ? "source" : "sources"}`}{guesses > 0 && <>{`, ${guesses} ${guesses === 1 ? "is" : "are"} `}{dashed}</>}</Text>}>
       <VStack gap={3} paddingBlock={2}>
         {list.map((s, i) => (
           <VStack key={i} gap={0}>
