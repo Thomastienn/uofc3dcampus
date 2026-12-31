@@ -187,5 +187,7 @@ pool ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-61,73,1
 pool-above ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-66,73,60,35,20 the same from above: dark, no white
 snow-near ?shot&quality=high&off=labels&time=13:00&date=01-15&weather=-10,snow#cam=-90,90,14,30,60 snow was one blank white sheet, then had a faint square grid close up: lumps and grain that do not repeat
 snow-above ?shot&quality=high&off=labels&time=13:00&date=01-15#cam=-50,30,140,30,60 the same from above: trees cast blue shadows, walked paths are darker, ice shows in patches
+spruces ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-90,60,130,35,60 blue spruces looked frosted in July and turned purple beside a road: dark blue-green, about as bright as the other trees
+gold ?shot&quality=high&off=labels&time=13:00&date=10-01&weather=20#cam=-90,60,130,35,60 trees in fall were pale lemon: a deep gold, spruces still green
 roofs ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=60,120,160,30,20 roofs, lawns and paving looked airbrushed past 100 m: gravel, blades and slabs at every distance
 grey-sky ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=12,overcast#cam=-60,60,25,1,200 a closed sky had light curtains and fair-weather clouds: an even grey ceiling

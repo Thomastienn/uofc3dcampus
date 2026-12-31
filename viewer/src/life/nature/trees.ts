@@ -9,7 +9,7 @@ import { afterNormal, fragDecl, INSTANCE, noiseAt, world } from "../glsl";
 import { lookDate, onClock, onDressed, patch, snowCover } from "../hooks";
 import { SPRAY_GLSL, sprayTexture } from "../../map/ground/instancing/foliage";
 import { satUniforms } from "../../map/ground/satellite";
-import { autumn, TREE_GLSL } from "./kinds";
+import { autumn, LEAF_GLSL, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
 import { DITHER, GONE, grownU } from "../../map/ground/grown/band";
 
@@ -107,7 +107,7 @@ export function trees(st: Stage) {
             #endif
             ${SWAY}
           }`);
-      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL, `#ifdef TREE_GROWN\n${DITHER}\nvarying float vGone;\nvarying vec3 vPhoto;\n#endif`);
+      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL, `#ifdef TREE_GROWN\n${DITHER}\n${LEAF_GLSL}\nvarying float vGone;\nvarying vec3 vPhoto;\n#endif`);
       // High: a tree near the eye is a grown one (map/ground/grown/), and this crown fades in behind it
       s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n#ifdef TREE_GROWN\nif (vGone < 1.0 && lifeTileHash(floor(vec2(vTreeP.x + 2.0 * vTreeP.y, vTreeP.z - 1.4 * vTreeP.y) * 2.3)) >= vGone) discard;\n#endif");
       afterNormal(s, `
@@ -138,10 +138,13 @@ export function trees(st: Stage) {
         // real leaves are duller than the models' flat greens, and no two trees the same
         // the chokecherry's purple is so dark that it took no light; crabapples and rowan berries stay green until the leaves turn
         if (lifeBase.r > lifeBase.g) diffuseColor.rgb = lifeIsFruit(lifeBase) > 0.5 ? mix(vec3(0.13, 0.19, 0.05), diffuseColor.rgb, min(1.0, 3.0 * lifeGold)) : diffuseColor.rgb * vec3(1.2, 1.35, 1.4) + 0.008;
+        #ifdef TREE_GROWN
+          diffuseColor.rgb = lifeTrueLeaf(diffuseColor.rgb, vTreeNeedle);
+        #endif
         float g = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
         diffuseColor.rgb = mix(vec3(g), diffuseColor.rgb, vTreeNeedle > 0.5 ? 0.65 : 0.78) * (vTreeNeedle > 0.5 ? 0.75 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.12, 1.05, 0.9), vTreeSeed);
         #ifdef TREE_GROWN
-          if (lifeBase.g >= lifeBase.r) diffuseColor.rgb *= vPhoto;
+          if (lifeBase.g >= lifeBase.r) diffuseColor.rgb *= vTreeNeedle > 0.5 ? vPhoto.ggg : vPhoto; // needles do not dry out with the lawn: the photo's lightness only
         #endif
         leafShade = (hull ? vSpray.x * mix(1.0, 0.4 + 1.3 * tone, outer) : 1.0) * mix(0.8, 1.2, tone) * mix(0.6, 1.2, vSpray.w) * mix(0.6, 1.4, smoothstep(${noiseAt(0.01)}, ${noiseAt(0.99)}, lifeN(vTreeP.xz * 0.11 + vTreeP.y * vec2(0.07, 0.09) + vTreeSeed * 7.0).r)); // boughs in and out of the light
       }
@@ -168,6 +171,9 @@ export function trees(st: Stage) {
         fall *= clamp(lum * 3.5, 0.8, 1.2);
         // the last leaves on a tree go russet (linear #9c6232), not dead grey; fruit keeps its colour
         fall = mix(fall, vec3(0.33, 0.12, 0.03) * clamp(lum * 3.5, 0.8, 1.2), 0.5 * drop);
+        #ifdef TREE_GROWN
+          fall *= 0.75; // as bright as a turned aspen leaf measures (kinds.ts LEAF_GLSL)
+        #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, fall, gold);
         leafShade *= 1.0 - 0.3 * gold * step(0.25, vSpray.z); // sprays catch more light than the facets the golds were picked on
         // spring: new leaves pale yellow-green (sRGB ~#b0cf50), darkening to summer green by mid-June
