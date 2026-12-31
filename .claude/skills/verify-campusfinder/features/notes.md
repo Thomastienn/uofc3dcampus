@@ -27,5 +27,5 @@ Preconditions: baseline. The local server starts with no notes and forgets them 
 ## Gotchas
 
 - `$U open` clears saved settings, which notes are the user's own too.
-- Slips come after the ready flag, once search has everything: wait for one with `$U ab wait '.tag.note'`. The words (`.tag.said`) hide where they would cover another tag.
+- Slips come after the ready flag, once search has everything, and only close up, as with a building's card open: wait for one with `$U ab wait '.tag.note'`. The words (`.tag.said`) hide where they would cover another tag.
 - A route or a past year hides the slips.
