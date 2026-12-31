@@ -3,6 +3,7 @@
 import re
 import subprocess
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import numpy as np
@@ -45,10 +46,11 @@ def ocr_labels(img, again=False):
             i = (int(f[7]) + int(f[9]) // 2) // 3 // row
             reads[i] = reads.get(i, "") + f[11].strip()
     if again:
-        for i in range(len(words)):
-            if not OCR_WORD.match(reads.get(i, "")):
-                alone = cv2.copyMakeBorder(big[3 * row * i:3 * row * (i + 1)], row, row, 0, 0, cv2.BORDER_CONSTANT, value=255)
-                reads[i] = "".join(f[11].strip() for r in ocr(alone, 8) if len(f := r.split("\t")) == 12)
+        unread = [i for i in range(len(words)) if not OCR_WORD.match(reads.get(i, ""))]
+        alone = [cv2.copyMakeBorder(big[3 * row * i:3 * row * (i + 1)], row, row, 0, 0, cv2.BORDER_CONSTANT, value=255) for i in unread]
+        with ThreadPoolExecutor(4) as pool:
+            for i, rows in zip(unread, pool.map(lambda word: ocr(word, 8), alone)):
+                reads[i] = "".join(f[11].strip() for r in rows if len(f := r.split("\t")) == 12)
     ms = [(m, words[i]) for i, t in reads.items() if i < len(words) and (m := OCR_WORD.match(t))]
     long = [bool(re.match(r"\d{4}", m[0])) for m, _ in ms]
     if 2 * sum(long) < len(ms):  # a building of 3-digit numbers (ENE): a fourth digit is a line read as 1

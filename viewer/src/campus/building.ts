@@ -211,7 +211,7 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
     const region = fp ? pad(fp, 15) : x.region ?? ([0, 0, ...floor.pageSize] as BBox);
     const plan = new Batch(x), shell = new Batch(x);
     // read off an image: a scan, or a plan pasted over an older one whose rooms are still in the page (trace_raster.py)
-    const raster = !!floor.walls || (!fp && !floor.spaces.some((s) => s.shapeIds.length));
+    const raster = !!floor.walls?.length || (!fp && !floor.spaces.some((s) => s.shapeIds.length));
     const rooms = floor.spaces.filter((s) => s.label).map((s): Room => {
       const [wx, wz] = toWorld(x, ...s.centroid);
       const r: Room = [s.label!, Math.round(wx * 10) / 10, Math.round(wz * 10) / 10, s.id];
