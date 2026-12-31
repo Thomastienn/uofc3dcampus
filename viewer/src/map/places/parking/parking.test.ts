@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../../../campus/facts/hours/academic.ts";
 import { fromCampusIso } from "../../../campus/facts/hours/hours.ts";
-import { brief, dayKind, fullness, kindsSay, laterOpen, likelyFull, lotName, lotOf, lotSources, lotSpot, priceLines, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
+import { brief, dayKind, fullness, kindsSay, laterOpen, likelyFull, lotName, lotOf, lotSources, lotSpot, permitLines, priceLines, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
 import { lotRef } from "../poi.ts";
 
 const kind = (id: string, pub: LotKind["public"], rate: string | null = null): LotKind => ({ id, label: id, detail: id, public: pub, rate });
@@ -54,6 +54,15 @@ test("a lot picked by its price says the most a day costs, from when a price hol
   assert.deepEqual(priceLines(kind("Daily", "always", "$10.50 a day; $6.50 a day after 5 p.m.")), ["$6.50 to $10.50 a day", undefined]);
   assert.deepEqual(priceLines(kind("Flat rate", "always")), ["Flat rate", "price not listed"]);
   assert.deepEqual(priceLines(kind("Annual permit", "no", "$130 + GST a month")), ["Annual permit"]);
+  assert.deepEqual(priceLines(kind("Some hourly stalls", "always", "Hourly lots are $5.50 an hour, $24 a day at most")), ["Some hourly stalls", "Hourly lots: $5.50 an hour"]);
+});
+
+test("someone with a permit sees what the first costs, then which a lot takes", () => {
+  const annual = kind("Annual permit", "no", "$130 + GST a month"), residence = kind("Residence permit", "no", "$520 + GST a semester");
+  assert.deepEqual(permitLines([annual]), ["$130 + GST a month", "Annual permit"]);
+  assert.deepEqual(permitLines([annual, residence]), ["$130 + GST a month", "Annual permit, or residence"]);
+  assert.deepEqual(permitLines([kind("Semester permit", "no", "$520 + GST a semester (student permit)")]), ["$520 + GST a semester", "Semester permit"]);
+  assert.deepEqual(permitLines([{ ...annual, rate: null }, residence]), ["Annual permit, or residence"]);
 });
 
 test("the university's lots replace OSM's markers for them, not a lot of the same name on another campus", () => {

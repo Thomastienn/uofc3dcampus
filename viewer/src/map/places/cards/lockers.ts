@@ -15,22 +15,19 @@ let loading: Promise<Lockers> | undefined;
 /** data/lockers.json, fetched once; rejects without it. */
 export const loadLockers = () => (loading ??= fetch("/lockers.json").then((r) => r.json() as Promise<Lockers>).catch((e) => { loading = undefined; throw e; }));
 
-/** "665 small lockers, 3-tier", "210 lockers for sculpture", "56 lockers, assorted sizes". */
+/** A size the bank has: "665 small lockers", "210 lockers for sculpture", "56 lockers, assorted sizes"; doors: how many stand over each other, to draw them. */
 export const holds = (bank: Bank) => bank.rows.map((r) => {
   const [size, more] = r.size?.split(", ") ?? [], sorts = size === "assorted";
-  return [[r.count, !sorts && size, r.count === 1 ? "locker" : "lockers", r.for && `for ${r.for}`].filter(Boolean).join(" "), sorts && "assorted sizes", more, r.tiers && `${r.tiers}-tier`].filter(Boolean).join(", ");
+  return { say: [[r.count, !sorts && size, r.count === 1 ? "locker" : "lockers", r.for && `for ${r.for}`].filter(Boolean).join(" "), sorts && "assorted sizes", more].filter(Boolean).join(", "),
+    doors: r.tiers ?? (more === "full height" ? 1 : undefined), size: (["large", "small"] as const).find((s) => size?.startsWith(s)) };
 });
 
 /** Whether anyone may rent here: the Students' Union's page gives prices and a way to rent, but not for the banks its map keeps for some. */
 export const forAll = (bank: Bank) => !bank.reserved && !bank.rows.some((r) => r.for);
 
 const dollars = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
-/** What a locker here costs: "$20 Spring/Summer · $40 Fall/Winter". A line for each size where it has both, or where the map does not say which these are. */
-export function prices(bank: Bank, terms: LockerTerm[]): string[] {
-  const both = ["small", "large"] as const, sizes = both.filter((s) => bank.rows.some((r) => r.size?.startsWith(s)));
-  const known = sizes.length > 0 && bank.rows.every((r) => /^(small|large)/.test(r.size ?? "")), shown = known ? sizes : both;
-  return shown.map((s) => (shown.length > 1 ? `${s === "small" ? "Small" : "Large"}: ` : "") + terms.map((t) => `${dollars(t[s])} ${t.name}`).join(" · "));
-}
+/** What a locker of that size costs: "$20 Spring/Summer · $40 Fall/Winter". */
+export const price = (size: "large" | "small", terms: LockerTerm[]) => terms.map((t) => `${dollars(t[size])} ${t.name}`).join(" · ");
 
 /** The next day renting opens, from `today` ("2026-12-30") on: "Spring/Summer renting opens Thu, Apr 1". */
 export function opensNext(terms: LockerTerm[], today: string): string {

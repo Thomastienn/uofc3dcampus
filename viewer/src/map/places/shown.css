@@ -23,6 +23,11 @@
   pointer-events: auto;
   font-size: var(--font-size-sm);
 }
+/* the place whose card is open has the orange pin instead */
+.shown-pin.picked,
+.tag.shown-chip.picked {
+  display: none;
+}
 .tag.shown-chip small {
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-medium);

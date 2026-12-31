@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { forAll, holds,opensNext, prices, type Bank, type LockerTerm, type Lockers } from "./lockers.ts";
+import { forAll, holds, opensNext, price, type Bank, type LockerTerm, type Lockers } from "./lockers.ts";
 import { exactSpot } from "../poi.ts";
 import { placeRef, type Places } from "../places.ts";
 import { chipText } from "../shown.ts";
@@ -9,17 +9,15 @@ import { chipText } from "../shown.ts";
 const bank = (...rows: Bank["rows"]): Bank => ({ id: "x", name: "X", b: "ST", floorId: "ST/F01", rows });
 const TERMS: LockerTerm[] = [{ name: "Spring/Summer", semesters: 1, opens: "04-01", large: 25, small: 20 }, { name: "Fall/Winter", semesters: 2, opens: "08-01", large: 50, small: 40 }];
 
-test("a bank says how many of what size, only as the map gives it", () => {
-  assert.deepEqual(holds(bank({ count: 48, size: "large", tiers: 2 }, { count: 895, size: "small", tiers: 3 })), ["48 large lockers, 2-tier", "895 small lockers, 3-tier"]);
-  assert.deepEqual(holds(bank({ count: 210, for: "sculpture" }, { count: 56, size: "assorted" }, { count: 54, size: "large, full height" }, { count: 208, size: "small (square)", tiers: 4 })),
-    ["210 lockers for sculpture", "56 lockers, assorted sizes", "54 large lockers, full height", "208 small (square) lockers, 4-tier"]);
+test("a bank says how many of what size, only as the map gives it, with the doors to draw", () => {
+  assert.deepEqual(holds(bank({ count: 48, size: "large", tiers: 2 }, { count: 895, size: "small", tiers: 3 })),
+    [{ say: "48 large lockers", doors: 2, size: "large" }, { say: "895 small lockers", doors: 3, size: "small" }]);
+  assert.deepEqual(holds(bank({ count: 210, for: "sculpture" }, { count: 56, size: "assorted" }, { count: 54, size: "large, full height" }, { count: 208, size: "small (square)", tiers: 4 })).map(Object.values),
+    [["210 lockers for sculpture", undefined, undefined], ["56 lockers, assorted sizes", undefined, undefined], ["54 large lockers, full height", 1, "large"], ["208 small (square) lockers", 4, "small"]]);
 });
 
-test("the price is of the sizes a bank has, or of both when the map does not say; one size alone is not named again", () => {
-  const small = "$20 Spring/Summer · $40 Fall/Winter", large = "$25 Spring/Summer · $50 Fall/Winter";
-  assert.deepEqual(prices(bank({ count: 1, size: "small (square)" }), TERMS), [small]);
-  assert.deepEqual(prices(bank({ count: 1, size: "large, full height" }), TERMS), [large]);
-  for (const b of [bank({ count: 1, size: "assorted" }), bank({ count: 1, size: "small" }, { count: 1 }), bank({ count: 1, size: "large" }, { count: 1, size: "small" })]) assert.deepEqual(prices(b, TERMS), [`Small: ${small}`, `Large: ${large}`]);
+test("each size has its price for every term", () => {
+  assert.deepEqual([price("small", TERMS), price("large", TERMS)], ["$20 Spring/Summer · $40 Fall/Winter", "$25 Spring/Summer · $50 Fall/Winter"]);
 });
 
 test("a bank kept for some is not said to be for anyone to rent", () => {

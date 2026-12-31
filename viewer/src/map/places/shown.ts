@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { CSS2DObject, type CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import type { CampusScene } from "../../campus/scene";
 import type { Stage } from "../../stage";
-import { spotName, type Spot } from "../../ui/store.ts";
+import { spotKey, spotName, ui, type Spot } from "../../ui/store.ts";
 
 /** Spots closer than this (m, across) share a pin. */
 const NEAR_M = 6;
@@ -54,7 +54,8 @@ export function stacks(ps: { x: number; z: number }[], r: number): number[][] {
   return out;
 }
 
-export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vector3, size: number) => void, pick: (s: Spot) => void) {
+/** frame: flies to where all of these points show beside the overlay (camera/fit.ts). */
+export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vector3, size: number) => void, frame: (points: THREE.Vector3[], shown: () => boolean) => void, pick: (s: Spot) => void) {
   const pins = new THREE.Group();
   st.scene.add(pins);
   /** Chip element -> its spot, folded pin -> its point, for the map's click handler (MapControls takes the pointer, as in campus/tags.ts). */
@@ -69,13 +70,26 @@ export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vecto
     return r && new THREE.Vector3(r[2][1], campus.y(r[1]) + 0.6, r[2][2]);
   }
   const v = new THREE.Vector3();
+  let marked: Spot | null = null;
+  /** The place whose card is open has the orange pin: its chip here goes, and its pin with nothing else on it. */
+  function mark(os: CSS2DObject[]) {
+    const { place } = ui.get(), key = place && spotKey(place);
+    if (place === marked) return;
+    marked = place;
+    for (const { element: el } of os) {
+      const chips = [...el.children];
+      for (const c of chips) c.classList.toggle("picked", spotKey(spotOf.get(c)!) === key);
+      el.classList.toggle("picked", chips.every((c) => c.classList.contains("picked")));
+    }
+  }
   function fold(r: CSS2DRenderer, cam: THREE.Camera) {
     const { width, height } = r.getSize(), os = pins.children as CSS2DObject[];
+    mark(os);
     const across = 2 * Math.tan(((cam as THREE.PerspectiveCamera).fov * Math.PI) / 360) / height; // metres a pixel covers, per metre away
     const folded = declutter(os.map((o, i) => {
       const m = cam.position.distanceTo(o.position), tall = o.userData.h * across * m > TALL_M;
       v.copy(o.position).project(cam);
-      return v.z > 1 ? null : { x: (v.x + 1) / 2 * width, y: (1 - v.y) / 2 * height, w: o.userData.w, h: o.userData.h, tall, nameless: nameless(i, os.length, Number(o.element.dataset.n), m) };
+      return v.z > 1 || o.element.classList.contains("picked") ? null : { x: (v.x + 1) / 2 * width, y: (1 - v.y) / 2 * height, w: o.userData.w, h: o.userData.h, tall, nameless: nameless(i, os.length, Number(o.element.dataset.n), m) };
     }));
     os.forEach(({ element: el, userData }, i) => {
       if (el.classList.contains("far") === folded[i]) return;
@@ -93,10 +107,10 @@ export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vecto
   };
   return {
     clear,
-    /** Pin every spot and frame the first `frame` pins; the spots pinned (those with a place on the map), in order. */
-    show(spots: Spot[], frame = FRAME): Spot[] {
+    /** Pin every spot and frame the `first` pins; the spots pinned (those with a place on the map), in order. */
+    show(spots: Spot[], first = FRAME): Spot[] {
       clear();
-      const box = new THREE.Box3();
+      marked = null;
       const found = spots.map((s) => [s, at(s)] as const).filter((a): a is [Spot, THREE.Vector3] => !!a[1]);
       const groups = stacks(found.map(([, p]) => p), NEAR_M);
       for (const [n, g] of groups.entries()) {
@@ -121,13 +135,11 @@ export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vecto
         pointOf.set(el, o.position);
         // CSS2DRenderer calls this before placing the pins, the first one first: fold them all for this view
         if (!n) o.onBeforeRender = (r, _s, cam) => fold(r as unknown as CSS2DRenderer, cam);
-        if (n < frame) box.expandByPoint(o.position);
         pins.add(o);
       }
-      if (found.length) {
-        const size = box.getSize(new THREE.Vector3());
-        look(box.getCenter(new THREE.Vector3()), Math.max(size.x, size.z) * 1.4 + 60);
-      }
+      // framed again as the list comes in under them, till they go or something is picked
+      const { place, building } = ui.get(), isIn = () => !!pins.children.length && [null, place].includes(ui.get().place) && [null, building].includes(ui.get().building);
+      if (found.length) frame(pins.children.slice(0, first).map((o) => o.position), isIn);
       st.redraw();
       return found.map(([s]) => s);
     },

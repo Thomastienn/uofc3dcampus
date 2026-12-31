@@ -7,22 +7,22 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { lower } from "../../../campus/facts/roomFacts";
 import { Guess } from "../../../ui/card/Guess";
 import { Full } from "./LotSeen";
-import { likelyFull, priceLines, type DayKind, type Lot, type LotKind } from "./parking";
+import { likelyFull, permitLines, priceLines, type DayKind, type Lot, type LotKind } from "./parking";
 
 /** Said once over the rows, for all their bars. */
 export const FullNote = () => <Text type="supporting" color="secondary">Bars: <Guess what="How full is a guess" why="It goes by the cars on past aerial photos of days like today. Nobody counts them live.">how full at midday</Guess></Text>;
 
 /** lot: what is known of it, if anything. kinds: the ways to park it is listed for, the first one's price shown; none where the university's pages do not list the
- *  lot. isNow: the driver may use that one now. day: the kind of day it is. away: "230 m", "2 min walk". */
+ *  lot: its map's word for it then ("Reserved"). isNow: the driver may use that one now, a permit's price shown too. day: the kind of day it is. away: "230 m", "2 min walk". */
 export function LotRow({ name, lot, kinds, isNow, day, away, onPick, ...rest }: { name: string; lot?: Lot; kinds: LotKind[]; isNow: boolean; day: DayKind | null; away?: string; onPick: () => void; "data-peek"?: "open" }) {
-  const full = lot && likelyFull(lot, day), [first, ...others] = kinds, [price, more] = first ? priceLines(first) : [], permits = first?.public === "no" && others.map((k) => lower(k.label.replace(/ permit$/, ""))).join(", ");
-  const under = more ?? (permits && `or ${permits}`);
+  const full = lot && likelyFull(lot, day), [first, ...others] = kinds, isPermit = first?.public === "no", permits = isPermit && others.map((k) => lower(k.label.replace(/ permit$/, ""))).join(", ");
+  const [price, more] = !first ? [] : isPermit && isNow ? permitLines(kinds) : priceLines(first), under = more ?? (permits && `or ${permits}`);
   return <ListItem {...rest} label={name} onClick={onPick}
     description={<HStack gap={2} vAlign="center">
       {full && <><span className="lot-full" aria-hidden><Full isLabelHidden guess label="How full at midday" share={full.share} tone={full.tone} /></span><VisuallyHidden>{`${full.say}, `}</VisuallyHidden></>}
       {away && <Text type="supporting" color="secondary" hasTabularNumbers>{away}</Text>}
     </HStack>}
-    endContent={price && <VStack gap={0} hAlign="end">
+    endContent={!price ? <Text type="supporting" color="secondary" textWrap="nowrap">{lot?.attrs?.DETAILS || "No price listed"}</Text> : <VStack gap={0} hAlign="end">
       <Text weight={isNow ? "semibold" : undefined} color={isNow ? undefined : "secondary"} hasTabularNumbers textWrap="nowrap">{price}</Text>
       {under && <Text type="supporting" color="secondary" hasTabularNumbers textWrap="nowrap">{under}</Text>}
     </VStack>} />;

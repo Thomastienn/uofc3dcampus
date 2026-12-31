@@ -62,11 +62,17 @@ export function brief(k: LotKind): string {
   if (a && b && a[2] === b[2]) return `$${[a[1], b[1]].sort((x, y) => +x - +y).join(" to $")} ${a[2]}`;
   return k.rate.split(/[,;]/)[0];
 }
-/** The same in two short lines for who picks a lot by its price: under it from when it holds, the most a day costs, or that no price is listed. */
+/** The same in two short lines for who picks a lot by its price: under it from when it holds, the most a day costs, what hourly lots cost where only some
+ *  stalls are, or that no price is listed. */
 export function priceLines(k: LotKind): [price: string, more?: string] {
   if (k.public === "no") return [k.label];
-  const [price, from] = brief(k).split(/ (?=after )/);
-  return [price, from ?? (k.rate ? /^\$[^;,]+, ([^;]+)$/.exec(k.rate)?.[1] : "price not listed")];
+  const [price, from] = brief(k).split(/ (?=after )/), hourly = /^Hourly lots are (\$[\d.]+ an hour)/.exec(k.rate ?? "")?.[1];
+  return [price, from ?? (hourly ? `Hourly lots: ${hourly}` : k.rate ? /^\$[^;,]+, ([^;]+)$/.exec(k.rate)?.[1] : "price not listed")];
+}
+/** The permits a lot takes in two lines for who has one or wants one: what the first costs, then which they are. */
+export function permitLines([first, ...others]: LotKind[]): [price: string, permits?: string] {
+  const all = [first.label, others.length && `or ${others.map((k) => k.label.replace(/ permit$/, "").toLowerCase()).join(", ")}`].filter(Boolean).join(", ");
+  return first.rate ? [first.rate.replace(/ \(.*\)$/, ""), all] : [all];
 }
 /** A lot's ways to park: what anyone can use, before the permits. */
 export const inOrder = (lot: Lot) => [...lot.kinds].sort((a, b) => +(a.public === "no") - +(b.public === "no"));
