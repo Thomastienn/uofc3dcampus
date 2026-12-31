@@ -16,16 +16,16 @@ import { driftBoxU, driftMapU, leafBoxU, leafMapU, sweptBoxU, sweptMapU } from "
 
 /** How much of the season's leaves lie 0..1. */
 export const litterU = { value: 0 };
+/** 1 on High: a uniform and not the ground's LIT, as the grass blades and the street furniture must agree with the ground. */
+const highU = { value: 0 };
 
 /** Scattered leaves, drawn per pixel. lifeLeaves(p, cover): at world p (m), leaves over a share cover of the ground, in five
  *  layers; rgb their colour, a how much of the pixel they cover. Past a few pixels a leaf each layer shows its average, so far
  *  lawns never flicker. */
 const LEAVES_GLSL = `
-#ifdef LIT // High: half of them dry and brown, all as bright as such leaves measure (a turned aspen, dry grass: USGS splib05a)
-const vec3 LEAF_MEAN = vec3(0.33, 0.205, 0.05);
-#else
-const vec3 LEAF_MEAN = vec3(0.58, 0.3, 0.05);
-#endif
+uniform float lifeLitterHigh; // here and not with the cover's: fragDecl puts this code before that
+// High: half of them dry and brown, all as bright as such leaves measure (a turned aspen, dry grass: USGS splib05a)
+#define LEAF_MEAN mix(vec3(0.58, 0.3, 0.05), vec3(0.33, 0.205, 0.05), lifeLitterHigh)
 vec4 lifeHash4(vec2 p) {
   vec4 q = fract(p.xyxy * vec4(0.1031, 0.103, 0.0973, 0.1099));
   q += dot(q, q.wzxy + 33.33);
@@ -46,9 +46,7 @@ vec4 lifeLeafLayer(vec2 p, float s, float cover, float px, vec2 sun, out float s
   // linear: aspen and ash gold to amber, a few rusty maple reds, the oldest brown
   vec3 col = h.z < 0.4 ? mix(vec3(0.78, 0.5, 0.05), vec3(0.7, 0.36, 0.03), h.w)
     : h.z < 0.7 ? vec3(0.62, 0.27, 0.03) : h.z < 0.82 ? vec3(0.5, 0.09, 0.02) : vec3(0.3, 0.15, 0.05);
-  #ifdef LIT
-    col = fract(h.x * 31.7) < 0.5 ? vec3(0.23, 0.145, 0.06) : col * 0.8;
-  #endif
+  col = mix(col, fract(h.x * 31.7) < 0.5 ? vec3(0.23, 0.145, 0.06) : col * 0.8, lifeLitterHigh);
   col *= (0.8 + 0.4 * fract(h.x * 7.13)) * (1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.015 + aa, abs(q.y))) * step(abs(t), 0.85)); // midrib
   float far = smoothstep(0.15, 0.5, aa);
   shade = step(h.x, cover) * sh * (1.0 - far);
@@ -59,11 +57,11 @@ vec4 lifeLeaves(vec2 p, float cover, float depth) {
   // past 0.12 m/px every layer's far == 1.0: analytical limit skips the 5-layer trig + hash loop from campus view
   if (px > 0.12) {
     float a = 1.0 - pow(1.0 - 0.3 * cover, 5.0), grain = 1.0;
-    #ifdef LIT
+    if (lifeLitterHigh > 0.0) {
       // or it is one flat sheet of colour; grains under a pixel's size, or they show as squares
       float fine = 0.4 * sqrt(length(dFdx(p)) * length(dFdy(p))), g = 0.6 * lifeSpeck(p, fine) + 1.2 * (lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 2.3).g + lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 3.1).r - 1.0);
       a = clamp(a * (1.0 + 0.9 * g), 0.0, 1.0), grain = 1.0 + 0.6 * g;
-    #endif
+    }
     return vec4(LEAF_MEAN * grain * mix(vec3(1.0), vec3(0.88, 0.84, 0.8), depth), a);
   }
   vec4 o = vec4(0.0), l;
@@ -105,11 +103,7 @@ float lifeLitterAt(vec2 p, out float heap) {
   float wide = smoothstep(0.3, 0.75, lifeN(mat2(0.96, 0.28, -0.28, 0.96) * p / 290.0 + 0.41).r);
   // blown leaves lie in a thin scatter; only the crowns' share (and the drifts below) gather in thick patches
   float blown = lifeLitter * mix(0.04, 0.2, wide);
-  #ifdef LIT
-    const vec3 near = vec3(3.0, 0.9, 0.35); // thick under the crowns, green lawn between them
-  #else
-    const vec3 near = vec3(4.0, 1.7, 0.7);
-  #endif
+  vec3 near = mix(vec3(4.0, 1.7, 0.7), vec3(3.0, 0.9, 0.35), lifeLitterHigh); // High: thick under the crowns, green lawn between them
   float amt = 1.0 - exp(-lifeLitter * dot(e, near));
   vec2 w = lifeN(p / 71.0).rg - 0.5;
   // a quicker warp, over a few clumps: without it the 3.7 m clumps and 5.5 m streaks tile in a visible grid
@@ -138,7 +132,7 @@ float lifeLitterAt(vec2 p, out float heap) {
 
 const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
   world(s);
-  Object.assign(s.uniforms, { lifeLitter: litterU, lifeLeafMap: leafMapU, lifeLeafBox: leafBoxU, lifeDrift: driftMapU, lifeDriftBox: driftBoxU, lifeSwept: sweptMapU, lifeSweptBox: sweptBoxU });
+  Object.assign(s.uniforms, { lifeLitter: litterU, lifeLitterHigh: highU,lifeLeafMap: leafMapU, lifeLeafBox: leafBoxU, lifeDrift: driftMapU, lifeDriftBox: driftBoxU, lifeSwept: sweptMapU, lifeSweptBox: sweptBoxU });
   fragDecl(s, GROUND_GLSL, LITTER_GLSL, LEAVES_GLSL);
   // after the lawns and the snow (snow applies right before emissivemap_fragment), before lighting
   s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
@@ -171,7 +165,8 @@ const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
 
 export function litter(st: Stage) {
   const set = () => {
-    const d = lookDate();
+    const d = lookDate(), g = st.graphics();
+    highU.value = g.lighting && !g.ultra ? 1 : 0;
     // fall only (spring's lawns had the winter to rot them), gone with the first lasting snow
     litterU.value = leavesLie(d, 0, lastingSnow()) ? autumn(bare(d)).drop * Math.max(0, 1 - 2 * snowCover(d)) : 0;
     st.redraw();

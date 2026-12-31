@@ -129,10 +129,17 @@ export function leaves(st: Stage) {
             .replace("#include <begin_vertex>", "#include <begin_vertex>\nvPileY = position.y / 0.5;");
           sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 pileTint;\nvarying float vPileY;")
             .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+              if (lifeLitterHigh > 0.0) { // the ground's own leaves (litter.ts) laid over the heap from the side each face looks to
+                vec3 n = abs(inverseTransformDirection(normal, viewMatrix));
+                vec4 lf = lifeLeaves(n.y > 0.5 ? vLifeW.xz : n.x > n.z ? vLifeW.zy : vLifeW.xy, 0.97, 0.3);
+                diffuseColor.rgb = mix(vec3(0.06, 0.04, 0.02), lf.rgb, lf.a);
+              }
               diffuseColor.rgb *= mix(vec3(0.4, 0.3, 0.24), vec3(1.0), smoothstep(0.0, 0.85, vPileY));
-              totalEmissiveRadiance += 0.35 * diffuseColor.rgb * pileTint;`);
+              totalEmissiveRadiance += (0.35 - 0.25 * lifeLitterHigh) * diffuseColor.rgb * pileTint;`);
         });
-        g.add((ims[ims.length] = fleet(geo, mat, MAX_PILES)));
+        const im = (ims[ims.length] = fleet(geo, mat, MAX_PILES));
+        im.receiveShadow = true;
+        g.add(im);
       }
       show();
       setInterval(show, 60e3);
