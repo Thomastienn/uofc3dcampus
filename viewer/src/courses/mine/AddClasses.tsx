@@ -56,7 +56,7 @@ export function AddClasses({ today, onAdded }: { today: string; onAdded: (say: s
           onPaste={(e) => { if (text) return; const t = e.clipboardData.getData("text"); e.preventDefault(), setText(t), void take(t, "text"); }} />
         {text.trim() && <Button size={size} width="100%" label="Add these classes" isDisabled={busy} onClick={() => void take(text, "text")} />}
       </VStack>
-      <Text type="supporting" color="secondary">Read on this device and never sent. Only each class and its building are kept, not your name, student number or rooms.</Text>
+      <Text type="supporting" color="secondary">Read on this device and never sent. Your classes and rooms are kept here only. Your name and student number are not kept.</Text>
     </VStack>
   );
 }

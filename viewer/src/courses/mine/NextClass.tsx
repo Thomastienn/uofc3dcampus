@@ -4,7 +4,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { CalendarHeart } from "lucide-react";
 import { Disc } from "../../ui/card/Disc";
 import { nameOf } from "./ics";
-import { whenSay } from "./mine";
+import { placeSay, whenSay } from "./mine";
 import { useMine } from "./useMine";
 
 export const MineHit = ({ onMine }: { onMine: () => void }) => (
@@ -17,7 +17,7 @@ export function NextClass({ onMine }: { onMine: () => void }) {
   // its height is the same while it loads, so the topics under it stay put
   return (
     <List density="compact">
-      <ListItem label={x ? `${nameOf(x)}${x.m.at ? `, ${x.m.at}` : ""}` : "My classes"} startContent={<Disc icon={CalendarHeart} hue="blue" />} onClick={onMine}
+      <ListItem label={x ? `${nameOf(x)}${placeSay(x.m) && `, ${placeSay(x.m)}`}` : "My classes"} startContent={<Disc icon={CalendarHeart} hue="blue" />} onClick={onMine}
         description={<Text type="supporting" color="secondary" maxLines={1} hasTabularNumbers>{x ? whenSay(x, day!.date, today, min) : file ? "No more classes this term" : file === null ? "Could not load the schedule" : "Loading…"}</Text>} />
     </List>
   );
