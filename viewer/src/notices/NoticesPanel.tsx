@@ -60,7 +60,7 @@ export function NoticesPanel({ onClose }: { onClose: () => void }) {
     <VStack gap={4}>
       <VStack gap={2} data-peek={rows.length ? "open" : undefined}>
         <Header title="Notices" share={cardQuery({ card: "list", id: "notices" })} onClose={onClose} />
-        {!rows.length && <Text color="secondary">{failed ? "Could not load the notices." : !file ? "Loading…" : "None found. Something may still be closed."}</Text>}
+        {!rows.length && <Text color="secondary">{failed ? "Could not load the notices." : !file ? "Loading…" : shut.length ? "None found. These areas are closed, others may be." : "None found. Something may still be closed."}</Text>}
         {!!rows.length && <Rows rows={rows} today={today} />}
       </VStack>
       <List density="balanced" edge="flush" data-peek={rows.length ? undefined : "open"}>
