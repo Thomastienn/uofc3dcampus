@@ -18,8 +18,8 @@ try {
     const shows = (text) => p.waitForFunction((t) => document.querySelector(".overlay").innerText.includes(t), { polling: 250 }, text);
     await p.locator("aria/Search rooms, buildings, places, courses, degrees, events and staff").fill("MS 211");
     await shows("MS 211Y");
-    // the live site also knows the room's use and seats, which CI has no file for
-    await p.locator(".ui-results button").filter((e) => /^MS 211\s.*Mathematical Sciences · Floor 02/s.test(e.innerText)).click();
+    // the live site says the room's use and seats where CI, which has no file for them, says its building
+    await p.locator(".ui-results button").filter((e) => /^MS 211\s.*(Mathematical Sciences|Classroom.*) · Floor 02/s.test(e.innerText)).click();
     await shows("Building open");
   } finally {
     await p.screenshot({ path: shot });
