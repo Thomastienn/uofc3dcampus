@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import library from "../../../data/bookable.json" with { type: "json" };
+import type { LibGroup } from "./match.ts";
 import { checkBook, handle } from "./worker.ts";
 
 /** Groups the library has now: one booked with a name and address alone, and two of another library. */
@@ -151,4 +152,30 @@ test("checkBook: names, email and times are required", () => {
   assert.equal(typeof checkBook({ ...BOOK, fname: " " }), "string");
   assert.equal(typeof checkBook({ ...BOOK, end: BOOK.start }), "string");
   assert.equal(typeof checkBook({ ...BOOK, eid: "1; drop" }), "string");
+});
+
+/** A group with questions of its own, and an answer to each. */
+const Q = (library.groups as LibGroup[]).find((g) => g.form?.questions?.some((q) => q.kind === "checkbox"))!;
+const answers = Object.fromEntries(Q.form!.questions!.map((q) => [q.name, [q.options[0] ?? "Thesis"]]));
+const asking = (names: string[]) => ({ "/ajax/space/times": () => Response.json({ html: `<input name="session" value="42">${names.map((n) => `<input name="${n}">`).join("")}<input name="Zip" required>` }) });
+
+test("book: the group's questions go to the library with their answers, and nothing it does not ask", async () => {
+  const { calls, fetcher } = libcal(asking(Object.keys(answers)));
+  const res = await handle(post({ ...BOOK, lid: Q.lid, gid: Q.gid, answers: { ...answers, Zip: ["T2N"] } }), fetcher);
+  assert.equal(res.status, 200);
+  const sent = calls.at(-1)!.body;
+  for (const [name, a] of Object.entries(answers)) assert.deepEqual(sent.getAll(name), a);
+  assert.equal(sent.has("Zip"), false);
+});
+
+test("book: an unanswered question is refused before the library is asked", async () => {
+  const { calls, fetcher } = libcal();
+  assert.equal((await handle(post({ ...BOOK, lid: Q.lid, gid: Q.gid }), fetcher)).status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("book: a question we have not read stops the booking and points to the library's page", async () => {
+  const { calls, fetcher } = libcal(asking(["q999"]));
+  assert.equal((await handle(post(BOOK), fetcher)).status, 502);
+  assert.ok(!calls.some((c) => c.path === "/ajax/space/book"));
 });

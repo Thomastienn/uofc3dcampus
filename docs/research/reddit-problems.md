@@ -78,6 +78,8 @@ The engineering school has its own LibCal host, <https://schulich.libcal.com>. T
 
 Who may book these is not known. A search result said the office pods are for Schulich students, faculty and staff.
 
+Read again on 2026-12-30: free times load without an account, but the study rooms, office pods and nap pods all send a booking to a Microsoft sign-in before showing the form, so the app cannot book them. The pages do not say who may book. The study-room slots name seven items: ICT 216A and 216B, and EN G 01, 02, 108, 109 and 112, whose own pages say "temporarily unavailable". EN G 107 is in a separate group, "Teams and Clubs Meeting Rooms" (`gid` 7696).
+
 ### 2. Key academic dates
 
 Built on 2026-12-19: a course card shows its term's next enrolment deadline (`viewer/src/courses/deadlines.ts`). When the exam timetable comes out is not shown.

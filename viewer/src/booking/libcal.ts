@@ -1,9 +1,11 @@
 // The library's booking system (Springshare LibCal), spoken to the way its own booking page does. Runs in the Worker
 // (worker.ts) and under vite (vite.config.ts), never in the browser: LibCal sends no CORS headers.
+import type { Answers } from "./questions.ts";
+
 export const LIBCAL = "https://workrooms.ucalgary.ca";
 
 export interface Slot { eid: number; start: string; end: string; free: boolean }
-export interface BookRequest { lid: number; gid: number; eid: number; start: string; end: string; fname: string; lname: string; email: string }
+export interface BookRequest { lid: number; gid: number; eid: number; start: string; end: string; fname: string; lname: string; email: string; answers?: Answers }
 export type BookResult = { bookId: string; message: string } | { error: string };
 
 interface RawSlot { itemId: number; start: string; end: string; checksum: string; className?: string }
@@ -88,7 +90,13 @@ export async function book(r: BookRequest, fetcher?: typeof fetch): Promise<Book
   if (times.redirect) return { error: "The library asks you to sign in for this room. Book it on the library's page." };
   const sid = /name="session" value="(\d+)"/.exec(times.html ?? "")?.[1];
   if (!sid) return { error: "The library's booking form changed. Book it on the library's page." };
-  const done = JSON.parse(await get("/ajax/space/book", form({ session: sid, fname: r.fname, lname: r.lname, email: r.email, bookings: JSON.stringify(pending), returnUrl: "/reserve/workrooms", pickupHolds: "", method: 11 })));
+  const answers = r.answers ?? {};
+  // a question added since data/bookable.json was read: nobody here has answered it
+  if ([...String(times.html).matchAll(/name="(q\d+(?:\[\])?)"/g)].some(([, name]) => !(name in answers)))
+    throw new LibraryError("The library asks something new for this room.");
+  const body = form({ session: sid, fname: r.fname, lname: r.lname, email: r.email, bookings: JSON.stringify(pending), returnUrl: "/reserve/workrooms", pickupHolds: "", method: 11 });
+  for (const [name, given] of Object.entries(answers)) for (const v of given) body.append(name, v);
+  const done = JSON.parse(await get("/ajax/space/book", body));
   if (done.error || !done.bookId) return { error: text(String(done.error ?? "The library did not take the booking.")) };
   return { bookId: String(done.bookId), message: text(done.html ?? "") };
 }

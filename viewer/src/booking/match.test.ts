@@ -75,8 +75,12 @@ test("cleanTerms drops the form tag's tail and the Continue button, decodes enti
   assert.equal(cleanTerms('id="x"> Continue'), null);
 });
 
-test("oneTap only for groups asking just name and email", () => {
+test("oneTap for groups asking just name and email, or whose questions we read", () => {
   assert.equal(out.groups[10].oneTap, true);
   assert.equal(out.groups[11].oneTap, false);
+  const questions = [{ name: "q1", label: "UCID", kind: "text" as const, options: [], required: true }];
+  const read = matchBookable({ source: "s", fetched: "2026-12-19", groups: [{ ...groups[1], form: { ...form(["fname", "q1"]), questions } }], items: [] }, manual, buildings);
+  assert.equal(read.groups[11].oneTap, true);
+  assert.deepEqual(read.groups[11].questions, questions);
   assert.equal(out.groups[12], undefined);
 });

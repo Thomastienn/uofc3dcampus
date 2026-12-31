@@ -13,6 +13,7 @@ Nothing is submitted: the held slot lapses on its own after a few minutes. Which
 is not here: bake/bookable.ts matches room numbers, data/bookable_manual.json holds the rest.
 """
 import datetime
+import html as entities
 import http.cookiejar
 import json
 import re
@@ -23,6 +24,7 @@ from pathlib import Path
 
 BASE = "https://workrooms.ucalgary.ca"
 PAGES = ["/reserve/workrooms", "/spaces?lid=0", "/reserve/eeel"]  # the pages the library links to; EEEL's from its FAQ 207146
+AHEAD = 21  # days: some groups open weeks after the holidays
 OUT = Path(__file__).resolve().parent.parent / "data" / "bookable.json"
 
 
@@ -72,28 +74,52 @@ def options(html, sid):
     return {int(v): re.sub(r"\s+", " ", t).strip() for v, t in re.findall(r'value="(\d+)"[^>]*>([^<]+)', m.group(1))} if m else {}
 
 
-def hidden(slots, known, lid):
-    """The items of a location's grid that no menu lists. Closed all week (late December), it shows no slot: its hidden groups and the
-    forms cannot be read then, and a file without them would lose both."""
-    assert slots, f"location {lid} opens on none of the next 7 days: run again once it does"
-    return sorted({s["itemId"] for s in slots} - set(known))
+def hidden(slots, known, lid, before=()):
+    """The items of a location's grid that no menu lists, and those the last run found (before): a group closed for the holidays
+    shows no slot. A location with no slot at all cannot be read, and a file made then would lose its hidden groups and the forms."""
+    assert slots, f"location {lid} opens on none of the next {AHEAD} days: run again once it does"
+    return sorted(({s["itemId"] for s in slots} | set(before)) - set(known))
+
+
+def as_shown(html):
+    """The form without the inputs its own script takes out before a visitor sees it (traps for robots, named "Zip", "DOB"...)."""
+    for box in re.findall(r'getElementById\("([^"]+)"\);\s*element\.parentNode\.removeChild', html):
+        html = re.sub(rf'<div[^>]*id="{re.escape(box)}".*?</div>', "", html, flags=re.S)
+    return html
+
+
+def questions(html):
+    """What the form asks beside name and email, in its words: a trailing * marks the ones to answer."""
+    text = lambda h: re.sub(r"\s+", " ", entities.unescape(re.sub(r"<[^>]+>", " ", h))).strip()
+    out = []
+    for block in re.split(r'(?=<div[^>]*class="[^"]*\bs-lc-eq-q\d+)', html)[1:]:
+        label = text(re.search(r"<(label|legend)[^>]*>(.*?)</\1>", block, re.S)[2])
+        tag, name = re.search(r'<(input|select|textarea)[^>]*?name="(q\d+(?:\[\])?)"', block).groups()
+        kind = re.search(r'<input[^>]*type="(\w+)"', block)[1] if tag == "input" else tag
+        if kind in ("radio", "checkbox"):
+            options = [entities.unescape(v) for v in re.findall(rf'<input[^>]*name="{re.escape(name)}"[^>]*value="([^"]*)"', block)]
+        else:
+            options = [text(t) for a, t in re.findall(r"<option([^>]*)>(.*?)</option>", block, re.S) if 'value=""' not in a]
+        out.append({"name": name, "label": label.rstrip("* "), "kind": kind, "options": options, "required": label.endswith("*")})
+    return out
 
 
 def form(site, lid, gid, slot, d0, d1):
-    """The form the library asks for when booking this group: field names, which are required, email domains."""
+    """The form the library asks for when booking this group: field names, which are required, its questions, email domains."""
     ref = f"{BASE}/spaces?lid={lid}&gid={gid}"
     add = dict(eid=slot["itemId"], seat_id=0, gid=gid, lid=lid, start=slot["start"][:16], checksum=slot["checksum"])
     a = json.loads(site.get("/spaces/availability/booking/add", flat(dict(add=add, lid=lid, gid=gid, start=d0, end=d1)), ref))
     bk = [{k: b.get(k) for k in ["id", "eid", "seat_id", "gid", "lid", "start", "end", "checksum"]} for b in a["bookings"]]
     t = json.loads(site.get("/ajax/space/times", flat(dict(patron="", patronHash="", returnUrl="/", bookings=bk, method=11)), ref))
-    html = t.get("html", "")
+    html = as_shown(t.get("html", ""))
     tags = re.findall(r"<(?:input|select|textarea)[^>]*>", html)
     names = lambda req: list(dict.fromkeys(n for tag in tags if not req or "required" in tag for n in re.findall(r'name="([^"]+)"', tag)))
     terms = re.search(r'id="s-lc-eq-terms".*?</form>', html, re.S)
     return {
         "fields": names(False),
         "required": names(True),
-        "emailDomains": re.findall(r"email\.search\(/(@[^/]+)/i\)", html),
+        "questions": questions(html),
+        "emailDomains": re.findall(r"email\.search\(/(@?[^/]+)/i\)", html),
         "redirect": t.get("redirect"),  # set when the library sends the patron to sign in first
         "limitIssues": a.get("limitIssues"),
         "endOptions": len(a["bookings"][0].get("options") or []) if a["bookings"] else 0,
@@ -104,9 +130,11 @@ def form(site, lid, gid, slot, d0, d1):
 if __name__ == "__main__":
     site = Site()
     today = datetime.date.today()
-    d0, d1 = today.isoformat(), (today + datetime.timedelta(days=7)).isoformat()
+    d0, d1 = today.isoformat(), (today + datetime.timedelta(days=AHEAD)).isoformat()
     items, groups, locations = {}, {}, {}
-    held = {g["gid"]: g["form"] for g in json.loads(OUT.read_text())["groups"]}
+    last = json.loads(OUT.read_text())
+    held = {g["gid"]: g["form"] for g in last["groups"]}
+    unlisted = {g["gid"] for g in last["groups"] if not g["listed"]}
     for page in PAGES:
         html = site.get(page)
         locations.update(options(html, "lid"))
@@ -119,7 +147,7 @@ if __name__ == "__main__":
             groups.setdefault((r["lid"], r["gid"]), {"name": r.get("grouping"), **own})
     for lid in sorted({lid for lid, _ in groups}):  # hidden groups: in a location's full grid, not in its menus
         grid = json.loads(site.get("/spaces/availability/grid", dict(lid=lid, gid=0, eid=-1, seat=0, seatId=0, zone=0, start=d0, end=d1, pageIndex=0, pageSize=100)))
-        for eid in hidden(grid["slots"], items, lid):
+        for eid in hidden(grid["slots"], items, lid, [i["eid"] for i in last["items"] if i["lid"] == lid and i["gid"] in unlisted]):
             found = resources(site.get(f"/space/{eid}"))
             for r in found:
                 items[r["eid"]] = r
@@ -128,7 +156,7 @@ if __name__ == "__main__":
         grid = json.loads(site.get("/spaces/availability/grid", dict(lid=lid, gid=gid, eid=-1, seat=0, seatId=0, zone=0, start=d0, end=d1, pageIndex=0, pageSize=100)))
         free = [s for s in grid["slots"] if "className" not in s]
         g.update(lid=lid, gid=gid, location=locations.get(lid), items=sum(1 for i in items.values() if i["gid"] == gid))
-        # booked out this week: the form of the last run, as the app offers no booking for a group without one (viewer/src/booking/match.ts)
+        # no free hour: the form of the last run, as the app offers no booking for a group without one (viewer/src/booking/match.ts)
         g["form"] = form(site, lid, gid, free[len(free) // 2], d0, d1) if free else held.get(gid)
     out = {
         "source": BASE + PAGES[0],

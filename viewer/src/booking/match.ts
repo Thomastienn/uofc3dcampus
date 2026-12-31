@@ -1,9 +1,10 @@
 // Bake time: the library's bookable items (data/bookable.json) -> the rooms on our plans they are in, for bookable_rooms.json.
 import type { BuildingFile } from "../../../schema/floorplan";
 import { toWorld, type Xform } from "../geometry.ts";
+import type { Question } from "./questions.ts";
 
 export interface LibItem { eid: number; title: string; gid: number; lid: number; capacity?: number; [k: string]: unknown }
-export interface LibGroup { lid: number; gid: number; name: string; listed: boolean; location?: string; page?: string; about?: string | null; form: { required: string[]; emailDomains: string[]; terms: string | null } | null }
+export interface LibGroup { lid: number; gid: number; name: string; listed: boolean; location?: string; page?: string; about?: string | null; form: { required: string[]; questions?: Question[]; emailDomains: string[]; terms: string | null } | null }
 export interface Manual { hide: Record<string, string>; rooms: Record<string, { building: string; label: string; why: string }> }
 
 /** One bookable item; b/f/label set when we know its room, guess when that is our guess, not the library's word. */
@@ -11,7 +12,7 @@ export interface Item { eid: number; name: string; gid: number; lid: number; cap
 /** A room holding bookable items: its outline in world x, z on floor f. */
 export interface BookableRoom { b: string; f: string; label: string; ring: [number, number][]; items: number[] }
 /** page: the group's own page, if it has one. locked: the number that page gives for a locked room, and the day it was read. */
-export interface Group { name: string; lid: number; location?: string; listed: boolean; oneTap: boolean; emailDomains: string[]; terms: string | null; page?: string; locked?: { phone: string; read: string } }
+export interface Group { name: string; lid: number; location?: string; listed: boolean; oneTap: boolean; emailDomains: string[]; terms: string | null; questions?: Question[]; page?: string; locked?: { phone: string; read: string } }
 export interface Bookable { source: string; groups: Record<number, Group>; items: Item[]; rooms: BookableRoom[] }
 
 const FORM = new Set(["session", "fname", "lname", "email"]);
@@ -42,13 +43,13 @@ export function matchBookable(
 ): Bookable {
   const groups: Record<number, Group> = {};
   for (const g of src.groups) {
-    if (manual.hide[g.gid] || !g.form) continue; // no form: no free slot this week to read it from
+    if (manual.hide[g.gid] || !g.form) continue; // no form: never a free slot to read it from
     const phone = g.about?.match(/\blocked\b.*?(\(\d{3}\) \d{3}-\d{4})/)?.[1];
     groups[g.gid] = {
       name: g.name, lid: g.lid, location: g.location, listed: g.listed,
-      // extra questions (date of birth, project...) stay on the library's page
-      oneTap: g.form.required.every((f) => FORM.has(f)), emailDomains: g.form.emailDomains, terms: cleanTerms(g.form.terms),
-      ...(g.page && { page: g.page }), ...(phone && { locked: { phone, read: src.fetched } }),
+      // a form last read before its questions were (no hour free since) stays on the library's page
+      oneTap: !!g.form.questions || g.form.required.every((f) => FORM.has(f)), emailDomains: g.form.emailDomains, terms: cleanTerms(g.form.terms),
+      ...(g.form.questions?.length && { questions: g.form.questions }), ...(g.page && { page: g.page }), ...(phone && { locked: { phone, read: src.fetched } }),
     };
   }
   const rooms = new Map<string, BookableRoom>();
