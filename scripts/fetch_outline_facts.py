@@ -65,7 +65,7 @@ def whole(pdf):
 def get(url, since=None):
     """A PDF's bytes; None when it is as it was on the day `since`."""
     time.sleep(PAUSE)
-    headers = {"User-Agent": "campusfinder (personal student project)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; python-urllib)"}
     if since:
         headers["If-Modified-Since"] = datetime.date.fromisoformat(since).strftime("%a, %d %b %Y 00:00:00 GMT")
     try:

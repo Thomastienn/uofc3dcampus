@@ -108,7 +108,7 @@ def get(url):
     """A page's markup; None for a term that is not posted yet (403 or 404)."""
     time.sleep(PAUSE)
     try:
-        return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "campusfinder (personal student project)"}), timeout=60).read().decode()
+        return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; python-urllib)"}), timeout=60).read().decode()
     except urllib.error.HTTPError as e:
         if e.code in (403, 404):
             return None

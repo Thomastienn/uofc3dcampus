@@ -65,7 +65,7 @@ def fetch_tile(zoom: int, x: int, y: int) -> tuple[int, int, Image.Image]:
 
     req = urllib.request.Request(
         TILE_URL.format(z=zoom, y=y, x=x),
-        headers={"User-Agent": "campusfinder-satellite-bake/1.0"},
+        headers={"User-Agent": "Mozilla/5.0 (compatible; python-urllib)"},
     )
     for attempt in range(4):
         try:
