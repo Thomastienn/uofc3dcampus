@@ -35,7 +35,8 @@ import type { Railway } from "./rail/line";
 import { hash, pickTree, wider, type Variant } from "./instancing/variants";
 import { plantNear } from "./grown/plant";
 
-/** Trees step down twice more, to very low's crown (foliage.ts CROWN), a hull and a few cards, and to a coarser one where a tree is some ten pixels high. */
+/** Trees step down once more, to very low's crown (foliage.ts CROWN): a hull and a few cards read as a tree from there. On High, once
+ *  again where a tree is some ten pixels high. */
 const TREE_UNTIL: Record<CrownTier, number> = { high: 100, medium: 260, low: 420, verylow: 800, speck: Infinity };
 const CAR_UNTIL: Record<Level, number> = { high: 90, medium: 280, low: Infinity, verylow: Infinity };
 const PROP_UNTIL: Record<Level, number> = { high: 80, medium: 220, low: Infinity, verylow: Infinity };
@@ -225,7 +226,8 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     if (!graphics().scenery || !graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
     if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
-    const steps: CrownTier[] = [...ladder(level()), "verylow", "speck"];
+    const steps: CrownTier[] = [...ladder(level()), "verylow"];
+    if (level() === "high") steps.push("speck"); // the others light a hull as the inside of a crown: black dots
     const shown = treePts.filter((t) => thin(t) < graphics().trees && (t.want !== SHRUB || level() === "high"));
     const got = await Promise.all(kinds.map((v, k) => Promise.all(steps.map(async (l) => {
       const { geo, mat } = await model(`/models/_trees/${v.kind}.glb`, l === "speck" ? "verylow" : l, false);
