@@ -29,7 +29,7 @@ const SURFACES = {
   "place-art": ["place=prairie%20chicken"],
   "room-book": ["place=TFDL%20330D"],
   "place-service": ["place=campus%20food%20bank"],
-  "place-lockers": ["find=lockers", "Lockers"],
+  "place-lockers": ["place=lockers%20(mathematical%20sciences,%20main%20floor)"],
   directions: ["place=ST%20140", "Directions"],
   route: ["from=MS%20211&to=ST%20140"],
   "route-options": ["from=MS%20211&to=ST%20140", "Route options"],

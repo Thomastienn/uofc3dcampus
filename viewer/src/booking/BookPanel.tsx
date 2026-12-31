@@ -69,7 +69,7 @@ function Rooms({ d, found, q, its }: { d: Bookable; found: Item[]; q: string; it
   const [opened, setOpened] = useState(its.opened), [picked, setPicked] = useState(its.day), grids = useGrids(d, d.items), [mine] = useState(loadMine);
   const now = calgaryNow(), free = new Map(found.map((i) => [i.eid, freeByDay(grids?.get(i.gid) ?? [], i.eid, now, mine)])), on = (day: string, items: Item[]) => items.filter((i) => free.get(i.eid)!.has(day)).length;
   const days = week(now).map((day) => ({ day, n: on(day, found) })), day = days.find((x) => x.day === picked && x.n)?.day ?? days.find((x) => x.n)?.day ?? days[0].day;
-  const groups = itemGroups(d, found), isRead = !!grids && [...grids.values()].some((g) => g);
+  const groups = itemGroups(d, found).sort((a, b) => +!!on(day, b.items) - +!!on(day, a.items)), isRead = !!grids && [...grids.values()].some((g) => g);
   return (
     <VStack gap={2} paddingBlockStart={1}>
       {(!grids || isRead) && <DayStrip days={days} say={(n) => `${n} free`} hue="green" picked={day} onPick={(x) => setPicked((its.day = x))} />}

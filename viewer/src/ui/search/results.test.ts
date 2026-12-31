@@ -76,6 +76,7 @@ test("in a list of one kind a row leaves its kind out, and a washroom goes by wh
   assert.deepEqual(words(stops[0]), { label: undefined, sub: "Bus stop 1 · Routes 9" }); // its number is not its kind
   assert.deepEqual(words(wc), { label: "Women's washroom", sub: "ICT 102W · Floor 01 · 22 m" });
   assert.deepEqual(rowName(wc, true), { label: "Women's washroom", first: "Room 102W" });
+  assert.deepEqual(rowName({ ...cafes[0], kind: "locker", name: "Lockers (Craigie Hall Block F, basement)" }), { label: "Craigie Hall Block F, basement" });
 });
 
 test("a long list goes by building, the nearest first, what is in none last; benches do not", () => {

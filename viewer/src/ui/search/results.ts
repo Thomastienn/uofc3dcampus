@@ -58,8 +58,9 @@ export function failed(none: boolean, others: number, fit: number, lists: { hits
 }
 
 /** What a place goes by in a list of its own kind (ShownPanel.tsx), and what its line starts with: a club by its short name, a washroom by whose it is, each
- *  with its room. inside: under its building's name. */
+ *  with its room, lockers by where they are. inside: under its building's name. */
 export function rowName(s: Spot, inside = false): { label?: string; first?: string } {
+  if ("kind" in s && s.kind === "locker") return { label: s.name.replace(/^Lockers \((.+)\)$/, "$1") };
   if ("kind" in s) return s.kind === "club" ? { label: shortName(s.name), first: roomText(s) || undefined } : {};
   return isWashroom(s) ? { label: cutAway(s.note!).sub.replaceAll(" · ", ", "), first: inside ? `Room ${s.room}` : `${s.b} ${s.room}` } : {};
 }

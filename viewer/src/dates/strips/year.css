@@ -59,3 +59,23 @@
 .year-names [data-on] {
   color: var(--color-text-success);
 }
+/* on a narrow phone the words of an open window reach into the next one's: side by side, or one under the other */
+.year-strip {
+  container-type: inline-size;
+}
+@container (width < 14rem) {
+  .year-names:has([data-on]):has(span + span) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--spacing-2);
+    height: auto;
+  }
+  .year-names:has([data-on]):has(span + span) span {
+    position: static;
+    transform: none;
+  }
+  .year-names [data-on] {
+    order: -1;
+  }
+}

@@ -12,7 +12,7 @@ export const GroupRow = ({ icon, title, line, end, isOpen, onOpenChange, note, r
   <Collapsible isOpen={isOpen} onOpenChange={onOpenChange} trigger={
     <HStack {...rest} gap={3} vAlign="center" paddingBlock={1} className="ui-fold">
       {icon}
-      <StackItem size="fill"><VStack gap={0}><Text maxLines={1}>{title}</Text>{line}</VStack></StackItem>
+      <StackItem size="fill"><VStack gap={0}><Text maxLines={2}>{title}</Text>{line}</VStack></StackItem>
       {end && <Text type="supporting" color="secondary" hasTabularNumbers textWrap="nowrap">{end}</Text>}
     </HStack>
   }>

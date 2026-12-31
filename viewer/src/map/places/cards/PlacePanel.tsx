@@ -35,8 +35,8 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
   const lot = "kind" in place && kind === "lot" ? lotOf(parking ?? null, place) : undefined;
   const photos = useFacts("kind" in place ? null : place)?.classroom?.url;
   // no distance: search measured it, often from the map's middle. A loop's is its own length
-  // what a locker bank holds stands under the actions (LockerFacts.tsx), so its line keeps the kind and the floor
-  const line = kind === "loop" ? spotSub(place) : cutAway(spotSub(place)).sub, what = kind === "locker" ? line.replace(/ · .*(?= · )/, "") : line;
+  // a locker bank's name has its kind, and what it holds stands under the actions (LockerFacts.tsx): its line keeps the floor alone
+  const line = kind === "loop" ? spotSub(place) : cutAway(spotSub(place)).sub, what = kind === "locker" ? line.split(" · ").at(-1) : line;
   const service = "kind" in place ? place.service : undefined, rent = useRent(place), asked = useAsked(place), density = size === "lg" ? "spacious" : "balanced";
   return (
     <VStack gap={4}>
