@@ -23,8 +23,10 @@ void lifeTurf(vec2 p, float px, float k, inout vec3 c, inout vec2 t) {
     vec2 q = mat2(0.6, 0.8, -0.8, 0.6) * p / tile;
     float lod = log2(px * ${SIZE}.0 / tile);
     vec4 m = mix(textureLod(lifeRelief, vec3(q, 3.0), lod), textureLod(lifeRelief, vec3(0.5 * q, 3.0), lod - 1.0), fract(z));
-    c *= mix(vec3(1.0), max(1.0 + 1.5 * (m.b - 0.5), 0.3) * mix(vec3(0.86, 0.96, 0.9), vec3(1.14, 1.04, 1.1), m.a), mid);
-    t += 0.35 * mid * lifeSteep * (mat2(0.6, -0.8, 0.8, 0.6) * (m.xy - 0.5));
+    // and the leaves' own picture at that size: swells alone are a green blur beside sharp paving
+    vec4 g = mix(textureLod(lifeRelief, vec3(1.7 * q.yx, 2.0), lod + 0.5), textureLod(lifeRelief, vec3(0.85 * q.yx, 2.0), lod - 0.5), fract(z));
+    c *= mix(vec3(1.0), max((1.0 + 0.6 * (m.b - 0.5)) * (1.0 + 1.3 * (g.b - 0.5)), 0.3) * mix(vec3(0.86, 0.96, 0.9), vec3(1.14, 1.04, 1.1), 0.5 * (m.a + g.a)), mid);
+    t += mid * lifeSteep * (mat2(0.6, -0.8, 0.8, 0.6) * (0.15 * (m.xy - 0.5) + 0.25 * (g.yx - 0.5)));
   }
   vec4 l = texture(lifeRelief, vec3(mat2(0.8, -0.6, 0.6, 0.8) * p / ${TILE.blades.toFixed(1)}, 2.0));
   vec4 s = texture(lifeRelief, vec3(mat2(0.96, 0.28, -0.28, 0.96) * p / ${TILE.tufts.toFixed(1)}, 3.0));
