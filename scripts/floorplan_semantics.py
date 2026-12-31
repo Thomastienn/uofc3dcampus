@@ -87,17 +87,22 @@ def cluster_lines(texts):
     return [" ".join(t["text"] for t in g) for g in groups]
 
 
+BESIDE = 4  # pt from a room to the number printed beside it; a digit is 7 high
+
+
 def number_beside(spaces, texts):
-    """A space too thin for its number has it printed over its edge, with the middle in the space next door. Numbers no space
-    holds go to the nearest unnumbered space of their kind that they touch, the nearest pair first. A space that held its
+    """A space too thin for its number has it printed over its edge, with the middle in the space next door, or just beside it.
+    Numbers no space holds go to the nearest unnumbered space of their kind, the nearest pair first. A space that held its
     neighbour's number that way takes its own when the neighbour gets that one back."""
     free = [(s, Polygon(s["polygon"]).buffer(0)) for s in spaces if s["label"] is None and len(s["polygon"]) > 2]
     fits = lambda t, s: SUFFIX_KIND.get(t["text"][-1], "room") == s["kind"]  # noqa: E731
-    pairs = sorted(((g.distance(Point(center(t["bbox"]))), i, t["id"], t) for t in texts
-                    for i, (s, g) in enumerate(free) if fits(t, s) and g.intersects(box(*t["bbox"]))), key=lambda p: p[:3])
-    for _, i, _, t in pairs:
+    pairs = sorted(((gap, g.distance(Point(center(t["bbox"]))), i, t["id"], t) for t in texts
+                    for i, (s, g) in enumerate(free) if fits(t, s) and (gap := g.distance(box(*t["bbox"]))) <= BESIDE), key=lambda p: p[:4])
+    for gap, _, i, _, t in pairs:
         s, holder = free[i][0], next((h for h in spaces if h.get("labelId") == t["id"]), None)
         if s["label"] is not None:
+            continue
+        if holder and gap:  # it stands in the holder's room, away from this one
             continue
         if holder:
             held = {h.get("labelId") for h in spaces}
@@ -105,7 +110,8 @@ def number_beside(spaces, texts):
                    and inside(center(o["bbox"]), [tuple(v) for v in holder["polygon"]])]
             if not own:
                 continue
-            holder["label"], holder["labelId"] = own[0]["text"], own[0]["id"]
+            near = min(own, key=lambda o: math.dist(center(o["bbox"]), holder["centroid"]))
+            holder["label"], holder["labelId"] = near["text"], near["id"]
         s["label"], s["labelId"] = t["text"], t["id"]
 
 

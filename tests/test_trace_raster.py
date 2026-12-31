@@ -10,6 +10,7 @@ import shapely
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import trace_raster as tr  # noqa: E402
+import trace_ocr  # noqa: E402
 import trace_walls as tw  # noqa: E402
 
 MPX = 0.05  # m per px
@@ -233,6 +234,28 @@ def test_a_plan_pasted_over_an_older_one_is_read_and_the_rooms_under_it_are_not(
     down = lambda s: (min(y for _, y in s["polygon"]), max(y for _, y in s["polygon"]))  # noqa: E731
     assert down(a)[1] < 160 and down(b)[0] > 140 and down(b)[1] < 310  # along the page, not across it
     assert bridge["shapeIds"] == ["bridge"] and down(bridge)[0] >= 300 and down(bridge)[1] == 390
+
+
+def test_what_an_image_leaves_of_an_old_room_joins_the_traced_one_of_its_number():
+    """The corridor goes on past the image: one space, with walls along the part the image does not draw."""
+    ring = lambda x0, y0, x1, y1: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]  # noqa: E731
+    floor = {"id": "T/F02", "walls": [], "spaces": [{"id": "T/F02/s0", "label": "223Z", "kind": "corridor", "shapeIds": [], "polygon": ring(0, 0, 40, 100), "centroid": [20, 50], "areaM2": 10}]}
+    tr.add_left_over(floor, [({"id": "old", "label": "223Z", "kind": "corridor", "shapeIds": ["p"]}, shapely.box(0, 102, 40, 200))], MPX)
+    (s,) = floor["spaces"]
+    assert (s["id"], s["centroid"], s["shapeIds"]) == ("T/F02/s0", [20, 50], [])
+    assert shapely.Polygon(s["polygon"]).bounds == pytest.approx((0, 0, 40, 200), abs=0.1)
+    assert s["areaM2"] == pytest.approx(20, abs=0.2)
+    ends = [p for w in floor["walls"] for p in w]
+    assert [0, 200] in ends and [40, 200] in ends and all(y > 100 for _, y in ends)
+
+
+def test_a_word_the_sheet_gives_no_number_for_is_read_again_alone(monkeypatch):
+    img = np.full((200, 400, 3), 255, np.uint8)
+    cv2.putText(img, "101", (60, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
+    seen = []
+    monkeypatch.setattr(trace_ocr, "ocr", lambda img, psm: seen.append(psm) or (["\t".join(["0"] * 11 + ["101"])] if psm == 8 else []))
+    assert tr.ocr_labels(img)[0] == {} and seen == [6]
+    assert list(tr.ocr_labels(img, again=True)[0]) == ["101"] and seen == [6, 6, 8]
 
 
 def test_every_plan_that_is_an_image_is_read():

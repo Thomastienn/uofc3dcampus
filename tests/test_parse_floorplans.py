@@ -129,6 +129,11 @@ def test_semantics_gives_a_thin_space_the_number_printed_over_its_edge():
     assert [s["label"] for s in fs.semantics("AB/F01", prims, {}, set())[0]] == ["12", None, "9Z"]
 
 
+def test_semantics_gives_a_space_the_number_printed_just_beside_it():
+    prims = [shape("a", 0, 0, 40, 40, GREY), shape("far", 100, 0, 140, 40, GREY), words("t1", "11", 43, 15), words("t2", "12", 145, 15)]
+    assert [s["label"] for s in fs.semantics("AB/F01", prims, {}, set())[0]] == ["11", None]  # 3 pt away, and 5
+
+
 def parse_run(monkeypatch, tmp_path, *argv):
     (tmp_path / "manifest.json").write_text(json.dumps([{"ids": [i], "buildings": [i], "file": f"{i}.pdf"} for i in ("AB", "BI")]))
     (tmp_path / "parse_log.txt").write_text("the full run's\n")

@@ -3308,9 +3308,10 @@
   {
    "id": "aed-049",
    "kind": "aed",
-   "name": "AED, Kinesiology Block B",
+   "name": "AED, Kinesiology Block B, room 2225",
    "building": "KNB",
    "floor": "KNB/F02",
+   "room": "2225",
    "findings": [
     {
      "key": "where",
@@ -3320,8 +3321,7 @@
      "sources": [
       "aeds"
      ],
-     "asOf": "2026-11-19",
-     "note": "Room B2225 is not on our plan."
+     "asOf": "2026-11-19"
     }
    ]
   },
