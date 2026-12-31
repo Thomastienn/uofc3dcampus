@@ -1,5 +1,5 @@
 // Co-op and internship programs (data/work_terms_manual.json, which says its own shape), and whether a search asks for them.
-import { monthDay, type Window } from "../dates/year.ts";
+import { monthDay, type Window } from "../dates/strips/year.ts";
 
 export interface WorkProgram {
   name: string; who: string; level: "Undergraduate" | "Graduate"; length: string; when: { text: string; note: string }[]; needs: string[]; disagree?: string; steps: string[]; costs?: string;

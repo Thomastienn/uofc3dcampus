@@ -1,7 +1,7 @@
 // The days ahead as bars, each as high as its count, and a last cell for what comes after them. A tap picks one, for a list under it to follow.
 import { ArrowRight } from "lucide-react";
 import type { CSSProperties } from "react";
-import type { Hue } from "../ui/card/Disc";
+import type { Hue } from "../../ui/card/Disc";
 import "./days.css";
 
 const named = (day: string, how: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { ...how, timeZone: "UTC" });

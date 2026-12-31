@@ -13,7 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
 import { readOn } from "../campus/facts/sources";
-import { DayStrip } from "../dates/DayStrip";
+import { DayStrip } from "../dates/strips/DayStrip";
 import { Header, size } from "../ui/Header";
 import { clock, readWeek } from "./around";
 import { Perks } from "./EventHits";

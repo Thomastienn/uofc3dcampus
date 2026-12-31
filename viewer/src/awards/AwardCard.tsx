@@ -11,7 +11,7 @@ import { Sources } from "../campus/facts/Sources";
 import { pageRead, readOn } from "../campus/facts/sources";
 import { loadCourses, type CourseIndex } from "../courses/courses";
 import { leftText, whenText } from "../dates/list";
-import { YearStrip } from "../dates/YearStrip";
+import { YearStrip } from "../dates/strips/YearStrip";
 import { ActionRow } from "../ui/card/ActionRow";
 import { FactRow } from "../ui/card/FactRow";
 import { Fold } from "../ui/card/Fold";

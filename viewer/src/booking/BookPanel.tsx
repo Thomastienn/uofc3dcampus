@@ -7,7 +7,7 @@ import { Clapperboard, Cpu, KeyRound, Monitor, NotebookPen, Presentation, Rectan
 import { useEffect, useRef, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { mins } from "../courses/courses";
-import { DayStrip } from "../dates/DayStrip";
+import { DayStrip } from "../dates/strips/DayStrip";
 import { GroupRow, toggled } from "../map/places/cards/GroupRow";
 import { Disc } from "../ui/card/Disc";
 import { Guess } from "../ui/card/Guess";

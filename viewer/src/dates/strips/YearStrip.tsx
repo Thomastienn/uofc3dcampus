@@ -1,6 +1,6 @@
 // The twelve months from this one as a bar: today marked, and the days one can apply in, or the last of them, filled and named under it (year.ts).
 import type { CSSProperties } from "react";
-import type { Hue } from "../ui/card/Disc";
+import type { Hue } from "../../ui/card/Disc";
 import { isOn, spans, type Window } from "./year";
 import "./year.css";
 

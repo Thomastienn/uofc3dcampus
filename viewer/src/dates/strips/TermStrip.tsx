@@ -1,8 +1,8 @@
 // The term as one bar: classes, breaks and exams at their length, each named under it with its days, and today marked over it.
 import type { CSSProperties } from "react";
-import type { AcademicDates } from "../campus/facts/hours/academic";
-import { dayText, leftText, termParts } from "./list";
-import "./dates.css";
+import type { AcademicDates } from "../../campus/facts/hours/academic";
+import { dayText, leftText, termParts } from "../list";
+import "./term.css";
 
 const NAME = { classes: "Classes", break: "Break", exams: "Exams" };
 /** "Jan 11": the weekday is in the list below. */

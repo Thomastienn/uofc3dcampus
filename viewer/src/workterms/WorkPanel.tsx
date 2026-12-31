@@ -13,7 +13,7 @@ import { campusIso } from "../campus/facts/hours/hours";
 import { Sources } from "../campus/facts/Sources";
 import { pageRead } from "../campus/facts/sources";
 import { FACULTIES } from "../courses/degrees/faculties";
-import { YearStrip } from "../dates/YearStrip";
+import { YearStrip } from "../dates/strips/YearStrip";
 import { roomOf } from "../findings/OfficeLine";
 import { sceneDate } from "../life/clock";
 import { ActionRow } from "../ui/card/ActionRow";

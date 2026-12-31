@@ -1,7 +1,7 @@
 // The undergraduate awards (data/student_awards.json, scripts/fetch_student_awards.py says its shape): which a student can get, which of
 // them a search finds, and when to apply. Pure but for loadAwards.
 import { nearText, whenText } from "../dates/list.ts";
-import { isOn, monthDay, type Window } from "../dates/year.ts";
+import { isOn, monthDay, type Window } from "../dates/strips/year.ts";
 import { words } from "../map/places/query/match.ts";
 
 export interface Award {

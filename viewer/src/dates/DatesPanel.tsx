@@ -25,7 +25,7 @@ import { toPicked } from "../ui/card/scroller";
 import { Header, size } from "../ui/Header";
 import "./dates.css";
 import { byDay, byMonth, coming, dateRows, dayText, KINDS, nearText, type DateRow, type Kind } from "./list";
-import { TermStrip } from "./TermStrip";
+import { TermStrip } from "./strips/TermStrip";
 
 /** A kind's icon and colour, the same on its chip and its rows. */
 const LOOK: Record<Kind, { icon: LucideIcon; hue: Hue }> = {
