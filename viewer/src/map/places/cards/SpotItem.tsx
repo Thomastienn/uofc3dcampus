@@ -38,12 +38,12 @@ const Hours = ({ of: { say, tone } }: { of: NonNullable<ReturnType<typeof hoursS
 export const Line = ({ sub, hours }: ReturnType<typeof rowLine>) => (sub || hours) && <Text type="supporting" color="secondary" maxLines={1} hasTabularNumbers>{sub}{sub && hours && " · "}{hours && <Hours of={hours} />}</Text>;
 
 /** end: shown at the row's end, e.g. the walk there in minutes, else how far search says it is. label: said instead of its name. open: its hours at `at`.
- *  sub, status: said instead of rowLine.ts's line, the status first. isPlain: no icon, in a list of one kind. inside, listed, first: see rowLine. */
-export const SpotItem = ({ r, onPick, end, status, label = spotName(r), sub, open, at, isPlain, inside, first, ...rest }: { r: Spot; onPick: () => void; end?: ReactNode; status?: ReactNode; label?: string; sub?: string; isPlain?: boolean; "data-peek"?: "open" } & Parameters<typeof rowLine>[1]) => {
+ *  sub: said instead of rowLine.ts's line. isPlain: no icon, in a list of one kind. inside, listed, first: see rowLine. */
+export const SpotItem = ({ r, onPick, end, label = spotName(r), sub, open, at, isPlain, inside, first, ...rest }: { r: Spot; onPick: () => void; end?: ReactNode; label?: string; sub?: string; isPlain?: boolean; "data-peek"?: "open" } & Parameters<typeof rowLine>[1]) => {
   const [icon, hue] = iconOf(r), said = sub ?? spotSub(r);
   const cut = "kind" in r && r.kind === "loop" ? { sub: said } : cutAway(said); // a loop's own length is not how far it is
-  const line = sub === undefined && !status && rowLine(r, { open, at, inside, listed: isPlain, first }), kind = line && line.sub !== iconSays(r) && iconSays(r);
-  return <ListItem {...rest} label={label} description={line ? <Line {...line} /> : <Text type="supporting" color="secondary" maxLines={1}>{status}{status && cut.sub && " · "}{cut.sub}</Text>}
+  const line = sub === undefined && rowLine(r, { open, at, inside, listed: isPlain, first }), kind = line && line.sub !== iconSays(r) && iconSays(r);
+  return <ListItem {...rest} label={label} description={<Line {...(line || { sub: cut.sub })} />}
     startContent={!isPlain && <><Disc icon={icon} hue={hue} />{kind && <VisuallyHidden>{kind}</VisuallyHidden>}</>} endContent={end ?? (cut.away && <Text type="supporting" color="secondary" hasTabularNumbers>{cut.away}</Text>)} onClick={onPick} />;
 };
 /** Anything search lists: a room or place as above, or a building. hours: also say if one that people do not go to for its hours is open. why: the phrase it was guessed by. */

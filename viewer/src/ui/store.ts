@@ -130,7 +130,7 @@ export interface UIState {
    *  `steps`: the way in words; `guess`: the doors on it that stand where nothing draws one, in words (route/steps.ts); `short`: it uses the corridor nearest a room no way is mapped to (route/nav.ts).
    *  `stuck`: it still walks a stretch the user said to avoid, as there is no other way (route/nav.ts).
    *  `best`: the way Best takes there, `same` when it is this one (route/tune/effect.ts says how they differ); null when not looked for, as with several stops. */
-  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: string; unsure?: string; emergency?: number; ground?: GroundLine[]; groundDay?: string; via?: string; alts?: RouteAlt[];
+  route: { busy: boolean; msg: string; from: Spot; to: Spot; stops: Spot[]; listed: boolean; loop: boolean; meters?: number; seconds?: number; outside?: number; stairs?: number; locked?: string; unsure?: string; emergency?: number; ground?: GroundLine[]; groundDay?: string; alts?: RouteAlt[];
     areas?: string[]; warnings?: HoursWarning[]; shut?: string[]; buildings?: string[]; passed?: string[]; stuck?: boolean; steps?: Step[]; guess?: string; short?: boolean; best?: (Way & { same: boolean }) | null } | null;
   /** Buildings the route goes round, as the user picked; forgotten with the route or a new destination (route/tune/around.ts). */
   around: string[];

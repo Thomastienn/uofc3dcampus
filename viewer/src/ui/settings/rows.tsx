@@ -42,9 +42,9 @@ export const Pick = <K extends string>({ label, names, value, onChange, off }: {
 type Kinds<K extends string> = { names: Partial<Record<K, string>>; value: Record<K, boolean>; set: (v: Record<K, boolean>) => void };
 
 /** The main switch of a set of categories, on while any is. Kinds not in names keep their value. */
-export function AllSwitch<K extends string>({ label, description, names, value, set }: Kinds<K> & { label: string; description?: string }) {
+export function AllSwitch<K extends string>({ label, names, value, set }: Kinds<K> & { label: string }) {
   const kinds = Object.keys(names) as K[];
-  return <Toggle label={label} description={description} value={kinds.some((k) => value[k])}
+  return <Toggle label={label} value={kinds.some((k) => value[k])}
     onChange={(on) => set({ ...value, ...Object.fromEntries(kinds.map((k) => [k, on])) })} />;
 }
 
