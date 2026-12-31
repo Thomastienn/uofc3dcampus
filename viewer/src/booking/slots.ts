@@ -54,6 +54,14 @@ export const freeLabel = (s: Slot | undefined, now: string) => {
   return day === today ? `Free today ${hhmm(s.start)}` : `Next free ${dayLabel(day, today)} ${hhmm(s.start)}`;
 };
 
+/** Item eid's free slots by day, soonest first; days with none left out. */
+export function freeByDay(slots: Slot[], eid: number, now: string, mine: Held[] = []): Map<string, Slot[]> {
+  const days = new Map<string, Slot[]>();
+  for (const s of slots.filter((s) => s.eid === eid && slotState(s, now, mine) === "free").sort((a, b) => a.start.localeCompare(b.start)))
+    days.set(s.start.slice(0, 10), [...(days.get(s.start.slice(0, 10)) ?? []), s]);
+  return days;
+}
+
 export type RoomState = "free" | "booked" | "closed";
 /** A room for the rest of today: free when any item has a later hour free, booked when all later hours are taken,
  *  closed when none is left. Not "this hour": on 2026-12-11 at 14:06 and 15:27 Calgary time the grid's first slot

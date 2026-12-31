@@ -18,7 +18,7 @@ import { size } from "../ui/Header";
 import type { Spot } from "../ui/store";
 import { BookCard } from "./BookCard";
 import { itemsIn, itemUrl, loadBookable, roomAt, type Bookable, type Item } from "./bookable";
-import { calgaryNow, dayLabel, fetchGrid, freeLabel, hhmm, REFRESH, roomState, slotState, soonestFree, type Slot } from "./slots";
+import { calgaryNow, dayLabel, fetchGrid, freeByDay, freeLabel, hhmm, REFRESH, roomState, slotState, soonestFree, type Slot } from "./slots";
 import type { Group } from "./match";
 import { cancelUrl, loadMine } from "./visitor";
 
@@ -40,8 +40,8 @@ export const itemSub = (d: Bookable, i: Item) => {
 const said = (i: Item) => (i.guess ? <>{i.capacity && `Capacity ${i.capacity} · `}<Guess>Location approximate</Guess></> : facts(i));
 
 /** Booking on the item's own site, in as few steps as it allows: a tap on a free time opens it there with that time picked. */
-function TimeLinks({ group: g, eid, free, today }: { group: Group; eid: number; free: Slot[]; today: string }) {
-  const days = [...new Set(free.map((s) => s.start.slice(0, 10)))].sort(), [picked, setDay] = useState(days[0]);
+function TimeLinks({ group: g, eid, free, today }: { group: Group; eid: number; free: Map<string, Slot[]>; today: string }) {
+  const days = [...free.keys()], [picked, setDay] = useState(days[0]);
   const day = days.includes(picked) ? picked : days[0], whose = g.site ? "engineering's" : "the library's";
   const out = { size, target: "_blank", rel: "noopener noreferrer" } as const;
   if (!day) return <Button {...out} label={`Book on ${whose} site`} href={itemUrl(eid, g.site)} icon={<ExternalLink size={16} />} />;
@@ -51,7 +51,7 @@ function TimeLinks({ group: g, eid, free, today }: { group: Group; eid: number; 
       <VStack gap={2}>
         <Text weight="semibold">Start time</Text>
         <HStack gap={2} wrap="wrap">
-          {free.filter((s) => s.start.startsWith(day)).map((s) => <Button key={s.start} {...out} variant="secondary" label={hhmm(s.start)} href={itemUrl(eid, g.site, s.start)} />)}
+          {free.get(day)!.map((s) => <Button key={s.start} {...out} variant="secondary" label={hhmm(s.start)} href={itemUrl(eid, g.site, s.start)} />)}
         </HStack>
       </VStack>
       <Text color="secondary">{`Opens ${whose} site with that time picked. There, press Submit Times${g.signIn ? ", sign in with your UCalgary account" : ""} and confirm.`}</Text>
@@ -139,7 +139,7 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
         {grids && (slots && d.groups[item.gid].oneTap ? (
           <BookCard key={item.eid} d={d} item={item} slots={slots.filter((s) => s.eid === item.eid)} mine={mine} onBooked={setMine} />
         ) : (
-          <TimeLinks key={item.eid} group={d.groups[item.gid]} eid={item.eid} free={(slots ?? []).filter((s) => s.eid === item.eid && slotState(s, now, mine) === "free")} today={today} />
+          <TimeLinks key={item.eid} group={d.groups[item.gid]} eid={item.eid} free={freeByDay(slots ?? [], item.eid, now, mine)} today={today} />
         ))}
         {yours.length > 0 && (
           <List density="compact" edge="flush" header={<Text weight="semibold">Booked in this browser</Text>}>
