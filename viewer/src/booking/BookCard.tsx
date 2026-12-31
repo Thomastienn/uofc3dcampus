@@ -12,7 +12,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { size, touch } from "../ui/Header";
 import { itemUrl, type Bookable, type Item } from "./bookable";
 import { calgaryNow, dayLabel, hhmm, lengthLabel, nextFree, slotState, week, type Slot } from "./slots";
@@ -52,6 +52,8 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<(BookOutcome & { email: string }) | null>(null);
+  const answer = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (said?.ok) answer.current?.focus(); }, [said]); // the Book button that had the focus is gone
 
   const domains = g.emailDomains.join(" or ");
   // a saved email this group refuses opens the fields, saying why
@@ -175,13 +177,14 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
           <Button size={size} label={`Book ${hhmm(slot.start)}–${hhmm(end!)}`} isLoading={busy} onClick={book} />
         </>
       )}
-      {said && (said.ok
+      {start && !slot && !said && <Banner role="alert" status="warning" collapsible={false} title={`${hhmm(start)} is no longer free`} description="Pick another time." />}
+      {said && <div ref={answer} tabIndex={-1}>{said.ok
         ? <Banner status="success" collapsible={false} title="Confirm within 1 hour"
             description={`Click the link the library sent to ${said.email}, or it releases the booking.`}
             endContent={inbox && <Button size={size} variant="secondary" label={`Open ${inbox.name}`} href={inbox.href} target={inbox.href.startsWith("intent:") ? undefined : "_blank"} rel="noopener noreferrer"
               onClick={inbox.app ? (e) => (e.preventDefault(), openApp(inbox.app!, inbox.href)) : undefined} />} />
         : <Banner status="error" collapsible={false} title={said.error}
-            description={said.library ? <Link href={itemUrl(item.eid)} isExternalLink>Book on the library's page</Link> : undefined} />)}
+            description={said.library ? <Link href={itemUrl(item.eid)} isExternalLink>Book on the library's page</Link> : undefined} />}</div>}
     </VStack>
   );
 }
