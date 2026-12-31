@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findStaff, isTeacher, jobLines, listStaff, plainName, staffSources, type Person } from "./staff.ts";
+import { findStaff, isTeacher, jobLine, listStaff, plainName, staffSources, type Person } from "./staff.ts";
 
 const person = (name: string, title: string, unit?: string): Person => ({ name, jobs: [{ title, unit }], url: name, source: "profiles" });
 const ann = person("Ann Lee", "Professor", "Faculty of Science, Department of Chemistry"), bo = person("Bo Leeson", "Advisor", "Student Services"), mac = person("Zoë Mac Ewan", "Dean");
@@ -63,10 +63,9 @@ test("the directory's own list has everyone, by the letter of a last name or by 
   assert.deepEqual([of("le"), of("chemistry"), of("chemistry staff"), of("staff").length, of("nobody")], [["Ann Lee", "Bo Leeson"], ["Ann Lee"], ["Ann Lee"], 6, []]);
 });
 
-test("a row says the department only where another row has the same last name", () => {
+test("a row says the job and the department, in its short name", () => {
   const wrights = ["Faculty of Law", "Faculty of Arts, Department of History", "Haskayne School of Business", undefined].map((unit) => person("David Wright", "Associate Professor", unit));
-  assert.deepEqual(jobLines([...wrights, ann]), ["Associate Professor, Law", "Associate Professor, History", "Associate Professor, Haskayne School of Business", "Associate Professor", "Professor"]);
-  assert.deepEqual(jobLines([wrights[0], ann]), ["Associate Professor", "Professor"]);
+  assert.deepEqual(wrights.map(jobLine), ["Associate Professor, Law", "Associate Professor, History", "Associate Professor, Haskayne School of Business", "Associate Professor"]);
 });
 
 test("a card names the directory each fact came from", () => {

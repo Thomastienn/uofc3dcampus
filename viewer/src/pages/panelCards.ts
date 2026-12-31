@@ -45,7 +45,7 @@ const LIST: Record<ListName, [name: string, say: string]> = {
   clubs: ["Student clubs", "The clubs at the University of Calgary, by name and interest."],
   courses: ["Courses", "Courses at the University of Calgary."],
   dates: ["University dates", "Deadlines, holidays and exam periods from the Registrar."],
-  events: ["What’s on", "Public events by clubs and the university."],
+  events: ["Events", "Public events by clubs and the university."],
   notes: ["Notes", "Short notes people left at places on campus."],
   notices: ["Notices", "Closures and announcements from the university."],
   programs: ["Programs and degrees", "Undergraduate, graduate and certificate programs at the University of Calgary."],

@@ -143,41 +143,6 @@
 .ui-status.ui-year {
   align-self: stretch;
 }
-/* a bar for each year, its middle over where the slider's thumb stands for that year */
-.ui-year-bars {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  height: 1.5rem;
-  margin-inline: -1.5px;
-}
-.ui-year-bars i {
-  width: 3px;
-  height: calc(var(--share) * 100%);
-  border-radius: 1px 1px 0 0;
-  background: var(--later);
-}
-.ui-year-bars i[data-stood] {
-  background: var(--color-icon-secondary);
-}
-/* drawn as on the map: a building, a footprint, a tag with a dashed edge */
-.ui-year-key {
-  flex: none;
-  width: 0.75rem;
-  height: 0.75rem;
-  border: 1.5px solid var(--color-icon-secondary);
-  border-radius: 2px;
-}
-.ui-year-key[data-is="stood"] {
-  background: var(--color-icon-secondary);
-}
-.ui-year-key[data-is="later"] {
-  border-color: var(--later);
-  background: var(--later);
-}
-.ui-year-key[data-is="undated"] {
-  border-style: dashed;
-}
 .ui-floors {
   position: absolute;
   right: var(--spacing-3);

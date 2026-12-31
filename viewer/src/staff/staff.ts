@@ -74,11 +74,8 @@ export const isTeacher = (p: Person) => wordsOf(p).job.some((w) => TEACH.has(w))
 export const plainName = (p: Person) => p.name.replace(AFTER, "").trim();
 /** A person's id in a link: their own page, or where a directory has one page for all, that page and their name. No name alone will do: some are two people's. */
 export const personId = (p: Person) => p.url.replace("https://", "") + (p.source === "profiles" ? "" : `#${p.name}`);
-/** What a row says under each name: the job, and the department too where another row shown has the same last name. */
-export function jobLines(people: Person[]): string[] {
-  const last = people.map((p) => plainName(p).split(" ").at(-1));
-  return people.map(({ jobs: [{ title, unit }] }, i) => (unit && last.indexOf(last[i]) !== last.lastIndexOf(last[i]) ? `${title}, ${unit.replace(/^(.+, )?(Department|Faculty) of /, "")}` : title));
-}
+/** What a row says under a name: the job and where, "Associate Professor, History". */
+export const jobLine = ({ jobs: [{ title, unit }] }: Person) => [title, unit?.replace(/^(.+, )?(Department|Faculty) of /, "")].filter(Boolean).join(", ");
 export const officeText = (o: { building: string; room?: string }) => [o.building, o.room].filter(Boolean).join(" ");
 
 /** One row, or two where another directory gave the office. */

@@ -89,14 +89,14 @@ export function NearestPanel({ s, near, onNear, asking, onAsk, onClose, onPick }
   const preset = presetOf(s.prefs), way = PRESETS.find((p) => p.id === preset)?.label ?? "Custom";
   if (asking || !from) return (
     <VStack gap={3}>
-      <Header title={asking ? "Change start" : "Nearest"} back={asking ? () => onAsk(false) : undefined} onClose={onClose} />
+      <Header title={asking ? "Change start" : "Nearby"} back={asking ? () => onAsk(false) : undefined} onClose={onClose} />
       <StartPicker onPick={(x) => (onNear({ ...near, start: x }), onAsk(false))} />
     </VStack>
   );
   return (
     <VStack gap={3}>
       <VStack gap={0}>
-        <Header title="Nearest" onClose={onClose} />
+        <Header title="Nearby" onClose={onClose} />
         <HStack><FromButton name={isSpot(from) ? fromName(from) : `${from.name}, nearest door`} onClick={() => onAsk(true)} /></HStack>
       </VStack>
       <KindTiles of={KINDS} label="Nearest what" value={kind} onChange={(k) => onNear({ ...near, kind: k.id })} />

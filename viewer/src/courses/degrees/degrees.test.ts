@@ -66,8 +66,8 @@ test("the list has each field once, A to Z, with every way to take it, bachelor'
 
 test("a field's row says that its bachelor's degrees have a plan, or which of them do", () => {
   const say = (...ps: Program[]) => planSay(byField(ps)[0].ways);
-  assert.deepEqual([say(cs, csh), say(cs, program("CPSC-MIN", "Minor in Computer Science")), say(minor)], ["Plan", "Plan", "Plan"]);
-  assert.deepEqual([say(csa, cs, csh), say(csa)], ["Plan:\u00a0BSc, BSc\u00a0Honours", ""]);
+  assert.deepEqual([say(cs, csh), say(cs, program("CPSC-MIN", "Minor in Computer Science")), say(minor)], ["Year by year", "Year by year", "Year by year"]);
+  assert.deepEqual([say(csa, cs, csh), say(csa)], ["Year by year:\u00a0BSc, BSc\u00a0Honours", ""]);
 });
 
 test("a program is in each faculty it names, and one that names its department alone in the faculty that is mostly beside it", () => {

@@ -1,4 +1,4 @@
-/* What's on (EventsPanel.tsx). The left of a row is as wide as "until 16:00" */
+/* The Events card (EventsPanel.tsx). The left of a row is as wide as "until 16:00" */
 .event-when {
   flex: none;
   width: 5.25em;

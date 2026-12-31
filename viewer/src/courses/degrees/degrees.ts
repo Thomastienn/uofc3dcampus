@@ -97,10 +97,10 @@ export function byField(programs: Program[]): { field: string; ways: Way[] }[] {
   const named = (w: Way, _: number, all: Way[]) => (all.some((x) => x !== w && x.as === w.as) ? { ...w, as: `${w.as}, ${w.program.code}` } : w); // the calendar has two of one name
   return [...by].map(([field, ways]) => ({ field, ways: ways.sort((a, b) => order(a.program) - order(b.program) || a.as.localeCompare(b.as)).map(named) })).sort((a, b) => a.field.localeCompare(b.field));
 }
-/** What a field's row says of year-by-year plans: "Plan" where each bachelor's has one, as few others do, else which have: "Plan: BSc". A line of it ends only after a comma. */
+/** What a field's row says of year-by-year plans: "Year by year" where each bachelor's has one, as few others do, else which have: "Year by year: BSc". A line of it ends only after a comma. */
 export function planSay(ways: Way[]): string {
   const has = ways.filter((w) => w.program.plans.length), degrees = ways.filter((w) => w.program.kind === "degree");
-  return !has.length ? "" : (degrees.length ? degrees : ways).every((w) => has.includes(w)) ? "Plan" : `Plan:\u00a0${has.map((w) => w.as.replaceAll(" ", "\u00a0")).join(", ")}`;
+  return !has.length ? "" : (degrees.length ? degrees : ways).every((w) => has.includes(w)) ? "Year by year" : `Year by year:\u00a0${has.map((w) => w.as.replaceAll(" ", "\u00a0")).join(", ")}`;
 }
 
 /** Graduate studies and the university as a whole stand among a program's departments too. */

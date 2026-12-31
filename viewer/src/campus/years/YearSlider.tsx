@@ -20,6 +20,7 @@ import { MORE } from "../facts/hints";
 import { readOn } from "../facts/sources";
 import { setYear, THIS_YEAR } from "./past";
 import { play } from "./play";
+import "./years.css";
 import { carCount, completedIn, FIRST_YEAR, LATER, perYear, photoOf, tally, yearLine, type Named } from "./years";
 
 /** Past years on, from the first one, or off. */
@@ -83,7 +84,7 @@ export function YearNote({ s }: { s: UIState }) {
         </HStack>
         {facts ? !done && <Key year={year} facts={facts} names={buildings} /> : <Text>The completion dates did not load, so every building is shown.</Text>}
         {line && <Text>{line}</Text>}
-        {!playing && !done && <Fold defaultIsOpen={false} icon={History} title={MORE} hint="Students, parked cars, limits">
+        {!playing && !done && <Fold defaultIsOpen={false} icon={History} title={MORE} hint="Figures, parked cars, limits">
           <YearFigures year={year} dates={facts && { what: "When each building was completed", kind: "fact", source: facts.credits[0].source, url: facts.credits[0].url, date: readOn(facts.fetched) }}>
             <MetadataList label={{ position: "start", width: "34%" }}>
               <MetadataListItem label="Parked cars"><Cars s={s} year={year} /></MetadataListItem>

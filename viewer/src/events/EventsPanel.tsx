@@ -1,4 +1,4 @@
-// What's on, opened from the Events button: the next seven days as bars, then their events day by day and every later one, a tap opening the event's card. While it is
+// Events, opened from the button of that name: the next seven days as bars, then their events day by day and every later one, a tap opening the event's card. While it is
 // open the soonest of those listed are pinned on the map (notes/marks.ts); closed, the map has none.
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -73,7 +73,7 @@ export function EventsPanel({ at, onAt, allFound, onClose, onOpen }: { at: Event
   return (
     <VStack gap={4} className={shown.length ? "event-list" : undefined} ref={body}>
       <VStack gap={3} data-peek className="event-top">
-        <Header title="What’s on" share={cardQuery({ card: "list", id: "events" })} onClose={onClose} />
+        <Header title="Events" share={cardQuery({ card: "list", id: "events" })} onClose={onClose} />
         {week && week !== "failed" && shown.length > 0 && <DayStrip days={week.days.map(([day, es]) => ({ day, n: es.length }))} later={{ name: LATER, n: week.later.length }} say={count} full={FULL} hue="pink"
           picked={picked} onPick={(name) => onAt({ day: name === picked ? null : name, food })} />}
         {fed && partsOf(fed).length > 0 && <HStack><ToggleButton size={size} className="ui-filter" label={PERKS.food} icon={<Pizza size={16} />} pressedIcon={<Check size={16} />} isPressed={food} onPressedChange={(on) => onAt({ day, food: on })} /></HStack>}

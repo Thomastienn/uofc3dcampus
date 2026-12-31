@@ -33,7 +33,7 @@ export const lookOf = (kind = "Student club"): Look => LOOK[kind] ?? { label: ki
 
 /** A club, or a room of a group that is on no list of clubs. label: what tells it from the others (list.ts shortName). */
 export interface Row extends Partial<Club> { name: string; label: string; room?: PoiRef }
-/** Events shown of one club; What's on has the rest. */
+/** Events shown of one club; the Events card has the rest. */
 const EVENTS = 3;
 
 interface Picks { onEvent: (e: Listed) => void; onRoom: (room: PoiRef) => void }
