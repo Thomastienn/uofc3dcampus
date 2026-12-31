@@ -14,8 +14,8 @@ export function tierAt(d: number, steps: Level[]) {
   return i;
 }
 
-/** A copy: which kind, its base position, rotation.y, scale and instance colour (none: white, the model's own). */
-export interface Copy { kind: number; x: number; y: number; z: number; turn: number; size: number; color?: THREE.Color }
+/** A copy: which kind, its base position, rotation.y, scale, how much wider still (none: 1) and instance colour (none: white, the model's own). */
+export interface Copy { kind: number; x: number; y: number; z: number; turn: number; size: number; wide?: number; color?: THREE.Color }
 
 /** m the camera moves before the copies re-pick their tiers. */
 const STEP = 5;
@@ -38,7 +38,7 @@ export function tierBatch(geos: THREE.BufferGeometry[][], mat: THREE.Material, t
     (px[i] = t.x), (py[i] = t.y), (pz[i] = t.z), (pk[i] = t.kind);
     o.position.set(t.x, t.y, t.z);
     o.rotation.y = t.turn;
-    o.scale.setScalar(t.size);
+    o.scale.set(t.size * (t.wide ?? 1), t.size, t.size * (t.wide ?? 1));
     o.updateMatrix();
     const id = b.addInstance(ids[t.kind][0]);
     b.setMatrixAt(id, o.matrix);

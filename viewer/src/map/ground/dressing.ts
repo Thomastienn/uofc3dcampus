@@ -31,7 +31,7 @@ import { standKey, type Stands } from "./kerb/stand";
 import { gotBanks, type Banks } from "./snowbanks";
 import { drawRail, railY } from "./rail/draw";
 import type { Railway } from "./rail/line";
-import { hash, pickTree, type Variant } from "./instancing/variants";
+import { hash, pickTree, wider, type Variant } from "./instancing/variants";
 import { plantNear } from "./grown/plant";
 
 /** Trees step down once more, to very low's crown (foliage.ts CROWN): a hull and a few cards read as a tree from there. */
@@ -232,6 +232,11 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     }))));
     if (mine.gone) return; // another level was asked for meanwhile
     const index = new Map(kinds.map((v, i) => [v, i]));
+    const slim = got.map(([{ geo }]) => {
+      geo.computeBoundingBox();
+      const { min, max } = geo.boundingBox!;
+      return (max.x - min.x + max.z - min.z) / 2 / (max.y - min.y);
+    });
     // life/nature/trees.ts keeps this foliage in winter: the evergreen conifers, not larch, which drops its needles
     got.forEach((ts, k) => ts.forEach(({ geo }) => geo.setAttribute("lifeNeedle", new THREE.BufferAttribute(
       new Uint8Array(geo.attributes.position.count).fill(kinds[k].group === "c" && kinds[k].kind !== "siberian_larch" ? 1 : 0), 1))));
@@ -244,8 +249,9 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     const copies = shown.map(({ x, z, h, want }): Copy => {
       const v = pickTree(kinds, x, z, want);
       const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;
+      const kind = index.get(v)!, wide = level() === "high" ? wider(v.group, slim[kind], hash(x, z, 4)) : 1;
       // on the grass: a trunk sinks into paving unseen
-      return { kind: index.get(v)!, x, y: st.y(x, z) + over(x, z, MAP_KINDS.grass.y), z, turn: hash(x, z, 1) * 6.28,
+      return { kind, wide, x, y: st.y(x, z) + over(x, z, MAP_KINDS.grass.y), z, turn: hash(x, z, 1) * 6.28,
         size: h && H ? Math.min(2.2, Math.max(0.35, h / H)) : lo + hash(x, z, 2) * (hi - lo) };
     });
     const b = tierBatch(got.map((ts) => ts.map((t) => t.geo)), treeMat, copies, steps, TREE_UNTIL);

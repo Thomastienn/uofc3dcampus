@@ -73,7 +73,7 @@ export function grade() {
         // where its edge must melt into the sky (skyDome.ts)
         .replace("#include <fog_fragment>", `#ifdef USE_FOG
           float cfHaze = smoothstep(fogNear, fogFar, vFogDepth);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, cfGrade > 0.5 ? cfHaze * mix(cfHaze, 1.0, 0.2) * mix(0.72, 1.0, smoothstep(150.0, 500.0, cameraPosition.y)) : cfHaze);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, cfGrade > 0.5 ? cfHaze * cfHaze * cfHaze * mix(0.72, 1.0, smoothstep(150.0, 500.0, cameraPosition.y)) : cfHaze);
         #endif`);
     });
   });

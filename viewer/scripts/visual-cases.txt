@@ -178,3 +178,6 @@ plan-PF02 ?quality=verylow&time=13:00&date=07-15&weather=20&b=PF&floor=02 the sa
 plan-SAB1 ?quality=verylow&time=13:00&date=07-15&weather=20&b=SA&floor=B1 the same: 07 is one big room
 route-EDC01 ?quality=verylow&time=13:00&date=07-15&weather=20&from=EDC%20170D&to=EDT%20314 rooms of EDC 01 were found by no search; the way leaves by the door of 170D
 climb-KNB ?explore&place=KNB%20201Y&quality=low&time=13:00&date=07-15&weather=20 the floor before the stair up was a hole over the landing below, and W at its foot led back up; the floor goes on in front of the first flight
+toy-far ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,50,1300,30,0 looked like a toy: haze bleached the land behind campus, trees were black and lime specks; far land keeps its colour, crowns read as crowns
+toy-houses ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-150,850,350,30,0 the same: houses floated, with no shadow, none on them and no dark joint at the ground
+toy-campus ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=60,0,330,25,20 the same: thin crowns, black on one side
