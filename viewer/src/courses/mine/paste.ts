@@ -1,7 +1,8 @@
-// Someone's class schedule as copied from the student portal, taken from its calendar file (icsTexts in ics.ts), or typed ("ACCT 217 L01"), read into the classes in it. What a class is comes
+// Someone's class schedule as copied from the student portal, taken from its calendar file (ics.ts), or typed ("ACCT 217 L01"), read into the classes in it. What a class is comes
 // from the public class schedule, by its class number or its section; the text only says which ones, and the building of each. Nothing else
 // in it is kept: a name, a student number, a room. Pure.
-import type { Section, SubjectFile, Term } from "../courses.ts";
+import { plusDays, type Section, type SubjectFile, type Term } from "../courses.ts";
+import { icsEvents } from "./ics.ts";
 
 /** A class someone has: its key in the public schedule, and the code of the building they say it is in. All that is saved of it (mine.ts). */
 export interface Mine { term: string; subject: string; number: string; nbr: string; at?: string }
@@ -35,8 +36,11 @@ function labels(text: string): { name: string; i: number }[] {
   ];
 }
 
-/** files: the subject file of each course named, by subject. terms: those not over, soonest first. buildings: every building. */
-export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], files: Record<string, SubjectFile>, terms: Term[], buildings: { id: string; name: string }[]): Read {
+/** Whether a class meets in the weeks around a day; a week early counts, as a calendar may start at the term's first day. */
+const runs = (s: Section, on: string) => s.meetings.some((m) => (!m.from || plusDays(m.from, -7) <= on) && (!m.to || on <= m.to));
+
+/** files: the subject file of each course named, by subject. terms: those not over, soonest first. buildings: every building. on: only the classes that run then. */
+export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], files: Record<string, SubjectFile>, terms: Term[], buildings: { id: string; name: string }[], on?: string): Read {
   const named = coursesIn(text, known), found = new Map<string, Mine>(), out = new Set<string>(), hit = new Set<string>(), asked = new Set<string>();
   // a room, "SH 157" or "Scurfield Hall 157", or a building alone at the end of a line
   const codes = new Map(buildings.flatMap((b) => [[b.id, b.id], [b.name, b.id]]));
@@ -44,7 +48,7 @@ export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], 
   // two terms can be open at once, with the same sections: the one the page names comes first
   const says = (t: Term) => text.toLowerCase().includes(t.name.toLowerCase()), order = [...terms.filter(says), ...terms.filter((t) => !says(t))];
   for (const [i, c] of named.entries()) {
-    const course = `${c.subject} ${c.number}`, part = text.slice(c.to, named[i + 1]?.from), sectionsOf = (t: Term) => files[c.subject]?.sections[c.number]?.[t.id] ?? [];
+    const course = `${c.subject} ${c.number}`, part = text.slice(c.to, named[i + 1]?.from), sectionsOf = (t: Term) => (files[c.subject]?.sections[c.number]?.[t.id] ?? []).filter((s) => !on || runs(s, on));
     if (/\bdropped\b/i.test(part) && !/\benrolled\b/i.test(part)) { // the portal lists those too
       for (const t of order.filter(says)) for (const s of sectionsOf(t)) out.add(keyOf(t.id, s.classNbr));
       continue;
@@ -69,4 +73,15 @@ export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], 
     }
   }
   return { found: [...found.values()], out: [...out].filter((k) => !found.has(k)), missed: [...asked].filter((c) => !hit.has(c)) };
+}
+
+/** readPaste for a text or a calendar file, whose events are read one by one, each by its own day; those of a term that is over are left out. */
+export function readSchedule(text: string, ...[known, files, terms, buildings]: [Parameters<typeof readPaste>[1], Parameters<typeof readPaste>[2], Term[], Parameters<typeof readPaste>[4]]): Read {
+  const events = icsEvents(text);
+  if (!events) return readPaste(text, known, files, terms, buildings);
+  const all = Object.values(files).flatMap((f) => Object.values(f?.sections ?? {}).flatMap((by) => terms.flatMap((t) => by?.[t.id] ?? [])));
+  const reads = events.filter((e) => all.some((s) => runs(s, e.on))).map((e) => readPaste(e.text, known, files, terms, buildings, e.on)), found = new Map<string, Mine>();
+  for (const m of reads.flatMap((r) => r.found)) { const key = keyOf(m.term, m.nbr); if (m.at || !found.has(key)) found.set(key, m); }
+  const named = new Set([...found.values()].map((m) => `${m.subject} ${m.number}`));
+  return { found: [...found.values()], out: [...new Set(reads.flatMap((r) => r.out))].filter((k) => !found.has(k)), missed: [...new Set(reads.flatMap((r) => r.missed))].filter((c) => !named.has(c)) };
 }

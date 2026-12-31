@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Section, SubjectFile, Term } from "../courses.ts";
-import { classesIcs, icsTexts } from "./ics.ts";
+import { classesIcs, icsEvents } from "./ics.ts";
 import { between, dayOf, join, readMine, rowsOf, update, whenSay, without, type Row } from "./mine.ts";
-import { asksMine, readPaste } from "./paste.ts";
+import { asksMine, readPaste, readSchedule } from "./paste.ts";
 
 const section = (subject: string, number: string, classNbr: string, name: string, component: string, days: string, start: string, end: string): Section => ({
   subject, number, classNbr, section: name, component, session: "Regular", location: "Main UofC Campus", meetings: [{ days, start, end, from: "2027-01-11", to: "2027-04-13" }],
@@ -51,17 +51,24 @@ test("the portal's Home page, with no dash before the section and full building 
   assert.deepEqual(got("ACCT 217 12:30\nCHEM 201 01-LAB"), [], "a time or a lab's number is no lecture");
 });
 
-test("a calendar file: each term's events apart, folded and escaped lines read", () => {
-  const event = (day: string, ...lines: string[]) => ["BEGIN:VEVENT", `DTSTART;TZID=America/Edmonton:${day}T123000`, ...lines, "END:VEVENT"], file = (...e: string[][]) => ["BEGIN:VCALENDAR", ...e.flat(), "END:VCALENDAR"].join("\r\n");
-  const texts = icsTexts(file(event("20270111", "LOCATION:Scurfield Hall 157\\, Main", "SUMMARY:ACCT 2", " 17 - 01 Lecture"), event("20260908", "SUMMARY:CHEM 201 - 01")))!;
-  assert.deepEqual([...texts.keys()], ["Winter 2027", "Fall 2026"]);
-  assert.deepEqual(got(texts.get("Winter 2027")!), ["ACCT 217 10890 SH"]);
-  assert.equal(icsTexts("ACCT 217 L01"), null);
+const event = (day: string, ...lines: string[]) => ["BEGIN:VEVENT", `DTSTART;TZID=America/Edmonton:${day}T123000`, ...lines, "END:VEVENT"], calendar = (...e: string[][]) => ["BEGIN:VCALENDAR", ...e.flat(), "END:VCALENDAR"].join("\r\n");
+const chosen = (text: string, files = FILES, terms = TERMS) => { const r = readSchedule(text, KNOWN, files, terms, PLACES); return { ...r, found: r.found.map((m) => `${m.term} ${m.nbr} ${m.at ?? "?"}`) }; };
+
+test("a calendar file: folded and escaped lines read, a class's days as one, a term that is over left out", () => {
+  const r = chosen(calendar(event("20270111", "LOCATION:Scurfield Hall 157\\, Main", "SUMMARY:ACCT 2", " 17 - 01 Lecture"), event("20270113", "SUMMARY:ACCT 217 - 01 Lecture"), event("20260908", "SUMMARY:CHEM 201 - 01"), event("20270115", "SUMMARY:ACCT 301 - 01")));
+  assert.deepEqual(r, { found: ["2271 10890 SH"], out: ["2271 10891"], missed: ["ACCT 301"] });
+  assert.equal(icsEvents("ACCT 217 L01"), null);
+});
+
+test("a calendar file with two open terms: each event goes to the class that runs then, a Fall one from August too", () => {
+  const fall = { ...section("ACCT", "217", "70001", "01", "LEC", "TuTh", "08:00", "09:15"), meetings: [{ days: "TuTh", start: "08:00", end: "09:15", from: "2026-08-24", to: "2026-12-09" }] };
+  const files = { ...FILES, ACCT: { ...FILES.ACCT, sections: { 217: { 2267: [fall], 2271: ACCT } } } as SubjectFile }, terms = [{ id: "2267", name: "Fall 2026", to: "2026-12-09", fetched: "" }, ...TERMS] as Term[];
+  assert.deepEqual(chosen(calendar(event("20270111", "SUMMARY:ACCT 217 01"), event("20260825", "SUMMARY:ACCT 217 01")), files, terms).found, ["2271 10890 ?", "2267 70001 ?"]);
 });
 
 test("a calendar file written here gives the same classes on another device", () => {
-  const text = icsTexts(classesIcs(rows, null, (code) => ({ name: PLACES.find((p) => p.id === code)!.name, url: `https://x.test/?place=${code}` }), "2027-01-01"))!.get("Winter 2027")!;
-  assert.deepEqual(got(text), got(LIST));
+  const text = classesIcs(rows, null, (code) => ({ name: PLACES.find((p) => p.id === code)!.name, url: `https://x.test/?place=${code}` }), "2027-01-01");
+  assert.deepEqual(readSchedule(text, KNOWN, FILES, TERMS, PLACES).found, read(LIST).found);
 });
 
 test("a dropped course is left out; one with no class found is said", () => {

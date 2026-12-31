@@ -11,9 +11,9 @@ import { useState } from "react";
 import { size } from "../../ui/Header";
 import { ui } from "../../ui/store";
 import { loadCourses, loadSubject } from "../courses";
-import { icsTexts } from "./ics";
+import { icsEvents } from "./ics";
 import { mine, update } from "./mine";
-import { coursesIn, readPaste } from "./paste";
+import { coursesIn, readSchedule } from "./paste";
 
 const NONE = "No class found. Type each course with its section, such as CPSC 217 L01.";
 const NONE_FILE = "No class of this term or the next found in that file. Copy your enrolled courses from the same page and paste them below.";
@@ -28,14 +28,12 @@ export function AddClasses({ today, onAdded }: { today: string; onAdded: (say: s
     try {
       const ix = await loadCourses();
       if (!ix) throw new Error("no index");
-      const terms = ix.terms.filter((t) => t.to >= today), texts = icsTexts(from);
-      // a calendar file's events are dated, so each is looked for in its own term only
-      const parts = texts ? terms.flatMap((t) => (texts.has(t.name) ? [{ part: texts.get(t.name)!, of: [t] }] : [])) : [{ part: from, of: terms }];
-      const codes = [...new Set(parts.flatMap((p) => coursesIn(p.part, ix.subjects)).map((c) => c.subject))];
+      // the events' own words: a file cuts long lines, even inside a course's name
+      const words = icsEvents(from)?.map((e) => e.text).join("\n") ?? from, codes = [...new Set(coursesIn(words, ix.subjects).map((c) => c.subject))];
       const files = Object.fromEntries(await Promise.all(codes.map(async (c) => [c, await loadSubject(c)] as const)));
-      const reads = parts.map((p) => readPaste(p.part, ix.subjects, files, p.of, ui.get().buildings)), found = reads.flatMap((r) => r.found), missed = [...new Set(reads.flatMap((r) => r.missed))];
+      const read = readSchedule(from, ix.subjects, files, ix.terms.filter((t) => t.to >= today), ui.get().buildings), { found, missed } = read;
       if (!found.length) return no(missed.length ? missedSay(missed) : of === "file" ? NONE_FILE : NONE);
-      mine.set(update(mine.get(), { found, out: reads.flatMap((r) => r.out) }));
+      mine.set(update(mine.get(), read));
       setText(""), onAdded(missed.length ? missedSay(missed) : "");
     } catch {
       no("Could not load the schedule. Check your connection and try again.");

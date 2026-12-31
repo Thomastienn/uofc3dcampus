@@ -34,16 +34,12 @@ export function classesIcs(rows: Row[], a: AcademicDates | null, place: (code: s
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//campusfinder//my classes//EN", "X-WR-CALNAME:My classes", ...events, "END:VCALENDAR", ""].map(fold).join("\r\n");
 }
 
-/** What a calendar file says of each term's events, by the term's name ("Winter 2027"), for readPaste; null for any other text. */
-export function icsTexts(file: string): Map<string, string> | null {
+/** A calendar file's events, each with its first day and its words for readSchedule; null for any other text. */
+export function icsEvents(file: string): { on: string; text: string }[] | null {
   if (!/^\s*BEGIN:VCALENDAR/.test(file)) return null;
-  const out = new Map<string, string>();
-  for (const event of file.replace(/\r?\n[ \t]/g, "").split("BEGIN:VEVENT").slice(1)) {
-    const on = event.match(/^DTSTART[^:\r\n]*:(\d{4})(\d\d)/m), of = (key: string) => event.match(new RegExp(`^${key}(?:;[^:\\r\\n]*)?:(.*)`, "m"))?.[1].replace(/\\n/gi, "\n").replace(/\\(.)/g, "$1").trim() ?? "";
-    if (!on) continue;
-    const month = Number(on[2]), term = `${month < 5 ? "Winter" : month < 7 ? "Spring" : month < 9 ? "Summer" : "Fall"} ${on[1]}`;
+  return file.replace(/\r?\n[ \t]/g, "").split("BEGIN:VEVENT").slice(1).flatMap((event) => {
+    const day = event.match(/^DTSTART[^:\r\n]*:(\d{4})(\d\d)(\d\d)/m), of = (key: string) => event.match(new RegExp(`^${key}(?:;[^:\\r\\n]*)?:(.*)`, "m"))?.[1].replace(/\\n/gi, "\n").replace(/\\(.)/g, "$1").trim() ?? "";
     // the UID of a file written here holds the class number
-    out.set(term, `${out.get(term) ?? ""}${["SUMMARY", "UID", "DESCRIPTION", "LOCATION"].map(of).join("\n")}\n`);
-  }
-  return out;
+    return day ? [{ on: day.slice(1).join("-"), text: ["SUMMARY", "UID", "DESCRIPTION", "LOCATION"].map(of).join("\n") }] : [];
+  });
 }
