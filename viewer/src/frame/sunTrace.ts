@@ -15,6 +15,9 @@ uniform vec3 sunView, sunSpot; // toward the sun; its place on screen and how st
 uniform float sunShade;
 float sunBlocked(vec2 at, float jitter) {
   vec3 p = getViewPosition(at, textureLod(tRest, at, 0.0).r);
+  // a wall turned from the sun has none to lose. Leaves, which the occlusion's depth leaves out, are lit from any side
+  float lit = getDepth(at) == textureLod(tRest, at, 0.0).r ? smoothstep(0.05, 0.3, dot(computeNormalFromDepth(at), sunView)) : 1.0;
+  if (lit <= 0.0) return 0.0;
   float far = -p.z, reach = clamp(${REACH} * far, ${LEAST}, ${MOST}.0), blocked = 0.0;
   for (int i = 0; i < ${STEPS}; i++) {
     float t = (float(i) + jitter) / ${STEPS}.0;
@@ -25,7 +28,7 @@ float sunBlocked(vec2 at, float jitter) {
     float over = getViewPosition(uv, textureLod(tRest, uv, 0.0).r).z - q.z; // m the scene stands before the ray
     if (over > 0.0025 * far + 0.02 && over < 0.4 * reach + 0.3) blocked = max(blocked, 1.0 - 0.6 * t);
   }
-  return blocked;
+  return blocked * lit;
 }
 float sunShafts(vec2 at, float jitter) {
   float open = 0.0, far = -getViewPosition(at, textureLod(tRest, at, 0.0).r).z;
