@@ -1,4 +1,7 @@
 /* the kinds wrap on a desktop card; on phones they stay on one row, scrolled sideways */
+.dates-kinds .astryx-toggle-button-group {
+  gap: var(--spacing-2);
+}
 @media (max-width: 640px) {
   .ui-kinds {
     overflow-x: auto;

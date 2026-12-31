@@ -60,7 +60,7 @@ export function ProgramsPanel({ at, onAt, onDegree, onBack, onClose }: { at: Bro
         {(page || searched) && kinds.length > 1 && (
           <HStack ref={toPicked} className="ui-kinds dates-kinds">
             <ToggleButtonGroup size={size} label="Kind of program" value={kind} onChange={(v) => onAt({ faculty: page, kind: v as Kind | null, q })}>
-              {kinds.map((k) => <ToggleButton key={k.id} value={k.id} label={k.label} />)}
+              {kinds.map((k) => <ToggleButton key={k.id} value={k.id} label={k.label} className="ui-filter" />)}
             </ToggleButtonGroup>
           </HStack>
         )}
