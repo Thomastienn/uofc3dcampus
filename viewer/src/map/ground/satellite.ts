@@ -102,8 +102,7 @@ vec3 cfSatSeason(vec3 sat, float green) {
 // a ground colour as it takes real light (life/light/grade.ts): near the photo city's photo() (city/web/src/light.glsl.js)
 vec3 cfSatLit(vec3 c) {
   if (cfSatFilm < 0.5) return c;
-  c = pow(max(c, 0.0), vec3(0.86));
-  return max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.02), 0.0) * 0.68;
+  return max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.05), 0.0) * 0.75;
 }`;
 
 /** cfRoofSat(c): notes the core aerial at world xz vLifeW.xz for an up-facing face in cfRoofAerial (rgb, a = opacity) and

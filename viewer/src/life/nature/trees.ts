@@ -171,6 +171,8 @@ export function trees(st: Stage) {
         if (off && lifeTileHash(floor(vec2(vTreeP.x + 1.3 * vTreeP.y, vTreeP.z - 0.8 * vTreeP.y) * 9.0)) > 0.55) discard;
         if (off) diffuseColor.rgb *= 1.9;
       #endif
+      // from afar a crown's boughs run together: at full strength they are black and lime specks
+      leafShade = mix(leafShade, 0.85, 0.6 * smoothstep(120.0, 700.0, distance(cameraPosition, vLifeW)));
       diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth
       #ifdef TREE_GROWN
         vec3 bareTwig = diffuseColor.rgb;
