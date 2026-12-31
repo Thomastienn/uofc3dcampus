@@ -58,8 +58,8 @@ float lifeHeads(vec2 p, float thick, float px) {
   }
   return mix(0.08 * thick, k, close);
 }
-float lifeDetail(vec2 p, float far, float power) {
-  float k = power * smoothstep(40.0, 110.0, far);
+float lifeDetail(vec2 p, float far, float power, float from) {
+  float k = power * smoothstep(from, 2.7 * from, far);
   if (k <= 0.0) return 1.0;
   mat2 turn = mat2(0.8, 0.6, -0.6, 0.8);
   vec2 a = turn * p / 11.3, b = p / 37.0;
@@ -158,7 +158,7 @@ export function grass(st: Stage) {
       c *= 1.0 - 0.22 * lifeSoaked;
       #endif
       #ifdef LIT
-      c *= lifeDetail(p, lifeFar, 0.9);
+      c *= lifeDetail(p, lifeFar, 1.9, 12.0);
       #endif
       diffuseColor.rgb = cfSatLit(mix(diffuseColor.rgb, c, lifeGrass));
     } else if (lifeGrass > 0.0 && lifeIsWater(lifeBase) < 0.5) {
@@ -246,7 +246,7 @@ export function grass(st: Stage) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), sand);
       }
       #ifdef LIT
-      if (paint < 0.5) diffuseColor.rgb *= lifeDetail(p, lifeFar, 0.7);
+      if (paint < 0.5) diffuseColor.rgb *= lifeDetail(p, lifeFar, 0.7, 40.0);
       #endif
       diffuseColor.rgb = cfSatLit(diffuseColor.rgb);
       #ifdef LIT

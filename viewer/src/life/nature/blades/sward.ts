@@ -68,7 +68,7 @@ vBlade = vec3(0.0); vBladeUp = vec3(0.0, 1.0, 0.0); vThin = 0.0;
     float grown = flower ? 1.0 : smoothstep(0.0, 0.45, 1.0 - rank / max(keep, 1e-4)) * (rank < ${LAYERS[0].to} ? 1.0 : near);
     float lush = lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 9.0).g, wild = lifeN(mat2(0.6, -0.8, 0.8, 0.6) * p / 31.0).g;
     // mown, but for what the mower does not reach
-    float high = mix(mix(0.05, 0.085, h2.x) * mix(0.75, 1.25, smoothstep(0.35, 0.65, lush)), mix(0.07, 0.15, h2.x * h2.x), edge) - 0.12 * bl_snow;
+    float high = mix(mix(0.055, 0.105, h2.x) * mix(0.75, 1.25, smoothstep(0.35, 0.65, lush)), mix(0.08, 0.22, h2.x * h2.x), edge) - 0.12 * bl_snow;
     float width = 0.0028 + 0.0024 * h2.y;
     if (!flower) {
       // clover and other broad leaves in some stretches, low between the blades
@@ -109,7 +109,7 @@ vBlade = vec3(0.0); vBladeUp = vec3(0.0, 1.0, 0.0); vThin = 0.0;
       c *= mix(0.72, 1.32, h1.z) * mix(vec3(0.78, 0.95, 0.85), vec3(1.22, 1.06, 1.1), h2.x);
       c = mix(c, vec3(0.26, 0.235, 0.1) * at.b, step(0.94, h2.y) * 0.6);
       c = mix(c, c * vec3(0.66, 0.92, 0.8), weed);
-      c *= mix(0.3, 1.5, t); // in the others' shade at the root
+      c *= mix(mix(0.3, 0.75, smoothstep(8.0, 24.0, d)), 1.5, t); // in the others' shade at the root; from afar, where few stand, it made dark specks
       vThin = t * (1.0 - 0.6 * weed);
       if (blade.w > 1.5) {
         // a head: a disc tilted a little its own way

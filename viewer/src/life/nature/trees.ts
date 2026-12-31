@@ -34,6 +34,18 @@ export const SWAY = `vec3 base = ( modelMatrix * lifeI[ 3 ] ).xyz;
             float rock = 0.6 + 0.4 * sin( t * 1.6 + vTreeSeed * 6.28 );
             vec3 o = vec3( 0.92, 0.0, 0.39 ) * ( lifeSway * gust * rock * 0.0012 * h * h ); // world, downwind of a westerly
             transformed += transpose( mat3( lifeI ) ) * o / k; // into the copy's frame (rotation and uniform scale)`;
+/** How the aerial's colour round a trunk at world xz p differs from its trees' on average, as Flight Simulator's trees take the photo's
+ *  colour. Only the difference: the camera's own cast is no tree's colour. 1 where there is no photo or it shows no green. */
+export const PHOTO = `uniform sampler2D cfSatCore; uniform float cfSatCoreOn; uniform vec4 cfSatCoreBounds;
+varying vec3 vPhoto;
+vec3 lifePhoto(vec2 p) {
+  vec2 uv = (p - cfSatCoreBounds.xy) / cfSatCoreBounds.zw;
+  if (cfSatCoreOn < 0.5 || uv != clamp(uv, 0.0, 1.0)) return vec3(1.0);
+  vec3 c = textureLod(cfSatCore, uv, 4.0).rgb; // ~6 m across, a crown
+  float l = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)) / 0.105, 0.35, 1.4), green = smoothstep(0.15, 0.4, 1.0 - c.b / max(c.g, 1e-3));
+  return mix(vec3(1.0), pow(l, 0.55) * vec3(clamp(c.r / max(c.g, 1e-3) / 0.74, 0.7, 1.3), 1.0, clamp(c.b / max(c.g, 1e-3) / 0.43, 0.75, 1.1)), green);
+}`;
+export const photoU = { cfSatCore: satUniforms.cfSatCore, cfSatCoreOn: satUniforms.cfSatCoreOn, cfSatCoreBounds: satUniforms.cfSatCoreBounds };
 const PREFIX = "/models/_trees/";
 let forest: THREE.Object3D | undefined;
 const treeMats: THREE.Material[] = [];
@@ -80,9 +92,9 @@ export function trees(st: Stage) {
     if (onU.value > 0 && dropU.value > 0) (m.defines ??= {}), (m.defines.TREE_DROP = "");
     patch(m, "trees", (s) => {
       world(s);
-      Object.assign(s.uniforms, seasonU, grownU, { lifeLit: satUniforms.cfSatFilm, lifeSprays: { value: sprayTexture() } });
+      Object.assign(s.uniforms, seasonU, grownU, photoU, { lifeLit: satUniforms.cfSatFilm, lifeSprays: { value: sprayTexture() } });
       s.vertexShader = s.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;\n#ifdef TREE_GROWN\nuniform vec3 grownEye;\nvarying float vGone;\n#endif")
+        .replace("#include <common>", `#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;\n#ifdef TREE_GROWN\nuniform vec3 grownEye;\nvarying float vGone;\n${PHOTO}\n#endif`)
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           vTreeP = transformed;
           vSpray = lifeSpray;
@@ -91,10 +103,11 @@ export function trees(st: Stage) {
           {${INSTANCE}
             #ifdef TREE_GROWN
               vGone = ${GONE};
+              vPhoto = lifePhoto((modelMatrix * lifeI[3]).xz);
             #endif
             ${SWAY}
           }`);
-      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL, `#ifdef TREE_GROWN\nvarying float vGone;\n#endif`);
+      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL, `#ifdef TREE_GROWN\nvarying float vGone;\nvarying vec3 vPhoto;\n#endif`);
       // High: a tree near the eye is a grown one (map/ground/grown/), and this crown fades in behind it
       s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n#ifdef TREE_GROWN\nif (vGone < 1.0 && lifeTileHash(floor(vec2(vTreeP.x + 2.0 * vTreeP.y, vTreeP.z - 1.4 * vTreeP.y) * 2.3)) >= vGone) discard;\n#endif");
       afterNormal(s, `
@@ -123,6 +136,9 @@ export function trees(st: Stage) {
         if (lifeBase.r > lifeBase.g) diffuseColor.rgb = lifeIsFruit(lifeBase) > 0.5 ? mix(vec3(0.13, 0.19, 0.05), diffuseColor.rgb, min(1.0, 3.0 * lifeGold)) : diffuseColor.rgb * vec3(1.2, 1.35, 1.4) + 0.008;
         float g = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
         diffuseColor.rgb = mix(vec3(g), diffuseColor.rgb, vTreeNeedle > 0.5 ? 0.65 : 0.78) * (vTreeNeedle > 0.5 ? 0.75 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.12, 1.05, 0.9), vTreeSeed);
+        #ifdef TREE_GROWN
+          if (lifeBase.g >= lifeBase.r) diffuseColor.rgb *= vPhoto;
+        #endif
         leafShade = (hull ? vSpray.x * mix(1.0, 0.4 + 1.3 * tone, outer) : 1.0) * mix(0.8, 1.2, tone) * mix(0.6, 1.2, vSpray.w) * mix(0.6, 1.4, smoothstep(${noiseAt(0.01)}, ${noiseAt(0.99)}, lifeN(vTreeP.xz * 0.11 + vTreeP.y * vec2(0.07, 0.09) + vTreeSeed * 7.0).r)); // boughs in and out of the light
       }
       float fruit = lifeIsFruit(lifeBase);

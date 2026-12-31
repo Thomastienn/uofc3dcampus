@@ -2213,6 +2213,16 @@
    "name": "Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
    "url": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
    "gives": [
+    "Shrubs and their heights"
+   ],
+   "script": "scripts/build_shrubs.py",
+   "licence": "Open Government Licence - Canada",
+   "fetched": null
+  },
+  {
+   "name": "Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
+   "url": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
+   "gives": [
     "Bridge deck heights"
    ],
    "script": "scripts/osm_decks.py",

@@ -14,8 +14,8 @@ export function tierAt(d: number, steps: Level[]) {
   return i;
 }
 
-/** A copy: which kind, its base position, rotation.y, scale, how much wider still (none: 1) and instance colour (none: white, the model's own). */
-export interface Copy { kind: number; x: number; y: number; z: number; turn: number; size: number; wide?: number; color?: THREE.Color }
+/** A copy: which kind, its base position, rotation.y, scale, how much wider still (none: 1), how many times as far off as it is it counts for its tier (none: 1) and instance colour (none: white, the model's own). */
+export interface Copy { kind: number; x: number; y: number; z: number; turn: number; size: number; wide?: number; off?: number; color?: THREE.Color }
 
 /** m the camera moves before the copies re-pick their tiers. */
 const STEP = 5;
@@ -32,10 +32,10 @@ export function tierBatch(geos: THREE.BufferGeometry[][], mat: THREE.Material, t
   const n = trees.length;
   const tier = new Uint8Array(n);
   // flat typed arrays instead of retaining n JS Copy objects: lower heap and faster cache-linear distance loop
-  const px = new Float32Array(n), py = new Float32Array(n), pz = new Float32Array(n), pk = new Uint16Array(n);
+  const px = new Float32Array(n), py = new Float32Array(n), pz = new Float32Array(n), pk = new Uint16Array(n), off = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const t = trees[i];
-    (px[i] = t.x), (py[i] = t.y), (pz[i] = t.z), (pk[i] = t.kind);
+    (px[i] = t.x), (py[i] = t.y), (pz[i] = t.z), (pk[i] = t.kind), (off[i] = (t.off ?? 1) ** 2);
     o.position.set(t.x, t.y, t.z);
     o.rotation.y = t.turn;
     o.scale.set(t.size * (t.wide ?? 1), t.size, t.size * (t.wide ?? 1));
@@ -60,7 +60,7 @@ export function tierBatch(geos: THREE.BufferGeometry[][], mat: THREE.Material, t
       last.copy(eye);
       const lx = last.x, ly = last.y, lz = last.z;
       for (let i = 0; i < n; i++) {
-        const dx = px[i] - lx, dy = py[i] - ly, dz = pz[i] - lz, d2 = dx * dx + dy * dy + dz * dz;
+        const dx = px[i] - lx, dy = py[i] - ly, dz = pz[i] - lz, d2 = (dx * dx + dy * dy + dz * dz) * off[i];
         let k = 0;
         while (k < sLast && d2 > sq[k]) k++;
         if (k !== tier[i]) b.setGeometryIdAt(i, ids[pk[i]][(tier[i] = k)]);

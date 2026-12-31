@@ -9,8 +9,8 @@ import { onBuilt, onDressed } from "../../hooks";
 import { GROUND_GLSL, toLinear } from "../kinds";
 
 /** Half the picture's side, m; its texels a side; m between the spots it is drawn round, whole texels so that no edge shifts by part of one. */
-export const HALF = 40;
-const SIZE = 1024, STEP = 10;
+export const HALF = 50;
+const SIZE = 1280, STEP = 10;
 /** Layers of what each pass draws. */
 const FILLS = 6, OVER = 7, STONES = 8;
 const TRUNK = 1.1; // m across, the roots with it

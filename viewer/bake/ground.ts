@@ -53,6 +53,7 @@ if (existsSync(DATA + "osm_ground.json")) {
   const doc = withSites({ ...osm, areas: [...osm.areas, BUS_LOOP], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
+    shrubs: existsSync(DATA + "shrubs.json") ? read("shrubs.json").shrubs : [],
     spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) }, sites);
   const { fills, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land, splitter(paved(doc)));
   const far = (s: { x: number; z: number }) => Math.hypot(s.x, s.z);

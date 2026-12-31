@@ -1,5 +1,5 @@
 // Grass blades on the lawns near the eye on High: thousands of small solid leaves in two draws, dense at one's feet and thinning out into
-// the shader lawn by some 30 m, longer along paths, walls and trunks. The other levels have the plain tufts of life/blades.ts.
+// the shader lawn by some 45 m, longer along paths, walls and trunks. The other levels have the plain tufts of life/blades.ts.
 import * as THREE from "three";
 import { NO_AO } from "../../../post";
 import type { Stage } from "../../../stage";
@@ -15,7 +15,7 @@ import { BLADE_LEAVES, BLADE_LIGHT, BLADE_PARS, BLADE_VERT } from "./sward";
 import { cellShape, cellsRound, LAYERS, most } from "./tiles";
 
 /** m of the eye over the ground where the blades begin to go, and where none is left: the map view draws none. */
-const LOW = 4, HIGH = 9;
+const LOW = 9, HIGH = 22;
 
 export function nearBlades(st: Stage) {
   const map = lawnMap(st);

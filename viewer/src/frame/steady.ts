@@ -89,7 +89,8 @@ void main() {
   alive = alive || clear < 0.999;
   vec3 now = sum / w;
   w /= 0.785; // what a whole pixel adds up to
-  float dark = mix(1.0, texture2D(ao, vUv).r, shade);
+  vec4 occ = texture2D(ao, vUv);
+  float dark = mix(1.0, occ.r, shade) * mix(1.0, occ.g, smoothstep(0.08, 0.3, now.x)); // sunTrace.ts: what is dark already is in some shadow
   if (n > 0.0) {
     mean /= 9.0;
     vec3 dev = sqrt(max(sq / 9.0 - mean * mean, 0.0)) * (moved ? ${LOOSE.toFixed(2)} : ${LOOSE_REST.toFixed(2)}) + 0.004;

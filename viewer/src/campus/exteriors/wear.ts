@@ -20,10 +20,10 @@ if (cfSharp > 0.5) {
   float tone;
   if (roof) { // ponding leaves a dark patch with a paler rim, and gravel and dust drift
     float pond = lifeN(p / 31.0 + 0.61).g;
-    tone = 1.0 + 0.5 * wide.r + 0.45 * mid.r + 0.5 * fine.r - 0.16 * smoothstep(0.5, 0.68, pond) + 0.06 * smoothstep(0.09, 0.0, abs(pond - 0.5));
+    tone = 1.04 + 0.28 * wide.r + 0.26 * mid.r + 0.4 * fine.r - 0.09 * smoothstep(0.5, 0.68, pond) + 0.04 * smoothstep(0.09, 0.0, abs(pond - 0.5));
   } else { // rain runs down a wall in streaks
     float run = lifeN(vec2(p.x / 6.0, p.y / 140.0)).g - 0.5;
-    tone = 1.0 + 0.35 * wide.r + 0.35 * mid.r + 0.3 * fine.r + 0.45 * run;
+    tone = 1.02 + 0.22 * wide.r + 0.22 * mid.r + 0.28 * fine.r + 0.28 * run;
   }
   diffuseColor.rgb *= clamp(tone, 0.55, 1.3);
   roughnessFactor = clamp(roughnessFactor - 0.5 * mid.g, 0.05, 1.0);

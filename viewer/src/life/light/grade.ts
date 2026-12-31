@@ -16,7 +16,7 @@ import { mirrorU } from "./windows/mirror.ts";
 /** The city's sun irradiance and mean sky radiance on the summer morning it was baked for. */
 const SUN = [4.6, 4.14, 3.496], SKY = [0.466, 0.645, 0.982];
 /** Share of the sky the ground sees between buildings and trees (the city has it baked), and what sunlit ground sends back up. */
-const OPEN = 0.72, BOUNCE = [0.195, 0.19, 0.165];
+const OPEN = 0.76, BOUNCE = [0.195, 0.19, 0.165];
 
 /** Light on open ground on a summer noon, and the most the exposure opens for less. */
 const NOON = 4, EV_MAX = 1.6;
@@ -28,7 +28,9 @@ const COOL = [-0.2, -0.02, 0.3];
 const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
 
 const on = satUniforms.cfSatFilm;
-export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() }, cfMist: { value: 0 }, cfSunAt: { value: new THREE.Vector3(0, 1, 0) } };
+export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() }, cfMist: { value: 0 }, cfSunAt: { value: new THREE.Vector3(0, 1, 0) },
+  // for frame/sunTrace.ts: where the shadows come from, how dark the sun's own are, and how strong its shafts
+  cfSunFrom: { value: new THREE.Vector3(0, 1, 0) }, cfSunShade: { value: 0 }, cfShafts: { value: 0 } };
 
 const DECL = `uniform float cfGrade, cfMist; uniform vec3 cfSunAt;
 uniform vec3 cfSunK, cfSkyE, cfBounceE; // over the app's sun; irradiance from above and from below
@@ -39,11 +41,17 @@ vec3 cfUnshade(vec3 c, float soft) {
   return mix(c, 1.5 * l * mix(vec3(1.02, 1.0, 0.93), vec3(0.75, 1.17, 0.42), soft), k);
 }
 ${film.glsl}
-/** Colours as a camera over the campus gives them, fitted to the city's 2026 aerial: living green is a dull olive there, not a lime. In and out: linear sRGB. */
+/** Living green is a little duller than the film curve leaves it, and its shade is lighter: light goes through leaves. In and out: linear sRGB. */
 vec3 cfLook(vec3 c) {
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), leaf = smoothstep(0.02, 0.3, (c.g - max(c.r, c.b)) / max(c.g, 1e-3));
-  c = mix(vec3(l), c, mix(0.95, 0.8, leaf)) * mix(vec3(1.0), vec3(2.1, 1.8, 1.9), leaf * (1.0 - smoothstep(0.05, 0.3, l)));
+  c = mix(vec3(l), c, mix(1.0, 0.9, leaf)) * mix(vec3(1.0), vec3(1.85, 1.8, 1.6), leaf * (1.0 - smoothstep(0.05, 0.3, l)));
   return max(c, 0.0);
+}
+/** The clear air between: over d metres it takes light out and puts the sky's in, blue most of all, so that the far land turns blue and pale.
+ *  Past some 12 km it is the horizon's own colour. */
+vec3 cfThrough(vec3 c, vec3 sky, float d) {
+  vec3 left = exp(-d * vec3(6.5e-5, 9.5e-5, 1.5e-4));
+  return c * left + sky * mix(vec3(0.72, 0.86, 1.04), vec3(1.0), smoothstep(3000.0, 12000.0, d)) * (1.0 - left);
 }`;
 
 /** Where the lit colour is whole: before the map modes paint over it (campus/modes/zoneShader.ts), so legend colours stay true. */
@@ -82,7 +90,8 @@ export function grade() {
         // where its edge must melt into the sky (skyDome.ts)
         .replace("#include <fog_fragment>", `#ifdef USE_FOG
           float cfHaze = smoothstep(fogNear, fogFar, vFogDepth);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, cfGrade > 0.5 ? max(cfHaze * cfHaze * cfHaze * mix(0.72, 1.0, smoothstep(150.0, 500.0, cameraPosition.y)), 1.0 - exp(-vFogDepth / 8000.0)) : cfHaze); // and the air between, which takes contrast and colour from the first kilometre on: the eye reads size by it
+          if (cfGrade > 0.5) gl_FragColor.rgb = cfThrough(gl_FragColor.rgb, fogColor, vFogDepth); // contrast and colour go from the first kilometre on: the eye reads size by it
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, cfGrade > 0.5 ? cfHaze * cfHaze * cfHaze * mix(0.72, 1.0, smoothstep(150.0, 500.0, cameraPosition.y)) : cfHaze);
           if (cfGrade > 0.5 && cfMist > 0.0) { // a low sun lights the air: more of it toward the sun, and near the ground
             vec3 cfTo = vLifeW - cameraPosition; float cfD = length(cfTo), cfAt = max(dot(cfTo / cfD, cfSunAt), 0.0);
             float cfAir = cfMist * (1.0 - exp(-cfD / 1500.0)) * (0.35 + 0.65 * pow(cfAt, 3.0)) * exp(-max(vLifeW.y, 0.0) / 90.0);
@@ -97,7 +106,7 @@ type V3 = { x: number; y: number; z: number };
 /** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1); `sun` is the app's light, set for the same moment. */
 export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0) {
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
-  const low = Math.min(1, Math.max(0, (18 - e) / 8)), warm = [0.86 + 2.3 * low, 0.81 + 1.5 * low, 0.73 + 0.6 * low]; // the sun a camera exposes for: strong, and gold when low
+  const low = Math.min(1, Math.max(0, (18 - e) / 8)), warm = [1.12 + 2.03 * low, 1.05 + 1.45 * low, 0.94 + 0.3 * low]; // the sun a camera exposes for: strong, and gold when low
   const clear = SUN.map((v, i) => v * l.sunE[i] * warm[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN * (1 + 0.45 * low) * (1 + COOL[i] * cool));
   // a closed sky gives all the light the ground gets, sun's share and all; a trace of sun stays, so walls still have a lit side
   const sun0 = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * from.y + bright(blue), sky0 = greyed(blue, o, (o.light * whole) / bright(blue));
@@ -105,6 +114,9 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   const open = Math.min(EV_MAX, Math.max(1, Math.sqrt(NOON / (bright(sun0) * from.y + bright(sky0))))), ev = 1 + (open - 1) * Math.min(1, Math.max(0, (e + 2) / 8)), sunE = sun0.map((v) => v * ev), skyE = sky0.map((v) => v * ev);
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
   on.value = 1;
+  u.cfSunFrom.value.set(from.x, from.y, from.z);
+  u.cfSunShade.value = 0.6 * Math.min(1, Math.max(0, e / 5)) * (1 - o.grey);
+  u.cfShafts.value = (0.35 + 0.35 * low) * Math.min(1, Math.max(0, (e + 1) / 3)) * (1 - o.grey);
   u.cfMist.value = 0.75 * low * Math.min(1, Math.max(0, (e + 1) / 4)) * (1 - o.grey);
   u.cfSunAt.value.set(real.x, real.y, real.z);
   u.cfSunK.value.fromArray(sunE.map((v, i) => (app[i] > 0 ? v / app[i] : 1)));
@@ -118,4 +130,4 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   mirrorU.cfPaneBare.value = bare(lookDate());
   groundTint.value.fromArray(up.map((v) => v / Math.PI)); // the ground below high takes no light: this is its light
 }
-export const noGrade = () => void (on.value = 0);
+export const noGrade = () => void (on.value = u.cfSunShade.value = u.cfShafts.value = 0);

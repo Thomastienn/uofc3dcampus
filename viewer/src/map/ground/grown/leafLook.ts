@@ -1,9 +1,9 @@
 // The leaves and needles of a grown tree: cut from the sheet (sheet.ts), each leaf with a tone and tilt of its own, light through them
 // against the sun, and the seasons leaf by leaf. The colours of the seasons are the far crown's (life/nature/trees.ts).
 import * as THREE from "three";
-import { afterNormal, fragDecl, world } from "../../../life/glsl.ts";
+import { afterNormal, fragDecl, INSTANCE, world } from "../../../life/glsl.ts";
 import { patch, surface } from "../../../life/hooks.ts";
-import { seasonU } from "../../../life/nature/trees.ts";
+import { PHOTO, photoU, seasonU } from "../../../life/nature/trees.ts";
 import { SNOW } from "../../../life/winter/snow.ts";
 import { LEAF_VERTEX, VERTEX_DECL, vertexUniforms } from "./glsl.ts";
 import { DITHER } from "./band.ts";
@@ -53,8 +53,10 @@ export function leafMaterial(sheet: THREE.Texture, smooth: boolean) {
   patch(m, "leaves" + smooth, (s) => {
     world(s);
     vertex(s);
-    Object.assign(s.uniforms, { grownSheet: { value: sheet }, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom });
-    fragDecl(s, DECL, DITHER);
+    s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${PHOTO}`)
+      .replace("vBloom = bloom;", `vBloom = bloom;\n{ ${INSTANCE}\n  vPhoto = lifePhoto((modelMatrix * lifeI[3]).xz); }`);
+    Object.assign(s.uniforms, photoU, { grownSheet: { value: sheet }, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom });
+    fragDecl(s, DECL, DITHER, "varying vec3 vPhoto;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <shadowmap_pars_fragment>", `#include <shadowmap_pars_fragment>
       #define lifeSnow 0.0 // these have a snow of their own (life/winter/snow.ts whitens whatever faces up)
@@ -89,6 +91,7 @@ export function leafMaterial(sheet: THREE.Texture, smooth: boolean) {
       if (leaf.r > leaf.g && fruit < 0.5) leaf = leaf * vec3(1.2, 1.35, 1.4) + 0.008;
       float g = dot(leaf, vec3(0.2126, 0.7152, 0.0722));
       leaf = mix(vec3(g), leaf, needle > 0.5 ? 0.65 : 0.72) * (needle > 0.5 ? 0.8 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.12, 1.05, 0.9), vTreeSeed);
+      if (vTint.g >= vTint.r) leaf *= vPhoto;
       leaf *= mix(vec3(0.92, 0.97, 1.0), vec3(1.12, 1.04, 0.8), own); // no two leaves the same green
       float n = lifeN(vLifeW.xz * 0.12 + vLifeW.y * 0.05).r;
       if (lifeTreeOn > 0.0) {

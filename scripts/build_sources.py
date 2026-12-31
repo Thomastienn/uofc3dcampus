@@ -216,6 +216,7 @@ def other():
         row("OpenStreetMap contributors", OSM, ["Outlines of the buildings around campus"], "scripts/fetch_surroundings.py", ODBL),
         row(*HRDEM, ["Ground heights"], "scripts/fetch_terrain.py", OGL_CANADA, day("terrain.json")),
         row(*HRDEM, ["Trees and their heights"], "scripts/fetch_trees.py", OGL_CANADA, day("trees.json")),
+        row(*HRDEM, ["Shrubs and their heights"], "scripts/build_shrubs.py", OGL_CANADA, day("trees.json")),
         row(*HRDEM, ["Bridge deck heights"], "scripts/osm_decks.py", OGL_CANADA, day("osm_paths.json")),
         row(*HRDEM, ["Heights and roof shapes of the buildings around campus"], "city/pipeline/s3_dem.py", OGL_CANADA),
         row(*HRDEM, ["Roof heights of campus buildings"], "models/_tools/lidar_heights.py", OGL_CANADA),

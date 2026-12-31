@@ -18,6 +18,7 @@ import { EARTH, siteGround } from "../works/draw";
 import { sitesOf, type Site } from "../works/kit";
 import { closedNow } from "../works/list";
 import { MAP_KINDS, type Marks } from "./osmGround";
+import { SHRUB } from "./planting";
 import { STOP_MODELS } from "./outdoor";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow } from "./instancing/foliage";
@@ -50,6 +51,8 @@ interface At { x: number; z: number; turn: number; size?: number; color?: THREE.
 const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 /** Tree kinds life/nature/trees.ts flowers in spring, as lifeBloom 1, 2. */
 const BLOOM = ["crabapple", "schubert_chokecherry"];
+/** Tree kinds whose crowns stand in for shrubs, and the share of such a tree's height that is crown. */
+const BUSHY = ["amur_maple", "littleleaf_linden"], CROWN = 0.7;
 
 /** What stands and moves on the map (fills/load.ts): its trees, parked cars, bus stops, trains and street furniture, instanced per map
  *  square, and the lines life/ moves along. Loaded once, when Scenery is first on. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts).
@@ -223,7 +226,7 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
     const steps: Level[] = [...ladder(level()), "verylow"];
-    const shown = treePts.filter((t) => thin(t) < graphics().trees);
+    const shown = treePts.filter((t) => thin(t) < graphics().trees && (t.want !== SHRUB || level() === "high"));
     const got = await Promise.all(kinds.map((v, k) => Promise.all(steps.map(async (l) => {
       const { geo, mat } = await model(`/models/_trees/${v.kind}.glb`, l, false);
       const leafy = foliage(geo, l, v.group === "c", k + 1, (tint) => { const c = overTrim(tint); return isLeaf(c) ? 1 : isFruit(c) ? 0.5 : 0; });
@@ -247,6 +250,10 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     const src = got[0][0].mat as THREE.MeshStandardMaterial;
     const treeMat = surface(new THREE.MeshLambertMaterial({ color: src.color, map: src.map, vertexColors: src.vertexColors, side: THREE.DoubleSide }));
     const copies = shown.map(({ x, z, h, want }): Copy => {
+      if (want === SHRUB) { // a dense crown whose trunk is under the ground
+        const kind = kinds.findIndex((v) => v.kind === BUSHY[+(hash(x, z) < 0.5)]), size = h / (CROWN * kinds[kind].h!);
+        return { kind, off: 4, wide: 1.15 + 0.35 * hash(x, z, 4), x, y: st.y(x, z) + over(x, z, MAP_KINDS.grass.y) - (kinds[kind].h! * size - h), z, turn: hash(x, z, 1) * 6.28, size };
+      }
       const v = pickTree(kinds, x, z, want);
       const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;
       const kind = index.get(v)!, wide = level() === "high" ? wider(v.group, slim[kind], hash(x, z, 4)) : 1;
