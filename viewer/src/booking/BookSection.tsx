@@ -34,13 +34,13 @@ const said = (i: Item) => (i.guess ? <>{i.capacity && `${people(i.capacity)} · 
 
 /** Nothing when the room, or the room a place is, has no bookable items. */
 export function BookSection({ place }: { place: Spot }) {
-  const d = useBookable(), [f, eid] = "kind" in place ? [place.floorId] : [place.f, place.eid];
+  const d = useBookable(), [f, eid, day] = "kind" in place ? [place.floorId] : [place.f, place.eid, place.day];
   const r = d && f && place.room && roomAt(d, f, place.room);
-  return d && r ? <RoomBooking key={`${r.f} ${r.label} ${eid}`} d={d} items={itemsIn(d, r)} picked={eid} /> : null;
+  return d && r ? <RoomBooking key={`${r.f} ${r.label} ${eid}`} d={d} items={itemsIn(d, r)} picked={eid} day={day} /> : null;
 }
 
 /** This week's slots of each of the items' groups, by gid; null for a group that cannot be read. Null until they are in. */
-function useGrids(d: Bookable, items: Item[]) {
+export function useGrids(d: Bookable, items: Item[]) {
   const [grids, setGrids] = useState<Map<number, Slot[] | null> | null>(null);
   const [tick, setTick] = useState(0);
   const gids = [...new Set(items.map((i) => i.gid))];
@@ -68,7 +68,7 @@ function useGrids(d: Bookable, items: Item[]) {
 const STATE = { free: ["success", "Free", "today"], booked: ["error", "Booked", "for the rest of today"], closed: ["neutral", "No hours left", "today"] } as const;
 
 /** Booking for a room's items: pick one when it holds several (211, 340). */
-function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?: number }) {
+function RoomBooking({ d, items, picked, day }: { d: Bookable; items: Item[]; picked?: number; day?: string }) {
   const grids = useGrids(d, items);
   const [eid, setEid] = useState(picked ?? null);
   const [mine, setMine] = useState(loadMine);
@@ -109,7 +109,7 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
           {locked && <Text color="secondary">Locked during your booking? Call Facilities: <Link href={`tel:+1${locked.phone.replace(/\D/g, "")}`}>{locked.phone}</Link></Text>}
         </VStack>
         {grids && (slots && d.groups[item.gid].oneTap ? (
-          <BookCard key={item.eid} d={d} item={item} slots={slots.filter((s) => s.eid === item.eid)} mine={mine} onBooked={setMine} />
+          <BookCard key={item.eid} d={d} item={item} slots={slots.filter((s) => s.eid === item.eid)} mine={mine} onBooked={setMine} from={day} />
         ) : (
           <>
             {slots && soonestFree(slots, item.eid, now, mine) && (

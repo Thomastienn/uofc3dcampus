@@ -1,0 +1,70 @@
+/* the days ahead as bars (DayStrip.tsx): a cell a day, all of it the button. The words shrink where eight cells are narrow, on a small phone or with large text */
+.day-strip {
+  container-type: inline-size;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.day-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 var(--spacing-1);
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: min(var(--font-size-sm), 3.9cqi);
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.day-cell b {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+/* a bar on the line all of them stand on */
+.day-cell i {
+  position: relative;
+  align-self: stretch;
+  height: 3.25rem;
+  margin-bottom: var(--spacing-1);
+  border-bottom: 1px solid var(--color-border-emphasized);
+}
+.day-cell:enabled i:empty::before {
+  content: "";
+  position: absolute;
+  inset: auto 20% 0;
+  height: max(0.25rem, calc(var(--share) * 100%));
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: color-mix(in oklab, var(--day-hue) 62%, var(--day-rest));
+}
+.day-cell svg {
+  position: absolute;
+  bottom: var(--spacing-1);
+  left: calc(50% - 9px);
+}
+.day-cell:disabled,
+.day-cell:disabled b {
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+.day-cell[aria-pressed="true"] {
+  background: var(--color-neutral);
+  color: var(--color-text-primary);
+}
+.day-strip:has([aria-pressed="true"]) .day-cell[aria-pressed="false"] i::before {
+  background: var(--day-rest);
+}
+@media (hover: hover) {
+  .day-cell:enabled:hover {
+    background: var(--color-neutral);
+  }
+}
+.day-cell:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}

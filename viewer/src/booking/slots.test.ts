@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addDays, calgaryNow, dayLabel, freeDays, freeLabel, lengthLabel, nextFree, roomState, slotState, soonestFree, week, type Slot } from "./slots.ts";
+import { addDays, calgaryNow, dayLabel, freeDays, freeLabel, hoursOn, lengthLabel, nextFree, roomState, slotState, soonestFree, week, type Slot } from "./slots.ts";
 
 const slot = (eid: number, h: number, free = true, d = "2026-12-14"): Slot =>
   ({ eid, start: `${d} ${String(h).padStart(2, "0")}:00:00`, end: `${d} ${String(h + 1).padStart(2, "0")}:00:00`, free });
@@ -61,6 +61,13 @@ test("freeDays: free hours in a row joined, split by a taken one and by day", ()
   const slots = [slot(1, 9, true, "2026-12-16"), slot(1, 10), slot(1, 12), slot(1, 11), slot(1, 13, false), slot(2, 13), slot(1, 14), slot(1, 11, false, "2026-12-15")];
   assert.deepEqual(freeDays(slots, 1, now), [["2026-12-14", ["11:00–13:00", "14:00–15:00"]], ["2026-12-16", ["09:00–10:00"]]]);
   assert.deepEqual(freeDays(slots, 3, now), []);
+});
+
+test("hoursOn: whole hours round what is left of a day, taken ones too, to its midnight", () => {
+  const now = "2026-12-14 10:20:00", slots = [slot(1, 9), slot(1, 11, false), slot(2, 14), slot(1, 8, true, "2026-12-15")];
+  assert.deepEqual(hoursOn(slots, "2026-12-14", now), [11 * 60, 15 * 60]);
+  assert.deepEqual(hoursOn([{ eid: 1, start: "2026-12-14 21:30:00", end: "2026-12-14 22:00:00", free: true }, { eid: 1, start: "2026-12-14 23:00:00", end: "2026-12-15 00:00:00", free: true }], "2026-12-14", now), [21 * 60, 1440]);
+  assert.equal(hoursOn(slots, "2026-12-16", now), null);
 });
 
 test("roomState for the rest of today: any later hour free, all taken, or none left", () => {

@@ -39,11 +39,11 @@ function openApp(app: string, web: string) {
   location.href = app;
 }
 
-/** slots: the item's own, this week. mine: every booking made here, so its slots show taken before the grid knows. */
-export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item: Item; slots: Slot[]; mine: Mine[]; onBooked: (m: Mine[]) => void }) {
+/** slots: the item's own, this week. mine: every booking made here, so its slots show taken before the grid knows. from: the day to open on, where an hour is free then. */
+export function BookCard({ d, item, slots, mine, onBooked, from }: { d: Bookable; item: Item; slots: Slot[]; mine: Mine[]; onBooked: (m: Mine[]) => void; from?: string }) {
   const g = d.groups[item.gid], now = calgaryNow(), today = now.slice(0, 10), days = week(now);
   const freeOn = (day: string) => slots.filter((s) => s.start.startsWith(day) && slotState(s, now, mine) === "free").length;
-  const [day, setDay] = useState(() => days.find(freeOn) ?? today);
+  const [day, setDay] = useState(() => (from && freeOn(from) ? from : days.find(freeOn) ?? today));
   const [start, setStart] = useState<string | null>(null);
   const [hours, setHours] = useState("1");
   const [contact, setContact] = useState(loadContact);

@@ -46,8 +46,9 @@ export interface RoomRef {
   note?: string;
   /** A washroom's credit, the `what` of one of UIState.credits; none when no source names the washroom. */
   credit?: string;
-  /** The library item its panel opens on, when picked by that item's name (booking/BookHits.tsx). */
+  /** The library item its panel opens on, when picked by that item's name (booking/BookHits.tsx), and the day, where one was picked before it. */
   eid?: number;
+  day?: string;
 }
 
 /** A named place that is not a room (bus stop, station, car park, artwork, sports field, food, shop, residence...), in world metres. */

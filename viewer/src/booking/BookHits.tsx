@@ -4,7 +4,7 @@
 import { ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { ExternalLink, KeyRound } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { actions, ui } from "../ui/store";
 import { Disc } from "../ui/card/Disc";
 import { Guess } from "../ui/card/Guess";
@@ -18,15 +18,17 @@ export function useBookHits(q: string) {
 }
 
 /** One item: its name, for how many people at the row's end, and one line under it. sub: what it is and where, in search; in the list of its own kind (BookPanel.tsx)
- *  the group says that. isPlain: no icon there either. count, isGuess: whether to say for how many, and that its place is a guess. */
-export function BookRow({ i, sub, isPlain, count = true, isGuess = !!i.guess, onPick }: { i: Item; sub?: string; isPlain?: boolean; count?: boolean; isGuess?: boolean; onPick?: () => void }) {
+ *  the group says that. isPlain: no icon there either. count: whether to say for how many. guess: how to say that its place is a guess: in words, by dashes on
+ *  its name, or not at all, as the group does. hours: under it all, its free hours on `day`, which its card opens on. */
+export function BookRow({ i, sub, isPlain, count = true, guess = "words", hours, day, onPick }: { i: Item; sub?: string; isPlain?: boolean; count?: boolean; guess?: "words" | "dashes" | "none"; hours?: ReactNode; day?: string; onPick?: () => void }) {
   // the library writes a note after some names: "211B(Screen Casting NOT Available)"
   const [, name, note] = /^(.*\S)\s*\((.+)\)$/.exec(i.name) ?? [, i.name];
-  const lines = [[sub, note].filter(Boolean).join(" · "), !i.label && "Not on the map: opens the library's page", isGuess && <Guess>Location approximate</Guess>].filter(Boolean);
+  const seats = count && !!i.capacity && people(i.capacity);
+  const lines = [[sub, note, hours && seats].filter(Boolean).join(" · "), !i.label && "Not on the map: opens the library's page", i.guess && guess === "words" && <Guess>Location approximate</Guess>].filter(Boolean);
   const row = {
-    label: name, startContent: !isPlain && <Disc icon={i.label ? KeyRound : ExternalLink} hue="green" />,
-    description: lines.map((line, n) => <Text key={n} type="supporting" color="secondary" display="block">{line}</Text>),
-    endContent: count && i.capacity ? <Text type="supporting" color="secondary" hasTabularNumbers>{people(i.capacity)}</Text> : undefined,
+    label: i.guess && guess === "dashes" ? <Guess>{name}</Guess> : name, startContent: !isPlain && <Disc icon={i.label ? KeyRound : ExternalLink} hue="green" />,
+    description: <>{lines.map((line, n) => <Text key={n} type="supporting" color="secondary" display="block">{line}</Text>)}{hours}</>,
+    endContent: seats && !hours ? <Text type="supporting" color="secondary" hasTabularNumbers>{seats}</Text> : undefined, // the bars of a kind are all as wide
   };
   if (!i.label) return <ListItem {...row} href={itemUrl(i.eid)} target="_blank" rel="noopener noreferrer" />;
   const bName = ui.get().buildings.find((b) => b.id === i.b)?.name ?? i.b!;
@@ -34,7 +36,7 @@ export function BookRow({ i, sub, isPlain, count = true, isGuess = !!i.guess, on
   const pick = () => {
     actions.pickRoom({ b: i.b!, bName, f: i.f!, level: "", room: i.label! });
     const place = ui.get().place;
-    if (place && !("kind" in place)) ui.set({ place: { ...place, eid: i.eid } });
+    if (place && !("kind" in place)) ui.set({ place: { ...place, eid: i.eid, day } });
     onPick?.();
   };
   return <ListItem {...row} onClick={pick} />;
