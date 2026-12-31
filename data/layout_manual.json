@@ -30,5 +30,7 @@
  "EEEL/FP1": {"to": "EEEL/F05", "shift": [6.42, 9.26],
             "why": "the penthouse page stands 1.7 m off: moved, elevator 606X lies on 506X (a quarter of it before), and 49% of the walls on walls (20% before)"},
  "ES/FP2": {"to": "ES/FP1", "shift": [28.47, 37.49],
-            "why": "the penthouse page stands 1.0 m off: moved, elevator 1258X lies on 1158X and stair 1261Y on 1161Y, and 70% of the walls on walls (8% before)"}
+            "why": "the penthouse page stands 1.0 m off: moved, elevator 1258X lies on 1158X and stair 1261Y on 1161Y, and 70% of the walls on walls (8% before)"},
+ "KNB/F01": {"to": "KNB/F02", "shift": [11.77, 1.22],
+            "why": "stair 145Y, of which floor B1 draws a third, pulled its page 0.17 m off: moved, 145Y and elevator 152X, drawn whole on both floors, lie within 0.05 m of 245Y and 252X"}
 }

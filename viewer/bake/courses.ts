@@ -23,7 +23,7 @@ const index: CourseIndex = { credits: [...catalog.credits], fetched: catalog.fet
 const files: Record<string, SubjectFile> = {};
 for (const c of catalog.courses) {
   (index.subjects[c.subject] ??= []).push([c.number, c.title]);
-  index.names[c.subject] = c.subjectName.replace("&amp;", "&"); // one is in the source's HTML: "Ancient &amp; Medieval History"
+  index.names[c.subject] = c.subjectName;
   (files[c.subject] ??= { courses: {}, sections: {}, leads: {}, past: {} }).courses[c.number] = c;
 }
 

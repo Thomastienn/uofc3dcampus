@@ -28,7 +28,7 @@ for (const [b, entry] of Object.entries(layout)) {
     const x = entry.floors[floor.id], spaces = floor.spaces;
     if (!x || !spaces.length) continue;
     const prims = new Map(floor.primitives.map((p) => [p.id, p]));
-    const raster = !spaces.some((s) => s.shapeIds.length); // a scanned page: its walls are traced lines, its spaces rough
+    const raster = !!floor.walls?.length || !spaces.some((s) => s.shapeIds.length); // a scanned page: its walls are traced lines, its spaces rough
     const polys = spaces.map((s) => s.polygon.map((p) => toWorld(x, ...p) as Point));
     const shapes = polys.map((r, k) => { // with the holes: `polygon` is the largest ring only
       const all = spaces[k].shapeIds.flatMap((id) => { const p = prims.get(id); return p?.kind === "path" ? rings(p.commands).map((c) => c.map((q) => toWorld(x, ...q) as Point)) : []; });

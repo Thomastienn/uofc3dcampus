@@ -71,6 +71,9 @@ def people(items, role):
             close()
             columns, held, titles = [], [], []
             role = CLASS.match(i.text)[1] if CLASS.match(i.text) else role
+        elif columns and i.x < columns[0] - 5:  # text under the list, whose numbered lines stand as far in as the names
+            close()
+            columns, held, titles = [], [], []
         elif columns:
             held[max(range(len(columns)), key=lambda n: (columns[n] <= i.x + 5, columns[n]))].append(i)
     close()

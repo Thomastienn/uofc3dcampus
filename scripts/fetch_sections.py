@@ -39,7 +39,7 @@ class Search:
 
     def __init__(self):
         self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-        self.op.addheaders = [("User-Agent", "campusfinder (personal student project)")]
+        self.op.addheaders = [("User-Agent", "Mozilla/5.0 (compatible; python-urllib)")]
         form = self.open(URL + "?public=yes/&languageCd=ENG")
         self.form = form
         assert "id='ICSID'" in form, "the class search shows no form: down for maintenance, or changed"
@@ -109,7 +109,9 @@ def clock(t):
 def meeting(daytime, room, dates):
     m = {"room": room} if room else {}
     t = re.fullmatch(r"([A-Za-z]+) (\d+:\d+[AP]M) - (\d+:\d+[AP]M)", daytime)
-    if t:
+    if t and t.group(2) == t.group(3):  # "ThFr 12:00AM - 12:00AM": the days are set, the time is not
+        m.update(days=t.group(1), time="TBA")
+    elif t:
         m.update(days=t.group(1), start=clock(t.group(2)), end=clock(t.group(3)))
     else:
         m["time"] = daytime  # "TBA"

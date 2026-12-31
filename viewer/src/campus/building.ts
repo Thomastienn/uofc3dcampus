@@ -210,7 +210,8 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
     const fp = footprint(floor);
     const region = fp ? pad(fp, 15) : x.region ?? ([0, 0, ...floor.pageSize] as BBox);
     const plan = new Batch(x), shell = new Batch(x);
-    const raster = !fp && !floor.spaces.some((s) => s.shapeIds.length); // traced spaces (trace_raster.py) have no shapes
+    // read off an image: a scan, or a plan pasted over an older one whose rooms are still in the page (trace_raster.py)
+    const raster = !!floor.walls?.length || (!fp && !floor.spaces.some((s) => s.shapeIds.length));
     const rooms = floor.spaces.filter((s) => s.label).map((s): Room => {
       const [wx, wz] = toWorld(x, ...s.centroid);
       const r: Room = [s.label!, Math.round(wx * 10) / 10, Math.round(wz * 10) / 10, s.id];
@@ -219,7 +220,7 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
     });
     const baked: BakedFloor = { id: floor.id, level: floor.level, order: floor.order, y, x, region, raster, plan, shell, cut: null, rooms, areas: floorAreas(floor, x) };
     floors.push(baked);
-    if (floor === groundFloor && !raster) { // raster pages: "roads" found there are plan lines
+    if (floor === groundFloor && (fp || !raster)) { // a scan's "roads" are plan lines; a pasted plan has real ones around it
       blocks = new Batch(x);
       addGround(floor, x, c, blocks);
     }

@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import fetch_outline_facts as fof  # noqa: E402
-from outline_facts import activities, facts  # noqa: E402
+from outline_facts import activities, facts, people  # noqa: E402
 from outline_page import Char, Line, Table, read, words  # noqa: E402
 from outline_parts import cutoffs, kind, parts, when  # noqa: E402
 from outline_terms import mark  # noqa: E402
@@ -185,6 +185,14 @@ def test_the_day_in_a_parts_name_wins_over_the_forms():
          "bonus": [], "outOfClass": []}
     mark({URL: o}, [{"url": URL, "number": "580A", "term": "Fall 2026"}])
     assert [p.get("dateOff") for p in o["parts"]] == [True, None]
+
+
+def test_text_under_the_list_of_people_names_nobody():
+    # CPSC 393, Fall 2024: the numbered lines of the text stand as far in as the names
+    titles = [line("Instructor", 46), line("Email", 150), line("Phone", 240), line("Office", 320), line("Hours", 380)]
+    row = [line("Janet Leahy", 46, 112), line("a@ucalgary.ca", 150, 112), line("TBA", 240, 112), line("ICT 655", 320, 112), line("By appointment", 380, 112)]
+    text = [line("The time expectations are as follows.", 36, 140), line("1. Expect to spend between 6 to 8 hours", 46, 160)]
+    assert [p["name"] for p in people(titles + row + text, "Lecture 01")] == ["Janet Leahy"]
 
 
 def test_an_outline_of_another_term_is_marked_but_not_the_second_half_of_a_course():

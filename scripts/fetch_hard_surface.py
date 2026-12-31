@@ -52,7 +52,7 @@ def get(name, dataset, where):
     if not path.exists():
         time.sleep(1.1)
         url = f"{HOST}/resource/{dataset}.json?" + urllib.parse.urlencode({"$limit": 50000, "$order": ":id", "$where": where})
-        req = urllib.request.Request(url, headers={"User-Agent": "campusfinder-research"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; python-urllib)"})
         rows = json.load(urllib.request.urlopen(req, timeout=180))
         if len(rows) == 50000:
             raise SystemExit(f"{name}: cut off at 50000 rows")

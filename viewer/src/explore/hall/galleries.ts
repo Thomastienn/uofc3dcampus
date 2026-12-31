@@ -2,7 +2,7 @@
 // (ad_Schulich-Atrium2_.jpg, s1.jpg). Front edges are the void outlines in the floor data; the back walls (south: yellow, from the
 // plan and photos), the depth of the north galleries, the window layout and the deck depth east of the face are guesses.
 import type { Parts } from "./parts";
-import { COLUMN_R, COLUMN_X, COLUMN_Z, LEVELS, ROOF, WEST, faceX, ground } from "./plan";
+import { COLUMN_R, COLUMN_X, COLUMN_Z, COURT_WEST, LEVELS, ROOF, WEST, faceX, ground } from "./plan";
 
 const WHITE = 0xf4f4f1, YELLOW = 0xf3cd2e, WINDOW = 0x2d393e, METAL = 0x8d9499;
 const BACK_S = -266.7, BACK_N = -285.5, DECK_EAST = -115.7, END = -118.9;
@@ -31,9 +31,11 @@ function back(s: Parts, color: number, z: number, y: number, top: number, x0: nu
   }
 }
 
-/** `own`: the floors and back walls of floors 02 to 04, for as long as those are not drawn themselves. */
-export function galleries(s: Parts, g: Parts, own: Parts[]) {
+/** `under`: floor 01 below the south gallery, and `own`: the floors and back walls of floors 02 to 04, for as long as those are not drawn themselves. */
+export function galleries(s: Parts, g: Parts, under: Parts, own: Parts[]) {
   const at = (y: number) => own[y / 4 - 1];
+  under.floor(0xc6c7c3, COURT_WEST, -271.2, END, BACK_S, 0); // corridor 121Z
+  under.wall(YELLOW, WEST, BACK_S, END, BACK_S, 0, 3.5);
   // South galleries 221Z, 321Z and 421Z: deep white slab edge, glass rail, yellow wall, light ceiling.
   for (const y of LEVELS.slice(1)) {
     const top = y === 12 ? ROOF : y + 3.5;
