@@ -6,8 +6,9 @@
 import * as THREE from "three";
 import { u as grade } from "../life/light/grade.ts";
 
-/** Pixels a shadow is long, how many of the last fade out, how many of the first make a whole one each. */
-const STEPS = 28, FADE = 8, HARD = 3;
+/** Reads along a shadow, on every pixel for the first CLOSE and every other past them; how many of the last fade out, how many of the
+ *  first make a whole one each. */
+const STEPS = 17, CLOSE = 8, FADE = 5, HARD = 3;
 /** Shares of the distance: how far before the ray a thing surely blocks it, how much farther none does, and what is a step between two pixels. */
 const CLEAR = 0.006, THICK = 0.05, EDGE = 0.02;
 const CRISP = 3, TAPS = 16;
@@ -32,7 +33,8 @@ float sunBlocked(vec2 at) {
   vec4 off = vec4(1.0); // how far the ray misses what stands by it, in fours: no pixel by itself makes a whole shadow, or edges speckled
   float hard = 1.0;
   for (int i = 1; i <= ${STEPS}; i++) {
-    vec2 q = at * resolution + way.xy * float(i);
+    float n = float(max(i, 2 * i - ${CLOSE}));
+    vec2 q = at * resolution + way.xy * n;
     if (q != clamp(q, vec2(0.0), resolution)) break;
     // between the two pixels the ray runs, unless one stands before the other: then the nearest
     float across = (wide ? q.y : q.x) - 0.5, part = fract(across);
@@ -40,8 +42,8 @@ float sunBlocked(vec2 at) {
     if (wide) a.y = int(floor(across)); else a.x = int(floor(across));
     float da = texelFetch(tRest, ivec2((vec2(clamp(a, ivec2(0), last)) + 0.5) * shares), 0).r, db = texelFetch(tRest, ivec2((vec2(clamp(a + side, ivec2(0), last)) + 0.5) * shares), 0).r;
     float d = abs(da - db) > ${EDGE} * max(da, db) ? (part < 0.5 ? da : db) : mix(da, db, part);
-    float over = (d - d0 - way.z * float(i)) / d0 - ${CLEAR};
-    float miss = (over < 0.0 ? -over / ${CLEAR} : over / ${THICK}) +0.75 * max(0.0, float(i - ${STEPS - FADE}) / ${FADE + 1}.0);
+    float over = (d - d0 - way.z * n) / d0 - ${CLEAR};
+    float miss = (over < 0.0 ? -over / ${CLEAR} : over / ${THICK}) + 0.75 * max(0.0, float(i - ${STEPS - FADE}) / ${FADE + 1}.0);
     if (i <= ${HARD}) hard = min(hard, miss);
     else off[i & 3] = min(off[i & 3], miss);
   }

@@ -119,7 +119,7 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   u.cfSunFrom.value.set(from.x, from.y, from.z);
   u.cfSunShade.value = 0.6 * Math.min(1, Math.max(0, e / 5)) * (1 - o.grey);
   u.cfDark.value = Math.min(1, Math.max(0, (-2 - e) / 6));
-  u.cfShafts.value = (0.35 + 0.35 * low) * Math.min(1, Math.max(0, (e + 1) / 3)) * (1 - o.grey);
+  u.cfShafts.value = (0.35 + 0.35 * low) * Math.min(1, Math.max(0, (38 - e) / 14)) *Math.min(1, Math.max(0, (e + 1) / 3)) * (1 - o.grey);
   u.cfMist.value = 0.75 * low * Math.min(1, Math.max(0, (e + 1) / 4)) * (1 - o.grey);
   u.cfSunAt.value.set(real.x, real.y, real.z);
   u.cfSunK.value.fromArray(sunE.map((v, i) => (app[i] > 0 ? v / app[i] : 1)));
