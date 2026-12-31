@@ -15,24 +15,24 @@ export function apart(rects: Rect[], gap = 2): boolean[] {
   });
 }
 
-/** Tags that give way to any other place: a café is not hidden behind the bench next to it. */
-const MINOR = ["bench", "bike", "outdoor"];
-
-/** The turn of a warning on the route (a door that needs a card) and of a list's pins (shown.ts): codes and places give way to them, and they always show. */
+/** The turn of a warning on the route (a door that needs a card), its stops' numbers and a list's pins (shown.ts): codes and places give way to them, and they always show. */
 const SURE = 2.5;
+/** Turns by class, the first a tag has: a route's readouts go before the codes, where it changes floor before how long each way takes;
+ *  a bench and the like after any other place, so that a café is not hidden behind the one next to it. */
+const TURNS: [cls: string, turn: number][] = [
+  ["route-climb", 2.4], ["route-chip", 2.25], ["picked", 3], ["pin", 3], ["fresh", 3], ["event", 3], ["route-locked", SURE], ["route-stop", SURE], ["shown-pin", SURE],
+  ["later", 1.75], ["note", 1.5], ["bench", 0.5], ["bike", 0.5], ["outdoor", 0.5], ["said", 0.25], ["room", 0],
+];
+/** A tag's turn for screen space, the highest first: a building's code 2, a place 1. */
+export const rank = (e: Pick<HTMLElement, "classList" | "dataset">) => TURNS.find(([cls]) => e.classList.contains(cls))?.[1] ?? (e.dataset.id ? 2 : 1);
 
-/** A tag's turn for screen space, the highest first. */
-export const rank = (e: Pick<HTMLElement, "classList" | "dataset">) => e.classList.contains("picked") || e.classList.contains("pin") || e.classList.contains("fresh") || e.classList.contains("event") ? 3 :
-  e.classList.contains("route-locked") || e.classList.contains("shown-pin") ? SURE : e.dataset.id ? (e.classList.contains("later") ? 1.75 : 2) : e.classList.contains("note") ? 1.5 : e.classList.contains("said") ? 0.25 : e.classList.contains("room") ? 0 : MINOR.some((k) => e.classList.contains(k)) ? 0.5 : 1;
-
-/** The tags that compete for screen space; the rest (a route's other readouts, how full a library is) always show. */
-const COMPETES = ".tag[data-id], .tag.poi, .tag.room, .tag.pin, .tag.route-locked, .shown-pin";
+/** The tags that compete for screen space; the rest (how full a library is) always show. */
+const COMPETES = ".tag[data-id], .tag.poi, .tag.room, .tag.pin, .tag.route-locked, .tag.route-climb, .tag.route-chip, .tag.route-stop, .shown-pin";
 
 /** What the pass keeps of a tag: its rect less its move (null: not measured yet) and, for the classes it had, its turn and margin. */
 interface Seen { box: Rect | null; cls: string; rank: number; margin: number }
 
-/** Codes and places compete for screen space too. Prioritize the pin, then a route's warnings and a list's pins, building codes, places, benches and the like, then rooms,
- *  nearer before farther. Places stay placeGap px farther apart (phones). Returns the pass: it says which of the tags on screen, the
+/** Codes and places compete for screen space too, by their turn (TURNS), nearer before farther. Places stay placeGap px farther apart (phones). Returns the pass: it says which of the tags on screen, the
  *  nearest first, are covered, and has them drawn.
  *  Reading a tag's rect makes the browser lay the page out there and then, a third of a frame's time and the worst of its spikes. The
  *  tag layer only moves tags, so a tag is measured once and its rect then follows it. A new tag, or one whose size changed (text, a

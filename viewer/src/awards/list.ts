@@ -46,7 +46,7 @@ export function most(value: string): number | null {
 export function priceOf(value: string): { pays?: string; notes: string[] } {
   const n = most(value.replace("€", "$")), has = (re: RegExp) => re.test(value);
   if (n === null) return { notes: [/^variab/i.test(value) ? "Varies" : value.replace("max of ", "") || "Not given"] };
-  const notes = [has(/\/year/) && "a year", has(/minimum/) ? "at least" : has(/\bup t|\bmax|\$.*\$/i) && "up to", has(/\bU\.?S/) && "US dollars", has(/\(renewable/i) && "renewable"];
+  const notes = [has(/\/year/) && "a year", has(/minimum/) ? "or more" : has(/\bup t|\bmax|\$.*\$/i) && "at most", has(/\bU\.?S/) && "US dollars", has(/\(renewable/i) && "renewable"];
   return { pays: `${has(/€/) ? "€" : "$"}${n.toLocaleString("en-CA", { minimumFractionDigits: n % 1 ? 2 : 0 })}`, notes: notes.filter((x) => x !== false) };
 }
 /** Its own day to apply by is over. It may well come again, so it is still listed. */

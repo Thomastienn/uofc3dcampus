@@ -52,12 +52,12 @@ test("the most an award pays", () => assert.deepEqual(["up to $5500", "$1,000 - 
 test("a price is the most it pays, one way, with what that alone would get wrong", () => {
   const of = (value: string) => { const { pays, notes } = priceOf(value); return [pays, ...notes].filter(Boolean).join(" | "); };
   for (const [value, say] of Object.entries({
-    "$500": "$500", "up to $5500": "$5,500 | up to", "Up to $5,500": "$5,500 | up to", "up tp $2,900": "$2,900 | up to", "$250.00": "$250", "$1,234.50": "$1,234.50",
-    "$7500 (Renewable)": "$7,500 | renewable", "up to $11,500 (renewable)": "$11,500 | up to | renewable", "$5000 (non renewable)": "$5,000", "$15,000 (Renewable) and Mentorship": "$15,000 | renewable",
-    "$5,000 USD": "$5,000 | US dollars", "up to $1250 U.S.": "$1,250 | up to | US dollars", "€1,000": "€1,000",
-    "$14,000 or $28,000/year": "$28,000 | a year | up to", "up to $7,000/year": "$7,000 | a year | up to", "$1,000 - $1,500": "$1,500 | up to", "$30,000; $25,000 (Renewable)": "$30,000 | up to | renewable",
-    "$1,000 (minimum)": "$1,000 | at least", "Variable (minimum of $2000)": "$2,000 | at least", "T & F to a max of $4,000": "$4,000 | up to", "Tuition & fees to $10,000 max.": "$10,000 | up to",
-    "up to $1000 and Medal": "$1,000 | up to", "Medal, $50 & 1-year membership": "$50",
+    "$500": "$500", "up to $5500": "$5,500 | at most", "Up to $5,500": "$5,500 | at most", "up tp $2,900": "$2,900 | at most", "$250.00": "$250", "$1,234.50": "$1,234.50",
+    "$7500 (Renewable)": "$7,500 | renewable", "up to $11,500 (renewable)": "$11,500 | at most | renewable", "$5000 (non renewable)": "$5,000", "$15,000 (Renewable) and Mentorship": "$15,000 | renewable",
+    "$5,000 USD": "$5,000 | US dollars", "up to $1250 U.S.": "$1,250 | at most | US dollars", "€1,000": "€1,000",
+    "$14,000 or $28,000/year": "$28,000 | a year | at most", "up to $7,000/year": "$7,000 | a year | at most", "$1,000 - $1,500": "$1,500 | at most", "$30,000; $25,000 (Renewable)": "$30,000 | at most | renewable",
+    "$1,000 (minimum)": "$1,000 | or more", "Variable (minimum of $2000)": "$2,000 | or more", "T & F to a max of $4,000": "$4,000 | at most", "Tuition & fees to $10,000 max.": "$10,000 | at most",
+    "up to $1000 and Medal": "$1,000 | at most", "Medal, $50 & 1-year membership": "$50",
     "Variable": "Varies", "Variab": "Varies", "Varies": "Varies", "Gold Medal": "Gold Medal", "Up to max of tuition and fees": "Up to tuition and fees", "Tuition and fees": "Tuition and fees", "": "Not given",
   })) assert.equal(of(value), say, value);
 });

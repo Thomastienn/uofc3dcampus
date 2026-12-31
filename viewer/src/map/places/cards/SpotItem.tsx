@@ -1,4 +1,5 @@
 // A room, map place or building as a list row, with its kind's icon: search results, a route's start, pinned searches, Nearest.
+import { HStack } from "@astryxdesign/core/HStack";
 import { ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
@@ -38,20 +39,24 @@ export const Line = ({ sub, hours: h }: ReturnType<typeof rowLine>) => (sub || h
   <Text type="supporting" color="secondary" maxLines={1} hasTabularNumbers>{h && <><span style={{ color: `var(--color-text-${h.tone})` }}>{h.say}</span>{h.when}</>}{h && sub && " · "}{sub}</Text>
 );
 
+/** A row's name and, at the end of its line, how far it is: the line under it keeps the row's whole width, so its floor is not cut. */
+const titled = (name: string, away: string | undefined) => (away ? (
+  <HStack gap={2} justify="between" vAlign="center"><Text maxLines={1}>{name}</Text><Text type="supporting" color="secondary" hasTabularNumbers textWrap="nowrap">{away}</Text></HStack>
+) : name);
+
 export const SpotDisc = ({ r }: { r: Spot }) => { const [icon, hue] = iconOf(r); return <Disc icon={icon} hue={hue} />; };
 /** end: shown at the row's end, e.g. the walk there in minutes, else how far search says it is. label: said instead of its name. open: its hours at `at`.
  *  sub: said instead of rowLine.ts's line. inside: also without its icon, which its building's row has. listed, first: see rowLine. */
 export const SpotItem = ({ r, onPick, end, label = spotName(r), sub, open, at, listed, inside, first, ...rest }: { r: Spot; onPick: () => void; end?: ReactNode; label?: string; sub?: string; "data-peek"?: "open" } & Parameters<typeof rowLine>[1]) => {
   const said = sub ?? spotSub(r), cut = "kind" in r && r.kind === "loop" ? { sub: said } : cutAway(said); // a loop's own length is not how far it is
   const line = sub === undefined && rowLine(r, { open, at, inside, listed, first }), kind = line && line.sub !== iconSays(r) && iconSays(r);
-  return <ListItem {...rest} label={label} description={<Line {...(line || { sub: cut.sub })} />}
-    startContent={!inside && <><SpotDisc r={r} />{kind && <VisuallyHidden>{kind}</VisuallyHidden>}</>} endContent={end ?? (cut.away && <Text type="supporting" color="secondary" hasTabularNumbers>{cut.away}</Text>)} onClick={onPick} />;
+  return <ListItem {...rest} label={titled(label, end ? undefined : cut.away)} description={<Line {...(line || { sub: cut.sub })} />}
+    startContent={!inside && <><SpotDisc r={r} />{kind && <VisuallyHidden>{kind}</VisuallyHidden>}</>} endContent={end} onClick={onPick} />;
 };
 /** Anything search lists: a room or place as above, or a building. hours: also say if one that people do not go to for its hours is open. why: the phrase it was guessed by. */
 export function HitItem({ h, onPick, hours, why }: { h: Hit; onPick: () => void; hours?: boolean; why?: string }) {
   const at = routeClock(), open = hours || ("kind" in h && OPENS.has(h.kind)) ? hitAt(h, at) : undefined, first = why && `For “${why}”`;
   if (isSpot(h)) return <SpotItem r={h} onPick={onPick} open={open} at={at} first={first} />;
   const { sub, away } = cutAway(h.sub), said = open && hoursSay({ ...open, building: false }, at); // the row is the building
-  return <ListItem label={h.name} description={<Line sub={[first, sub].filter(Boolean).join(" · ")} hours={said ?? undefined} />} startContent={<Disc icon={Building2} />}
-    endContent={away && <Text type="supporting" color="secondary" hasTabularNumbers>{away}</Text>} onClick={onPick} />;
+  return <ListItem label={titled(h.name, away)} description={<Line sub={[first, sub].filter(Boolean).join(" · ")} hours={said ?? undefined} />} startContent={<Disc icon={Building2} />} onClick={onPick} />;
 }

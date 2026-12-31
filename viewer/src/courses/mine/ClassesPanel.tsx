@@ -1,6 +1,7 @@
 // My classes: the next one, or the one picked in the week under it, with its room, the walk to it and what can be done; every class saved waits in a fold. Saved on the
 // device alone (mine.ts), so it has no Share. A room or building comes from the user's own schedule or their pick; until then it is our guess, with no directions.
 import { Button } from "@astryxdesign/core/Button";
+import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Selector } from "@astryxdesign/core/Selector";
@@ -104,29 +105,31 @@ export function ClassesPanel({ allFound, picked, onPick, onClose, onCourse, onDi
       </VStack>
       {days.length > 0 && <Week days={days} today={today} min={min} picked={id ?? undefined} rushed={new Set([...walks].flatMap(([k, w]) => (w.late ? k : [])))} place={(x) => inBlock(x, where)}
         onPick={(id) => { onPick(id); top.current?.scrollIntoView({ block: "nearest" }); }} />}
-      <Fold defaultIsOpen={false} icon={CalendarHeart} title="All classes" hint={gone.length ? `${list.length}, ${gone.length} not in the schedule` : list.length}><VStack gap={3} paddingBlock={2}>
-        {[...rows, ...gone.map((m) => ({ m, s: null }))].map(({ m, s }) => {
-          const name = s ? `${nameOf({ m, s })} ${s.section}` : `${m.subject} ${m.number}`, places = m.by ? [...new Map(m.by.map((b) => [placeSay(b), { ...m, at: b.at, room: b.room }])).values()] : [m];
-          return (
-            <VStack key={m.term + m.nbr} gap={1}>
-              <HStack gap={2} vAlign="center">
-                <StackItem size="fill"><VStack gap={0}><Text weight="semibold">{name}</Text>
-                  {s && <Text>{s.title as string}</Text>}
-                  <Text color="secondary" hasTabularNumbers>{s ? [[...new Set(s.meetings.map(when))].join(", "), skipsWeeks(s) && "not every week"].filter(Boolean).join(" · ") : "Not in the university's schedule now"}</Text>
-                  {s && (m.room || m.by || s.location !== MAIN) && places.map((p) => <At key={placeSay(p)} r={{ m: p, s }} where={where} />)}
-                  {s && instructors(s).length > 0 && <Text color="secondary">{instructors(s).join(", ")}</Text>}</VStack></StackItem>
-                <IconButton size={size} variant="ghost" label={`Remove ${name}`} icon={<Trash2 size={18} />} onClick={() => mine.set(without(mine.get(), m))} />
-              </HStack>
-              {s?.location === MAIN && !m.room && !m.by && <Pick r={{ m, s }} where={where} />}
-            </VStack>
-          );
-        })}
-        {adding ? add : <HStack gap={2}><Button size={size} label="Add classes" onClick={() => setAdding(true)} /><Button size={size} variant="ghost" label="Remove all" onClick={() => (setRemoved(list), mine.set([]))} /></HStack>}
-      </VStack></Fold>
-      {term && <Sources list={[
-        { what: "Days and times", kind: "fact", source: "University of Calgary Class Schedule (public class search)", url: "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes", date: readOn(term.fetched), note: "A time can change after we read it. Your rooms and buildings are from what you added." },
-        ...(where && rows.some((r) => !r.m.at) ? [whereSource(where, "Buildings with a percentage", "Guessed from where the course, its subject or its school met in past terms. The percentage is how often guesses like it were right.")] : []),
-      ]} />}
+      <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+        <Fold value="all" icon={CalendarHeart} title="All classes" hint={gone.length ? `${list.length}, ${gone.length} not in the schedule` : list.length}><VStack gap={3} paddingBlock={2}>
+          {[...rows, ...gone.map((m) => ({ m, s: null }))].map(({ m, s }) => {
+            const name = s ? `${nameOf({ m, s })} ${s.section}` : `${m.subject} ${m.number}`, places = m.by ? [...new Map(m.by.map((b) => [placeSay(b), { ...m, at: b.at, room: b.room }])).values()] : [m];
+            return (
+              <VStack key={m.term + m.nbr} gap={1}>
+                <HStack gap={2} vAlign="center">
+                  <StackItem size="fill"><VStack gap={0}><Text weight="semibold">{name}</Text>
+                    {s && <Text>{s.title as string}</Text>}
+                    <Text color="secondary" hasTabularNumbers>{s ? [[...new Set(s.meetings.map(when))].join(", "), skipsWeeks(s) && "not every week"].filter(Boolean).join(" · ") : "Not in the university's schedule now"}</Text>
+                    {s && (m.room || m.by || s.location !== MAIN) && places.map((p) => <At key={placeSay(p)} r={{ m: p, s }} where={where} />)}
+                    {s && instructors(s).length > 0 && <Text color="secondary">{instructors(s).join(", ")}</Text>}</VStack></StackItem>
+                  <IconButton size={size} variant="ghost" label={`Remove ${name}`} icon={<Trash2 size={18} />} onClick={() => mine.set(without(mine.get(), m))} />
+                </HStack>
+                {s?.location === MAIN && !m.room && !m.by && <Pick r={{ m, s }} where={where} />}
+              </VStack>
+            );
+          })}
+          {adding ? add : <HStack gap={2}><Button size={size} label="Add classes" onClick={() => setAdding(true)} /><Button size={size} variant="ghost" label="Remove all" onClick={() => (setRemoved(list), mine.set([]))} /></HStack>}
+        </VStack></Fold>
+        {term && <Sources list={[
+          { what: "Days and times", kind: "fact", source: "University of Calgary Class Schedule (public class search)", url: "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes", date: readOn(term.fetched), note: "A time can change after we read it. Your rooms and buildings are from what you added." },
+          ...(where && rows.some((r) => !r.m.at) ? [whereSource(where, "Buildings with a percentage", "Guessed from where the course, its subject or its school met in past terms. The percentage is how often guesses like it were right.")] : []),
+        ]} />}
+      </CollapsibleGroup>
     </VStack>
   );
 }

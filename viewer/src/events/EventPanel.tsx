@@ -65,29 +65,27 @@ export function EventPanel({ event: e, allFound, onBack, onClose, onOpen, onDire
           ]} />
         )}
       </VStack>
-      {(offer || e.later.length > 0) && (
-        <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
-          {offer && (
-            <Fold value="tickets" icon={Ticket} title="Tickets" hint={fits("Tickets", free) ? free : price}>
-              <VStack paddingBlock={2}><Text>{offer.text} <Link href={offer.url} isExternalLink>{offer.name}</Link></Text></VStack>
-            </Fold>
-          )}
-          {e.later.length > 0 && (
-            <Fold value="dates" icon={CalendarDays} title="Other dates" hint={`${e.later.length} more`}>
-              <List density="compact" edge="flush">
-                {e.later.map((x, i) => (
-                  <ListItem key={i} label={<Text hasTabularNumbers>{timeText(x, now)}</Text>} description={placeText(x)}
-                    onClick={() => onOpen(onDate(e, x))} />
-                ))}
-              </List>
-            </Fold>
-          )}
-        </CollapsibleGroup>
-      )}
-      <Sources list={[{
-        what: e.price === undefined ? "Title, time and place" : "Title, time, place and price", kind: "fact", source: feed.host, url: feed.page, date: readOn(dayOf(e.at)),
-        note: [at && `Where it is on the map is worked out from the place as typed${at.noRoom ? ", and directions go to the building" : ""}.`, e.missing === "time" && "Only the dates are given: a run of several days may have days with no show."].filter(Boolean).join(" ") || undefined,
-      }, ...(e.perks ? [{ what: e.perks.map((p) => PERKS[p]).join(", "), kind: "fact" as const, source: portal.host, url: portal.page, date: readOn(dayOf(e.at)), note: `As its host listed it for this event.${e.perks.includes("credit") ? " It does not say what the credit is for." : ""}` }] : []), ...(offer ? [{ what: "Free seats for students", kind: "fact" as const, source: offer.name, url: offer.url, date: readOn(offer.read) }] : [])]} />
+      <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+        {offer && (
+          <Fold value="tickets" icon={Ticket} title="Tickets" hint={fits("Tickets", free) ? free : price}>
+            <VStack paddingBlock={2}><Text>{offer.text} <Link href={offer.url} isExternalLink>{offer.name}</Link></Text></VStack>
+          </Fold>
+        )}
+        {e.later.length > 0 && (
+          <Fold value="dates" icon={CalendarDays} title="Other dates" hint={`${e.later.length} more`}>
+            <List density="compact" edge="flush">
+              {e.later.map((x, i) => (
+                <ListItem key={i} label={<Text hasTabularNumbers>{timeText(x, now)}</Text>} description={placeText(x)}
+                  onClick={() => onOpen(onDate(e, x))} />
+              ))}
+            </List>
+          </Fold>
+        )}
+        <Sources list={[{
+          what: e.price === undefined ? "Title, time and place" : "Title, time, place and price", kind: "fact", source: feed.host, url: feed.page, date: readOn(dayOf(e.at)),
+          note: [at && `Where it is on the map is worked out from the place as typed${at.noRoom ? ", and directions go to the building" : ""}.`, e.missing === "time" && "Only the dates are given: a run of several days may have days with no show."].filter(Boolean).join(" ") || undefined,
+        }, ...(e.perks ? [{ what: e.perks.map((p) => PERKS[p]).join(", "), kind: "fact" as const, source: portal.host, url: portal.page, date: readOn(dayOf(e.at)), note: `As its host listed it for this event.${e.perks.includes("credit") ? " It does not say what the credit is for." : ""}` }] : []), ...(offer ? [{ what: "Free seats for students", kind: "fact" as const, source: offer.name, url: offer.url, date: readOn(offer.read) }] : [])]} />
+      </CollapsibleGroup>
     </VStack>
   );
 }

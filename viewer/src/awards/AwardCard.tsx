@@ -103,9 +103,9 @@ export function AwardCard({ award: a, file, today, onBack, onClose }: { award: A
             </VStack>
           </Fold>
         )}
+        <Sources list={a.pages ? a.pages.map((p) => ({ what: "This award", kind: "fact", source: a.donor!, url: p.url, date: pageRead(p) }))
+          : [{ what: "This award", kind: "fact", source: credit.source.replace(/,.*/, ""), url: pageOf(a), date }, { what: calendar.what, kind: "fact", source: calendar.source, url: calendar.url, date }]} />
       </CollapsibleGroup>
-      <Sources list={a.pages ? a.pages.map((p) => ({ what: "This award", kind: "fact", source: a.donor!, url: p.url, date: pageRead(p) }))
-        : [{ what: "This award", kind: "fact", source: credit.source.replace(/,.*/, ""), url: pageOf(a), date }, { what: calendar.what, kind: "fact", source: calendar.source, url: calendar.url, date }]} />
     </VStack>
   );
 }

@@ -20,6 +20,9 @@ import type { Tags } from "../tags";
 import { mapBefore } from "./before";
 import { OPENING, type ShownBuildings } from "./shown";
 
+/** m of the map shown around a picked place outdoors that is larger than most, for all of it to be in view with what is beside it. */
+const ACROSS: Partial<Record<PoiRef["kind"], number>> = { residence: 150, sport: 200, station: 200, closed: 200, lot: 400 };
+
 interface Deps {
   cam: ReturnType<typeof cameraModes>;
   framing: ReturnType<typeof campusFraming>;
@@ -103,7 +106,7 @@ export function selection(st: Stage, campus: CampusScene, { cam, framing, frame,
     const y = f ? campus.y(f) : st.y(p.x, p.z);
     if (f) tags.pin(p, p.name, f.group, p.x, 1.5, p.z);
     else tags.pin(p, p.name, scene, p.x, y + 9, p.z); // high, clear of the models
-    if (!loop.frame(p)) look(new THREE.Vector3(p.x, y, p.z), f ? 40 : p.kind === "residence" ? 150 : 60, 1200); // a whole building needs more room
+    if (!loop.frame(p)) look(new THREE.Vector3(p.x, y, p.z), f ? 40 : ACROSS[p.kind] ?? 60, 1200);
   }
 
   const pickSpot = (r: Spot) => { if ("kind" in r) return goToPoi(r); const s = campus.resolve(r); if (s) goToRoom(...s); };

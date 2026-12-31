@@ -28,6 +28,7 @@ test("opening hours: days, lists, holidays; anything more is left as written", (
 test("a place in plain words", () => {
   const t = { cuisine: "coffee_shop;sandwich", "diet:vegan": "yes", "diet:halal": "yes", takeaway: "yes", access: "customers", "payment:cash": "no", phone: "+1 403 202 9233", website: "javascript:alert(1)" };
   assert.equal(offer(t), "Coffee shop, sandwich · Vegan, halal options · Takeout");
+  assert.equal(offer({ amenity: "cafe", cuisine: "coffee_shop", takeaway: "yes" }), "Takeout", "its card says Café already");
   assert.deepEqual(details(t), [["Who may use it", "Customers only"], ["Not accepted", "Cash"]]);
   assert.deepEqual(contacts(t), [["+1 403 202 9233", "tel:+14032029233"]], "no link that is not a web address");
   assert.ok(searchWords(t).includes("vegan"));

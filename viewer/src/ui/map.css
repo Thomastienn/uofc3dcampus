@@ -135,6 +135,7 @@ body:has(.drop-preview) .labels .tag[data-id] {
   min-width: 0;
   padding: var(--spacing-1) 0;
   font-size: var(--font-size-sm);
+  white-space: normal;
 }
 .ui-topic > span:has(.ui-disc) {
   flex-direction: column;

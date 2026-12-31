@@ -69,8 +69,8 @@ export function StaffPanel({ person: p, teaches, onBack, onClose }: { person: Pe
             </VStack>
           </Fold>
         )}
+        {file && <Sources list={staffSources(file, p)} />}
       </CollapsibleGroup>
-      {file && <Sources list={staffSources(file, p)} />}
     </VStack>
   );
 }
