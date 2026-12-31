@@ -31,7 +31,7 @@ export function BookPanel({ find: q, onFind, onClose }: { /** what the field hol
           const isGuess = items.every((i) => i.guess), key = q.trim() ? `closed ${id}` : id; // open while something is searched, unless closed by hand
           return <GroupRow key={id} title={title} line={<Text type="supporting" color="secondary">{line}</Text>} data-peek={n === Math.min(2, groups.length - 1) ? "open" : undefined}
             isOpen={opened.has(key) === (key === id)} onOpenChange={(on) => setOpened((its.opened = toggled(opened, key, on === (key === id))))} note={isGuess && <Text type="supporting" color="secondary"><Guess>Location approximate</Guess></Text>}
-            rows={() => items.map((i) => { const kind = d!.groups[i.gid]?.name; return <BookRow key={i.eid} i={i} isPlain count={!same} isGuess={!isGuess && !!i.guess} sub={id || kind === i.name ? undefined : kind} />; })} />;
+            rows={() => items.map((i) => { const kind = d!.groups[i.gid]?.name; return <BookRow key={i.eid} i={i} isPlain count={!same} isGuess={!isGuess && !!i.guess} sub={id ? undefined : [kind !== i.name && kind, i.b].filter(Boolean).join(", ")} />; })} />;
         })}
       </VStack>
       {d && !found.length && <Text color="secondary" data-peek="open">{`Nothing to book matches “${q.trim()}”.`}</Text>}

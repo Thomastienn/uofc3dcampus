@@ -67,7 +67,7 @@ export function itemGroups(d: Bookable, items: Item[]) {
   for (const i of items) { const id = alone(i) ? "" : of(i); groups.set(id, [...(groups.get(id) ?? []), i]); }
   return [...groups].sort(([a], [b]) => +!a - +!b).map(([id, its]) => {
     const seats = its.map((i) => i.capacity ?? 0), most = Math.max(...seats), same = seats.every((n) => n === most);
-    const many = `${its.length} ${id ? `in ${its[0].b}` : its.length === 1 ? "space" : "spaces"}`, each = same ? people(most) + (its.length > 1 ? " each" : "") : `up to ${people(most)}`;
+    const many = `${its.length} ${id && its[0].b ? `in ${its[0].b}` : its.length === 1 ? "space" : "spaces"}`, each = same ? people(most) + (its.length > 1 ? " each" : "") : `up to ${people(most)}`;
     return { id, title: id ? d.groups[its[0].gid].name : "Other spaces", items: its, same, line: most ? `${many} · ${each}` : many };
   });
 }

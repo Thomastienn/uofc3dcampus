@@ -66,4 +66,6 @@ test("the list goes by kind and building, what is alone of its kind last, and sa
   const of = (items: typeof all) => itemGroups({ ...d, items: all } as Bookable, items as Bookable["items"]).map((g) => [g.title, g.line]);
   assert.deepEqual(of(all), [["Workrooms", "2 in TFDL · 4 people each"], ["Mac Pro Workstations", "2 in TFDL · up to 3 people"], ["Other spaces", "1 space · 6 people"]]);
   assert.deepEqual(of(all.slice(0, 1)), [["Workrooms", "1 in TFDL · 4 people"]]);
+  const lost = all.slice(0, 2).map(({ b, ...i }) => i) as unknown as Bookable["items"];
+  assert.deepEqual(itemGroups({ ...d, items: lost } as Bookable, lost).map((g) => g.line), ["2 spaces · 4 people each"], "no building known");
 });
