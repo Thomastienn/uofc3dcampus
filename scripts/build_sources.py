@@ -176,6 +176,8 @@ def other():
             ["Bookable workrooms in EEEL and the number to call for a locked one"], "scripts/fetch_bookable.py", fetched=booked and booked[1]),
         row("University of Calgary Libraries booking system (Springshare LibCal)", "https://workrooms.ucalgary.ca",
             ["Free times of bookable rooms"], "viewer/src/booking/libcal.ts", fetched="live"),
+        row("Schulich School of Engineering booking system (Springshare LibCal)", "https://schulich.libcal.com",
+            ["Engineering's study and meeting rooms and their free times"], "viewer/src/booking/libcal.ts", fetched="live"),
         row("University of Calgary Libraries occupancy page", "https://library.ucalgary.ca/occupancy/tfdl",
             ["How full TFDL's floors and study areas are"], "viewer/src/occupancy/read.ts", fetched="live"),
         row("University of Calgary Active Living facility schedules", "https://schedules.oval.ucalgary.ca/KnesGyms.aspx",

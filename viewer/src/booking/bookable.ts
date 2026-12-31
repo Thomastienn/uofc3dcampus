@@ -7,8 +7,8 @@ import type { Bookable, BookableRoom, Item } from "./match.ts";
 
 export type { Bookable, BookableRoom, Item };
 
-/** The item's page on the library's booking site. */
-export const itemUrl = (eid: number) => `https://workrooms.ucalgary.ca/space/${eid}`;
+/** The item's page on its booking site (the library's, or its group's own); with a slot's start, that time is picked when it opens. */
+export const itemUrl = (eid: number, site = "https://workrooms.ucalgary.ca", start?: string) => `${site}/space/${eid}${start ? `?date=${encodeURIComponent(start)}` : ""}`;
 
 let loading: Promise<Bookable | null> | undefined;
 /** data/bookable_rooms.json; null when it does not load (nothing is bookable then), and tried again on the next open. */

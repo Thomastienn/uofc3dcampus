@@ -1,7 +1,9 @@
 // One library item's booking card (BookSection.tsx): a day, a free hour, one or two of the room's slots (1 or 2 h for most), the visitor's name and email
-// (asked at the first Book, then kept in this browser; Change books for someone else), the group's terms before its first booking there, then Book through the proxy.
+// (asked at the first Book, then kept in this browser; Change books for someone else), the group's own questions (never kept),
+// its terms before its first booking there, then Book through the proxy.
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
@@ -9,12 +11,14 @@ import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/Segme
 import { Selector } from "@astryxdesign/core/Selector";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
+import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useState } from "react";
 import { size, touch } from "../ui/Header";
 import { itemUrl, type Bookable, type Item } from "./bookable";
+import { tickText, unmet, type Answers, type Question } from "./questions";
 import { calgaryNow, dayLabel, hhmm, lengthLabel, nextFree, slotState, week, type Slot } from "./slots";
 import { addMine, emailOk, inboxFor, loadContact, loadMine, phoneOf, postBooking, saveContact, type BookOutcome, type Contact, type Mine } from "./visitor";
 
@@ -39,6 +43,24 @@ function openApp(app: string, web: string) {
   location.href = app;
 }
 
+/** One of the group's questions, by what it takes: a tick for each answer it lists or its only one, a choice of several, or typed words. */
+function Ask({ q, answer, set, wrong }: { q: Question; answer: string[]; set: (a: string[]) => void; wrong: boolean }) {
+  const { options, label } = q, need = q.required ? { isRequired: true } : { isOptional: true };
+  const status = wrong ? { type: "error" as const, message: answer[0] ? "Keep it under 500 characters." : "The library needs this to book." } : undefined;
+  if (q.kind === "checkbox" || options.length === 1) {
+    const { text, page } = tickText(label);
+    const ticks = options.map((o, i) => (
+      <CheckboxInput key={o} {...need} label={options.length > 1 ? `${text}: ${o}` : text} description={options.length > 1 ? undefined : o} value={answer.includes(o)}
+        onChange={(on) => set(on ? [...answer, o] : answer.filter((x) => x !== o))} status={i === options.length - 1 ? status : undefined} />
+    ));
+    return page ? <VStack gap={1}>{ticks}<Link href={page} isExternalLink>Open the page</Link></VStack> : ticks;
+  }
+  if (options.length)
+    return <Selector size={size} {...need} label={label} placeholder="Choose" value={answer[0]} onChange={(v) => set([v])} options={options.map((o) => ({ value: o, label: o }))} status={status} />;
+  const Typed = q.kind === "textarea" ? TextArea : TextInput;
+  return <Typed size={size} {...need} label={label} value={answer[0] ?? ""} onChange={(v: string) => set(v ? [v] : [])} status={status} />;
+}
+
 /** slots: the item's own, this week. mine: every booking made here, so its slots show taken before the grid knows. */
 export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item: Item; slots: Slot[]; mine: Mine[]; onBooked: (m: Mine[]) => void }) {
   const g = d.groups[item.gid], now = calgaryNow(), today = now.slice(0, 10), days = week(now);
@@ -50,9 +72,11 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
   const [draft, setDraft] = useState(contact ?? NONE);
   const [editing, setEditing] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [answers, setAnswers] = useState<Answers>({});
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<(BookOutcome & { email: string }) | null>(null);
 
+  const asks = g.questions ?? [];
   const domains = g.emailDomains.join(" or ");
   // a saved email this group refuses opens the fields, saying why
   const refused = !!contact && !emailOk(contact.email, g.emailDomains);
@@ -83,19 +107,21 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
   async function book() {
     if (!contact && !editing) return setEditing(true);
     setChecked(true);
-    if (busy || !slot || !end || Object.values(problem).some(Boolean)) return;
+    if (busy || !slot || !end || Object.values(problem).some(Boolean) || asks.some((q) => unmet(q, answers[q.name]))) return;
     const c = { fname: who.fname.trim(), lname: who.lname.trim(), email: who.email.trim() };
     saveContact(c);
     setContact(c);
     setEditing(false);
     setBusy(true);
     setSaid(null);
-    const out = await postBooking({ lid: item.lid, gid: item.gid, eid: item.eid, start: slot.start, end, ...c });
+    const out = await postBooking({ lid: item.lid, gid: item.gid, eid: item.eid, start: slot.start, end, ...c, answers });
     setBusy(false);
     if (out.ok) {
       addMine({ bookId: out.bookId, eid: item.eid, start: slot.start, end, made: calgaryNow() }, calgaryNow());
       onBooked(loadMine()); // the grid is cached for a minute: mark the hours taken here at once
       setStart(null);
+      setAnswers({}); // each booking makes its own promises
+      setChecked(false);
     }
     setSaid({ ...out, email: c.email });
   }
@@ -169,7 +195,10 @@ export function BookCard({ d, item, slots, mine, onBooked }: { d: Bookable; item
           </StackItem>
         </HStack>
       )}
-      {g.terms && first && (
+      {asks.map((q) => (
+        <Ask key={q.name} q={q} answer={answers[q.name] ?? []} set={(a) => setAnswers({ ...answers, [q.name]: a })} wrong={checked && unmet(q, answers[q.name])} />
+      ))}
+      {g.terms && (first || asks.length > 0) && (
         <Collapsible defaultIsOpen={false} trigger={<Text color="secondary">Booking agrees to the library's terms</Text>}>
           <Text as="p" color="secondary">{g.terms}</Text>
         </Collapsible>

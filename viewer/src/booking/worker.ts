@@ -3,7 +3,7 @@
 // (occupancy/history.ts) with the timer that fills all four, and /api/report (report/receive.ts), /api/missed (report/missed.ts), /api/notes (notes/keep.ts) and /api/meet/<id> (route/meet/room/room.ts), wrangler.jsonc main; every other
 // page of the static site is served as an asset before it, and the app's own page through it (page below).
 // vite.config.ts runs the same handler under `npm run dev` and `vite preview`, so ?dev and phone tests see the same API.
-// Never log a request: it carries names, emails and booking ids.
+// Never log a request: it carries names, emails, student numbers and booking ids.
 import library from "../../../data/bookable.json" with { type: "json" };
 import { DATES, datesDue, refreshDates, serveDates } from "../dates/feed.ts";
 import { feedAt, refresh, serveEvents, type Store } from "../events/feeds.ts";
@@ -25,6 +25,8 @@ import { receive, type Db, type Limit } from "../report/receive.ts";
 import { openRoom, type Rooms } from "../route/meet/room/room.ts";
 import { fetchCity, fetchFederal } from "../warnings/read.ts";
 import { book, grid, LibraryError, type BookRequest } from "./libcal.ts";
+import type { LibGroup } from "./match.ts";
+import { readAnswers } from "./questions.ts";
 import { addDays, calgaryNow } from "./slots.ts";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/, TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:00$/, ID = /^\d{1,7}$/;
@@ -43,7 +45,7 @@ export function checkBook(b: Record<string, unknown>): BookRequest | string {
 }
 
 /** The library's groups (data/bookable.json): only these reach it, so made-up ids cannot skip the cache below. */
-const KNOWN = new Set(library.groups.map((g) => `${g.lid}/${g.gid}`));
+const KNOWN = new Map((library.groups as LibGroup[]).map((g) => [`${g.lid}/${g.gid}`, g]));
 const FRESH = 60e3; // ms: free/booked changes as people book
 const HOURS = 15 * 60e3; // ms: the library's hours and the recreation schedules change by the day
 const WARNINGS = 10 * 60e3; // ms
@@ -77,7 +79,7 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
       // known groups and the library's bookable week only (a day of slack each side), so the cache keys stay few
       if (!KNOWN.has(`${lid}/${gid}`) || !DATE.test(start) || !DATE.test(end) || !(days > 0 && days <= 8)
         || start < addDays(today, -1) || start > addDays(today, 7)) return json({ error: "bad query" }, 400);
-      return minute(await cached(`${lid}/${gid}/${start}/${end}`, async () => JSON.stringify({ slots: await grid(+lid, +gid, start, end, fetcher) })));
+      return minute(await cached(`${lid}/${gid}/${start}/${end}`, async () => JSON.stringify({ slots: await grid(+lid, +gid, start, end, fetcher, KNOWN.get(`${lid}/${gid}`)!.site) })));
     }
     if (url.pathname === "/api/occupancy" && req.method === "GET") {
       const body = await cached("occupancy", async () => JSON.stringify(await fetchOccupancy(fetcher))).catch(() => null);
@@ -105,10 +107,14 @@ export async function handle(req: Request, fetcher?: typeof fetch, now = calgary
     if (url.pathname === "/api/booking/book" && req.method === "POST") {
       // only this site's pages may book through it
       if (req.headers.get("Origin") !== url.origin) return json({ error: "Booking only works from this site." }, 403);
-      const r = checkBook((await req.json().catch(() => null)) ?? {});
+      const sent = (await req.json().catch(() => null)) ?? {}, r = checkBook(sent);
       if (typeof r === "string") return json({ error: r }, 400);
-      if (!KNOWN.has(`${r.lid}/${r.gid}`)) return json({ error: "Pick a room and a time." }, 400);
-      const out = await book(r, fetcher);
+      const group = KNOWN.get(`${r.lid}/${r.gid}`);
+      if (!group) return json({ error: "Pick a room and a time." }, 400);
+      if (group.site || group.form?.redirect) return json({ error: "This room asks you to sign in. Book it on its own page." }, 400);
+      const answers = readAnswers(group.form?.questions ?? [], sent.answers);
+      if (!answers) return json({ error: "Answer the library's questions for this room." }, 400);
+      const out = await book({ ...r, answers }, fetcher);
       // the next grid read shows the new booking taken, not the cached free hour
       if (!("error" in out)) for (const k of memo.keys()) if (k.startsWith(`${r.lid}/${r.gid}/`)) memo.delete(k);
       return json(out, "error" in out ? 409 : 200, { "Cache-Control": "no-store" });

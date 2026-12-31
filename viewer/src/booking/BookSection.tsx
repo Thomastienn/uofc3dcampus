@@ -1,10 +1,9 @@
 // A bookable room's Book section on its panel, open: which of its spaces, whether that one is free, then a booking card
-// (BookCard.tsx) or its free hours and the library's own page for it, and the bookings made in this browser for the room.
+// (BookCard.tsx) or its free times, each opening its own booking page with that time picked, and the bookings made in this browser for the room.
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Selector, type SelectorOptionType } from "@astryxdesign/core/Selector";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
@@ -19,7 +18,8 @@ import { size } from "../ui/Header";
 import type { Spot } from "../ui/store";
 import { BookCard } from "./BookCard";
 import { itemsIn, itemUrl, loadBookable, roomAt, type Bookable, type Item } from "./bookable";
-import { calgaryNow, dayLabel, fetchGrid, freeDays, freeLabel, hhmm, REFRESH, roomState, slotState, soonestFree, type Slot } from "./slots";
+import { calgaryNow, dayLabel, fetchGrid, freeByDay, freeLabel, hhmm, REFRESH, roomState, slotState, soonestFree, type Slot } from "./slots";
+import type { Group } from "./match";
 import { cancelUrl, loadMine } from "./visitor";
 
 /** data/bookable_rooms.json once it is in; null until then or when it is missing. */
@@ -38,6 +38,27 @@ export const itemSub = (d: Bookable, i: Item) => {
 };
 /** The same on the card, a guessed place dashed. */
 const said = (i: Item) => (i.guess ? <>{i.capacity && `Capacity ${i.capacity} · `}<Guess>Location approximate</Guess></> : facts(i));
+
+/** Booking on the item's own site, in as few steps as it allows: a tap on a free time opens it there with that time picked. */
+function TimeLinks({ group: g, eid, free, today }: { group: Group; eid: number; free: Map<string, Slot[]>; today: string }) {
+  const days = [...free.keys()], [picked, setDay] = useState(days[0]);
+  const day = days.includes(picked) ? picked : days[0], whose = g.site ? "engineering's" : "the library's";
+  const out = { size, target: "_blank", rel: "noopener noreferrer" } as const;
+  if (!day) return <Button {...out} label={`Book on ${whose} site`} href={itemUrl(eid, g.site)} icon={<ExternalLink size={16} />} />;
+  return (
+    <VStack gap={3}>
+      <Selector size={size} label="Day" value={day} onChange={(v) => v && setDay(v)} options={days.map((x) => ({ value: x, label: dayLabel(x, today) }))} />
+      <VStack gap={2}>
+        <Text weight="semibold">Start time</Text>
+        <HStack gap={2} wrap="wrap">
+          {free.get(day)!.map((s) => <Button key={s.start} {...out} variant="secondary" label={hhmm(s.start)} href={itemUrl(eid, g.site, s.start)} />)}
+        </HStack>
+      </VStack>
+      <Text color="secondary">{`Opens ${whose} site with that time picked. There, press Submit Times${g.signIn ? ", sign in with your UCalgary account" : ""} and confirm.`}</Text>
+      {g.site && <Text color="secondary">{`Listed under “${g.name}”. Engineering does not say if other faculties may book.`}</Text>}
+    </VStack>
+  );
+}
 
 /** Nothing when the room, or the room a place is, has no bookable items. */
 export function BookSection({ place }: { place: Spot }) {
@@ -118,16 +139,7 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
         {grids && (slots && d.groups[item.gid].oneTap ? (
           <BookCard key={item.eid} d={d} item={item} slots={slots.filter((s) => s.eid === item.eid)} mine={mine} onBooked={setMine} />
         ) : (
-          <>
-            {slots && soonestFree(slots, item.eid, now, mine) && (
-              <MetadataList title="Free this week">
-                {freeDays(slots, item.eid, now, mine).map(([day, hours]) => (
-                  <MetadataListItem key={day} label={dayLabel(day, today)}><Text hasTabularNumbers>{hours.join(", ")}</Text></MetadataListItem>
-                ))}
-              </MetadataList>
-            )}
-            <Button size={size} label="Book on the library's site" href={itemUrl(item.eid)} target="_blank" rel="noopener noreferrer" icon={<ExternalLink size={16} />} />
-          </>
+          <TimeLinks key={item.eid} group={d.groups[item.gid]} eid={item.eid} free={freeByDay(slots ?? [], item.eid, now, mine)} today={today} />
         ))}
         {yours.length > 0 && (
           <List density="compact" edge="flush" header={<Text weight="semibold">Booked in this browser</Text>}>

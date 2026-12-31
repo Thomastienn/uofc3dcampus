@@ -54,17 +54,12 @@ export const freeLabel = (s: Slot | undefined, now: string) => {
   return day === today ? `Free today ${hhmm(s.start)}` : `Next free ${dayLabel(day, today)} ${hhmm(s.start)}`;
 };
 
-/** Item eid's free hours by day, hours in a row joined: [["2026-12-14", ["10:00–13:00", "15:00–16:00"]]]; days with none left out. */
-export function freeDays(slots: Slot[], eid: number, now: string, mine: Held[] = []): [string, string[]][] {
-  const runs: { start: string; end: string }[] = [];
-  for (const s of slots.filter((s) => s.eid === eid && slotState(s, now, mine) === "free").sort((a, b) => a.start.localeCompare(b.start))) {
-    const last = runs[runs.length - 1];
-    if (last?.end === s.start) last.end = s.end;
-    else runs.push({ start: s.start, end: s.end });
-  }
-  const days = new Map<string, string[]>();
-  for (const r of runs) days.set(r.start.slice(0, 10), [...(days.get(r.start.slice(0, 10)) ?? []), `${hhmm(r.start)}–${hhmm(r.end)}`]);
-  return [...days];
+/** Item eid's free slots by day, soonest first; days with none left out. */
+export function freeByDay(slots: Slot[], eid: number, now: string, mine: Held[] = []): Map<string, Slot[]> {
+  const days = new Map<string, Slot[]>();
+  for (const s of slots.filter((s) => s.eid === eid && slotState(s, now, mine) === "free").sort((a, b) => a.start.localeCompare(b.start)))
+    days.set(s.start.slice(0, 10), [...(days.get(s.start.slice(0, 10)) ?? []), s]);
+  return days;
 }
 
 export type RoomState = "free" | "booked" | "closed";

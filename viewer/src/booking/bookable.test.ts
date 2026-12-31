@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findItems, inset, listItems, type Bookable } from "./bookable.ts";
+import { itemUrl, findItems, inset, listItems, type Bookable } from "./bookable.ts";
 
 const item = (eid: number, name: string, gid: number, label?: string) => ({ eid, name, gid, lid: 1, ...(label && { b: "TFDL", f: "TFDL/F02", label }) });
 const d = {
@@ -59,4 +59,9 @@ test("inset moves every corner inwards, either winding, the concave corner too",
   const want: [number, number][] = [[1, 1], [9, 1], [9, 4], [4, 4], [4, 9], [1, 9]];
   near(inset(L, 1), want);
   near(inset([...L].reverse(), 1), [...want].reverse());
+});
+
+test("itemUrl: the library's page, or another site's with a time picked", () => {
+  assert.equal(itemUrl(7), "https://workrooms.ucalgary.ca/space/7");
+  assert.equal(itemUrl(7, "https://eng.example", "2027-01-06 14:00:00"), "https://eng.example/space/7?date=2027-01-06%2014%3A00%3A00");
 });

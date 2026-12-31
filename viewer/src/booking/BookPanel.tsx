@@ -1,4 +1,4 @@
-// Every room and space the library lends (bookable.ts), opened by the Book a room topic or from search: a tap opens the room's card, or the library's page.
+// Every room and space to book, the library's and engineering's (bookable.ts), opened by the Book a room topic or from search: a tap opens the room's card, or the library's page.
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
