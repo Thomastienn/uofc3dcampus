@@ -77,7 +77,7 @@ function Live({ m, news }: { m: MeetState; news: News }) {
     <VStack gap={3}>
       <VStack gap={3} data-peek="open">
         <Header title={label} sub={sub || (alone && !picked ? "Friends show here once they share." : undefined)} onClose={meet.close} />
-        {picked && <Text>{open!.state !== "unknown" && <><OpenNow open={open!} at={there!} /> · </>}{all ? "everyone is there" : `everyone there in ${picked.longest} min`}</Text>}
+        {picked && <Text>{open!.state !== "unknown" && <><OpenNow open={open!} at={there!} /> · </>}{all ? "everyone is there" : `everyone there in ${picked.longest}\u00a0min`}</Text>}
         {m.lost && <Text role="status">{m.leaving ? "No connection. The others still see where you were, until you are back online." : "No connection. The map shows where everyone was."}</Text>}
         {m.full && <Text role="status">{`This meeting is full: ${MAX_PEOPLE} people share already.`}</Text>}
         {quiet && <Text role="status">{gps.msg}</Text>}

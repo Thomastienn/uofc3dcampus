@@ -234,7 +234,7 @@ export function BookCard({ d, item, slots, mine, onBooked, from }: { d: Bookable
             </Collapsible>
           )}
           {ticks.map(ask)}
-          <Button size={size} label={`Book ${hhmm(slot.start)}–${hhmm(end!)}`} isLoading={busy} onClick={book} />
+          <Button variant="primary" size={size} label={`Book ${hhmm(slot.start)}–${hhmm(end!)}`} isLoading={busy} onClick={book} />
         </>
       )}
       {start && !slot && !said && <Banner role="alert" status="warning" collapsible={false} title={`${hhmm(start)} is no longer free`} description="Pick another time." />}
