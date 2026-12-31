@@ -1,11 +1,13 @@
 // Building and floor details. A phone sheet opens down to the hours; folded it keeps the title and actions in view.
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, Building2, DoorOpen, Info, LampDesk, Navigation, Printer, SquareParking, StickyNote } from "lucide-react";
+import { Accessibility, Building2, DoorOpen, Info, LampDesk, MapPin, Navigation, Printer, SquareParking, StickyNote } from "lucide-react";
+import { useMemo } from "react";
 import { ClassesHere, useClasses } from "../../courses/ClassesHere";
 import type { CourseRef } from "../../courses/courses";
 import { busySource } from "../../courses/pulse/busy";
@@ -26,7 +28,7 @@ import { Fold } from "../../ui/card/Fold";
 import { Header } from "../../ui/Header";
 import { OccupancySection, useUsual } from "../../occupancy/OccupancySection";
 import { usualSource } from "../../occupancy/usual";
-import { actions, ui, type UIState } from "../../ui/store";
+import { actions, buildingOf, isSpot, spotName, ui, type UIState } from "../../ui/store";
 import type { BuildingFacts } from "./facts";
 import { BuildingHours } from "./BuildingHours";
 import { firstOf, fit } from "./hints";
@@ -108,6 +110,8 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
   // on a day it is closed, past weeks say nothing of now
   const kept = useUsual(b.id === "TFDL"), usually = state.state === "closed" ? null : kept;
   const found = useFound(b.id), ramps = useGuessedRamps((selected ? [selected] : b.floors).map((x) => x.id));
+  // credits: the places come in after the building, each file with its own
+  const mappedInside = useMemo(() => new Map(f?.inside?.map((u) => [u, actions.search(u, true).filter(isSpot).find((s) => buildingOf(s) === b.id && spotName(s) === u)])), [b.id, f, ui.get().credits]);
   const sources = [
     ...(facts && f ? sourcesOf(facts, f, lib?.live) : []),
     ...(usually ? [usualSource(usually)] : []),
@@ -148,8 +152,9 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
           <Fold value="inside" icon={Building2} title="What’s inside" hint={firstOf("What’s inside", f.inside)}>
             <List density="compact" edge="flush">{f.inside.map((u) => {
               const unit = b.id in BUILDINGS && INSIDE[u] !== undefined ? library?.kids.find((k) => k.lid === INSIDE[u]) : undefined, s = unit && unitAt(unit, at);
-              const say = s && (openSay(s, at) ?? s.note);
-              return <ListItem key={u} label={u} endContent={say ? <Text type="supporting" hasTabularNumbers>{say}</Text> : undefined} />;
+              const say = s && (openSay(s, at) ?? s.note), place = mappedInside.get(u), level = place && "kind" in place && b.floors.find((x) => x.id === place.floorId)?.level;
+              return <ListItem key={u} label={u} description={level && `Floor ${level}`} onClick={place && (() => actions.pickRoom(place))}
+                endContent={(say || place) && <HStack gap={2} vAlign="center">{say && <Text type="supporting" hasTabularNumbers>{say}</Text>}{place && <MapPin size={16} aria-hidden className="ui-fold-icon" />}</HStack>} />;
             })}</List>
           </Fold>
         )}

@@ -47,7 +47,8 @@ export function PlaceHours({ place, at }: { place: Spot; at: Date }) {
       {week?.holidays && <HStack hAlign="between" gap={2}><Text color="secondary">Holidays</Text><Text hasTabularNumbers>{week.holidays}</Text></HStack>}
       <Text type="supporting">{page ? `From ${from?.source ?? "its own page"}${from?.read ? `, ${pageRead({ read: from.read, changed: from.changed })}` : ""}.` : `From OpenStreetMap, last edited ${day(f!.edited)}. May have changed.`}</Text>
     </> } : null;
-  const look = openLook(state, at) ?? (own ? { tone: "neutral" as const, say: "Hours", when: "" } : unlisted && { tone: "neutral" as const, say: "Building hours not listed today", when: "" });
+  // its page gives its hours and none for today: that its building is open does not say it is
+  const look = page && week && state.building && state.state === "open" ? { tone: "neutral" as const, say: "No hours listed today", when: "" } : openLook(state, at) ?? (own ? { tone: "neutral" as const, say: "Hours", when: "" } : unlisted && { tone: "neutral" as const, say: "Building hours not listed today", when: "" });
   if (!look) return null;
   // said only where the state above it does not: "Open until 19:00" has the half that matters
   const today = look.tone === "neutral" && own?.today && /^\d/.test(own.today) ? `Today ${own.today.replaceAll("-", "–")}` : own?.sub;

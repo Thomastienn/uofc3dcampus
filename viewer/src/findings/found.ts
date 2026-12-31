@@ -44,9 +44,9 @@ export type FoundModeName = keyof typeof MODE_KEYS;
 
 /** The headings of a card, in order, and the topics under each, in order. A topic of no heading goes under the last. */
 const GROUPS: [title: string, topics: string[]][] = [
-  ["Rooms and classes", ["rooms-and-seats", "space", "courses"]],
+  ["Rooms and classes", ["rooms-and-seats", "space", "courses", "access-hours"]],
   ["People and research", ["units", "labs", "research", "teaching-awards", "people-and-money"]],
-  ["Access and safety", ["access-hours", "safety", "walks", "counts"]],
+  ["Access and safety", ["safety", "walks", "counts"]],
   ["Past and planned", ["history", "growth", "works", "planned"]],
   ["Energy and nature", ["energy", "power", "climate-and-air", "land", "canopy", "wildlife"]],
 ];
@@ -84,6 +84,26 @@ export function hintOf({ title: heading, parts }: Group): string | undefined {
   const [{ title, findings: [first] }] = parts, whole = `${first.label}: ${said(first)}`;
   return parts.length > 1 ? fit(heading, parts.map((p, i) => (i ? lower(p.title) : p.title)))
     : [whole, whole.replace(/, (under a minute|about \d+ min)$/, ""), first.label, title].find((s) => fits(heading, s));
+}
+/** "3 offices", or the name of the only one where it fits. */
+function offices(list: string): string {
+  const [name, ...more] = list.split("; ").map((x) => x.replace(/ \([^)]*\)$/, ""));
+  return more.length ? `${more.length + 1} offices` : fits("People and research", name) ? name : "1 office";
+}
+/** The figures a closed heading answers with, by key, the most telling first: the first that a place has stands for its topics' names. */
+const QUOTES: Record<string, Record<string, (value: string) => string>> = {
+  "Rooms and classes": { "classroom-seats": (n) => `${n} seats`, "study-places": (n) => `${n} study places`, "floor-space": (n) => `${n} m²`, "nearest-washroom": (at) => `Washroom: ${at.split(",")[0]}` },
+  "People and research": { students: (n) => `${n} students, all sites`, units: offices },
+  "Access and safety": { "step-free": (n) => `${n}% step-free`, "assembly-point": () => "Where to gather" },
+  "Past and planned": { built: (when) => `Built ${when.split(";")[0].match(/\d{4}/g)?.at(-1) ?? when}`, permits: (n) => `${n} permits since 1999` },
+  "Energy and nature": { species: (n) => `${n} species seen`, "energy-per-m2": (n) => `${n} kWh/m² a year` },
+};
+export function quoteOf({ title, parts }: Group): { say: string; guess: boolean } | undefined {
+  const all = parts.flatMap((p) => p.findings);
+  for (const [key, say] of Object.entries(QUOTES[title] ?? {})) {
+    const f = all.find((x) => x.key === key && x.value !== null);
+    if (f) return { say: say(amount(f.value!)), guess: markOf(f) === "Guess" };
+  }
 }
 /** The same line cut before the figure it quotes, where that is a guess; else undefined. */
 export function hintGuess(g: Group): [before: string, guess: string] | undefined {

@@ -16,12 +16,6 @@ import { amount, foundSources, groupsOf, NUMBERS } from "./found";
 import { TeachingAwards } from "./TeachingAwards";
 import { inHand, useFound } from "./useFound";
 
-/** The number each closed heading shows: the finding's key, and what it counts. */
-const SAY: Record<string, [key: string, of: string]> = {
-  "Rooms and classes": ["classroom-seats", "seats"], "People and research": ["students", "students, all sites"], "Access and safety": ["study-places", "study places"],
-  "Past and planned": ["permits", "permits since 1999"], "Energy and nature": ["species", "species seen"],
-};
-
 /** What the faculties' bars count, largest first; one with no such finding, as Medicine, says so. */
 const SIZE = "full-load-students";
 
@@ -42,7 +36,7 @@ export function NumbersPanel({ teaching, onClose }: { teaching?: boolean; onClos
       </VStack>
       {(got === "failed" || campus.length > 0) && <CollapsibleGroup hasDividers density={density}>
         {teaching && <TeachingAwards found={found ?? null} isOpen />}
-        <FindingGroups found={got} place="campus" say={SAY} /><AwardList found={found ?? null} />
+        <FindingGroups found={got} place="campus" /><AwardList found={found ?? null} />
         {!teaching && <TeachingAwards found={found ?? null} />}
       </CollapsibleGroup>}
       {faculties.length > 0 && (

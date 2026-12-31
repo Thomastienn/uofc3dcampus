@@ -6,7 +6,7 @@ import { Fold } from "../ui/card/Fold";
 import { Guess } from "../ui/card/Guess";
 import { Alike, Aside, Single } from "./figures/Figures";
 import { alike } from "./figures/alike";
-import { amount, groupsOf, hintGuess, hintOf, markOf, type Found, type Group } from "./found";
+import { groupsOf, hintGuess, hintOf, quoteOf, type Found, type Group } from "./found";
 
 /** Each heading's (found.ts GROUPS). */
 const ICONS: Record<string, LucideIcon> = {
@@ -28,11 +28,14 @@ export const Parts = ({ parts }: Pick<Group, "parts">) => (
   </VStack>
 );
 
-/** The sections, for a card's CollapsibleGroup. say: by heading, the finding (its key) its line quotes and what that counts, in place of its topics' names. */
-export function FindingGroups({ found, place, say = {} }: { found: Found | null | undefined | "failed"; place: string; say?: Record<string, [key: string, of: string]> }) {
+/** What a closed line quotes of a heading, dashed where it is a guess. */
+export const Quote = ({ say, guess }: NonNullable<ReturnType<typeof quoteOf>>) => (guess ? <Guess>{say}</Guess> : say);
+
+/** The sections, for a card's CollapsibleGroup. */
+export function FindingGroups({ found, place }: { found: Found | null | undefined | "failed"; place: string }) {
   if (found === "failed") return <Text type="supporting">What public records say of it did not load. Open the card again to retry.</Text>;
   return groupsOf(found, place).map((g) => {
-    const cut = hintGuess(g), [key, of] = say[g.title] ?? [], quoted = g.parts.flatMap((p) => p.findings).find((f) => f.key === key && f.value !== null && markOf(f) !== "Guess");
-    return <Fold key={g.title} defaultIsOpen={false} icon={ICONS[g.title] ?? Info} title={g.title} hint={quoted ? amount(quoted.value!, of) : cut ? <>{cut[0]}<Guess>{cut[1]}</Guess></> : hintOf(g)}><Parts parts={g.parts} /></Fold>;
+    const quote = quoteOf(g), cut = hintGuess(g);
+    return <Fold key={g.title} defaultIsOpen={false} icon={ICONS[g.title] ?? Info} title={g.title} hint={quote ? <Quote {...quote} /> : cut ? <>{cut[0]}<Guess>{cut[1]}</Guess></> : hintOf(g)}><Parts parts={g.parts} /></Fold>;
   });
 }
