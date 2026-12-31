@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scanWalls } from "../../../bake/scanWalls.ts";
+import { SHELL_H } from "../../campus/building.ts";
 import type { BuiltFloor } from "../../campus/scene";
 import { leadsBack, type Door } from "../doors.ts";
 import { inside } from "../../geometry.ts";
@@ -10,7 +11,7 @@ import { partitions } from "../indoor/walking/partitions.ts";
 import { slabPlan } from "../indoor/surfaces/slabs.ts";
 import { world, type Way } from "./classify.ts";
 import { triangles, without } from "../stairs/wells.ts";
-import { across, atEnd, bars, blind, breadth, extended, gone, hull, inWay, joints, meets, nudge, openings, rise } from "./passage.ts";
+import { across, atEnd, bars, blind, breadth, extended, gone, hull, inWay, joints, meets, nudge, openings, rise, storeys } from "./passage.ts";
 
 /** Out of the east wall of a floor 10 m square round (0, 0), 4 m wide, with 1 m between the plans. */
 const way: Way = { kind: "open", x: 5.5, z: 0, ux: 1, uz: 0, step: 0, stretches: [{ t: [-2, 2], near: -0.5, far: 0.5, sides: [[-0.5, 0.5], [-0.5, 0.5]] }] };
@@ -166,4 +167,10 @@ test("on the main campus no outline stops a walk the graph makes from hall to ha
     }
   }
   assert.deepEqual(stopped, []);
+});
+
+test("a floor takes its storey out of the outside models, and its high halls up to their top", () => {
+  const cut = storeys({ f: floor, pit: [], ways: [], high: [{ ring: [[0, 0], [4, 0], [4, 4]], low: 3.5, high: 8 }] }, 100);
+  assert.deepEqual(cut.map((s) => [s.id, s.low, s.high]), [["A/F01", 99.7, 100 + SHELL_H], ["A/F01 high 0", 103.5, 108]]);
+  assert.deepEqual([...cut[1].outline], [0, 0, 4, 0, 4, 0, 4, 4, 4, 4, 0, 0]);
 });

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import type { Built, BuiltFloor } from "../../campus/scene";
 import type { Tall } from "./tallData.ts";
 import { atOnce } from "../../paced.ts";
+import { CEILING } from "./surfaces/slabs.ts";
 import { tallScene } from "./tallScene.ts";
 
 const ring = (x0: number, x1: number) => [x0, 0, x1, 0, x1, 0, x1, 10, x1, 10, x0, 10, x0, 10, x0, 0];
@@ -21,6 +22,7 @@ test("standing in a tall space cuts its ceiling and its fixtures, and closes it 
   assert.equal(scene.holes.length, 1);
   assert.equal(scene.lit(5, 5), false);
   assert.equal(scene.lit(15, 5), true);
+  assert.deepEqual(scene.high.map(({ low, high }) => [low, high]), [[CEILING, 8]], "the outside model stays out of it up to its top");
   assert.equal(f1.group.children.length, 3); // the spaces, their glass, and the floor above
   scene.among(new Set(["B/F02"]), true);
   assert.deepEqual(f1.group.children.map((m) => m.visible), [true, true, false]); // drawn for real
@@ -32,6 +34,7 @@ test("beside a tall space the shell edge on the void has no facade", () => {
   const scene = atOnce(tallScene(b, f2, [hall]))!;
   assert.deepEqual([0, 4, 8, 12].map((i) => scene.open(i)), [false, false, false, true]); // the west side of F02's ring
   assert.deepEqual(scene.pit, []);
+  assert.deepEqual(scene.high.map(({ low, high }) => [low, high]), [[-4, 4]]);
   scene.dispose();
 });
 

@@ -38,6 +38,11 @@ def test_closes(said, day):
     assert fa.closes(f"External Award - {said}") == day
 
 
+def test_a_link_within_the_site_gets_its_address():
+    how = '<a href="/sites/default/files/teams/14/2026-27-Essay-Prizes.pdf">External Award - Deadline: December 31, 2026</a>'
+    assert fa.award("x", "X", "$1", page(how=how))["applyUrl"] == "https://www.ucalgary.ca/sites/default/files/teams/14/2026-27-Essay-Prizes.pdf"
+
+
 def test_lost_quotes():
     assert fa.text("The Dean¿s award for Chris ¿Norm¿ Gl ¿ minimum") == "The Dean’s award for Chris “Norm” Gl – minimum"
 

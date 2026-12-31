@@ -155,6 +155,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
     /** Whether p is where this scan ends in the next building (atEnd), but for the ways there: those have their own line. */
     ends: (p: { x: number; z: number }) => atEnd(box, past, p) && !through.some((w) => inWay(w, p.x, p.z)),
     pit: [...cut ? [cut.ground] : [], ...tall?.pit ?? []],
+    high: tall?.high ?? [],
     dispose() {
       show(false);
       unbend();

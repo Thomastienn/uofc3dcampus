@@ -51,7 +51,8 @@ export function walkInside(st: Stage, access: Omit<Access, "ready" | "finish">, 
 
   /** The other buildings' models, the ground and the lamps, as Explore has them (explore/explore.ts). */
   function settle() {
-    carve([floor, beside].flatMap((o) => o ? storeys(o, campus.y(o.f)) : []));
+    const plain = !floor && on ? campus.floor(on) : undefined; // the walker's own until it is finished, or for good if that fails
+    carve(plain?.walls ? storeys({ f: plain, pit: [], ways: [], high: [] }, campus.y(plain)).map((s) => ({ ...s, id: `plain ${s.id}` })) : [floor, beside].flatMap((o) => o ? storeys(o, campus.y(o.f)) : []));
     if (floor) ground ??= st.ground.visible, (st.ground.visible = ground && floor.f.y >= 0);
     else if (ground != null) st.ground.visible = ground, (ground = null);
     changed();
@@ -81,6 +82,7 @@ export function walkInside(st: Stage, access: Omit<Access, "ready" | "finish">, 
       const gaps = passed(nodes);
       const open = (f: string, p: Parts) => rooms.open(campus.buildingOf(f)!, campus.floor(f)!, p, { hurry: f === id }, gaps.filter((g) => g.floor === f));
       if (parts) {
+        settle();
         const o = await open(id, parts);
         if (mine !== token) return o.dispose();
         floor = o;
@@ -97,6 +99,7 @@ export function walkInside(st: Stage, access: Omit<Access, "ready" | "finish">, 
       else release();
     } catch (e) {
       console.error("walk view", id, e); // the plan's plain walls stay
+      if (mine === token) settle();
     }
   }
 

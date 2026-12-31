@@ -79,8 +79,10 @@ function outline(parts: Parts, glass: Parts, s: Tall, floors: Map<string, BuiltF
 
 /** `holes`: outlines to cut out of its ceiling. `lit`: whether a ceiling fixture may stay. `open(i)`: wall `i` of `w.walls` lies
  * on a void edge, so it has no facade. `pit`: outlines of spaces reaching below the ground, cut out of it (carve.ts).
+ * `high`: each space's outline, and its lowest and highest metres over `w` past `w`'s own storey: cut out of the outside model.
  * `among`: the floors `others` are drawn for real, so not as scenery; not `walked`: another floor of the building draws the spaces. */
-export interface TallScene { holes: Point[][]; lit(x: number, z: number): boolean; open(i: number): boolean; among(others: Set<string>, walked: boolean): void; pit: Point[][]; dispose(): void }
+export interface TallScene { holes: Point[][]; lit(x: number, z: number): boolean; open(i: number): boolean; among(others: Set<string>, walked: boolean): void; pit: Point[][]; high: High[]; dispose(): void }
+export interface High { ring: Point[]; low: number; high: number }
 
 /** What floor `w` shows of the tall spaces of its building, or null when it has none (or is the hand-built Engineering hall). `away`: outward planes round what it leaves out. */
 export function* tallScene(b: Built, w: BuiltFloor, all: Tall[], away: THREE.Plane[] | null = null): Steps<TallScene | null> {
@@ -110,6 +112,7 @@ export function* tallScene(b: Built, w: BuiltFloor, all: Tall[], away: THREE.Pla
       for (const m of own) m.visible = walked;
       for (const [id, m] of floorsDrawn) m.visible = walked && !others.has(id);
     },
+    high: spaces.flatMap((s): High[] => s.rings.length ? [{ ring: s.rings[0], low: stand.includes(s) ? CEILING : (floors.get(s.floor)!.y - w.y) * tall, high: (s.top - w.y) * tall }] : []),
     pit: beside.filter((s) => floors.get(s.floor)!.y < 0).map((s) => s.rings[0]),
     dispose() {
       for (const m of meshes) { m.removeFromParent(); m.geometry.dispose(); }
