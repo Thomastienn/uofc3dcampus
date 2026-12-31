@@ -6,7 +6,7 @@ import type { BuiltFloor } from "../../campus/scene";
 import { inside } from "../../geometry.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
 import { corners, height, well, within } from "../stairs/wells.ts";
-import { BASE, BASEMENT, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, hallCut, obstacles, reshape, STAIR, STAIR_SPACE } from "./plan.ts";
+import { BASE, BASEMENT, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, hallCut, obstacles, overRail, reshape, setBackFloor, STAIR, STAIR_SPACE } from "./plan.ts";
 
 type P = [number, number];
 const segments = (...rings: P[][]) => rings.flatMap((r) => r.flatMap(([x, z], i) => [x, z, ...r[(i + 1) % r.length]]));
@@ -75,4 +75,22 @@ test("on B1 the steps are solid at their low end and the foot of the stair is fr
   assert.ok(blocked(-129, -275), "under the steps");
   for (const p of STAIR.runs!) assert.ok(!blocked(p.x, p.z), "on the stair");
   assert.ok(!blocked(BASE + 1, -275), "the floor before the steps");
+});
+
+test("floor 02 of block C ends behind the stone wall, and at the rail where its corridor is open", () => {
+  // as the plan has it: the corridor from its link in the west to the end of the hall
+  const ring: P[] = [[-126.43, -285.45], [-126.43, -281.84], [-147.94, -281.88], [-158.64, -281.94], [-158.64, -281.63], [-165, -281.65], [-165, -285.45]];
+  const wall = [-158.74, -282.04, -147.94, -282.02], room = [-150, -285, -150, -290];
+  const walls = Float32Array.from([...wall, ...room, ...segments(ring)]);
+  const f = setBackFloor({ walls, areas: [{ kind: "corridor", ring }] } as unknown as BuiltFloor, 8), lines = f.walls!, open: number[] = [];
+  for (let i = 0; i < lines.length; i += 4) {
+    if (overRail(lines, i)) open.push(i);
+    for (const k of [i, i + 2]) if (lines[k] > -157.6) assert.ok(lines[k + 1] < -282.399, "nothing in the hall");
+    if (i > f.shell!) assert.deepEqual([...lines.subarray(i, i + 2)], [...lines.subarray(i - 2, i)], "still one closed outline");
+  }
+  assert.equal(open.length, 1, "open along the rail once");
+  assert.ok(open[0] >= f.shell!, "and with no wall of the plan on it");
+  const has = (x: number, z: number) => inside([x, z], f.areas![0].ring);
+  assert.ok(has(-162, -281.7), "the link to the hall stays where it is");
+  assert.ok(has(-150, -282.5) && !has(-150, -282.3) && !has(-140, -282.6));
 });
