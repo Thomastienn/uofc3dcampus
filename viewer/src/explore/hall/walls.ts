@@ -11,7 +11,8 @@ export const NORTH_TOP = 7.4; // the north wall carries a dark cap, and the gall
 /** Piers of the north wall (FACTS table); the openings to corridor ENC 100Z lie between them. */
 const PIERS: [number, number][] = [[-147.9, -145.3], [-143.2, -140.3], [-138, -135.2], [-133.1, -130.1], [-128, -125.1], [-122.9, -121.3]];
 
-export function northWall(s: Parts, under: Parts) {
+/** `c1`: stands in for corridor ENC 100Z while floor 01 of block C is not drawn. */
+export function northWall(s: Parts, under: Parts, c1: Parts) {
   const x0 = PIERS[0][0], x1 = PIERS.at(-1)![1];
   for (const [a, b] of PIERS) s.box(PIER, a, 0, NORTH - 0.25, b, NORTH_TOP - 0.4, NORTH + 0.18);
   s.box(CAP, x0, NORTH_TOP - 0.4, NORTH, x1, NORTH_TOP, NORTH + 0.3);
@@ -19,7 +20,7 @@ export function northWall(s: Parts, under: Parts) {
   s.wall(DARK, TOP, NORTH, x1, NORTH, SLAB, 0); // down into the pit, beside the steps
   for (let i = 0; i + 1 < PIERS.length; i++) {
     const a = PIERS[i][1], b = PIERS[i + 1][0];
-    s.wall(DOOR, a, NORTH - 0.25, b, NORTH - 0.25, 0, 2.5); // opening to corridor ENC 100Z, recessed
+    c1.wall(DOOR, a, NORTH - 0.25, b, NORTH - 0.25, 0, 2.5); // opening to corridor ENC 100Z, recessed
     s.box(STONE, a, 2.5, NORTH - 0.25, b, NORTH_TOP - 0.4, NORTH);
     // Tall slit windows between stone fins above it.
     for (let k = 1; k < 4; k++) s.box(SLIT, a + k * (b - a) / 4 - 0.11, 2.7, NORTH - 0.06, a + k * (b - a) / 4 + 0.11, NORTH_TOP - 0.4, NORTH + 0.06);
@@ -27,13 +28,14 @@ export function northWall(s: Parts, under: Parts) {
 }
 
 /** West of the piers the hall is open to corridor ENC 100Z on floors 01 and 02 (hall_plans.png, s2.jpg).
- *  The depth, the back wall and the rail on floor 01 are guesses: the corridor belongs to another building, so nobody walks in. */
-export function northWest(s: Parts, g: Parts) {
+ *  The depth, the back wall and the rail on floor 01 are guesses: the corridor belongs to block C, and `c` gives way to its floors 01 and 02 once they are drawn. */
+export function northWest(s: Parts, g: Parts, c: Parts[]) {
   const x1 = PIERS[0][0], back = -285.5;
   for (const y of [0, 4]) {
-    s.floor(0xc6c7c3, WEST, back, x1, NORTH + (y ? 0 : 0.9), y);
-    s.wall(STONE, WEST, back, x1, back, y, y + 3.4);
-    for (const x of [WEST, x1]) s.wall(STONE, x, back, x, NORTH, y, y + 3.4);
+    const own = c[y / 4];
+    own.floor(0xc6c7c3, WEST, back, x1, NORTH + (y ? 0 : 0.9), y);
+    own.wall(STONE, WEST, back, x1, back, y, y + 3.4);
+    for (const x of [WEST, x1]) own.wall(STONE, x, back, x, NORTH, y, y + 3.4);
     rail(s, g, WEST, NORTH, x1, NORTH, y);
   }
   s.box(0xf4f4f1, WEST, 3.4, back, x1, 3.98, NORTH); // slab of floor 02; the gallery of floor 03 covers the one above

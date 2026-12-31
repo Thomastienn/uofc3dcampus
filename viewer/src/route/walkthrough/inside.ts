@@ -51,6 +51,8 @@ export function walkInside(st: Stage, access: Omit<Access, "ready" | "finish">, 
 
   /** The other buildings' models, the ground and the lamps, as Explore has them (explore/explore.ts). */
   function settle() {
+    floor?.among(new Set(beside ? [beside.f.id] : []), true);
+    beside?.among(new Set(floor ? [floor.f.id] : []), true);
     const plain = !floor && on ? campus.floor(on) : undefined; // the walker's own until it is finished, or for good if that fails
     carve(plain?.walls ? storeys({ f: plain, pit: [], ways: [], high: [] }, campus.y(plain)).map((s) => ({ ...s, id: `plain ${s.id}` })) : [floor, beside].flatMap((o) => o ? storeys(o, campus.y(o.f)) : []));
     if (floor) ground ??= st.ground.visible, (st.ground.visible = ground && floor.f.y >= 0);

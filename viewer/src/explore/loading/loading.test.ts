@@ -88,7 +88,8 @@ test("a floor that failed is not tried again until its door is left, and one tak
 
 test("a floor two open ways off is drawn too, and one no way leads to is not", async () => {
   const pairs = ["A/1 B/1", "B/1 C/1"], { near, log, want, turn, done } = rooms((a, b) => pairs.includes([a, b].sort().join(" ")));
-  const walked = { f: { id: "A/1" }, show() {}, among() {}, dispose() {} } as unknown as Opened;
+  let told: string[] = [];
+  const walked = { f: { id: "A/1" }, show() {}, among: (ids: Set<string>) => { told = [...ids].sort(); }, dispose() {} } as unknown as Opened;
   near.walk(walked);
   want("C/1", "B/1", "D/1");
   await turn();
@@ -97,6 +98,7 @@ test("a floor two open ways off is drawn too, and one no way leads to is not", a
   await done("B/1");
   await done("D/1");
   assert.deepEqual(near.drawn.map((o) => o.f.id).sort(), ["B/1", "C/1"]);
+  assert.deepEqual(told, ["A/1", "B/1", "C/1"], "the hall gives way to each floor drawn");
   assert.equal(log.filter((l) => l.endsWith("D/1")).at(-1), "hide D/1");
   want("C/1");
   assert.equal(near.drawn.length, 0, "the way to C/1 went through B/1");

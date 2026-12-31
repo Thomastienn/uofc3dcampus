@@ -31,38 +31,35 @@ function back(s: Parts, color: number, z: number, y: number, top: number, x0: nu
   }
 }
 
-/** `level`: the floor being walked, whose own floor and walls the plan already draws. */
-export function galleries(s: Parts, g: Parts, level: number) {
+/** `own`: the floors and back walls of floors 02 to 04, for as long as those are not drawn themselves. */
+export function galleries(s: Parts, g: Parts, own: Parts[]) {
+  const at = (y: number) => own[y / 4 - 1];
   // South galleries 221Z, 321Z and 421Z: deep white slab edge, glass rail, yellow wall, light ceiling.
   for (const y of LEVELS.slice(1)) {
-    const mine = y === level, top = y === 12 ? ROOF : y + 3.5;
+    const top = y === 12 ? ROOF : y + 3.5;
     for (const [x0, x1, z] of SOUTH[y]) {
       s.box(WHITE, x0, y - 1, z, x1, y - 0.5, z + 0.4);
-      if (!mine) s.box(WHITE, x0, y - 0.5, z, x1, y - 0.02, BACK_S);
+      at(y).box(WHITE, x0, y - 0.5, z, x1, y - 0.02, BACK_S);
       rail(s, g, x0, z + 0.05, x1, z + 0.05, y);
     }
     for (const [i, [, x1, z]] of SOUTH[y].entries()) if (i + 1 < SOUTH[y].length) rail(s, g, x1, z + 0.05, x1, SOUTH[y][i + 1][2] + 0.05, y);
-    if (mine) continue;
-    back(s, YELLOW, BACK_S, y, top, WEST, END, true);
-    if (y === 12) s.floor(0xf7f7f5, WEST, -271.2, END, BACK_S, ROOF);
+    back(at(y), YELLOW, BACK_S, y, top, WEST, END, true);
+    if (y === 12) at(y).floor(0xf7f7f5, WEST, -271.2, END, BACK_S, ROOF);
   }
   // North galleries 333Z and 433Z sit on the stone wall: white wall behind, dark-framed windows.
   for (const y of [8, 12]) {
-    const z = NORTH[y], a = faceX(z), mine = y === level;
+    const z = NORTH[y], a = faceX(z);
     s.box(WHITE, WEST, y - 0.6, z - 0.4, a, y - 0.1, z);
     rail(s, g, WEST, z - 0.05, a, z - 0.05, y);
-    if (mine) continue;
-    s.box(WHITE, WEST, y - 0.6, BACK_N, a, y - 0.02, z - 0.4);
-    back(s, WHITE, BACK_N, y, y === 12 ? ROOF : y + 3.5, WEST, a, false);
-    if (y === 12) s.floor(0xf7f7f5, WEST, BACK_N, a, -283.2, ROOF);
+    at(y).box(WHITE, WEST, y - 0.6, BACK_N, a, y - 0.02, z - 0.4);
+    back(at(y), WHITE, BACK_N, y, y === 12 ? ROOF : y + 3.5, WEST, a, false);
+    if (y === 12) at(y).floor(0xf7f7f5, WEST, BACK_N, a, -283.2, ROOF);
   }
   // East decks 03 and 04 are set back from the face of floors 01 and 02: white slabs, glass rails, a window wall behind.
   for (const y of [8, 12]) {
     const zn = NORTH[y], zs = SOUTH[y][0][2], a = faceX(zn), b = faceX(zs);
-    if (y !== level) {
-      s.face(0xd0d1cc, [a, y - 0.02, zn], [DECK_EAST, y - 0.02, zn], [DECK_EAST, y - 0.02, zs], [b, y - 0.02, zs]);
-      s.face(WHITE, [a, y - 0.6, zn], [b, y - 0.6, zs], [DECK_EAST, y - 0.6, zs], [DECK_EAST, y - 0.6, zn]);
-    }
+    at(y).face(0xd0d1cc, [a, y - 0.02, zn], [DECK_EAST, y - 0.02, zn], [DECK_EAST, y - 0.02, zs], [b, y - 0.02, zs]);
+    at(y).face(WHITE, [a, y - 0.6, zn], [b, y - 0.6, zs], [DECK_EAST, y - 0.6, zs], [DECK_EAST, y - 0.6, zn]);
     s.face(WHITE, [a, y - 0.6, zn], [b, y - 0.6, zs], [b, y - 0.02, zs], [a, y - 0.02, zn]);
     rail(s, g, a, zn, b, zs, y);
     g.face(0xffffff, [DECK_EAST, y, zn], [DECK_EAST, y, zs], [DECK_EAST, y + 3.4, zs], [DECK_EAST, y + 3.4, zn]);

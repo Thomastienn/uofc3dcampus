@@ -2,6 +2,7 @@
 // Numbers come from the architects' plan and sections and from the floor plan data, see docs/explore.md. Guesses are marked.
 import * as THREE from "three";
 import type { BoxProp } from "../../../../schema/floorplan";
+import type { BuiltFloor } from "../../campus/scene";
 
 export type Rect = [x0: number, z0: number, x1: number, z1: number];
 type P = [number, number];
@@ -150,4 +151,35 @@ export function reshape(walls: Float32Array, shell: number) {
   keep.push(...walls.subarray(shell, from), ...walls.subarray(to));
   for (let i = 0; i < ring.length; i++) keep.push(...ring[i], ...ring[(i + 1) % ring.length]);
   return { walls: Float32Array.from(keep), shell: planEnd };
+}
+
+/** Floor 02 of block C, whose plan reaches 0.7 m into the hall. The photos show one stone wall up to floor 03, and west of it the corridor open over a rail. */
+export const STONE_FLOOR = "ENC/F02";
+const BEHIND = NORTH - 0.3, PIERS_WEST = -147.95; // just behind the stone wall, and the wall's west end
+const edge = (x: number) => (x > PIERS_WEST ? BEHIND : x > WEST ? NORTH : Infinity);
+/** Block C's lines [ax, az, bx, bz, ...] moved back out of the hall, bent where that takes them another way. */
+export function setBack(lines: ArrayLike<number>): number[] {
+  const out: number[] = [];
+  const add = (...l: [...P, ...P]) => { if (l[0] !== l[2] || l[1] !== l[3]) out.push(...l); };
+  for (let i = 0; i < lines.length; i += 4) {
+    const [ax, az, bx, bz] = [lines[i], lines[i + 1], lines[i + 2], lines[i + 3]];
+    const ends = [0, ...[WEST, PIERS_WEST].map((x) => (x - ax) / (bx - ax)).filter((t) => t > 0 && t < 1).sort((a, b) => a - b), 1];
+    let last: P | null = null;
+    for (let k = 0; k + 1 < ends.length; k++) {
+      const far = edge(ax + (ends[k] + ends[k + 1]) / 2 * (bx - ax));
+      const [p, q] = [ends[k], ends[k + 1]].map((t): P => [t === 1 ? bx : ax + t * (bx - ax), Math.min(far, t === 1 ? bz : az + t * (bz - az))]);
+      if (last) add(...last, ...p);
+      add(...p, ...q);
+      last = q;
+    }
+  }
+  return out;
+}
+/** Whether the line at `i` is where that corridor is open to the hall. */
+export const overRail = (lines: ArrayLike<number>, i: number) => [i, i + 2].every((k) => Math.abs(lines[k + 1] - NORTH) < 0.001 && lines[k] > WEST - 0.001 && lines[k] < PIERS_WEST + 0.001);
+/** The walked copy of that floor. `shell`: the index of its first outer wall. */
+export function setBackFloor(f: BuiltFloor, shell: number): BuiltFloor {
+  const plan = setBack(f.walls!.subarray(0, shell)).filter((_, i, all) => !overRail(all, i - i % 4)), outer = setBack(f.walls!.subarray(shell));
+  const ring = (r: P[]) => { const l = setBack(r.flatMap((p, i) => [...p, ...r[(i + 1) % r.length]])); return l.flatMap((x, i) => (i % 4 ? [] : [[x, l[i + 1]] as P])); };
+  return { ...f, walls: Float32Array.from([...plan, ...outer]), shell: plan.length, areas: f.areas?.map((a) => ({ ...a, ring: ring(a.ring) })) };
 }

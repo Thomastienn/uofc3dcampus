@@ -50,14 +50,15 @@ export function around({ load, open }: Rooms, before: (code: string) => Steps<vo
       links.push(link);
       if (!linked.has(n)) linked.add(n), drawn.push(o);
     }
+    const level = drawn.map((o) => o.f.id); // the walked one and those links join to it
     for (const { n, o } of built) {
       const up = climbs.get(n.f.id);
       raise(n.f, 0); // `rise` counts what it was raised by
       if (walked && up != null) raise(n.f, up - (rise(n.f) - rise(walked.f)));
-      o.among(new Set(walked ? [walked.f.id] : []), up == null);
+      o.among(new Set(level), up == null);
       o.show(!!walked && seen(n));
     }
-    walked?.among(new Set(built.filter(({ n }) => climbs.has(n.f.id)).map(({ n }) => n.f.id)), true);
+    walked?.among(new Set([...level, ...built.filter(({ n }) => climbs.has(n.f.id)).map(({ n }) => n.f.id)]), true);
   }
   /** One at a time, nearest first: each takes a while of the main thread. */
   function pump() {
