@@ -139,5 +139,31 @@
   ],
   "sure": "high",
   "note": "wood fronts on desk rows; exposed concrete ceiling beams"
+ },
+ "333Z": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#f4f4f1"
+   }
+  },
+  "photos": [
+   "ad_Schulich-Atrium2_.jpg"
+  ],
+  "sure": "high",
+  "note": "gallery on the north side of the Engineering hall, white where the south side is yellow (local/refs/eng-hall)"
+ },
+ "433Z": {
+  "walls": {
+   "all": {
+    "kind": "paint",
+    "color": "#f4f4f1"
+   }
+  },
+  "photos": [
+   "ad_Schulich-Atrium2_.jpg"
+  ],
+  "sure": "high",
+  "note": "gallery on the north side of the Engineering hall, white where the south side is yellow (local/refs/eng-hall)"
  }
 }

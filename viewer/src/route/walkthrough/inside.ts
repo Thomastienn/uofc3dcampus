@@ -2,7 +2,9 @@
 import type { NavNode } from "../../../../schema/floorplan";
 import type { Door } from "../../explore/doors";
 import { carve } from "../../explore/indoor/carve";
+import { ACROSS, hallFromC, STONE_FLOOR } from "../../explore/hall/plan";
 import type { join, Opened } from "../../explore/indoor/floor";
+import { isolate } from "../../explore/indoor/isolate";
 import type { Opening } from "../../explore/indoor/walking/partitions";
 import { toGpu } from "../../explore/indoor/toGpu";
 import { disposeFinishes, finishOf } from "../../explore/indoor/surfaces/textures/finishes";
@@ -32,6 +34,7 @@ export function walkInside(st: Stage, access: Omit<Access, "ready" | "finish">, 
   let on = "", ahead = "", token = 0;
   let floor: Opened | null = null, beside: Opened | null = null, link: ReturnType<typeof join> | null = null;
   let ground: boolean | null = null; // its visibility before the walk went indoors
+  let hall: Opened["f"] | null = null; // the floor of block C that draws the Engineering hall
 
   function release() {
     link?.dispose();
@@ -53,6 +56,13 @@ export function walkInside(st: Stage, access: Omit<Access, "ready" | "finish">, 
   function settle() {
     floor?.among(new Set(beside ? [beside.f.id] : []), true);
     beside?.among(new Set(floor ? [floor.f.id] : []), true);
+    const open = [floor, beside].flatMap((o) => (o ? [o.f] : [])), looks = hallFromC(open.map((f) => f.id)) ? open.find((f) => f.id === STONE_FLOOR)! : null;
+    if (looks !== hall) {
+      const b = campus.buildingOf(ACROSS)!; // its plain floors reach into the hall
+      if (hall) isolate(b, hall, false);
+      if (looks) isolate(b, looks, true);
+      hall = looks;
+    }
     const plain = !floor && on ? campus.floor(on) : undefined; // the walker's own until it is finished, or for good if that fails
     carve(plain?.walls ? storeys({ f: plain, pit: [], ways: [], high: [] }, campus.y(plain)).map((s) => ({ ...s, id: `plain ${s.id}` })) : [floor, beside].flatMap((o) => o ? storeys(o, campus.y(o.f)) : []));
     if (floor) ground ??= st.ground.visible, (st.ground.visible = ground && floor.f.y >= 0);

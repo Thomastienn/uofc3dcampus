@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { rail } from "./galleries";
 import type { Parts } from "./parts";
-import { BASEMENT, COLUMN_R, COLUMN_X, NORTH, SLAB, SOUTH, TOP, WEST, faceX } from "./plan";
+import { BASEMENT, COLUMN_R, NORTH, NORTH_COLUMN, SLAB, SOUTH, TOP, WEST, faceX } from "./plan";
 
 const STONE = 0xd9d3c7, PIER = 0xe1dbcf, DARK = 0x3a3b3f, SLIT = 0x3a3e42, DOOR = 0x66676b, BRICK = 0x9a5a3e, CAP = 0x2a2b2e, WARM = 0xf3e6c8;
 export const STONE_TOP = 8; // the east face rises to the deck of floor 03
@@ -36,11 +36,11 @@ export function northWest(s: Parts, g: Parts, c: Parts[]) {
     own.floor(0xc6c7c3, WEST, back, x1, NORTH + (y ? 0 : 0.9), y);
     own.wall(STONE, WEST, back, x1, back, y, y + 3.4);
     for (const x of [WEST, x1]) own.wall(STONE, x, back, x, NORTH, y, y + 3.4);
-    rail(s, g, WEST, NORTH, x1, NORTH, y);
+    if (y) rail(s, g, WEST, NORTH, x1, NORTH, y);
   }
   s.box(0xf4f4f1, WEST, 3.4, back, x1, 3.98, NORTH); // slab of floor 02; the gallery of floor 03 covers the one above
   s.box(0xf4f4f1, WEST - 0.25, 0, NORTH - 0.1, WEST + 0.1, 15.2, NORTH + 0.95); // end post of the stair frame, closes the gap to this corner
-  s.column(0xf4f4f1, COLUMN_X[0], NORTH - 0.5, 0, 7.4, COLUMN_R);
+  s.column(0xf4f4f1, ...NORTH_COLUMN, 0, 7.4, COLUMN_R);
 }
 
 /** Face of block A: dark piers over the open basement, then two rows of four openings, with the name band between. */
