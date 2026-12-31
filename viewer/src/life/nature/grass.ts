@@ -159,7 +159,7 @@ export function grass(st: Stage) {
       c *= 1.0 - 0.22 * lifeSoaked;
       #endif
       #ifdef LIT
-      c *= lifeDetail(p, lifeFar, 1.9, 12.0);
+      c *= lifeDetail(p, lifeFar, 0.6, 12.0) * (1.0 + 0.4 * smoothstep(90.0, 220.0, lifeFar) * lifeSpeck(p, lifePx)); // where lifeTurf ends
       #endif
       diffuseColor.rgb = cfSatLit(mix(diffuseColor.rgb, c, lifeGrass));
     } else if (lifeGrass > 0.0 && lifeIsWater(lifeBase) < 0.5) {
@@ -170,7 +170,7 @@ export function grass(st: Stage) {
       // the map's pale fills as asphalt and weathered concrete
       float asphalt = lifeAsphalt(lifeBase);
       #ifdef LIT
-      float close = 1.0 - smoothstep(60.0, 160.0, lifeFar), slab = lifeIsSlab(lifeBase);
+      float close = 1.0 - smoothstep(150.0, 380.0, lifeFar), slab = lifeIsSlab(lifeBase);
       float laidTone = 1.0, slabLow = 0.0; // worked out here, as a claim held through the aerial below is slow
       LifeClaim claim;
       bool small;
@@ -247,7 +247,7 @@ export function grass(st: Stage) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), sand);
       }
       #ifdef LIT
-      if (paint < 0.5) diffuseColor.rgb *= lifeDetail(p, lifeFar, 0.7, 40.0);
+      if (paint < 0.5) diffuseColor.rgb *= lifeDetail(p, lifeFar, 0.7, 40.0) * (1.0 + 0.2 * smoothstep(25.0, 70.0, lifeFar) * lifeSpeck(p, lifePx));
       #endif
       diffuseColor.rgb = cfSatLit(diffuseColor.rgb);
       #ifdef LIT

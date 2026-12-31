@@ -20,11 +20,7 @@ if (cfSharp > 0.5) {
   float tone, px = sqrt(length(dFdx(p)) * length(dFdy(p))); // m a pixel
   if (roof) { // ponding leaves a dark patch with a paler rim, and gravel and dust drift
     float pond = lifeN(p / 31.0 + 0.61).g;
-    // gravel, its grains always some two pixels wide: patches alone look airbrushed
-    float z = log2(max(px, 0.006) * 2.0);
-    vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * p / exp2(floor(z));
-    float grit = mix(lifeTileHash(floor(q)), lifeTileHash(floor(0.5 * q) + 71.0), fract(z)) - 0.5;
-    tone = 1.04 + 0.25 * grit + 0.28 * wide.r + 0.14 * mid.r + 0.2 * fine.r - 0.09 * smoothstep(0.5, 0.68, pond) + 0.04 * smoothstep(0.09, 0.0, abs(pond - 0.5));
+    tone = 1.04 + 0.25 * lifeSpeck(p, px) + 0.28 * wide.r + 0.14 * mid.r + 0.2 * fine.r - 0.09 * smoothstep(0.5, 0.68, pond) + 0.04 * smoothstep(0.09, 0.0, abs(pond - 0.5));
   } else { // rain runs down a wall in streaks
     float run = lifeN(vec2(p.x / 6.0, p.y / 140.0)).g - 0.5;
     tone = 1.02 + 0.22 * wide.r + 0.22 * mid.r + 0.28 * fine.r + 0.28 * run;
