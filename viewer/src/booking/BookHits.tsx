@@ -3,7 +3,7 @@
 // one row that opens their own list (BookPanel.tsx).
 import { ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
-import { CalendarCheck, ExternalLink } from "lucide-react";
+import { ExternalLink, KeyRound } from "lucide-react";
 import { useMemo } from "react";
 import { actions, ui } from "../ui/store";
 import { Disc } from "../ui/card/Disc";
@@ -24,7 +24,7 @@ export function BookRow({ i, sub, isPlain, count = true, isGuess = !!i.guess, on
   const [, name, note] = /^(.*\S)\s*\((.+)\)$/.exec(i.name) ?? [, i.name];
   const lines = [[sub, note].filter(Boolean).join(" · "), !i.label && "Not on the map: opens the library's page", isGuess && <Guess>Location approximate</Guess>].filter(Boolean);
   const row = {
-    label: name, startContent: !isPlain && <Disc icon={i.label ? CalendarCheck : ExternalLink} hue="green" />,
+    label: name, startContent: !isPlain && <Disc icon={i.label ? KeyRound : ExternalLink} hue="green" />,
     description: lines.map((line, n) => <Text key={n} type="supporting" color="secondary" display="block">{line}</Text>),
     endContent: count && i.capacity ? <Text type="supporting" color="secondary" hasTabularNumbers>{people(i.capacity)}</Text> : undefined,
   };
@@ -44,6 +44,6 @@ export function BookRow({ i, sub, isPlain, count = true, isGuess = !!i.guess, on
 export function BookHits({ hits, onPick, onAll }: { hits: Item[]; onPick?: () => void; onAll?: () => void }) {
   const d = useBookable();
   if (!d) return null;
-  if (onAll && hits.length === d.items.length) return <ListItem label="Book a room" description={`All ${hits.length} rooms and spaces the library lends`} startContent={<Disc icon={CalendarCheck} hue="green" />} onClick={onAll} />;
+  if (onAll && hits.length === d.items.length) return <ListItem label="Book a room" description={`All ${hits.length} rooms and spaces the library lends`} startContent={<Disc icon={KeyRound} hue="green" />} onClick={onAll} />;
   return hits.map((i) => <BookRow key={i.eid} i={i} sub={[d.groups[i.gid]?.name, i.b].filter(Boolean).join(", ")} onPick={onPick} />);
 }

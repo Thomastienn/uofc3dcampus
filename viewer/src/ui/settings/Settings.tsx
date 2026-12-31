@@ -81,7 +81,7 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
       <IconRow icon={Moon}>
         <VStack gap={1}>
           <Pick label="Theme" names={THEMES} value={s.theme} onChange={actions.setTheme} />
-          {s.theme === "auto" && <Text type="supporting" color="secondary">{s.graphics.sky ? "Dark at night." : "Light until Sky and seasons is on, in Graphics."}</Text>}
+          {s.theme === "auto" && <Text type="supporting" color="secondary">{s.graphics.sky ? "Dark at night." : "Dark at night once Sky and seasons is on, in Graphics."}</Text>}
         </VStack>
       </IconRow>
       <Divider />

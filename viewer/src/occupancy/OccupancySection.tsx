@@ -69,7 +69,7 @@ export function OccupancySection({ b, closed, usually }: { b: Building; closed: 
   return (
     <VStack gap={2}>
       {area && (
-        <Button size={size} label={`Show the emptiest: ${bestName}, ${best.percent}%`} icon={<MapPin size={16} />} onClick={() => actions.pickRoom({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
+        <Button size={size} label={`Emptiest: ${bestName}, ${best.percent}% full`} icon={<MapPin size={16} />} onClick={() => actions.pickRoom({ b: b.id, bName: b.name, f: area.f, level, room: area.rooms[0] })} />
       )}
       {usually && <Text type="supporting" hasTabularNumbers>{usualLine(usually).map((x, i) => (i === 1 ? <Guess key={i} what="How full it usually is, is a guess" why="It is the middle of the library’s own counts at this time in past weeks.">{x}</Guess> : x))}</Text>}
       {live && closed && (

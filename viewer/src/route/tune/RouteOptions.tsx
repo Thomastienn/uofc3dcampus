@@ -118,7 +118,7 @@ export function RouteOptions({ s }: { s: UIState }) {
         {way && (
           <div className="ui-effect" role="status">
             <Text weight="semibold" hasTabularNumbers>{`${minutes(way.meters, s.pace, way.seconds)} min · ${Math.round(way.meters)} m`}</Text>
-            {r?.best && <Text type="supporting" color="secondary" display="block">{against(way, r.best, r.best.same, s.pace)}</Text>}
+            {r?.best && preset !== "best" && <Text type="supporting" color="secondary" display="block">{against(way, r.best, r.best.same, s.pace)}</Text>}
           </div>
         )}
       </VStack>

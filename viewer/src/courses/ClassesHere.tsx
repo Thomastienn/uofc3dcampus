@@ -55,7 +55,7 @@ export function ClassesHere({ classes: { today, date, list, ix }, onCourse }: { 
   return (
     // closed at first: the card's own facts (hours, what's inside) come before a guess, and the hint says how much is in here
     <Fold value="classes" icon={GraduationCap} title={today ? "Classes today" : "Classes here"}
-      hint={!today ? "None now" : <Guess>{likely.length ? `${likely.length} probably here` : `${maybe.length} maybe here`}</Guess>}>
+      hint={!today ? "None now" : <Guess>{likely.length ? `About ${likely.length}` : `Maybe ${maybe.length}`}</Guess>}>
       <VStack gap={1} paddingBlock={2}>
         {!today && <Text>{`Next in the schedule: ${day(date)}`}</Text>}
         {on > 0 && <Text>{`${on} on now`}</Text>}

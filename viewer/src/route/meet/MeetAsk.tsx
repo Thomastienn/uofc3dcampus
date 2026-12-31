@@ -71,7 +71,7 @@ function Question({ m }: { m: MeetState }) {
           <TextInput size={size} width="100%" label="Your name" isOptional value={name} onChange={(v) => setName(v.slice(0, NAME_MAX))} />
           <Button size={size} label={asked ? "Finding location…" : "Share my location"} width="100%" variant="primary" icon={<LocateFixed size={18} />} isDisabled={asked} onClick={share} />
           {failed && <Text role="status">{gps.msg && !gps.on ? gps.msg : "Your phone is not sure where you are."}</Text>}
-          <Text type="supporting" color="secondary">Anyone with the link sees you move until you stop, 2 hours at most. Off campus, only that you are not here.</Text>
+          <Text type="supporting" color="secondary">Anyone with the link sees you move until you stop, 2 hours at most. Off campus, they only see that you are away.</Text>
           <Button size={size} width="100%" variant={failed ? "secondary" : "ghost"} label="Pick a place instead" onClick={() => setByHand(true)} />
         </VStack>
       )}

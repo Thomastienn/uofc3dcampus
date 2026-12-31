@@ -63,7 +63,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
   return (
     <VStack gap={5}>
       <Header title={!peak ? `No classes ${isToday ? "today" : "that day"}` : isToday && (!time || s === now) ? outlook(slots.map((x) => level(x.students, top)), half - OPENS) : s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
-        sub={[why.split(", ")[0], dayName(date)].filter(Boolean).join(" · ")} share={cardQuery({ card: "list", id: "busy", kind: timeText(time) })} onClose={onClose} />
+        sub={`${why.split(", ")[0] || "Whole campus"} · ${dayName(date)}`} share={cardQuery({ card: "list", id: "busy", kind: timeText(time) })} onClose={onClose} />
       <VStack gap={3} data-peek="open">
         <DayChart bars={slots.map((x) => ({ share: x.students / (top || 1), level: level(x.students, top) }))} i={i} now={now ? slots.indexOf(now) : -1}
           value={`${n(s.students)} students`} text={`${n(s.students)} students, ${is}`} onPick={(slot) => busy.pick({ date, slot })} />

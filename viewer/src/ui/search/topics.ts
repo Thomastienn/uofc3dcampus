@@ -1,6 +1,6 @@
 // What search offers before anything is typed: the topics of the strip on the map and of the grid under the field (Shortcuts.tsx),
 // and what fewer people look for, under More. A topic's hue is the same everywhere it shows.
-import { Accessibility, Armchair, Award, Banknote, Bike, BriefcaseBusiness, Bus, CalendarCheck, CalendarClock, CalendarDays, CalendarHeart, Coffee, Droplet, Dumbbell, Footprints, GraduationCap, House, Info, LampDesk, Megaphone, Microwave, Palette, ScrollText, ShoppingBag, Siren, SquareParking, StickyNote, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Users, Utensils, Waves, type LucideIcon } from "lucide-react";
+import { Accessibility, Armchair, Award, Banknote, Bike, BriefcaseBusiness, Bus, CalendarClock, CalendarDays, CalendarHeart, Coffee, Droplet, Dumbbell, GraduationCap, House, Info, KeyRound, LampDesk, MapPin, Megaphone, Microwave, Palette, ScrollText, ShoppingBag, Siren, SquareParking, StickyNote, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Users, Utensils, Waves, type LucideIcon } from "lucide-react";
 import type { Hue } from "../card/Disc";
 
 /** pins: places, each match on the map at once (ShownPanel); open: a panel, with everything of its kind. title: the list's, when not the label. */
@@ -18,8 +18,8 @@ export const TOPICS: Topic[] = [
   { label: "Parking", pins: "parking", icon: SquareParking, hue: "gray" },
   { label: "Events", open: "events", icon: CalendarDays, hue: "pink" },
   { label: "Courses", open: "courses", icon: GraduationCap, hue: "blue" },
-  { label: "Book a room", open: "book", icon: CalendarCheck, hue: "green" },
-  { label: "Nearby", open: "nearest", icon: Footprints, hue: "orange" },
+  { label: "Book a room", open: "book", icon: KeyRound, hue: "green" },
+  { label: "Nearby", open: "nearest", icon: MapPin, hue: "orange" },
   { label: "Dates", open: "dates", icon: CalendarClock, hue: "red" },
   { label: "Staff", open: "staff", icon: UserRound, hue: "teal" },
 ];

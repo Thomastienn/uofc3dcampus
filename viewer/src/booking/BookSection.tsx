@@ -10,7 +10,7 @@ import { Spinner } from "@astryxdesign/core/Spinner";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CalendarCheck, Clock, ExternalLink } from "lucide-react";
+import { Clock, ExternalLink, KeyRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Fold } from "../ui/card/Fold";
 import { Guess } from "../ui/card/Guess";
@@ -98,7 +98,7 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
     return of.length > 1 ? [{ type: "section", title: d.groups[gid].name, options: of }] : of;
   });
   return (
-    <Fold icon={CalendarCheck} title={items.length > 1 ? "Book a space" : `Book ${item.name}`} defaultIsOpen
+    <Fold icon={KeyRound} title={items.length > 1 ? "Book a space" : `Book ${item.name}`} defaultIsOpen
       hint={items.length > 1 ? `${items.length} spaces here` : said(item)}>
       <VStack gap={4} paddingBlockStart={3}>
         {items.length > 1 && <Selector size={size} label="Space" value={String(item.eid)} onChange={(v) => v && setEid(+v)} renderValue={(o) => o.label} options={options} />}

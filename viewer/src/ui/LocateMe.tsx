@@ -73,7 +73,7 @@ export function LocateMe({ s, bottom, onEvents, onPulse }: { s: UIState; bottom:
             <Card className="ui-tools" elevation="med" padding={1} style={{ flexShrink: 0 }}>
               <HStack gap={0.5}>
                 {/* first in the row, which ends at the screen's edge: the others stay where they are when it goes */}
-                {overview && !legend && s.year === null && <Button size={size} variant="ghost" label={on.label} tooltip={on.label} isIconOnly={!on.today} icon={<CalendarDays size={18} />} onClick={onEvents}>{on.today || null}</Button>}
+                {overview && !legend && s.year === null && <Button size={size} variant="ghost" label={on.label} tooltip={on.label} isIconOnly={!on.today} icon={<CalendarDays size={18} />} onClick={onEvents}>{on.today ? `${on.today} ${on.today === 1 ? "event" : "events"}` : null}</Button>}
                 {/* after Events, which is only on the plain map: this one goes at eye level and in the drone, when Events is gone already */}
                 {!s.drone && (s.walk?.view ?? "map") === "map" && <IconButton size={size} variant="ghost" onClick={() => actions.setTopDown(!s.topDown)}
                   label={s.topDown ? "Switch to the 3D map" : "Switch to the 2D map"} tooltip={s.topDown ? "Switch to the 3D map" : "Switch to the 2D map"} icon={<Text weight="semibold">{s.topDown ? "3D" : "2D"}</Text>} />}

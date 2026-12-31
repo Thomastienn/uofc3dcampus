@@ -3,7 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft, Camera, MapPinCheck, Navigation, PersonStanding, Plus, Printer, SquareParking, StickyNote, Waypoints } from "lucide-react";
+import { ArrowLeft, Box, Camera, MapPinCheck, Navigation, Plus, Printer, SquareParking, StickyNote, Waypoints } from "lucide-react";
 import { BookSection } from "../../../booking/BookSection";
 import { placeQuery } from "../../../camera/link";
 import { OsmDetails, PlaceMore } from "../../../campus/facts/OsmDetails";
@@ -50,7 +50,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
         </> : <ActionRow actions={[
           { label: onBack ? "Go here" : "Directions", hint: onBack ? "Route here instead" : undefined, icon: Navigation, onClick: onDirections },
           onAdd && { label: "Add stop", icon: Plus, onClick: onAdd },
-          !onBack && canExplore && !drone && campus === MAIN && { label: "3D view", hint: "Walk here in 3D", icon: PersonStanding, onClick: () => actions.setExplore(true) },
+          !onBack && canExplore && !drone && campus === MAIN && { label: "3D view", hint: "Walk here in 3D", icon: Box, onClick: () => actions.setExplore(true) },
           !onBack && !!photos && { label: "Photos", hint: "Photos of this room on ucalgary.ca", icon: Camera, href: photos },
           exactSpot(place) && { label: "I'm here", hint: "Set your position to this place", icon: MapPinCheck, onClick: () => actions.imHere(place) },
           onBack && !onReturn && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },

@@ -65,7 +65,7 @@
 }
 /* now: a line up the whole chart, its word under it, whichever bar is picked */
 .pulse-bars i[data-now] {
-  outline: 1px dashed var(--color-text-primary);
+  outline: 1px solid var(--color-text-primary);
 }
 .pulse-hours [data-now] {
   color: var(--color-text-primary);

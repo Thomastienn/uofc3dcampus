@@ -4,7 +4,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Popover } from "@astryxdesign/core/Popover";
 import { Text } from "@astryxdesign/core/Text";
-import { DoorOpen, FileCheck, Gauge, ScrollText, type LucideIcon } from "lucide-react";
+import { Clock, DoorOpen, FileCheck, ScrollText, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { loadAcademic } from "../../campus/facts/facts";
 import { academicDay, offSay, type AcademicDates } from "../../campus/facts/hours/academic";
@@ -33,7 +33,7 @@ function OnNow({ ix, dates }: { ix: CourseIndex; dates: AcademicDates | null }) 
     <Popover label="Classes on now" width="17rem" content={<Text hasTabularNumbers>
       {`${c ? `${c.now ? n(c.now) : "No classes"} scheduled now on main campus. Most today: ${n(c.peak)} at ${c.at}. ` : `No classes scheduled today on main campus. ${why ? `${why}. ` : ""}`}Classes, not people. Schedule as of ${day(openTerms(ix.terms, date)[0].fetched)}.`}
     </Text>}>
-      <Button size={size} width="100%" style={touch} label="On now" icon={<Gauge size={18} />}><>On now <Text color="secondary" hasTabularNumbers>{c?.now ?? 0}</Text></></Button>
+      <Button size={size} width="100%" style={touch} label="On now" icon={<Clock size={18} />}><>On now <Text color="secondary" hasTabularNumbers>{c?.now ?? 0}</Text></></Button>
     </Popover>
   );
 }

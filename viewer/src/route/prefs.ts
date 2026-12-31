@@ -99,12 +99,11 @@ export const icy = (w: { icy: boolean } | null) => (w?.icy ? ICY : 1);
 /** Fastest's outdoor pref while paths are icy: walking on packed snow and ice about 20% slower. A guess, no source read. */
 export const SLIP = 0.2;
 export const fastestOutdoor = (w: { icy: boolean } | null) => (w?.icy ? SLIP : 0);
-/** Route options' line on what the weather did: "Feels like -31°: stays inside up to 3×" (outdoor by the weather) and icy
- *  steps (not on Fastest, which says how much slower it walks on ice); "" when nothing. */
+/** Route options' line on why the weather moved the slider over it, which says how far: "Because it feels like -31°" (outdoor by the weather), and
+ *  icy steps (not on Fastest, which says how much slower it walks on ice); "" when nothing. */
 export function weatherSay(w: { feels: number; falling: unknown; icy: boolean }, mode: OutdoorMode = "weather") {
   if (mode === "fastest") return w.icy ? `Icy paths: walking outside counted ${times(1 + SLIP)} slower` : "";
-  const k = mode === "weather" ? toK(weatherLean(w)) : 0;
-  return [k > 0 && `Feels like ${Math.round(w.feels)}°${w.falling ? `, ${w.falling} falling` : ""}: stays inside up to ${times(1 + k)} longer`,
+  return [mode === "weather" && toK(weatherLean(w)) > 0 && `Because it feels like ${Math.round(w.feels)}°${w.falling ? ` with ${w.falling} falling` : ""}`,
     w.icy && "Avoids icy outdoor steps"].filter(Boolean).join(" · ");
 }
 

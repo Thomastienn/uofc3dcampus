@@ -58,7 +58,7 @@ const Meets = ({ m, week }: { m: Meeting; week: string[] }) => (m.days && m.star
 /** The building a kind is likeliest in, with its odds; the next likeliest are in Sources. */
 const Place = ({ at: [best] }: Guess) => (
   <Guessed icon={MapPin} what="Only the building is a guess" why={`The university lists the days, times and seats, but not where these meet. ${best.in.join(" or ")} goes by past terms: guesses like it were right ${odds(best)} of the time.`}>
-    <Text>{named(best, ui.get().buildings)}</Text><Text color="secondary" hasTabularNumbers textWrap="nowrap">{` ${odds(best)}`}</Text>
+    <Text>{named(best, ui.get().buildings)}</Text><Text color="secondary" hasTabularNumbers textWrap="nowrap">{` ${odds(best)} likely`}</Text>
   </Guessed>
 );
 

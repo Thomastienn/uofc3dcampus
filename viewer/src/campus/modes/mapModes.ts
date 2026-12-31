@@ -7,7 +7,7 @@ import { facultiesOf } from "./faculty.ts";
 
 /** A mode's name on its tile and its legend, and the legend's line on what is coloured, where the name does not say it all. */
 export const MAP_MODES = {
-  none: ["Normal"], open: ["Open now"], busy: ["How busy"], study: ["Study spots"],
+  none: ["Normal"], open: ["Open now"], busy: ["How busy", "Lines are halls"], study: ["Study spots"],
   food: ["Food", "Food and coffee spots"], seats: ["Classroom seats"], parking: ["Who can park"], washrooms: ["Washrooms", "Classroom seats for each"],
   indoors: ["Indoor links", "Same colour: joined indoors"], faculty: ["Faculty", "By the offices inside"], year: ["Year built", "First completed"],
   height: ["Height"], energy: ["Energy", "Used"], ground: ["Elevation", "Above sea level"],
