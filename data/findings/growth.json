@@ -729,7 +729,7 @@
       "points": [
        [
         1960,
-        220576
+        220476
        ],
        [
         1970,
@@ -741,7 +741,7 @@
        ],
        [
         1990,
-        32270
+        33410
        ],
        [
         2000,
@@ -762,7 +762,7 @@
    {
     "key": "seats-by-decade",
     "label": "Classroom seats by the decade its building was finished",
-    "value": "47% from the 1960s",
+    "value": "48% from the 1960s",
     "mark": "guess",
     "sources": [
      "plans",
@@ -778,7 +778,7 @@
       "points": [
        [
         1960,
-        7106
+        7400
        ],
        [
         1970,
@@ -790,7 +790,7 @@
        ],
        [
         1990,
-        1564
+        1618
        ],
        [
         2000,

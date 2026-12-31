@@ -1807,7 +1807,7 @@
    ],
    "script": "scripts/fetch_outlines.py",
    "licence": null,
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   {
    "name": "University of Calgary Faculty of Science, Course outlines (PDF)",
@@ -1817,7 +1817,7 @@
    ],
    "script": "scripts/fetch_outline_facts.py",
    "licence": null,
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   {
    "name": "University of Calgary Faculty of Social Work, Course outlines",
