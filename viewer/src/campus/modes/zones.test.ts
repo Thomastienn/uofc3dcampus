@@ -49,4 +49,9 @@ test("on the normal map a past year paints the ground where a building came late
   assert.deepEqual([painted(210, 10), painted(10, 10)], [true, true]);
   ui.set({ year: null });
   assert.equal(zoneUniforms.cfZone.value, 0);
+  ui.set({ mapMode: "open" });
+  assert.ok(painted(195, 10), "a map mode's zone reaches round the building");
+  ui.set({ mapMode: "none", year: 1990 });
+  assert.deepEqual([painted(210, 10), painted(195, 10)], [true, false], "and leaves the past year's ground as it was");
+  ui.set({ year: null });
 });

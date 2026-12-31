@@ -42,6 +42,14 @@ test("an outlet's own hours win over its building's", () => {
   assert.deepEqual([state, building], ["closed", undefined]);
 });
 
+test("a day the outlet's schedule leaves out goes by the hours the place's own page prints", () => {
+  hours(true);
+  const [{ location }] = ui.get().dining!.outlets, [standard] = location.aemAttributes.hoursOfOperation.schedule;
+  location.aemAttributes.hoursOfOperation.schedule = [{ ...standard, meal_periods: [{ meal_period: "", opening_hours: "Tu-Su 08:00-11:00" }] }];
+  const { state, until, page } = openAt({ ...cafe, service: { hours: "Mo-Fr 10:00-15:00" } } as PoiRef, noon);
+  assert.deepEqual([state, campusIso(until!), page], ["open", "2026-12-14T15:00", true]);
+});
+
 test("a place in a building closed by a dated exception is closed, whatever its own regular hours say", () => {
   const morning = fromCampusIso("2026-12-14T09:00");
   hours(true);
