@@ -75,7 +75,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
             c = 1.0 - (1.0 - c) * (1.0 - 0.09 * glow * vec3(1.1, 1.0, 0.85));
             // film: a deeper toe, shade a little cool and light a little warm, darker corners
             float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-            c = mix(c, c * c * (3.0 - 2.0 * c), 0.35);
+            c *= mix(1.0, l * (3.0 - 2.0 * l), 0.35 * (1.0 - warm)); // on the brightness alone: channel by channel it turned lawns to lime
             c *= mix(vec3(0.95, 1.0, 1.08), vec3(1.02, 1.0, 0.975), max(warm, smoothstep(0.1, 0.7, l)));
             vec2 q = vUv - 0.5;
             c *= 1.0 - 0.22 * smoothstep(0.25, 0.9, dot(q, q) * 1.7);

@@ -16,10 +16,10 @@ import { mirrorU } from "./windows/mirror.ts";
 /** The city's sun irradiance and mean sky radiance on the summer morning it was baked for. */
 const SUN = [4.6, 4.14, 3.496], SKY = [0.466, 0.645, 0.982];
 /** Share of the sky the ground sees between buildings and trees (the city has it baked), and what sunlit ground sends back up. */
-const OPEN = 0.6, BOUNCE = [0.195, 0.19, 0.165];
+const OPEN = 0.72, BOUNCE = [0.195, 0.19, 0.165];
 
 /** Light on open ground on a summer noon, and the most the exposure opens for less. */
-const NOON = 5.5, EV_MAX = 1.6;
+const NOON = 4, EV_MAX = 1.6;
 
 /** What `cool` adds to the sky's light: under a low sun only the sunlit side goes gold, the shade is lit by the blue overhead. */
 const COOL = [-0.2, -0.02, 0.3];
@@ -38,7 +38,13 @@ vec3 cfUnshade(vec3 c, float soft) {
   float k = smoothstep(0.0, 0.4, (c.b - c.r) / max(c.b, 1e-3)) * (1.0 - smoothstep(0.08, 0.2, l));
   return mix(c, 1.5 * l * mix(vec3(1.02, 1.0, 0.93), vec3(0.75, 1.17, 0.42), soft), k);
 }
-${film.glsl}`;
+${film.glsl}
+/** Colours as a camera over the campus gives them, fitted to the city's 2026 aerial: living green is a dull olive there, not a lime. In and out: linear sRGB. */
+vec3 cfLook(vec3 c) {
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), leaf = smoothstep(0.02, 0.3, (c.g - max(c.r, c.b)) / max(c.g, 1e-3));
+  c = mix(vec3(l), c, mix(0.95, 0.8, leaf)) * mix(vec3(1.0), vec3(2.1, 1.8, 1.9), leaf * (1.0 - smoothstep(0.05, 0.3, l)));
+  return max(c, 0.0);
+}`;
 
 /** Where the lit colour is whole: before the map modes paint over it (campus/modes/zoneShader.ts), so legend colours stay true. */
 export const WHOLE = /if \(cfZone > 0\.5\) \{|#include <opaque_fragment>/;
@@ -68,7 +74,7 @@ export function grade() {
           ${pane}
         #endif
         #include <lights_fragment_end>`)
-        .replace(WHOLE, (at) => `if (cfGrade > 0.5) outgoingLight = cfFilm(outgoingLight);\n${at}`)
+        .replace(WHOLE, (at) => `if (cfGrade > 0.5) outgoingLight = cfLook(cfFilm(outgoingLight));\n${at}`)
         .replace("#include <tonemapping_fragment>", `vec3 cfDone = gl_FragColor.rgb;
         #include <tonemapping_fragment>
         if (cfGrade > 0.5) gl_FragColor.rgb = cfDone;`)
@@ -76,7 +82,7 @@ export function grade() {
         // where its edge must melt into the sky (skyDome.ts)
         .replace("#include <fog_fragment>", `#ifdef USE_FOG
           float cfHaze = smoothstep(fogNear, fogFar, vFogDepth);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, cfGrade > 0.5 ? cfHaze * cfHaze * cfHaze * mix(0.72, 1.0, smoothstep(150.0, 500.0, cameraPosition.y)) : cfHaze);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, cfGrade > 0.5 ? max(cfHaze * cfHaze * cfHaze * mix(0.72, 1.0, smoothstep(150.0, 500.0, cameraPosition.y)), 1.0 - exp(-vFogDepth / 8000.0)) : cfHaze); // and the air between, which takes contrast and colour from the first kilometre on: the eye reads size by it
           if (cfGrade > 0.5 && cfMist > 0.0) { // a low sun lights the air: more of it toward the sun, and near the ground
             vec3 cfTo = vLifeW - cameraPosition; float cfD = length(cfTo), cfAt = max(dot(cfTo / cfD, cfSunAt), 0.0);
             float cfAir = cfMist * (1.0 - exp(-cfD / 1500.0)) * (0.35 + 0.65 * pow(cfAt, 3.0)) * exp(-max(vLifeW.y, 0.0) / 90.0);
@@ -91,7 +97,7 @@ type V3 = { x: number; y: number; z: number };
 /** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1); `sun` is the app's light, set for the same moment. */
 export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0) {
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
-  const low = Math.min(1, Math.max(0, (18 - e) / 8)), warm = [1.2 + 2.3 * low, 1.2 + 1.35 * low, 1.2 + 0.35 * low]; // the sun a camera exposes for: strong, and gold when low
+  const low = Math.min(1, Math.max(0, (18 - e) / 8)), warm = [0.86 + 2.3 * low, 0.81 + 1.5 * low, 0.73 + 0.6 * low]; // the sun a camera exposes for: strong, and gold when low
   const clear = SUN.map((v, i) => v * l.sunE[i] * warm[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN * (1 + 0.45 * low) * (1 + COOL[i] * cool));
   // a closed sky gives all the light the ground gets, sun's share and all; a trace of sun stays, so walls still have a lit side
   const sun0 = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * from.y + bright(blue), sky0 = greyed(blue, o, (o.light * whole) / bright(blue));
