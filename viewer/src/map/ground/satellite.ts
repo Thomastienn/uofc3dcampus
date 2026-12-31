@@ -27,10 +27,13 @@ export function satelliteCoreUrl(s: Sat): string | null {
   return s === "sharp" ? "/images/satellite_core.webp" : s === "standard" ? "/images/satellite_core_md.webp" : null;
 }
 
-/** The land out to the horizon, ~6.5 m/px (1.2 MB, ~22 MB GPU): the Ultra city's 1 m aerial (city/pipeline/config.py "mid", 6700 m each
- *  way) made smaller. The rect is that box in world metres, by city/web/src/orbit.js's fit. */
+/** The land out to the horizon: ~3.3 m/px on Sharp (3.7 MB, ~86 MB GPU), ~6.5 m/px on Standard (1.4 MB, ~22 MB GPU). The rect is the box of
+ *  the Ultra city's aerial (city/pipeline/config.py "mid", 6700 m each way) in world metres, by city/web/src/orbit.js's fit; equals FAR_RECT
+ *  in scripts/fetch_satellite.py. */
 export const SAT_FAR_RECT: [number, number, number, number] = [-6679, -6730, 13358, 13393];
-export const satelliteFarUrl = (s: Sat): string | null => (s === "off" ? null : "/images/satellite_far.webp");
+export function satelliteFarUrl(s: Sat): string | null {
+  return s === "sharp" ? "/images/satellite_far_hi.webp" : s === "standard" ? "/images/satellite_far.webp" : null;
+}
 
 /** Exact world-space [xMin, zMin, width, height] spanned by terrain.ts mesh(), or a safe unit rect when flat. */
 export function terrainRect(t?: TerrainFile | null): [number, number, number, number] {
