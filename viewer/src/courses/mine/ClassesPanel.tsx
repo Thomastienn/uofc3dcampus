@@ -39,7 +39,7 @@ function At({ r: { m, s }, where }: { r: Row; where: Where | null }) {
   return best ? <Guess><Text color="secondary">{`${best.in.join(" or ")}, ${odds(best)} likely`}</Text></Guess> : <Text color="secondary">Building not known</Text>;
 }
 
-/** The building of a class, picked by hand. */
+/** The building of a class, picked by hand: only where nothing said its room, so a pick replaces none. */
 const Pick = ({ r: { m, s } }: { r: Row }) => (
   <Selector size={size} width="100%" label={`Building of ${nameOf({ m, s })}`} isLabelHidden hasSearch placeholder="Pick its building" value={m.at}
     options={ui.get().buildings.map((b) => ({ value: b.id, label: `${b.id} · ${b.name}` }))} onChange={(at) => mine.set(join(mine.get(), [{ term: m.term, subject: m.subject, number: m.number, nbr: m.nbr, at }]))} />
@@ -97,7 +97,7 @@ export function ClassesPanel({ allFound, onClose, onCourse, onDirections }: { al
         {next ? <Status tone="neutral" icon={Clock} say={nameOf(next)} when={whenSay(next, day!.date, today, min)} sub={<><At r={next} where={where} />{instructors(next.s).length > 0 && <Text color="secondary">{instructors(next.s).join(", ")}</Text>}</>} />
           : <Text>{file ? "No more classes this term." : file === null ? "Could not load the schedule. Check your connection." : "Loading…"}</Text>}
         {to?.noRoom && <Text color="secondary">{`Room ${to.noRoom} is not on our plans, so directions go to the building.`}</Text>}
-        {next && !next.m.at && next.s.location === MAIN && <Pick r={next} />}
+        {next && !next.m.at && !next.m.room && !next.m.by && next.s.location === MAIN && <Pick r={next} />}
         {rows.length > 0 && <ActionRow actions={[
           to && onDirections && { label: "Directions", icon: Navigation, hint: `Directions to ${placeSay(next!.m)}`, onClick: () => onDirections(to.to) },
           to && { label: "Show on map", icon: MapPin, onClick: () => ("floors" in to.to ? actions.selectBuilding(to.to.id) : actions.pickRoom(to.to)) },
@@ -115,11 +115,11 @@ export function ClassesPanel({ allFound, onClose, onCourse, onDirections }: { al
                 <StackItem size="fill"><VStack gap={0}><Text weight="semibold">{name}</Text>
                   {s && <Text>{s.title as string}</Text>}
                   <Text color="secondary" hasTabularNumbers>{s ? [...new Set(s.meetings.map(when))].join(", ") : "Not in the university's schedule now"}</Text>
-                  {s && (m.room || s.location !== MAIN) && places.map((p) => <At key={placeSay(p)} r={{ m: p, s }} where={where} />)}
+                  {s && (m.room || m.by || s.location !== MAIN) && places.map((p) => <At key={placeSay(p)} r={{ m: p, s }} where={where} />)}
                   {s && instructors(s).length > 0 && <Text color="secondary">{instructors(s).join(", ")}</Text>}</VStack></StackItem>
                 <IconButton size={size} variant="ghost" label={`Remove ${name}`} icon={<Trash2 size={18} />} onClick={() => mine.set(without(mine.get(), m))} />
               </HStack>
-              {s?.location === MAIN && !(m.at && m.room) && <Pick r={{ m, s }} />}
+              {s?.location === MAIN && !m.room && !m.by && <Pick r={{ m, s }} />}
             </VStack>
           );
         })}

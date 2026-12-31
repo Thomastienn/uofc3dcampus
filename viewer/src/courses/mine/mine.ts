@@ -9,7 +9,7 @@ import { keyOf, type Meets, type Mine, type Place, type Read } from "./paste.ts"
 export const MINE_KEY = "campusfinder.classes";
 const isText = (v: unknown): v is string => typeof v === "string", isPlace = (p: any) => [p?.at, p?.room].every((v) => v === undefined || isText(v));
 const whole = (m: any): m is Mine => [m?.term, m?.subject, m?.number, m?.nbr].every(isText) && isPlace(m) &&
-  (m.by === undefined || (Array.isArray(m.by) && m.by.every((b: any) => isPlace(b) && [b?.on, b?.days, b?.start].every(isText))));
+  (m.by === undefined || (Array.isArray(m.by) && m.by.every((b: any) => isPlace(b) && [b?.on, b?.to, b?.days, b?.start].every(isText))));
 
 export function readMine(read = () => recall(MINE_KEY)): Mine[] {
   try {
@@ -51,7 +51,8 @@ export function rowsOf(list: Mine[], terms: Term[], subjects: Record<string, Sub
 /** Where a class is on a day at a start: its place then, where it moves about. */
 export function placed({ at, room, by }: Mine, date: string, start: string): Place {
   const day = dayCode(date), then = by?.filter((b: Meets) => b.start === start && b.days.includes(day)).sort((a, b) => b.on.localeCompare(a.on));
-  return then?.find((b) => b.on <= date) ?? then?.at(-1) ?? { at, room };
+  // the latest to start that is not over: one day elsewhere lies within the usual ones
+  return then?.find((b) => b.on <= date && date <= b.to) ?? then?.at(-1) ?? { at, room };
 }
 /** "ST 139", "ST", or the place as written where our map does not have it. */
 export const placeSay = ({ at, room }: Place) => [at, room].filter(Boolean).join(" ");

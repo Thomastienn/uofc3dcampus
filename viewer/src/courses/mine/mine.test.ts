@@ -81,12 +81,22 @@ test("a file read again: a course it no longer has is said, not removed; so is a
 
 test("a class in another room on another day, or later in the term, is in each when it meets there", () => {
   const at = (day: string, days: string, place: string) => [...event(day, `UID:10000112271101-${day}@intrasee.studentSelfService`, `LOCATION:${place}`).slice(0, -1), `RRULE:FREQ=WEEKLY;UNTIL=20270413T134500;BYDAY=${days}`, "END:VEVENT"];
-  const [m] = readSchedule(calendar(at("20270111", "MO", "Scurfield Hall - SH 157"), at("20270113", "WE", "Science Theatres - ST 148"), at("20270301", "MO", "Kinesiology - KN 120")), KNOWN, IDS, FILES, TERMS, PLACES).found;
-  assert.deepEqual(["2027-01-11", "2027-01-13", "2027-03-01", "2027-03-03"].map((d) => placeSay(placed(m, d, "12:30"))), ["SH 157", "ST 148", "KN 120", "ST 148"]);
+  const [m] = readSchedule(calendar(at("20270111", "MO", "Scurfield Hall - SH 157"), at("20270113", "WE", "Science Theatres - ST 148"), event("20270301", "UID:10000112271101-9@intrasee.studentSelfService", "LOCATION:Kinesiology - KN 120")), KNOWN, IDS, FILES, TERMS, PLACES).found;
+  assert.deepEqual(["2027-01-11", "2027-01-13", "2027-03-01", "2027-03-03", "2027-03-08"].map((d) => placeSay(placed(m, d, "12:30"))), ["SH 157", "ST 148", "KN 120", "ST 148", "SH 157"]);
   assert.deepEqual(readMine(() => JSON.stringify([m])), [m]);
   assert.equal(dayOf([{ m, s: ACCT[0] }], null, "2027-01-13", 0)!.list[0].m.room, "148");
-  const ics = classesIcs([{ m, s: ACCT[0] }], null, (p: Place) => ({ name: placeSay(p) }), "2027-01-01");
-  assert.deepEqual([...ics.matchAll(/BYDAY=(\w+)|LOCATION:(.+)/g)].map((x) => (x[1] ?? x[2]).trim()), ["MO", "SH 157", "WE", "ST 148"]);
+  const ics = classesIcs([{ m, s: ACCT[0] }], null, (p: Place) => ({ name: placeSay(p) }), "2027-01-01"), events = icsEvents(ics)!.map((e) => [e.on, e.to, e.days, e.place].join(" ")).sort();
+  assert.deepEqual(events, ["2027-01-11 2027-02-28 Mo SH 157", "2027-01-13 2027-04-13 We ST 148", "2027-03-01 2027-03-01 Mo KN 120", "2027-03-08 2027-04-13 Mo SH 157"]);
+  const again = readSchedule(ics, KNOWN, IDS, FILES, TERMS, PLACES).found[0];
+  for (const d of ["2027-01-11", "2027-01-13", "2027-03-01", "2027-03-08"]) assert.equal(placeSay(placed(again, d, "12:30")), placeSay(placed(m, d, "12:30")), `read again on another device: ${d}`);
+});
+
+test("a copied page with two rooms for a class: each by its days and time, else none rather than a wrong one", () => {
+  const two = (second: string) => read(`ACCT 217\n10890\t01\tLecture\tMo 12:30PM - 1:45PM\tSH 157\tAnn Lee\n${second}\tAnn Lee\nOpen 8 to 4 at ST`).found[0];
+  assert.deepEqual(["2027-01-11", "2027-01-13"].map((d) => placeSay(placed(two("We 12:30PM - 1:45PM\tST 148"), d, "12:30"))), ["SH 157", "ST 148"]);
+  assert.equal(placeSay(two("12:30PM - 1:45PM\tSH 160")), "SH");
+  assert.equal(placeSay(two("12:30PM - 1:45PM\tST 148")), "");
+  assert.equal(placeSay(two("")), "SH 157", "another building the page names is no meeting's");
 });
 
 test("every class of every term read is found from its portal event", () => {

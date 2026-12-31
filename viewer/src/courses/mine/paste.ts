@@ -6,8 +6,8 @@ import { icsEvents, type Event } from "./ics.ts";
 
 /** at: a building's code, "ST"; room: its room's number, "139", or without at the place as written, one our map does not have ("KN 120"). */
 export interface Place { at?: string; room?: string }
-/** Where a class meets on these days ("TuTh") at this start, from the day `on`. */
-export interface Meets extends Place { on: string; days: string; start: string }
+/** Where a class meets on these days ("TuTh") at this start, from the day `on` to the day `to`, both included; from a pasted page, which has no dates, "" and "9". */
+export interface Meets extends Place { on: string; to: string; days: string; start: string }
 /** A class someone has: its key in the public schedule, and where it is. All that is saved of it (mine.ts). by: only when it is not always in one place. */
 export interface Mine extends Place { term: string; subject: string; number: string; nbr: string; by?: Meets[] }
 /** A class's key among all terms'. */
@@ -46,9 +46,18 @@ const codesOf = (buildings: { id: string; name: string }[]) => new Map(buildings
 /** Whether a class meets in the weeks around a day; a week early counts, as a calendar may start at the term's first day. */
 const runs = (s: Section, on: string) => s.meetings.some((m) => (!m.from || plusDays(m.from, -7) <= on) && (!m.to || on <= m.to));
 
+const HOUR = /\b((?:Mo|Tu|We|Th|Fr|Sa|Su)+)\s+(\d{1,2}):(\d\d)\s*([AP]M)?/gi;
+/** The place of a section from each one the text gives it, said: the words before it. With several, each by its days and start, else only the building they share: a wrong room is worse than none. */
+function settle(all: { p: Place; said: string }[]): Place & { by?: Meets[] } {
+  const same = (key: (p: Place) => unknown) => new Set(all.map((x) => key(x.p))).size === 1;
+  if (!all.length || same((p) => `${p.at} ${p.room}`)) return all[0]?.p ?? {};
+  const by = all.flatMap(({ p, said }) => [...said.matchAll(HOUR)].slice(-1).map(([, days, h, min, half]) => ({ on: "", to: "9", days, start: `${String((Number(h) % (half ? 12 : 24)) + (/p/i.test(half ?? "") ? 12 : 0)).padStart(2, "0")}:${min}`, ...p })));
+  return by.length === all.length ? { ...all[0].p, by } : same((p) => p.at) ? { at: all[0].p.at } : {};
+}
+
 /** files: the subject file of each course named, by subject. terms: those not over, soonest first. buildings: every building. on: only the classes that run then. */
 export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], files: Record<string, SubjectFile>, terms: Term[], buildings: { id: string; name: string }[], on?: string): Read {
-  const named = coursesIn(text, known), found = new Map<string, Mine>(), out = new Set<string>(), hit = new Set<string>(), asked = new Set<string>();
+  const named = coursesIn(text, known), found = new Map<string, Mine>(), where = new Map<string, { p: Place; said: string }[]>(), out = new Set<string>(), hit = new Set<string>(), asked = new Set<string>();
   // a room, "SH 157" or "Scurfield Hall 157", or a building alone at the end of a line
   const codes = codesOf(buildings);
   const place = () => new RegExp(!codes.size ? "(?!)" : `\\b(${[...codes.keys()].sort((a, b) => b.length - a.length).map((x) => x.replace(/[^\w ]/g, "\\$&")).join("|")})(?:[ \\t-]?([A-Z]{0,2}\\d{1,4}[A-Z]{0,2})\\b|[ \\t]*$)`, "gm");
@@ -74,8 +83,11 @@ export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], 
     if (!got) continue;
     hit.add(course);
     for (const [j, { s, at }] of got.hits.entries()) {
-      const key = keyOf(got.t.id, s.classNbr), p = places.find((p) => p.index > at && p.index < (got.hits[j + 1]?.at ?? Infinity)), was = found.get(key);
-      found.set(key, { term: got.t.id, subject: c.subject, number: c.number, nbr: String(s.classNbr), ...(p ? { at: codes.get(p[1])!, ...(p[2] && { room: p[2] }) } : was?.at && { at: was.at, ...(was.room && { room: was.room }) }) });
+      const key = keyOf(got.t.id, s.classNbr), own = places.filter((p) => p.index > at && p.index < (got.hits[j + 1]?.at ?? Infinity));
+      // after the first, only one with a time before it is a meeting's: the page may name other buildings
+      const said = own.map((p, k) => ({ p: { at: codes.get(p[1])!, ...(p[2] && { room: p[2] }) }, said: bare.slice(k ? own[k - 1].index : at, p.index) })).filter((x, k) => !k || /\d:\d\d/.test(x.said));
+      where.set(key, [...(where.get(key) ?? []), ...said]);
+      found.set(key, { term: got.t.id, subject: c.subject, number: c.number, nbr: String(s.classNbr), ...settle(where.get(key)!) });
       for (const x of sectionsOf(got.t)) if (x.component === s.component) out.add(keyOf(got.t.id, x.classNbr));
     }
   }
@@ -107,7 +119,7 @@ function readPortal(e: Event, [id, term, tail]: [string, string, string], ids: R
   const s = ends.find((s) => s.meetings.some((m) => m.start === e.start && m.days?.match(/../g)!.some((d) => DAY_NO[d] === day))) ?? ends[0];
   if (!s) return { found: [], out: [], missed: [e.title] };
   const place = placeIn(e.place, codesOf(buildings));
-  return { found: [{ term, subject, number, nbr: String(s.classNbr), ...place, by: [{ on: e.on, days: e.days, start: e.start, ...place }] }], out: all.filter((x) => x.component === s.component).map((x) => keyOf(term, x.classNbr)), missed: [] };
+  return { found: [{ term, subject, number, nbr: String(s.classNbr), ...place, by: [{ on: e.on, to: e.to, days: e.days, start: e.start, ...place }] }], out: all.filter((x) => x.component === s.component).map((x) => keyOf(term, x.classNbr)), missed: [] };
 }
 
 /** A text or a calendar file. A file's events are read one by one: the portal's by their ids, any other by its words and its own day; those of a term that is over are left out. */
@@ -115,10 +127,16 @@ export function readSchedule(text: string, known: Parameters<typeof coursesIn>[1
   const events = icsEvents(text);
   if (!events) return readPaste(text, known, files, terms, buildings);
   const all = Object.values(files).flatMap((f) => Object.values(f.sections).flatMap((by) => terms.flatMap((t) => by?.[t.id] ?? [])));
+  const readWords = (e: Event): Read => {
+    const r = readPaste(e.text, known, files, terms, buildings, e.on);
+    // a file written here has the place first, "ST 139, Science Theatres, University of Calgary"
+    const own = /@campusfinder$/.test(e.uid) ? placeIn(e.place.split(",")[0], codesOf(buildings)) : null;
+    return { ...r, found: r.found.map((m) => { const { at, room, by, ...bare } = m, p = own ?? { ...(at && { at }), ...(room && { room }) }; return { ...bare, ...p, by: [{ on: e.on, to: e.to, days: e.days, start: e.start, ...p }] }; }) };
+  };
   const reads = events.flatMap((e) => {
     const p = portal(e);
     if (!p && /@intrasee\b/.test(e.uid)) return [{ found: [], out: [], missed: [e.title] }]; // the portal's, in a form not seen yet
-    return p ? [readPortal(e, p, ids, files, terms, buildings)] : all.some((s) => runs(s, e.on)) ? [readPaste(e.text, known, files, terms, buildings, e.on)] : [];
+    return p ? [readPortal(e, p, ids, files, terms, buildings)] : all.some((s) => runs(s, e.on)) ? [readWords(e)] : [];
   });
   const found = new Map<string, Mine>();
   for (const m of reads.flatMap((r) => r.found)) {
