@@ -18,11 +18,11 @@ import { inHand, useFound } from "./useFound";
 
 /** The number each closed heading shows: the finding's key, and what it counts. */
 const SAY: Record<string, [key: string, of: string]> = {
-  "Rooms and classes": ["classroom-seats", "seats"], "People and research": ["students", "students"], "Access and safety": ["study-places", "study places"],
-  "Past and planned": ["permits", "building permits"], "Energy and nature": ["species", "species seen"],
+  "Rooms and classes": ["classroom-seats", "seats"], "People and research": ["students", "students, all sites"], "Access and safety": ["study-places", "study places"],
+  "Past and planned": ["permits", "permits since 1999"], "Energy and nature": ["species", "species seen"],
 };
 
-/** What the faculties' bars count, largest first; one with no such finding, as Medicine, has no bar. */
+/** What the faculties' bars count, largest first; one with no such finding, as Medicine, says so. */
 const SIZE = "full-load-students";
 
 /** teaching: opened for the teaching award winners, so those come first and open. */
@@ -56,7 +56,7 @@ export function NumbersPanel({ teaching, onClose }: { teaching?: boolean; onClos
               <Collapsible key={p} defaultIsOpen={false} trigger={
                 <HStack justify="between" className="figure-bar" style={{ "--share": n / largest.n } as CSSProperties}>
                   <Text weight="medium">{p.slice("faculty:".length)}</Text>
-                  {!!n && <Text hasTabularNumbers>{amount(n)}</Text>}
+                  {n ? <Text hasTabularNumbers>{amount(n)}</Text> : <Text color="secondary">Not listed</Text>}
                 </HStack>
               }>
                 <Parts parts={groupsOf(found, p).flatMap((g) => g.parts)} />

@@ -42,7 +42,7 @@ export function ProgramsPanel({ at, onAt, onDegree, onBack, onClose }: { at: Bro
           <List density="balanced" edge="flush">
             {found.slice(0, rows).map((p, i) => {
               const { field, credential } = titleOf(p.name);
-              return <ListItem key={p.code} data-peek={i === Math.min(2, found.length - 1) ? "open" : undefined} label={<Text>{field}</Text>} description={credential}
+              return <ListItem key={p.code} data-peek={i === Math.min(2, found.length - 1) ? "open" : undefined} label={<Text>{field}</Text>} description={credential} endContent={p.plans.length > 0 && <Text type="supporting">Plan</Text>}
                 onClick={() => (onAt({ ...at, top: scroller(body.current)?.scrollTop }), onDegree({ file, program: p, plan: 0 }))} />;
             })}
           </List>

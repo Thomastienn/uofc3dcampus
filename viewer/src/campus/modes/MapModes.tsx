@@ -55,7 +55,7 @@ export function MapModes({ s, weather, warnings, onHide, button }: { s: UIState;
         <VStack gap={touch ? 0 : 2} role="group" aria-label="With any mode">
           {extra("Past years", noPast, History, s.year !== null, pastYears, !!noPast)}
           {extra("Traffic counts", s.layers.counts ? "Counted by the City, not live" : undefined, Car, s.layers.counts, (on) => actions.setLayer("counts", on))}
-          {(s.gps.on || s.gps.fixed) && extra("My location", meet.tracking() ? "Off stops live sharing too" : undefined, LocateFixed, true, actions.locateOff)}
+          {(s.gps.on || s.gps.fixed) && extra("My location", meet.tracking() ? "Off stops live sharing too" : "Off saves battery", LocateFixed, true, actions.locateOff)}
           {touch && extra("Turn with my phone", undefined, Navigation2, s.headingUp, actions.turnWithPhone)}
         </VStack>
         {warnings.length > 0 && <HStack><WarningPill items={warnings} weather="" /></HStack>}
