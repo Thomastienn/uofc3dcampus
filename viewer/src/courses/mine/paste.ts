@@ -1,15 +1,15 @@
 // Someone's class schedule as copied from the student portal, taken from its calendar file (ics.ts), or typed ("ACCT 217 L01"), read into the classes in it. What a class is comes
 // from the public class schedule, by its class number or its section; the text only says which ones, and the building of each. Nothing else
 // in it is kept: a name, a student number, a room. Pure.
-import { plusDays, type Section, type SubjectFile, type Term } from "../courses.ts";
-import { icsEvents } from "./ics.ts";
+import { DAY_NO, plusDays, type Section, type SubjectFile, type Term } from "../courses.ts";
+import { icsEvents, type Event } from "./ics.ts";
 
 /** A class someone has: its key in the public schedule, and the code of the building they say it is in. All that is saved of it (mine.ts). */
 export interface Mine { term: string; subject: string; number: string; nbr: string; at?: string }
 /** A class's key among all terms'. */
 export const keyOf = (term: string, nbr: unknown) => `${term} ${nbr}`;
 /** out: the keys of the classes the text rules out: the other sections of a kind it has one of, as after a swap, and those of a dropped course.
- *  missed: courses named in it with no class found, "ACCT 217". */
+ *  missed: courses named in it with no class found, "ACCT 217", or by title in a calendar file. */
 export interface Read { found: Mine[]; out: string[]; missed: string[] }
 
 /** Whether a search is for the user's own classes. */
@@ -36,6 +36,9 @@ function labels(text: string): { name: string; i: number }[] {
   ];
 }
 
+/** A building's code by that and by its name. The university writes ME for the Mechanical Engineering Building. */
+const codesOf = (buildings: { id: string; name: string }[]) => new Map(buildings.flatMap((b) => [[b.id, b.id], [b.name, b.id], ...(b.id === "MEB" ? [["ME", b.id]] : [])] as [string, string][]));
+
 /** Whether a class meets in the weeks around a day; a week early counts, as a calendar may start at the term's first day. */
 const runs = (s: Section, on: string) => s.meetings.some((m) => (!m.from || plusDays(m.from, -7) <= on) && (!m.to || on <= m.to));
 
@@ -43,7 +46,7 @@ const runs = (s: Section, on: string) => s.meetings.some((m) => (!m.from || plus
 export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], files: Record<string, SubjectFile>, terms: Term[], buildings: { id: string; name: string }[], on?: string): Read {
   const named = coursesIn(text, known), found = new Map<string, Mine>(), out = new Set<string>(), hit = new Set<string>(), asked = new Set<string>();
   // a room, "SH 157" or "Scurfield Hall 157", or a building alone at the end of a line
-  const codes = new Map(buildings.flatMap((b) => [[b.id, b.id], [b.name, b.id]]));
+  const codes = codesOf(buildings);
   const place = () => new RegExp(!codes.size ? "(?!)" : `\\b(${[...codes.keys()].sort((a, b) => b.length - a.length).map((x) => x.replace(/[^\w ]/g, "\\$&")).join("|")})(?:[ \\t-]?[A-Z]{0,2}\\d{1,4}[A-Z]{0,2}\\b|[ \\t]*$)`, "gm");
   // two terms can be open at once, with the same sections: the one the page names comes first
   const says = (t: Term) => text.toLowerCase().includes(t.name.toLowerCase()), order = [...terms.filter(says), ...terms.filter((t) => !says(t))];
@@ -75,13 +78,39 @@ export function readPaste(text: string, known: Parameters<typeof coursesIn>[1], 
   return { found: [...found.values()], out: [...out].filter((k) => !found.has(k)), missed: [...asked].filter((c) => !hit.has(c)) };
 }
 
-/** readPaste for a text or a calendar file, whose events are read one by one, each by its own day; those of a term that is over are left out. */
-export function readSchedule(text: string, ...[known, files, terms, buildings]: [Parameters<typeof readPaste>[1], Parameters<typeof readPaste>[2], Term[], Parameters<typeof readPaste>[4]]): Read {
+/** A class in the calendar file the student portal gives: "16232812271101-1@intrasee.studentSelfService" is course 1623281, term 2271, then the session
+ *  and the section, "1" and "01". Its title alone would not do: a lab has its lecture's, and courses share some. */
+const portal = ({ uid }: Event) => uid.match(/^(\d{7})(\d{4})(\S+)-\d+@intrasee\b/)?.slice(1) as [id: string, term: string, tail: string] | undefined;
+
+/** The subjects whose files readSchedule needs. ids: loadIds. */
+export const subjectsIn = (text: string, known: Parameters<typeof coursesIn>[1], ids: Record<string, string>): string[] => [...new Set((icsEvents(text) ?? [{ text, uid: "" } as Event]).flatMap((e) => {
+  const p = portal(e);
+  return p ? (ids[p[0]]?.split(" ")[0] ?? []) : coursesIn(e.text, known).map((c) => c.subject);
+}))];
+
+function readPortal(e: Event, [id, term, tail]: [string, string, string], ids: Record<string, string>, files: Record<string, SubjectFile>, terms: Term[], buildings: { id: string; name: string }[]): Read {
+  if (!terms.some((t) => t.id === term)) return { found: [], out: [], missed: [] };
+  const [subject, number] = ids[id]?.split(" ") ?? [], all = files[subject]?.sections[number]?.[term] ?? [];
+  // a session's own letter can look like a section's ("B" and "01"): the one that meets then, else the longest
+  // shortcut: a session code ending in T gives 4 VTMD lectures the tutorial at their own hour; read the real codes once a file has one
+  const ends = all.filter((s) => tail.length > s.section.length && tail.endsWith(s.section)).sort((a, b) => b.section.length - a.section.length), day = new Date(e.on + "T00:00Z").getUTCDay();
+  const s = ends.find((s) => s.meetings.some((m) => m.start === e.start && m.days?.match(/../g)!.some((d) => DAY_NO[d] === day))) ?? ends[0];
+  if (!s) return { found: [], out: [], missed: [e.title] };
+  const codes = codesOf(buildings), at = [...e.place.matchAll(/(?:^| - )([A-Z]+)\b/g)].map((m) => codes.get(m[1])).find(Boolean);
+  return { found: [{ term, subject, number, nbr: String(s.classNbr), ...(at && { at }) }], out: all.filter((x) => x.component === s.component).map((x) => keyOf(term, x.classNbr)), missed: [] };
+}
+
+/** A text or a calendar file. A file's events are read one by one: the portal's by their ids, any other by its words and its own day; those of a term that is over are left out. */
+export function readSchedule(text: string, known: Parameters<typeof coursesIn>[1], ids: Record<string, string>, files: Record<string, SubjectFile>, terms: Term[], buildings: { id: string; name: string }[]): Read {
   const events = icsEvents(text);
   if (!events) return readPaste(text, known, files, terms, buildings);
-  const all = Object.values(files).flatMap((f) => Object.values(f?.sections ?? {}).flatMap((by) => terms.flatMap((t) => by?.[t.id] ?? [])));
-  const reads = events.filter((e) => all.some((s) => runs(s, e.on))).map((e) => readPaste(e.text, known, files, terms, buildings, e.on)), found = new Map<string, Mine>();
-  for (const m of reads.flatMap((r) => r.found)) { const key = keyOf(m.term, m.nbr); if (m.at || !found.has(key)) found.set(key, m); }
+  const all = Object.values(files).flatMap((f) => Object.values(f.sections).flatMap((by) => terms.flatMap((t) => by?.[t.id] ?? [])));
+  const reads = events.flatMap((e) => {
+    const p = portal(e);
+    return p ? [readPortal(e, p, ids, files, terms, buildings)] : all.some((s) => runs(s, e.on)) ? [readPaste(e.text, known, files, terms, buildings, e.on)] : [];
+  });
+  const found = new Map<string, Mine>();
+  for (const m of reads.flatMap((r) => r.found)) { const key = keyOf(m.term, m.nbr); if (!found.get(key)?.at) found.set(key, m); }
   const named = new Set([...found.values()].map((m) => `${m.subject} ${m.number}`));
   return { found: [...found.values()], out: [...new Set(reads.flatMap((r) => r.out))].filter((k) => !found.has(k)), missed: [...new Set(reads.flatMap((r) => r.missed))].filter((c) => !named.has(c)) };
 }

@@ -9,7 +9,7 @@ import type { Seats } from "./seats.ts";
 
 /** One catalog record, every field data/courses.json gives. */
 export interface Course {
-  code: string; subject: string; number: string; title: string; shortTitle: string; description: string; career: string; faculty: string;
+  id: string; code: string; subject: string; number: string; title: string; shortTitle: string; description: string; career: string; faculty: string;
   departments: string[]; units: { min: number; max: number; operator: string }; gfcHours: string; components: { code: string; name: string }[];
   inCalendar: boolean; effectiveFrom: string; subjectName: string;
 }
@@ -142,6 +142,9 @@ export const loadCourses = () =>
 let topics: Promise<Topics | null> | undefined;
 /** The words of descriptions, fetched once a search finds nothing else; null as for the index. */
 export const loadTopics = () => (topics ??= fetch("/course_topics.json").then((r) => r.json() as Promise<Topics>).catch(() => ((topics = undefined), null)));
+let ids: Promise<Record<string, string>> | undefined;
+/** data/course_ids.json: each course ("CPSC 217") by its id in the student system, fetched once someone gives a calendar file; a failed fetch rejects. */
+export const loadIds = () => (ids ??= fetch("/course_ids.json").then((r) => r.json() as Promise<Record<string, string>>).catch((e) => { ids = undefined; throw e; }));
 const subjects = new Map<string, Promise<SubjectFile>>();
 /** A subject's courses and sections, fetched once; a failed fetch is tried again on the next open. */
 export function loadSubject(s: string): Promise<SubjectFile> {

@@ -131,6 +131,15 @@ each term. Ask for a past term without instructors as CSV: the likely refusal gr
 public safety exception (s.21), which a past term weakens. UCalgary calls these requests a last
 resort when a routine channel exists.
 
+## The student's own calendar file
+
+Each student can download their term from My UCalgary (Home, Enrolled Courses, Download Calendar). One real file was read on 2026-12-30:
+
+- **Titles only.** An event has the course's short title, with no code or section, and a place such as "Science Theatres - ST 139", or "OFF-SITE - Web-Based Section".
+- **The UID says the class.** `16232812271101-1@intrasee.studentSelfService` is course id `162328`, offering `1`, term `2271`, session `1` (regular), section `01`, meeting `1`. The catalog has the same ids (`sisId`), so `data/courses.json` keeps them.
+- **Its name holds the student number.** Never commit one, and never save or show its name.
+- **Not seen:** a file with a class outside the regular session, so those session codes are unknown.
+
 ## Terms of use
 
 `https://www.ucalgary.ca/website-terms-conditions` allows personal, non-commercial use and forbids

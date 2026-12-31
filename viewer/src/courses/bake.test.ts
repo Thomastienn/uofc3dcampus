@@ -9,7 +9,7 @@ import type { GradingFile } from "./outline/grading.ts";
 import { MAIN, type CourseIndex, type SubjectFile, type Topics } from "./courses.ts";
 import { findCourses } from "./find/find.ts";
 
-const course = (subject: string, number: string, title: string, description = "") => ({ code: `${subject} ${number}`, subject, number, title, description, subjectName: "Computer Science", units: { min: 3, max: 3, operator: "" }, components: [], career: "Undergraduate Programs" });
+const course = (subject: string, number: string, title: string, description = "") => ({ id: subject + number, code: `${subject} ${number}`, subject, number, title, description, subjectName: "Computer Science", units: { min: 3, max: 3, operator: "" }, components: [], career: "Undergraduate Programs" });
 const section = (number: string, classNbr: number) => ({ subject: "CPSC", number, section: "01", component: "LEC", session: "Regular", location: MAIN, status: "Open", classNbr,
   meetings: [{ days: "Mo", start: "10:00", end: "10:50", from: "2099-01-11", to: "2099-01-12" }] });
 
@@ -37,6 +37,7 @@ test("bake/courses.ts: the index finds its courses, and each subject's file has 
   assert.deepEqual(findCourses(ix, "cpsc 219").hits, [{ subject: "CPSC", number: "219", title: "Next" }]);
   assert.deepEqual(findCourses(ix, "cpsc").hits, [{ subject: "CPSC", name: "Computer Science", count: 2 }]);
   assert.deepEqual(ix.subjects.CPSC, [["217", "Intro", 1], ["219", "Next"]]); // 219 has no classes
+  assert.deepEqual(read("course_ids.json"), { CPSC217: "CPSC 217", CPSC219: "CPSC 219" });
   const topics: Topics = read("course_topics.json");
   assert.deepEqual([topics.python, topics.intro], [["CPSC 217"], undefined]); // courses with classes, by the words no title has
   assert.deepEqual(ix.terms.map((t) => [t.name, t.to]), [["Winter 2099", "2099-01-12"]]);

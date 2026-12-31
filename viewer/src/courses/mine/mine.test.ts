@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Section, SubjectFile, Term } from "../courses.ts";
 import { classesIcs, icsEvents } from "./ics.ts";
 import { between, dayOf, join, readMine, rowsOf, update, whenSay, without, type Row } from "./mine.ts";
-import { asksMine, readPaste, readSchedule } from "./paste.ts";
+import { asksMine, readPaste, readSchedule, subjectsIn } from "./paste.ts";
 
 const section = (subject: string, number: string, classNbr: string, name: string, component: string, days: string, start: string, end: string): Section => ({
   subject, number, classNbr, section: name, component, session: "Regular", location: "Main UofC Campus", meetings: [{ days, start, end, from: "2027-01-11", to: "2027-04-13" }],
@@ -52,12 +53,41 @@ test("the portal's Home page, with no dash before the section and full building 
 });
 
 const event = (day: string, ...lines: string[]) => ["BEGIN:VEVENT", `DTSTART;TZID=America/Edmonton:${day}T123000`, ...lines, "END:VEVENT"], calendar = (...e: string[][]) => ["BEGIN:VCALENDAR", ...e.flat(), "END:VCALENDAR"].join("\r\n");
-const chosen = (text: string, files = FILES, terms = TERMS) => { const r = readSchedule(text, KNOWN, files, terms, PLACES); return { ...r, found: r.found.map((m) => `${m.term} ${m.nbr} ${m.at ?? "?"}`) }; };
+const IDS = { "1000011": "ACCT 217", "1000021": "CHEM 201" };
+const chosen = (text: string, files = FILES, terms = TERMS) => { const r = readSchedule(text, KNOWN, IDS, files, terms, PLACES); return { ...r, found: r.found.map((m) => `${m.term} ${m.nbr} ${m.at ?? "?"}`) }; };
 
 test("a calendar file: folded and escaped lines read, a class's days as one, a term that is over left out", () => {
   const r = chosen(calendar(event("20270111", "LOCATION:Scurfield Hall 157\\, Main", "SUMMARY:ACCT 2", " 17 - 01 Lecture"), event("20270113", "SUMMARY:ACCT 217 - 01 Lecture"), event("20260908", "SUMMARY:CHEM 201 - 01"), event("20270115", "SUMMARY:ACCT 301 - 01")));
   assert.deepEqual(r, { found: ["2271 10890 SH"], out: ["2271 10891"], missed: ["ACCT 301"] });
   assert.equal(icsEvents("ACCT 217 L01"), null);
+});
+
+test("the portal's calendar file: titles only, each class by the course, term and section in its UID", () => {
+  const mine = (day: string, uid: string, title: string, place: string) => event(day, `UID:${uid}-1@intrasee.studentSelfService`, "DESCRIPTION:View Walking Directions in Google Maps: https://www.google.com/maps?daddr=0,0", "ORGANIZER;CN=TBD:MAILTO:instructors@intrasee.edu", `LOCATION:${place}`, `SUMMARY:${title}`);
+  const text = calendar(mine("20270111", "10000112271101", "Intro Financial Acct", "Scurfield Hall - SH 157"), mine("20270115", "100001122711T01", "Intro Financial Acct", "OFF-SITE - Web-Based Section"),
+    mine("20270111", "100002122711B05", "General Chemistry", "Mechanical Engineering - ME 118"), mine("20270112", "10099912271101", "Honours Thesis", "Science A - SA 104"), mine("20260908", "10000212267101", "General Chemistry", "Science Theatres - ST 148"));
+  assert.deepEqual(chosen(text), { found: ["2271 10890 SH", "2271 10899 ?", "2271 20005 ?"], out: ["2271 10891"], missed: ["Honours Thesis"] });
+  assert.deepEqual(subjectsIn(text, KNOWN, IDS), ["ACCT", "CHEM"]);
+  assert.deepEqual(readSchedule(text, KNOWN, IDS, FILES, TERMS, [...PLACES, { id: "MEB", name: "Mechanical Engineering Building" }]).found.at(-1)!.at, "MEB");
+});
+
+test("every class of every term read is found from its portal event", () => {
+  const data = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/${f}`, import.meta.url), "utf8")), courses: { id: string; subject: string; number: string }[] = data("courses.json").courses;
+  const ids = Object.fromEntries(courses.map((c) => [c.id, `${c.subject} ${c.number}`])), idOf = new Map(courses.map((c) => [`${c.subject} ${c.number}`, c.id])), DAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  assert.equal(Object.keys(ids).length, courses.length);
+  for (const f of readdirSync(new URL("../../../../data/sections/", import.meta.url))) {
+    const { term, sections }: { term: string; sections: Section[] } = data(`sections/${f}`), files: Record<string, SubjectFile> = {}, listed = sections.filter((s) => idOf.has(`${s.subject} ${s.number}`));
+    for (const s of listed) (((files[s.subject] ??= { courses: {}, sections: {}, leads: {}, past: {} }).sections[s.number] ??= {})[term] ??= []).push(s);
+    for (const other of ["5W1", "B"]) { // seen in a real file: "1" is the regular session; the other codes are made up
+      const text = calendar(...listed.map((s) => {
+        const m = s.meetings.find((m) => m.start && m.days && m.from), first = m?.from ?? "2027-01-11", day = new Date(first + "T00:00Z");
+        while (m && !m.days!.includes(DAYS[day.getUTCDay()])) day.setUTCDate(day.getUTCDate() + 1);
+        return ["BEGIN:VEVENT", `DTSTART;TZID=ABT:${day.toISOString().slice(0, 10).replaceAll("-", "")}T${(m?.start ?? "00:00").replace(":", "")}00`, `UID:${idOf.get(`${s.subject} ${s.number}`)}${term}${s.session === "Regular" ? "1" : other}${s.section}-1@intrasee.studentSelfService`, "SUMMARY:Any", "END:VEVENT"];
+      }));
+      const r = readSchedule(text, {}, ids, files, [{ id: term, name: "", to: "", fetched: "" }], []), found = new Set(r.found.map((m) => m.nbr));
+      assert.deepEqual({ other, missed: r.missed, lost: listed.filter((s) => !found.has(String(s.classNbr))).map((s) => `${s.subject} ${s.number} ${s.section}`) }, { other, missed: [], lost: [] });
+    }
+  }
 });
 
 test("a calendar file with two open terms: each event goes to the class that runs then, a Fall one from August too", () => {
@@ -68,7 +98,7 @@ test("a calendar file with two open terms: each event goes to the class that run
 
 test("a calendar file written here gives the same classes on another device", () => {
   const text = classesIcs(rows, null, (code) => ({ name: PLACES.find((p) => p.id === code)!.name, url: `https://x.test/?place=${code}` }), "2027-01-01");
-  assert.deepEqual(readSchedule(text, KNOWN, FILES, TERMS, PLACES).found, read(LIST).found);
+  assert.deepEqual(readSchedule(text, KNOWN, IDS, FILES, TERMS, PLACES).found, read(LIST).found);
 });
 
 test("a dropped course is left out; one with no class found is said", () => {
