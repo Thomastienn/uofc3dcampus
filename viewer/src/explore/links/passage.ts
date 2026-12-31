@@ -5,6 +5,7 @@ import { SHELL_H } from "../../campus/building.ts";
 import type { BuiltFloor } from "../../campus/scene";
 import type { Area } from "../../campus/selection/underTap";
 import type { Storey } from "../indoor/carve";
+import type { High } from "../indoor/tallScene";
 import { outerWalls, shellStart, opened, type Opening } from "../indoor/walking/partitions.ts";
 import { mouths, sills, strays } from "../indoor/walking/strays.ts";
 import type { Point } from "../motion";
@@ -188,8 +189,9 @@ export const breadth = (w: Way) => [w.stretches[0].t[0], w.stretches.at(-1)!.t[1
 /** Where the ceiling is lifted over a slope that climbs more than a little: to the last of the floor's outline. */
 export const lifted = (w: Way) => (w.slope?.on === "here" && w.step > 0.35 ? patch(w, breadth(w), [-w.slope.length, PAST]) : null);
 
-/** What walked floor `f`, at world height y, takes out of the outside models (carve.ts): its storey, and its ways, as low and high as a slope goes. */
-export function storeys({ f, pit, ways }: { f: BuiltFloor; pit: Pair[][]; ways: Joint[] }, y: number): Storey[] {
+/** What walked floor `f`, at world height y, takes out of the outside models (carve.ts): its storey, its spaces open over several, and its ways, as low and high as a slope goes. */
+export function storeys({ f, pit, ways, high: spaces }: { f: BuiltFloor; pit: Pair[][]; ways: Joint[]; high: High[] }, y: number): Storey[] {
+  const tall = spaces.map((s, i): Storey => ({ id: `${f.id} high ${i}`, pit: [], outline: Float32Array.from(s.ring.flatMap((p, k) => [...p, ...s.ring[(k + 1) % s.ring.length]])), low: y + s.low, high: y + s.high }));
   const outline = ways.flatMap(({ way: w }) => w.stretches.flatMap(({ t, near, far }) => {
     const ring = patch(w, t, [Math.min(near, w.slope?.on === "here" ? -w.slope.length : 0), Math.max(far, 0) + EDGE]);
     return ring.flatMap((p, i) => [...p, ...ring[(i + 1) % 4]]);
@@ -197,7 +199,7 @@ export function storeys({ f, pit, ways }: { f: BuiltFloor; pit: Pair[][]; ways: 
   const graded = ways.flatMap(({ way: w }) => (w.grade?.on === "here" ? [w.step] : []));
   const outer = outerWalls(f), past = strays(f.areas, outer).map((r) => r.flatMap((p, i) => [...p, ...r[(i + 1) % r.length]]));
   const own = { id: f.id, pit, outline: past.length ? Float32Array.of(...outer, ...past.flat()) : outer, low: low + Math.min(0, ...graded), high: high + Math.max(0, ...graded) };
-  return outline.length ? [own, { id: `${f.id} ways`, pit: [], outline: Float32Array.from(outline), low: low + Math.min(0, ...rises), high: high + Math.max(0, ...rises) }] : [own];
+  return outline.length ? [own, ...tall, { id: `${f.id} ways`, pit: [], outline: Float32Array.from(outline), low: low + Math.min(0, ...rises), high: high + Math.max(0, ...rises) }] : [own, ...tall];
 }
 
 /** What the ways take out of a floor's slab and out of its ceiling, as outlines: a flight down, a ceiling lifted over a climb, and what the other building draws past the line: two rough edges over each other look torn. */
