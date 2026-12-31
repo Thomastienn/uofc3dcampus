@@ -2,23 +2,26 @@
 // materials have no texture unit left for another, and each is drawn again on its own. What shows of it is a window round the eye that
 // fades at its rim and moves with every frame, always inside what is drawn: so nothing is seen of a redraw. Its shader code is long and in every
 // lit material, so shadows.ts fetches this only on high, and a shader has the code only while it is on: see `lamp`.
+// From the map's height the same strip of texture holds the wide square instead: the streets around campus, past the big square's edge.
 import * as THREE from "three";
 import { ShaderChunk, ShaderLib, UniformsLib } from "three"; // taken out of THREE, they would bring all of three.js into the start script
 import type { Fit } from "./shadows.ts";
 
 /** Half its size along the light's level axis and its other one, m; m the eye goes before it is drawn again; how far ahead of the eye its middle is. */
 const HALF = { u: 28, v: 14 }, KEEP = { u: 4, v: 2 }, AHEAD = 12;
+/** The wide square, over the houses and trees around campus: its middle on the map, and half its size, a metre or so a texel. */
+const WIDE = { x: -250, z: 300, u: 1900, v: 1500 };
 /** The big square's height in the texture is 1; this one's is as wide, and this high. */
 const HIGH = HALF.v / HALF.u, ALL = 1 + HIGH;
 /** Eye heights (m) it shows from, and fully from. */
 const FADE = { from: 14, full: 9 };
-/** m a surface is held off its own shadow. */
-const BIAS = 0.02;
+/** m a surface is held off its own shadow, and in the wide square. */
+const BIAS = 0.02, WIDE_BIAS = 1.2;
 /** How much wider an edge gets per m from its caster (the sun is a disc), as a radius, and the widest, m. */
 const WIDEN = 0.0048, WIDEST = 0.065;
 
 /** What the shader reads: [0] near = big * xy + zw; [1] the window's middle and 1 / half its size; [2] depth offset, depth per m towards the sun,
- *  texture units per m across and up; [3] on, the big square's share of the texture's height, how much the near one shows. A plain array, as three
+ *  texture units per m across and up; [3] on, the big square's share of the texture's height, how much the near one shows, 1 where the wide one is in its place. A plain array, as three
  *  hands those to every material uncopied. */
 export const nearU = new Float32Array(16);
 
@@ -70,6 +73,8 @@ ShaderChunk.shadowmap_pars_fragment = `${chunk.replace(own, `#ifdef USE_LIGHT_PR
       vec2 px = fwidth( n ) * vec2( ${(2 * HALF.u).toFixed(1)}, ${(2 * HALF.v).toFixed(1)} );
       if ( near < 1.0 && all( greaterThanEqual( c.xy, vec2( 0.0 ) ) ) && all( lessThanEqual( c, vec3( 1.0 ) ) ) )
         lit = cfFarSun( map, vec3( c.x, c.y * top, c.z + bias ), radius / size * vec2( 1.0, top ), top - 0.5 * top / size );
+      else if ( cfNear[3].w > 0.0 && all( greaterThan( n, vec2( 0.005 ) ) ) && all( lessThan( n, vec2( 0.995 ) ) ) )
+        lit = ( ${taps(["vec2(0.9, 0.3)", "vec2(-0.3, 0.9)", "vec2(-0.9, -0.3)", "vec2(0.3, -0.9)"], (o) => `texture( map, vec3( vec2( n.x, top + n.y * ( 1.0 - top ) ) + ${o} / size * vec2( 1.0, top ), c.z + cfNear[2].x ) )`)} ) * 0.25; // a texel is a metre or so: no more taps show
       if ( near > 0.0 ) lit = mix( lit, cfNearSun( map, vec3( n.x, top + n.y * ( 1.0 - top ), c.z + cfNear[2].x ), max( min( 0.6 * max( px.x, px.y ), 0.06 ), ${(2.6 * HALF.u).toFixed(1)} / size ) ), near );
       return lit;
     }
@@ -99,7 +104,7 @@ export function nearShadow(renderer: THREE.WebGLRenderer, sun: THREE.Directional
   sun.add(lamp);
   /** Its middle, and whether it must be drawn again (ask), is drawn this frame (due), was ever drawn since it went on (known). */
   const mid = new THREE.Vector3();
-  let ask = false, due = false, known = false;
+  let ask = false, due = false, known = false, wide = false;
   const focus = new THREE.Vector3(), look = new THREE.Vector3(), d = new THREE.Vector3(), vp = new THREE.Matrix4();
 
   /** three asks this first, once each time it draws the shadows: what is drawn now. Others ask for all by needsUpdate; the near one alone goes by autoUpdate. */
@@ -152,14 +157,17 @@ export function nearShadow(renderer: THREE.WebGLRenderer, sun: THREE.Directional
       if (!on) return false;
       const size = shadow.mapSize.x, texel = (2 * HALF.u) / size, eye = camera.position;
       const shows = THREE.MathUtils.clamp((FADE.from - (eye.y - gy)) / (FADE.from - FADE.full), 0, 1);
+      if (wide !== !shows) (wide = !shows), (known = false);
       camera.getWorldDirection(look).setY(0).normalize();
-      focus.set(eye.x + look.x * AHEAD, gy + 1.5, eye.z + look.z * AHEAD); // 1.5: what stands there counts too
-      const off = () => (d.copy(focus).sub(mid), Math.max(Math.abs(d.dot(u)) / KEEP.u, Math.abs(d.dot(v)) / KEEP.v));
-      if (shows && (!known || (!shadowMap.needsUpdate && (ask || off() > 1)))) {
+      if (wide) focus.set(WIDE.x, f.y, WIDE.z);
+      else focus.set(eye.x + look.x * AHEAD, gy + 1.5, eye.z + look.z * AHEAD); // 1.5: what stands there counts too
+      const off = () => wide ? 0 : (d.copy(focus).sub(mid), Math.max(Math.abs(d.dot(u)) / KEEP.u, Math.abs(d.dot(v)) / KEEP.v));
+      if (!known || (!shadowMap.needsUpdate && (ask || off() > 1))) {
         // whole texels, so a shadow's edge stays where it was
         mid.copy(focus);
-        for (const axis of [u, v]) mid.addScaledVector(axis, Math.round(focus.dot(axis) / texel) * texel - focus.dot(axis));
-        const { camera: c } = near;
+        if (!wide) for (const axis of [u, v]) mid.addScaledVector(axis, Math.round(focus.dot(axis) / texel) * texel - focus.dot(axis));
+        const { camera: c } = near, { u: w, v: h } = wide ? WIDE : HALF;
+        Object.assign(c, { left: -w, right: w, top: h, bottom: -h });
         (c.near = 1), (c.far = 2 * back);
         c.position.copy(mid).addScaledVector(dir, back);
         c.lookAt(mid);
@@ -169,21 +177,22 @@ export function nearShadow(renderer: THREE.WebGLRenderer, sun: THREE.Directional
         due = known = shadowMap.autoUpdate = true;
         ask = false;
       }
-      nearU.set(places(f, mid, focus, u, v, dir, back, renderer.capabilities.reversedDepthBuffer));
+      nearU.set(places(f, mid, focus, u, v, dir, back, renderer.capabilities.reversedDepthBuffer, wide));
       nearU[14] = known && off() <= 1.5 ? shows : 0;
-      return due || (shows > 0 && (!known || ask));
+      return due || !known || ask;
     },
   };
 }
 
-/** What the shader reads, for the big square at f and the near one at mid, showing round focus. */
-export function places(f: Fit, mid: THREE.Vector3, focus: THREE.Vector3, u: THREE.Vector3, v: THREE.Vector3, dir: THREE.Vector3, back: number, reversed: boolean) {
+/** What the shader reads, for the big square at f and the near one (or the wide one) at mid, showing round focus. */
+export function places(f: Fit, mid: THREE.Vector3, focus: THREE.Vector3, u: THREE.Vector3, v: THREE.Vector3, dir: THREE.Vector3, back: number, reversed: boolean, wide = false) {
+  const half = wide ? WIDE : HALF;
   const from = new THREE.Vector3(f.x, f.y, f.z).sub(mid), at = focus.clone().sub(mid);
-  const x = f.r / HALF.u, y = f.r / HALF.v, up = (reversed ? 1 : -1) / (2 * back - 1);
+  const x = f.r / half.u, y = f.r / half.v, up = (reversed ? 1 : -1) / (2 * back - 1);
   return [
-    x, y, 0.5 - 0.5 * x + from.dot(u) / (2 * HALF.u), 0.5 - 0.5 * y + from.dot(v) / (2 * HALF.v),
+    x, y, 0.5 - 0.5 * x + from.dot(u) / (2 * half.u), 0.5 - 0.5 * y + from.dot(v) / (2 * half.v),
     0.5 + at.dot(u) / (2 * HALF.u), 0.5 + at.dot(v) / (2 * HALF.v), (2 * HALF.u) / (HALF.u - 1.5 * KEEP.u), (2 * HALF.v) / (HALF.v - 1.5 * KEEP.v),
-    (from.dot(dir) + BIAS) * up, up, 1 / (2 * HALF.u), HIGH / ALL / (2 * HALF.v),
-    1, 1 / ALL, 0, 0,
+    (from.dot(dir) + (wide ? WIDE_BIAS : BIAS)) * up, up, 1 / (2 * HALF.u), HIGH / ALL / (2 * HALF.v),
+    1, 1 / ALL, 0, +wide,
   ];
 }

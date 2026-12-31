@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { NO_AO } from "../../post.ts";
 import type { Level } from "../../quality.ts";
 import { shouldShowSurroundings, surroundings, SURROUNDINGS_URL } from "./surroundings.ts";
 
@@ -13,7 +12,7 @@ test("shouldShowSurroundings is true only on high when enabled", () => {
   assert.equal(shouldShowSurroundings("high", false), false);
 });
 
-test("surroundings lazy-loads once on high, sets NO_AO, and hides on lower tiers or switch off", async () => {
+test("surroundings lazy-loads once on high, casts and takes shadows, and hides on lower tiers or switch off", async () => {
   let cur: Level = "medium";
   let onLvl = () => {};
   const group = new THREE.Group();
@@ -23,6 +22,7 @@ test("surroundings lazy-loads once on high, sets NO_AO, and hides on lower tiers
     onLevel: (fn: () => void) => { onLvl = fn; },
     part: () => group,
     redraw: () => { redraws++; },
+    renderer: { shadowMap: { needsUpdate: false } },
   };
 
   let fetches: string[] = [];
@@ -48,14 +48,14 @@ test("surroundings lazy-loads once on high, sets NO_AO, and hides on lower tiers
   onLvl();
   assert.equal(fetches.length, 0);
 
-  // Enable on high: fetches once and sets NO_AO
+  // Enable on high: fetches once, and the shadows are drawn again with its houses
   ctl.setEnabled(true);
   await Promise.resolve();
   assert.deepEqual(fetches, [SURROUNDINGS_URL]);
   assert.equal(group.visible, true);
   assert.equal(group.children.length, 1);
-  assert.ok(mesh.layers.isEnabled(NO_AO));
-  assert.ok(!mesh.layers.isEnabled(0));
+  assert.ok(mesh.castShadow && mesh.receiveShadow && mesh.layers.isEnabled(0));
+  assert.ok(host.renderer.shadowMap.needsUpdate);
   assert.equal(roof.customProgramCacheKey().split("aerialRoof").length, 2); // the aerial goes on the roofs, once
 
   // Drop to medium and return to high: hides, off the graphics card, then re-shows without refetching
