@@ -43,7 +43,7 @@ const releaseAttr = function (this: THREE.BufferAttribute) {
 };
 
 /** tint: multiplies the building's colours (campus/closedLook.ts), kept across tier swaps. cut: open over its floors (plan/cut.ts).
- *  round: whole, with its floors drawn inside it.
+ *  round: whole, its floors drawn too.
  *  grown: the world height its walls stand up to while it is being built (years/sites.ts); undefined: all of it. */
 interface Entry { url: string; visible: boolean; slots: [THREE.BatchedMesh, number][]; tint?: THREE.Color; cut: boolean; round: boolean; grown?: number }
 const WHITE = new THREE.Color(1, 1, 1), paint = ({ slots, tint: { r, g, b } = WHITE, cut, grown }: Entry) => slots.forEach(([batch, id]) => batch.setColorAt(id, new THREE.Vector4(r, g, b, grown !== undefined ? GROW + grown : cut ? CUT : 1)));
@@ -202,10 +202,7 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
       lines.frame(drawnFlat.value);
     },
     /** The building's exterior model is shown whole, hiding its floors. */
-    visible(code: string) {
-      const e = all.get(code);
-      return !!e?.visible && !e.cut && !e.round;
-    },
+    visible(code: string) { const e = all.get(code); return !!e?.visible && !e.cut && !e.round; },
     /** Resolve the visible roof or facade, even when the ground behind it is a path. `stands`: a point of a building cut open is still drawn. */
     pick(ray: THREE.Ray, far: number, stands: (at: THREE.Vector3) => boolean = () => false) {
       const cast = new THREE.Raycaster(ray.origin, ray.direction, 0, far);
