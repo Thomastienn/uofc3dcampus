@@ -1,7 +1,7 @@
 // Interior props at runtime (bake.ts props.json, planProps/props.ts): models/_interior glbs, plus stairs, seating and rings built here,
 // instanced per kind, material and CELL square, and restacked with their floors.
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BoxProp, Prop, SignProp } from "../../../schema/floorplan";
 import { once } from "../bin";
 import { SHELL_H, WALL_H } from "../campus/building";
@@ -14,6 +14,7 @@ import { compiled } from "../explore/indoor/toGpu";
 import { cell } from "../geometry";
 import { patch } from "../life/hooks";
 import type { Stage } from "../stage";
+import { shadeMat, shadeUnder } from "./contact";
 import { leonPanels, leonWall } from "./leon";
 import { signBoards } from "./placeSigns";
 import { ROOM_MODELS } from "./roomProps";
@@ -28,11 +29,13 @@ const SEAT_C = "#5f6b78";
 const SEAT = 0.54; // m, seat centres along a seating row (REFERENCE.md 10)
 type Parts = [THREE.BufferGeometry, THREE.Material][];
 /** Lecture seat on a pedestal, facing -z (rows rise along +z, away from the stage). */
-const seat = mergeGeometries([
-  new THREE.BoxGeometry(0.48, 0.06, 0.44).translate(0, 0.44, -0.04),
-  new THREE.BoxGeometry(0.48, 0.46, 0.05).rotateX(0.2).translate(0, 0.7, 0.2),
-  new THREE.BoxGeometry(0.08, 0.41, 0.08).translate(0, 0.205, 0.05),
-]);
+const seat = (() => {
+  // the padded shell seen from its side (z, y): the front edge, the pan, the bend and the back, a hand thick
+  const line = new THREE.SplineCurve([[-0.25, 0.42], [-0.2, 0.455], [0.04, 0.44], [0.15, 0.49], [0.2, 0.62], [0.27, 0.92]].map(([z, y]) => new THREE.Vector2(z, y)));
+  const side = (s: number) => line.getPoints(9).map((p, i) => p.add(line.getTangent(i / 9).rotateAround(new THREE.Vector2(), Math.PI / 2).multiplyScalar(s)));
+  const shell = new THREE.ExtrudeGeometry(new THREE.Shape([...side(-0.028), ...side(0.028).reverse()]), { depth: 0.48, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(0.24, 0, 0);
+  return mergeGeometries([toCreasedNormals(shell, 0.9), new THREE.BoxGeometry(0.08, 0.41, 0.08).translate(0, 0.205, 0.05).toNonIndexed()]);
+})();
 const lambert = (color: number, o: THREE.MeshLambertMaterialParameters = {}): THREE.Material => new THREE.MeshLambertMaterial({ color, ...o });
 /** Procedural kinds, instanced like the glbs; colours from models/_interior/REFERENCE.md. */
 const PARTS: Record<string, Parts> = {
@@ -65,6 +68,9 @@ const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 /** Parts of the building itself: drawn at every graphics level, with "Indoor furniture" off too. */
 const FIXED = new Set([...KIT, ...STRETCH, "shaft", "guard", "cap", "tread", "tread_edge", "ramp", "ramp_end", "handrail"]);
 
+/** Boxes of any size, stretched to what they stand for: no shade under them. */
+const BOXES = new Set(["tier", "line", "paint"]);
+
 /** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows;
  * `own`: those floors, each once; `shaft`: as high as the walls where they are cut low; `tint` their colours, for tinted kinds. */
 interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; own: BuiltFloor[]; stretch: boolean; shaft: boolean; tint?: Float32Array }
@@ -85,9 +91,10 @@ export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
   s.uniforms.cfRoomLight = roomLight;
   s.fragmentShader = s.fragmentShader
     .replace("#include <common>", "#include <common>\nuniform float cfRoomLight;")
-    // a little stronger from above, so tops and sides still read apart
+    // from the ceiling: tops lightest, undersides in shade, and one side of a thing a little lighter than the next, or its corners do not show
     .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
-      vec3 cfRoomLit = (1.0 + 0.2 * transformDirectionByInverseViewMatrix(normal, viewMatrix).y) * diffuseColor.rgb + totalEmissiveRadiance;`)
+      vec3 cfUp = transformDirectionByInverseViewMatrix(normal, viewMatrix);
+      vec3 cfRoomLit = (0.92 + (cfUp.y > 0.0 ? 0.26 : 0.4) * cfUp.y + 0.1 * dot(cfUp.xz, vec2(0.55, 0.83))) * diffuseColor.rgb + totalEmissiveRadiance;`)
     // past the outdoors' film and tone curves (life/light/grade.ts), which make colours darker and stronger: they stay those of the photos
     .replace("#include <colorspace_fragment>", `gl_FragColor.rgb = mix(gl_FragColor.rgb, cfRoomLit, cfRoomLight);
       #include <colorspace_fragment>`);
@@ -118,7 +125,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
     throw e;
   }));
 
-  const propSets: PropSet[] = [];
+  const propSets: PropSet[] = [], shades: THREE.InstancedMesh[] = [];
   /** The places' name boards (placeSigns.ts): one mesh, and the floor of each board. */
   let signs: { boards: ReturnType<typeof signBoards>; floors: BuiltFloor[] } | null = null;
   /** Leon the frog's panels (leon.ts) on one stair. */
@@ -205,7 +212,9 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
     const made: PropSet[] = [], homes: [THREE.InstancedMesh, THREE.Object3D][] = [];
     for (const { k, m, floors, c } of at.values()) {
       const shared = new THREE.InstancedBufferAttribute(new Float32Array(m.length), 16); // one upload for all the kind's materials
-      const parts = k === "door" ? [...glbs.door, ...farDoor] : glbs[k] ?? PARTS[k];
+      const parts = k === "door" ? [...glbs.door, ...farDoor] : [...glbs[k] ?? PARTS[k]];
+      const under = FIXED.has(k) || BOXES.has(k) ? undefined : shadeUnder(parts.map(([geo]) => geo));
+      if (under) parts.push([under, shadeMat]);
       const tint = c.length ? new Float32Array(floors.flatMap((_, i) => new THREE.Color(c[i] ?? "#ffffff").toArray())) : undefined;
       const colours = tint && new THREE.InstancedBufferAttribute(tint.slice(), 3);
       const ims = parts.map(([geo, mat]) => {
@@ -216,7 +225,8 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
       });
       made.push({ ims, base: new Float32Array(m), floors, own: [...new Set(floors)], stretch: STRETCH.has(k), shaft: k === "shaft", tint });
     }
-    for (const m of new Set(homes.map(([im]) => im.material as THREE.Material))) lampLit(m);
+    for (const m of new Set(homes.map(([im]) => im.material as THREE.Material))) if (m !== shadeMat) lampLit(m);
+    shades.push(...homes.flatMap(([im]) => im.material === shadeMat ? [im] : []));
     // their shaders first: left to the frame that shows them, they hold it up for a tenth of a second each
     await compiled({ renderer, scene, camera }, Object.assign(new THREE.Group(), { children: homes.map(([im]) => im) }));
     propSets.push(...made);
@@ -296,6 +306,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
     frame() {
       if (restack) restackProps(), invalidateAO();
       doorDetail();
+      for (const im of shades) im.visible = im.count > 0 && roomLight.value > 0; // on the map the sun and the AO shade them
     },
   };
 }
