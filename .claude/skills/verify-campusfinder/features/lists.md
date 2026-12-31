@@ -1,6 +1,6 @@
 # Lists to browse
 
-What's on, rooms to book, one's own classes, programs, awards, co-op and parking: each opens on something drawn to compare (days, hours, a week, a year, faculties, prices), and a tap on that narrows it.
+Events, rooms to book, one's own classes, programs, awards, co-op and parking: each opens on something drawn to compare (days, hours, a week, a year, faculties, prices), and a tap on that narrows it.
 
 ## Sub-features
 
@@ -22,7 +22,7 @@ What's on, rooms to book, one's own classes, programs, awards, co-op and parking
 
 Preconditions: baseline. Names below are of 2026-12-30; counts and days come from live data, so read them with `$U tree`.
 
-- **What's on.** `$U open '?list=events&date=2027-01-13'`: a group `Day` of buttons (`Friday, January 15, 19 events`). Click one: only that day stays, its bar pressed; click it again: all days are back. `$U click button 'Free food'` keeps those a calendar marks so.
+- **Events.** `$U open '?list=events&date=2027-01-13'`: a group `Day` of buttons (`Friday, January 15, 19 events`). Click one: only that day stays, its bar pressed; click it again: all days are back. `$U click button 'Free food'` keeps those a calendar marks so.
 - **Book a room.** `$U open '?list=book'`, `$U see 'Workrooms'`. Click a day that is not disabled, then a kind (`Workrooms 22 in TFDL · 4 people each 22 free`): a row per room with an image named by its free hours (`Free 10:00–16:00`). A click on a row opens the room's card on that day, the start times as buttons. Back returns to the list as it was.
 - **A room that asks.** `$U open '?place=TFDL%20330D'`, click a start time: name, email, `How many are in your group?` as buttons, a tick for the terms. `Book …` with nothing filled in goes to the first field and books nothing. Never fill it in and press Book: that books a real room.
 - **My classes.** `$U open '?date=2027-01-13'`, `$U click searchbox "$SB"`, `$U click button More`, `$U click menuitem 'My classes'`, `$U click button 'No file? Type or paste them'`, `$U fill 'Your classes, or that page copied and pasted' 'CPSC 331 L01, CPSC 331 T03, MATH 211 L01, STAT 205 L01'`, `$U click button 'Add these classes'`, `$U see 'All classes'`: the next class whole, then the week. A click on a block shows that class at the top.

@@ -228,8 +228,8 @@ for (const n of Object.keys(SURFACES)) {
 for (const [n, [suffix, ...steps]] of Object.entries(SURFACES)) {
   const c = counts[`${n}.phone`];
   if (c?.acts > 5) failed.push(`${n}: ${c.acts} actions in one row, 5 at most. The rest goes in the header's menu`);
-  // the card of one thing; an artwork's comes from the app's own model and has none
-  if (c && !steps.length && n !== "place-art" && /^(b|place|person|award|course|degree)=/.test(suffix) && !/^\d+ sources?/.test(c.last)) failed.push(`${n}: ends with "${c.last}", not with its sources`);
+  // the card of one thing
+  if (c && !steps.length && /^(b|place|person|award|course|degree)=/.test(suffix) && !/^\d+ sources?/.test(c.last)) failed.push(`${n}: ends with "${c.last}", not with its sources`);
 }
 if (failed.length) {
   console.log(`FAILED\n${failed.join("\n")}`);
