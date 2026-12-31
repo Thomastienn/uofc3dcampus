@@ -169,7 +169,7 @@ export function CoursePanel({ course, onClose, onOpen: open, onPerson }: { cours
                       <VStack gap={3} paddingBlock={2}><Text type="supporting">Courses you cannot also get credit for.</Text>{anti.map((r) => requirement(r, false))}</VStack>
                     </Fold>}
                     {!studyNow && study}
-                    {term && before && <Fold value="past" icon={History} title={usual.length ? "Past and usual times" : "Past terms"} hint={past ? `Last ${past.at(-1)}` : "None seen"}><VStack paddingBlock={2}>{runs}</VStack></Fold>}
+                    {term && before && <Fold value="past" icon={History} title={usual.length ? "Past and usual times" : "Past terms"} hint={past ? `Last ${past.at(-1)}` : "No past term seen"}><VStack paddingBlock={2}>{runs}</VStack></Fold>}
                     <FindingGroups found={found} place={code} />
                     {ix && <Sources list={[...sourcesOf(ix, term, !!leads, where, sections),
                     ...(usual.length ? ix.credits.filter((c) => c.what.startsWith("Days and start times of past")).map((c) => ({ what: "Usual times", kind: "guess" as const, source: c.source, url: c.url, date: readOn(c.read!), note: whyUsual(usual) })) : []),

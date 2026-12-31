@@ -63,14 +63,14 @@ export function WorkPanel({ onClose }: { onClose: () => void }) {
       {file && LEVELS.map((level, i) => (
         <VStack key={level} gap={2} data-peek={i ? undefined : "open"}>
           <Heading level={3}>{level}</Heading>
-          <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"} type="single">
+          <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
             {file.programs.filter((p) => p.level === level).map((p) => <Row key={p.name} title={p.name} hint={whenShort(p)}><Program p={p} file={file} /></Row>)}
           </CollapsibleGroup>
         </VStack>
       ))}
       {file && (
         <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
-          <Row title="International students" hint={file.international.text.split(".")[0]}>
+          <Row title="International students" hint={`${file.international.text.split(".")[0]}, check your permit`}>
             <VStack gap={2} paddingBlock={2}>
               <Text>{file.international.text}</Text>
               <Sources list={[{ what: "Work permits", kind: "fact", source: file.international.source, url: file.international.url, date: pageRead(workRead(file, file.international.url)) }]} />

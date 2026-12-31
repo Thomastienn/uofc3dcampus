@@ -44,7 +44,7 @@ export function StaffPanel({ person: p, teaches, onClose }: { person: Person; te
           office && { label: "Show on map", icon: MapPin, hint: `Show ${officeText(office)} on the map`, onClick: () => show(office) },
           !!p.email && { label: "Email", icon: Mail, href: `mailto:${p.email}` },
           !!p.phone && { label: "Call", icon: Phone, href: `tel:+1-${p.phone}` },
-          (teaches || isTeacher(p)) && { label: "Reviews", icon: Star, hint: "Search Rate My Professors", href: rateUrl(plainName(p)) },
+          (teaches || isTeacher(p)) && { label: "Rate My Prof", icon: Star, hint: "Search Rate My Professors", href: rateUrl(plainName(p)) },
         ]} />
       </VStack>
       <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>

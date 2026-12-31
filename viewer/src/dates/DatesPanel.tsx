@@ -21,6 +21,7 @@ import { Sources } from "../campus/facts/Sources";
 import { dayIn, isOld, LIMIT, readOn } from "../campus/facts/sources";
 import { sceneDate } from "../life/clock";
 import type { Hue } from "../ui/card/Disc";
+import { toPicked } from "../ui/card/scroller";
 import { Header, size } from "../ui/Header";
 import "./dates.css";
 import { byDay, byMonth, coming, dateRows, dayText, KINDS, nearText, type DateRow, type Kind } from "./list";
@@ -99,7 +100,7 @@ export function DatesPanel({ kind, onKind, onClose }: { kind: Kind | null; onKin
         share={share} more={[{ label, icon: CalendarPlus, onClick: () => setFollow(!follow) }]} onClose={onClose} />
       {follow && <FollowCalendar kind={kind} label={label} />}
       {!kind && <TermStrip dates={dates} today={today} />}
-      <HStack className="ui-kinds dates-kinds">
+      <HStack ref={toPicked} className="ui-kinds dates-kinds">
         <ToggleButtonGroup size={size} label="Kind of date" value={kind} onChange={(v) => onKind(v as Kind | null)}>
           {KINDS.filter((k) => left.some((r) => r.kind === k.id)).map((k) => <ToggleButton key={k.id} value={k.id} label={k.label} icon={<Icon k={k.id} />}>{k.label.split(" and ")[0]}</ToggleButton>)}
         </ToggleButtonGroup>

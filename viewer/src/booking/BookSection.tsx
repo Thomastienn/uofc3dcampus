@@ -102,7 +102,7 @@ function RoomBooking({ d, items, picked }: { d: Bookable; items: Item[]; picked?
       hint={items.length > 1 ? `${items.length} spaces here` : said(item)}>
       <VStack gap={4} paddingBlockStart={3}>
         {items.length > 1 && <Selector size={size} label="Space" value={String(item.eid)} onChange={(v) => v && setEid(+v)} renderValue={(o) => o.label} options={options} />}
-        <VStack gap={2}>
+        <VStack gap={2} data-peek={picked ? "open" : undefined}>
           {!grids ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Loading free times…</Text></HStack>
             : <Status tone={now1?.tone ?? "neutral"} icon={Clock} say={now1?.say ?? "Free times could not be loaded"} when={now1?.when} sub={items.length > 1 && <Text color="secondary">{said(item)}</Text>} />}
           {!grids && items.length > 1 && <Text color="secondary">{said(item)}</Text>}

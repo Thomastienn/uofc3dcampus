@@ -13,7 +13,7 @@ import { Sources } from "../../campus/facts/Sources";
 import { readOn } from "../../campus/facts/sources";
 import "../../dates/dates.css"; // .ui-kinds, .dates-kinds
 import { Header, size } from "../../ui/Header";
-import { scroller } from "../../ui/card/scroller";
+import { scroller, toPicked } from "../../ui/card/scroller";
 import type { OpenDegree } from "./DegreeHits";
 import { KINDS, listPrograms, loadPrograms, titleOf, type Kind, type ProgramsFile } from "./degrees";
 
@@ -31,7 +31,7 @@ export function ProgramsPanel({ at, onAt, onDegree, onBack, onClose }: { at: Bro
       <VStack gap={3} data-peek>
         <Header title="Programs and degrees" sub={file ? `${kind || q.trim() ? `${found.length} of ` : ""}${file.programs.length} programs` : file === null ? "Could not load the programs. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "programs", q: q.trim(), kind: kind ?? undefined })} back={onBack} onClose={onClose} />
         <TextInput size={size} width="100%" label="Search the programs" isLabelHidden type="search" startIcon="search" hasClear placeholder="Field, like biology" value={q} onChange={(v) => onAt({ kind, q: v })} />
-        <HStack className="ui-kinds dates-kinds">
+        <HStack ref={toPicked} className="ui-kinds dates-kinds">
           <ToggleButtonGroup size={size} label="Kind of program" value={kind} onChange={(v) => onAt({ kind: v as Kind | null, q })}>
             {KINDS.map((k) => <ToggleButton key={k.id} value={k.id} label={k.label} />)}
           </ToggleButtonGroup>

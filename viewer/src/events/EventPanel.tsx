@@ -10,6 +10,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { CalendarDays, Clock, ExternalLink, Gift, MapPin, Navigation, Ticket, type LucideIcon } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { cardQuery } from "../camera/cardLink";
+import { fits } from "../campus/facts/hints";
 import { Sources } from "../campus/facts/Sources";
 import { readOn } from "../campus/facts/sources";
 import { ActionRow } from "../ui/card/ActionRow";
@@ -39,7 +40,7 @@ export function EventPanel({ event: e, allFound, onClose, onOpen, onDirections }
   const at = useMemo(() => locate(e.where), [e, allFound]), feed = FEEDS.find((f) => f.id === e.feed)!, now = Date.now();
   const show = (to: Spot | Building) => ("floors" in to ? actions.selectBuilding(to.id) : actions.pickRoom(to));
   const offer = e.price && e.price !== "Free" && !(e.where.kind === "other" && e.where.off) ? feed.offer : undefined;
-  const price = e.price || "Price not given", onMap = at && ("floors" in at.to ? at.to.name : spotName(at.to));
+  const price = e.price || "Price not given", free = `${price}, some free for students`, onMap = at && ("floors" in at.to ? at.to.name : spotName(at.to));
   return (
     <VStack gap={4}>
       <VStack gap={4} data-peek="open">
@@ -67,7 +68,7 @@ export function EventPanel({ event: e, allFound, onClose, onOpen, onDirections }
       {(offer || e.later.length > 0) && (
         <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
           {offer && (
-            <Fold value="tickets" icon={Ticket} title="Tickets" hint={price}>
+            <Fold value="tickets" icon={Ticket} title="Tickets" hint={fits("Tickets", free) ? free : price}>
               <VStack paddingBlock={2}><Text>{offer.text} <Link href={offer.url} isExternalLink>{offer.name}</Link></Text></VStack>
             </Fold>
           )}

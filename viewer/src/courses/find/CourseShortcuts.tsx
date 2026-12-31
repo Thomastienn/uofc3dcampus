@@ -33,7 +33,7 @@ function OnNow({ ix, dates }: { ix: CourseIndex; dates: AcademicDates | null }) 
     <Popover label="Classes on now" width="17rem" content={<Text hasTabularNumbers>
       {`${c ? `${c.now ? n(c.now) : "No classes"} scheduled now on main campus. Most today: ${n(c.peak)} at ${c.at}. ` : `No classes scheduled today on main campus. ${why ? `${why}. ` : ""}`}Classes, not people. Schedule as of ${day(openTerms(ix.terms, date)[0].fetched)}.`}
     </Text>}>
-      <Button size={size} width="100%" style={touch} label={`On now, ${n(c?.now ?? 0)}`} icon={<Clock size={18} />}><>On now <Text color="secondary" hasTabularNumbers>{c?.now ?? 0}</Text></></Button>
+      <Button size={size} width="100%" style={touch} label={`On now, ${n(c?.now ?? 0)}`} icon={<Clock size={18} />}><>On now <Text hasTabularNumbers>{c?.now ?? 0}</Text></></Button>
     </Popover>
   );
 }

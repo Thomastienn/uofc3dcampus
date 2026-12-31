@@ -30,7 +30,7 @@ export function usePassToday(ix: CourseIndex | null, q: string): PassToday | und
 export function PassOffer({ onOpen }: { onOpen: () => void }) {
   const [n, setN] = useState(0);
   useEffect(() => void loadCourses().then((ix) => ix && load(([p, a]) => p && setN(passToday(p, a, ix, today()).courses.length))), []);
-  return n > 0 && <Button size={size} width="100%" style={{ gridColumn: "1 / -1", minHeight: size === "lg" ? "2.75rem" : undefined }} label={`Study sessions today, ${count(n)}`} icon={<Users size={18} />} onClick={onOpen}><>Study sessions today <Text color="secondary" hasTabularNumbers>{n}</Text></></Button>;
+  return n > 0 && <Button size={size} width="100%" style={{ gridColumn: "1 / -1", minHeight: size === "lg" ? "2.75rem" : undefined }} label={`Study sessions today, ${count(n)}`} icon={<Users size={18} />} onClick={onOpen}><>Study sessions today <Text hasTabularNumbers>{n}</Text></></Button>;
 }
 
 export function PassHits({ pass: { courses, say, fetched }, onCourse }: { pass: PassToday; onCourse: (c: CourseRef) => void }) {

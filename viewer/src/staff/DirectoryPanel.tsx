@@ -12,7 +12,7 @@ import { cardQuery } from "../camera/cardLink";
 import { Sources } from "../campus/facts/Sources";
 import { readOn } from "../campus/facts/sources";
 import "../dates/dates.css"; // .ui-kinds
-import { scroller } from "../ui/card/scroller";
+import { scroller, toPicked } from "../ui/card/scroller";
 import { Header, size } from "../ui/Header";
 import { jobLines, listStaff, type Person } from "./staff";
 import { PersonRow, useDirectory } from "./StaffHits";
@@ -31,7 +31,7 @@ export function DirectoryPanel({ at, onAt, onPerson, onClose }: { at: StaffAt; o
       <VStack gap={3} data-peek>
         <Header title="Staff" sub={file ? (found.length < file.people.length ? `${n(found.length)} of ${n(file.people.length)}` : `${n(found.length)} people`) : file === null ? "Could not load the directory. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "staff", q: q.trim(), kind: letter ?? undefined })} onClose={onClose} />
         <TextInput size={size} width="100%" label="Search the staff" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name or unit, like chemistry" value={q} onChange={(v) => onAt({ q: v })} />
-        {!q.trim() && <HStack className="ui-kinds">
+        {!q.trim() && <HStack ref={toPicked} className="ui-kinds">
           <ToggleButtonGroup size={size} label="Last name starts with" value={letter} onChange={(v) => onAt({ q, letter: v as string | null })}>
             {[..."abcdefghijklmnopqrstuvwxyz"].map((l) => <ToggleButton key={l} value={l} label={l.toUpperCase()} />)}
           </ToggleButtonGroup>
