@@ -5,6 +5,7 @@ body:has(.ui-minimal) .labels > * {
   visibility: hidden;
 }
 .overlay .ui-tools, .overlay .ui-zoom, .overlay .explore-tools {
+  flex-shrink: 0;
   border-radius: var(--radius-full);
   padding: var(--spacing-1);
 }
@@ -75,7 +76,7 @@ body:has(.drop-preview) .labels .tag[data-id] {
   .ui-legend .astryx-button::after {
     inset: -0.5rem;
   }
-  /* a panel title's Back, Share and Close: the sheet's handle is right above them, so they grow down only */
+  /* a panel title's Back, three dots and Close: the sheet's handle is right above them, so they grow down only */
   .overlay .astryx-stack:has(> .astryx-stack-item .astryx-heading) > .astryx-button::after {
     content: "";
     position: absolute;
