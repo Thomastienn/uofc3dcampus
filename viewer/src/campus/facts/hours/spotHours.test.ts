@@ -52,6 +52,8 @@ test("a place in a building closed by a dated exception is closed, whatever its 
   ui.set({ dining: null, osm: { places: { [placeId]: { osm: "n1", edited: "2026-09-18", tags: { opening_hours: "24/7" } } }, washrooms: {}, buildings: {} } as never });
   for (const inside of [undefined, "MSC"]) assert.equal(openAt(cafe, morning, inside).state, "closed");
   assert.equal(openAt(cafe, fromCampusIso("2026-12-15T09:00")).state, "open");
+  ui.set({ osm: { places: { [placeId]: { osm: "n1", edited: "2026-09-18", tags: { opening_hours: "Mo-Fr 10:00-15:00" } } }, washrooms: {}, buildings: {} } as never });
+  assert.equal(campusIso(openAt(cafe, morning).until!), "2026-12-15T10:00", "its own opening, after the closed day");
 });
 
 test("no outlet hours: the building's, unknown when the user is in it already or the spot is outdoors", () => {
@@ -72,7 +74,9 @@ test("a place's own hours on OpenStreetMap win while its building is open, and e
   assert.deepEqual(at("Mo-Fr 09:00-15:00", "12:00"), ["open", "14T15:00", false]);
   assert.deepEqual(at("Mo-Fr 09:00-15:00", "16:00"), ["closed", "15T09:00", false]);
   assert.deepEqual(at("Mo-Su 09:00-23:00", "12:00"), ["open", "14T20:00", "capped"], "until the building closes");
-  assert.deepEqual(at("Mo-Su 09:00-23:00", "21:00"), ["closed", "15T08:00", true], "shut with its building");
+  assert.deepEqual(at("Mo-Su 09:00-23:00", "21:00"), ["closed", "15T09:00", true], "shut with its building, open again by its own hours");
+  assert.deepEqual(at("Mo-Fr 11:00-15:00", "21:00"), ["closed", "15T11:00", false], "not when its building opens");
+  assert.deepEqual(at("Mo-Fr 06:00-15:00", "05:00"), ["closed", "14T08:00", "capped"], "not before its building opens");
   assert.deepEqual(at("Mo-Fr 09:00-15:00", "16:00", "MSC"), ["closed", "15T09:00", false], "inside the building already");
   assert.deepEqual(at("sunrise-sunset", "12:00"), ["open", "14T20:00", true], "not understood: the building's");
 });
@@ -102,6 +106,7 @@ test("a place goes by the hours its own page prints, before its building's, and 
   assert.deepEqual(at("2026-12-14T12:00"), ["open", "2026-12-14T16:00", true]);
   assert.deepEqual(at("2026-12-16T17:00"), ["open", "2026-12-16T18:00", true], "Wednesdays are longer");
   assert.deepEqual(at("2026-12-14T17:00"), ["closed", "2026-12-15T10:00", true], "while its building is still open");
+  assert.deepEqual(at("2026-12-19T21:00"), ["closed", "2026-12-21T10:00", true], "its building opens on Sunday, the page names no Sunday");
   assert.equal(at("2026-12-20T12:00")[2], false, "the page does not name Sunday: only the building's hours are known");
   assert.ok(service!.hours, "the data has hours");
 });

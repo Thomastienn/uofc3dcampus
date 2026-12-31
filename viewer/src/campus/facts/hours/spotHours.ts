@@ -48,22 +48,26 @@ const buildingAt = (b: string, at: Date): ReturnType<typeof openAt> => ({ ...(li
 export const hitAt = (h: Hit, at: Date) => (isSpot(h) ? openAt(h, at) : buildingAt(h.id, at));
 /** A spot's hours at `at`: the library's own when it is one of the library's units (libraryhours/map.ts) and its live hours are
  *  in, else its food outlet's (data/dining.json), else those its own page prints (`page`), else its own on OpenStreetMap (`osm`; `capped`: until its building closes) while its building is open, else its building's (TFDL's: the library's too), unless that is `inside` (the user is in it already:
- *  leaving is free); unknown outdoors. In a building closed by its list's dated words, such as over a holiday, a place's regular hours do not count. `label`: a special period that closes the outlet ("Block Week"); `live`: the library read. */
+ *  leaving is free); unknown outdoors. In a building closed by its list's dated words, such as over a holiday, a place's regular hours do not count. A place
+ *  with hours of its own that is shut with its building opens again when both do. `label`: a special period that closes the outlet ("Block Week"); `live`: the library read. */
 export function openAt(s: Spot, at: Date, inside?: string): OpenState & Partial<UnitState> & { label?: string | null; building?: boolean; osm?: boolean; page?: boolean; capped?: boolean; live?: Live } {
   const lib = "kind" in s && s.placeId ? libraryAt({ placeId: s.placeId }, at) : undefined;
   if (lib) return lib;
-  const o = outletOf(s);
-  const own = o && outletAt(o.location.aemAttributes.hoursOfOperation.schedule, at);
   const b = buildingOf(s), door = b ? buildingAt(b, at) : undefined;
   const shut = door?.state === "closed" && !door.live && isDated(hoursOf(b!), at);
-  if (own && own.state !== "unknown") return shut ? door : own;
   const around: ReturnType<typeof openAt> = door && b !== inside ? door : { state: "unknown", until: null };
-  const page = pageHours(s), mapped = around.state !== "closed" && (page ?? mappedHours(s));
-  if (!mapped) return around;
-  if (shut) return door;
-  const mine = osmState(mapped, at, (d) => academicDay(ui.get().academic, d).kind === "closure");
+  const o = outletOf(s), page = pageHours(s), written = page ?? mappedHours(s);
+  const own = (t: Date): OpenState & { label?: string | null } => o ? outletAt(o.location.aemAttributes.hoursOfOperation.schedule, t)
+    : written ? osmState(written, t, (d) => academicDay(ui.get().academic, d).kind === "closure") : { state: "unknown", until: null };
+  const mine = own(at), from = o ? {} : page ? { page: true } : { osm: true };
   if (mine.state === "unknown") return around;
+  const closed = shut ? door : !o && around.state === "closed" ? around : null;
+  if (closed) {
+    const then = closed.until && own(closed.until), capped = then?.state === "open";
+    const until = capped ? closed.until : then?.until ?? (mine.state === "closed" ? mine.until : null);
+    return shut || mine.state === "open" ? { ...closed, until } : { ...mine, ...from, capped, until };
+  }
   // in a building that closes first, the place does too
-  const capped = mine.state === "open" && !!around.until && (!mine.until || around.until < mine.until);
-  return { ...mine, ...(page ? { page: true } : { osm: true }), capped, until: capped ? around.until : mine.until };
+  const capped = !o && mine.state === "open" && !!around.until && (!mine.until || around.until < mine.until);
+  return { ...mine, ...from, capped, until: capped ? around.until : mine.until };
 }
