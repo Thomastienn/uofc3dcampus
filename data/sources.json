@@ -1376,8 +1376,8 @@
    "gives": [
     "When people eat between classes, behind the guess of how busy buildings and halls are"
    ],
-   "script": "scripts/fetch_past_rooms.py",
-   "licence": null,
+   "script": "scripts/busy_stay.py",
+   "licence": "CC0 1.0",
    "fetched": "2026-12-30"
   },
   {
@@ -1386,7 +1386,7 @@
    "gives": [
     "Seats in the library, behind the guess of how busy buildings and halls are"
    ],
-   "script": "scripts/fetch_past_rooms.py",
+   "script": "scripts/busy_stay.py",
    "licence": null,
    "fetched": "2026-12-30"
   },

@@ -125,7 +125,7 @@ A walkable path between two places, through corridors, stairs, elevators, bridge
 _Avoid_: Path (for the user-facing thing), directions
 
 **Route preferences**:
-How much the user avoids walking outside, stairs, elevators, climbing, cutting through rooms, going in and out, ways not known to be public, road crossings, roads and rough paths, each from "don't mind" to "never". They combine; presets (Best, Indoors, Fewer stairs, No elevators and so on) are named settings of them. One campus graph serves every setting.
+How much the user avoids walking outside, stairs, elevators, climbing, cutting through rooms, going in and out, ways not known to be public, road crossings, roads and rough paths, each from "don't mind" to "never"; outside, ways not known to be public and roads can be preferred or not minded too. They combine; presets (Best, Indoors, Fewer stairs, No elevators and so on) are named settings of them. One campus graph serves every setting.
 _Avoid_: Profile, mode, routing option
 
 **Alternative route**:
