@@ -1,4 +1,4 @@
-// Pools and ponds on high: dark, with wind ripples that catch the sun and mirror the sky (the panes' cube). Water is not a mesh
+// Pools, ponds and the river on high: dark, with wind ripples that catch the sun and mirror the sky (the panes' cube). Water is not a mesh
 // of its own but MAP_KINDS.water's colour in the lit ground fills (look.ts), so the shader picks it out by colour. Still when frozen.
 import type { Stage } from "../../stage";
 import { afterNormal, fragDecl, world } from "../glsl";

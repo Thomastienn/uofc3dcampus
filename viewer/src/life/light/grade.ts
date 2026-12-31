@@ -92,8 +92,8 @@ export function grade() {
         .replace("#include <tonemapping_fragment>", `vec3 cfDone = gl_FragColor.rgb;
         #include <tonemapping_fragment>
         if (cfGrade > 0.5) gl_FragColor.rgb = cfDone;`)
-        // clear summer air, as the city's: the haze waits for the horizon, and leaves the far land its colour unless seen from high up,
-        // where its edge must melt into the sky (skyDome.ts)
+        // summer air: far land pales little by little (cfThrough), and the haze itself waits for the horizon, where the land's edge must
+        // melt into the sky (skyDome.ts)
         .replace("#include <fog_fragment>", `#ifdef USE_FOG
           float cfHaze = smoothstep(fogNear, fogFar, vFogDepth);
           if (cfGrade > 0.5) gl_FragColor.rgb = cfThrough(gl_FragColor.rgb, fogColor, vFogDepth); // contrast and colour go from the first kilometre on: the eye reads size by it

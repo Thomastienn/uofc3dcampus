@@ -36,7 +36,7 @@ function broadleaf(b: THREE.BatchedMesh) {
   b.updateMatrixWorld(true);
   for (let i = 0; i < b.instanceCount; i++) {
     const g = b.getGeometryIdAt(i);
-    if (needle.getX(b.getGeometryRangeAt(g)!.vertexStart)) continue;
+    if (needle.getX(b.getGeometryRangeAt(g)!.vertexStart) || b.userData.shrubs?.[i]) continue; // a shrub sheds too little to rake
     b.getMatrixAt(i, m).premultiply(b.matrixWorld).decompose(p, q, s);
     b.getBoundingBoxAt(g, box);
     out.push({ x: p.x, z: p.z, r: Math.max(1.5, ((box.max.x - box.min.x + box.max.z - box.min.z) / 4) * s.x) });

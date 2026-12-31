@@ -2217,7 +2217,8 @@
    ],
    "script": "scripts/build_shrubs.py",
    "licence": "Open Government Licence - Canada",
-   "fetched": null
+   "fetched": null,
+   "note": "Found by a rule, not surveyed: low growth in the LiDAR that is dark green in Esri's aerial. Some are missing or wrong; their species is unknown."
   },
   {
    "name": "Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",

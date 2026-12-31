@@ -266,6 +266,7 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     if (forest) forest.removeFromParent(), forest.dispose();
     b.customDepthMaterial = leafShadow();
     b.userData.cutout = true; // post.ts: the ambient occlusion would see whole cards
+    b.userData.shrubs = shown.map((t) => t.want === SHRUB); // life/nature/leaves.ts: no drifts of leaves round these
     part("trees").add((forest = b));
     dressed("/models/_trees/batch.glb", [b]);
     renderer.shadowMap.needsUpdate = true;
