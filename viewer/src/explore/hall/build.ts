@@ -18,7 +18,7 @@ export function buildHall(level: number, furnished = true) {
   eastFace(s, g, under);
   galleries(s, g, up);
   roof(s, g);
-  west(s);
+  west(s, up);
   up.slice(0, 2).forEach((p, i) => flights(p, 4 * (i + 1)));
   const group = new THREE.Group();
   group.position.y = -level;
