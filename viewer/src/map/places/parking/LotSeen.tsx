@@ -1,6 +1,5 @@
-// How full a lot likely is today at midday (Lot.expect, from every aerial photo, for today's kind of day): a verdict in
-// words and a bar. LotDrawing: the lot drawn from above as on the 2026 photo (data/parking_seen.json, scripts/count_parked.py),
-// north up, with every car the counter found where it stood. Years: a bar for each year's photo (all but 2026 flown May to August), shown in Details.
+// How full a lot likely is today at midday (Lot.expect, from every aerial photo, for today's kind of day). LotDrawing: the lot drawn from above as on the 2026 photo (data/parking_seen.json, scripts/count_parked.py),
+// north up, with every car the counter found where it stood. Years: a bar for each year's photo (all but 2026 flown May to August).
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -103,25 +102,18 @@ export function PastLot({ lot, photo, year }: { lot: Lot; photo?: Photo; year: n
 
 const TODAY: Record<DayKind, string> = { term: "a class day", exams: "a weekday outside regular classes", summer: "a summer term day", off: "a weekend or holiday" };
 
-/** The fullness fact of a picked lot: likely today where its expect has today's `kind`, else as on the 2026 photo; nothing for a
+/** How full a picked lot is at midday and how that is known: likely today where its expect has today's `kind`, else as on the 2026 photo; null for a
  *  lot the photo's count does not cover. */
-export function LotSeen({ lot, kind }: { lot: Lot; kind: DayKind | null }) {
+export function howFull(lot: Lot, kind: DayKind | null) {
   const likely = likelyFull(lot, kind), f = likely ?? fullness(lot);
-  if (!f || !lot.seen || !lot.stalls) return null;
-  return (
-    <VStack gap={1}>
-      <HStack gap={2} vAlign="center">
-        <Gauge size={18} aria-hidden className="ui-fact-icon" />
-        <StackItem size="fill"><Text weight="semibold">
-          {likely != null ? <Guess what="How full it is today is a guess" why={`Today is ${TODAY[kind!]}. It goes by the cars on past aerial photos of days like it. Nobody counts them live.`}>{f.say}</Guess> : f.say}{" at midday"}
-        </Text></StackItem>
-        <Text color="secondary" hasTabularNumbers>{likely != null ? <Guess>{`${pct(f.share)} full`}</Guess> : `${pct(f.share)} full`}</Text>
-      </HStack>
-      <Full isLabelHidden guess={likely != null} label={likely != null ? `Likely today, ${TODAY[kind!]}` : "How full"} share={f.share} tone={f.tone} />
-      {likely == null && <Text type="supporting">On an aerial photo of a September 2026 weekday, not live.</Text>}
-    </VStack>
-  );
+  return f && lot.seen && lot.stalls ? { ...f, guess: !!likely, why: likely ? `${f.say}, a guess. Today is ${TODAY[kind!]}: it goes by the cars on past aerial photos of days like it. Nobody counts them live.`
+    : `${f.say} on an aerial photo of a September 2026 weekday, not live.` } : null;
 }
+/** That in a line: a small bar, and its share. */
+export const FullHint = ({ share, tone, guess }: { share: number; tone: "success" | "warning" | "error"; guess: boolean }) => {
+  const say = `${pct(share)} at midday`;
+  return <span className="ui-fold-hint"><span className="lot-full" aria-hidden><Full isLabelHidden guess={guess} label="How full" share={share} tone={tone} /></span>{guess ? <Guess>{say}</Guess> : say}</span>;
+};
 
 /** The lot as the September 2026 photo has it. */
 export function LotDrawing({ lot }: { lot: Lot }) {

@@ -61,7 +61,7 @@ export function BusyFold({ here: { id, file, dates, when, next, today, days, odd
   return (
     <Fold value="busy" icon={Gauge} title={`How busy${when.now !== null ? "" : ` on ${day(date)}`}`} hint={
       when.now === null ? <Guess>{bars[peak] ? `Busiest at ${clock(peak + OPENS)}` : "Quiet all day"}</Guess>
-        : <span className="pulse-hint"><MiniDay bars={bars} now={now} is={words[now]} label={outlook(words, when.now - OPENS)} />{counted === undefined ? <Guess>{nowSay}</Guess> : nowSay}</span>
+        : <span className="ui-fold-hint"><MiniDay bars={bars} now={now} is={words[now]} label={outlook(words, when.now - OPENS)} />{counted === undefined ? <Guess>{nowSay}</Guess> : nowSay}</span>
     }>
       <VStack gap={3} paddingBlock={2}>
         <DayChart guess bars={bars.map((n, k) => ({ share: n / 9, level: words[k] }))} i={i} now={now} value={words[i]} text={words[i]} onPick={(slot) => busy.pick({ date, slot })} />

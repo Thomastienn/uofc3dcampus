@@ -1,4 +1,4 @@
-// A place's opening status and room capacity, a gym's times, and the Classroom Search Tool details grouped by topic.
+// What a room is and how many it fits, a gym's times, and the Classroom Search Tool details grouped by topic.
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack } from "@astryxdesign/core/HStack";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
@@ -12,12 +12,11 @@ import { holdsSay } from "../../map/places/places";
 import { bookedAt, examRoom, SEATING } from "../../recreation/exams";
 import { useRecreation } from "../../recreation/live";
 import { dropInPlace, dropIns } from "../../recreation/sessions";
-import { Fold } from "../../ui/card/Fold";
+import { Fact, Fold } from "../../ui/card/Fold";
 import type { RoomRef, Spot } from "../../ui/store";
 import { loadRoomFacts, roomFile } from "./facts";
 import { roomHint } from "./hints";
 import { routeClock } from "./hours/spotHours";
-import { PlaceHours } from "./PlaceHours";
 import { capacity, classroomRows, point, typeLabel, type RoomFacts as Facts } from "./roomFacts";
 
 void loadRoomFacts(); // with the app, not the first panel: facts coming in late would push its buttons from under a finger
@@ -35,34 +34,12 @@ const ICONS: [RegExp, LucideIcon][] = [
   [/music/i, Music], [/studio/i, Palette], [/lounge/i, Sofa], [/reading/i, BookOpen], [/workshop/i, Hammer], [/department/i, Briefcase],
 ];
 
-/** One fact: its icon and what matters. */
-const Fact = ({ icon: Icon, bold }: { icon: LucideIcon; bold: string }) => (
-  <HStack gap={2} vAlign="start">
-    <Icon size={18} aria-hidden className="ui-fact-icon" />
-    <Text weight="semibold" hasTabularNumbers>{bold}</Text>
-  </HStack>
-);
-
-/** All there is to know before picking a button: open or closed, what the room is, how many it fits. */
-export function PlaceFacts({ place }: { place: Spot }) {
-  const now = routeClock(), f = useFacts("kind" in place ? null : place), type = f && typeLabel(f), seats = f && capacity(f);
-  const holds = "kind" in place && place.holds && holdsSay(place.holds);
-  return <>
-    <PlaceHours place={place} at={now} />
-    {holds && (
-      <VStack gap={0}>
-        <Fact icon={Users} bold={holds.most} />
-        <Text hasTabularNumbers>{holds.each}</Text>
-        <Text type="supporting" color="secondary">{holds.from}</Text>
-      </VStack>
-    )}
-    {(type || seats) && (
-      <HStack gap={4} wrap="wrap">
-        {type && <Fact icon={ICONS.find(([re]) => re.test(type))?.[1] ?? LayoutGrid} bold={type} />}
-        {seats && <Fact icon={Users} bold={/class|lecture|theatre|seminar/i.test(type ?? "") ? `${seats} seats` : `Fits ${seats}`} />}
-      </HStack>
-    )}
-  </>;
+/** What a room is and how many it fits: the first line of its card's sections. */
+export function RoomLine({ place }: { place: Spot }) {
+  const f = useFacts("kind" in place ? null : place), type = f && typeLabel(f), seats = f && capacity(f), holds = "kind" in place && place.holds && holdsSay(place.holds);
+  if (holds) return <Fold value="holds" data-peek="open" icon={Users} title={holds.most}><VStack gap={1}><Text hasTabularNumbers>{holds.each}</Text><Text type="supporting" color="secondary">{holds.from}</Text></VStack></Fold>;
+  if (!type) return seats ? <Fact data-peek="open" icon={Users} title={`Fits ${seats}`} /> : null;
+  return <Fact data-peek="open" icon={ICONS.find(([re]) => re.test(type))?.[1] ?? LayoutGrid} title={type} hint={seats && (/class|lecture|theatre|seminar/i.test(type) ? `${seats} seats` : `Fits ${seats}`)} />;
 }
 
 /** A gym's, pool's or rink's drop-in times and exam bookings, as closed sections of its card. */

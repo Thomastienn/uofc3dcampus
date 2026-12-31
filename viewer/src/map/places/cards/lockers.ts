@@ -15,7 +15,7 @@ let loading: Promise<Lockers> | undefined;
 /** data/lockers.json, fetched once; rejects without it. */
 export const loadLockers = () => (loading ??= fetch("/lockers.json").then((r) => r.json() as Promise<Lockers>).catch((e) => { loading = undefined; throw e; }));
 
-/** A size the bank has: "665 small lockers", "210 lockers for sculpture", "56 lockers, assorted sizes"; doors: how many stand over each other, to draw them. */
+/** A size the bank has: "665 small lockers", "210 lockers for sculpture", "56 lockers, assorted sizes"; doors: how many stand over each other. */
 export const holds = (bank: Bank) => bank.rows.map((r) => {
   const [size, more] = r.size?.split(", ") ?? [], sorts = size === "assorted";
   return { say: [[r.count, !sorts && size, r.count === 1 ? "locker" : "lockers", r.for && `for ${r.for}`].filter(Boolean).join(" "), sorts && "assorted sizes", more].filter(Boolean).join(", "),
@@ -29,9 +29,15 @@ const dollars = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 /** What a locker of that size costs: "$20 Spring/Summer · $40 Fall/Winter". */
 export const price = (size: "large" | "small", terms: LockerTerm[]) => terms.map((t) => `${dollars(t[size])} ${t.name}`).join(" · ");
 
-/** The next day renting opens, from `today` ("2026-12-30") on: "Spring/Summer renting opens Thu, Apr 1". */
-export function opensNext(terms: LockerTerm[], today: string): string {
+/** From the cheapest to the dearest of these sizes: "$20 to $40". */
+export const priceRange = (sizes: ("large" | "small")[], terms: LockerTerm[]) => {
+  const all = sizes.flatMap((s) => terms.map((t) => t[s]));
+  return [...new Set([Math.min(...all), Math.max(...all)])].map(dollars).join(" to ");
+};
+
+/** The next term to rent for, from `today` ("2026-12-30") on, and the day renting opens: "Spring/Summer", "Thu, Apr 1". */
+export function opensNext(terms: LockerTerm[], today: string): [term: string, day: string] {
   const year = +today.slice(0, 4);
   const [day, name] = terms.map((t) => [`${t.opens < today.slice(5) ? year + 1 : year}-${t.opens}`, t.name]).sort()[0];
-  return `${name} renting opens ${day === today ? "today" : dayText(day)}`;
+  return [name, day === today ? "today" : dayText(day)];
 }

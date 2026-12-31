@@ -1,4 +1,4 @@
-// The last line of a card: closed, one quiet word; open, each source behind the card with its date and whether it
+// The last line of a card: closed, how many sources and how many of them are guesses; open, each source behind the card with its date and whether it
 // states a fact, only hints at it, we guessed from it, or it does not say (sources.ts).
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Link } from "@astryxdesign/core/Link";
@@ -11,8 +11,9 @@ const KIND = { fact: "Fact", signal: "Signal", guess: "Guess", unknown: "Unknown
 
 export function Sources({ list }: { list: FactSource[] }) {
   if (!list.length) return null;
+  const guesses = list.filter((s) => s.kind === "guess").length;
   return (
-    <Collapsible defaultIsOpen={false} trigger={<Text type="supporting">Sources</Text>}>
+    <Collapsible defaultIsOpen={false} trigger={<Text type="supporting" hasTabularNumbers>{`${list.length} ${list.length === 1 ? "source" : "sources"}${guesses ? `, ${guesses} ${guesses === 1 ? "is a guess" : "are guesses"}` : ""}`}</Text>}>
       <VStack gap={3} paddingBlock={2}>
         {list.map((s, i) => (
           <VStack key={i} gap={0}>

@@ -2,7 +2,7 @@
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Ellipsis, MapPin, StickyNote } from "lucide-react";
+import { MapPin, StickyNote } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { Taps } from "../ui/card/Taps";
@@ -40,7 +40,7 @@ export function NotesPanel({ allFound, onClose }: { allFound: boolean; onClose: 
           })}
         </List>
       )}
-      <VStack data-peek={listed?.length ? undefined : "open"}><Taps of={[[MapPin, "Any place"], [Ellipsis, "More"], [StickyNote, "Leave a note"]]} /></VStack>
+      <VStack data-peek={listed?.length ? undefined : "open"}><Taps of={[[MapPin, "Any place"], [StickyNote, "Notes"]]} /></VStack>
     </VStack>
   );
 }

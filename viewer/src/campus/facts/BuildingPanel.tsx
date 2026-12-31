@@ -6,7 +6,7 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, Building2, DoorOpen, Info, LampDesk, MapPin, Navigation, Printer, SquareParking, StickyNote } from "lucide-react";
+import { Accessibility, Building2, DoorOpen, Info, LampDesk, MapPin, Navigation, Printer, SquareParking } from "lucide-react";
 import { useMemo } from "react";
 import { ClassesHere, useClasses } from "../../courses/ClassesHere";
 import type { CourseRef } from "../../courses/courses";
@@ -19,9 +19,8 @@ import { unitAt } from "../../libraryhours/state";
 import { MAIN } from "../sites";
 import { AwardList } from "../../findings/AwardList";
 import { FindingGroups } from "../../findings/FindingGroups";
-import { foundSources } from "../../findings/found";
+import { foundSources, groupsOf } from "../../findings/found";
 import { inHand, useFound } from "../../findings/useFound";
-import { notes } from "../../notes/live";
 import { NotesFold, useAsked } from "../../notes/NotesFold";
 import { ActionRow } from "../../ui/card/ActionRow";
 import { Fold } from "../../ui/card/Fold";
@@ -35,7 +34,9 @@ import { firstOf, fit } from "./hints";
 import { stateAt } from "./hours/closed";
 import { openSay } from "./hours/dining";
 import { routeClock } from "./hours/spotHours";
+import { MORE } from "./OsmDetails";
 import { buildingAbout, buildingAccess, osmRow, type OsmFact } from "./osmFacts";
+import { lower } from "./roomFacts";
 import { GUESSED_RAMPS, GUESSED_STAIRS, hoursRow } from "./placeSources";
 import { useGuessedRamps } from "./guessedRamps";
 import { Sources } from "./Sources";
@@ -109,7 +110,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
   const { osm } = ui.get(), access = buildingAccess(osm, b.id), own = osm?.buildings[b.id], mapped = buildingAbout(own?.tags);
   // on a day it is closed, past weeks say nothing of now
   const kept = useUsual(b.id === "TFDL"), usually = state.state === "closed" ? null : kept;
-  const found = useFound(b.id), ramps = useGuessedRamps((selected ? [selected] : b.floors).map((x) => x.id));
+  const found = useFound(b.id), groups = groupsOf(inHand(found), b.id), ramps = useGuessedRamps((selected ? [selected] : b.floors).map((x) => x.id));
   // credits: the places come in after the building, each file with its own
   const mappedInside = useMemo(() => new Map(f?.inside?.map((u) => [u, actions.search(u, true).filter(isSpot).find((s) => buildingOf(s) === b.id && spotName(s) === u)])), [b.id, f, ui.get().credits]);
   const sources = [
@@ -127,10 +128,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
   return (
     <VStack gap={3}>
       <VStack gap={3} data-peek={f?.hours?.length ? true : "open"}>
-        <Header title={b.name} sub={sub} share={`?${share}`} back={onReturn} onClose={() => actions.selectBuilding(null)} more={[
-          { label: "Print directions", icon: Printer, onClick: onSheet },
-          { label: "Leave a note", icon: StickyNote, onClick: () => notes.show(b) },
-        ]} />
+        <Header title={b.name} sub={sub} share={`?${share}`} back={onReturn} onClose={() => actions.selectBuilding(null)} more={[{ label: "Print directions", icon: Printer, onClick: onSheet }]} />
         <ActionRow actions={[
           onDirections && { label: "Directions", icon: Navigation, onClick: onDirections },
           explore && { label: "Go inside", hint: selected ? `Walk floor ${selected.level} in 3D` : "Walk inside in 3D", icon: DoorOpen, onClick: () => actions.setExplore(true) },
@@ -165,18 +163,18 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
           </Fold>
         )}
         {!asked && <NotesFold of={b} />}
-        {(about || !!sources.length || found === "failed") && (
-          <Fold value="more" icon={Info} title="More about this building">
+        {(about || found === "failed" || !!groups.length) && (
+          <Fold value="more" icon={Info} title={MORE} hint={fit(MORE, [...(f?.address ? ["address"] : []), ...(f?.completion ? ["dates"] : []), ...(f?.architect?.length ? ["architect"] : []), ...groups.map((g) => lower(g.title))])}>
             <VStack gap={3}>
               {about && <About f={f} mapped={mapped} />}
               <CollapsibleGroup hasDividers density={density}>
                 <FindingGroups found={found} place={b.id} />
                 <AwardList found={inHand(found) ?? null} building />
-                <Sources list={sources} />
               </CollapsibleGroup>
             </VStack>
           </Fold>
         )}
+        <Sources list={sources} />
       </CollapsibleGroup>
     </VStack>
   );

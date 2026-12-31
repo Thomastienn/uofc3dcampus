@@ -8,8 +8,8 @@ import { shownOn, type Latest, type Note, type Page } from "./text.ts";
 const KEY = "campusfinder.notes";
 /** One of the user's own. id: takes it back. held: the check kept it from others. */
 export interface Mine extends Note { id: string; held: boolean }
-/** latest: each place's, null until they are in, the newest first. pages: what the cards opened so far have fetched, by place; null: it did not load. read: the place whose notes were asked for, new at each ask, and whether to write one. */
-interface State { latest: Latest[] | null; pages: Record<string, Page | null>; mine: Mine[]; failed: boolean; read: { place: string | null; write: boolean } | null }
+/** latest: each place's, null until they are in, the newest first. pages: what the cards opened so far have fetched, by place; null: it did not load. read: the place whose card was opened to read its notes, so they are open on it. */
+interface State { latest: Latest[] | null; pages: Record<string, Page | null>; mine: Mine[]; failed: boolean; read: string | null }
 const readMine = (): Mine[] => { try { const m = JSON.parse(recall(KEY) ?? "[]"); return Array.isArray(m) ? m : []; } catch { return []; } };
 let state: State = { latest: null, pages: {}, mine: readMine(), failed: false, read: null };
 const subs = new Set<() => void>();
@@ -78,15 +78,13 @@ export const notes = {
     set(without(n));
     return true;
   },
-  /** Opens the notes of the place whose card is up, to write one. */
-  show: (w: Where) => set({ read: { place: keyOf(w), write: true } }),
   /** Opens a place's card at its notes. */
   open(w: Where) {
-    set({ read: { place: keyOf(w), write: false } });
+    set({ read: keyOf(w) });
     if (isSpot(w)) actions.pickRoom(w);
     else actions.selectBuilding(w.id);
   },
   /** Its card closed: opened by its name again, the notes are folded. */
-  closed: (place: string) => state.read?.place === place && set({ read: null }),
+  closed: (place: string) => state.read === place && set({ read: null }),
   newId: secret,
 };

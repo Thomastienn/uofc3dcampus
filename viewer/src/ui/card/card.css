@@ -26,6 +26,28 @@
 .ui-fold-line {
   row-gap: 0;
 }
+/* a small chart beside the answer's words */
+.ui-fold-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.ui-fold-sub {
+  padding-inline-start: 2rem; /* under the title, past the icon */
+}
+/* a Fact's line, as high as the Folds it stands among (their CollapsibleGroup's density) and divided from them alike */
+.ui-fact {
+  padding-block: var(--spacing-2);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+.ui-fact:first-child {
+  border-block-start: 0;
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .ui-fact {
+    padding-block: var(--spacing-3);
+  }
+}
 .overlay .ui-actions {
   gap: 0;
   align-items: flex-start;
@@ -70,6 +92,13 @@
 .ui-action[data-main] .ui-action-icon {
   background: var(--color-accent);
   color: var(--color-on-accent);
+}
+/* its disc and its words in line with the icons and words of the lines under it */
+.ui-status-line[data-tone="success"] .ui-disc,
+.ui-status-line[data-tone="neutral"] .ui-disc {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-inline: -0.25rem;
 }
 /* open or closed (Status): the word in its colour; closed and closing soon also fill the line, not the week under it.
    On the fill, which is the disc's own tint, the disc is card-coloured and the word takes the icon's darker red */

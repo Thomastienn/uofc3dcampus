@@ -131,14 +131,9 @@
   border: 0;
 }
 /* the day in a closed section's line (BusyFold.tsx MiniDay): grey, and the hour it is now lit, its whole column too, as a quiet one is only a line */
-.pulse-hint,
 .pulse-mini,
 .pulse-mini i {
   display: inline-flex;
-}
-.pulse-hint {
-  align-items: center;
-  gap: var(--spacing-2);
 }
 .pulse-mini {
   gap: 2px;
