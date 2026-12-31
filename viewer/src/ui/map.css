@@ -147,12 +147,12 @@ body:has(.drop-preview) .labels .tag[data-id] {
 .ui-recent {
   padding-inline: var(--spacing-3);
 }
-/* a filter that reads as one while off too */
+/* a filter that reads as one while off too; the muted colour is a dark desktop card's own */
 .overlay .ui-filter {
   border-radius: var(--radius-full);
 }
 .overlay .ui-filter:not([aria-pressed="true"]) {
-  background-color: var(--color-background-muted);
+  background-color: var(--color-neutral);
 }
 .overlay .ui-filter[aria-pressed="true"] {
   background-color: var(--color-background-green);
