@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Section, SubjectFile, Term } from "../courses.ts";
 import { classesIcs, icsEvents } from "./ics.ts";
-import { between, dayOf, join, placed, placeSay, readMine, rowsOf, update, whenSay, without, type Row } from "./mine.ts";
+import { between, dayOf, join, placed, placeSay, readMine, rowsOf, update, weekWith, whenSay, without, type Row } from "./mine.ts";
 import { asksMine, fileSay, readPaste, readSchedule, subjectsIn, type Place } from "./paste.ts";
 
 const section = (subject: string, number: string, classNbr: string, name: string, component: string, days: string, start: string, end: string): Section => ({
@@ -73,7 +73,7 @@ test("the portal's calendar file: titles only, each class by the course, term an
 
 test("a file read again: a course it no longer has is said, not removed; so is a class we do not have", () => {
   const before = read(LIST).found, file = (...uids: string[]) => readSchedule(calendar(...uids.map((u) => event("20270111", `UID:${u}@intrasee.studentSelfService`, "SUMMARY:Honours Thesis"))), KNOWN, IDS, FILES, TERMS, PLACES);
-  assert.equal(fileSay(file("10000112271102-1"), before), "Saved before but not in this file: CHEM 201. If you dropped it, remove it below.");
+  assert.equal(fileSay(file("10000112271102-1"), before), "Saved before but not in this file: CHEM 201. If you dropped it, remove it under All classes.");
   assert.equal(fileSay(file("10000112271101-1", "10000212271101-1", "10099912271101-1"), before), "Not in the public schedule, so not added: Honours Thesis.");
   assert.deepEqual(file("exam-1").missed, ["Honours Thesis"], "a portal event of a form not seen yet");
   assert.equal(fileSay(file("10000112271101-1"), []), "");
@@ -168,6 +168,15 @@ test("the day shown is today until its last class ends, then the next with one, 
   assert.deepEqual(at("2027-01-11", 18 * 60), ["2027-01-13", "ACCT 12:30, CHEM 14:00", 0]);
   assert.deepEqual(at("2027-02-12", 15 * 60), ["2027-02-22", monday, 0]);
   assert.equal(at("2027-04-14", 0), null);
+});
+
+test("a week as a timetable: from Monday, the weekend only with a class, days off named, classes at once side by side", () => {
+  const week = (day: string, list = rows) => weekWith(day, list, DATES).map((d) => `${d.date.slice(5)} ${d.off || d.blocks.map((b) => `${b.x.m.subject} ${b.x.start} ${b.lane + 1}/${b.of}`).join(", ")}`);
+  assert.deepEqual(week("2027-01-15"), ["01-11 ACCT 12:30 1/1, CHEM 14:00 1/1, CHEM 15:00 1/1", "01-12 ", "01-13 ACCT 12:30 1/1, CHEM 14:00 1/1", "01-14 ", "01-15 ACCT 09:00 1/1, CHEM 14:00 1/1"]);
+  assert.match(week("2027-02-15")[0], /^02-15 .*Family Day/);
+  const other = (nbr: string, days: string, start: string, end: string): Row => ({ m: { ...rows[0].m, nbr }, s: section("ACCT", "217", nbr, "09", "LEC", days, start, end) });
+  assert.deepEqual(week("2027-01-16", [other("1", "Sa", "09:00", "12:00"), other("2", "Sa", "10:00", "11:00"), other("3", "Sa", "11:00", "12:30"), other("4", "Sa", "12:30", "13:00")]).at(-1),
+    "01-16 ACCT 09:00 1/2, ACCT 10:00 2/2, ACCT 11:00 2/2, ACCT 12:30 1/1", "a free place is taken again, and a class after them has the whole width");
 });
 
 test("the time to walk is between two known buildings that differ", () => {

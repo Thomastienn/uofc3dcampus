@@ -28,6 +28,7 @@
 }
 .overlay .ui-actions {
   gap: 0;
+  align-items: flex-start;
 }
 /* the whole column takes the tap: its circle, its word and the room beside them */
 .overlay .ui-action {
@@ -38,10 +39,17 @@
   padding: var(--spacing-1) 0;
   background: none;
   font-size: var(--font-size-sm);
+  line-height: 1.25;
 }
 .ui-action > span:has(.ui-action-icon) {
   flex-direction: column;
   gap: var(--spacing-1);
+  min-width: 0;
+}
+/* the word takes a second line where four share a narrow phone or the type is large */
+.ui-action span:has(> .ui-action-icon) + span {
+  max-width: 100%;
+  white-space: normal;
 }
 /* Astryx keeps an icon's slot at the icon's size: here it holds the circle */
 .ui-action span:has(> .ui-action-icon) {

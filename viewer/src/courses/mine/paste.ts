@@ -153,5 +153,5 @@ export function readSchedule(text: string, known: Parameters<typeof coursesIn>[1
 export function fileSay({ found, out, missed }: Read, before: Mine[]): string {
   const code = (m: Mine) => `${m.subject} ${m.number}`, terms = new Set(found.map((m) => m.term)), has = new Set(found.map(code));
   const left = [...new Set(before.filter((m) => terms.has(m.term) && !has.has(code(m)) && !out.includes(keyOf(m.term, m.nbr))).map(code))];
-  return [missed.length && `Not in the public schedule, so not added: ${missed.join(", ")}.`, left.length && `Saved before but not in this file: ${left.join(", ")}. If you dropped ${left.length > 1 ? "them, remove them" : "it, remove it"} below.`].filter(Boolean).join(" ");
+  return [missed.length && `Not in the public schedule, so not added: ${missed.join(", ")}.`, left.length && `Saved before but not in this file: ${left.join(", ")}. If you dropped ${left.length > 1 ? "them, remove them" : "it, remove it"} under All classes.`].filter(Boolean).join(" ");
 }

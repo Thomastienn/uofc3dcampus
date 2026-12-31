@@ -2,12 +2,14 @@
 // read in the browser (ics.ts, paste.ts); the file or text itself goes nowhere and is dropped once read.
 import { Button } from "@astryxdesign/core/Button";
 import { FileInput } from "@astryxdesign/core/FileInput";
-import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
+import { CalendarArrowDown, ExternalLink, Keyboard, LogIn } from "lucide-react";
 import { useState } from "react";
+import { Disc } from "../../ui/card/Disc";
+import { Fold } from "../../ui/card/Fold";
 import { size } from "../../ui/Header";
 import { ui } from "../../ui/store";
 import { loadCourses, loadIds, loadSubject } from "../courses";
@@ -43,20 +45,19 @@ export function AddClasses({ today, onAdded }: { today: string; onAdded: (say: s
   }
   const status = (of: "file" | "text") => (say?.of === of ? { type: "warning" as const, message: say.message } : undefined);
   return (
-    <VStack gap={4}>
-      <List listStyle="decimal" density="compact">
-        <ListItem label={<Text>Sign in to <Link href="https://my.ucalgary.ca/" isExternalLink>My UCalgary</Link>.</Text>} />
-        <ListItem label={<Text>On its Home page, pick your term, then under Enrolled Courses click <Text weight="semibold">Download Calendar</Text>.</Text>} />
-        <ListItem label={<Text>Choose the downloaded file here.</Text>} />
+    <VStack gap={3}>
+      <List density="compact">
+        <ListItem label="Sign in to My UCalgary" startContent={<Disc icon={LogIn} hue="blue" />} endContent={<ExternalLink size={16} aria-hidden />} href="https://my.ucalgary.ca/" target="_blank" rel="noopener noreferrer" />
+        <ListItem label="Click Download Calendar" startContent={<Disc icon={CalendarArrowDown} hue="blue" />} description={<Text type="supporting" color="secondary">On Home, pick your term. It is under Enrolled Courses.</Text>} />
       </List>
       <FileInput mode="dropzone" width="100%" label="Calendar file" isLabelHidden placeholder="Choose calendar file" maxSize={1_000_000} value={null} isLoading={busy} status={status("file")} statusVariant="detached"
         onChange={(f) => { if (f instanceof File) void f.text().then((t) => take(t, "file")); }} />
-      <VStack gap={2}>
-        <TextArea size={size} width="100%" rows={2} label="No file? Type your classes, or paste that page" placeholder="CPSC 217 L01, CPSC 217 T03" value={text} onChange={setText} hasSpellCheck={false} status={status("text")}
+      <Fold defaultIsOpen={false} icon={Keyboard} title="No file?" hint="Type or paste them"><VStack gap={2} paddingBlock={2}>
+        <TextArea size={size} width="100%" rows={2} label="Your classes, or that page copied and pasted" placeholder="CPSC 217 L01, CPSC 217 T03" value={text} onChange={setText} hasSpellCheck={false} status={status("text")}
           onPaste={(e) => { if (text) return; const t = e.clipboardData.getData("text"); e.preventDefault(), setText(t), void take(t, "text"); }} />
         {text.trim() && <Button size={size} width="100%" label="Add these classes" isDisabled={busy} onClick={() => void take(text, "text")} />}
-      </VStack>
-      <Text type="supporting" color="secondary">Read on this device and never sent. Your classes and rooms are kept here only. Your name and student number are not kept.</Text>
+      </VStack></Fold>
+      <Text type="supporting" color="secondary">Never sent. Your name and student number are not kept.</Text>
     </VStack>
   );
 }
