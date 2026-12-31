@@ -66,7 +66,7 @@ void main() {
   vec3 plain = mix(vec3(0.34, 0.43, 0.48), vec3(0.62, 0.68, 0.76), smoothstep(0.65, 0.4, snowLine)) * tintH * (1.0 - 0.45 * stars);
   c = mix(c, plain, 0.8 * smoothstep(60.0, 15.0, lift) * smoothstep(0.75, 0.25, be.y)); // from higher up the map's land ends under it, and it would be a stripe in the sky
   // both are painted for an eye on campus ground. From lift m up the Rockies dip atan(lift / D) lower; downtown, 6 km off, would
-  // sink under the map's land plane, which hides most of it even from 60 m, so it fades out instead by 200 m, before it floats
+  // sink under the map's land plane, which hides most of it even from 60 m, so it fades out instead by 120 m, before it floats
   vec2 rb = be + vec2(0.0, degrees(atan(lift / ${ROCKIES_M.toFixed(1)})));
   vec2 ru = (rb - vec2(${ROCKIES.b0}.0, ${ROCKIES.e0})) / vec2(${ROCKIES.b1 - ROCKIES.b0}.0, ${ROCKIES.e1 - ROCKIES.e0});
   if (ru == clamp(ru, 0.0, 1.0)) {
@@ -80,7 +80,7 @@ void main() {
     // a few lit windows at night, ~0.1 x 0.05 degree cells
     vec2 w = floor(be / vec2(0.09, 0.05));
     o += stars * step(0.85, hash13(vec3(w, 3.0))) * hash13(vec3(w, 9.0)) * vec3(0.3, 0.22, 0.1);
-    c = mix(c, o, h.a * smoothstep(200.0, 80.0, lift));
+    c = mix(c, o, h.a * smoothstep(120.0, 50.0, lift));
   }
   c *= mix(pow(cfAir, vec3(2.2)), vec3(1.0), smoothstep(0.0, 5.0, be.y));
   gl_FragColor = vec4(c, 1.0);
