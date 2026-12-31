@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isOn, monthDay, nextOf, spans, type Window } from "./year.ts";
+import { isOn, monthDay, spans, type Window } from "./year.ts";
 
 const NOW = "2026-12-30", twelfths = (ws: Window[], today = NOW) => spans(ws, today).map(({ start, end }) => [start * 12, end * 12].map((x) => Math.round(x * 100) / 100));
 
@@ -28,9 +28,7 @@ test("a window is on between its days, over New Year too, and never where its st
   assert.equal(isOn({ from: "12-30", to: "12-30" }, NOW), true);
 });
 
-test("the next window is the one on now, else the soonest to come", () => {
-  const next = (...ws: Window[]) => nextOf(ws.map((window) => ({ window })), NOW)?.window;
-  assert.deepEqual(next({ from: "10-01", to: "10-31" }, { from: "02-01", to: "02-28" }), { from: "02-01", to: "02-28" });
-  assert.deepEqual(next({ from: "01-05", to: "01-10" }, { from: "07-01", to: "01-15" }), { from: "07-01", to: "01-15" });
-  assert.equal(next(), undefined);
+test("a window that ended this month is only where it comes again", () => {
+  assert.deepEqual(twelfths([{ from: "10-01", to: "12-01" }]), [[10, 12]]);
+  assert.deepEqual(twelfths([{ from: "10-01", to: "12-01" }], "2026-12-01").length, 2);
 });

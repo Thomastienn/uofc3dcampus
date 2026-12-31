@@ -20,7 +20,8 @@ export const spans = (windows: Window[], today: string): { start: number; end: n
   if (!from) return [{ start, end: last + DAY, point: true }];
   if (start <= last) return [{ start, end: last + DAY }];
   // no day left out: the whole line, uncut
-  return start - last < DAY * 1.5 ? [{ start: 0, end: 1 }] : [{ start: 0, end: last + DAY }, { start, end: 1 }];
+  if (start - last < DAY * 1.5) return [{ start: 0, end: 1 }];
+  return isOn({ from, to }, today) ? [{ start: 0, end: last + DAY }, { start, end: 1 }] : [{ start, end: 1 }]; // it ended this month: only where it comes again
 });
 
 /** Whether a day lies in a window whose start is known. */
@@ -28,8 +29,3 @@ export const isOn = ({ from, to }: Window, today: string) => {
   const day = today.slice(5);
   return !!from && (from <= to ? from <= day && day <= to : from <= day || day <= to);
 };
-/** The one a window that is on belongs to, else the one whose window comes next. */
-export function nextOf<T extends { window: Window }>(all: T[], today: string): T | undefined {
-  const day = today.slice(5), wait = ({ window: w }: T) => (isOn(w, today) ? "" : ((d) => (d < day ? `1${d}` : `0${d}`))(w.from ?? w.to));
-  return [...all].sort((a, b) => wait(a).localeCompare(wait(b)))[0];
-}
