@@ -19,6 +19,7 @@ import json
 import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -91,7 +92,7 @@ def award(i, name, value, page):
     link = re.search(r'href="([^"]+)"', how)
     a = {"id": i, "name": name, "value": value, "count": text(block("award-number")),
          "about": [t for t in map(text, re.findall(r"<(?:li|p)[^>]*>(.*?)</(?:li|p)>", block("award-description"), re.S)) if t],
-         "donor": text(block("donor")), "story": text(block("preamble")), "apply": text(how), "applyUrl": html.unescape(link[1]) if link else None, "closes": closes(text(how)),
+         "donor": text(block("donor")), "story": text(block("preamble")), "apply": text(how), "applyUrl": urllib.parse.urljoin(SITE, html.unescape(link[1])) if link else None, "closes": closes(text(how)),
          **{FIELDS[k]: v if k.startswith("internal") else several(v) for k, v in said.items() if FIELDS[k]}}
     return {k: v for k, v in a.items() if v or k in ("name", "value")}
 
