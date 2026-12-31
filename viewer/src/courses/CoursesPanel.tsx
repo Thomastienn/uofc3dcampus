@@ -29,12 +29,15 @@ export function CoursesPanel({ at, onAt, onCourse, onPrograms, onClose }: { at: 
   // the tiles stand for the subjects on the first page, under the same shortcuts; a faculty's page is its subjects alone
   const listed = isFirst ? { ...found, hits: [] } : open ? { hits: found.hits.filter((h) => open.includes(h.subject)) } : found;
   useLayoutEffect(() => { if (ix) scroller(body.current)?.scrollTo(0, at.top ?? 0); }, [ix, q, at.faculty]);
-  const here = () => ({ ...at, top: scroller(body.current)?.scrollTop }), subjects = ix ? open ?? Object.keys(ix.subjects) : [];
+  const here = () => ({ ...at, top: scroller(body.current)?.scrollTop }), hits = q.trim() ? found.hits : [];
+  // what the list below holds. A course beside its subject's row is one of those the row counts
+  const subjects = hits.length ? [...new Set(hits.map((h) => h.subject))] : ix ? open ?? Object.keys(ix.subjects) : [];
+  const n = hits.length ? hits.reduce((n, h) => n + ("count" in h ? h.count : hits.some((x) => "count" in x && x.subject === h.subject) ? 0 : 1), 0) : subjects.flatMap((s) => ix!.subjects[s]).length;
   const title = open ? [...FACULTIES, OTHER].find((f) => f.code === at.faculty)?.label ?? "All subjects" : "Courses";
   return (
     <VStack gap={4} ref={body}>
       <VStack gap={3} data-peek={pass ? "open" : true}>
-        <Header title={title} sub={ix ? `${subjects.flatMap((s) => ix.subjects[s]).length.toLocaleString("en-CA")}${open ? " courses" : ""} in ${subjects.length} ${subjects.length === 1 ? "subject" : "subjects"}` : ix === null ? "Could not load the courses. Check your connection." : "Loading…"}
+        <Header title={title} sub={ix ? `${n.toLocaleString("en-CA")}${open ? " courses" : ""} in ${subjects.length === 1 ? ix.names[subjects[0]] : `${subjects.length} subjects`}` : ix === null ? "Could not load the courses. Check your connection." : "Loading…"}
           share={cardQuery({ card: "list", id: "courses", q: at.q.trim(), kind: open && at.faculty })} back={open || at.back ? () => onAt(at.back ?? { q: "" }) : undefined} onClose={onClose} />
         {!open && <TextInput size={size} width="100%" label="Search the courses" isLabelHidden type="search" startIcon="search" hasClear placeholder="Subject, title or CPSC 219" value={at.q} onChange={(v) => onAt({ q: v })} />}
       </VStack>

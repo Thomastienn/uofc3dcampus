@@ -15,8 +15,8 @@ import { loadStaff, personId, type Person } from "../staff/staff.ts";
 import { ui } from "../ui/store.ts";
 import type { CardLink, ListName } from "./cardLink.ts";
 
-/** A list as App holds it. programs' from: the courses it was opened in. award: the one open in the awards. */
-export type Listing = { kind: DateKind | null } | { club: string; kind?: string } | { programs: Browse; from?: CoursesAt } | { awards: string; picked?: Picked; award?: Award } | { courses: CoursesAt } | { staff: StaffAt } | { book: string } | { events: EventsAt } | "mine" | "work" | "notices" | "notes";
+/** A list as App holds it. programs' from: the courses it was opened in. award: the one open in the awards. mine: the class picked in My classes, "" for the next one. work: the co-op program open, "" for none. */
+export type Listing = { kind: DateKind | null } | { club: string; kind?: string } | { programs: Browse; from?: CoursesAt } | { awards: string; picked?: Picked; award?: Award } | { courses: CoursesAt } | { staff: StaffAt } | { book: string } | { events: EventsAt } | { mine: string } | { work: string } | "notices" | "notes";
 /** What a card says of a link that opens nothing. */
 export interface Miss { title: string; sub: string }
 /** One of these. */
@@ -38,7 +38,7 @@ const LISTED: Record<ListName, (q: string, kind?: string) => Opened> = {
   // "SC,minor": a faculty's code or "all", a kind, or both
   programs: (q, kind = "") => ({ list: { programs: { q, faculty: kind.match(/^(?:[A-Z]+|all)\b/)?.[0], kind: PROGRAMS.find((k) => kind.split(",").includes(k.id))?.id ?? null } } }),
   staff: (q, kind) => ({ list: { staff: { q, letter: kind?.match(/^[a-z]$/)?.[0] } } }),
-  work: () => ({ list: "work" }),
+  work: () => ({ list: { work: "" } }),
 };
 
 /** What link l opens, or the miss to say; null when its file did not load. The buildings are in by then: an event's place is read from them. */

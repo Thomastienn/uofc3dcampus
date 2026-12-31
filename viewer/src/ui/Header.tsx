@@ -46,7 +46,7 @@ export function Header({ title, sub, onClose, back, share, action, more = [] }: 
       {back && <IconButton size={size} label="Back" icon={<ArrowLeft size={18} />} variant="ghost" onClick={back} />}
       <StackItem size="fill">
         <VStack gap={0.5}>
-          <Heading level={2}>{title}</Heading>
+          <Heading level={2} tabIndex={-1}>{title}</Heading>
           {(sub || said) && <Text color="secondary" role={said ? "status" : undefined}>{said || sub}</Text>}
         </VStack>
       </StackItem>

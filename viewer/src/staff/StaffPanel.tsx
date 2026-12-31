@@ -22,8 +22,8 @@ const Row = ({ icon: Icon, children }: { icon: typeof Mail; children: React.Reac
   <HStack gap={2} vAlign="center"><Icon size={16} aria-hidden className="ui-fact-icon" /><VStack gap={0}>{children}</VStack></HStack>
 );
 
-/** teaches: opened from a course they teach, so also for a title that does not say so ("Department Head"). */
-export function StaffPanel({ person: p, teaches, onClose }: { person: Person; teaches: boolean; onClose: () => void }) {
+/** teaches: opened from a course they teach, so also for a title that does not say so ("Department Head"). onBack: to that course, or the list they were opened from. */
+export function StaffPanel({ person: p, teaches, onBack, onClose }: { person: Person; teaches: boolean; onBack?: () => void; onClose: () => void }) {
   useLooked(personCard(p));
   const [file, setFile] = useState<StaffFile | null>(null);
   useEffect(() => void loadStaff().then(setFile), []);
@@ -37,7 +37,7 @@ export function StaffPanel({ person: p, teaches, onClose }: { person: Person; te
     <VStack gap={4}>
       <VStack gap={3} data-peek="open">
         <VStack gap={0}>
-          <Header title={p.name} sub={job.title} share={cardQuery({ card: "person", id: personId(p) })} onClose={onClose} />
+          <Header title={p.name} sub={job.title} share={cardQuery({ card: "person", id: personId(p) })} back={onBack} onClose={onClose} />
           {job.unit && <Text color="secondary">{job.unit}</Text>}
         </VStack>
         <ActionRow actions={[

@@ -4,6 +4,7 @@
 // the sources. Directions go to a study session's room only: no source says which room a class is in (courses.ts).
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
+import { List, ListItem } from "@astryxdesign/core/List";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
@@ -16,6 +17,7 @@ import type { AcademicDates } from "../campus/facts/hours/academic";
 import { campusIso } from "../campus/facts/hours/hours";
 import { Sources } from "../campus/facts/Sources";
 import { isOld, LIMIT, readOn, type FactSource } from "../campus/facts/sources";
+import { leftText, nearText } from "../dates/list";
 import { sceneDate } from "../life/clock";
 import { FindingGroups } from "../findings/FindingGroups";
 import { foundSources } from "../findings/found";
@@ -27,7 +29,7 @@ import { Header, size } from "../ui/Header";
 import { courseCard, useLooked } from "../ui/search/recent/cards";
 import type { Person } from "../staff/staff";
 import { ui } from "../ui/store";
-import { instructors, loadCourses, loadSubject, openTerms, seasons, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
+import { day, instructors, loadCourses, loadSubject, openTerms, seasons, type CourseIndex, type CourseRef, type Section, type SubjectFile, type Term } from "./courses";
 import { deadlineSay } from "./deadlines";
 import { LeadsTo } from "./LeadsTo";
 import { CourseOutlines, outlineSources, useGrading } from "./outline/CourseOutlines";
@@ -64,10 +66,12 @@ function likely(g: Place) {
 const NEEDS = /^(Pre|Coreq)/;
 const density = size === "lg" ? "spacious" : "balanced";
 
-/** onOpen: another course, or this one in another term; onPerson: a teacher's staff card, over this one. */
-export function CoursePanel({ course, onClose, onOpen: open, onPerson }: { course: CourseRef; onClose: () => void; onOpen: (c: CourseRef) => void; onPerson: (p: Person) => void }) {
+/** onBack: to the card or list it was opened from; onOpen: another course, or this one in another term; onPerson: a teacher's staff card, over this one. */
+export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }: { course: CourseRef; onBack?: () => void; onClose: () => void; onOpen: (c: CourseRef) => void; onPerson: (p: Person) => void }) {
   useLooked(courseCard(course));
-  const { subject, number, title, term: termId } = course, onOpen = (c: CourseRef) => open({ ...c, term: termId });
+  const { subject, number, title, term: termId, from } = course;
+  // one opened from the course it came from is the way back to it
+  const onOpen = (c: CourseRef) => open(from && c.subject === from.subject && c.number === from.number ? from : { ...c, term: termId, from: course });
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
   const [ix, setIx] = useState<CourseIndex | null>(null);
@@ -122,7 +126,7 @@ export function CoursePanel({ course, onClose, onOpen: open, onPerson }: { cours
   );
   return (
     <VStack gap={4}>
-      <VStack gap={0} data-peek><Header title={code} sub={title} share={cardQuery({ card: "course", id: code })} onClose={onClose} /></VStack>
+      <VStack gap={0} data-peek><Header title={code} sub={title} share={cardQuery({ card: "course", id: code })} back={onBack} onClose={onClose} /></VStack>
       {file === undefined ? <Spinner size="sm" />
         : !c ? <Text color="secondary">This course could not be loaded. Check your connection, then open it again.</Text>
         : (
@@ -154,7 +158,18 @@ export function CoursePanel({ course, onClose, onOpen: open, onPerson }: { cours
                   <VStack gap={3} paddingBlock={2}>{needs.map((r) => requirement(r, needs.length > 1))}</VStack>
                 </Fold>
               )}
-              {deadline && <Fold value="deadline" icon={CalendarClock} title="Next deadline" hint={deadline.when}><VStack paddingBlock={2}><Text>{deadline.what}</Text></VStack></Fold>}
+              {deadline && <Fold value="deadline" icon={CalendarClock} title="Next deadline" hint={deadline.hint}>
+                <VStack gap={2} paddingBlock={2}>
+                  <List density="balanced" edge="flush">
+                    {deadline.days.map(({ date, texts }, i) => {
+                      const [month, n] = day(date).split(" "), near = i ? nearText(date, today) : leftText({ from: date }, today);
+                      return <ListItem key={date} align="start" startContent={<VStack gap={0} hAlign="center" width={36}><Text weight="semibold" hasTabularNumbers>{n}</Text><Text type="supporting">{month}</Text></VStack>}
+                        label={<VStack gap={0}>{texts.map((t) => <Text key={t}>{t}</Text>)}{near && <Text type="supporting">{near}</Text>}</VStack>} />;
+                    })}
+                  </List>
+                  {deadline.some && <Text type="supporting">These are for regular term sections.</Text>}
+                </VStack>
+              </Fold>}
               {/* keyed by term too: which section's outline is picked is that term's */}
               <CourseOutlines key={`outlines ${term?.id}`} outlines={file!.outlines?.[number]} file={grading} subject={subject} number={number} term={term?.name} />
               {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}

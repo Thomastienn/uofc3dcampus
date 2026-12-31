@@ -40,8 +40,8 @@ export interface Outlines { term: string; links: { sections: string | null; url:
  *  ties: the other weeks as likely as the guess. */
 export type Usual = Record<string, Record<string, { guess: string; pct: number; terms: string[]; ties?: number }>>;
 
-/** term: the one picked on its card. */
-export interface CourseRef { subject: string; number: string; title: string; term?: string }
+/** term: the one picked on its card. from: the course whose card it was opened on. */
+export interface CourseRef { subject: string; number: string; title: string; term?: string; from?: CourseRef }
 /** A course search lists, or a subject with how many courses it has. said: the word of its description it was found by. */
 export type CourseHit = (CourseRef & { said?: string }) | { subject: string; name: string; count: number };
 /** data/course_topics.json: the courses with classes ("CPSC 217") by each word that only their descriptions have ("python"). */
@@ -97,11 +97,25 @@ export const WEEK = ["Mo", "Tu", "We", "Th", "Fr"];
 export const weekOf = (list: Section[]) => [...WEEK, ...["Sa", "Su"].filter((d) => list.some((s) => s.meetings.some((m) => m.days?.includes(d))))];
 /** "Mon Wed 12:30–13:45". */
 export const when = (m: Meeting) => (m.days && m.start ? `${weekdays(m.days)} ${m.start}–${m.end}` : "Time to be announced");
-/** What a section's times leave out: its dates when it does not run the whole term, and where it is when not on main campus. */
+/** Whether one of a section's times leaves out more than two weeks between its first and last, as a lab every other week does. Up to two are the reading week and a week off. */
+export function skipsWeeks({ meetings }: Pick<Section, "meetings">): boolean {
+  const on = new Map<string, Set<number>>();
+  for (const { days, start, from, to } of meetings) {
+    if (!days || !start || !from || !to) continue;
+    for (const d of days.match(/../g)!) {
+      const at = Date.parse(from) / 864e5, met = on.get(d + start) ?? new Set();
+      for (let x = at + ((DAY_NO[d] - new Date(from).getUTCDay() + 7) % 7); x <= Date.parse(to) / 864e5; x += 7) met.add(x);
+      on.set(d + start, met);
+    }
+  }
+  return [...on.values()].some((met) => (Math.max(...met) - Math.min(...met)) / 7 + 1 - met.size > 2);
+}
+/** What a section's times leave out: its dates when it does not run the whole term, that it skips weeks, and where it is when not on main campus. */
 export function aside(s: Section): string {
   const dates = s.meetings.flatMap((m) => (m.from && m.to ? [m.from, m.to] : [])).sort();
   return [
     s.session !== "Regular" && dates.length && `${day(dates[0])} to ${day(dates.at(-1)!)}`,
+    skipsWeeks(s) && "Not every week",
     s.location !== MAIN && s.location,
   ].filter(Boolean).join(" · ");
 }

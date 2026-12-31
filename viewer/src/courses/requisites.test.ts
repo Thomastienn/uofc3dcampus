@@ -93,6 +93,11 @@ test("a closed requirement says what it asks for, and never less than all of it"
   assert.equal(says("Admission to the Honours program and Computer Science 319."), "CPSC 319 and more");
   assert.equal(says("Admission to the Schulich School and fourth-year standing in it, or in another."), undefined);
   assert.equal(says("Consent of the Faculty of Arts and Sciences and completion of 30 units."), undefined);
+  const math = "Mathematics 30-1, 212 or Mathematics 2 (offered by Continuing Education)", chem = "Chemistry 30 or 212 (or Continuing Education - Chemistry 2)";
+  assert.equal(says(`${math}.`), "Grade 12 math or equal");
+  assert.equal(says(`${chem} and one of ${math}.`), "Grade 12 courses or equal");
+  for (const more of ["admission to the Schulich School of Engineering", "Computer Science 319 or 331"]) assert.equal(says(`${math} and ${more}.`), undefined, more);
+  assert.equal(says(`A grade of 80 per cent or higher in ${chem}.`), undefined);
 });
 
 test("clauses combine as all, one, or as written", () => {

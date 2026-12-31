@@ -22,11 +22,11 @@ export const asksMine = (q: string) => /\b(?:my|import|add)\s+(?:\w+\s+)?(?:clas
 const COURSE = /\b([A-Z]{3,4})[ \t\xa0-]*(\d{3}(?:\.\d{2})?[A-Z]?)\b/gi;
 interface Named { subject: string; number: string; from: number; to: number }
 
-/** Every course named in the text that the university has, in order. known: the index's subjects. */
-export const coursesIn = (text: string, known: Record<string, [number: string, ...unknown[]][]>): Named[] =>
+/** Every course named in the text, in order, a mistyped number too: it is said as missed, and its section is not taken for the course before it. known: the index's subjects. */
+export const coursesIn = (text: string, known: Record<string, unknown>): Named[] =>
   [...text.matchAll(COURSE)].flatMap((m) => {
-    const subject = m[1].toUpperCase(), number = m[2].toUpperCase();
-    return Object.hasOwn(known, subject) && known[subject].some(([n]) => n === number) ? [{ subject, number, from: m.index, to: m.index + m[0].length }] : [];
+    const subject = m[1].toUpperCase();
+    return Object.hasOwn(known, subject) ? [{ subject, number: m[2].toUpperCase(), from: m.index, to: m.index + m[0].length }] : [];
   });
 
 /** A section's name in the schedule ("01", "B05", "T12") from each way it is written: "L01", "LEC 1", "01-LEC", and "- 01" or "01" right after the course. */

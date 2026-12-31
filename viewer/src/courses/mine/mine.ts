@@ -4,6 +4,7 @@ import { academicDay, offSay, type AcademicDates } from "../../campus/facts/hour
 import { recall, remember } from "../../ui/settings/labels.ts";
 import { DAY_NO, mins, plusDays, type Section, type SubjectFile, type Term } from "../courses.ts";
 import { dayName, meeting } from "../pulse/pulse.ts";
+import { odds, type Place as Guessed } from "../where.ts";
 import { keyOf, type Meets, type Mine, type Place, type Read } from "./paste.ts";
 
 export const MINE_KEY = "campusfinder.classes";
@@ -56,6 +57,10 @@ export function placed({ at, room, by }: Mine, date: string, start: string): Pla
 }
 /** "ST 139", "ST", or the place as written where our map does not have it. */
 export const placeSay = ({ at, room }: Place) => [at, room].filter(Boolean).join(" ");
+/** The buildings to pick a class's from, those of our best guess first and marked so. */
+export const choices = (buildings: { id: string; name: string }[], best?: Guessed) =>
+  [...buildings.filter((b) => best?.in.includes(b.id)), ...buildings.filter((b) => !best?.in.includes(b.id))]
+    .map((b) => ({ value: b.id, label: `${b.id} · ${b.name}`, ...(best?.in.includes(b.id) && { description: `Our guess${best.in.length > 1 ? `, ${best.in.join(" or ")}` : ""}, ${odds(best)} likely` }) }));
 /** One meeting on a day, its class with the place it has then. */
 export interface Slot extends Row { start: string; end: string }
 

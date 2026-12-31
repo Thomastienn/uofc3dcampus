@@ -19,7 +19,7 @@ import { fileSay, readSchedule, subjectsIn } from "./paste";
 
 const NONE = "No class found. Type each course with its section, such as CPSC 217 L01.";
 const NONE_FILE = "No class of this term or the next found in that file. Pick the right term on that page and download it again, or type your classes below.";
-const missedSay = (missed: string[]) => `No section found for ${missed.join(", ")}. Type ${missed.length > 1 ? "each" : "it"} with its section, such as CPSC 217 L01.`;
+const missedSay = (missed: string[]) => `No class found for ${missed.join(", ")}. Check ${missed.length > 1 ? "each" : "its"} code and section, such as CPSC 217 L01.`;
 
 /** onAdded: some were found; what to say of those that were not, else "". */
 export function AddClasses({ today, onAdded }: { today: string; onAdded: (say: string) => void }) {

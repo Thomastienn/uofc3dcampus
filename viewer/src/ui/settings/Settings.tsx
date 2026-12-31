@@ -31,6 +31,7 @@ import { OfflineDev, OfflineSettings } from "../../offline/OfflineUI";
 import { OsmSwitch } from "../../osm/OsmSwitch";
 import { ReachKey } from "../../route/reach/ReachPanel";
 import { AllSwitch, Details, enabled, IconRow, KindSwitches, Pick, Toggle } from "./rows";
+import { withScenery } from "./scenery";
 
 /** Layer switches with what each shows. */
 const LAYERS: [Layer, string][] = [["ground", "Roads, paths, grass and water"]];
@@ -139,8 +140,8 @@ function Screen({ s, isOpen, onClose, narrow }: { s: UIState; isOpen: boolean; o
         <KindSwitches names={PLAIN_MODELS} value={s.models} set={actions.setModels} />
       </Details>
       <Divider />
-      <Details title="Scenery" icon={Trees} hint={noScenery ? "Off, in Graphics" : modelsOn(SCENERY_MODELS)}>
-        {noScenery ? <Text>Turn on Scenery in Graphics to pick what it shows.</Text> : <>
+      <Details title="Scenery" icon={Trees} hint={noScenery ? "Off" : modelsOn(SCENERY_MODELS)}>
+        {noScenery ? <Toggle label="Show scenery" description="Then pick what it shows." value={false} onChange={() => actions.setGraphics(withScenery(s.graphics, true))} isDisabled={s.switching !== null} /> : <>
           <KindSwitches names={SCENERY_MODELS} value={s.models} set={actions.setModels}
             why={(k) => (k === "surroundings" && s.graphics.detail !== "high" ? "Needs High model detail (Graphics tab)." : undefined)} />
           <Text type="supporting" color="secondary">Trees, parked cars and traffic are in Graphics.</Text>

@@ -62,11 +62,11 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
   const title = (x: Section) => ix?.subjects[x.subject]?.find(([num]) => num === x.number)?.[1] ?? "";
   return (
     <VStack gap={5}>
-      <Header title={!peak ? `No classes ${isToday ? "today" : "that day"}` : isToday && (!time || s === now) ? outlook(slots.map((x) => level(x.students, top)), half - OPENS) : s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
+      <Header title={!peak ? `No classes ${isToday ? "today" : "that day"}` : isToday && (!time || s === now) ? outlook(slots.map((x) => level(x.students, top)), half - OPENS) : level(peak, top) === "Quiet" ? "Quiet all day" : s.students === peak ? `Busiest at ${clock(s.slot)}` : `${is} at ${clock(s.slot)}`}
         sub={`${why.split(", ")[0] || "Whole campus"} · ${dayName(date)}`} share={cardQuery({ card: "list", id: "busy", kind: timeText(time) })} onClose={onClose} />
       <VStack gap={3} data-peek="open">
         <DayChart bars={slots.map((x) => ({ share: x.students / (top || 1), level: level(x.students, top) }))} i={i} now={now ? slots.indexOf(now) : -1}
-          value={`${n(s.students)} students`} text={`${n(s.students)} students, ${is}`} onPick={(slot) => busy.pick({ date, slot })} />
+          value={`${n(s.students)} students${isToday && !now && !time && peak ? ` at ${clock(s.slot)}` : ""}`} text={`${n(s.students)} students, ${is}`} onPick={(slot) => busy.pick({ date, slot })} />
         <HStack gap={2} vAlign="center" wrap="wrap">
           <Guess icon={Gauge} what="Quiet, steady and busy are our estimate" why="The student numbers are from the class search. Where quiet ends and busy starts is ours. On the map, each building and hall is guessed against its own busiest time.">
             <span className="pulse-keys" style={COLORS}>{LEVELS.map((x) => <span key={x}><i className="pulse-key" data-level={x} /><Text type="supporting">{x}</Text></span>)}</span>

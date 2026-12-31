@@ -32,7 +32,7 @@ export function useCourses(q: string, alone: boolean, wording: Wording | null): 
   return pass ? { ...NONE, first: true, pass, loaded } : { ...found, loaded };
 }
 
-/** Above the courses that do without something, what the list is. together: with another list, so its own count is not theirs. */
+/** Above the courses that do without something, what the list is. together: with another list or over one subject's courses, so its own count is not theirs. */
 function Without({ list, together }: { list: Only; together?: boolean }) {
   const [ix, setIx] = useState<CourseIndex | null>(null), { icon, name, courses, note } = LISTS[list];
   useEffect(() => void loadCourses().then(setIx), []);
@@ -51,7 +51,7 @@ export function CourseHits({ q, hits, more, subjects, all, only, pass, onSearch,
   const asked = (only ?? []).map((k) => LISTS[k].ask);
   return (
     <>
-      {only?.map((k) => (all || k === "noFinal") && <Without key={k} list={k} together={only.length > 1} />)}
+      {only?.map((k) => (all || k === "noFinal") && <Without key={k} list={k} together={only.length > 1 || !all} />)}
       {all && !only && <CourseShortcuts onSearch={onSearch} onPrograms={onPrograms} />}
       {pass && <PassHits pass={pass} onCourse={onCourse} />}
       {hits.map((h, i) => "count" in h && peek ? (

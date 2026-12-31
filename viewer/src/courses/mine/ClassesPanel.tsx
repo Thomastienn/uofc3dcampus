@@ -7,8 +7,8 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CalendarHeart, CalendarPlus, Clock, GraduationCap, MapPin, Navigation, Trash2 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { CalendarHeart, CalendarPlus, Clock, GraduationCap, MapPin, Navigation, Trash2, Undo2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Sources } from "../../campus/facts/Sources";
 import { readOn } from "../../campus/facts/sources";
 import { locate } from "../../events/locate";
@@ -18,12 +18,13 @@ import { Guess } from "../../ui/card/Guess";
 import { Status } from "../../ui/card/Status";
 import { Header, size } from "../../ui/Header";
 import { actions, ui, type Building, type Spot } from "../../ui/store";
-import { instructors, MAIN, when, type CourseRef } from "../courses";
+import { instructors, MAIN, skipsWeeks, when, type CourseRef } from "../courses";
 import { dayName } from "../pulse/pulse";
 import { guessOf, odds, whereSource, type Where } from "../where";
 import { AddClasses } from "./AddClasses";
 import { classesIcs, nameOf, REMIND } from "./ics";
-import { join, mine, placeSay, weekWith, whenSay, without, type Row, type Slot } from "./mine";
+import { choices, join, mine, placeSay, weekWith, whenSay, without, type Row, type Slot } from "./mine";
+import type { Mine } from "./paste";
 import { useMine } from "./useMine";
 import { useWalks } from "./useWalks";
 import { idOf, Week } from "./Week";
@@ -48,9 +49,9 @@ function inBlock({ m, s }: Slot, where: Where | null) {
 }
 
 /** The building of a class, picked by hand: only where nothing said its room, so a pick replaces none. */
-const Pick = ({ r: { m, s } }: { r: Row }) => (
+const Pick = ({ r: { m, s }, where }: { r: Row; where: Where | null }) => (
   <Selector size={size} width="100%" label={`Building of ${nameOf({ m, s })}`} isLabelHidden hasSearch placeholder="Pick its building" value={m.at}
-    options={ui.get().buildings.map((b) => ({ value: b.id, label: `${b.id} · ${b.name}` }))} onChange={(at) => mine.set(join(mine.get(), [{ term: m.term, subject: m.subject, number: m.number, nbr: m.nbr, at }]))} />
+    options={choices(ui.get().buildings, guessOf(where, s)?.at[0]).map(({ description, ...b }) => ({ ...b, description: description && <span className="ui-guess">{description}</span> }))} onChange={(at) => mine.set(join(mine.get(), [{ term: m.term, subject: m.subject, number: m.number, nbr: m.nbr, at }]))} />
 );
 
 function save(ics: string) {
@@ -59,17 +60,26 @@ function save(ics: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-/** allFound: search has every room, so where one is can be told. onDirections: none while a route is on. */
-export function ClassesPanel({ allFound, onClose, onCourse, onDirections }: { allFound: boolean; onClose: () => void; onCourse: (c: CourseRef) => void; onDirections?: (to: Spot | Building) => void }) {
-  const { list, file, rows, gone, today, min, day } = useMine(), [adding, setAdding] = useState(false), [note, setNote] = useState(""), [picked, setPicked] = useState<string>(), top = useRef<HTMLDivElement>(null);
+/** allFound: search has every room, so where one is can be told. picked: the class tapped in the week (idOf), "" for the next; the caller keeps it, for Back. onDirections: none while a route is on. */
+export function ClassesPanel({ allFound, picked, onPick, onClose, onCourse, onDirections }: { allFound: boolean; picked: string; onPick: (id: string) => void; onClose: () => void; onCourse: (c: CourseRef) => void; onDirections?: (to: Spot | Building) => void }) {
+  const { list, file, rows, gone, today, min, day } = useMine(), [adding, setAdding] = useState(false), [note, setNote] = useState(""), [removed, setRemoved] = useState<Mine[]>([]), top = useRef<HTMLDivElement>(null);
   const where = file?.where ?? null, term = file?.terms.find((t) => t.id === rows[0]?.m.term), days = day ? weekWith(day.date, rows, file!.dates) : [], walks = useWalks(days);
   const next = day && { date: day.date, x: day.list[day.next] }, shown = days.flatMap(({ date, blocks }) => blocks.map(({ x }) => ({ date, x }))).find(({ date, x }) => idOf(date, x) === picked) ?? next;
   const x = shown?.x, id = shown && idOf(shown.date, shown.x), isNext = !!next && id === idOf(next.date, next.x), walk = id ? walks.get(id) : undefined;
   const at = x?.m.at, room = x?.m.room, to = useMemo(() => (at ? locate({ kind: "building", b: at, rooms: room ? [room] : [] }) : null), [at, room, allFound]);
-  const add = <AddClasses today={today} onAdded={(say) => (setNote(say), setAdding(false))} />;
+  const undo = useRef<HTMLButtonElement>(null);
+  useEffect(() => undo.current?.focus(), [removed]); // the Remove all button that had the focus is gone
+  const add = <AddClasses today={today} onAdded={(say) => (setNote(say), setAdding(false), setRemoved([]))} />;
   const calendar = () => (setNote(`Open my-classes.ics to add them to your calendar, with a reminder ${REMIND} minutes before each class. Google Calendar may use its own reminder time instead.`), save(classesIcs(rows, file!.dates, (p) => ({ name: [placeSay(p), building(p.at)?.name, "University of Calgary"].filter(Boolean).join(", "), ...(p.at && { url: `${location.origin}/?${new URLSearchParams({ place: placeSay(p) })}` }) }), today)));
   const head = <Header title="My classes" sub="Saved on this device only" onClose={onClose} />;
-  if (!list.length) return <VStack gap={4} data-peek="open">{head}{add}</VStack>;
+  if (!list.length) return (
+    <VStack gap={4} data-peek="open">
+      {head}
+      {removed.length > 0 && <HStack gap={2} vAlign="center" justify="between"><Text role="status">{`${removed.length} ${removed.length > 1 ? "classes" : "class"} removed`}</Text>
+        <Button size={size} label="Undo" icon={<Undo2 size={18} />} ref={undo} onClick={() => (mine.set(removed), setRemoved([]))} /></HStack>}
+      {add}
+    </VStack>
+  );
   return (
     <VStack gap={4}>
       <VStack gap={4} data-peek="open" ref={top}>
@@ -84,7 +94,7 @@ export function ClassesPanel({ allFound, onClose, onCourse, onDirections }: { al
           </>} /></VStack>
           : <Text>{file ? "No more classes this term." : file === null ? "Could not load the schedule. Check your connection." : "Loading…"}</Text>}
         {to?.noRoom && <Text color="secondary">{`Room ${to.noRoom} is not on our plans, so directions go to the building.`}</Text>}
-        {x && !x.m.at && !x.m.room && !x.m.by && x.s.location === MAIN && <Pick r={x} />}
+        {x && !x.m.at && !x.m.room && !x.m.by && x.s.location === MAIN && <Pick r={x} where={where} />}
         {rows.length > 0 && <ActionRow actions={[
           to && onDirections && { label: "Directions", icon: Navigation, hint: `Directions to ${placeSay(x!.m)}`, onClick: () => onDirections(to.to) },
           to && { label: "Show on map", icon: MapPin, onClick: () => ("floors" in to.to ? actions.selectBuilding(to.to.id) : actions.pickRoom(to.to)) },
@@ -93,7 +103,7 @@ export function ClassesPanel({ allFound, onClose, onCourse, onDirections }: { al
         ]} />}
       </VStack>
       {days.length > 0 && <Week days={days} today={today} min={min} picked={id ?? undefined} rushed={new Set([...walks].flatMap(([k, w]) => (w.late ? k : [])))} place={(x) => inBlock(x, where)}
-        onPick={(id) => { setPicked(id); top.current?.scrollIntoView({ block: "nearest" }); }} />}
+        onPick={(id) => { onPick(id); top.current?.scrollIntoView({ block: "nearest" }); }} />}
       <Fold defaultIsOpen={false} icon={CalendarHeart} title="All classes" hint={gone.length ? `${list.length}, ${gone.length} not in the schedule` : list.length}><VStack gap={3} paddingBlock={2}>
         {[...rows, ...gone.map((m) => ({ m, s: null }))].map(({ m, s }) => {
           const name = s ? `${nameOf({ m, s })} ${s.section}` : `${m.subject} ${m.number}`, places = m.by ? [...new Map(m.by.map((b) => [placeSay(b), { ...m, at: b.at, room: b.room }])).values()] : [m];
@@ -102,16 +112,16 @@ export function ClassesPanel({ allFound, onClose, onCourse, onDirections }: { al
               <HStack gap={2} vAlign="center">
                 <StackItem size="fill"><VStack gap={0}><Text weight="semibold">{name}</Text>
                   {s && <Text>{s.title as string}</Text>}
-                  <Text color="secondary" hasTabularNumbers>{s ? [...new Set(s.meetings.map(when))].join(", ") : "Not in the university's schedule now"}</Text>
+                  <Text color="secondary" hasTabularNumbers>{s ? [[...new Set(s.meetings.map(when))].join(", "), skipsWeeks(s) && "not every week"].filter(Boolean).join(" · ") : "Not in the university's schedule now"}</Text>
                   {s && (m.room || m.by || s.location !== MAIN) && places.map((p) => <At key={placeSay(p)} r={{ m: p, s }} where={where} />)}
                   {s && instructors(s).length > 0 && <Text color="secondary">{instructors(s).join(", ")}</Text>}</VStack></StackItem>
                 <IconButton size={size} variant="ghost" label={`Remove ${name}`} icon={<Trash2 size={18} />} onClick={() => mine.set(without(mine.get(), m))} />
               </HStack>
-              {s?.location === MAIN && !m.room && !m.by && <Pick r={{ m, s }} />}
+              {s?.location === MAIN && !m.room && !m.by && <Pick r={{ m, s }} where={where} />}
             </VStack>
           );
         })}
-        {adding ? add : <HStack gap={2}><Button size={size} label="Add classes" onClick={() => setAdding(true)} /><Button size={size} variant="ghost" label="Remove all" onClick={() => mine.set([])} /></HStack>}
+        {adding ? add : <HStack gap={2}><Button size={size} label="Add classes" onClick={() => setAdding(true)} /><Button size={size} variant="ghost" label="Remove all" onClick={() => (setRemoved(list), mine.set([]))} /></HStack>}
       </VStack></Fold>
       {term && <Sources list={[
         { what: "Days and times", kind: "fact", source: "University of Calgary Class Schedule (public class search)", url: "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes", date: readOn(term.fetched), note: "A time can change after we read it. Your rooms and buildings are from what you added." },

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Section, SubjectFile, Term } from "../courses.ts";
 import { classesIcs, icsEvents } from "./ics.ts";
-import { between, dayOf, join, placed, placeSay, readMine, rowsOf, update, walkSay, weekWith, whenSay, without, type Row } from "./mine.ts";
+import { between, choices, dayOf, join, placed, placeSay, readMine, rowsOf, update, walkSay, weekWith, whenSay, without, type Row } from "./mine.ts";
 import { asksMine, fileSay, readPaste, readSchedule, subjectsIn, type Place } from "./paste.ts";
 
 const section = (subject: string, number: string, classNbr: string, name: string, component: string, days: string, start: string, end: string): Section => ({
@@ -134,6 +134,12 @@ test("a dropped course is left out; one with no class found is said", () => {
   assert.deepEqual(read("ACCT 217 and ACCT 301 L01, XYZZ 200"), { found: [], out: [], missed: ["ACCT 217", "ACCT 301"] });
 });
 
+test("a course number the university does not have is said, and its section is not the course's before it", () => {
+  const { found, missed } = read("ACCT 217 L01, ACCT 999 L02");
+  assert.deepEqual([found.map((m) => m.nbr), missed], [["10890"], ["ACCT 999"]]);
+  assert.deepEqual(read("CHEM 999 L01").missed, ["CHEM 999"]);
+});
+
 test("with two terms open: a class number wins in either, then the term the page names, then the sooner", () => {
   const fall = [section("ACCT", "217", "70001", "01", "LEC", "TuTh", "08:00", "09:15")], both = { ACCT: { ...FILES.ACCT, sections: { 217: { 2267: fall, 2271: ACCT } } } as SubjectFile };
   const terms = [{ id: "2267", name: "Fall 2026", to: "2026-12-09", fetched: "" }, ...TERMS] as Term[], nbr = (t: string) => readPaste(t, KNOWN, both, terms, PLACES).found.map((m) => `${m.term} ${m.nbr}`);
@@ -201,6 +207,13 @@ test("saved classes: pasted again they keep a building set by hand, and a broken
   assert.deepEqual(without([a, b], a), [b]);
   assert.deepEqual(readMine(() => JSON.stringify([a, { term: 1 }, null])), [a]);
   assert.deepEqual([readMine(() => "{"), readMine(() => null), readMine(() => "{}")], [[], [], []]);
+});
+
+test("the buildings to pick from start with our guess, each once", () => {
+  const list = (best?: Parameters<typeof choices>[1]) => choices(PLACES, best).map((c) => `${c.value}${"description" in c ? ` (${c.description})` : ""}`);
+  assert.deepEqual(list({ in: ["EEEL"], pct: 90 }), ["EEEL (Our guess, 90% likely)", "SH", "ST", "MTH"]);
+  assert.deepEqual(list({ in: ["ST", "MTH"], pct: 0 }), ["ST (Our guess, ST or MTH, under 10% likely)", "MTH (Our guess, ST or MTH, under 10% likely)", "SH", "EEEL"]);
+  assert.deepEqual(list(), ["SH", "ST", "EEEL", "MTH"]);
 });
 
 test("the calendar file: weekly to the last day, days off left out, a reminder, the building only where known", () => {

@@ -119,7 +119,7 @@ export function setOut(bits: Bit[], join?: string): Part[] {
 }
 
 /** What a requirement asks for, in the few words that fit beside its title: the calendar's own where they do, else how many clauses are
- *  needed, "CPSC 231 or 3 others" for one that any of its courses meets, or its units; undefined where nothing short is true of it. */
+ *  needed, "CPSC 231 or 3 others" for one that any of its courses meets, its units, or "Grade 12 math or equal"; undefined where nothing short is true of it. */
 export function needsHint(title: string, text: string, self: string, ix: CourseIndex): string | undefined {
   const rows = clauses(text, self, ix), all = need(rows), codes: string[] = [];
   let subject = "", isWider = false; // it takes more than the courses named
@@ -132,6 +132,8 @@ export function needsHint(title: string, text: string, self: string, ix: CourseI
   const has = (re: RegExp) => re.test(own), others = new Set(codes).size - 1, units = /^\d+ units\b/.exec(own)?.[0], and = has(/\band\b|;/), one = rows.length === 1;
   // what else a list, a consent or an admission can ask for
   const besides = has(/\b(units|standing|minimum|must)\b/);
+  // the subject of each part that a Grade 12 course meets: Alberta numbers those 30
+  const school = own.split(/\band\b/).map((p) => /\b(Mathematics|Biology|Chemistry|Physics) 30\b/.exec(p)?.[1]);
   return [own,
     all && (all === "all" ? `${rows.length} needed` : `Any 1 of ${rows.length}`),
     // most courses are 3 units, so 3 units from a list is one of them
@@ -140,6 +142,8 @@ export function needsHint(title: string, text: string, self: string, ix: CourseI
     codes.length > 0 && and && !units && !has(/\b(or|either|one of)\b/i) && `${codes[0]} and more`,
     !codes.length && !besides && has(/^consent\b/i) && "Consent needed",
     !codes.length && !besides && has(/^admission\b(?!.*consent)/i) && "Admission needed",
+    // the other ways in stand in for it, as in "Mathematics 30-1, 212 or Mathematics 2"
+    one && !besides && !has(/\b(consent|admission|grade)\b/i) && school.every(Boolean) && `Grade 12 ${school[1] ? "courses" : school[0]!.toLowerCase().replace("mathematics", "math")} or equal`,
   ].find((s): s is string => !!s && fits(title, s));
 }
 

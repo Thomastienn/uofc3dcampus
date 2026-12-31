@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addLoad, aside, classesNow, instructors, openTerms, outlinesByTerm, rateUrl, seasons, seatsLeft, subjectPages, subjectsByFaculty, termOrder, termStart, weekOf, when, type CourseIndex, type Section } from "./courses.ts";
+import { addLoad, aside, classesNow, instructors, openTerms, outlinesByTerm, plusDays, rateUrl, seasons, seatsLeft, skipsWeeks, subjectPages, subjectsByFaculty, termOrder, termStart, weekOf, when, type CourseIndex, type Section } from "./courses.ts";
 
 test("a section's instructors are listed once each, without the search's commas and its 'To be Announced'", () => {
   const of = (names?: string[]) => instructors({ instructors: names } as Section);
@@ -39,8 +39,20 @@ test("section times, with dates off the regular session and the place off main c
   assert.equal(when({ time: "TBA" }), "Time to be announced");
   assert.equal(aside(s({ meetings: [{ days: "MoWe", start: "14:00", end: "14:50", from: "2027-01-11", to: "2027-04-13" }] })), "");
   const one = (d: string) => ({ days: "We", start: "14:00", end: "16:45", from: d, to: d });
-  assert.equal(aside(s({ session: "Part B", meetings: [one("2027-01-27"), one("2027-04-07")] })), "Jan 27 to Apr 7");
+  assert.equal(aside(s({ session: "Part B", meetings: [one("2027-01-27"), one("2027-02-03")] })), "Jan 27 to Feb 3");
   assert.equal(aside(s({ location: "Web Based Course", meetings: [{ time: "TBA" }] })), "Web Based Course");
+});
+
+test("a class that skips weeks says so, not one that only stops for the reading week", () => {
+  const weeks = (days: string, ...from: string[]) => ({ meetings: from.map((d) => ({ days, start: "12:00", end: "14:50", from: d, to: plusDays(d, 6) })) });
+  // CHEM 201 B01, every other week
+  assert.equal(skipsWeeks(weeks("Tu", "2027-01-11", "2027-01-25", "2027-02-08", "2027-03-01", "2027-03-15", "2027-03-29")), true);
+  const run = (from: string, to: string) => ({ days: "MoWe", start: "09:00", end: "09:50", from, to });
+  assert.equal(skipsWeeks({ meetings: [run("2027-01-11", "2027-02-13"), run("2027-02-21", "2027-04-13")] }), false);
+  assert.equal(skipsWeeks({ meetings: [run("2027-01-11", "2027-02-07"), run("2027-02-22", "2027-04-13")] }), false, "a studio's week off beside it");
+  assert.equal(skipsWeeks({ meetings: [{ ...run("2027-01-13", "2027-01-13"), days: "Mo" }, { time: "TBA" }] }), false, "no day of its own in it");
+  const s = { ...weeks("Tu", "2027-01-11", "2027-02-22"), session: "Regular", location: "Main UofC Campus" } as Section;
+  assert.equal(aside(s), "Not every week");
 });
 
 test("terms not over are shown, else the last", () => {

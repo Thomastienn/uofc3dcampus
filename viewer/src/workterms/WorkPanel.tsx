@@ -75,7 +75,8 @@ function ProgramRow({ p, file, today }: { p: WorkProgram; file: File; today: str
   return <Row title={p.name} icon={<Disc icon={icon} hue={hue} />} line={windows.length > 0 && <YearStrip windows={windows} today={today} hue={WORK.hue} isFirst={isFirst} />}><Program p={p} file={file} /></Row>;
 }
 
-export function WorkPanel({ onClose }: { onClose: () => void }) {
+/** open: the program left open, which the caller keeps, for Back from its office on the map. */
+export function WorkPanel({ open, onOpen, onClose }: { open: string; onOpen: (name: string) => void; onClose: () => void }) {
   const [file, setFile] = useState<File | null>(), today = campusIso(sceneDate(location.search)).slice(0, 10);
   useEffect(() => void loadWork().then(setFile), []);
   return (
@@ -84,7 +85,7 @@ export function WorkPanel({ onClose }: { onClose: () => void }) {
       {file && LEVELS.map((level, i) => (
         <VStack key={level} gap={2} data-peek={i ? undefined : "open"}>
           <Heading level={3}>{level}</Heading>
-          <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
+          <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"} value={open} onChange={(v) => onOpen(String(v))}>
             {file.programs.filter((p) => p.level === level).map((p) => <ProgramRow key={p.name} p={p} file={file} today={today} />)}
           </CollapsibleGroup>
         </VStack>

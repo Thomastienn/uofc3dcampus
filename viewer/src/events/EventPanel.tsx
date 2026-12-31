@@ -34,8 +34,8 @@ const Fact = ({ icon, say, children }: { icon: LucideIcon; say: string; children
   </HStack>
 );
 
-/** onDirections: none while a route is on, where Show on map offers routing there instead. onOpen: another of its dates. allFound: search has every room, so where it is can be told. */
-export function EventPanel({ event: e, allFound, onClose, onOpen, onDirections }: { event: Listed; allFound: boolean; onClose: () => void; onOpen: (e: Listed) => void; onDirections?: (to: Spot | Building) => void }) {
+/** onDirections: none while a route is on, where Show on map offers routing there instead. onOpen: another of its dates. onBack: to the list it was opened from. allFound: search has every room, so where it is can be told. */
+export function EventPanel({ event: e, allFound, onBack, onClose, onOpen, onDirections }: { event: Listed; allFound: boolean; onBack?: () => void; onClose: () => void; onOpen: (e: Listed) => void; onDirections?: (to: Spot | Building) => void }) {
   useLooked(eventCard(e));
   const at = useMemo(() => locate(e.where), [e, allFound]), feed = FEEDS.find((f) => f.id === e.feed)!, now = Date.now();
   const show = (to: Spot | Building) => ("floors" in to ? actions.selectBuilding(to.id) : actions.pickRoom(to));
@@ -44,7 +44,7 @@ export function EventPanel({ event: e, allFound, onClose, onOpen, onDirections }
   return (
     <VStack gap={4}>
       <VStack gap={4} data-peek="open">
-        <Header title={e.title} sub={e.host} share={cardQuery({ card: "event", id: e.title, at: e.start, by: e.host })} onClose={onClose} />
+        <Header title={e.title} sub={e.host} share={cardQuery({ card: "event", id: e.title, at: e.start, by: e.host })} back={onBack} onClose={onClose} />
         <VStack gap={3}>
           <Fact icon={Clock} say={timeText(e, now)}>
             {e.missing === "time" && <Text color="secondary">Check the times before you go.</Text>}
