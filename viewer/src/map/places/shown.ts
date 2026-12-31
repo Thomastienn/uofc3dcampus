@@ -30,8 +30,9 @@ export const isNamed = (i: number, n: number, places: number, m: number, up: num
 /** A chip's text: a room's name and its floor, a locker bank's building and floor, or a place's name, a club's short one: "Physics and Astronomy Students' Association (PASA)" is PASA. */
 export const chipText = (s: Spot) => ("kind" in s && s.kind === "locker" && s.floorId ? s.floorId.replace("/F", "/").split("/") : "kind" in s ? [(s.kind === "club" && /\(([A-Z]+)\)/.exec(s.name)?.[1]) || s.name] : [spotName(s), s.level]);
 
-/** A pin on screen: its spot, its chips' size (w across from the spot, h up from it), and whether they may show. */
-interface OnScreen { x: number; y: number; w: number; h: number; named: boolean }
+/** A pin on screen: its spot, its chips' size (w across from the spot, h up from it), and whether they may show. opens: several places the camera
+ *  is near: their names are the one way to pick them, so they show though the screen's edge cuts a long one. */
+interface OnScreen { x: number; y: number; w: number; h: number; named: boolean; opens?: boolean }
 /** How a pin shows: its names to one side of its disc, its disc alone, or counted in the disc of the pin with this index. */
 type Shows = "right" | "left" | "disc" | number;
 /** How each pin shows, in order (first = nearest to the user). The discs go first, so that no name covers one. */
@@ -48,13 +49,15 @@ export function declutter(ps: (OnScreen | null)[], width: number): Shows[] {
   for (const own of taken) {
     const p = ps[own.i]!;
     if (!p.named || counts.has(own.i)) continue;
-    for (const side of ["right", "left"] as const) {
-      const l = side === "right" ? p.x - half : p.x + half - p.w, box = { l, r: l + p.w, t: p.y + half - p.h, b: p.y + half };
-      if (box.l < 0 || box.r > width || taken.some((q) => q !== own && box.l < q.r && q.l < box.r && box.t < q.b && q.t < box.b)) continue;
-      Object.assign(own, box);
-      out[own.i] = side;
-      break;
-    }
+    const free = (["right", "left"] as const).map((side) => {
+      const l = side === "right" ? p.x - half : p.x + half - p.w;
+      return { side, box: { l, r: l + p.w, t: p.y + half - p.h, b: p.y + half } };
+    }).filter(({ box }) => !taken.some((q) => q !== own && box.l < q.r && q.l < box.r && box.t < q.b && q.t < box.b));
+    const cut = ({ l, r }: { l: number; r: number }) => Math.max(0, -l, r - width);
+    const best = free.find(({ box }) => !cut(box)) ?? (p.opens ? free.sort((a, b) => cut(a.box) - cut(b.box))[0] : undefined);
+    if (!best) continue;
+    Object.assign(own, best.box);
+    out[own.i] = best.side;
   }
   return out;
 }
@@ -105,7 +108,7 @@ export function shownPins(st: Stage, campus: CampusScene, look: (at: THREE.Vecto
     const shows = declutter(os.map(({ element, position, userData: { w, h, names } }, i) => {
       const m = cam.position.distanceTo(position);
       v.copy(position).project(cam);
-      return v.z > 1 || element.classList.contains("picked") ? null : { x: (v.x + 1) / 2 * width, y: (1 - v.y) / 2 * height, w, h, named: isNamed(i, os.length, names.length, m, h * across * m) };
+      return v.z > 1 || element.classList.contains("picked") ? null : { x: (v.x + 1) / 2 * width, y: (1 - v.y) / 2 * height, w, h, named: isNamed(i, os.length, names.length, m, h * across * m), opens: names.length > 1 && m <= CLOSE_M };
     }), width);
     const names: string[][] = os.map((o) => [...o.userData.names]);
     shows.forEach((s, i) => typeof s === "number" && names[s].push(...names[i]));
