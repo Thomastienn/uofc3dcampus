@@ -30,8 +30,9 @@ test("a place's line is where it is and its hours; closed goes before where, if 
 
 test("what a line leaves out of a place's sub, and what it keeps", () => {
   assert.equal(text(poi("microwave", "Microwave · MSC · floor and exact spot not known · 126 m", { within: "MSC" })), "MSC, floor not known");
-  assert.equal(text(poi("study", "Study spot · Chairs · 82 seats · TFDL floor 02, room 260")), "TFDL floor 02 · 82 seats");
-  assert.equal(text(poi("study", "Study spot · Chairs · 82 seats · TFDL floor 02, room 260"), { inside: true }), "Floor 02 · 82 seats");
+  assert.equal(text(poi("microwave", "Microwave · floor and exact spot not known")), "Microwave", "nothing says where: no \"floor not known\" alone");
+  assert.equal(text(poi("service", "Student service · Room AU-107, for residents · floor and exact spot not known")), "Room AU-107, for residents");
+  assert.equal(text(poi("outdoor", "Garden · Private")), "Garden, private");
   assert.equal(text(poi("service", "Post box · MSC floor 02")), "Post box · MSC floor 02");
   assert.equal(text(poi("water", "Drinking water · ICT floor 01 (floor not confirmed)", { placeId: undefined })), "ICT floor 01 (floor not confirmed)");
   assert.equal(text(poi("lot", "Parking · Hourly, Annual permit · 90 m", { placeId: undefined })), "Hourly, Annual permit");
@@ -40,6 +41,19 @@ test("what a line leaves out of a place's sub, and what it keeps", () => {
   assert.equal(text(poi("art", "Public art", { placeId: undefined }), { listed: true }), "");
   assert.equal(text({ b: "MS", bName: "Mathematical Sciences", f: "MS/F02", level: "02", room: "211", note: "Classroom · 50 seats · 275 m" }), "Classroom, 50 seats · Floor 02");
   assert.equal(text({ b: "MS", bName: "Mathematical Sciences", f: "MS/F02", level: "02", room: "211Y" }), "Mathematical Sciences · Floor 02");
+});
+
+test("rows of one name differ by their line: a study spot's room, a locker bank's sizes, where a help phone hangs", () => {
+  const hall = poi("study", "Study spot · Chairs · 82 seats · TFDL floor 02, room 260");
+  assert.equal(text(hall), "TFDL floor 02, room 260 · 82 seats");
+  assert.equal(text(hall, { inside: true }), "Floor 02, room 260 · 82 seats");
+  assert.equal(text(hall, { open: { state: "open", until: hour(7) }, at }), "TFDL floor 02, room 260 · until 20:00");
+  assert.equal(text(hall, { open: { state: "closed", until: hour(18) }, at }), "TFDL floor 02 · closed, opens Thu 07:00", "the room goes first where both do not fit");
+  assert.equal(text(poi("locker", "Lockers · 48 large, 895 small · ST floor 01")), "48 large, 895 small", "its name says the building and the floor");
+  const phone = (sub: string) => poi("emergency", `Help phone · ${sub}`, { placeId: undefined, spotId: "s" });
+  assert.equal(text(phone("AD floor 01 · Main floor, beside elevator · the pin is the middle of the building")), "Main floor, beside elevator");
+  assert.equal(text(phone("AD floor 01 · exact place not known")), "AD floor 01");
+  assert.equal(text(poi("door", "Automatic door · MSC · Inaccessible: a step", { placeId: undefined })), "Inaccessible: a step · MSC");
 });
 
 test("a kind the line leaves out is there for a screen reader", () => {

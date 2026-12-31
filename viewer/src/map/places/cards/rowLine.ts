@@ -25,18 +25,27 @@ const say = (...parts: (string | undefined)[]) => {
 const BY_ICON = new Set<string>([...Object.values(PLACE_LABELS), ...Object.values(POINT_LABELS), "Campus service", "Drinking water", "Elevator", "Parking", "Walking and running loop"]);
 /** The kind a row leaves to its icon, for who cannot see one. */
 export const iconSays = (r: Spot) => { const kind = "kind" in r && cutAway(r.sub).sub.split(" · ")[0]; return kind && BY_ICON.has(kind) ? kind : undefined; };
-/** what: what kind of thing, or who may use it, where that is said; where: its building and floor; seats: a study spot's; icon: a kind its icon says too. */
-function bits(r: Spot): { what?: string; where?: string; seats?: string; icon?: string } {
+/** what: what kind of thing, or who may use it, where that is said; where: its building and floor; room, seats: a study spot's, as many there share a
+ *  name; icon: a kind its icon says too. */
+function bits(r: Spot): { what?: string; where?: string; room?: string; seats?: string; icon?: string } {
   if (!("kind" in r)) {
     const note = cutAway(r.note ?? "").sub.split(" · ").slice(0, 2).join(", ");
     return { what: note || r.bName, where: unnamedSite(r.b, r.bName) ?? `Floor ${r.level}` };
   }
   const [kind, ...rest] = cutAway(r.sub).sub.split(" · "), icon = iconSays(r), type = icon ? undefined : kind;
-  if (!r.placeId && r.kind !== "water") return { what: type ?? rest[0], where: type ? rest[0] : rest[1], icon };
-  const floor = rest.find((p) => /^\S+ floor \S/.test(p))?.replace(/, room .+/, ""), lost = rest.some((p) => /floor.* not known$/.test(p));
-  const b = floor?.split(" ")[0] ?? r.within ?? rest.find((p) => /^[A-Z]{2,5}$/.test(p)), site = siteOf(b ?? null);
-  const where = b && site ? `${b}, ${site}` : floor ?? (lost ? [b, "floor not known"].filter(Boolean).join(", ") : b ?? rest[0]);
-  return { what: rest.find((p) => p === "Private" || p === "Permit only") ?? (r.kind === "study" ? undefined : type), where, seats: rest.find((p) => /^\d+ seats?$/.test(p)), icon };
+  // the name of these has the building already: how many there are, or where in it, as the source puts it ("Main floor, beside elevator")
+  if (r.kind === "locker") return { what: rest[0], icon };
+  if (r.kind === "emergency" && r.spotId) return { what: rest.find((p) => !/^[A-Z]{2,5}( floor \S+)?( room \S+)?$|^(the pin|exact|floor and exact) /.test(p)) ?? rest[0], icon };
+  if (!r.placeId && r.kind !== "water") {
+    const [what, where] = type ? [type, rest[0]] : rest;
+    return /inaccessible/i.test(where ?? "") ? { what: where, where: what, icon } : { what, where, icon };
+  }
+  const [floor, room] = rest.find((p) => /^\S+ floor \S/.test(p))?.split(/(?=, room )/) ?? [], lost = rest.some((p) => /floor.* not known$/.test(p));
+  const b = floor?.split(" ")[0] ?? r.within ?? rest.find((p) => /^[A-Z]{2,5}$/.test(p)), site = siteOf(b ?? null), access = rest.find((p) => p === "Private" || p === "Permit only");
+  // with no building known, the place's own words
+  const where = b && site ? `${b}, ${site}` : floor ?? (b ? (lost ? `${b}, floor not known` : b) : rest.find((p) => p !== access && !/not known$/.test(p)));
+  const what = access && type && !where ? `${type}, ${access.toLowerCase()}` : access ?? (r.kind === "study" ? undefined : type);
+  return { what, where, room: r.kind === "study" ? room : undefined, seats: rest.find((p) => /^\d+ seats?$/.test(p)), icon };
 }
 
 type Hours = Parameters<typeof openParts>[0];
@@ -53,12 +62,12 @@ export function hoursSay(open: Hours, at: Date): { say: string; tone?: "yellow" 
 /** A row's line, its hours apart for their colour: `sub`, then `hours`. inside: under its building's name, so that is not said again; listed: in a list of its
  *  kind, so that is not either; first: goes before all. Where both do not fit, what is not normal stays, else what it says of the place. */
 export function rowLine(r: Spot, { open, at, inside, listed, first }: { open?: Hours; at?: Date; inside?: boolean; listed?: boolean; first?: string } = {}): { sub: string; hours?: NonNullable<ReturnType<typeof hoursSay>> } {
-  const h = open && at && hoursSay(open, at), { what, where, seats, icon } = bits(r);
-  const own = inside ? where?.replace(/^[A-Z]{2,5}(,? |$)/, "") : where, lead = first ?? ((!isWashroom(r) && own) || what || ""); // of a washroom: whose it is
+  const h = open && at && hoursSay(open, at), { what, where, room = "", seats, icon } = bits(r);
+  const own = inside ? where?.replace(/^[A-Z]{2,5}(,? |$)/, "") : where, full = own && own + room, lead = first ?? ((!isWashroom(r) && own) || what || ""); // of a washroom: whose it is
   if (h) {
-    if (lead && `${lead} · ${h.say}`.length <= LINE) return { sub: upper(lead), hours: h };
+    for (const l of lead === own ? [full, own] : [lead]) if (l && `${l} · ${h.say}`.length <= LINE) return { sub: upper(l), hours: h };
     if (h.tone || !lead) return { sub: "", hours: { ...h, say: upper(h.say) } };
   }
   const club = "kind" in r && r.kind === "club"; // its room alone: its card says the rest
-  return { sub: first ? say(first, club ? undefined : own) : (inside ? say(own, seats ?? what) : say(what, own, seats)) || (listed ? "" : icon ?? "") };
+  return { sub: first ? say(first, club ? undefined : own) : (inside ? say(full, seats ?? what) : say(what, full, seats)) || (listed ? "" : icon ?? "") };
 }

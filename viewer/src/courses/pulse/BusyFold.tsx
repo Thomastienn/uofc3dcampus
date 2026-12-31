@@ -17,8 +17,8 @@ import { COLORS, DayChart, OtherDay, useMinute } from "./DayChart";
 import { busy, type Time } from "./live";
 import { clock, LEVELS, OPENS, outlook } from "./pulse";
 
-interface Here { file: Busy; dates: AcademicDates | null; when: When; next: Time | null; today: string; days: string[]; odds: string[] }
-/** The guess for building `id`; null while it loads, where too few classes meet to make one, and on a day the timetable says nothing of with no class day to come. */
+interface Here { id: string; file: Busy; dates: AcademicDates | null; when: When; next: Time | null; today: string; days: string[]; odds: string[] }
+/** The guess for building `id`; null while it loads, where too few people come to make one, and on a day the timetable says nothing of with no class day to come. */
 export function useBusy(id: string): Here | null {
   const [data, setData] = useState<{ file: Busy; dates: AcademicDates | null } | null>(null);
   const { picked } = useSyncExternalStore(busy.subscribe, busy.get);
@@ -31,7 +31,7 @@ export function useBusy(id: string): Here | null {
   const here = data?.file.buildings[id];
   if (!here) return null;
   const { file, dates } = data, at = sceneDate(location.search), today = campusIso(at).slice(0, 10), when = whenAt(file, dates, at, picked), next = nextClasses(file, dates, today);
-  return when.row === undefined && !next ? null : { file, dates, when, next, today, ...here };
+  return when.row === undefined && !next ? null : { id, file, dates, when, next, today, ...here };
 }
 
 /** The day so far and to come, as small as a word: a bar an hour, the one it is now in its level's colour. Too small to stripe, so the dashed word beside it says it is a guess. */
@@ -41,11 +41,11 @@ const MiniDay = ({ bars, now, label }: { bars: number[]; now: number; label: str
   </span>
 );
 
-export function BusyFold({ here: { file, dates, when, next, today, days, odds } }: { here: Here }) {
+export function BusyFold({ here: { id, file, dates, when, next, today, days, odds } }: { here: Here }) {
   // a time picked here is for the map with this card open; the map mode keeps its own
   useEffect(() => () => { if (ui.get().mapMode !== "busy") busy.pick(null); }, []);
   const { date, row } = when, { bars, now, peak, i } = barsAt(days, when), words = bars.map((n) => LEVELS[levelOf(n)]);
-  const at = clock(i + OPENS), sure = barsOf(odds, row)[i] * 10; // 0 with no classes and on a weekend, which was not tested
+  const at = clock(i + OPENS), sure = barsOf(odds, row)[i] * 10; // 0 with no classes, on a weekend and where few classes meet, none of which was tested
   if (row === undefined)
     return (
       <Fold value="busy" icon={Gauge} title="How busy" hint="No guess for this day">
@@ -59,7 +59,7 @@ export function BusyFold({ here: { file, dates, when, next, today, days, odds } 
     }>
       <VStack gap={3} paddingBlock={2}>
         <DayChart guess bars={bars.map((n, k) => ({ share: n / 9, level: words[k] }))} i={i} now={now} value={words[i]} text={words[i]} onPick={(slot) => busy.pick({ date, slot })} />
-        <HStack gap={2} vAlign="center" wrap="wrap"><Guess icon={Gauge} what="How busy it is here is our guess" why={guessWhy(file)}>{`${words[i]} at ${at}${sure ? `, ${sure}% sure` : ""}`}</Guess><OtherDay file={file} dates={dates} next={next} today={today} /></HStack>
+        <HStack gap={2} vAlign="center" wrap="wrap"><Guess icon={Gauge} what="How busy it is here is our guess" why={guessWhy(file, id)}>{`${words[i]} at ${at}${sure ? `, ${sure}% sure` : ""}`}</Guess><OtherDay file={file} dates={dates} next={next} today={today} /></HStack>
         <Text type="supporting">Each bar is against this building’s own busiest time.</Text>
       </VStack>
     </Fold>

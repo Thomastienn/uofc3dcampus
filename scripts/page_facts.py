@@ -19,6 +19,7 @@ SHAPES = {
     "hours": re.compile(rf"(?=.*(?:\d ?[ap]\.?m|\d:\d\d|noon))(?:{DAY}|weekdays?|weekends?|daily|holidays?|closed|noon|open|from|to|and|on|at|except"
                         r"|[ap]\.?m\.?|\d{1,2}(?::\d\d)?|[\s,;:&/().–—-])++", re.I | re.S),
     "money": re.compile(r"\$\d[\d,]*(?:\.\d\d)?"),
+    "date": re.compile(r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2}(?:st|nd|rd|th)?,? 20\d\d"),
     "year": re.compile(r"20\d\d/20\d\d"),
 }
 

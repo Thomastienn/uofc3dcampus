@@ -4,14 +4,13 @@ import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
-import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Accessibility, Info, Phone, Utensils, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { Accessibility, Info, Phone, Utensils } from "lucide-react";
 import { FindingGroups, Parts } from "../../findings/FindingGroups";
 import { groupsOf } from "../../findings/found";
 import { foundAt, inHand, useFound } from "../../findings/useFound";
+import { FactRow } from "../../ui/card/FactRow";
 import { Fold } from "../../ui/card/Fold";
 import { ui, type Spot } from "../../ui/store";
 import { changingTable, contacts, details, factOf, offer, wheelchair } from "./osmFacts";
@@ -19,13 +18,6 @@ import { PlaceSources } from "./PlaceSources";
 
 /** Ways to reach a place that its card shows at once: the first are its phone and its website. */
 const REACH = 2;
-
-const Row = ({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) => (
-  <HStack gap={2} vAlign="start">
-    <Icon size={18} aria-hidden className="ui-fact-icon" />
-    <StackItem size="fill">{children}</StackItem>
-  </HStack>
-);
 
 const Links = ({ to }: { to: [label: string, href: string][] }) => (
   <HStack gap={3} wrap="wrap">
@@ -40,9 +32,9 @@ export function OsmDetails({ place }: { place: Spot }) {
   if (!access && !serves && !reach.length) return null;
   return (
     <VStack gap={2}>
-      {serves && <Row icon={Utensils}><Text>{serves}</Text></Row>}
-      {access && <Row icon={Accessibility}><Text>{access}</Text></Row>}
-      {!!reach.length && <Row icon={Phone}><Links to={reach.slice(0, REACH)} /></Row>}
+      {serves && <FactRow icon={Utensils}><Text>{serves}</Text></FactRow>}
+      {access && <FactRow icon={Accessibility}><Text>{access}</Text></FactRow>}
+      {!!reach.length && <FactRow icon={Phone}><Links to={reach.slice(0, REACH)} /></FactRow>}
     </VStack>
   );
 }

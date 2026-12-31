@@ -56,7 +56,7 @@ def walks(graph, rooms, teaching, codes, names):
     same = router_check(graph, codes)
     term = build_busy.current(teaching)
     ended, starting = busy_walk.at_changes(term.chance * term.students[:, None], term.on)
-    w = analysis_walks.Walks(graph, teaching, term.places, busy_walk.to_class(ended, starting).sum(2))
+    w = analysis_walks.Walks(graph, teaching, term.places, busy_walk.to_class(ended, starting, np.minimum(ended.sum(0), starting.sum(0))).sum(2))
     picked = analysis_walks.busiest(graph, w.crossed)
     hub = int(np.argmax(np.where(graph.floor == "outdoor", w.crossed, -1)))
     reach, told, untold = analysis_walks.step_free(graph, rooms, teaching, hub)

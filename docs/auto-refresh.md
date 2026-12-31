@@ -5,7 +5,7 @@ Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, ea
 | Group | When | What |
 |---|---|---|
 | `daily` | every day, tried twice | terms, courses, course outlines and what Science's say, seats, bookable rooms, building hours, transit, the busy map |
-| `map` | Tuesdays, tried again on Fridays | the pages people copied facts out of (below), OpenStreetMap, the university's map layers, places, parking, the City's trees and lamps, and the public records (`data/records/`, `data/awards.json`): permits and building projects monthly; safety lists, licences, traffic, weather, air and statistics every 3 months; research money and hard ground twice a year; satellite greenness, made from summer pictures, once a year |
+| `map` | Tuesdays, tried again on Fridays | the pages people copied facts out of (below), OpenStreetMap, the university's map layers, the Students' Union's lockers, places, parking, the event centre's rooms and the Teaching Excellence Awards (both every 3 months), the City's trees and lamps, and the public records (`data/records/`, `data/awards.json`): permits and building projects monthly; safety lists, licences, traffic, weather, air and statistics every 3 months; research money and hard ground twice a year; satellite greenness, made from summer pictures, once a year |
 | `slow` | the 3rd of the month, tried again on the 13th and 23rd | staff, student awards |
 
 `viewer/bake/due.ts` is the list of sources: how old each may get and how it is read. A run:
@@ -21,12 +21,12 @@ The site's server reads the rest by itself: events, university dates, library ho
 
 ## Facts a person copied off a page
 
-Some pages each word their rooms, hours and prices in their own way, so a person copied those out: `scripts/places_list.py`, `scripts/places_tips.py` (its official pages; Reddit is not read again), `data/records/units_manual.json`, `data/parking_manual.json`. Every week `scripts/fetch_page_facts.py` looks each of them up again on its page and writes `data/page_facts.json`:
+Some pages each word their rooms, hours and prices in their own way, so a person copied those out: `scripts/places_list.py`, `scripts/places_tips.py` (its official pages; Reddit is not read again), `scripts/places_su.py`, `data/su_awards_manual.json`, `data/records/units_manual.json`, `data/parking_manual.json`. Every week `scripts/fetch_page_facts.py` looks each of them up again on its page and writes `data/page_facts.json`:
 
 | On the page | What happens |
 |---|---|
 | it is still there | the page's day moves to today |
-| it is gone, but the words before and after it are each there once and hold one room, set of hours or price | that is the new value. A room must also be on our floor plans |
+| it is gone, but the words before and after it are each there once and hold one room, set of hours, price or day (a deadline) | that is the new value. A room must also be on our floor plans |
 | anything else: a name that is gone, a page laid out anew | the old value and its old day stay, and the card says the page has changed since |
 | the page does not answer | nothing changes, so its day ages |
 

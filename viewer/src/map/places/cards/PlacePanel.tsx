@@ -1,9 +1,10 @@
 // The card of a place or room picked in search or on the map: what can be done with it, then what is known about it.
 import { Button } from "@astryxdesign/core/Button";
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft, Box, Camera, MapPinCheck, Navigation, Plus, Printer, SquareParking, StickyNote, Waypoints } from "lucide-react";
+import { ArrowLeft, Box, Camera, ExternalLink, MapPinCheck, Navigation, Plus, Printer, SquareParking, StickyNote, Waypoints } from "lucide-react";
 import { BookSection } from "../../../booking/BookSection";
 import { placeQuery } from "../../../camera/link";
 import { OsmDetails, PlaceMore } from "../../../campus/facts/OsmDetails";
@@ -23,6 +24,7 @@ import { LotDetails, LotFacts } from "../parking/ParkingPanel";
 import { heardLongAgo } from "../places";
 import { exactSpot } from "../poi";
 import { cutAway } from "./cutAway";
+import { LockerFacts, LockerRules, useRent } from "./LockerFacts";
 import { spotSub } from "./SpotItem";
 
 /** onBack: picked while a route is on, so Directions keeps the route's start. onReturn: to the card it was opened from. */
@@ -34,6 +36,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
   const photos = useFacts("kind" in place ? null : place)?.classroom?.url;
   // no distance: search measured it, often from the map's middle. A loop's is its own length
   const what = kind === "loop" ? spotSub(place) : cutAway(spotSub(place)).sub;
+  const service = "kind" in place ? place.service : undefined, rent = useRent(place);
   return (
     <VStack gap={4}>
       <Header title={spotName(place)} sub={lot?.kinds.length ? "Parking" : what} back={onReturn} onClose={actions.clearPlace} share={placeQuery(place)} more={kind === "closed" ? [] : [
@@ -53,6 +56,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
           onAdd && { label: "Add stop", icon: Plus, onClick: onAdd },
           !onBack && canExplore && !drone && campus === MAIN && { label: "3D view", hint: "Walk here in 3D", icon: Box, onClick: () => actions.setExplore(true) },
           !onBack && !!photos && { label: "Photos", hint: "Photos of this room on ucalgary.ca", icon: Camera, href: photos },
+          !onBack && rent && { label: "Rent", hint: "Rent one on my.ucalgary.ca", icon: ExternalLink, href: "https://my.ucalgary.ca/" },
           exactSpot(place) && { label: "I'm here", hint: "Set your position to this place", icon: MapPinCheck, onClick: () => actions.imHere(place) },
           onBack && !onReturn && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },
         ]} />}
@@ -61,6 +65,11 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
           {heard && <Text type="supporting" color="secondary">{`${heard}. We have not checked it${heardLongAgo(tip.heard!) ? ", and it is over 2 years old, so it may have changed" : ""}.`}</Text>}
         </VStack>}
         <PlaceFacts place={place} />
+        <LockerFacts place={place} />
+        {service && <VStack gap={2}>
+          {service.lines.map((x) => <Text key={x}>{x}</Text>)}
+          <HStack gap={2} wrap="wrap">{service.links.map((l) => <Button key={l.url} size={size} variant="secondary" label={l.label} href={l.url} {...(l.url.startsWith("http") && { target: "_blank", rel: "noreferrer" })} />)}</HStack>
+        </VStack>}
         <PlaceNotices place={place} />
       </VStack>
       {lot && <LotFacts lot={lot} p={parking!} />}
@@ -68,6 +77,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
       <BookSection place={place} />
       <CollapsibleGroup key={spotKey(place)} hasDividers density={size === "lg" ? "spacious" : "balanced"}>
         <Recreation place={place} />
+        <LockerRules place={place} />
         {lot && <LotDetails lot={lot} p={parking!} />}
         {!("kind" in place) && <RoomDetails room={place} />}
         <NotesFold of={place} />

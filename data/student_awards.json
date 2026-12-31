@@ -48022,6 +48022,146 @@
     "Scholarship"
    ],
    "from": "Internal"
+  },
+  {
+   "id": "su-student-hardship-assistance-fund",
+   "name": "Student Hardship Assistance Fund",
+   "value": "",
+   "about": [
+    "A fund of last resort: short-term help with an unexpected money problem, so that you can stay enrolled.",
+    "For undergraduates who have completed at least nine credits (three half courses) here and are enrolled in at least one course, now or in the next session.",
+    "You must have applied for other financial aid first, the university's emergency funding included.",
+    "The page does not say how much it pays."
+   ],
+   "apply": "Fill out the intake form on the fund's page",
+   "donor": "Students' Union, UCalgary",
+   "applyUrl": "https://su.ucalgary.ca/programs-services/funding-awards/hardship-fund/",
+   "pages": [
+    {
+     "url": "https://su.ucalgary.ca/programs-services/funding-awards/hardship-fund/",
+     "read": "2026-12-30"
+    }
+   ]
+  },
+  {
+   "id": "su-superwork",
+   "name": "SUPERWork (Student's Union Program for Education Related Work)",
+   "value": "$1000",
+   "about": [
+    "A wage subsidy for a summer job related to your degree that pays $15.40 an hour or less, or nothing.",
+    "The job is full time, 30 to 40 hours a week, for at least 12 weeks between May and August.",
+    "For full-time undergraduates taking at least 3 courses, who are also enrolled full time in the coming fall.",
+    "First come, first served, until the money is used up."
+   ],
+   "type": [
+    "Award"
+   ],
+   "apply": "The Students' Union gives the dates and the form at the top of the program's page",
+   "donor": "Students' Union, UCalgary",
+   "applyUrl": "https://su.ucalgary.ca/programs-services/funding-awards/super-work/",
+   "pages": [
+    {
+     "url": "https://su.ucalgary.ca/programs-services/funding-awards/super-work/",
+     "read": "2026-12-30"
+    }
+   ]
+  },
+  {
+   "id": "su-conference-funding",
+   "name": "SU Conference Funding",
+   "value": "Up to $200.00",
+   "count": "Up to two a student in an academic year",
+   "about": [
+    "For a conference or competition related to your studies or professional development.",
+    "For full-time and part-time undergraduates, each on their own, even when a group goes.",
+    "First come, first served, until the money is used up."
+   ],
+   "apply": "Apply from the fund's page",
+   "donor": "Students' Union, UCalgary",
+   "applyUrl": "https://su.ucalgary.ca/programs-services/funding-awards/travel-conference-funding/",
+   "pages": [
+    {
+     "url": "https://su.ucalgary.ca/programs-services/funding-awards/travel-conference-funding/",
+     "read": "2026-12-30"
+    }
+   ]
+  },
+  {
+   "id": "su-pride-scholarship",
+   "name": "SU Pride Scholarship",
+   "value": "$2000",
+   "count": "5",
+   "about": [
+    "For full-time undergraduates in good standing (GPA of 2.0 or higher) who have done something meaningful for the queer community.",
+    "You must be returning in the next academic year."
+   ],
+   "type": [
+    "Scholarship"
+   ],
+   "apply": "Fill out the application on the Q Centre's page. It closes at 4:00PM",
+   "closes": "2027-02-01",
+   "donor": "Students' Union, UCalgary",
+   "applyUrl": "https://su.ucalgary.ca/programs-services/student-services/the-q-centre/",
+   "pages": [
+    {
+     "url": "https://su.ucalgary.ca/programs-services/student-services/the-q-centre/",
+     "read": "2026-12-30"
+    },
+    {
+     "url": "https://su.ucalgary.ca/programs-services/funding-awards/academic-awards/",
+     "read": "2026-12-30"
+    }
+   ]
+  },
+  {
+   "id": "su-club-awards",
+   "name": "SU Club Awards",
+   "value": "$250.00",
+   "count": "15",
+   "about": [
+    "For student clubs and the people in them: team leadership, sustainable practices, advocacy and innovation.",
+    "You can nominate a club, someone else or yourself."
+   ],
+   "type": [
+    "Award"
+   ],
+   "apply": "The form is on ClubHub, after you sign in. The page links it",
+   "closes": "2027-01-24",
+   "donor": "Students' Union, UCalgary",
+   "applyUrl": "https://su.ucalgary.ca/programs-services/students-union-clubs/",
+   "pages": [
+    {
+     "url": "https://su.ucalgary.ca/programs-services/students-union-clubs/",
+     "read": "2026-12-30"
+    }
+   ]
+  },
+  {
+   "id": "su-eric-lahoda-memorial-scholarship",
+   "name": "Eric Lahoda Memorial Scholarship",
+   "value": "$1,000.00",
+   "count": "10",
+   "about": [
+    "For full-time students who are returning, have a GPA of 2.0 or higher and have finished at least one year here.",
+    "You must have been an executive of a Students' Union club for at least one semester, and have added to student life through it."
+   ],
+   "type": [
+    "Scholarship"
+   ],
+   "apply": "The form is on ClubHub, after you sign in. The page links it",
+   "closes": "2027-01-24",
+   "donor": "Students' Union, UCalgary",
+   "applyUrl": "https://su.ucalgary.ca/programs-services/students-union-clubs/",
+   "pages": [
+    {
+     "url": "https://su.ucalgary.ca/programs-services/students-union-clubs/",
+     "read": "2026-12-30"
+    },
+    {
+     "url": "https://su.ucalgary.ca/wp-content/uploads/2026/08/SU-Clubs-Manual-2026-2027.v.1.2.pdf",
+     "read": "2026-12-30"
+    }
+   ]
   }
  ]
 }

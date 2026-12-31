@@ -18,7 +18,7 @@ How an agent checks the app in a browser. Interactive checks: use Claude in Chro
 Add a low `quality=` to every test URL (e.g. `?quality=verylow`, `?dev&quality=low`) so test runs use little GPU on the dev machine. The URL value is not saved, so the user's own setting stays as it was. Levels are in `viewer/src/quality.ts`.
 
 - `verylow` (default pick): the map alone. No textures, sky effects (time of day, night, seasons, clouds), surroundings, trees, parked or moving cars, buses, trains, birds, animals, street furniture, signals or indoor furniture, whatever their Settings switches say. Use for core features: search, routing, floors, location, UI.
-- `low`: every feature, at lower resolution, with fewer trees and parked cars. Use when the task touches something `verylow` hides.
+- `low`: every feature but the aerial ground, at lower resolution, with the lightest building models and fewer trees and parked cars. Use when the task touches something `verylow` hides.
 - Neither: the task is about how the map looks, or needs motion (wind, water, traffic): `low` and `verylow` hold still and redraw only on a change.
 
 ## Ready flag

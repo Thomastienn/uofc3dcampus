@@ -41,7 +41,7 @@ export function MapLegend({ s, onPulse }: { s: UIState; onPulse: () => void }) {
         </VStack>
         {when && <HStack gap={1} vAlign="center" wrap="wrap">
           <Button size="sm" variant="secondary" label={when.live ? "Now" : `${dayName(when.date)}, ${clock(when.slot)}`} tooltip="Another time" onClick={onPulse} />
-          <Text type="supporting"><Guess icon={Gauge} what="How busy each place is is our guess" why="Each building and hall is against its own busiest time; the lines are halls, wider where more people walk. Worked out from class times and sizes, and where such courses met before; nobody counts people there. The library is the exception: when the map shows now, its colour is how full it is, by its own live count.">Our guess</Guess></Text>
+          <Text type="supporting"><Guess icon={Gauge} what="How busy each place is is our guess" why="Each building and hall is against its own busiest time; the lines are halls, wider where more people walk. Worked out from class times and sizes, where such courses met before, and where people between classes can eat or sit; nobody counts people there. The library is the exception: when the map shows now, its colour is how full it is, by its own live count.">Our guess</Guess></Text>
         </HStack>}
       </VStack>
     </Card>

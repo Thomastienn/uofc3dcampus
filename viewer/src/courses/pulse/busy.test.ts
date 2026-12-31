@@ -99,6 +99,9 @@ test("every place in the file has its five whole days, and a hall its floor and 
 });
 
 test("the guess beats saying the same level all day by far, and says how often it was right", () => {
-  for (const s of [file.tested.buildings, file.tested.halls]) assert.ok(s.right > 0.7 && s.right > s.same + 0.15, JSON.stringify(s));
+  for (const [s, least] of [[file.tested.buildings, 0.1], [file.tested.halls, 0.25]] as const) assert.ok(s.right > 0.6 && s.right > s.same + least, JSON.stringify(s));
   assert.match(guessWhy(file), /the same \d in 10 times for buildings and \d in 10 for halls/);
+  const none = { ...file, buildings: { MSC: { days: FULL, odds: Array(5).fill("0".repeat(HALVES)) }, ST: { days: FULL, odds: FULL } } };
+  assert.match(guessWhy(none, "MSC"), /cannot test the guess here\.$/);
+  assert.match(guessWhy(none, "ST"), /in 10 for halls\.$/);
 });

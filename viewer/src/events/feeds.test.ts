@@ -34,6 +34,13 @@ test("a feed that fails or answers with a web page leaves the last events as the
   assert.equal(s.map.get("events"), before);
 });
 
+test("the clubs' portal is one request, for what is not over at the time of reading", async () => {
+  const s = memory(), asked: URL[] = [], hub = JSON.stringify({ value: [{ id: "1", name: "Chess", startsOn: "2026-12-12T00:00:00+00:00", endsOn: "2026-12-12T02:00:00+00:00", status: "Approved", visibility: "Public" }] });
+  await refresh(s, FEEDS.find((f) => f.id === "portal")!, (async (u: string) => (asked.push(new URL(u)), new Response(hub))) as unknown as typeof fetch, NOW);
+  assert.deepEqual(asked.map((u) => [u.searchParams.get("endsAfter"), u.searchParams.get("take")]), [["2026-12-11T18:00:00.000Z", "500"]]);
+  assert.deepEqual(((await (await serveEvents(s)).json()) as FeedStore).portal!.events.map((e) => [e.title, e.host]), [["Chess", "UCalgary student club"]]);
+});
+
 test("the Dinos keep only games in Calgary, not away ones, with results and the city taken off", async () => {
   const ev = (title: string, place: string) => `BEGIN:VEVENT\nSUMMARY:${title}\nLOCATION:${place}\nDTSTART:20261219T010000Z\nDTEND:20261219T030000Z\nURL:https://godinos.com/calendar.aspx?game_id=1&amp;sport_id=2\nEND:VEVENT`;
   const body = `BEGIN:VCALENDAR\n${[

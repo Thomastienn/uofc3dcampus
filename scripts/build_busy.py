@@ -7,6 +7,7 @@ Usage: python3 scripts/build_busy.py   (after fetch_enrolment.py, fetch_past_roo
 
 The university publishes when a class meets and how many are enrolled, not where, and nobody counts people in the halls. So:
 - each class is spread over the buildings it may meet in, by its course's past and its size (busy_place.py);
+- between classes, some stay on campus and eat or sit where food is sold or there are seats (busy_stay.py);
 - when classes change, their students walk the campus graph to the next class, MacEwan Student Centre, the library, the train, a
   car or home (busy_walk.py);
 - a place is kept only as a share of its own busiest time, in ninths: quiet under 3, busy from 6. No number of people is written.
@@ -24,6 +25,7 @@ from shapely import LineString
 import analysis_data as data
 import build_class_buildings as past_lists
 import busy_check as check
+import busy_stay
 import busy_walk
 from busy_place import MOST, chances, common
 from predict import tens
@@ -89,9 +91,15 @@ def ninths(week):
     return ["".join(map(str, day)) for day in np.minimum(9, 9 * week / check.busiest(week) + 1e-9).astype(int).reshape(5, -1)]
 
 
+def said(share, held, taught):
+    """["7789..."] a day: how often such a level was right, in tens. held: {tens of check.odds(): the percent right on past terms}. They
+    test where classes meet, so a building that few classes meet in gets 0, not known."""
+    return ["".join(str(held[str(max(3, min(9, int(x * 10))) * 10)] // 10 if taught else 0) for x in day) for day in share.reshape(5, -1)]
+
+
 class Term(NamedTuple):
     """A term's classes and where each probably meets. chance: (class, place); students, on: of each class, its students and
-    check.meets(); usual: common() of its lectures; new: how many of the students are in a class with no past."""
+    check.meets(); usual: common() of its lectures; new: how many of the students are in a class with no past; days: who is between classes."""
     id: str
     first: str
     last: str
@@ -101,6 +109,7 @@ class Term(NamedTuple):
     on: np.ndarray
     usual: np.ndarray
     new: float
+    days: busy_stay.Days
     credit: dict
 
 
@@ -112,7 +121,7 @@ def current(rooms):
     sections = [s for s, _, _ in classes]
     usual = common([s["capacity"] for s in term["sections"] if s["capacity"] and s["component"] == "LEC"])
     before = past_of(sections)
-    places = sorted(set().union(*before, {c["building"] for c in rooms}))
+    places = sorted(set().union(*before, {c["building"] for c in rooms}, *busy_stay.spots()))
     past = np.array([[b.get(p, 0) for p in places] for b in before], float)
     past /= np.maximum(past.sum(1, keepdims=True), 1e-9)
     capacity = np.array([s["capacity"] or max(1, round((s["enrolled"] or 0) / FULL)) for s in sections])
@@ -120,7 +129,8 @@ def current(rooms):
                      np.array([places.index(c["building"]) for c in rooms]), np.minimum([c["seats"] for c in rooms], MOST), usual)
     students, on = np.array([(s["enrolled"] or 0) * part for s, _, part in classes]), np.array([check.meets(times) for _, times, _ in classes])
     new = sum(n for n, b in zip(students, before) if not b)
-    return Term(id, first, last, places, chance, students, on, usual, new, {**term["credits"][0], "read": term["from"]})
+    days = busy_stay.days([((s["subject"], s["number"]), s["component"]) for s in sections], on, students)
+    return Term(id, first, last, places, chance, students, on, usual, new, days, {**term["credits"][0], "read": term["from"]})
 
 
 def main():
@@ -131,11 +141,11 @@ def main():
     tested, chosen = (check.replay(ways, [(c["building"], c["seats"]) for c in rooms], seats_of, term.usual, t) for t in (check.TERMS, check.CHOOSING))
     held = {t: tens(right / of) for t, (right, of) in chosen["sure"].items()}
     agreed = {str(h): [sum(tested["sure"][t][k] for t in held if held[t] == h) for k in (0, 1)] for h in sorted(set(held.values()))}
-    people, halls = ways.people(chance * students[:, None], on, places)
-    judged = np.flatnonzero(((chance * students[:, None]).T @ on.reshape(len(on), -1)).max(1) >= check.IN_CLASS)
+    people, halls = ways.people(chance * students[:, None], on, places, term.days)
+    judged = np.flatnonzero(ways.there(chance * students[:, None], on, places, term.days).max(1) >= check.IN_CLASS)
     judged = judged[[places[i] in ways.through for i in judged]]
-    share = check.odds(ways, chance, students, on, places, judged, check.level(people[judged]), np.random.default_rng(1))
-    says = lambda x: held[str(max(3, min(9, int(x * 10))) * 10)] // 10
+    share = check.odds(ways, chance, students, on, places, term.days, judged, check.level(people[judged]), np.random.default_rng(1))
+    taught = ((chance * students[:, None]).T @ on.reshape(len(on), -1)).max(1) >= check.IN_CLASS
 
     lists = data.read("class_buildings.json")
     searches = datetime.date.fromtimestamp(min(f.stat().st_mtime for f in past_lists.PAGES.glob("search_*.tsv"))).isoformat()
@@ -146,10 +156,12 @@ def main():
         "credits": [{"what": f"{what}, behind the guess of how busy buildings and halls are", "source": c["source"], "url": c["url"], "read": read[:10]} for what, c, read in (
             ("Class times and sizes", term.credit, term.credit["read"]),
             ("Where classes met from winter 2015 to winter 2024", lists["credits"][0], lists["fetched"]),
-            ("Where classes met in winter 2016 and fall 2017", lists["credits"][1], searches))],
+            ("Where classes met in winter 2016 and fall 2017", lists["credits"][1], searches),
+            ("When people eat between classes", busy_stay.MEALS, busy_stay.MEALS["read"]),
+            ("Seats in the library", busy_stay.SEATS, busy_stay.SEATS["read"]))],
         "peaks": [int(k) + busy_walk.OPENS for k in np.tensordot(students, on, 1).argmax(1)],
         "tested": {"terms": [past_lists.name(t) for t in check.TERMS], "halls": tested["halls"], "buildings": tested["buildings"], "odds": agreed},
-        "buildings": {places[i]: {"days": ninths(people[i]), "odds": ["".join(str(says(x)) for x in day) for day in share[k].reshape(5, -1)]} for k, i in enumerate(judged)},
+        "buildings": {places[i]: {"days": ninths(people[i]), "odds": said(share[k], held, taught[i])} for k, i in enumerate(judged)},
         "floors": floors,
         "halls": [{"floor": floors.index(graph.floor[nodes[0]]), "wide": 1 + int(np.searchsorted(WIDE, check.busiest(week)[0], "right")),
                    "at": [round(float(v), 1) for xy in LineString(graph.point[nodes]).simplify(STRAIGHT).coords for v in xy], "days": ninths(week)} for nodes, week in drawn],

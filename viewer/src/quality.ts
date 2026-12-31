@@ -1,6 +1,7 @@
 // Graphics: a preset (Very low, Low, Medium, High, Auto) or Custom, and the settings it stands for (Graphics); ?quality= in the URL
-// wins and is not saved. High, Medium and Low have the same features at falling quality; Low holds still (no frames but on a
-// change). Very low, the default, is the map alone: no textures, trees, cars or sky effects. Auto stays at Very low on phones; on the rest it
+// wins and is not saved. Each level up from Very low, the default and the map alone (no textures, trees, cars or sky effects), adds one
+// kind of thing: Low real buildings on the drawn map, and holds still (no frames but on a change); Medium the aerial ground, finer
+// models and motion, at 30 frames a second; High the lighting, the finest models and all trees and cars. Auto stays at Very low on phones; on the rest it
 // starts at High (or the level it settled on last time) and steps down while frames run slow, timed only while the
 // camera moves once loading is done. It never steps up: each step loads models, in the background (only a picked setting shows
 // the switching screen). Changing any one setting makes it Custom, unless the result matches a preset. Ultra is High with the map drawn as a photo city (ultra/city.ts);
@@ -27,8 +28,8 @@ export type Sat = "off" | "standard" | "sharp";
 export const PRESETS: Record<Level, Graphics> = {
   high: { resolution: 2, smooth: true, detail: "high", lighting: true, satellite: "sharp", trees: 1, cars: 1, motion: true, fps: 120, sky: true, textures: true, shadows: true, scenery: true, ultra: false },
   // phones are fill-bound: dpr 1.5 without MSAA rendered faster than with it
-  medium: { resolution: 1.5, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.6, cars: 0.5, motion: true, fps: 120, sky: true, textures: true, shadows: true, scenery: true, ultra: false },
-  low: { resolution: 1, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.35, cars: 0.25, motion: false, fps: 120, sky: true, textures: true, shadows: true, scenery: true, ultra: false },
+  medium: { resolution: 1.5, smooth: false, detail: "medium", lighting: false, satellite: "standard", trees: 0.6, cars: 0.5, motion: true, fps: 30, sky: true, textures: true, shadows: true, scenery: true, ultra: false },
+  low: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0.35, cars: 0.25, motion: false, fps: 30, sky: true, textures: true, shadows: true, scenery: true, ultra: false },
   verylow: { resolution: 1, smooth: false, detail: "low", lighting: false, satellite: "off", trees: 0, cars: 0, motion: false, fps: 120, sky: false, textures: false, shadows: true, scenery: false, ultra: false },
 };
 /** Not a Level: it loads High's models, and Auto never goes there. */

@@ -26,8 +26,8 @@ const MANY = 60, NAMED = 8, CHIPS = 3, CLOSE_M = 140;
 /** Whether pin i of n, with this many places and this far from the camera, shows no name. */
 export const nameless = (i: number, n: number, places: number, m: number) => n > MANY && (i >= NAMED || places > CHIPS) && m > CLOSE_M;
 
-/** A chip's text: a room's name and its floor, or a place's name, a club's short one: "Physics and Astronomy Students' Association (PASA)" is PASA. */
-export const chipText = (s: Spot) => ("kind" in s ? [(s.kind === "club" && /\(([A-Z]+)\)/.exec(s.name)?.[1]) || s.name] : [spotName(s), s.level]);
+/** A chip's text: a room's name and its floor, a locker bank's building and floor, or a place's name, a club's short one: "Physics and Astronomy Students' Association (PASA)" is PASA. */
+export const chipText = (s: Spot) => ("kind" in s && s.kind === "locker" && s.floorId ? s.floorId.replace("/F", "/").split("/") : "kind" in s ? [(s.kind === "club" && /\(([A-Z]+)\)/.exec(s.name)?.[1]) || s.name] : [spotName(s), s.level]);
 
 /** A pin on screen: its point, and its chips' box (w across, h up from the point). */
 interface OnScreen { x: number; y: number; w: number; h: number; tall?: boolean; nameless?: boolean }

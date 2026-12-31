@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { cardQuery } from "../camera/cardLink";
 import { fit, fits } from "../campus/facts/hints";
 import { Sources } from "../campus/facts/Sources";
-import { readOn } from "../campus/facts/sources";
+import { pageRead, readOn } from "../campus/facts/sources";
 import { loadCourses, type CourseIndex } from "../courses/courses";
 import { leftText, whenText } from "../dates/list";
 import { ActionRow } from "../ui/card/ActionRow";
@@ -38,15 +38,15 @@ export function AwardCard({ award: a, file, today, onBack, onClose }: { award: A
   const [ix, setIx] = useState<CourseIndex | null>(null);
   useEffect(() => { if (a.majors) void loadCourses().then(setIx); }, [a]);
   const [credit, calendar] = file.credits, date = readOn(file.fetched), form = a.closes ? undefined : applicationOf(a, file.applications);
-  const past = closing(a, file.applications, today).state === "past", how = a.apply?.replace(/^My UCalgary Portal:\s*/i, "") ?? "", kind = a.type?.join(", ");
+  const past = closing(a, file.applications, today).state === "past", how = a.apply?.replace(/^My UCalgary Portal:\s*/i, "") ?? "", kind = a.type?.join(", "), whose = a.pages ? "Students’ Union" : "Registrar";
   return (
     <VStack gap={4}>
       <VStack gap={3} data-peek="open">
-        <Header title={a.name} sub={a.value} share={cardQuery({ card: "award", id: a.id })} back={onBack} onClose={onClose} />
+        <Header title={a.name} sub={[a.value, a.pages && "Students’ Union"].filter(Boolean).join(" · ")} share={cardQuery({ card: "award", id: a.id })} back={onBack} onClose={onClose} />
         <When a={a} file={file} today={today} />
         <ActionRow actions={[
           !!a.applyUrl && { label: "How to apply", icon: FilePen, hint: a.apply, href: a.applyUrl },
-          { label: "Award page", icon: ExternalLink, hint: "Page on the Registrar’s site", href: pageOf(a) },
+          pageOf(a) !== a.applyUrl && { label: "Award page", icon: ExternalLink, hint: `Page on the ${whose}’s site`, href: pageOf(a) },
         ]} />
       </VStack>
       <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
@@ -69,7 +69,7 @@ export function AwardCard({ award: a, file, today, onBack, onClose }: { award: A
               {a.apply && <Text>{a.apply}</Text>}
               {form && <Text>{`One form covers this and every award under “${form.name}”.`}</Text>}
               {form?.papers && <Text>{`Documents: ${form.papers}`}</Text>}
-              {past && <Text>The Registrar’s page still has the old day.</Text>}
+              {past && <Text>{`The ${whose}’s page still has the old day.`}</Text>}
             </VStack>
           </Fold>
         )}
@@ -86,7 +86,8 @@ export function AwardCard({ award: a, file, today, onBack, onClose }: { award: A
           </Fold>
         )}
       </CollapsibleGroup>
-      <Sources list={[{ what: "This award", kind: "fact", source: credit.source.replace(/,.*/, ""), url: pageOf(a), date }, { what: calendar.what, kind: "fact", source: calendar.source, url: calendar.url, date }]} />
+      <Sources list={a.pages ? a.pages.map((p) => ({ what: "This award", kind: "fact", source: a.donor!, url: p.url, date: pageRead(p) }))
+        : [{ what: "This award", kind: "fact", source: credit.source.replace(/,.*/, ""), url: pageOf(a), date }, { what: calendar.what, kind: "fact", source: calendar.source, url: calendar.url, date }]} />
     </VStack>
   );
 }

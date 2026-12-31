@@ -13,6 +13,7 @@ import { AwardList } from "./AwardList";
 import { FindingGroups, Parts } from "./FindingGroups";
 import "./figures/figures.css";
 import { amount, foundSources, groupsOf, NUMBERS } from "./found";
+import { TeachingAwards } from "./TeachingAwards";
 import { inHand, useFound } from "./useFound";
 
 /** The number each closed heading shows: the finding's key, and what it counts. */
@@ -24,7 +25,8 @@ const SAY: Record<string, [key: string, of: string]> = {
 /** What the faculties' bars count, largest first; one with no such finding, as Medicine, has no bar. */
 const SIZE = "full-load-students";
 
-export function NumbersPanel({ onClose }: { onClose: () => void }) {
+/** teaching: opened for the teaching award winners, so those come first and open. */
+export function NumbersPanel({ teaching, onClose }: { teaching?: boolean; onClose: () => void }) {
   const got = useFound("campus"), found = inHand(got), density = size === "lg" ? "spacious" : "balanced";
   const faculties = [...new Set((found?.topics ?? []).flatMap((t) => Object.keys(t.by)))].filter((p) => p.startsWith("faculty:")).map((p) => {
     const size = found!.topics.flatMap((t) => t.by[p] ?? []).find((f) => f.key === SIZE);
@@ -34,11 +36,15 @@ export function NumbersPanel({ onClose }: { onClose: () => void }) {
   return (
     <VStack gap={4}>
       <VStack gap={2}>
-        <Header title="Campus in numbers" share={`?${NUMBERS}`} onClose={onClose} />
+        <Header title="Campus in numbers" share={`?${NUMBERS}${teaching ? "=teaching" : ""}`} onClose={onClose} />
         {got === undefined && <Spinner size="sm" />}
         {got === null && <Text color="secondary">No figures for the campus yet.</Text>}
       </VStack>
-      {(got === "failed" || campus.length > 0) && <CollapsibleGroup hasDividers density={density}><FindingGroups found={got} place="campus" say={SAY} /><AwardList found={found ?? null} /></CollapsibleGroup>}
+      {(got === "failed" || campus.length > 0) && <CollapsibleGroup hasDividers density={density}>
+        {teaching && <TeachingAwards found={found ?? null} isOpen />}
+        <FindingGroups found={got} place="campus" say={SAY} /><AwardList found={found ?? null} />
+        {!teaching && <TeachingAwards found={found ?? null} />}
+      </CollapsibleGroup>}
       {faculties.length > 0 && (
         <VStack gap={2}>
           <VStack gap={0}>

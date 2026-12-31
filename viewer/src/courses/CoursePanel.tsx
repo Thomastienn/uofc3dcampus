@@ -1,6 +1,6 @@
 // A course's card, in the order a student asks: when its sections meet in the terms not over, with their seats and teachers
 // (Sections.tsx); then, a line each, what it needs first, the next deadline, its outlines (outline/), the courses that name it, its PASS
-// study sessions (pass/) and its Discord; and under one last line what the calendar says of it, past terms and usual times (where.ts) and
+// study sessions (pass/); and under one last line what the calendar says of it, past terms and usual times (where.ts) and
 // the sources. Directions go to a study session's room only: no source says which room a class is in (courses.ts).
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";

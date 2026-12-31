@@ -33,7 +33,7 @@ Something useful about a place that most people do not know, from an official pa
 _Avoid_: Hack, secret
 
 **How busy** (quiet, steady, busy):
-The level of a building or a hall in one half hour, against its own busiest time: under a third of that is quiet, two thirds and over busy. So a small hall can be busy with fewer people than a quiet large one. A guess from the class timetable, never given as a number of people.
+The level of a building or a hall in one half hour, against its own busiest time: under a third of that is quiet, two thirds and over busy. So a small hall can be busy with fewer people than a quiet large one. A guess from the class timetable and from where people between classes eat and sit, never given as a number of people.
 _Avoid_: Traffic, crowd level, occupancy (the library's own count of its floors)
 
 **Finding**:
@@ -105,6 +105,14 @@ _Avoid_: Required for, unlocks, named in
 **Event**:
 Something a club, faculty or the Students' Union has put in a public calendar, on campus, off campus or online. Found in search by its name, club or place, and read on a card; a repeating one is listed once, with its other dates on the card.
 _Avoid_: Booking (for the public thing)
+
+**Perk**:
+What an event gives those who come, as its host listed it on ClubHub: free food, free stuff or credit.
+_Avoid_: Benefit, freebie
+
+**Locker bank**:
+The Students' Union's rental lockers on one floor of one building, one pin on its map.
+_Avoid_: Locker (for the whole bank)
 
 **Notice**:
 An announcement on one of the university's own pages that names its dates, such as a closure over a holiday. Shown as printed until its last date has passed.

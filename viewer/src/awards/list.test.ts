@@ -65,6 +65,9 @@ test("a row says when an award closes, a day of its own by how near it is and a 
   assert.deepEqual(say({ closes: "2027-04-05" }), { say: "closes Mon, Apr 5, 2027", state: undefined });
   assert.deepEqual(say({ closes: "2024-04-07" }), { say: "closed Sun, Apr 7, 2024", state: "past" });
   assert.equal(say({ apply: "Law Awards" }, "Sept. 30 for fall disbursement; Jan. 15 for winter disbursement").say, "closes Sept. 30 or Jan. 15");
+  assert.equal(say({ apply: "Law Awards" }, "Oct. 30 - Fall Selection Jan. 30 - Winter Selection").say, "closes Oct. 30 or Jan. 30");
+  assert.equal(say({ apply: "Law Awards" }, "May 1 Entering JD students must apply for awards by Apr. 1 to be considered").say, "closes May 1, earlier for some");
+  assert.equal(say({ apply: "Law Awards" }, "April 30 or until funds are exhausted, whichever earlier").say, "closes April 30 or sooner");
   assert.equal(say({ apply: "Athletic Awards - No application required" }).say, "no application needed");
   assert.equal(say({}).say, undefined);
 });
@@ -83,4 +86,17 @@ test("the file: every value the page uses can be picked, and no award comes twic
   for (const f of FILTERS) for (const a of file.awards) for (const v of a[f.id] ?? []) assert.ok((f.options as readonly string[]).includes(v), `${a.id}: ${f.id} ${v}`);
   assert.ok(file.awards.filter((a) => applicationOf(a, file.applications)).length > 500);
   assert.ok(file.awards.some((a) => isPast(a, "2099-01-01")));
+});
+
+test("the Students' Union's own awards are in the list once, found by name and by need, and say when they are over", () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../data/${f}.json`, import.meta.url), "utf8")) as AwardsFile;
+  const { awards: all } = read("student_awards"), su = all.filter((a) => a.pages);
+  // one the Registrar comes to list is only in its list
+  for (const a of read("su_awards_manual").awards) assert.equal(all.filter((b) => b.name.toLowerCase() === a.name.toLowerCase()).length, 1, a.name);
+  for (const [q, id] of [["hardship fund", "su-student-hardship-assistance-fund"], ["emergency money", "su-student-hardship-assistance-fund"], ["superwork", "su-superwork"],
+    ["conference funding", "su-conference-funding"], ["pride scholarship", "su-pride-scholarship"], ["su club awards", "su-club-awards"], ["eric lahoda scholarship", "su-eric-lahoda-memorial-scholarship"]])
+    if (su.some((a) => a.id === id)) assert.ok(asksAwards(q) && findAwards(all, q, {}, "2026-12-30").slice(0, 3).some((a) => a.id === id), q);
+  for (const a of su) if (a.closes) assert.deepEqual([isPast(a, a.closes), isPast(a, "2099-01-01")], [false, true], a.name);
+  for (const a of su) assert.match(pageOf(a), /^https:\/\/su\.ucalgary\.ca\//);
+  assert.doesNotMatch(JSON.stringify(su), /@/, "no email of a staff member");
 });

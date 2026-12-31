@@ -5,25 +5,25 @@
    "what": "Campus map points",
    "source": "University of Calgary Interactive Map (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com/apps/webappviewer/index.html?id=2e1817b41cb64815a50f617593aabf4e",
-   "read": "2026-12-29"
+   "read": "2026-12-30"
   },
   {
    "what": "OpenStreetMap points",
    "source": "© OpenStreetMap contributors, ODbL",
    "url": "https://www.openstreetmap.org/copyright",
-   "read": "2026-12-29"
+   "read": "2026-12-30"
   },
   {
    "what": "Food outlets",
    "source": "University of Calgary Food Services",
    "url": "https://www.ucalgary.ca/ancillary/food-services",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "MacEwan Student Centre tenants",
    "source": "Students' Union, UCalgary",
    "url": "https://su.ucalgary.ca/about/who-we-are/macewan-student-centre/tenants/",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Pizza Forno position",
@@ -35,55 +35,55 @@
    "what": "Recreation facility rooms",
    "source": "UCalgary Active Living: UCalgary students",
    "url": "https://active-living.ucalgary.ca/memberships-drop/ucalgary-students",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Active Living Client Services",
    "source": "UCalgary Active Living: Client Services",
    "url": "https://active-living.ucalgary.ca/facilities/client-services",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Climbing wall",
    "source": "UCalgary Outdoor Centre",
    "url": "https://outdoor-centre.ucalgary.ca/climbingbouldering-wall",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Recreation floor maps",
    "source": "UCalgary Active Living and Kinesiology floor maps (main and lower floor)",
    "url": "https://active-living.ucalgary.ca/sites/default/files/teams/1/Active%20Living%20Basement%20Floor.pdf",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Student service rooms",
    "source": "UCalgary Welcome Centre: resources",
    "url": "https://www.ucalgary.ca/student-services/welcome-centre/resources",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Study spots: seats and type",
    "source": "UCalgary Interactive Map: Study Spaces layer",
    "url": "https://services5.arcgis.com/oegdSE8JU1e7fUHu/arcgis/rest/services/Study_Spaces/FeatureServer",
-   "read": "2026-12-29"
+   "read": "2026-12-30"
   },
   {
    "what": "Library service desk floor",
    "source": "UCalgary Libraries: Hours",
    "url": "https://library.ucalgary.ca/hours/",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Dining Centre floor",
    "source": "UCalgary News: The ABCs of UCalgary",
    "url": "https://news.ucalgary.ca/news/abcs-ucalgary",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Good Earth in Kinesiology",
    "source": "Good Earth Coffeehouse location page",
    "url": "https://goodearthcoffeehouse.com/location/uofc-kinesiology/",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Google Maps place pins",
@@ -95,253 +95,253 @@
    "what": "Bennett Jones Law Library",
    "source": "UCalgary Libraries",
    "url": "https://library.ucalgary.ca/law",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Business Library",
    "source": "UCalgary Libraries",
    "url": "https://library.ucalgary.ca/business",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Doucette Library",
    "source": "UCalgary Libraries",
    "url": "https://library.ucalgary.ca/doucette",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Gallagher Library",
    "source": "UCalgary Libraries",
    "url": "https://library.ucalgary.ca/gallagher",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Student Success Centre",
    "source": "UCalgary Student Success Centre",
    "url": "https://www.ucalgary.ca/student-services/student-success/contact-us",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Enrolment Services",
    "source": "UCalgary Office of the Registrar",
    "url": "https://www.ucalgary.ca/registrar/contact-us",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Health and Wellness Clinic",
    "source": "UCalgary Student Wellness Services",
    "url": "https://www.ucalgary.ca/wellness-services",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Student Accessibility Services",
    "source": "UCalgary Student Accessibility Services",
    "url": "https://www.ucalgary.ca/student-services/access/current-students/academic-accommodations",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "International Student Services",
    "source": "UCalgary International Student Services",
    "url": "https://www.ucalgary.ca/student-services/iss/contact-us",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Career and personal development",
    "source": "UCalgary Centre for Career and Personal Development",
    "url": "https://www.ucalgary.ca/career-personal-development/contact-us",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Campus Security and Unicard",
    "source": "UCalgary Unicard",
    "url": "https://www.ucalgary.ca/ancillary/unicard/get-card/get-your-card",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Campus Food Hub",
    "source": "UCalgary Campus Food Hub",
    "url": "https://www.ucalgary.ca/career-personal-development/programs/student-life/campus-food-hub",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Health Sciences Library",
    "source": "UCalgary Libraries",
    "url": "https://library.ucalgary.ca/hsl/",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Foothills fitness centres",
    "source": "UCalgary Active Living: Foothills Campus Fitness Centres",
    "url": "https://active-living.ucalgary.ca/facilities/fitness-centres/foothills-campus-fitness-centres",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Student Affairs and Wellness Hub",
    "source": "UCalgary Cumming School of Medicine",
    "url": "https://cumming.ucalgary.ca/student-advocacy-wellness-hub",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Foothills community pantry",
    "source": "UCalgary Cumming School of Medicine",
    "url": "https://cumming.ucalgary.ca/community-pantry",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Health Sciences Centre ground floor map",
    "source": "UCalgary Cumming School of Medicine: Foothills washroom map, 2024",
    "url": "https://cumming.ucalgary.ca/sites/default/files/teams/7/Foothills%20Campus%20Washroom%20Map.pdf",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Downtown Campus cafe",
    "source": "UCalgary Downtown Campus: About",
    "url": "https://www.ucalgary.ca/downtown-campus/about",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Downtown Campus student spaces and desks",
    "source": "UCalgary Downtown Campus: Student resources",
    "url": "https://www.ucalgary.ca/downtown-campus/student-resources",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Campus Print Shop room",
    "source": "UCalgary Campus Print Shop: \"EDT 003\", basement",
    "url": "https://www.ucalgary.ca/printshop",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Olympic Oval Skate Shop",
    "source": "UCalgary Olympic Oval: Skate Shop",
    "url": "https://oval.ucalgary.ca/skate-shop",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Office of Institutional Commitments room",
    "source": "UCalgary Office of Institutional Commitments: \"MT 116\"",
    "url": "https://www.ucalgary.ca/commitments",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Science Collections Room and its hours",
    "source": "UCalgary Faculty of Science: Collections Room",
    "url": "https://science.ucalgary.ca/about/faculty-office/collections-room",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Sensory-friendly rooms and their hours",
    "source": "UCalgary Residence Services: Sensory-Friendly Spaces on Campus",
    "url": "https://www.ucalgary.ca/ancillary/residence/current-residents/services/sensory-friendly-spaces-campus",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Treadmill desks in Kinesiology",
    "source": "UCalgary Active Living: Kinesiology Study Spaces",
    "url": "https://active-living.ucalgary.ca/about-us/study-spaces",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Treadmill desks across campus",
    "source": "UCalgary News, October 1, 2026: Treadmill desks bring movement to study spaces",
    "url": "https://news.ucalgary.ca/news/treadmill-desks-bring-movement-study-spaces",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Environment, Health and Safety room",
    "source": "UCalgary Environment, Health and Safety: \"Physical Plant - B1 010\"",
    "url": "https://www.ucalgary.ca/risk/environment-health-safety/contact-us",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Research Services floor",
    "source": "UCalgary Research Services: \"MacKimmie Tower (MT), 6th Floor\"",
    "url": "https://research.ucalgary.ca/research-services/contact",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Lab NEXT floor",
    "source": "UCalgary Libraries: Makerspace",
    "url": "https://library.ucalgary.ca/services/makerspace",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Residence laundry rooms",
    "source": "UCalgary Residence Services: Laundry",
    "url": "https://www.ucalgary.ca/ancillary/residence/current-residents/services/laundry",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Clubs East and Clubs West",
    "source": "Students' Union, UCalgary: Clubs Manual 2026-2027",
    "url": "https://su.ucalgary.ca/wp-content/uploads/2026/08/SU-Clubs-Manual-2026-2027.v.1.2.pdf",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "CSUS club room",
    "source": "Computer Science Undergraduate Society",
    "url": "https://csus.club/",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "PASA club room",
    "source": "Physics and Astronomy Students' Association",
    "url": "https://www.pasa.website/html/contact.html",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Actuarial Society room",
    "source": "SU ClubHub: University of Calgary Actuarial Society",
    "url": "https://suuofc.campuslabs.ca/engage/organization/ucas",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "WISE room",
    "source": "SU ClubHub: Women in Science and Engineering",
    "url": "https://suuofc.campuslabs.ca/engage/organization/women-in-science-and-engineering",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "FASA office",
    "source": "Faculty of Arts Students' Association",
    "url": "https://www.fasaucalgary.ca/contact",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Political Science Association room",
    "source": "SU ClubHub: Political Science Association",
    "url": "https://suuofc.campuslabs.ca/engage/organization/political-science-association",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "PSYCHS room",
    "source": "SU ClubHub: Psychology Undergraduate Students' Association",
    "url": "https://suuofc.campuslabs.ca/engage/organization/psychology-undergraduate-students-association",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Kula Ring club room",
    "source": "SU ClubHub: Kula Ring",
    "url": "https://suuofc.campuslabs.ca/engage/organization/kula-ring",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Chacmool club office",
    "source": "UCalgary Department of Anthropology and Archaeology: Student clubs",
    "url": "https://arts.ucalgary.ca/anthropology-archaeology/current-students/undergraduate/student-clubs",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Verbatim office",
    "source": "UCalgary School of Languages, Linguistics, Literatures and Cultures: Student clubs",
    "url": "https://arts.ucalgary.ca/languages-linguistics-literatures-cultures/current-students/undergraduate/student-clubs",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "KSS office",
    "source": "UCalgary Faculty of Kinesiology: Kinesiology Students' Society",
    "url": "https://kinesiology.ucalgary.ca/current-students/undergraduates/contacts-help/kinesiology-students-society",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "ESS office and its hours",
@@ -353,55 +353,55 @@
    "what": "MESS office",
    "source": "Mechanical Engineering Students' Society",
    "url": "https://www.messuofc.ca/contact-us",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "SOAR room",
    "source": "Student Organization for Aerospace Research",
    "url": "https://www.soar-rockets.ca/contact-us",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Solar Car Team room",
    "source": "University of Calgary Solar Car Team",
    "url": "https://calgarysolarcar.ca/",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Engineering clubs and teams workspace",
    "source": "UCalgary Schulich School of Engineering: Clubs and teams",
    "url": "https://schulich.ucalgary.ca/current-students/undergraduate/student-life/clubs-teams",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Haskayne Hut",
    "source": "UCalgary Haskayne School of Business: Student experience",
    "url": "https://haskayne.ucalgary.ca/current-students/career-student-experience/student-experience",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "GSA office and its hours",
    "source": "Graduate Students' Association",
    "url": "https://gsa.ucalgary.ca/contact/",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "CJSW office and its hours",
    "source": "CJSW Radio",
    "url": "https://cjsw.com/contact/",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "The Gauntlet office",
    "source": "The Gauntlet",
    "url": "https://thegauntlet.ca/contact/",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "NUTV office and its hours",
    "source": "NUTV",
    "url": "https://nutv.ca/contact/",
-   "read": "2026-12-28"
+   "read": "2026-12-30"
   },
   {
    "what": "Microwaves",
@@ -491,7 +491,7 @@
    "what": "Equipment to borrow",
    "source": "UCalgary Libraries: Equipment for loan",
    "url": "https://libanswers.ucalgary.ca/faq/204332",
-   "read": "2026-12-29"
+   "read": "2026-12-30"
   },
   {
    "what": "Edit suites and piano",
@@ -654,6 +654,66 @@
    "source": "A student on Reddit (r/UCalgary), April 2024",
    "url": "https://www.reddit.com/r/UCalgary/comments/1c9o0an/",
    "read": "2026-12-29"
+  },
+  {
+   "what": "Food Bank hours and hampers",
+   "source": "Students' Union, UCalgary: Campus Food Bank",
+   "url": "https://su.ucalgary.ca/programs-services/student-services/food-bank/",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "Student Support Program",
+   "source": "Students' Union, UCalgary: Student Support Program",
+   "url": "https://su.ucalgary.ca/programs-services/student-services/student-support-program/",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "Good Food Box prices and orders",
+   "source": "Students' Union, UCalgary: Good Food Box",
+   "url": "https://su.ucalgary.ca/programs-services/student-programs/good-food-box/",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "Volunteer Services hours",
+   "source": "Students' Union, UCalgary: Volunteer Services",
+   "url": "https://su.ucalgary.ca/programs-services/student-services/volunteer-services/",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "What to volunteer for",
+   "source": "Students' Union, UCalgary: Volunteer programs",
+   "url": "https://su.ucalgary.ca/programs-services/student-services/volunteer-services/volunteer-programs/",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "Tutor registry",
+   "source": "Students' Union, UCalgary: Tutor Registry",
+   "url": "https://su.ucalgary.ca/programs-services/student-programs/tutors/",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "Off-campus housing",
+   "source": "Students' Union, UCalgary: Housing",
+   "url": "https://su.ucalgary.ca/programs-services/student-programs/housing/",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "Student Hardship Assistance Fund",
+   "source": "Students' Union, UCalgary: Hardship Fund",
+   "url": "https://su.ucalgary.ca/programs-services/funding-awards/hardship-fund/",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "Event rooms and how many they hold",
+   "source": "MacEwan Conference & Event Centre, room capacity chart of June 2020",
+   "url": "https://macewancentre.com/wp-content/uploads/2020/09/Capacity-Chart-JUN-2020.pdf",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "Locker banks",
+   "source": "Students' Union, UCalgary: locker map",
+   "url": "https://www.google.com/maps/d/viewer?mid=1tcbVEZL8OE4_cA5kDnHFDYQ9nUHwWHg",
+   "read": "2026-12-30"
   }
  ],
  "places": [
@@ -895,7 +955,15 @@
    "x": -43.8,
    "z": -34.6,
    "precision": "point",
-   "source": "Campus map points"
+   "source": "Campus map points",
+   "holds": {
+    "made": "2020-06",
+    "fixed": true,
+    "seats": {
+     "banquet": 150,
+     "reception": 550
+    }
+   }
   },
   {
    "id": "the-black-lounge-mh",
@@ -907,7 +975,15 @@
    "x": -45.4,
    "z": -49.1,
    "precision": "point",
-   "source": "OpenStreetMap points"
+   "source": "OpenStreetMap points",
+   "holds": {
+    "made": "2020-06",
+    "fixed": true,
+    "seats": {
+     "banquet": 90,
+     "reception": 300
+    }
+   }
   },
   {
    "id": "last-defence-lounge-msc",
@@ -1848,6 +1924,31 @@
     "text": "Lends power packs for a flat phone.",
     "source": "Power packs to borrow",
     "heard": "2024-09"
+   },
+   "service": {
+    "lines": [
+     "Online, the Students' Union also has a list of tutors, who are or were students here and arrange their own pay, and rooms and homes off campus on Places4Students.",
+     "Its Student Hardship Assistance Fund is a last resort for undergraduates with a sudden money problem."
+    ],
+    "links": [
+     {
+      "label": "Find a tutor",
+      "url": "https://su.ucalgary.ca/programs-services/student-programs/tutors/"
+     },
+     {
+      "label": "Off-campus housing",
+      "url": "https://su.ucalgary.ca/programs-services/student-programs/housing/"
+     },
+     {
+      "label": "Hardship fund",
+      "url": "https://su.ucalgary.ca/programs-services/funding-awards/hardship-fund/"
+     }
+    ],
+    "sources": [
+     "Tutor registry",
+     "Off-campus housing",
+     "Student Hardship Assistance Fund"
+    ]
    }
   },
   {
@@ -1956,7 +2057,24 @@
    "x": -28.6,
    "z": -72.8,
    "precision": "room",
-   "source": "Campus map points"
+   "source": "Campus map points",
+   "service": {
+    "hours": "Mo-Fr 09:00-16:00",
+    "lines": [
+     "Its page also says 8:30am-4:30pm on weekdays.",
+     "Undergraduates can volunteer in the office, the Food Bank, the Info Centre, the Q Centre, the tax program or for refugee students. Most take two hours a week."
+    ],
+    "links": [
+     {
+      "label": "Volunteer programs",
+      "url": "https://su.ucalgary.ca/programs-services/student-services/volunteer-services/volunteer-programs/"
+     }
+    ],
+    "sources": [
+     "Volunteer Services hours",
+     "What to volunteer for"
+    ]
+   }
   },
   {
    "id": "campus-food-bank-mh",
@@ -1968,7 +2086,26 @@
    "x": -28.6,
    "z": -72.8,
    "precision": "room",
-   "source": "Campus map points"
+   "source": "Campus map points",
+   "service": {
+    "hours": "Mo,Tu,Th,Fr 10:00-16:00; We 10:00-18:00; Sa 10:00-14:00",
+    "lines": [
+     "Food hampers for students and others on campus, by appointment: email or phone to ask for one. There are vegetarian ones."
+    ],
+    "links": [
+     {
+      "label": "foodbank@ucalgary.ca",
+      "url": "mailto:foodbank@ucalgary.ca"
+     },
+     {
+      "label": "403-220-8599",
+      "url": "tel:+14032208599"
+     }
+    ],
+    "sources": [
+     "Food Bank hours and hampers"
+    ]
+   }
   },
   {
    "id": "campus-food-hub-crowsnest-hall",
@@ -3303,6 +3440,62 @@
     "text": "A frog painted on the walls shows more of itself with each step you climb.",
     "source": "Campus landmarks",
     "only": true
+   }
+  },
+  {
+   "id": "student-support-program-mh",
+   "name": "Student Support Program",
+   "kind": "service",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "225Z",
+   "x": -28.6,
+   "z": -72.8,
+   "precision": "room",
+   "source": "Student Support Program",
+   "type": "Peer support",
+   "service": {
+    "lines": [
+     "One-on-one support from a trained student volunteer: feeling alone, money, room-mates, or where to find help. Confidential, for undergraduates.",
+     "By appointment, booked at least 24 hours before. It is not counselling or crisis help."
+    ],
+    "links": [
+     {
+      "label": "Book on the program's page",
+      "url": "https://su.ucalgary.ca/programs-services/student-services/student-support-program/"
+     }
+    ],
+    "sources": [
+     "Student Support Program"
+    ]
+   }
+  },
+  {
+   "id": "good-food-box-mh",
+   "name": "Good Food Box",
+   "kind": "service",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "225Z",
+   "x": -28.6,
+   "z": -72.8,
+   "precision": "room",
+   "source": "Good Food Box prices and orders",
+   "type": "Fruit and vegetables to order",
+   "service": {
+    "lines": [
+     "Boxes of fresh fruit and vegetables: small $35.00, medium $40.00, large $45.00.",
+     "Order and pay here, cash only, on weekdays 8:30am – 4:30pm. The program's page has the days to order and pick up."
+    ],
+    "links": [
+     {
+      "label": "Order and pick-up days",
+      "url": "https://su.ucalgary.ca/programs-services/student-programs/good-food-box/"
+     }
+    ],
+    "sources": [
+     "Good Food Box prices and orders"
+    ]
    }
   },
   {
@@ -11600,6 +11793,816 @@
     "leisure": "garden",
     "name": "University of Calgary Community Garden"
    }
+  },
+  {
+   "id": "macewan-hall-a-b-mh",
+   "name": "MacEwan Hall A & B",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "104",
+   "x": 8.4,
+   "z": -78.4,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "note": "Rooms 104 and 102",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 448,
+     "theatre": 980,
+     "banquet": 504,
+     "reception": 1000
+    }
+   }
+  },
+  {
+   "id": "macewan-hall-a-mh",
+   "name": "MacEwan Hall A",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "104",
+   "x": 8.4,
+   "z": -78.4,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 224,
+     "theatre": 455,
+     "banquet": 240,
+     "reception": 510,
+     "boardroom": 58,
+     "ushape": 60,
+     "hollow": 80
+    }
+   }
+  },
+  {
+   "id": "macewan-hall-b-mh",
+   "name": "MacEwan Hall B",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "102",
+   "x": -9.1,
+   "z": -78.5,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 196,
+     "theatre": 350,
+     "banquet": 224,
+     "reception": 360,
+     "boardroom": 58,
+     "ushape": 52,
+     "hollow": 80
+    }
+   }
+  },
+  {
+   "id": "macewan-hall-foyer-mh",
+   "name": "MacEwan Hall Foyer",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "101Z",
+   "x": -23.9,
+   "z": -76.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "reception": 400
+    }
+   }
+  },
+  {
+   "id": "macewan-ballroom-mh",
+   "name": "MacEwan Ballroom",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F03",
+   "room": "301",
+   "x": -65.4,
+   "z": -56.5,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 364,
+     "theatre": 600,
+     "banquet": 336,
+     "reception": 600,
+     "boardroom": 58,
+     "ushape": 80,
+     "hollow": 112
+    }
+   }
+  },
+  {
+   "id": "cassio-a-b-mh",
+   "name": "Cassio A & B",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "228",
+   "x": -33.8,
+   "z": -99.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "note": "Rooms 228 and 230",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 40,
+     "theatre": 100,
+     "banquet": 72,
+     "reception": 130,
+     "boardroom": 32,
+     "ushape": 32,
+     "hollow": 40
+    }
+   }
+  },
+  {
+   "id": "cassio-a-mh",
+   "name": "Cassio A",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "228",
+   "x": -33.8,
+   "z": -99.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 28,
+     "theatre": 55,
+     "banquet": 32,
+     "reception": 50,
+     "boardroom": 24,
+     "ushape": 22,
+     "hollow": 26
+    }
+   }
+  },
+  {
+   "id": "cassio-b-mh",
+   "name": "Cassio B",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "230",
+   "x": -27.5,
+   "z": -98.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 24,
+     "theatre": 55,
+     "banquet": 32,
+     "reception": 50,
+     "boardroom": 24,
+     "ushape": 15,
+     "hollow": 18
+    }
+   }
+  },
+  {
+   "id": "escalus-mh",
+   "name": "Escalus",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "234",
+   "x": -18.8,
+   "z": -105.6,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 40,
+     "theatre": 88,
+     "banquet": 56,
+     "reception": 100,
+     "boardroom": 34,
+     "ushape": 32,
+     "hollow": 40
+    }
+   }
+  },
+  {
+   "id": "bianca-mh",
+   "name": "Bianca",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "226",
+   "x": -41.7,
+   "z": -96.7,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 24,
+     "theatre": 60,
+     "banquet": 32,
+     "reception": 60,
+     "boardroom": 20,
+     "ushape": 16,
+     "hollow": 20
+    }
+   }
+  },
+  {
+   "id": "guildenstern-mh",
+   "name": "Guildenstern",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "237",
+   "x": -19.7,
+   "z": -82.7,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 12,
+     "theatre": 26,
+     "banquet": 16,
+     "reception": 28,
+     "boardroom": 16,
+     "ushape": 9
+    }
+   }
+  },
+  {
+   "id": "hamlet-mh",
+   "name": "Hamlet",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "241",
+   "x": -20.1,
+   "z": -70.2,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 12,
+     "theatre": 26,
+     "banquet": 16,
+     "reception": 28,
+     "boardroom": 16,
+     "ushape": 9
+    }
+   }
+  },
+  {
+   "id": "ariel-mh",
+   "name": "Ariel",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "222",
+   "x": -43.6,
+   "z": -89.8,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 12,
+     "theatre": 24,
+     "banquet": 16,
+     "reception": 30,
+     "boardroom": 18
+    }
+   }
+  },
+  {
+   "id": "desdemona-mh",
+   "name": "Desdemona",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "232",
+   "x": -27.0,
+   "z": -105.8,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "boardroom": 14
+    }
+   }
+  },
+  {
+   "id": "falstaff-mh",
+   "name": "Falstaff",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "229",
+   "x": -24.6,
+   "z": -84.8,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "boardroom": 8
+    }
+   }
+  },
+  {
+   "id": "council-chambers-msc",
+   "name": "Council Chambers",
+   "kind": "venue",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "280",
+   "x": -139.3,
+   "z": -14.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "theatre": 80,
+     "boardroom": 20
+    }
+   }
+  },
+  {
+   "id": "that-empty-space-mh",
+   "name": "That Empty Space",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "135",
+   "x": -70.7,
+   "z": -61.8,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "classroom": 30,
+     "theatre": 90,
+     "banquet": 64,
+     "reception": 100,
+     "boardroom": 20,
+     "ushape": 15,
+     "hollow": 18
+    }
+   }
+  },
+  {
+   "id": "north-courtyard-msc",
+   "name": "North Courtyard",
+   "kind": "venue",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "249E",
+   "x": -136.9,
+   "z": -35.2,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "theatre": 234
+    }
+   }
+  },
+  {
+   "id": "south-courtyard-msc",
+   "name": "South Courtyard",
+   "kind": "venue",
+   "b": "MSC",
+   "floorId": "MSC/F02",
+   "room": "249C",
+   "x": -119.4,
+   "z": -4.9,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "theatre": 50
+    }
+   }
+  },
+  {
+   "id": "sar-lounge-mh",
+   "name": "SAR Lounge",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "250",
+   "x": -18.3,
+   "z": -57.0,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "seats": {
+     "theatre": 48,
+     "banquet": 48,
+     "reception": 60
+    }
+   }
+  },
+  {
+   "id": "black-lounge-patio-mh",
+   "name": "Black Lounge Patio",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F02",
+   "room": "211",
+   "x": -47.7,
+   "z": -41.7,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "fixed": true,
+    "seats": {
+     "banquet": 80,
+     "reception": 80
+    }
+   }
+  },
+  {
+   "id": "the-den-red-room-mh",
+   "name": "The Den - Red Room",
+   "kind": "venue",
+   "b": "MH",
+   "floorId": "MH/F01",
+   "room": "101E",
+   "x": -61.5,
+   "z": -28.6,
+   "precision": "room",
+   "source": "Event rooms and how many they hold",
+   "type": "Event room",
+   "holds": {
+    "made": "2020-06",
+    "fixed": true,
+    "seats": {
+     "banquet": 40,
+     "reception": 40
+    }
+   }
+  },
+  {
+   "id": "lockers-arts-building-and-parkade-6th-floor",
+   "name": "Lockers (Arts Building and Parkade, 6th floor)",
+   "kind": "locker",
+   "b": "AB",
+   "floorId": "AB/F06",
+   "room": null,
+   "x": -19.8,
+   "z": 278.6,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "210 for sculpture, 95 for portfolio"
+  },
+  {
+   "id": "lockers-arts-building-and-parkade-7th-floor",
+   "name": "Lockers (Arts Building and Parkade, 7th floor)",
+   "kind": "locker",
+   "b": "AB",
+   "floorId": "AB/F07",
+   "room": null,
+   "x": -10.8,
+   "z": 295.0,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "126 for portfolio"
+  },
+  {
+   "id": "lockers-craigie-hall-block-f-basement",
+   "name": "Lockers (Craigie Hall Block F, basement)",
+   "kind": "locker",
+   "b": "CHF",
+   "floorId": "CHF/FB1",
+   "room": null,
+   "x": -54.9,
+   "z": 111.6,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "56 assorted, for music students"
+  },
+  {
+   "id": "lockers-craigie-hall-block-f-2nd-floor",
+   "name": "Lockers (Craigie Hall Block F, 2nd floor)",
+   "kind": "locker",
+   "b": "CHF",
+   "floorId": "CHF/F02",
+   "room": null,
+   "x": -50.4,
+   "z": 118.5,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "20 assorted, for music students"
+  },
+  {
+   "id": "lockers-craigie-hall-block-e-basement",
+   "name": "Lockers (Craigie Hall Block E, basement)",
+   "kind": "locker",
+   "b": "CHE",
+   "floorId": "CHE/FB1",
+   "room": null,
+   "x": -19.9,
+   "z": 166.0,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "3 assorted, for music students"
+  },
+  {
+   "id": "lockers-craigie-hall-block-e-2nd-floor",
+   "name": "Lockers (Craigie Hall Block E, 2nd floor)",
+   "kind": "locker",
+   "b": "CHE",
+   "floorId": "CHE/F02",
+   "room": null,
+   "x": -13.7,
+   "z": 174.1,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "54 large"
+  },
+  {
+   "id": "lockers-craigie-hall-block-c-basement",
+   "name": "Lockers (Craigie Hall Block C, basement)",
+   "kind": "locker",
+   "b": "CHC",
+   "floorId": "CHC/FB1",
+   "room": null,
+   "x": 64.7,
+   "z": 149.7,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "357 small"
+  },
+  {
+   "id": "lockers-education-classroom-block-basement",
+   "name": "Lockers (Education Classroom Block, basement)",
+   "kind": "locker",
+   "b": "EDC",
+   "floorId": "EDC/FB1",
+   "room": null,
+   "x": 229.1,
+   "z": 121.8,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "39 small"
+  },
+  {
+   "id": "lockers-education-classroom-block-2nd-floor",
+   "name": "Lockers (Education Classroom Block, 2nd floor)",
+   "kind": "locker",
+   "b": "EDC",
+   "floorId": "EDC/F02",
+   "room": null,
+   "x": 241.3,
+   "z": 143.2,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "156 small"
+  },
+  {
+   "id": "lockers-kinesiology-block-a-basement",
+   "name": "Lockers (Kinesiology Block A, basement)",
+   "kind": "locker",
+   "b": "KNA",
+   "floorId": "KNA/FB1",
+   "room": null,
+   "x": -224.8,
+   "z": 63.9,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "127 large"
+  },
+  {
+   "id": "lockers-professional-faculties-main-floor",
+   "name": "Lockers (Professional Faculties, main floor)",
+   "kind": "locker",
+   "b": "PF",
+   "floorId": "PF/F01",
+   "room": null,
+   "x": 195.7,
+   "z": 63.2,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "360 large"
+  },
+  {
+   "id": "lockers-professional-faculties-2nd-floor",
+   "name": "Lockers (Professional Faculties, 2nd floor)",
+   "kind": "locker",
+   "b": "PF",
+   "floorId": "PF/F02",
+   "room": null,
+   "x": 209.3,
+   "z": 83.4,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "148 large"
+  },
+  {
+   "id": "lockers-murray-fraser-hall-2nd-floor",
+   "name": "Lockers (Murray Fraser Hall, 2nd floor)",
+   "kind": "locker",
+   "b": "MFH",
+   "floorId": "MFH/F02",
+   "room": null,
+   "x": 118.8,
+   "z": 100.6,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "28 large"
+  },
+  {
+   "id": "lockers-murray-fraser-hall-1st-floor",
+   "name": "Lockers (Murray Fraser Hall, 1st floor)",
+   "kind": "locker",
+   "b": "MFH",
+   "floorId": "MFH/F01",
+   "room": null,
+   "x": 110.0,
+   "z": 89.2,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "20 large"
+  },
+  {
+   "id": "lockers-kinesiology-block-a-main-floor",
+   "name": "Lockers (Kinesiology Block A, main floor)",
+   "kind": "locker",
+   "b": "KNA",
+   "floorId": "KNA/F01",
+   "room": null,
+   "x": -218.6,
+   "z": 74.7,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "162 small"
+  },
+  {
+   "id": "lockers-kinesiology-block-a-2nd-floor",
+   "name": "Lockers (Kinesiology Block A, 2nd floor)",
+   "kind": "locker",
+   "b": "KNA",
+   "floorId": "KNA/F02",
+   "room": null,
+   "x": -211.6,
+   "z": 84.7,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "32 small"
+  },
+  {
+   "id": "lockers-social-sciences-basement",
+   "name": "Lockers (Social Sciences, basement)",
+   "kind": "locker",
+   "b": "SS",
+   "floorId": "SS/FB1",
+   "room": null,
+   "x": 215.6,
+   "z": -139.8,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "654 small"
+  },
+  {
+   "id": "lockers-science-theatres-basement",
+   "name": "Lockers (Science Theatres, basement)",
+   "kind": "locker",
+   "b": "ST",
+   "floorId": "ST/FB1",
+   "room": null,
+   "x": 167.6,
+   "z": -194.9,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "665 small"
+  },
+  {
+   "id": "lockers-science-theatres-main-floor",
+   "name": "Lockers (Science Theatres, main floor)",
+   "kind": "locker",
+   "b": "ST",
+   "floorId": "ST/F01",
+   "room": null,
+   "x": 174.1,
+   "z": -178.1,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "48 large, 895 small"
+  },
+  {
+   "id": "lockers-science-b-main-floor",
+   "name": "Lockers (Science B, main floor)",
+   "kind": "locker",
+   "b": "SB",
+   "floorId": "SB/F01",
+   "room": null,
+   "x": 61.2,
+   "z": -179.1,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "120 small"
+  },
+  {
+   "id": "lockers-science-a-main-floor",
+   "name": "Lockers (Science A, main floor)",
+   "kind": "locker",
+   "b": "SA",
+   "floorId": "SA/F01",
+   "room": null,
+   "x": 117.2,
+   "z": -125.6,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "269 small"
+  },
+  {
+   "id": "lockers-engineering-block-g-main-floor",
+   "name": "Lockers (Engineering Block G, main floor)",
+   "kind": "locker",
+   "b": "ENG",
+   "floorId": "ENG/F01",
+   "room": null,
+   "x": -139.9,
+   "z": -256.4,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "573 small"
+  },
+  {
+   "id": "lockers-engineering-block-e-main-floor",
+   "name": "Lockers (Engineering Block E, main floor)",
+   "kind": "locker",
+   "b": "ENE",
+   "floorId": "ENE/F1",
+   "room": null,
+   "x": -173.7,
+   "z": -205.6,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "208 small (square)"
+  },
+  {
+   "id": "lockers-mathematical-sciences-main-floor",
+   "name": "Lockers (Mathematical Sciences, main floor)",
+   "kind": "locker",
+   "b": "MS",
+   "floorId": "MS/F01",
+   "room": null,
+   "x": 170.1,
+   "z": -229.8,
+   "precision": "point",
+   "source": "Locker banks",
+   "note": "473 small"
   }
  ]
 }

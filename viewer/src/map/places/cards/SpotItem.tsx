@@ -2,7 +2,7 @@
 import { ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
-import { ArrowUpDown, Armchair, Banknote, Bed, Bike, Building2, Bus, ChartNoAxesColumn, Coffee, Construction, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, Toilet, TrainFront, Trees, Trophy, Users, Utensils, type LucideIcon } from "lucide-react";
+import { ArrowUpDown, Armchair, Banknote, Bed, Bike, Building2, Bus, ChartNoAxesColumn, Coffee, Construction, CupSoda, DoorClosed, DoorOpen, Drama, Droplet, Dumbbell, HeartPulse, Info, LampDesk, LockKeyhole, Microwave, Navigation, Palette, Route, ShoppingBag, SquareParking, Toilet, TrainFront, Trees, Trophy, Users, Utensils, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { openParts } from "../../../campus/facts/hours/dining";
 import { hitAt, routeClock } from "../../../campus/facts/hours/spotHours";
@@ -13,13 +13,13 @@ import { cutAway } from "./cutAway";
 import { hoursSay, iconSays, isWashroom, rowLine, spotSub } from "./rowLine";
 
 export const ICONS: Record<PoiRef["kind"], typeof Bus> = {
-  stop: Bus, station: TrainFront, lot: SquareParking, loop: Route, art: Palette, sport: Trophy, water: Droplet, microwave: Microwave, elevator: ArrowUpDown, here: Navigation, entrance: DoorOpen, count: ChartNoAxesColumn,
+  stop: Bus, station: TrainFront, lot: SquareParking, loop: Route, art: Palette, sport: Trophy, water: Droplet, microwave: Microwave, locker: LockKeyhole, elevator: ArrowUpDown, here: Navigation, entrance: DoorOpen, count: ChartNoAxesColumn,
   food: Utensils, cafe: Coffee, shop: ShoppingBag, atm: Banknote, gym: Dumbbell, service: Info, club: Users, vending: CupSoda, study: LampDesk, residence: Bed, venue: Drama, emergency: HeartPulse, outdoor: Trees,
   door: DoorClosed, bench: Armchair, bike: Bike, closed: Construction,
 };
 /** A kind's hue: its map pin's (campus/tags.css, map/places/places.css), so a row and its pin read as one. */
 export const HUES: Record<PoiRef["kind"], Hue> = {
-  stop: "blue", station: "red", lot: "gray", loop: "orange", art: "purple", sport: "teal", water: "cyan", microwave: "orange", elevator: "red", here: "blue", entrance: "gray", count: "gray",
+  stop: "blue", station: "red", lot: "gray", loop: "orange", art: "purple", sport: "teal", water: "cyan", microwave: "orange", locker: "teal", elevator: "red", here: "blue", entrance: "gray", count: "gray",
   food: "orange", cafe: "orange", shop: "blue", atm: "green", gym: "teal", service: "purple", club: "pink", vending: "pink", study: "purple", residence: "red", venue: "pink", emergency: "red", outdoor: "green",
   door: "gray", bench: "green", bike: "teal", closed: "red",
 };

@@ -52,10 +52,10 @@ export function AwardsPanel({ find, pick = {}, award = null, onDates, onClose }:
         <>
           <List density="balanced" edge="flush">
             {found.slice(0, more).map((a, i) => {
-              const { say, state } = closing(a, file.applications, today);
+              const { say, state } = closing(a, file.applications, today), facts = [a.value, a.pages && "Students’ Union", picked.faculties && a.majors && !a.faculties && "some majors only"].filter(Boolean).join(" · ");
               return (
                 <ListItem key={a.id} data-peek={i === Math.min(2, found.length - 1) ? "open" : undefined} label={<Text maxLines={2}>{a.name}</Text>}
-                  description={<>{a.value}{say && <>, <span style={state && { color: `var(--color-icon-${state === "past" ? "red" : "orange"})` }}>{say}</span></>}</>}
+                  description={(facts || say) && <>{facts}{facts && say && " · "}{say && <span style={state && { color: `var(--color-icon-${state === "past" ? "red" : "orange"})` }}>{say}</span>}</>}
                   onClick={() => ((top.current = scroller(body.current)?.scrollTop ?? 0), setOpen(a))} />
               );
             })}
