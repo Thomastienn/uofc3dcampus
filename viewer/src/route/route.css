@@ -111,7 +111,7 @@
   background: inherit;
 }
 /* tabbed to or scrolled to, a control stops above it */
-:has(> .ui-effect) :is(button, [role="slider"], [role="radio"]) {
+:has(> .ui-effect) :is(button, input, [role="slider"], [role="radio"]) {
   scroll-margin-block-end: 4.5rem;
 }
 /* a warning: read right after the time */

@@ -9,7 +9,7 @@ import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
 import { VStack } from "@astryxdesign/core/VStack";
-import { DoorOpen, SlidersHorizontal, TrafficCone } from "lucide-react";
+import { Check, DoorOpen, SlidersHorizontal, TrafficCone } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { Prefs } from "../nav";
 import { minutes, PRESETS, presetOf, presetPrefs, SLIDER_MAX, SLIDER_STEP, type OutdoorMode, type Pace } from "../prefs";
@@ -135,7 +135,7 @@ function Around({ s: { around, buildings }, passed, stuck }: { s: UIState; passe
       <Text weight="semibold">Go round a building</Text>
       <HStack gap={2} wrap="wrap">
         {ids.map((id) => (
-          <ToggleButton key={id} size={size} label={`Go round ${id}, ${buildings.find((b) => b.id === id)?.name ?? ""}`} isPressed={around.includes(id)}
+          <ToggleButton key={id} size={size} className="ui-filter" pressedIcon={<Check size={16} />} label={`Go round ${id}, ${buildings.find((b) => b.id === id)?.name ?? ""}`} isPressed={around.includes(id)}
             onPressedChange={(on) => actions.goRound(on ? [...around, id] : around.filter((x) => x !== id))}>{id}</ToggleButton>
         ))}
       </HStack>

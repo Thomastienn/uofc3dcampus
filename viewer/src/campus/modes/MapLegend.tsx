@@ -34,7 +34,7 @@ export function MapLegend({ s, onPulse }: { s: UIState; onPulse: () => void }) {
         <VStack gap={0.5} className="ui-legend-rows" data-short={twoColumns(rows) || undefined} style={{ gridTemplateRows: `repeat(${Math.ceil(rows.length / 2)}, auto)` }}>
           {rows.map((r) => (
             <HStack key={r.label} gap={1} vAlign="center">
-              <Square size={12} fill={r.color} color={r.color} aria-hidden style={{ flexShrink: 0 }} />
+              <Square size={12} fill={r.color} color="var(--color-border-emphasized)" aria-hidden style={{ flexShrink: 0 }} />
               <Text type="supporting" hasTabularNumbers>{r.label}</Text>
             </HStack>
           ))}

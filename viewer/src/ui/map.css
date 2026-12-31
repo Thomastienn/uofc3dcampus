@@ -39,7 +39,7 @@ body:has(.ui-minimal) .labels > * {
   width: auto;
   height: auto;
 }
-.overlay .ui-modes .ui-mode[aria-pressed="true"] {
+.overlay .ui-modes .ui-mode[aria-pressed="true"]:not(:focus-visible) {
   outline: 2px solid var(--color-border-emphasized);
   outline-offset: -2px;
 }
