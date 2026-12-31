@@ -1,3 +1,4 @@
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -9,6 +10,7 @@ import shapely
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import trace_raster as tr  # noqa: E402
+import trace_ocr  # noqa: E402
 import trace_walls as tw  # noqa: E402
 
 MPX = 0.05  # m per px
@@ -164,7 +166,7 @@ def test_what_is_read_by_eye_of_a_page(tmp_path, monkeypatch):
     """A number with no area is a misread, one with a number in place of areas is that number; spaces without a number, and a wall."""
     cv2.imwrite(str(tmp_path / "scan.png"), plan(340)[0][19:121, 19:321])  # the building fills the page
     text = lambda t, x: {"id": f"t{x}", "kind": "text", "layer": "Room Numbers", "text": t, "bbox": [x - 5, 45, x + 5, 55]}  # noqa: E731
-    floor = {"id": "T/FB1", "primitives": [{"kind": "image", "src": "scan.png", "transform": [302, 0, 0, 102, 0, 0]}, text("101", 40), text("888", 70), text("192Z", 130)]}
+    floor = {"id": "T/FB1", "pageSize": [302, 102], "primitives": [{"kind": "image", "src": "scan.png", "transform": [302, 0, 0, 102, 0, 0], "bbox": [0, 0, 302, 102]}, text("101", 40), text("888", 70), text("192Z", 130)]}
     monkeypatch.setattr(tr, "DATA", tmp_path)
     monkeypatch.setattr(tr, "AREAS", {"T/FB1": {"888": [], "192Z": "102Z", "corridor": [[[160, 0], [190, 100]]], "corridor 2": [[[190, 0], [220, 100]]],
                                                "room": [[[220, 0], [260, 100]]], "stair": [[[260, 0], [300, 100]]], "wall": [[[220, 0], [220, 100]]]}})
@@ -201,3 +203,66 @@ def test_ocr_reads_room_numbers_printed_in_the_image():
     assert set(got) == set(want), got
     for name, (x, y) in want.items():  # putText anchors bottom-left; centre is up and right
         assert x < got[name][0] < x + 60 and y - 15 < got[name][1] < y, (name, got[name])
+
+
+def test_a_number_with_a_digit_more_than_the_others_is_a_misread():
+    if not shutil.which("tesseract"):
+        pytest.skip("tesseract not installed")
+    img = np.full((200, 400, 3), 255, np.uint8)
+    for name, at in {"101": (60, 60), "102Z": (260, 60), "1104": (60, 150), "105": (260, 150)}.items():
+        cv2.putText(img, name, at, cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
+    assert set(tr.ocr_labels(img)[0]) == {"101", "102Z", "105"}
+
+
+def test_a_plan_pasted_over_an_older_one_is_read_and_the_rooms_under_it_are_not(tmp_path, monkeypatch):
+    """The image is turned a quarter on the page. Of the old rooms only the part of a bridge past the image is kept."""
+    img, _ = plan(340)
+    cv2.line(img, (170, 20), (170, 60), (0, 0, 0), 2)
+    cv2.line(img, (170, 80), (170, 120), (0, 0, 0), 2)
+    cv2.imwrite(str(tmp_path / "plan.png"), img[19:121, 19:321])
+    old = lambda i, x0, y0, x1, y1: {"kind": "path", "id": i, "layer": "", "fill": [0.96078] * 3, "stroke": [0.43137] * 3, "strokeWidth": 0.7, "bbox": [x0, y0, x1, y1],  # noqa: E731
+                                     "commands": [["M", x0, y0], ["L", x1, y0], ["L", x1, y1], ["L", x0, y1], ["Z"]]}
+    image = {"kind": "image", "id": "im", "src": "plan.png", "transform": [0, 302, -102, 0, 102, 0], "bbox": [0, 0, 102, 302]}
+    floor = {"id": "T/F02", "pageSize": [400, 400], "primitives": [old("hidden", 10, 10, 90, 140), old("bridge", 30, 290, 70, 390), image]}
+    monkeypatch.setattr(tr, "DATA", tmp_path)
+    monkeypatch.setattr(tr, "ocr_labels", lambda img, again: ({}, np.zeros(img.shape[:2], bool)))
+    monkeypatch.setattr(tr, "footprints", lambda: shapely.box(-1e3, -1e3, 1e3, 1e3))
+    monkeypatch.setattr(tr, "AREAS", {"T/F02": {"201": [[[50, 70]]], "202Z": [[[50, 230]]]}})
+    assert tr.trace_floor(floor, {"mpp": MPX, "y": 4, "origin": [0, 0]})
+    (a, b, bridge) = floor["spaces"]
+    assert (a["label"], b["label"], b["kind"]) == ("201", "202Z", "corridor") and a["centroid"] == [50, 70]
+    down = lambda s: (min(y for _, y in s["polygon"]), max(y for _, y in s["polygon"]))  # noqa: E731
+    assert down(a)[1] < 160 and down(b)[0] > 140 and down(b)[1] < 310  # along the page, not across it
+    assert bridge["shapeIds"] == ["bridge"] and down(bridge)[0] >= 300 and down(bridge)[1] == 390
+
+
+def test_what_an_image_leaves_of_an_old_room_joins_the_traced_one_of_its_number():
+    """The corridor goes on past the image: one space, with walls along the part the image does not draw."""
+    ring = lambda x0, y0, x1, y1: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]  # noqa: E731
+    floor = {"id": "T/F02", "walls": [], "spaces": [{"id": "T/F02/s0", "label": "223Z", "kind": "corridor", "shapeIds": [], "polygon": ring(0, 0, 40, 100), "centroid": [20, 50], "areaM2": 10}]}
+    tr.add_left_over(floor, [({"id": "old", "label": "223Z", "kind": "corridor", "shapeIds": ["p"]}, shapely.box(0, 102, 40, 200))], MPX)
+    (s,) = floor["spaces"]
+    assert (s["id"], s["centroid"], s["shapeIds"]) == ("T/F02/s0", [20, 50], [])
+    assert shapely.Polygon(s["polygon"]).bounds == pytest.approx((0, 0, 40, 200), abs=0.1)
+    assert s["areaM2"] == pytest.approx(20, abs=0.2)
+    ends = [p for w in floor["walls"] for p in w]
+    assert [0, 200] in ends and [40, 200] in ends and all(y > 100 for _, y in ends)
+
+
+def test_a_word_the_sheet_gives_no_number_for_is_read_again_alone(monkeypatch):
+    img = np.full((200, 400, 3), 255, np.uint8)
+    cv2.putText(img, "101", (60, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
+    seen = []
+    monkeypatch.setattr(trace_ocr, "ocr", lambda img, psm: seen.append(psm) or (["\t".join(["0"] * 11 + ["101"])] if psm == 8 else []))
+    assert tr.ocr_labels(img)[0] == {} and seen == [6]
+    assert list(tr.ocr_labels(img, again=True)[0]) == ["101"] and seen == [6, 6, 8]
+
+
+def test_every_plan_that_is_an_image_is_read():
+    """A placed floor whose plan is an image over the page has walls and the rooms of that image, none drawn under it."""
+    data = Path(__file__).resolve().parent.parent / "data"
+    placed = {f for b in json.loads((data / "layout.json").read_text())["buildings"].values() for f in b["floors"]}
+    floors = [f for b in json.loads((data / "campus.json").read_text())["buildings"] for f in json.loads((data / b["file"]).read_text())["floors"] if f["id"] in placed and tr.pasted(f)]
+    assert {"EDC/F01", "EDT/F03", "PF/F02", "PF/F03", "PF/F04", "SA/FB1"} <= {f["id"] for f in floors}
+    bad = [f["id"] for f in floors if not f.get("walls") or len(f["spaces"]) < 5 or sum(bool(s["shapeIds"]) for s in f["spaces"]) > 1]
+    assert not bad

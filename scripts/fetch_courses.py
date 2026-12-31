@@ -9,6 +9,7 @@ site's Origin header (no login). Catalog only: no sections, times or rooms (docs
 Re-run each term; the catalog changes once a year but courses are added and retired between.
 """
 import datetime
+import html
 import json
 import re
 import sys
@@ -67,7 +68,7 @@ def slim(c):
         "components": [{"code": k["code"], "name": k["name"]} for k in c["components"]],
         "inCalendar": c["catalogPrint"], "effectiveFrom": c["effectiveStartDate"],
         # "<p>CPSC - Computer Science</p>": the name descriptions use for the subject ("Computer Science 319")
-        "subjectName": re.sub(r"<[^>]+>", "", c["customFields"].get("w3rO8", "")).partition(" - ")[2].strip(),
+        "subjectName": html.unescape(re.sub(r"<[^>]+>", "", c["customFields"].get("w3rO8", ""))).partition(" - ")[2].strip(),
     }
 
 

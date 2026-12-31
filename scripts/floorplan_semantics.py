@@ -8,6 +8,8 @@ import difflib
 import math
 import re
 
+from shapely.geometry import Point, Polygon, box
+
 from floorplan_geom import area_centroid, bbox_contains, bbox_overlap, center, flatten, inside, rnd, same
 
 ROOM_LAYER = "AFM_Building_Rooms_EditUpdates_3TM"
@@ -83,6 +85,34 @@ def cluster_lines(texts):
         else:
             g.append(t)
     return [" ".join(t["text"] for t in g) for g in groups]
+
+
+BESIDE = 4  # pt from a room to the number printed beside it; a digit is 7 high
+
+
+def number_beside(spaces, texts):
+    """A space too thin for its number has it printed over its edge, with the middle in the space next door, or just beside it.
+    Numbers no space holds go to the nearest unnumbered space of their kind, the nearest pair first. A space that held its
+    neighbour's number that way takes its own when the neighbour gets that one back."""
+    free = [(s, Polygon(s["polygon"]).buffer(0)) for s in spaces if s["label"] is None and len(s["polygon"]) > 2]
+    fits = lambda t, s: SUFFIX_KIND.get(t["text"][-1], "room") == s["kind"]  # noqa: E731
+    pairs = sorted(((gap, g.distance(Point(center(t["bbox"]))), i, t["id"], t) for t in texts
+                    for i, (s, g) in enumerate(free) if fits(t, s) and (gap := g.distance(box(*t["bbox"]))) <= BESIDE), key=lambda p: p[:4])
+    for gap, _, i, _, t in pairs:
+        s, holder = free[i][0], next((h for h in spaces if h.get("labelId") == t["id"]), None)
+        if s["label"] is not None:
+            continue
+        if holder and gap:  # it stands in the holder's room, away from this one
+            continue
+        if holder:
+            held = {h.get("labelId") for h in spaces}
+            own = [o for o in texts if o["id"] not in held and fits(o, holder)
+                   and inside(center(o["bbox"]), [tuple(v) for v in holder["polygon"]])]
+            if not own:
+                continue
+            near = min(own, key=lambda o: math.dist(center(o["bbox"]), holder["centroid"]))
+            holder["label"], holder["labelId"] = near["text"], near["id"]
+        s["label"], s["labelId"] = t["text"], t["id"]
 
 
 def semantics(fid, prims, ids_by_name, own_ids):
@@ -176,6 +206,7 @@ def semantics(fid, prims, ids_by_name, own_ids):
             if math.dist(center(old["bbox"]), s["centroid"]) <= math.dist(pt, s["centroid"]):
                 continue
         s["label"], s["labelId"] = t["text"], t["id"]
+    number_beside(spaces, [t for t in texts if t["id"] not in used and ROOM_LABEL.match(t["text"]) and len(t["text"]) <= 10])
     for s in spaces:
         if s["label"] is None:
             continue

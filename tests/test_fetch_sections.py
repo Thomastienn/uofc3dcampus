@@ -31,6 +31,11 @@ def test_parse_reads_every_section_under_its_course():
     assert (b["number"], b["section"], b["component"], b["session"], b["meetings"]) == ("521", "T01", "TUT", "", [{"time": "TBA"}])
 
 
+def test_midnight_to_midnight_is_no_time():
+    # NRSG 551 B05, Winter 2027
+    assert fs.meeting("ThFr 12:00AM - 12:00AM", "", "2027/01/11 - 2027/02/12") == {"days": "ThFr", "time": "TBA", "from": "2027-01-11", "to": "2027-02-12"}
+
+
 def answer(monkeypatch, page):
     monkeypatch.setattr(fs, "Search", lambda: type("Stub", (), {"run": lambda self, *a: page})())
 

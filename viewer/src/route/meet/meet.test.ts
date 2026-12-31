@@ -78,10 +78,15 @@ test("on the real campus graph each one's minutes and way are the router's own f
     .filter((p) => p.floorId && /^(food|cafe)$/.test(p.kind)).map((p): Place & { name: string } => ({ id: "", name: p.name, floorId: p.floorId!, x: p.x, z: p.z }));
   const { meetings } = fairest(spots.map((place) => ({ place, ends: [route.at(place)!] })), people, always);
   assert.ok(meetings.length > 20);
+  const long = (way: NavNode[]) => way.slice(1).reduce((s, n, k) => s + Math.hypot(n.point[0] - way[k].point[0], n.point[1] - way[k].point[1]), 0);
   for (const m of meetings) for (const [i, w] of m.walks.entries()) {
     const r = route(at(starts[i]), m.place, BEST)!, say = `${starts[i].id} to ${m.place.name}`;
     assert.equal(w.minutes, minutes(r.meters, "normal", r.seconds), say);
-    assert.deepEqual(wayTo(people[i].reach, w.node).map((n) => n.id), r.nodes.map((n) => n.id), say);
+    // of two ways of one price either may be taken: one may name one more node of a straight corridor
+    const way = wayTo(people[i].reach, w.node), [few, more] = [way, r.nodes].sort((a, b) => a.length - b.length);
+    assert.deepEqual([way[0].id, way.at(-1)!.id], [r.nodes[0].id, r.nodes.at(-1)!.id], say);
+    assert.deepEqual(few.filter((n) => !more.includes(n)).map((n) => n.id), [], say);
+    assert.ok(Math.abs(long(way) - long(r.nodes)) < 0.05, `${say}: ${long(way)} m, not ${long(r.nodes)} m`);
   }
 });
 

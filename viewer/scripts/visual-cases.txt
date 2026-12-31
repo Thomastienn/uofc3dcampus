@@ -172,3 +172,9 @@ notes-near ?quality=verylow&time=13:00&date=07-15&weather=20#cam=-20,-260,130,60
 busy-holidays ?quality=verylow&time=14:00&date=2026-12-30&weather=20&list=busy#cam=0,0,700,55,0 How busy showed the first class day, red all over, on a day with no classes; now it says No classes today and what is known is green
 busy-classes ?quality=verylow&time=11:00&date=2027-01-19&weather=20&list=busy#cam=0,0,700,55,0 quiet was teal, not green; green, amber and red. All gray with no time in the legend: taken before the levels loaded, look with ui.sh (see "Biggest classes")
 busy-lunch ?quality=verylow&time=12:30&date=2027-01-19&weather=20&list=busy#cam=0,0,700,55,0 MacEwan Hall and Student Centre were gray, as few classes meet there; at lunch they are busy
+plan-EDC01 ?quality=verylow&time=13:00&date=07-15&weather=20&b=EDC&floor=01 floor 01 had no rooms, only lines: the plan is an image pasted on the page; its rooms, halls, stairs and numbers show
+plan-EDT03 ?quality=verylow&time=13:00&date=07-15&weather=20&b=EDT&floor=03 the rooms of the plan before the one pasted over it showed; 314 is one big room, the bridge to EDC stays
+plan-PF02 ?quality=verylow&time=13:00&date=07-15&weather=20&b=PF&floor=02 the same: 2210Z is one wide hall with stairs in it, the bridge to EDC stays
+plan-SAB1 ?quality=verylow&time=13:00&date=07-15&weather=20&b=SA&floor=B1 the same: 07 is one big room
+route-EDC01 ?quality=verylow&time=13:00&date=07-15&weather=20&from=EDC%20170D&to=EDT%20314 rooms of EDC 01 were found by no search; the way leaves by the door of 170D
+climb-KNB ?explore&place=KNB%20201Y&quality=low&time=13:00&date=07-15&weather=20 the floor before the stair up was a hole over the landing below, and W at its foot led back up; the floor goes on in front of the first flight

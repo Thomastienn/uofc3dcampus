@@ -13,3 +13,9 @@ def test_a_catalog_short_of_its_own_total_stops(monkeypatch):
     monkeypatch.setattr(fc.time, "sleep", lambda s: None)
     with pytest.raises(AssertionError, match="500 of 6000"):
         fc.fetch()
+
+
+def test_a_subjects_name_is_plain_text():
+    row = {k: "" for k in ("sisId", "code", "subjectCode", "courseNumber", "longName", "name", "description", "career", "college", "departments", "catalogPrint", "effectiveStartDate")}
+    course = row | {"credits": {"creditHours": {}}, "components": [], "customFields": {"w3rO8": "<p>ANME - Ancient &amp; Medieval History</p>"}}
+    assert fc.slim(course)["subjectName"] == "Ancient & Medieval History"
