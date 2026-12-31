@@ -156,6 +156,8 @@ export function reshape(walls: Float32Array, shell: number) {
 /** Floor 02 of block C, whose plan reaches 0.7 m into the hall. The photos show one stone wall up to floor 03, and west of it the corridor open over a rail. */
 export const STONE_FLOOR = "ENC/F02";
 const BEHIND = NORTH - 0.3, PIERS_WEST = -147.95; // just behind the stone wall, and the wall's west end
+/** Where that corridor's edge is open to the hall. */
+export const RAIL: Rect = [WEST, NORTH - 0.1, PIERS_WEST, NORTH + 0.1];
 const edge = (x: number) => (x > PIERS_WEST ? BEHIND : x > WEST ? NORTH : Infinity);
 /** Block C's lines [ax, az, bx, bz, ...] moved back out of the hall, bent where that takes them another way. */
 export function setBack(lines: ArrayLike<number>): number[] {
@@ -175,7 +177,7 @@ export function setBack(lines: ArrayLike<number>): number[] {
   }
   return out;
 }
-/** Whether the line at `i` is where that corridor is open to the hall. */
+/** Whether the line at `i` runs along that edge. */
 export const overRail = (lines: ArrayLike<number>, i: number) => [i, i + 2].every((k) => Math.abs(lines[k + 1] - NORTH) < 0.001 && lines[k] > WEST - 0.001 && lines[k] < PIERS_WEST + 0.001);
 /** The walked copy of that floor. `shell`: the index of its first outer wall. */
 export function setBackFloor(f: BuiltFloor, shell: number): BuiltFloor {

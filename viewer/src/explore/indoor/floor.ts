@@ -6,7 +6,7 @@ import type { walkClip } from "../../interior/walkClip";
 import { indoorSide, wallSide, type Door } from "../doors";
 import { dress } from "../dressing/dressing";
 import { buildHall } from "../hall/build";
-import { FACADE, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, STAIR, STONE_FLOOR, hallCut, obstacles, overRail, prism, reshape, setBack, setBackFloor } from "../hall/plan";
+import { FACADE, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, STAIR, RAIL, STONE_FLOOR, hallCut, obstacles, overRail, prism, reshape, setBack, setBackFloor } from "../hall/plan";
 import type { Steps } from "../../paced";
 import { locationOf } from "../places";
 import { decorate } from "./surfaces/decor";
@@ -77,7 +77,8 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   parts.add(portal.group, shut.group, well.group);
   yield;
   const tall = yield* tallScene(dressed ? { ...b, floors: dressed.floors } : b, { ...plan, group: parts }, dressed?.spaces ?? spaces, shaft(through));
-  const none = (i: number) => !!(tall?.open(i) || dressed?.glazed(spread.from(i)) || f.id === STONE_FLOOR && overRail(walls, i)), bareWall = (i: number) => none(i) || !!spread.solid(i); // no facade there
+  const empty = (i: number) => !!(tall?.open(i) || dressed?.glazed(spread.from(i))), bareWall = (i: number) => empty(i) || !!spread.solid(i); // no facade there
+  const none = (i: number) => empty(i) || f.id === STONE_FLOOR && overRail(walls, i);
   const held = (l: Fixture) => [-0.5, 0, 0.5].every((k) => !holes.ceiling.some((h) => within(h, l.x + k * l.length * Math.cos(l.yaw), l.z - k * l.length * Math.sin(l.yaw)))); // no lamp half over a stairwell
   const lit = (l: Fixture) => held(l) && (cut && f.id === HALL_FLOOR ? !cut.inside(l.x, l.z) : true) && (tall?.lit(l.x, l.z) ?? true) && (dressed?.lit(l.x, l.z) ?? true);
   const outerGaps = [...through.flatMap(endings), ...mouths(shown.areas, box)], left = opened(walls, shell, gaps, outerGaps);
@@ -103,15 +104,13 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const outer = left.walls.filter((_, i) => i >= left.shell && !bareWall(left.from[i >> 2]));
   const bare = clip.facadeOf(f, outer, finish.clear.length ? { solid: without(outer, finish.clear), glass: finish.clear.flat() } : undefined);
   const glazing: THREE.Mesh[] = [];
-  if (hall) {
-    f.group.add(hall.group);
-    // No window glazing along the void and the stone wall; the plan's stair and columns there give way to the hall's.
-    if (f.id !== FOOT_FLOOR) for (const m of f.group.children) if (m instanceof THREE.Mesh && m.name === "facade") {
-      m.material = (m.material as THREE.Material).clone();
-      if (!m.material.transparent) lampLit(m.material); // a clone loses the patch
-      Object.assign(m.material, { clippingPlanes: prism(FACADE), clipIntersection: true });
-      glazing.push(m);
-    }
+  if (hall) f.group.add(hall.group);
+  // No window glazing along the void and the stone wall; the plan's stair and columns there give way to the hall's.
+  if (hall && f.id !== FOOT_FLOOR || f.id === STONE_FLOOR) for (const m of f.group.children) if (m instanceof THREE.Mesh && m.name === "facade") {
+    m.material = (m.material as THREE.Material).clone();
+    if (!m.material.transparent) lampLit(m.material); // a clone loses the patch
+    Object.assign(m.material, { clippingPlanes: hall ? prism(FACADE) : [], clipIntersection: true });
+    glazing.push(m);
   }
   // the hall has its own stair and columns, and a link its own doors
   const replaced = (p: BuiltFloor, x: number, z: number) => p === f && (links.some((l) => Math.hypot(l.x - x, l.z - z) < 1.2) || through.some((w) => inWay(w, x, z)) ||
@@ -146,6 +145,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
     well.open(others);
     hall?.among(new Set([...others, f.id]));
     tall?.among(others, walked);
+    if (f.id === STONE_FLOOR) for (const m of glazing) (m.material as THREE.Material).clippingPlanes = others.has("ENG/F02") ? prism(RAIL) : []; // glass until the hall is there
     for (const o of [...dressing, ...hall ? [hall.group] : []]) o.visible = walked;
   }
   hall?.among(new Set([f.id]));
