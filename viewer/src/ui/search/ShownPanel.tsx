@@ -12,7 +12,7 @@ import { useLibraryHours } from "../../libraryhours/LibraryToday";
 import { cutAway } from "../../map/places/cards/cutAway";
 import { GroupRow, toggled } from "../../map/places/cards/GroupRow";
 import { hoursSay, isWashroom } from "../../map/places/cards/rowLine";
-import { Line, oneIcon, SpotItem, spotSub } from "../../map/places/cards/SpotItem";
+import { Line, oneIcon, SpotDisc, SpotItem, spotSub } from "../../map/places/cards/SpotItem";
 import { closedAt } from "../../map/places/closedAreas";
 import { FullNote, LotRow } from "../../map/places/parking/LotRow";
 import { brief, dayKind, inOrder, laterOpen, lotOf, publicKinds } from "../../map/places/parking/parking";
@@ -43,7 +43,7 @@ export function ShownPanel({ shown: { q, spots, guess, open, best }, onReturn }:
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => void left.set(spots, { more, opened }));
   useTop(body, spots);
-  const at = routeClock(), listed = open ?? spots, isPlain = useMemo(() => oneIcon(spots), [spots]), groups = useMemo(() => isLong(spots) ? byBuilding(listed) : null, [spots, listed]);
+  const at = routeClock(), listed = open ?? spots, alike = useMemo(() => oneIcon(spots), [spots]), groups = useMemo(() => isLong(spots) ? byBuilding(listed) : null, [spots, listed]);
   const here = actions.here(), ranks = q === STUDY && !best && !!here, { from } = spots.length ? cutAway(spotSub(spots[0])) : {};
   useEffect(() => {
     if (!ranks) return;
@@ -69,11 +69,11 @@ export function ShownPanel({ shown: { q, spots, guess, open, best }, onReturn }:
     const lot = lotAt(x), { label, first = lot?.kinds.map(brief).join(", ") } = rowName(x, inside);
     const its = { "data-peek": i === Math.min(PEEK, listed.length - 1) ? "open" as const : undefined, onPick: () => actions.pickRoom(x) };
     return lots ? <LotRow key={spotKey(x)} {...its} name={label ?? spotName(x)} lot={lot} kinds={lot ? inOrder(lot) : []} isNow={stateOf(x) === "open"} day={day} away={cutAway(spotSub(x)).away} />
-      : <SpotItem key={spotKey(x)} {...its} r={x} label={label} first={first} isPlain={isPlain} inside={inside} open={clubs || (inside && own.building) ? undefined : said} at={at} />;
+      : <SpotItem key={spotKey(x)} {...its} r={x} label={label} first={first} listed={alike} inside={inside} open={clubs || (inside && own.building) ? undefined : said} at={at} />;
   };
   const building = ({ b, spots: its, away }: InBuilding, i: number) => {
     const name = buildings.find((x) => x.id === b)?.name, said = b && name ? hoursSay({ ...hitAt({ id: b, name, sub: b }, at), building: false }, at) : null;
-    return <GroupRow key={b} title={b ? <><Text weight="semibold">{b}</Text>{name && name !== b && ` ${name}`}</> : "Outside the buildings"} line={<Line sub={count(its.length, kind)} hours={said ?? undefined} />} end={Number.isFinite(away) ? `${away} m` : undefined}
+    return <GroupRow key={b} icon={<SpotDisc r={its[0]} />} title={b ? <><Text weight="semibold">{b}</Text>{name && name !== b && ` ${name}`}</> : "Outside the buildings"} line={<Line sub={count(its.length, kind)} hours={said ?? undefined} />} end={Number.isFinite(away) ? `${away} m` : undefined}
       data-peek={!best && i === Math.min(PEEK, groups!.length - 1) ? "open" : undefined} isOpen={opened.has(b)} onOpenChange={(on) => setOpened(toggled(opened, b, on))} rows={() => its.map((x) => row(x, undefined, true))} />;
   };
   const rest = (groups?.length ?? listed.length) - more;
@@ -86,7 +86,7 @@ export function ShownPanel({ shown: { q, spots, guess, open, best }, onReturn }:
         </HStack>}
         {day && <FullNote />}
       </VStack>
-      {(!groups || best) && <List density="compact" edge={isPlain ? "flush" : undefined}>{listed.slice(0, groups ? BEST : more).map((x, i) => row(x, i))}</List>}
+      {(!groups || best) && <List density="compact">{listed.slice(0, groups ? BEST : more).map((x, i) => row(x, i))}</List>}
       {groups && best && <Text type="supporting" color="secondary">All by building</Text>}
       {groups && <VStack gap={0}>{groups.slice(0, more).map(building)}</VStack>}
       {!listed.length && <Text color="secondary" data-peek="open">{`None is ${word.toLowerCase()} now.`}</Text>}

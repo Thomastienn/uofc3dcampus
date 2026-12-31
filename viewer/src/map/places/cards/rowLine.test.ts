@@ -5,27 +5,27 @@ import { hoursSay, iconSays, rowLine } from "./rowLine.ts";
 
 const at = new Date("2027-01-13T19:00:00Z"), hour = (h: number) => new Date(at.getTime() + h * 3600e3);
 const poi = (kind: PoiRef["kind"], sub: string, more: Partial<PoiRef> = {}): PoiRef => ({ kind, name: "x", sub, x: 0, z: 0, placeId: "p", ...more });
-const text = (...a: Parameters<typeof rowLine>) => { const { sub, hours } = rowLine(...a); return [sub, hours?.say].filter(Boolean).join(" · "); };
+const text = (...a: Parameters<typeof rowLine>) => { const { sub, hours: h } = rowLine(...a); return [h && h.say + h.when, sub].filter(Boolean).join(" · "); };
 
-test("open is quiet and says whose hours they are; closing soon and closed have a colour", () => {
-  assert.deepEqual(hoursSay({ state: "open", until: hour(7) }, at), { say: "until 20:00" });
-  assert.deepEqual(hoursSay({ state: "open", until: hour(7), building: true }, at), { say: "building until 20:00" });
-  assert.deepEqual(hoursSay({ state: "open", until: null, building: true }, at), { say: "building open" });
-  assert.deepEqual(hoursSay({ state: "open", until: hour(0.5), building: true }, at), { say: "building closes in 30 min", tone: "yellow" });
-  assert.deepEqual(hoursSay({ state: "closed", until: hour(18) }, at), { say: "closed, opens Thu 07:00", tone: "red" });
+test("the state is the coloured word and says whose hours they are", () => {
+  assert.deepEqual(hoursSay({ state: "open", until: hour(7) }, at), { say: "Open", when: " until 20:00", tone: "green" });
+  assert.deepEqual(hoursSay({ state: "open", until: hour(7), building: true }, at), { say: "Building open", when: " until 20:00", tone: "green" });
+  assert.deepEqual(hoursSay({ state: "open", until: null, building: true }, at), { say: "Building open", when: "", tone: "green" });
+  assert.deepEqual(hoursSay({ state: "open", until: hour(0.5), building: true }, at), { say: "Building closes in 30 min", when: "", tone: "yellow" });
+  assert.deepEqual(hoursSay({ state: "closed", until: hour(18) }, at), { say: "Closed", when: ", opens Thu 07:00", tone: "red" });
   assert.equal(hoursSay({ state: "unknown", until: null }, at), null);
 });
 
-test("a place's line is where it is and its hours; closed goes before where, if only one fits", () => {
+test("a place's line is its hours and where it is; of closed and where, closed stays if only one fits", () => {
   const cafe = poi("cafe", "Café · MSC floor 01, room 120 · 168 m"), open = { state: "open", until: hour(7), building: true } as const, shut = { ...open, state: "closed" } as const;
-  assert.equal(text(cafe, { open, at }), "MSC floor 01 · building until 20:00");
+  assert.equal(text(cafe, { open, at }), "Building open until 20:00 · MSC floor 01");
   assert.equal(text(cafe, { open: shut, at }), "Building closed, opens 20:00");
   assert.equal(text(cafe), "MSC floor 01");
   assert.equal(text(cafe, { first: "For “late lunch”" }), "For “late lunch” · MSC floor 01");
   assert.equal(text(poi("cafe", "Café · Foothills campus · HSC floor 01"), { open, at }), "HSC, Foothills campus");
-  assert.equal(text(poi("cafe", "Café · MSC · floor not known"), { open, at }), "MSC · building until 20:00", "its hours say more than a floor nobody knows");
+  assert.equal(text(poi("cafe", "Café · MSC · floor not known"), { open, at }), "Building open until 20:00 · MSC", "its hours say more than a floor nobody knows");
   const washroom = (note: string) => ({ b: "SB", bName: "Science B", f: "SB/F01", level: "01", room: "103W", note });
-  assert.equal(text(washroom("Women's washroom"), { open, at }), "Women's washroom · building until 20:00");
+  assert.equal(text(washroom("Women's washroom"), { open, at }), "Women's washroom · Floor 01", "whose it is matters more than that its building is open");
   assert.equal(text(washroom("Washroom · gender not listed"), { open, at }), "Washroom, gender not listed · Floor 01");
 });
 
@@ -48,8 +48,8 @@ test("rows of one name differ by their line: a study spot's room, a locker bank'
   const hall = poi("study", "Study spot · Chairs · 82 seats · TFDL floor 02, room 260");
   assert.equal(text(hall), "TFDL floor 02, room 260 · 82 seats");
   assert.equal(text(hall, { inside: true }), "Floor 02, room 260 · 82 seats");
-  assert.equal(text(hall, { open: { state: "open", until: hour(7) }, at }), "TFDL floor 02, room 260 · until 20:00");
-  assert.equal(text(hall, { open: { state: "closed", until: hour(18) }, at }), "TFDL floor 02 · closed, opens Thu 07:00", "the room goes first where both do not fit");
+  assert.equal(text(hall, { open: { state: "open", until: hour(7) }, at }), "Open until 20:00 · TFDL floor 02, room 260");
+  assert.equal(text(hall, { open: { state: "closed", until: hour(18) }, at }), "Closed, opens Thu 07:00 · TFDL floor 02", "the room goes first where both do not fit");
   assert.equal(text(poi("locker", "Lockers · 48 large, 895 small · ST floor 01")), "48 large, 895 small", "its name says the building and the floor");
   const phone = (sub: string) => poi("emergency", `Help phone · ${sub}`, { placeId: undefined, spotId: "s" });
   assert.equal(text(phone("AD floor 01 · Main floor, beside elevator · the pin is the middle of the building")), "Main floor, beside elevator");

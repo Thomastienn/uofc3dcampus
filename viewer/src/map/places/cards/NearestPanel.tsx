@@ -24,7 +24,7 @@ import { eta } from "../../../campus/facts/hours/closed";
 import { openAt, routeClock } from "../../../campus/facts/hours/spotHours";
 import { useRecreation } from "../../../recreation/live";
 import { dropInPlace, onNow } from "../../../recreation/sessions";
-import { HitItem, HUES, oneIcon, SpotItem } from "./SpotItem";
+import { HitItem, HUES, SpotItem } from "./SpotItem";
 import "./nearest.css";
 
 /** What can be asked for: its label (hint: in full, where the tile has no room), as one ("No washroom…"), and the kinds of room and place it lists. */
@@ -86,7 +86,7 @@ export function NearestPanel({ s, near, onNear, asking, onAsk, onClose, onPick }
     return () => void (live = false);
   }, [kind, from, s.prefs, s.pace, s.buildings.length, s.leaveAt, s.dining, s.facts, rec]);
   const clock = routeClock();
-  const preset = presetOf(s.prefs), way = PRESETS.find((p) => p.id === preset)?.label ?? "Custom", isPlain = !!walks && oneIcon(walks.map((w) => w.place));
+  const preset = presetOf(s.prefs), way = PRESETS.find((p) => p.id === preset)?.label ?? "Custom";
   if (asking || !from) return (
     <VStack gap={3}>
       <Header title={asking ? "Change start" : "Nearest"} back={asking ? () => onAsk(false) : undefined} onClose={onClose} />
@@ -103,10 +103,10 @@ export function NearestPanel({ s, near, onNear, asking, onAsk, onClose, onPick }
       {!walks ? <HStack gap={2} vAlign="center"><Spinner size="sm" /><Text color="secondary">Finding the shortest walks…</Text></HStack>
         : !walks.length ? <Text>{any ? `No ${kind.one} has a walking route from here on your route options.` : `No ${kind.one} is in the map data.`}</Text>
         : (
-          <List density="compact" edge={isPlain ? "flush" : undefined}>
+          <List density="compact">
             {walks.map(({ place, walk }) => {
               const there = eta(clock, walk, s.pace), open = openAt(place, there, inside), on = onNow(rec, dropInPlace(place), there);
-              return <SpotItem key={spotKey(place)} r={place} isPlain={isPlain} onPick={() => onPick(walk.start, walk.end)} first={on || undefined} open={on && open.state !== "closed" ? undefined : open} at={there}
+              return <SpotItem key={spotKey(place)} r={place} listed onPick={() => onPick(walk.start, walk.end)} first={on || undefined} open={on && open.state !== "closed" ? undefined : open} at={there}
                 end={<Text size="lg" weight="bold" hasTabularNumbers>{`${minutes(walk.meters, s.pace, walk.seconds)} min`}</Text>} />;
             })}
           </List>

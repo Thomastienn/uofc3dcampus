@@ -8,7 +8,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
 import { openAt, routeClock } from "../../campus/facts/hours/spotHours";
 import { KINDS, KindTiles, type KindAsked } from "../../map/places/cards/NearestPanel";
-import { oneIcon, SpotItem } from "../../map/places/cards/SpotItem";
+import { SpotItem } from "../../map/places/cards/SpotItem";
 import { rowName } from "../../ui/search/results";
 import { actions, buildingOf, spotKey, spotName, type Spot, type UIState } from "../../ui/store";
 import { minutes } from "../prefs";
@@ -45,7 +45,6 @@ export function OnTheWay({ s, r, onAdded }: { s: UIState; r: NonNullable<UIState
         (e) => off.signal.aborted || (console.error(e), setGot("failed")));
     return () => off.abort();
   }, [asked, r.stops, r.meters, r.seconds, r.loop, r.busy, s.prefs, s.pace, s.leaveAt, s.buildings.length, s.facts, s.dining, s.osm]);
-  const isPlain = !!got && got !== "failed" && oneIcon(got.found.map((x) => x.place));
   return (
     <VStack gap={3}>
       <VStack gap={1} className="ui-on-way">
@@ -56,10 +55,10 @@ export function OnTheWay({ s, r, onAdded }: { s: UIState; r: NonNullable<UIState
         : got === "failed" ? <Text role="status">Could not look for stops. Check your connection.</Text>
         : !got.found.length ? <Text role="status">{got.any ? `No open ${asked.one} can be reached on this route.` : `No ${asked.one} is in the map data.`}</Text>
         : (
-          <List density="compact" edge={isPlain ? "flush" : undefined}>
+          <List density="compact">
             {got.found.map((x) => {
               const at = new Date(got.leave.getTime() + x.there * 60_000);
-              return <SpotItem key={spotKey(x.place)} r={x.place} {...rowName(x.place)} isPlain={isPlain} open={openAt(x.place, at, buildingOf(got.from))} at={at}
+              return <SpotItem key={spotKey(x.place)} r={x.place} {...rowName(x.place)} listed open={openAt(x.place, at, buildingOf(got.from))} at={at}
                 end={<Text size="lg" weight="bold" hasTabularNumbers>{addsSay(x.minutes - got.was)}</Text>}
                 onPick={() => (void actions.tour(got.from, x.stops, true, r.loop), onAdded())} />;
             })}

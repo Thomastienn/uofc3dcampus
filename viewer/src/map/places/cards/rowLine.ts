@@ -49,24 +49,23 @@ function bits(r: Spot): { what?: string; where?: string; room?: string; seats?: 
 }
 
 type Hours = Parameters<typeof openParts>[0];
-/** Until when it is open, in a few grey words ("until 20:00", "building until 20:00" where only its building's hours are known), or in
- *  colour what is not normal: "closes in 40 min", "closed, opens Mon 07:00". Nothing when not known. */
-export function hoursSay(open: Hours, at: Date): { say: string; tone?: "yellow" | "red" } | null {
+/** Open or closed as a row starts with it: `say` in its colour ("Open", "Building open" where only its building's hours are known, "Closes in 40 min",
+ *  "Closed"), then `when` in grey (" until 20:00", ", opens Mon 07:00"). Nothing when not known. */
+export function hoursSay(open: Hours, at: Date): { say: string; when: string; tone: "green" | "yellow" | "red" } | null {
   const l = openLook(open, at);
   if (!l) return null;
-  if (l.tone === "success") return { say: `${open.building ? "building " : ""}${l.when || "open"}` };
-  const said = l.say.replace(/^./, (c) => c.toLowerCase());
-  return l.tone === "warning" ? { say: said, tone: "yellow" } : { say: said + l.when.replace("· ", ", "), tone: "red" };
+  if (l.tone === "warning") return { say: l.say, when: "", tone: "yellow" };
+  return l.tone === "success" ? { say: l.say, when: l.when && ` ${l.when}`, tone: "green" } : { say: l.say, when: l.when.replace("· ", ", "), tone: "red" };
 }
 
-/** A row's line, its hours apart for their colour: `sub`, then `hours`. inside: under its building's name, so that is not said again; listed: in a list of its
- *  kind, so that is not either; first: goes before all. Where both do not fit, what is not normal stays, else what it says of the place. */
+/** A row's line: its `hours`, then `sub`. inside: under its building's name, so that is not said again; listed: in a list of its kind, so that is not
+ *  either; first: goes before the rest of sub. Where both do not fit, closed and closing soon stay, else what it says of the place. */
 export function rowLine(r: Spot, { open, at, inside, listed, first }: { open?: Hours; at?: Date; inside?: boolean; listed?: boolean; first?: string } = {}): { sub: string; hours?: NonNullable<ReturnType<typeof hoursSay>> } {
   const h = open && at && hoursSay(open, at), { what, where, room = "", seats, icon } = bits(r);
   const own = inside ? where?.replace(/^[A-Z]{2,5}(,? |$)/, "") : where, full = own && own + room, lead = first ?? ((!isWashroom(r) && own) || what || ""); // of a washroom: whose it is
   if (h) {
-    for (const l of lead === own ? [full, own, own?.replace(", floor not known", "")] : [lead]) if (l && `${l} · ${h.say}`.length <= LINE) return { sub: upper(l), hours: h };
-    if (h.tone || !lead) return { sub: "", hours: { ...h, say: upper(h.say) } };
+    for (const l of lead === own ? [full, own, own?.replace(", floor not known", "")] : [lead]) if (l && `${h.say}${h.when} · ${l}`.length <= LINE) return { sub: upper(l), hours: h };
+    if (h.tone !== "green" || !lead) return { sub: "", hours: h };
   }
   const club = "kind" in r && r.kind === "club"; // its room alone: its card says the rest
   return { sub: first ? say(first, club ? undefined : own) : (inside ? say(full, seats ?? what) : say(what, full, seats)) || (listed ? "" : icon ?? "") };
