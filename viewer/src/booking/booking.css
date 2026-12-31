@@ -32,6 +32,12 @@
 .book-free {
   color: var(--color-text-success);
 }
+/* start times stand in rows close together: each as high as a finger needs */
+@media (pointer: coarse) {
+  .overlay .book-time {
+    min-height: 2.75rem;
+  }
+}
 /* a promise the booking asks for (BookCard.tsx): a sentence, so it reads as text, and its box stands at its first line */
 .book-tick .astryx-checkbox-label {
   font-weight: var(--font-weight-normal);

@@ -39,7 +39,7 @@ function Hours({ free, span: [from, to] }: { free: string[]; span: [number, numb
 }
 /** The times over a kind's bars: the first and the last, and every third hour that has room between. */
 function Scale({ span: [from, to] }: { span: [number, number] }) {
-  const share = (min: number) => (min - from) / (to - from), between = Array.from({ length: 8 }, (_, i) => i * 180).filter((m) => share(m) > 0.2 && share(m) < 0.8), say = (m: number) => `${Math.floor(m / 60)}:00`;
+  const share = (min: number) => (min - from) / (to - from), between = Array.from({ length: 8 }, (_, i) => i * 180).filter((m) => share(m) > 0.2 && share(m) < 0.8), say = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:00`;
   return (
     <span className="book-scale" aria-hidden>
       <span>{say(from)}</span>
@@ -57,7 +57,7 @@ export function BookPanel({ find: q, onFind, onClose }: { /** what the field hol
   return (
     <VStack gap={2} ref={body}>
       <VStack gap={3} data-peek>
-        <Header title="Book a room" sub={d ? `${found.length === all ? all : `${found.length} of ${all}`} rooms and spaces` : d === null ? "Could not load the rooms. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "book", q: q.trim() })} onClose={() => ((left = { opened: new Set() }), onClose())} />
+        <Header title="Book a room" sub={d ? `${found.length === all ? all : `${found.length} of ${all}`} rooms and spaces · green is free` : d === null ? "Could not load the rooms. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "book", q: q.trim() })} onClose={() => ((left = { opened: new Set() }), onClose())} />
         <TextInput size={size} width="100%" label="Search the rooms to book" isLabelHidden type="search" startIcon="search" hasClear placeholder="Name, building or “room for 6”" value={q} onChange={onFind} />
       </VStack>
       {d && (found.length ? <Rooms d={d} found={found} q={q.trim()} its={its} /> : <Text color="secondary" data-peek="open">{`Nothing to book matches “${q.trim()}”.`}</Text>)}

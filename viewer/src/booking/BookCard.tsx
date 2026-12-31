@@ -170,11 +170,12 @@ export function BookCard({ d, item, slots, mine, onBooked, from }: { d: Bookable
             <Text weight="semibold">Start time</Text>
             <ToggleButtonGroup size={size} label="Start time" value={slot?.start ?? null} onChange={(v) => pick(typeof v === "string" ? v : null)}>
               {free.get(day)!.map((s) => (
-                <ToggleButton key={s.start} value={s.start} elevation="low" label={hhmm(s.start)}>
+                <ToggleButton key={s.start} value={s.start} className="ui-filter book-time" label={hhmm(s.start)}>
                   <Text color="inherit" hasTabularNumbers>{hhmm(s.start)}</Text>
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
+            {slot && !next && <Text type="supporting" color="secondary">{`${lengthLabel(slot, 1)} only: the time after it is taken.`}</Text>}
           </VStack>
         </>
       )}

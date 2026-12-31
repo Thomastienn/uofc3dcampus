@@ -2,13 +2,12 @@
 // courses that do without something, as short buttons. What a list goes by stands over its courses (CourseHits.tsx).
 import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
-import { Popover } from "@astryxdesign/core/Popover";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Clock, DoorOpen, FileCheck, ScrollText, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { loadAcademic } from "../../campus/facts/facts";
-import type { AcademicDates } from "../../campus/facts/hours/academic";
+import { academicDay, offSay, type AcademicDates } from "../../campus/facts/hours/academic";
 import { campusClock, campusIso } from "../../campus/facts/hours/hours";
 import { sceneDate } from "../../life/clock";
 import { size } from "../../ui/Header";
@@ -40,14 +39,15 @@ function Day({ load, half, read }: { load: number[]; half: number; read: string 
     </VStack>
   );
 }
-/** The classes on now: a number, and behind it the day's. Nothing on a day without classes. */
+const ROW = { gridColumn: "1 / -1" };
+/** The classes on now: a number, which opens the day's under it. On a day without classes, why. */
 function OnNow({ ix, dates }: { ix: CourseIndex; dates: AcademicDates | null }) {
-  const at = sceneDate(location.search), date = campusIso(at).slice(0, 10), load = classesOn(ix.load, dates, date), half = Math.floor(campusClock(at).min / 30);
-  return load && (
-    <Popover label="Classes on now" width="18rem" content={<Day load={load} half={half} read={day(openTerms(ix.terms, date)[0].fetched)} />}>
-      <Button size={size} width="100%" style={touch} label={`On now, ${classes(load[half])}`} icon={<Clock size={18} />}><>On now <Text hasTabularNumbers>{load[half]}</Text></></Button>
-    </Popover>
-  );
+  const [open, setOpen] = useState(false), at = sceneDate(location.search), date = campusIso(at).slice(0, 10), load = classesOn(ix.load, dates, date), half = Math.floor(campusClock(at).min / 30);
+  if (!load) return <Text type="supporting" color="secondary" style={ROW}>{offSay(academicDay(dates, date)) || "No classes today"}</Text>;
+  return <>
+    <Button size={size} width="100%" style={touch} label={`On now, ${classes(load[half])}`} icon={<Clock size={18} />} aria-expanded={open} onClick={() => setOpen(!open)}><>On now <Text hasTabularNumbers>{load[half]}</Text></></Button>
+    {open && <div style={ROW}><Day load={load} half={half} read={day(openTerms(ix.terms, date)[0].fetched)} /></div>}
+  </>;
 }
 
 /** onSearch: puts a new search in the field. onPrograms: opens every program. */
@@ -58,7 +58,7 @@ export function CourseShortcuts({ onSearch, onPrograms }: { onSearch: (q: string
   if (!data) return null;
   return (
     <li style={{ paddingBlockEnd: "var(--spacing-2)" }}>
-      <Grid gap={2} style={{ gridTemplateColumns: "repeat(auto-fit, minmax(10.5rem, 1fr))" }}>{/* one column where "No prerequisites" would be cut off */}
+      <Grid gap={2} style={{ gridTemplateColumns: "repeat(auto-fit, minmax(10.5rem, 1fr))", gridAutoFlow: "dense" }}>{/* one column where "No prerequisites" would be cut off */}
         {!!ix?.terms.length && <OnNow ix={ix} dates={data[1]} />}
         <Button size={size} width="100%" style={touch} label="Programs" icon={<ScrollText size={18} />} onClick={onPrograms} />
         {/* none in a term whose outlines are not posted yet */}
