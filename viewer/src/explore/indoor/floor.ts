@@ -9,6 +9,7 @@ import { buildHall } from "../hall/build";
 import { ACROSS, FACADE, FOOT_FLOOR, HALL_FLOOR, HALL_LEVELS, STAIR, STONE_FLOOR, hallCut, hallFromC, inCorridor, obstacles, overRail, prism, reachesIn, reshape, setBack, setBackFloor } from "../hall/plan";
 import type { Steps } from "../../paced";
 import { locationOf } from "../places";
+import { isolate } from "./isolate";
 import { decorate } from "./surfaces/decor";
 import { without } from "./surfaces/faces";
 import { tallScene } from "./tallScene";
@@ -31,18 +32,6 @@ import { holesIn, inBox, within, type Well } from "../stairs/wells";
 
 /** `start`: where the walker lands, set by travel.ts on the way in. */
 export type Opened = ReturnType<typeof openFloor> extends Steps<infer O> ? O : never;
-
-/** Per building with an opened floor shown: those floors, and which of its floors were on before. */
-const isolated = new Map<Built, { on: Set<BuiltFloor>; was: boolean[] }>();
-/** Draw only a building's opened floors, or all it had once none is. `f` of another building, whose hall stands there: none of them. */
-export function isolate(b: Built, f: BuiltFloor, show: boolean) {
-  const own = isolated.get(b) ?? { on: new Set(), was: b.floors.map((o) => o.group.visible) };
-  if (show) own.on.add(f);
-  else own.on.delete(f);
-  if (own.on.size) isolated.set(b, own);
-  else isolated.delete(b);
-  b.floors.forEach((o, i) => { o.group.visible = own.was[i] && (!own.on.size || own.on.has(o)); });
-}
 
 /** Keep the map selection intact. Isolate just this storey, including in buildings with overlapping mezzanines.
  *  ENG floor 01 is walked through the Engineering hall (explore/hall) instead of the plan's closed rooms 122 and 135.
