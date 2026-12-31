@@ -1371,6 +1371,26 @@
    "fetched": "2026-12-26"
   },
   {
+   "name": "I-BLEND, IIIT Delhi",
+   "url": "https://doi.org/10.6084/m9.figshare.6007652",
+   "gives": [
+    "When people eat between classes, behind the guess of how busy buildings and halls are"
+   ],
+   "script": "scripts/fetch_past_rooms.py",
+   "licence": null,
+   "fetched": "2026-12-30"
+  },
+  {
+   "name": "Waitz, the live count of TFDL",
+   "url": "https://waitz.io/ucalgary",
+   "gives": [
+    "Seats in the library, behind the guess of how busy buildings and halls are"
+   ],
+   "script": "scripts/fetch_past_rooms.py",
+   "licence": null,
+   "fetched": "2026-12-30"
+  },
+  {
    "name": "City of Calgary Open Data, Public Trees (Open Data Terms of Use)",
    "url": "https://data.calgary.ca/d/tfs4-3wwa",
    "gives": [

@@ -2,7 +2,7 @@
 go when. Reads data/graph, the classrooms and the car parks.
 
 Nobody has counted walkers on campus, so how people go is assumed, and only how a hall compares with its own busiest time is kept.
-With another value for one number below, or in busy_stay.py, 75% to 99% of the levels of halls stay the same, 71% with five changed at once.
+With another value for one number below, or in busy_stay.py, 75% to 100% of the levels of halls stay the same, 72% with five changed at once.
 """
 import numpy as np
 from scipy.sparse import coo_matrix

@@ -61,7 +61,7 @@ def test_students_between_two_classes_are_on_campus_and_those_with_none_between_
     d = stay.days(*meeting((10 * 60, 10 * 60 + 50), (12 * 60, 12 * 60 + 50)))  # a gap of 11:00 to 12:00
     after = stay.LINGER * 100
     assert d.free[6:8] == pytest.approx([stay.GAP * 100] * 2) and d.free[10] == pytest.approx(after) and d.free[11] == pytest.approx(after * stay.ON)
-    assert d.free[2:4] == pytest.approx([stay.EARLY * 100] * 2) and d.free[4] == 0 and not d.free[28:].any()
+    assert d.free[2:4] == pytest.approx([stay.EARLY * 100 * stay.BEFORE, stay.EARLY * 100]) and d.free[4] == 0 and not d.free[28:].any()
     assert not d.straight.any() and d.stay[6] == pytest.approx(stay.GAP) and d.stay[10] == pytest.approx(stay.LINGER)
     d = stay.days(*meeting((10 * 60, 10 * 60 + 50), (11 * 60, 11 * 60 + 50)))
     assert d.straight[6] == pytest.approx(100) and d.free[4:8].tolist() == [0] * 4

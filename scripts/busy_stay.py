@@ -16,8 +16,9 @@ import analysis_data as data
 
 STUDENTS, FOUR = 6000, .4  # made-up students, and the share of them who take four courses, not five
 # set so that people on campus by the hour are like the Wi-Fi users (docs/research/busy.md): the share
-# of a gap spent on campus, of those who come an hour early, and of those who stay on after their last class and still do half an hour on
-GAP, EARLY, LINGER, ON = .5, .5, .3, .9
+# of a gap spent on campus; of those who are there half an hour before their first class, and of them another half hour before; of those
+# who stay on after their last, and of them another half hour on
+GAP, EARLY, BEFORE, LINGER, ON = .5, .3, .8, .3, .9
 # hour -> of those people, the share where food is sold: a dining building's part of the people in all buildings but the lecture one, IIIT
 # Delhi (I-BLEND), an hour earlier, as lunch is. After 16:00 our guess: most outlets here close, and there it is the residents' dinner
 EAT = ([8, 9, 10, 11, 11.5, 12, 12.5, 13, 13.5, 14, 16, 18, 20, 22], [.3, .25, .21, .25, .28, .31, .36, .32, .27, .23, .25, .25, .15, .1])
@@ -76,12 +77,12 @@ def days(courses, on, students):
     ended, starting = (before > 0) & (after == 0), (before == 0) & (after > 0)
     last, first = count(ended & ~more), count(starting & ~had)
     free = GAP * count((who == 0) & had[..., :-1] & more[..., :-1])
-    free[:, :-1] += EARLY * first[:, 1:-1]
-    free[:, :-2] += EARLY * first[:, 2:-1]
-    stayed = np.zeros(len(free))
+    came = stayed = np.zeros(len(free))
     for k in range(free.shape[1]):
         stayed = ON * stayed + LINGER * last[:, k]
         free[:, k] += stayed
+        came = BEFORE * came + EARLY * first[:, -1 - k]
+        free[:, -1 - k] += came
     share = lambda gap, edge_, part: ((GAP * count(gap) + part * edge_) / np.maximum(count(gap) + edge_, 1e-9)).ravel()
     return Days(count((before > 0) & (after > 0) & (before != after)).ravel(), share(ended & more, last, LINGER), share(starting & had, first, EARLY), free.ravel())
 

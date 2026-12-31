@@ -5,7 +5,7 @@ Made 2026-12-26, and again 2026-12-30, when people between classes were added. `
 
 **Answer.** Nobody publishes how many people are in a university building or hall, but for the Taylor Family Digital Library
 (TFDL). From the class timetable, and from where people between classes eat and sit, the app guesses a level (quiet, steady, busy) for
-29 buildings and 615 stretches of hall, in every half hour of a class week. Three things were tested:
+29 buildings and 622 stretches of hall, in every half hour of a class week. Three things were tested:
 
 | Test | Result | Before 2026-12-30 |
 |---|---|---|
@@ -59,14 +59,14 @@ A weekend, the night (22:00 to 8:00) and a day with no classes are quiet all thr
 |---|---|---|
 | How long the rush at a change lasts | 20 minutes, from 15 before a class starts | [University of Georgia](https://fyi.coe.uga.edu/2021-08-fall-semester-peak-class-changes/), a staff statement |
 | Walkers between two changes | a third of those at a change | [University of New Brunswick](https://www.unb.ca/research/transportation-group/_assets/documents/unb-ctrl-report-quantifying-travel-demand.pdf), fig. 8: 2 to 4 times fewer |
-| Share of a gap spent on campus; who comes an hour early; who stays on after the last class, and who of them still does half an hour on | half; half; 30%; 90% | set so that people on campus fit the Wi-Fi users of 2006. TFDL's count, not used for it, agrees: a quarter or three quarters of a gap fits it worse |
+| Share of a gap spent on campus; who is there half an hour before the first class, and who of them half an hour before that; who stays on after the last, and who of them half an hour on | half; 30%, 80%; 30%, 90% | set so that people on campus fit the Wi-Fi users of 2006. TFDL's count, not used for it, agrees: a quarter or three quarters of a gap fits it worse. With more who come early the Wi-Fi fits better (2% to 3% off), but the library would be busy at 8:00, and at 7:47 on a Tuesday of 2026 it was 5% full |
 | Of those not in class, the share where food is sold | 21% at 10:00, 36% at 12:30, 23% at 14:00 | people counted by Wi-Fi in a dining building and four others at [IIIT Delhi](https://doi.org/10.6084/m9.figshare.6007652) (I-BLEND, CC0), an hour earlier as lunch is; after 16:00 our guess |
 | Which building they eat in | by its number of food places, two thirds in MacEwan Hall and Student Centre | the places on the map |
 | Seats to sit in between classes | TFDL 995, others by the map's list | the capacities its [live count](https://waitz.io/ucalgary) gives for floors 2 to 6, added up; the university's map lists 156 there |
 | By train, by car | 45%, 40% | our guess |
 
-With another value for one of these, 75% to 99% of the levels of halls stay the same, 90% to 100% of those of buildings, and 64% to 100% of those of
-MacEwan Hall, the Student Centre and TFDL; with five changed at once, 71%, 87% and 69%. Halls hang most on when the rush falls. The timetable
+With another value for one of these, 75% to 100% of the levels of halls stay the same, 92% to 100% of those of buildings, and 69% to 100% of those of
+MacEwan Hall, the Student Centre and TFDL; with five changed at once, 72%, 87% and 65%. Halls hang most on when the rush falls. The timetable
 speaks for before the class starts: 96% of students leave a class 10 or 15 minutes before the next half hour, and 99% start on one.
 
 **Do people eat when we say?** Tested on the second half of the Delhi counts (2016 on) with the curve of the first. The dining building's level is
@@ -93,8 +93,8 @@ The odds the app writes for a building, set on the four terms, and how often suc
 
 | Written (2026-12-30) | 40% | 50% | 60% | 70% | 80% | 90% |
 |---|---|---|---|---|---|---|
-| Right | 46% | 46% | 56% | 71% | 81% | 95% |
-| Of | 590 | 577 | 512 | 1004 | 436 | 823 |
+| Right | 48% | 45% | 56% | 71% | 82% | 94% |
+| Of | 573 | 592 | 501 | 1019 | 437 | 816 |
 
 All of these count 8:00 to 18:00 only. Later nearly every building is quiet, which would flatter them: there 97% of the levels of
 buildings were right, 96% by always saying the commonest, and 1697 of the 1720 written as 90%.
