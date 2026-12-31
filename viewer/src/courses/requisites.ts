@@ -122,9 +122,9 @@ export function setOut(bits: Bit[], join?: string): Part[] {
  *  needed, "CPSC 231 or 3 others" for one that any of its courses meets, or its units; undefined where nothing short is true of it. */
 export function needsHint(title: string, text: string, self: string, ix: CourseIndex): string | undefined {
   const rows = clauses(text, self, ix), all = need(rows), codes: string[] = [];
-  let subject = "";
+  let subject = "", isWider = false; // it takes more than the courses named
   const own = mentions(text.trim().replace(/\.$/, ""), ix).map((b) => {
-    if (typeof b === "string") return b;
+    if (typeof b === "string") { isWider ||= /\b(consent|admission|approval|equivalent|labelled|\d{3})\b/i.test(b); return b; }
     const short = b.subject === subject ? b.number : `${b.subject} ${b.number}`;
     codes.push(`${b.subject} ${b.number}`), subject = b.subject;
     return short;
@@ -135,7 +135,7 @@ export function needsHint(title: string, text: string, self: string, ix: CourseI
   return [own,
     all && (all === "all" ? `${rows.length} needed` : `Any 1 of ${rows.length}`),
     // most courses are 3 units, so 3 units from a list is one of them
-    one && others > 0 && !and && (/^3 units from\b(?!.*\b(units|minimum)\b)/.test(own) || (has(/\bor\b/) && !besides)) && `${codes[0]} or ${others} ${others > 1 ? "others" : "other"}`,
+    one && others > 0 && !and && !isWider && (/^3 units from\b(?!.*\b(units|minimum)\b)/.test(own) || (has(/\bor\b/) && !besides)) && `${codes[0]} or ${others} ${others > 1 ? "others" : "other"}`,
     one && units && !has(/ units or\b|\bor [a-z]/) && (and || has(/\bincluding\b|\bof which\b|\. [A-Z]/) ? `${units}, with conditions` : `${units} needed`),
     codes.length > 0 && and && !units && !has(/\b(or|either|one of)\b/i) && `${codes[0]} and more`,
     !codes.length && !besides && has(/^consent\b/i) && "Consent needed",

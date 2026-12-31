@@ -37,7 +37,7 @@ export function WayStrip({ r, w, icy }: { r: NonNullable<UIState["route"]>; w: N
   const drawn = saysOutside(parts), under = waySay(parts, { meters, outside, stairs: r.stairs ?? 0, icy });
   return (
     <VStack gap={1}>
-      {drawn && <VisuallyHidden>{`${Math.round(outside)} m outside${icy ? ", icy" : ""}`}</VisuallyHidden>}
+      <VisuallyHidden>{[drawn && `${Math.round(outside)} m outside${icy ? ", icy" : ""}`, meters - outside >= 5 && `${Math.round(meters - outside)} m inside`].filter(Boolean).join(", ")}</VisuallyHidden>
       <HStack gap={0.5} vAlign="center" className="ui-way" aria-hidden>
         {parts.map((x, k) => {
           const long = "meters" in x, [look, hue] = long ? LOOK[x.kind] : [FLOOR_ICON(x.kind, x.down), "cyan" as const];

@@ -102,6 +102,11 @@ export function between(x: Slot, y: Slot | undefined) {
   const wait = y && x.m.at && y.m.at && x.m.at !== y.m.at ? mins(y.start) - mins(x.end) : null;
   return wait !== null && wait <= RUSH ? wait : null;
 }
+/** A walk of `min` minutes from a building where there are `wait` between the classes (between). late: it takes longer than there is. */
+export function walkSay(from: string, min: number, wait: number): { late: boolean; say: string } {
+  const late = min > wait;
+  return { late, say: !late ? `About ${min} min walk from ${from}` : wait <= 0 ? `No time to walk from ${from}, about ${min} min away` : `Tight: about ${min} min to walk from ${from}, ${wait} min between classes` };
+}
 
 /** When a class is, from now: "On now, until 13:45", "In 25 min, at 14:00", "Today at 14:00", "Mon, Jan 11 at 12:30". */
 export function whenSay(x: Slot, date: string, today: string, min: number): string {

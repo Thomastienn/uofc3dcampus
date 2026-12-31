@@ -10,7 +10,7 @@ import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Gauge } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Guess } from "../../../ui/card/Guess";
-import { fullness, loadSeen, loadYear, lotName, type DayKind, type Lot, type Photo, type Seen } from "./parking";
+import { fullness, likelyFull, loadSeen, loadYear, lotName, type DayKind, type Lot, type Photo, type Seen } from "./parking";
 
 /** Metres of ground shown around the outline. */
 const PAD = 3;
@@ -101,13 +101,6 @@ export function PastLot({ lot, photo, year }: { lot: Lot; photo?: Photo; year: n
   );
 }
 
-const toneOf = (share: number) => (share >= 0.9 ? "error" : share >= 0.7 ? "warning" : "success") as "error" | "warning" | "success";
-/** How full a lot likely is at midday on that kind of day, in words and its bar's colour; null where the photos do not say. */
-export function likelyFull(lot: Lot, kind: DayKind | null) {
-  const likely = kind ? lot.expect?.[kind] : undefined, f = likely != null && lot.stalls ? fullness(lot, likely * lot.stalls.n) : null;
-  return f && { ...f, tone: toneOf(f.share) };
-}
-
 const TODAY: Record<DayKind, string> = { term: "a class day", exams: "a weekday outside regular classes", summer: "a summer term day", off: "a weekend or holiday" };
 
 /** The fullness fact of a picked lot: likely today where its expect has today's `kind`, else as on the 2026 photo; nothing for a
@@ -124,7 +117,7 @@ export function LotSeen({ lot, kind }: { lot: Lot; kind: DayKind | null }) {
         </Text></StackItem>
         <Text color="secondary" hasTabularNumbers>{likely != null ? <Guess>{`${pct(f.share)} full`}</Guess> : `${pct(f.share)} full`}</Text>
       </HStack>
-      <Full isLabelHidden guess={likely != null} label={likely != null ? `Likely today, ${TODAY[kind!]}` : "How full"} share={f.share} tone={toneOf(f.share)} />
+      <Full isLabelHidden guess={likely != null} label={likely != null ? `Likely today, ${TODAY[kind!]}` : "How full"} share={f.share} tone={f.tone} />
       {likely == null && <Text type="supporting">On an aerial photo of a September 2026 weekday, not live.</Text>}
     </VStack>
   );

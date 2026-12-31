@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { minutes } from "../../route/prefs";
 import { actions, ui } from "../../ui/store";
-import { between, type weekWith } from "./mine";
+import { between, walkSay, type weekWith } from "./mine";
 import { idOf } from "./Week";
 
 const building = (id: string) => ui.get().buildings.find((b) => b.id === id);
@@ -22,8 +22,5 @@ export function useWalks(days: ReturnType<typeof weekWith>): Map<string, { late:
     }
     return () => void (live = false);
   }, [ways]);
-  return new Map(pairs.flatMap(({ id, from, way, wait }) => {
-    const m = took[way], late = m > wait;
-    return m === undefined ? [] : [[id, { late, say: !late ? `About ${m} min walk from ${from}` : wait <= 0 ? `No time to walk from ${from}, about ${m} min away` : `Tight: about ${m} min to walk from ${from}, ${wait} min between classes` }]];
-  }));
+  return new Map(pairs.flatMap(({ id, from, way, wait }) => (took[way] === undefined ? [] : [[id, walkSay(from, took[way], wait)]])));
 }

@@ -91,7 +91,7 @@ export function WorkPanel({ onClose }: { onClose: () => void }) {
       ))}
       {file && (
         <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
-          <Row title="International students" icon={<Disc icon={IdCard} />} line={<Text color="secondary" display="block">{`${file.international.text.split(".")[0]}, check your permit`}</Text>}>
+          <Row title="International students" icon={<Disc icon={IdCard} />} line={<Text color="secondary" display="block">{file.international.text.replace(/(?<=\. ).*\. (?=[A-Z])/, "")}</Text>}>
             <VStack gap={2} paddingBlock={2}>
               <Text>{file.international.text}</Text>
               <Sources list={[{ what: "Work permits", kind: "fact", source: file.international.source, url: file.international.url, date: pageRead(workRead(file, file.international.url)) }]} />

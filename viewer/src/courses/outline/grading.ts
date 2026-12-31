@@ -77,14 +77,15 @@ function tests(parts: Part[]) {
   return `${all.length} ${word}${all.length > 1 ? "s" : ""}`;
 }
 /** The closed section's line, as much of it as fits beside its title: "Final 40%, 2 midterms", and whose term it is where that is not the one
- *  shown; undefined when no outline could be read, or that term does not fit too. It says that there is no final only when every outline was read and none leaves it open. */
+ *  shown; undefined when no outline could be read, or that term, or that not all were read, does not fit too. It says that there is no final only when every outline was read and none leaves it open. */
 export function hintOf(title: string, outlines: Outline[], term: string, shown: string | undefined): string | undefined {
   const said = outlines.flatMap((o) => o.said ?? []), all = said.length === outlines.length;
   if (!said.length) return undefined;
   const finals = said.map((s) => mixOf(s.parts).final ?? 0), counts = new Set(said.map((s) => tests(s.parts))), of = said[0].of ?? term, past = of !== shown && of;
   const final = Math.max(...finals) ? `Final ${percent(finals)}` : all && !said.some(unsure) && (past ? "No final" : "No final exam");
-  const parts = [final, past, !all && "not all read", counts.size === 1 ? [...counts][0] : "sections differ"].filter((p) => !!p);
-  for (let n = parts.length; n; n--) { const say = parts.slice(0, n).join(", "); if (fits(title, say) && (!past || parts.indexOf(past) < n)) return say.replace(/^./, (c) => c.toUpperCase()); }
+  const partly = !all && "not all read", parts = [final, past, partly, counts.size === 1 ? [...counts][0] : "sections differ"].filter((p) => !!p);
+  const least = [final, past, partly].filter((p) => !!p).length; // never less than these
+  for (let n = parts.length; n && n >= least; n--) { const say = parts.slice(0, n).join(", "); if (fits(title, say)) return say.replace(/^./, (c) => c.toUpperCase()); }
 }
 
 const clock = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;

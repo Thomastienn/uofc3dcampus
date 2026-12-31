@@ -16,9 +16,9 @@ export function windowOf(text: string): Window | undefined {
   if (!from) return;
   return by ? { to: monthDay(from)! } : { from: monthDay(from)!, to: monthDay(/^\d/.test(to) ? `${from.split(" ")[0]} ${to}` : to, "last")! };
 }
-/** The same line in a few words: "Oct 1 to 31", "By Oct 15", "All year". */
+/** The same line in a few words: "Oct 1 to 31", "By Oct 15", "Employers hire all year". */
 export function whenShort(text: string): string {
-  const say = text.replace(/^(Apply|Employers hire) /, "").replace(/\b(Jan|Feb|Aug|Sep|Oct|Nov|Dec)[a-z]+/g, "$1");
+  const say = text.replace(/^Apply /, "").replace(/\b(Jan|Feb|Aug|Sep|Oct|Nov|Dec)[a-z]+/g, "$1");
   return say[0].toUpperCase() + say.slice(1);
 }
 

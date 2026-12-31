@@ -78,12 +78,17 @@ export const hourSay = (h: number) =>
   `${Math.floor(h) % 12 || 12}${h % 1 ? `:${String(Math.round((h % 1) * 60)).padStart(2, "0")}` : ""} ${h < 12 ? "a.m." : "p.m."}`;
 
 /** How full a lot looked with `cars` parked (by default those on the 2026 photo): the share of its spaces with a car,
- *  and that in words; null when not counted. */
-export function fullness(l: Lot, cars = l.seen?.cars): { share: number; say: string } | null {
+ *  and that in words and as its bar's colour; null when not counted. */
+export function fullness(l: Lot, cars = l.seen?.cars): { share: number; say: string; tone: "error" | "warning" | "success" } | null {
   if (cars == null || !l.stalls) return null;
   const share = Math.min(1, cars / l.stalls.n);
   const say = share >= 0.9 ? "Full" : share >= 0.7 ? "Mostly full" : share >= 0.4 ? "Some room" : "Plenty of room";
-  return { share, say };
+  return { share, say, tone: share >= 0.9 ? "error" : share >= 0.7 ? "warning" : "success" };
+}
+/** The same as it likely is at midday on that kind of day; null where the photos do not say. */
+export function likelyFull(l: Lot, kind: DayKind | null) {
+  const likely = kind ? l.expect?.[kind] : undefined;
+  return likely != null && l.stalls ? fullness(l, likely * l.stalls.n) : null;
 }
 
 /** The kind of day `at` is on campus; null past the terms known. Between terms (the winter closure) counts as off, as a holiday

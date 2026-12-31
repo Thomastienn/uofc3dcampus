@@ -16,7 +16,7 @@ export function YearStrip({ windows, today, hue, isFirst }: { windows: { window:
       <span className="year-names">
         {isFirst && names.every(({ on, mid }) => !on && mid > 0.35) && <span data-side="start">Today</span>}
         {names.map(({ say, on, mid }) => (
-          <span key={say} data-on={on || undefined} data-side={on || mid < 0.12 ? "start" : mid > 0.85 ? "end" : undefined} style={{ "--mid": `${mid * 100}%` } as CSSProperties}>{on ? `Open now, ${say.replace(/^All/, "all")}` : say}</span>
+          <span key={say} data-on={on || undefined} data-side={on || mid < 0.12 ? "start" : mid > 0.85 ? "end" : undefined} style={{ "--mid": `${mid * 100}%` } as CSSProperties}>{on && !say.endsWith("all year") ? `Open now, ${say}` : say}</span>
         ))}
       </span>
     </span>

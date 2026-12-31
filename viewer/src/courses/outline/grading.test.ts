@@ -18,6 +18,7 @@ test("the closed line says the final, the tests and the term", () => {
   assert.equal(hint([outline([FINAL, ...MIDTERMS]), outline([part("Final", 30, "final"), part("Test", 70, "exam")])]), "Final 30 to 40%", "that sections differ is in the range where it does not fit");
   assert.equal(hint([outline(null)]), undefined);
   assert.equal(hint([outline([part("Test", 100, "exam")]), outline(null)]), "Not all read, 1 test", "the section not read may have a final");
+  assert.equal(hint([outline([FINAL, ...MIDTERMS]), outline(null)], "Winter 2027"), undefined, "never without saying that not all were read");
 });
 
 test("an outline whose rules speak of a final that its weights lack leaves it open, unless they say there is none", () => {

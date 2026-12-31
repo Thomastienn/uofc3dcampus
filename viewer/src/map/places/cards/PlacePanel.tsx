@@ -27,6 +27,9 @@ import { cutAway } from "./cutAway";
 import { LockerFacts, LockerRules, useRent } from "./LockerFacts";
 import { spotSub } from "./SpotItem";
 
+/** Where the Students' Union rents its lockers. */
+const RENT = "https://my.ucalgary.ca/";
+
 /** onBack: picked while a route is on, so Directions keeps the route's start. onReturn: to the card it was opened from. */
 export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAdd, onBack, onReturn }: { place: Spot; parking?: UIState["parking"]; onDirections: () => void; onPark?: () => void; onSheet?: () => void; onAdd?: () => void; onBack?: () => void; onReturn?: () => void }) {
   const { canExplore, campus, drone, credits, graphics } = ui.get(), kind = "kind" in place ? place.kind : "room";
@@ -44,6 +47,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
         !!onPark && !!parking && kind !== "lot" && { label: "Parking nearby", icon: SquareParking, onClick: onPark },
         !onBack && !("kind" in place && place.within && !place.floorId) && { label: "How far you can walk", icon: Waypoints, onClick: () => reach.open(place) },
         !!onBack && !!photos && { label: "Photos", icon: Camera, onClick: () => void window.open(photos, "_blank", "noopener") },
+        !!onBack && rent && { label: "Rent a locker", icon: ExternalLink, onClick: () => void window.open(RENT, "_blank", "noopener") },
         onSheet && kind === "room" && { label: "Print directions", icon: Printer, onClick: onSheet },
         !!keyOf(place) && { label: "Leave a note", icon: StickyNote, onClick: () => notes.show(place) },
       ]} />
@@ -57,7 +61,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
           onAdd && { label: "Add stop", icon: Plus, onClick: onAdd },
           !onBack && canExplore && !drone && campus === MAIN && { label: "3D view", hint: "Walk here in 3D", icon: Box, onClick: () => actions.setExplore(true) },
           !onBack && !!photos && { label: "Photos", hint: "Photos of this room on ucalgary.ca", icon: Camera, href: photos },
-          !onBack && rent && { label: "Rent", hint: "Rent one on my.ucalgary.ca", icon: ExternalLink, href: "https://my.ucalgary.ca/" },
+          !onBack && rent && { label: "Rent", hint: "Rent one on my.ucalgary.ca", icon: ExternalLink, href: RENT },
           exactSpot(place) && { label: "I'm here", hint: "Set your position to this place", icon: MapPinCheck, onClick: () => actions.imHere(place) },
           onBack && !onReturn && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },
         ]} />}

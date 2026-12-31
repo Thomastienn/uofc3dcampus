@@ -13,7 +13,10 @@ export const itemUrl = (eid: number, site = "https://workrooms.ucalgary.ca", sta
 let loading: Promise<Bookable | null> | undefined;
 /** data/bookable_rooms.json; null when it does not load (nothing is bookable then), and tried again on the next open. */
 export const loadBookable = () =>
-  (loading ??= fetch("/bookable_rooms.json").then((r) => r.json() as Promise<Bookable>).catch(() => ((loading = undefined), null)));
+  (loading ??= fetch("/bookable_rooms.json").then((r) => r.json() as Promise<Bookable>).then(sized).catch(() => ((loading = undefined), null)));
+/** A room for groups said to hold 1 has a number nobody set, so it says none; the file keeps it. */
+export const sized = (d: Bookable): Bookable =>
+  ({ ...d, items: d.items.map((i) => (i.capacity === 1 && /\bgroup\b/i.test(d.groups[i.gid]?.name) ? { ...i, capacity: undefined } : i)) });
 
 /** The bookable room on floor f labelled label, if any. */
 export const roomAt = (d: Bookable, f: string, label: string) => d.rooms.find((r) => r.f === f && r.label === label);

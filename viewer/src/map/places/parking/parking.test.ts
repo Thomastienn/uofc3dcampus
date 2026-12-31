@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../../../campus/facts/hours/academic.ts";
 import { fromCampusIso } from "../../../campus/facts/hours/hours.ts";
-import { brief, dayKind, fullness, kindsSay, laterOpen, lotName, lotOf, lotSources, lotSpot, priceLines, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
+import { brief, dayKind, fullness, kindsSay, laterOpen, likelyFull, lotName, lotOf, lotSources, lotSpot, priceLines, publicKinds, hourSay, ratesRow, withLots, type Lot, type LotKind, type Parking } from "./parking.ts";
 import { lotRef } from "../poi.ts";
 
 const kind = (id: string, pub: LotKind["public"], rate: string | null = null): LotKind => ({ id, label: id, detail: id, public: pub, rate });
@@ -94,11 +94,14 @@ test("a lot's sources: each thing on its card once, a count from area is a guess
 
 test("a lot's fullness is the cars seen over its spaces, in words a driver reads at a glance", () => {
   const seen = (cars: number, n: number) => fullness(lot("a", [], { seen: { cars }, stalls: { n, basis: "estimate" } }));
-  assert.deepEqual(seen(95, 100), { share: 0.95, say: "Full" });
+  assert.deepEqual(seen(95, 100), { share: 0.95, say: "Full", tone: "error" });
   assert.deepEqual([seen(120, 100)!.share, seen(70, 100)!.say, seen(40, 100)!.say, seen(39, 100)!.say], [1, "Mostly full", "Some room", "Plenty of room"]);
+  assert.deepEqual([90, 89, 70, 69].map((n) => seen(n, 100)!.tone), ["error", "warning", "warning", "success"]);
   assert.equal(fullness(lot("a", [], { seen: { cars: 9 } })), null); // a parkade: no space count to measure against
   assert.equal(fullness(lot("a", [], { stalls: { n: 9, basis: "osm" } })), null);
-  assert.deepEqual(fullness(lot("a", [], { seen: { cars: 90 }, stalls: { n: 100, basis: "osm" } }), 5), { share: 0.05, say: "Plenty of room" }); // another photo's count
+  assert.deepEqual(fullness(lot("a", [], { seen: { cars: 90 }, stalls: { n: 100, basis: "osm" } }), 5), { share: 0.05, say: "Plenty of room", tone: "success" }); // another photo's count
+  const likely = lot("a", [], { expect: { term: 0.75 } as Lot["expect"], stalls: { n: 80, basis: "osm" } });
+  assert.deepEqual([likelyFull(likely, "term"), likelyFull(likely, "off"), likelyFull(likely, null), likelyFull({ ...likely, stalls: null }, "term")], [{ share: 0.75, say: "Mostly full", tone: "warning" }, null, null, null]);
 });
 
 test("a date's kind of day: classes, exams, spring and summer term, weekends, holidays and the closure between terms", () => {

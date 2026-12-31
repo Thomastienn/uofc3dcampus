@@ -94,7 +94,8 @@ export interface Way { as: string; program: Program }
 export function byField(programs: Program[]): { field: string; ways: Way[] }[] {
   const by = new Map<string, Way[]>();
   for (const program of programs) { const { field, as } = placeOf(program); by.set(field, [...(by.get(field) ?? []), { as, program }]); }
-  return [...by].map(([field, ways]) => ({ field, ways: ways.sort((a, b) => order(a.program) - order(b.program) || a.as.localeCompare(b.as)) })).sort((a, b) => a.field.localeCompare(b.field));
+  const named = (w: Way, _: number, all: Way[]) => (all.some((x) => x !== w && x.as === w.as) ? { ...w, as: `${w.as}, ${w.program.code}` } : w); // the calendar has two of one name
+  return [...by].map(([field, ways]) => ({ field, ways: ways.sort((a, b) => order(a.program) - order(b.program) || a.as.localeCompare(b.as)).map(named) })).sort((a, b) => a.field.localeCompare(b.field));
 }
 /** What a field's row says of year-by-year plans: "Plan" where each bachelor's has one, as few others do, else which have: "Plan: BSc". A line of it ends only after a comma. */
 export function planSay(ways: Way[]): string {

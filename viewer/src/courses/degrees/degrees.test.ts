@@ -59,6 +59,9 @@ test("the list has each field once, A to Z, with every way to take it, bachelor'
   assert.deepEqual(rows("Bachelor of Education (BEd) Four-Year - Elementary Science - On-Campus Pathway", "Biostatistics Interdisciplinary Specialization"), [["Biostatistics", "Interdisciplinary Specialization"], ["Elementary Science", "BEd Four-Year On-Campus"]]);
   assert.deepEqual(rows("Master of Laws (LLM), Thesis-based", "Master of Laws (LLM), Course-based", "Master of Finance"), [["Master of Finance", "Master's"], ["Master of Laws", "LLM Course-based", "LLM Thesis-based"]]);
   assert.equal(new Set(byField(file.programs).flatMap((f) => f.ways.map((w) => w.program))).size, file.programs.length);
+  const twice = "Bachelor of Arts (BA) Honours in Global Development Studies";
+  assert.deepEqual(byField([program("DESTBAH", twice), program("GDSTBAH", twice)])[0].ways.map((w) => w.as), ["BA Honours, DESTBAH", "BA Honours, GDSTBAH"], "two alike are told apart by the calendar's code");
+  for (const { field, ways } of byField(file.programs)) assert.equal(new Set(ways.map((w) => w.as)).size, ways.length, field);
 });
 
 test("a field's row says that its bachelor's degrees have a plan, or which of them do", () => {

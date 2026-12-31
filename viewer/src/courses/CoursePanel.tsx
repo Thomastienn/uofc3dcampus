@@ -86,8 +86,8 @@ export function CoursePanel({ course, onClose, onOpen: open, onPerson }: { cours
   }, [subject]);
   const today = campusIso(sceneDate(location.search)).slice(0, 10);
   const found = useFound(`courses/${subject}`), grading = useGrading(subject), staff = inHand(found)?.staff, code = `${subject} ${number}`;
-  // most teachers' offices are on the card their name opens
-  const offices = Object.fromEntries(Object.entries(inHand(found)?.offices ?? {}).filter(([n]) => !staff?.[n]?.offices));
+  // most teachers' offices are on the card their name opens; another page's stays where it says another room
+  const offices = Object.fromEntries(Object.entries(inHand(found)?.offices ?? {}).filter(([n, o]) => !staff?.[n]?.offices?.some((x) => x.building === o.building && x.room === (o.room ?? undefined))));
   const c = file?.courses[number], { min, max } = c?.units ?? { min: 0, max: 0 };
   const leads = file?.leads[number], past = file?.past[number];
   const usual = usualTimes(file?.usual?.[number], ix?.terms ?? []);

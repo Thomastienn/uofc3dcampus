@@ -10,7 +10,7 @@ test("a search asks for co-op and internships by any of their names", () => {
 
 test("a program's year has the days to apply in, by the line that says them", () => {
   assert.deepEqual(["Apply October 1 to 31", "Apply February 1 to 28", "Apply by October 15", "Apply January to February", "Employers hire all year"].map((t) => [whenShort(t), windowOf(t)]), [
-    ["Oct 1 to 31", { from: "10-01", to: "10-31" }], ["Feb 1 to 28", { from: "02-01", to: "02-28" }], ["By Oct 15", { to: "10-15" }], ["Jan to Feb", { from: "01-01", to: "02-28" }], ["All year", { from: "01-01", to: "12-31" }],
+    ["Oct 1 to 31", { from: "10-01", to: "10-31" }], ["Feb 1 to 28", { from: "02-01", to: "02-28" }], ["By Oct 15", { to: "10-15" }], ["Jan to Feb", { from: "01-01", to: "02-28" }], ["Employers hire all year", { from: "01-01", to: "12-31" }],
   ]);
   assert.equal(windowOf("Part of the program"), undefined);
   assert.equal(windowOf("On-campus jobs show about 2 months before each term"), undefined);

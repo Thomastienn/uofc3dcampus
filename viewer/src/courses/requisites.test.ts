@@ -87,6 +87,9 @@ test("a closed requirement says what it asks for, and never less than all of it"
   assert.equal(says("54 units and consent of the Department."), "54 units, with conditions");
   assert.equal(says("Computer Science 319 (minimum grade of B) or Philosophy 279 or 377."), undefined);
   assert.equal(says("Computer Science 319 or consent of the Department."), undefined);
+  assert.equal(says("Computer Science 319 or 449 or Philosophy 279, or admission to the Master of Arts."), undefined);
+  assert.equal(says("3 units from Computer Science 319, 331, 449 or courses labelled Philosophy at the 300 level or above."), undefined);
+  assert.equal(says("3 units from Computer Science 319, 331, 449 or Astrology 201."), "3 units needed", "a course we cannot place is not left out of a count");
   assert.equal(says("Admission to the Honours program and Computer Science 319."), "CPSC 319 and more");
   assert.equal(says("Admission to the Schulich School and fourth-year standing in it, or in another."), undefined);
   assert.equal(says("Consent of the Faculty of Arts and Sciences and completion of 30 units."), undefined);

@@ -6,8 +6,8 @@ import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { VStack } from "@astryxdesign/core/VStack";
 import { lower } from "../../../campus/facts/roomFacts";
 import { Guess } from "../../../ui/card/Guess";
-import { Full, likelyFull } from "./LotSeen";
-import { priceLines, type DayKind, type Lot, type LotKind } from "./parking";
+import { Full } from "./LotSeen";
+import { likelyFull, priceLines, type DayKind, type Lot, type LotKind } from "./parking";
 
 /** Said once over the rows, for all their bars. */
 export const FullNote = () => <Text type="supporting" color="secondary">Bars: <Guess what="How full is a guess" why="It goes by the cars on past aerial photos of days like today. Nobody counts them live.">how full at midday</Guess></Text>;

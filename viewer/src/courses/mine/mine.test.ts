@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Section, SubjectFile, Term } from "../courses.ts";
 import { classesIcs, icsEvents } from "./ics.ts";
-import { between, dayOf, join, placed, placeSay, readMine, rowsOf, update, weekWith, whenSay, without, type Row } from "./mine.ts";
+import { between, dayOf, join, placed, placeSay, readMine, rowsOf, update, walkSay, weekWith, whenSay, without, type Row } from "./mine.ts";
 import { asksMine, fileSay, readPaste, readSchedule, subjectsIn, type Place } from "./paste.ts";
 
 const section = (subject: string, number: string, classNbr: string, name: string, component: string, days: string, start: string, end: string): Section => ({
@@ -185,6 +185,8 @@ test("the time to walk is between two known buildings that differ", () => {
   assert.equal(between({ ...list[0], end: "13:00" }, list[1]), null, "an hour is no rush");
   assert.equal(between({ ...list[0], m: { ...list[0].m, at: undefined } }, list[1]), null);
   assert.equal(between({ ...list[0], m: { ...list[0].m, at: "ST" } }, list[1]), null);
+  assert.deepEqual([walkSay("ST", 8, 10), walkSay("ST", 10, 10).late, walkSay("ST", 12, 10), walkSay("ST", 6, 0)], [{ late: false, say: "About 8 min walk from ST" }, false,
+    { late: true, say: "Tight: about 12 min to walk from ST, 10 min between classes" }, { late: true, say: "No time to walk from ST, about 6 min away" }]);
 });
 
 test("when a class is, from now", () => {

@@ -24,7 +24,7 @@ import type { Hue } from "../ui/card/Disc";
 import { toPicked } from "../ui/card/scroller";
 import { Header, size } from "../ui/Header";
 import "./dates.css";
-import { byDay, byMonth, coming, dateRows, dayText, KINDS, nearText, type DateRow, type Kind } from "./list";
+import { byDay, byMonth, coming, dateRows, dayText, KINDS, leftText, nearText, type DateRow, type Kind } from "./list";
 import { TermStrip } from "./strips/TermStrip";
 
 /** A kind's icon and colour, the same on its chip and its rows. */
@@ -55,9 +55,10 @@ function Icon({ k }: { k: Kind }) {
   return <I size={18} aria-hidden style={{ flex: "none", color: `var(--color-icon-${hue})` }} />;
 }
 
-/** A day's dates, its date once at their left. mixed: of several kinds, whose icons tell them apart. peek: the row a phone's sheet opens down to. */
-function Day({ day, rows, today, mixed, peek }: { day: string | null; rows: DateRow[]; today: string; mixed: boolean; peek: boolean }) {
-  const near = day && day !== "now" && nearText(day, today);
+/** A day's dates, its date once at their left. mixed: of several kinds, whose icons tell them apart. isNext: the first to come, which says how far off it is
+ *  at any distance. peek: the row a phone's sheet opens down to. */
+function Day({ day, rows, today, mixed, isNext, peek }: { day: string | null; rows: DateRow[]; today: string; mixed: boolean; isNext: boolean; peek: boolean }) {
+  const near = day && day !== "now" && (isNext ? leftText({ from: day }, today) : nearText(day, today));
   return (
     <ListItem align="start" data-peek={peek ? "open" : undefined}
       startContent={day && (
@@ -92,7 +93,7 @@ export function DatesPanel({ kind, onKind, onClose }: { kind: Kind | null; onKin
   if (!dates || dates === "failed")
     return <Header title="University dates" sub={dates ? "Could not load the dates. Check your connection." : "Loading…"} share={share} onClose={onClose} />;
 
-  const picked = left.filter((r) => !kind || r.kind === kind), months = byMonth(picked, today);
+  const picked = left.filter((r) => !kind || r.kind === kind), months = byMonth(picked, today), next = picked.find((r) => r.from && r.from >= today)?.from;
   const label = `Add ${KINDS.find((k) => k.id === kind)?.label.toLowerCase() ?? "dates"} to your calendar`, shown = all || kind ? months : months.slice(0, MONTHS);
   return (
     <VStack gap={5}>
@@ -108,7 +109,7 @@ export function DatesPanel({ kind, onKind, onClose }: { kind: Kind | null; onKin
       {!picked.length && <Text color="secondary">None still to come on the Registrar’s page.</Text>}
       {shown.map(([month, rows], i) => (
         <List key={month} density="balanced" edge="flush" header={<Heading level={3}>{month}</Heading>}>
-          {byDay(rows, today).map(([day, rs], j, days) => <Day key={day} day={day} rows={rs} today={today} mixed={!kind} peek={!i && j === Math.min(2, days.length - 1)} />)}
+          {byDay(rows, today).map(([day, rs], j, days) => <Day key={day} day={day} rows={rs} today={today} mixed={!kind} isNext={!!day && day === next} peek={!i && j === Math.min(2, days.length - 1)} />)}
         </List>
       ))}
       {shown.length < months.length && <Button size={size} label="Show later dates" onClick={() => setAll(true)} />}
