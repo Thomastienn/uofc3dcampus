@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hash, pick, pickTree } from "./variants.ts";
+import { hash, pick, pickTree, wider } from "./variants.ts";
 
 const kinds = [{ kind: "a", weight: 0 }, { kind: "b", weight: 3 }, { kind: "c", weight: 1 }, { kind: "d", weight: 0 }];
 
@@ -37,4 +37,12 @@ test("pickTree takes a named kind, else picks within the group, else any kind", 
   for (let i = 0; i < 50; i++) assert.equal(pickTree(trees, i, -i, "b").kind, "ash");
   for (let i = 0; i < 50; i++) assert.notEqual(pickTree(trees, i, -i, "c").kind, "ash");
   assert.equal(pickTree(trees, 3, 4, "").kind, pick(trees, hash(3, 4)).kind);
+});
+
+test("a slim model is widened to its group's crown, one already wide enough or of no group is left, and none loses its kind", () => {
+  assert.ok(Math.abs(wider("b", 0.7, 0.5) * 0.7 - 0.92) < 1e-9);
+  assert.equal(wider("b", 1.1, 0.5), 1);
+  assert.equal(wider("b", 0.2, 0.5), 1.6);
+  assert.equal(wider(undefined, 0.4, 0.5), 1);
+  assert.ok(wider("c", 0.45, 0) < wider("c", 0.45, 1));
 });

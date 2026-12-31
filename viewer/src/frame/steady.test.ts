@@ -9,7 +9,8 @@ test("the shifts cover one pixel evenly and do not move the picture on average",
 });
 
 test("a sharp screen draws fewer of its pixels, never under half its width and height, an ordinary one all", () => {
-  assert.equal(shareOf(1600, 900), 1);
+  assert.equal(shareOf(1366, 768), 1);
+  assert.ok(shareOf(1920, 1080) > 0.75);
   assert.ok(shareOf(2560, 1600) < 0.7);
   assert.equal(shareOf(3840, 2160), 0.5);
 });

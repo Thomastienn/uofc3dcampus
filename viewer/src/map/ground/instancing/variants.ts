@@ -27,3 +27,10 @@ export function pickTree<V extends Variant>(vs: readonly V[], x: number, z: numb
   if (!pool.length) pool.push(...vs.filter((v) => !want || v.group === want));
   return pick(pool.length ? pool : vs, hash(x, z));
 }
+
+/** A crown's width over the tree's height, by group: the middle half of the 14,400 crowns in the LiDAR canopy (data/ref/canopy.npy) is 0.85 to 1.19
+ *  for a broadleaf and 0.72 to 0.99 for a conifer, less about 1.5 m that a 1 m canopy smears; the models are 0.68 and 0.39. A model is widened to it, but by WIDEST at most, so its kind still shows. */
+const CROWN_WIDTH: Record<string, number> = { b: 0.92, c: 0.58 }, WIDEST = 1.6;
+/** How much wider to draw a tree of that group whose model is `slim` wide over its height; u: 0..1, its own share of the spread. */
+export const wider = (group: string | undefined, slim: number, u: number) =>
+  Math.min(WIDEST, Math.max(1, ((CROWN_WIDTH[group ?? ""] ?? 0) * (0.85 + 0.3 * u)) / slim));

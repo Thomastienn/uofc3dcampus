@@ -15,7 +15,7 @@ const REST = 28, MOVING = 5;
 const LOOSE = 1.25, LOOSE_REST = 9;
 const SLACK = 0.02;
 /** Scene pixels drawn at most, and the least share of the screen's width and height: a screen of pixel ratio 2 has up to 6 million. */
-const PIXELS = 1.6e6, LEAST = 0.5;
+const PIXELS = 1.2e6, LEAST = 0.5;
 
 /** Share of the screen's width and height the scene is drawn at. */
 export const shareOf = (w: number, h: number) => Math.min(1, Math.max(LEAST, Math.sqrt(PIXELS / (w * h))));
@@ -89,7 +89,8 @@ void main() {
   alive = alive || clear < 0.999;
   vec3 now = sum / w;
   w /= 0.785; // what a whole pixel adds up to
-  float dark = mix(1.0, texture2D(ao, vUv).r, shade);
+  vec4 occ = texture2D(ao, vUv);
+  float dark = mix(1.0, occ.r, shade) * mix(1.0, occ.g, smoothstep(0.08, 0.3, now.x)); // sunTrace.ts: what is dark already is in some shadow
   if (n > 0.0) {
     mean /= 9.0;
     vec3 dev = sqrt(max(sq / 9.0 - mean * mean, 0.0)) * (moved ? ${LOOSE.toFixed(2)} : ${LOOSE_REST.toFixed(2)}) + 0.004;

@@ -5,6 +5,7 @@ import { reflectSky } from "../../lighting/sky";
 import { patch, surface } from "../../life/hooks";
 import { fragDecl, needNoise, world } from "../../life/glsl";
 import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../../map/ground/satellite";
+import { sharpU, wear } from "./wear";
 
 /** Library materials whose texture has no grid of its own (models/_shared/materials/make_materials.py): read through lifeTex, so
  *  a 1-6 m tile does not repeat across a roof or wall. Brick, panels, ribs, boards and paving keep their real coursing. */
@@ -37,8 +38,6 @@ function roofSat(s: THREE.WebGLProgramParametersWithUniforms, code: string) {
 }
 
 const MAP = "texture2D( map, vMapUv )";
-/** 1 on High (exterior.ts), a uniform because the levels' models share their materials. */
-export const sharpU = { value: 0 };
 /** lifeTex picks its own mip and so ignores anisotropy: on walls, which are seen at a slant, High reads by the slopes instead. */
 const slantReads = (glsl: string) => `uniform float cfSharp;\n${glsl.replace(/textureLod\(t, uv \+ (o[ab]), lod\)/g, "(cfSharp > 0.5 ? textureGrad(t, uv + $1, dx, dy) : textureLod(t, uv + $1, lod))")}`;
 const mapRead = (f: string) => ShaderChunk.map_fragment.replace(MAP, `${f}( map, vMapUv )`);
@@ -83,7 +82,7 @@ function readyMaps(m: THREE.Material) {
 const needsSky = (m: THREE.Material) => !(m instanceof THREE.MeshStandardMaterial) || !!m.metalnessMap || !!m.roughnessMap || m.metalness > 0.05 || m.roughness < 0.75;
 /** Materials given reflectSky, noTile and the life/ surface edits: once each, as reflectSky replaces onBeforeCompile and the materials are shared. */
 const ready = new WeakSet<THREE.Material>();
-export const prep = (m: THREE.Material) => ready.has(m) || (ready.add(m), surface(noTile(readyMaps(needsSky(m) ? reflectSky(m) : m))));
+export const prep = (m: THREE.Material) => ready.has(m) || (ready.add(m), surface(wear(noTile(readyMaps(needsSky(m) ? reflectSky(m) : m)))));
 
 /** Each material's own map and vertex colours, for setTextures to bring back. Not in userData: Material.clone() serialises
  *  that, which PNG-encodes the whole trim sheet on every clone of a shared material (seconds each on a phone). */

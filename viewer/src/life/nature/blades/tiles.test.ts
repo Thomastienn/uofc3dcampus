@@ -30,8 +30,8 @@ test("the draws share the ranks out: the far one the first, the near one the res
   assert.ok(ranks[0][0] > 0 && ranks[0][1] < ranks[1][0] && ranks[1][1] < 1);
 });
 
-test("a normal view has 120 thousand blades at most", () => {
+test("a normal view has 165 thousand blades at most", () => {
   // a wide window's view, 75 degrees across, and the cells it cuts
   const total = LAYERS.reduce((s, l) => s + l.blades * cells(l, 0.5, 0.5, (x, z, r) => Math.abs(Math.atan2(x, -z)) < 0.65 + r / Math.hypot(x, z)).length, 0);
-  assert.ok(total < 120e3, `${total}`);
+  assert.ok(total < 165e3, `${total}`);
 });

@@ -1,10 +1,9 @@
 // The buildings around campus, the Ultra city's made light (models/_surroundings/build.py):
-// lazy-loaded once on high when Settings, Graphics, Scenery, Surrounding buildings is enabled, on NO_AO so shadows and GTAO skip them.
+// lazy-loaded once on high when Settings, Graphics, Scenery, Surrounding buildings is enabled.
 import type * as THREE from "three";
 import type { Level } from "../../quality.ts";
 import { fragDecl, world } from "../../life/glsl.ts";
 import { patch } from "../../life/hooks.ts";
-import { NO_AO } from "../../post.ts";
 import { SAT_GLSL, satUniforms } from "./satellite.ts";
 
 export const SURROUNDINGS_URL = "/models/_surroundings/surroundings.glb";
@@ -12,7 +11,8 @@ export const SURROUNDINGS_URL = "/models/_surroundings/surroundings.glb";
 /** Surrounding neighborhoods only draw on high when their Settings switch is on. */
 export const shouldShowSurroundings = (l: Level, enabled: boolean) => l === "high" && enabled;
 
-/** Roofs show the aerial at their baked place on it (uv: world km), as the photo leans; their own colour until it is in. */
+/** Roofs take their colour from the aerial at their baked place on it (uv: world km), as the photo leans; their own until it is in. On a
+ *  pitched one the photo's tree shade reads as stains up close: there only its colour over ~6 m shows, greyed where trees tint it, half and half with the roof's own. */
 const aerialRoof = (m: THREE.Material) => patch(m, "aerialRoof", (s) => {
   world(s);
   Object.assign(s.uniforms, satUniforms);
@@ -21,7 +21,17 @@ const aerialRoof = (m: THREE.Material) => patch(m, "aerialRoof", (s) => {
     .replace("#include <project_vertex>", "#include <project_vertex>\nvAerial = uv * 1000.0;");
   const base = "vec3 lifeBase = diffuseColor.rgb;"; // world(): after it, so a green roof is not read as lawn
   s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vAerial;")
-    .replace(base, `${base}\nif (cfSatOn > 0.5) diffuseColor.rgb = cfSatLit(texture2D(cfSatMap, (vAerial - cfSatBounds.xy) / cfSatBounds.zw).rgb);`);
+    .replace(base, `${base}\nif (cfSatOn > 0.5) {
+  vec2 at = (vAerial - cfSatBounds.xy) / cfSatBounds.zw;
+  vec3 photo = cfSatLit(texture2D(cfSatMap, at).rgb), up = normalize(cross(dFdx(vLifeW), dFdy(vLifeW)));
+  float stain = (1.0 - smoothstep(0.96, 0.99, abs(up.y))) * (1.0 - smoothstep(500.0, 1800.0, distance(cameraPosition, vLifeW)));
+  if (stain > 0.0) {
+    vec3 soft = textureLod(cfSatMap, at, 3.0).rgb;
+    soft = cfSatLit(mix(soft, vec3(dot(soft, vec3(0.2126, 0.7152, 0.0722))), smoothstep(0.0, 0.02, soft.g - max(soft.r, soft.b))));
+    photo = mix(photo, mix(diffuseColor.rgb, soft, 0.5), stain);
+  }
+  diffuseColor.rgb = photo;
+}`);
 });
 
 interface Host {
@@ -29,6 +39,7 @@ interface Host {
   onLevel(fn: () => void): void;
   part(k: "surroundings"): THREE.Group;
   redraw(): void;
+  renderer: { shadowMap: { needsUpdate: boolean } };
 }
 
 /** Lazy-load and toggle the batched surrounding neighborhood mesh on high quality. */
@@ -40,6 +51,7 @@ export function surroundings(st: Host, loadGlb: (url: string) => Promise<THREE.O
   function sync() {
     const show = shouldShowSurroundings(st.level(), enabled);
     const group = st.part("surroundings");
+    if (group.visible !== show) st.renderer.shadowMap.needsUpdate = true;
     group.visible = show;
     if (!show) loaded?.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); // gives back 45 MB of graphics memory; three uploads it again when it next draws
     if (!show || loaded || loading) return void st.redraw();
@@ -50,15 +62,14 @@ export function surroundings(st: Host, loadGlb: (url: string) => Promise<THREE.O
           if ((o as THREE.Mesh).isMesh) {
             const m = (o as THREE.Mesh).material as THREE.Material;
             if (m.name === "surroundings_roof") roofs.add(m);
-            o.layers.set(NO_AO); // skip GTAO depth and sun shadow map passes
-            o.castShadow = false;
-            o.receiveShadow = false;
+            o.castShadow = o.receiveShadow = true;
           }
         });
         roofs.forEach(aerialRoof);
         loaded = scene;
         group.add(scene);
         group.visible = shouldShowSurroundings(st.level(), enabled);
+        st.renderer.shadowMap.needsUpdate = true;
         st.redraw();
       })
       .catch((e) => {

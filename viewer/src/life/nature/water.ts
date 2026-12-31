@@ -1,4 +1,4 @@
-// Ponds and the river on high: wind ripples that catch the sun, deeper (darker) where you look straight down. Water is not a mesh
+// Pools, ponds and the river on high: dark, with wind ripples that catch the sun and mirror the sky (the panes' cube). Water is not a mesh
 // of its own but MAP_KINDS.water's colour in the lit ground fills (look.ts), so the shader picks it out by colour. Still when frozen.
 import type { Stage } from "../../stage";
 import { afterNormal, fragDecl, world } from "../glsl";
@@ -18,16 +18,25 @@ export function water(st: Stage) {
     afterNormal(s, `float lifeWet = 0.0;
       #ifdef LIT
         lifeWet = lifeIsWater(lifeBase) * (1.0 - lifeFrozen);
+        // grey ice, paler where snow blew over it
+        if (lifeFrozen > 0.0 && lifeIsWater(lifeBase) > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.385, 0.39) * (0.2 + 1.6 * lifeN(vLifeW.xz / 17.0).r), lifeFrozen);
         if (lifeWet > 0.0) {
           vec2 p = vLifeW.xz;
           float t = lifeWaterT, px = length(fwidth(p)); // m per pixel: ripples finer than a few pixels would shimmer, so they fade
-          // three ripple trains (~8, 3.5 and 2 m) across the wind; the slope of their sum tilts the normal
-          vec2 g = vec2(0.92, 0.39) * cos(dot(p, vec2(0.92, 0.39)) * 0.8 - t * 1.1) * (1.0 - smoothstep(1.0, 3.0, px))
-            + (vec2(0.6, -0.8) * cos(dot(p, vec2(0.6, -0.8)) * 1.8 - t * 1.7) * 0.6
-            + vec2(-0.2, 0.98) * cos(dot(p, vec2(-0.2, 0.98)) * 3.1 - t * 2.3) * 0.4) * (1.0 - smoothstep(0.3, 0.9, px));
-          g *= 0.4 + lifeN(p / 60.0 + t * 0.003).r; // calmer and choppier stretches
-          normal = normalize(mix(normal, (viewMatrix * vec4(normalize(vec3(-0.15 * g.x, 1.0, -0.15 * g.y)), 0.0)).xyz, lifeWet));
-          diffuseColor.rgb *= mix(1.0, 0.72 + 0.28 * (1.0 - abs(dot(normal, normalize(vViewPosition)))), lifeWet);
+          // ripples of two sizes drift over each other down the wind, turned so that neither shows its repeat
+          vec2 wind = vec2(0.92, 0.39) * t, q = mat2(0.8, 0.6, -0.6, 0.8) * p;
+          vec2 g = (lifeN((p - 0.22 * wind) / 6.1).rg - 0.5) * (1.0 - smoothstep(0.3, 1.0, px)) + 0.9 * (lifeN((q + 0.13 * wind) / 2.3).gr - 0.5) * (1.0 - smoothstep(0.12, 0.4, px));
+          g *= 0.06 + 0.26 * smoothstep(0.35, 0.65, lifeN((p - 0.5 * wind) / 60.0).r); // calmer and choppier stretches
+          vec3 up = normalize(vec3(-g.x, 1.0, -g.y)), ray = normalize(vLifeW - cameraPosition), r = reflect(ray, up);
+          normal = normalize(mix(normal, mat3(viewMatrix) * up, lifeWet));
+          // what is under it is dark; on it the sky, more of it the flatter one looks, and the trees and walls round it before the lowest of that
+          float back = 0.02 + 0.98 * pow(1.0 - max(dot(-ray, up), 0.0), 5.0);
+          vec3 sky = textureLod(cfSkyCube, vec3(r.x, abs(r.y), r.z), 1.5).rgb;
+          sky *= 0.9 + 1.4 * sky * sky; // the screen's colours as light (light/windows/mirror.ts cfSkyAt)
+          float line = 0.1 + 0.2 * lifeN(vec2(atan(r.x, r.z) * 0.6, 0.3)).g;
+          sky = mix(vec3(0.075, 0.085, 0.06) * cfPaneSky, sky, smoothstep(line - 0.05, line + 0.05, abs(r.y)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.06) * (1.0 - back), lifeWet);
+          totalEmissiveRadiance += lifeWet * back * sky;
         }
       #endif`);
     // shortcut: the glint ignores building and cloud shadows; pass it through RE_Direct if a shaded glint shows
