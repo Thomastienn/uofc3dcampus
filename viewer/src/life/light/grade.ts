@@ -10,19 +10,12 @@ import { fragDecl } from "../glsl.ts";
 import { lookDate, onSurface, patch } from "../hooks.ts";
 import { film } from "./film.ts";
 import { glass, glassU, PANE } from "./glass.ts";
-import { bright, CLEAR, greyed } from "./overcast.ts";
+import { CLEAR, greyed } from "./overcast.ts";
+import { sunSky } from "./sunSky.ts";
 import { mirrorU } from "./windows/mirror.ts";
 
-/** The city's sun irradiance and mean sky radiance on the summer morning it was baked for. */
-const SUN = [4.6, 4.14, 3.496], SKY = [0.466, 0.645, 0.982];
-/** Share of the sky the ground sees between buildings and trees (the city has it baked), and what sunlit ground sends back up. */
-const OPEN = 0.76, BOUNCE = [0.195, 0.19, 0.165];
-
-/** Light on open ground on a summer noon, and the most the exposure opens for less. */
-const NOON = 4, EV_MAX = 1.6;
-
-/** What `cool` adds to the sky's light: under a low sun only the sunlit side goes gold, the shade is lit by the blue overhead. */
-const COOL = [-0.2, -0.02, 0.3];
+/** What sunlit ground sends back up. */
+const BOUNCE = [0.195, 0.19, 0.165];
 
 /** Mean radiance of the sky a pane mirrors, low and high, on that morning. */
 const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
@@ -112,12 +105,7 @@ type V3 = { x: number; y: number; z: number };
 /** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1); `sun` is the app's light, set for the same moment. */
 export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0) {
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
-  const low = Math.min(1, Math.max(0, (18 - e) / 8)), warm = [1.12 + 2.03 * low, 1.05 + 1.65 * low, 0.94 + 0.3 * low]; // the sun a camera exposes for: strong, and gold when low
-  const clear = SUN.map((v, i) => v * l.sunE[i] * warm[i]), blue = SKY.map((v, i) => v * l.skyE[i] * Math.PI * OPEN * (1 + 0.45 * low) * (1 + COOL[i] * cool));
-  // a closed sky gives all the light the ground gets, sun's share and all; a trace of sun stays, so walls still have a lit side
-  const sun0 = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * from.y + bright(blue), sky0 = greyed(blue, o, (o.light * whole) / bright(blue));
-  // a camera opens up as the day darkens, half way: the evening stays an evening, and what stands in it can be seen. Not by night, which the lit windows need dark
-  const open = Math.min(EV_MAX, Math.max(1, Math.sqrt(NOON / (bright(sun0) * from.y + bright(sky0))))), ev = 1 + (open - 1) * Math.min(1, Math.max(0, (e + 2) / 8)), sunE = sun0.map((v) => v * ev), skyE = sky0.map((v) => v * ev);
+  const { sunE, skyE, ev, low } = sunSky(l, e, from.y, o, cool);
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
   on.value = 1;
   u.cfSunFrom.value.set(from.x, from.y, from.z);
