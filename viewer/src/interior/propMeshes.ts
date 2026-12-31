@@ -68,8 +68,8 @@ const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 /** Parts of the building itself: drawn at every graphics level, with "Indoor furniture" off too. */
 const FIXED = new Set([...KIT, ...STRETCH, "shaft", "guard", "cap", "tread", "tread_edge", "ramp", "ramp_end", "handrail"]);
 
-/** Boxes of any size, stretched to what they stand for: no shade under them. */
-const BOXES = new Set(["tier", "line", "paint"]);
+/** No shade on the floor under these: boxes stretched to what they stand for, and what stands on a counter. */
+const SHADELESS = new Set(["tier", "line", "paint", "mh_case_top", "register"]);
 
 /** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows;
  * `own`: those floors, each once; `shaft`: as high as the walls where they are cut low; `tint` their colours, for tinted kinds. */
@@ -87,14 +87,15 @@ export const propLift = new Map<BuiltFloor, (x: number, z: number) => number>();
 /** 1 while one walks inside: the props are lit by the rooms' own lamps then, as bright as the walls (explore/indoor/surfaces), day and night,
  * and not by the sun and sky, which know no roof. 0 on the map. */
 export const roomLight = { value: 0 };
-export const lampLit = (m: THREE.Material) => patch(m, "roomLight", (s) => {
+/** `thing`: furniture, lit from the ceiling: tops lightest, undersides in shade, and one side a little lighter than the next, or its corners do not show.
+ * Not the walls: those must match the plan's own beside them. */
+export const lampLit = (m: THREE.Material, thing = false) => patch(m, thing ? "roomLightThing" : "roomLight", (s) => {
   s.uniforms.cfRoomLight = roomLight;
   s.fragmentShader = s.fragmentShader
     .replace("#include <common>", "#include <common>\nuniform float cfRoomLight;")
-    // from the ceiling: tops lightest, undersides in shade, and one side of a thing a little lighter than the next, or its corners do not show
     .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
       vec3 cfUp = transformDirectionByInverseViewMatrix(normal, viewMatrix);
-      vec3 cfRoomLit = (0.92 + (cfUp.y > 0.0 ? 0.26 : 0.4) * cfUp.y + 0.1 * dot(cfUp.xz, vec2(0.55, 0.83))) * diffuseColor.rgb + totalEmissiveRadiance;`)
+      vec3 cfRoomLit = (${thing ? "0.92 + (cfUp.y > 0.0 ? 0.26 : 0.4) * cfUp.y + 0.1 * dot(cfUp.xz, vec2(0.55, 0.83))" : "1.0 + 0.2 * cfUp.y"}) * diffuseColor.rgb + totalEmissiveRadiance;`)
     // past the outdoors' film and tone curves (life/light/grade.ts), which make colours darker and stronger: they stay those of the photos
     .replace("#include <colorspace_fragment>", `gl_FragColor.rgb = mix(gl_FragColor.rgb, cfRoomLit, cfRoomLight);
       #include <colorspace_fragment>`);
@@ -213,7 +214,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
     for (const { k, m, floors, c } of at.values()) {
       const shared = new THREE.InstancedBufferAttribute(new Float32Array(m.length), 16); // one upload for all the kind's materials
       const parts = k === "door" ? [...glbs.door, ...farDoor] : [...glbs[k] ?? PARTS[k]];
-      const under = FIXED.has(k) || BOXES.has(k) ? undefined : shadeUnder(parts.map(([geo]) => geo));
+      const under = FIXED.has(k) || SHADELESS.has(k) ? undefined : shadeUnder(parts.map(([geo]) => geo), k === "seat" ? 0.12 : undefined); // a seat's stays on its step
       if (under) parts.push([under, shadeMat]);
       const tint = c.length ? new Float32Array(floors.flatMap((_, i) => new THREE.Color(c[i] ?? "#ffffff").toArray())) : undefined;
       const colours = tint && new THREE.InstancedBufferAttribute(tint.slice(), 3);
@@ -225,7 +226,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
       });
       made.push({ ims, base: new Float32Array(m), floors, own: [...new Set(floors)], stretch: STRETCH.has(k), shaft: k === "shaft", tint });
     }
-    for (const m of new Set(homes.map(([im]) => im.material as THREE.Material))) if (m !== shadeMat) lampLit(m);
+    for (const m of new Set(homes.map(([im]) => im.material as THREE.Material))) if (m !== shadeMat) lampLit(m, true);
     shades.push(...homes.flatMap(([im]) => im.material === shadeMat ? [im] : []));
     // their shaders first: left to the frame that shows them, they hold it up for a tenth of a second each
     await compiled({ renderer, scene, camera }, Object.assign(new THREE.Group(), { children: homes.map(([im]) => im) }));
