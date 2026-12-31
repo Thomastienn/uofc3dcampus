@@ -5,13 +5,16 @@ import * as THREE from "three";
 import type { Level } from "../../../quality";
 
 type Rgb = [number, number, number];
-/** A crown per tier (very low: the farthest trees of every level, dressing.ts TREE_UNTIL). cards: how many, times NEEDLE on a conifer;
- *  cover: their area over the hull's, which frame time follows; rings, sides: the hull's; hull: its size over the crown's. */
-const CROWN: Record<Level, { cards: number; cover: number; rings: number; sides: number; hull: number }> = {
+/** The levels' tiers, and one for trees a few pixels high. */
+export type CrownTier = Level | "speck";
+/** A crown per tier (very low and speck: the farthest trees of every level, dressing.ts TREE_UNTIL). cards: how many, times NEEDLE on a
+ *  conifer; cover: their area over the hull's, which frame time follows; rings, sides: the hull's; hull: its size over the crown's. */
+const CROWN: Record<CrownTier, { cards: number; cover: number; rings: number; sides: number; hull: number }> = {
   high: { cards: 900, cover: 3.2, rings: 6, sides: 10, hull: 0.45 },
   medium: { cards: 320, cover: 2.5, rings: 5, sides: 8, hull: 0.58 },
   low: { cards: 130, cover: 1.9, rings: 4, sides: 7, hull: 0.78 },
   verylow: { cards: 44, cover: 1.4, rings: 4, sides: 6, hull: 0.86 },
+  speck: { cards: 10, cover: 1.2, rings: 3, sides: 5, hull: 0.9 },
 };
 /** A conifer's boughs are finer than a leafy twig, so it gets more: with fewer the far tier's crown breaks into clumps. */
 const NEEDLE = 2;
@@ -51,7 +54,7 @@ export function reachOf(spots: number[][], y0: number, span: number) {
 
 /** geo (a tree model) with the faces whose vertex colour `leaf` gives a size (a leaf's 1, less for fruit, 0 for bark) swapped for a
  *  hull and cards of that size. Adds lifeSpray, bytes 0..1: the place on the spray texture (on the hull: how much light gets to it, 0), 1 on a card and 0.5 on the hull, and how open to the sky it is there (0 deep in the crown). */
-export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean, seed: number, leaf: (c: Rgb) => number) {
+export function foliage(geo: THREE.BufferGeometry, tier: CrownTier, needle: boolean, seed: number, leaf: (c: Rgb) => number) {
   const at = geo.attributes, idx = geo.index!, names = ["position", "normal", "uv", "color"] as const;
   const keep: number[] = [], faces: number[] = [], areas: number[] = [];
   const v = [0, 1, 2].map(() => new THREE.Vector3()), n = new THREE.Vector3(), e = new THREE.Vector3();

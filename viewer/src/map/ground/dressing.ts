@@ -21,7 +21,7 @@ import { MAP_KINDS, type Marks } from "./osmGround";
 import { SHRUB } from "./planting";
 import { STOP_MODELS } from "./outdoor";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
-import { foliage, leafShadow } from "./instancing/foliage";
+import { foliage, leafShadow, type CrownTier } from "./instancing/foliage";
 import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
 import { glossy, paintOnly } from "../../life/movers/cars/paint";
 import { parkedShade, type Parked } from "../../life/movers/cars/parked";
@@ -35,8 +35,8 @@ import type { Railway } from "./rail/line";
 import { hash, pickTree, wider, type Variant } from "./instancing/variants";
 import { plantNear } from "./grown/plant";
 
-/** Trees step down once more, to very low's crown (foliage.ts CROWN): a hull and a few cards read as a tree from there. */
-const TREE_UNTIL: Record<Level, number> = { high: 100, medium: 260, low: 420, verylow: Infinity };
+/** Trees step down twice more, to very low's crown (foliage.ts CROWN), a hull and a few cards, and to a coarser one where a tree is some ten pixels high. */
+const TREE_UNTIL: Record<CrownTier, number> = { high: 100, medium: 260, low: 420, verylow: 800, speck: Infinity };
 const CAR_UNTIL: Record<Level, number> = { high: 90, medium: 280, low: Infinity, verylow: Infinity };
 const PROP_UNTIL: Record<Level, number> = { high: 80, medium: 220, low: Infinity, verylow: Infinity };
 /** Props whose material or matrices life/ mutates per URL (flags, traffic signals, street lamps). */
@@ -225,10 +225,10 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     if (!graphics().scenery || !graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
     if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
-    const steps: Level[] = [...ladder(level()), "verylow"];
+    const steps: CrownTier[] = [...ladder(level()), "verylow", "speck"];
     const shown = treePts.filter((t) => thin(t) < graphics().trees && (t.want !== SHRUB || level() === "high"));
     const got = await Promise.all(kinds.map((v, k) => Promise.all(steps.map(async (l) => {
-      const { geo, mat } = await model(`/models/_trees/${v.kind}.glb`, l, false);
+      const { geo, mat } = await model(`/models/_trees/${v.kind}.glb`, l === "speck" ? "verylow" : l, false);
       const leafy = foliage(geo, l, v.group === "c", k + 1, (tint) => { const c = overTrim(tint); return isLeaf(c) ? 1 : isFruit(c) ? 0.5 : 0; });
       geo.dispose();
       return { geo: leafy, mat, model: geo };

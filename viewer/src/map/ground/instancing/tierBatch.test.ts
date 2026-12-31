@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { ladder, tierAt, tierBatch } from "./tierBatch.ts";
+import { ladder, TIER_UNTIL, tierAt, tierBatch } from "./tierBatch.ts";
 
 test("a tree steps down its level's ladder with distance, never past the last tier", () => {
   assert.deepEqual(ladder("high"), ["high", "medium", "low"]);
@@ -14,7 +14,7 @@ test("a tree steps down its level's ladder with distance, never past the last ti
 
 test("a shrub far from the eye is not drawn, a tree as far is, and the shrub comes back", () => {
   const at = { kind: 0, x: 0, y: 0, z: 0, turn: 0, size: 1 }, mat = new THREE.MeshBasicMaterial();
-  const b = tierBatch([[new THREE.BoxGeometry(), new THREE.BoxGeometry()]], mat, [at, { ...at, off: 4 }], ["medium", "low"]);
+  const b = tierBatch([[new THREE.BoxGeometry(), new THREE.BoxGeometry()]], mat, [at, { ...at, off: 4 }], ["medium", "low"], TIER_UNTIL);
   const camera = new THREE.PerspectiveCamera(50, 1, 1, 5000);
   const drawn = (z: number) => {
     camera.position.z = z;
