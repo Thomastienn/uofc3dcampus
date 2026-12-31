@@ -79,7 +79,7 @@ export function GraphicsTab({ s, onClose }: { s: UIState; onClose: () => void })
       <UltraNotice isOpen={asking} strongGpu={dedicated(s.gpu)} onClose={() => setAsking(false)} onUse={() => (setAsking(false), actions.setQuality("ultra"))} />
       <Divider />
       <IconRow icon={Sun}>
-        <Toggle label="Sky and seasons" description={`Day and night, weather, snow.${g.sky ? "" : " For a dark map alone, pick the Dark theme in Map."}`} value={g.sky} onChange={(v) => set("sky", v)} isDisabled={busy} />
+        <Toggle label="Sky and seasons" description={`Day and night, weather, snow.${g.sky ? "" : " For a dark map, pick Dark theme in Map."}`} value={g.sky} onChange={(v) => set("sky", v)} isDisabled={busy} />
       </IconRow>
       {g.sky && <VStack gap={2} paddingBlockStart={1} paddingBlockEnd={3}>
         <Pick label="Time of day" names={TIMES} value={s.clock.time} onChange={(time: Clock["time"]) => actions.setClock({ ...s.clock, time })} />
