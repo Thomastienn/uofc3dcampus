@@ -2,13 +2,14 @@
 // schedule each time, so a time the university moves moves here too. Which days, what is next and which walks are too short: below, pure.
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import { recall, remember } from "../../ui/settings/labels.ts";
-import { mins, plusDays, type Section, type SubjectFile, type Term } from "../courses.ts";
+import { DAY_NO, mins, plusDays, type Section, type SubjectFile, type Term } from "../courses.ts";
 import { dayName, meeting } from "../pulse/pulse.ts";
-import { keyOf, type Mine, type Read } from "./paste.ts";
+import { keyOf, type Meets, type Mine, type Place, type Read } from "./paste.ts";
 
 export const MINE_KEY = "campusfinder.classes";
-const isText = (v: unknown): v is string => typeof v === "string";
-const whole = (m: any): m is Mine => [m?.term, m?.subject, m?.number, m?.nbr].every(isText) && (m.at === undefined || isText(m.at));
+const isText = (v: unknown): v is string => typeof v === "string", isPlace = (p: any) => [p?.at, p?.room].every((v) => v === undefined || isText(v));
+const whole = (m: any): m is Mine => [m?.term, m?.subject, m?.number, m?.nbr].every(isText) && isPlace(m) &&
+  (m.by === undefined || (Array.isArray(m.by) && m.by.every((b: any) => isPlace(b) && [b?.on, b?.to, b?.days, b?.start].every(isText))));
 
 export function readMine(read = () => recall(MINE_KEY)): Mine[] {
   try {
@@ -18,10 +19,11 @@ export function readMine(read = () => recall(MINE_KEY)): Mine[] {
     return [];
   }
 }
+const dayCode = (date: string) => Object.keys(DAY_NO).find((d) => DAY_NO[d] === new Date(date + "T00:00Z").getUTCDay())!;
 const same = (a: Mine, b: Mine) => a.term === b.term && a.nbr === b.nbr;
-/** `more` put in: a class there already keeps its building unless `more` names one. */
+/** `more` put in: a class there already keeps its place unless `more` names one. */
 export const join = (list: Mine[], more: Mine[]): Mine[] =>
-  [...list.map((m) => ({ ...m, ...more.find((x) => same(x, m)) })), ...more.filter((x) => !list.some((m) => same(x, m)))];
+  [...list.map((m) => { const x = more.find((x) => same(x, m)); return x?.at || x?.room ? x : m; }), ...more.filter((x) => !list.some((m) => same(x, m)))];
 /** What was read put in, less what it rules out. */
 export const update = (list: Mine[], { found, out }: Pick<Read, "found" | "out">) => join(list.filter((m) => !out.includes(keyOf(m.term, m.nbr))), found);
 export const without = (list: Mine[], m: Mine) => list.filter((x) => !same(x, m));
@@ -46,12 +48,20 @@ export function rowsOf(list: Mine[], terms: Term[], subjects: Record<string, Sub
   }
   return { rows, gone };
 }
-/** One meeting on a day. */
+/** Where a class is on a day at a start: its place then, where it moves about. */
+export function placed({ at, room, by }: Mine, date: string, start: string): Place {
+  const day = dayCode(date), then = by?.filter((b: Meets) => b.start === start && b.days.includes(day)).sort((a, b) => b.on.localeCompare(a.on));
+  // the latest to start that is not over: one day elsewhere lies within the usual ones
+  return then?.find((b) => b.on <= date && date <= b.to) ?? then?.at(-1) ?? { at, room };
+}
+/** "ST 139", "ST", or the place as written where our map does not have it. */
+export const placeSay = ({ at, room }: Place) => [at, room].filter(Boolean).join(" ");
+/** One meeting on a day, its class with the place it has then. */
 export interface Slot extends Row { start: string; end: string }
 
 const slots = (rows: Row[], a: AcademicDates | null, date: string): Slot[] =>
   meeting(rows.map((r) => ({ ...r.s, row: r })), a, date)
-    .flatMap(({ s, times }) => [...new Map(times.map((t) => [t.start, t])).values()].map((t) => ({ ...s.row, start: t.start!, end: t.end! })))
+    .flatMap(({ s, times }) => [...new Map(times.map((t) => [t.start, t])).values()].map((t) => { const { at, room } = placed(s.row.m, date, t.start!); return { ...s.row, m: { ...s.row.m, at, room }, start: t.start!, end: t.end! }; }))
     .sort((x, y) => x.start.localeCompare(y.start));
 
 /** The day to show: today until its last class is over at `min` minutes past midnight, else the next with a class; null when none is left. next: the class on now or next, by place in the list. */

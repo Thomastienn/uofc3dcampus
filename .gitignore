@@ -35,6 +35,7 @@ data/floor_png
 # baked by viewer/bake/courses.ts
 data/course_index.json
 data/course_topics.json
+data/course_ids.json
 data/subjects
 data/grading
 # baked by viewer/bake/osm.ts

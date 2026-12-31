@@ -1,6 +1,7 @@
 // Offline: data/courses.json (scripts/fetch_courses.py), data/sections/<term>.json and data/offered.json (scripts/fetch_sections.py), data/outlines.json (scripts/fetch_outlines.py), data/past_outlines.json (scripts/fetch_past_outlines.py), data/course_patterns.json (scripts/build_course_patterns.py) ->
 // data/course_index.json (every course's number, title and classes by subject, for search), data/course_topics.json (courses by the words
-// only their descriptions have, read when a search finds nothing else) and data/subjects/<SUBJECT>.json
+// only their descriptions have, read when a search finds nothing else), data/course_ids.json
+// (the course of each id in the student system, read when a student's calendar file is) and data/subjects/<SUBJECT>.json
 // (the full records, each term's sections, what each course leads to, when it ran before and usually meets, and its outlines, fetched when a course opens). Shapes: src/courses/courses.ts. The index also
 // says which terms have a data/enrolment/<term>.json (scripts/fetch_enrolment.py), which the app reads as it is.
 // data/seats/<term>.json (same script) joins each section by its class number.
@@ -129,6 +130,7 @@ for (const [s, f] of Object.entries(files)) {
 }
 writeFileSync(DATA + "course_index.json", JSON.stringify(index));
 writeFileSync(DATA + "course_topics.json", JSON.stringify(topics));
+writeFileSync(DATA + "course_ids.json", JSON.stringify(Object.fromEntries(catalog.courses.map((c) => [c.id, `${c.subject} ${c.number}`]))));
 // A job reads the sources again (scripts/refresh.ts): a build elsewhere, or after the job stopped, says what is due
 const data = dataIn(DATA);
 for (const s of states(SOURCES, data, today)) if (s.why && !s.source.own) console.warn(`WARNING: ${s.source.id} is due a refetch (${s.why}): run node scripts/refresh.ts --only ${s.source.id}`);
