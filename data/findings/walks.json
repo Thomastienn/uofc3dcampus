@@ -591,7 +591,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.8,
+    "value": 5.9,
     "mark": "guess",
     "sources": [
      "plans",
@@ -753,7 +753,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.8,
+    "value": 5.9,
     "mark": "guess",
     "sources": [
      "plans",
@@ -807,7 +807,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 6.2,
+    "value": 6.3,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1588,7 +1588,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 7.3,
+    "value": 7.4,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1602,7 +1602,7 @@
    {
     "key": "too-far",
     "label": "More than 10 minutes' walk away",
-    "value": "CCIT 14 min, ENF 12 min, END 11 min, ENC 11 min, ENE 11 min, ENA 11 min, EEEL 11 min, ENB 11 min, ENG 11 min, ICT 11 min, KNB 11 min",
+    "value": "CCIT 14 min, ENF 12 min, END 12 min, ENC 12 min, ENE 11 min, ENA 11 min, EEEL 11 min, ENB 11 min, ENG 11 min, ICT 11 min, KNB 11 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -2232,7 +2232,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 18.7,
+     "value": 18.8,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2251,6 +2251,35 @@
   },
   {
    "id": "busy-03",
+   "kind": "busy-spot",
+   "at": [
+    51.080096,
+    -114.128225
+   ],
+   "name": "Mathematical Sciences, floor 01",
+   "findings": [
+    {
+     "key": "walks-share",
+     "label": "Walks between classes that pass here",
+     "value": 18.0,
+     "mark": "guess",
+     "sources": [
+      "plans",
+      "osm",
+      "classrooms",
+      "search",
+      "past-rooms"
+     ],
+     "unit": "%",
+     "method": "busy",
+     "note": "From class times and sizes. Nobody counts people here."
+    }
+   ],
+   "building": "MS",
+   "floor": "MS/F01"
+  },
+  {
+   "id": "busy-04",
    "kind": "busy-spot",
    "at": [
     51.07938,
@@ -2275,35 +2304,6 @@
      "note": "From class times and sizes. Nobody counts people here."
     }
    ]
-  },
-  {
-   "id": "busy-04",
-   "kind": "busy-spot",
-   "at": [
-    51.080096,
-    -114.128225
-   ],
-   "name": "Mathematical Sciences, floor 01",
-   "findings": [
-    {
-     "key": "walks-share",
-     "label": "Walks between classes that pass here",
-     "value": 17.9,
-     "mark": "guess",
-     "sources": [
-      "plans",
-      "osm",
-      "classrooms",
-      "search",
-      "past-rooms"
-     ],
-     "unit": "%",
-     "method": "busy",
-     "note": "From class times and sizes. Nobody counts people here."
-    }
-   ],
-   "building": "MS",
-   "floor": "MS/F01"
   },
   {
    "id": "busy-05",
@@ -2429,7 +2429,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 13.1,
+     "value": 13.0,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2456,7 +2456,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 11.6,
+     "value": 11.5,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2483,7 +2483,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 10.1,
+     "value": 10.3,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2504,10 +2504,10 @@
    "id": "busy-12",
    "kind": "busy-spot",
    "at": [
-    51.0794,
-    -114.129144
+    51.076982,
+    -114.126505
    ],
-   "name": "Science B, floor 01",
+   "name": "Education Classroom Block, floor 02",
    "findings": [
     {
      "key": "walks-share",
@@ -2526,8 +2526,8 @@
      "note": "From class times and sizes. Nobody counts people here."
     }
    ],
-   "building": "SB",
-   "floor": "SB/F01"
+   "building": "EDC",
+   "floor": "EDC/F02"
   }
  ]
 }
