@@ -120,7 +120,7 @@ export function BuildingPanel({ b, facts, narrow, onDirections, onPark, onSheet,
     ...(access.from.length ? [osmRow(access.from, "Accessibility", "fact", "Only what volunteers have mapped: there may be more.")] : []),
     ...(mapped.length ? [osmRow([own as OsmFact], mapped.map(([label]) => label).join(", "))] : []),
     ...((selected ? [selected] : b.floors).some((x) => x.guessedStairs) ? [GUESSED_STAIRS] : []),
-    ...(selected ? [selected] : b.floors).flatMap((x) => x.credits ?? []),
+    ...(selected ? [selected] : b.floors).flatMap((x) => x.credits ?? []).map((c) => ({ ...c, date: readOn(c.date) })),
     ...(ramps ? [GUESSED_RAMPS] : []),
     ...foundSources(inHand(found), [b.id]),
   ];
