@@ -168,7 +168,7 @@ A door, exit or gate on a walkway known to need a card or key. The card is for g
 _Avoid_: Blocked, restricted, private
 
 **Public door**:
-An exit a source shows the public goes in by: OpenStreetMap's access or main entrance, the university's map of automatic doors, its Indoor Building Routes map where OpenStreetMap has the door too, or a photo of the main entrance. Any other way in **may need a card**: a route takes one only when that saves more than three minutes' walk, and says so.
+An exit a source shows the public goes in by: OpenStreetMap's access or main entrance, the university's map of entrances or of automatic doors, or a photo of the main entrance. Any other way in **may need a card**: a route takes one only when that saves more than two minutes' walk, and says so.
 _Avoid_: Open door (open is by the hours), unlocked
 
 **Closed area**:
