@@ -75,16 +75,20 @@ export const OVAL: Spot[] = [
   ...spots("lid_square", [-548.7, 90.4, 65], [-547.6, 89.9, 65]),
   // the long white container east of the storage hut (two of 6 m)
   ...spots("container_grey", [-564.7, 120.4, 180], [-564.7, 126.4, 0]),
-  // gravel on the islands of Collegiate Boulevard
-  ...along("gravel_bed", 4, [-500.5, -90], [-493.3, -81.3], [-480, -73], [-469.2, -67.5], [-460, -63.3], [-445, -59.3]),
-  ...along("gravel_bed", 4, [-317.5, -79.6], [-310, -81.7], [-300, -84.6]),
+  // gravel on the islands of Collegiate Boulevard, two beds wide but at the tip
+  ...along("gravel_bed", 4, [-500.5, -90], [-493.3, -81.3]),
+  ...along("gravel_bed", 4, [-492.7, -82.1], [-479.5, -73.9], [-468.7, -68.4], [-459.6, -64.3], [-447, -60.9]),
+  ...along("gravel_bed", 4, [-493.9, -80.5], [-480.5, -72.1], [-469.7, -66.6], [-460.4, -62.3], [-445, -58.3]),
+  ...along("gravel_bed", 4, [-317.5, -79.6], [-310, -81.7]),
+  ...along("gravel_bed", 4, [-310.3, -82.7], [-300.3, -85.6]),
+  ...along("gravel_bed", 4, [-309.7, -80.7], [-299.7, -83.6]),
   // west lawn of the Oval: the grille over its air well; the cooling unit in the pen by the service building, the pile at the yard's gate
   ...spots("mat_grille", [-482.1, 96.5, 150]),
   ...spots("chiller", [-443.6, 161.8, 240]),
   ...spots("pallet_stack", [-469.2, 161.4, 90]),
   // the low panel on the walk to the Oval's east door
   ...spots("panel_info", [-352.7, 45.3, 60]),
-  // roofs of Kinesiology B, set back by the lean of the aerial: louvred units, the black stacks of the north wing
-  ...spots("roof_unit", [-290.3, 47, 150], [-301.4, 53.1, 150], [-296.9, 54.4, 150], [-311, 61.4, 150], [-307.6, 61.2, 150], [-250.1, 23.5, 150], [-250.9, 64.2, 150]),
+  // roofs of Kinesiology B, set back by the lean of the aerial: the louvred units its model has not, the black stacks of the north wing
+  ...spots("roof_unit", [-290.3, 47, 150], [-311, 61.4, 150], [-307.6, 61.2, 150], [-250.1, 23.5, 150], [-250.9, 64.2, 150]),
   ...spots("roof_fan", [-259.7, -59, 0], [-258.8, -57.7, 0], [-248.7, -66.3, 0], [-264.1, -57.3, 0], [-244.3, -57.3, 0], [-254.3, -41.6, 0], [-247.1, -41.9, 0]),
 ];
