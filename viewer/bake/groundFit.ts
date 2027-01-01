@@ -29,7 +29,7 @@ const draco = await new Function("require", "__filename", "__dirname", readFileS
 export function glbMeshes(file: string, looks = false) {
   const b = readFileSync(file), n = b.readUInt32LE(12);
   const j = JSON.parse(b.toString("utf8", 20, 20 + n)), bin = b.subarray(28 + n);
-  const out: { pos: number[]; tris: number[]; uv?: number[]; col?: number[] }[] = [];
+  const out: { pos: number[]; tris: number[]; uv?: number[]; col?: number[]; mat?: string }[] = [];
   for (const m of j.meshes)
     for (const p of m.primitives) {
       const ext = p.extensions?.KHR_draco_mesh_compression;
@@ -47,7 +47,7 @@ export function glbMeshes(file: string, looks = false) {
         draco.destroy(a);
         return v;
       };
-      out.push({ pos, tris, ...(looks && { uv: more("TEXCOORD_0", 2), col: more("COLOR_0", 4) }) });
+      out.push({ pos, tris, ...(looks && { uv: more("TEXCOORD_0", 2), col: more("COLOR_0", 4), mat: j.materials[p.material].name as string }) });
       for (const o of [dec, mesh, arr, face]) draco.destroy(o);
     }
   return out;

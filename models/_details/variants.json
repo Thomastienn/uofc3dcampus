@@ -40,10 +40,6 @@
     "weight": 1
   },
   {
-    "kind": "camera_dome",
-    "weight": 1
-  },
-  {
     "kind": "hose_connection",
     "weight": 1
   },
@@ -65,10 +61,6 @@
   },
   {
     "kind": "gas_meter",
-    "weight": 1
-  },
-  {
-    "kind": "wall_horn",
     "weight": 1
   },
   {

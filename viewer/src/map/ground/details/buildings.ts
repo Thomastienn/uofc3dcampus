@@ -7,9 +7,9 @@ import type { Wall } from "./walls.ts";
 
 /** What hangs on a wall: how wide it is, how low and high it reaches from its `up`, and its `up` (m). */
 const HUNG: Partial<Record<DetailKind, { w: number; h: number; up: number }>> = {
-  wall_light: { w: 0.4, h: 0.25, up: 2.4 }, camera_dome: { w: 0.25, h: 0.3, up: 2.9 }, hose_connection: { w: 0.45, h: 0.3, up: 0.7 },
+  wall_light: { w: 0.4, h: 0.25, up: 2.4 },
   hose_bib: { w: 0.2, h: 0.2, up: 0.5 }, wall_vent: { w: 0.7, h: 0.5, up: 2.5 }, downspout: { w: 0.3, h: 3.2, up: 0 },
-  meter_box: { w: 0.4, h: 0.9, up: 1.2 }, gas_meter: { w: 0.9, h: 1.05, up: 0 }, wall_horn: { w: 0.2, h: 0.2, up: 2.7 },
+  meter_box: { w: 0.4, h: 0.9, up: 1.2 }, gas_meter: { w: 0.9, h: 1.05, up: 0 },
 };
 const DEEP = 0.45; // m: what reaches the ground stands that far out of its wall at most
 export type Fits = (p: Point, n: Point, w: number, y0: number, y1: number) => boolean;
@@ -46,9 +46,6 @@ export function onWalls(g: Space, walls: Wall[], fits: Fits): Spot[] {
     /** The first of the places beside the door where it fits. */
     const beside = (kind: DetailKind, off: number[], up?: number) => off.some((s) => hang(kind, along(at, n, s * side), n, up));
     beside("wall_light", [1.4, -1.4, 1.9, -1.9, 2.5, -2.5, 3.2, -3.2]) || [2.8, 3.3, 3.8].some((up) => beside("wall_light", [0], up));
-    if (u(2) < 0.35) beside("camera_dome", [-1.5, 1.7, -2.2, 2.4, -3, 3.4]);
-    if (u(3) < 0.25) beside("hose_connection", [3, -3, 3.8, -3.8, 4.8, -4.8]);
-    if (u(4) < 0.25) beside("wall_horn", [-1.9, 2.1, -2.7, 3, -3.6]);
   }
   for (const { a, b, n, tile } of walls) {
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (k: number) => hash(a[0] + b[0], a[1] + b[1], k);

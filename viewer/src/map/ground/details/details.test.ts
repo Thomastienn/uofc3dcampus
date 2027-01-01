@@ -26,7 +26,7 @@ const at = (k: string, of = details) => Array.from({ length: (of[k] ?? []).lengt
 const seen = new Set([...NORTH, ...CENTRE, ...SOUTH, ...WEST].map((s) => `${s.kind},${s.at.map((v) => Math.round(v * 100) / 100)}`));
 /** The guessed ones only: what a photo shows stands where it stands. */
 const guessed = (kinds: string[]) => kinds.flatMap((k) => at(k).filter((p) => !seen.has(`${k},${p}`)).map((p) => ({ k, p })));
-const WALL = ["ladder", "hose_reel", "wall_light", "camera_dome", "hose_connection", "hose_bib", "wall_vent", "downspout", "meter_box", "gas_meter", "wall_horn"];
+const WALL = ["ladder", "hose_reel", "wall_light", "hose_connection", "hose_bib", "wall_vent", "downspout", "meter_box", "gas_meter"];
 const onGround = Object.keys(details).filter((k) => !WALL.includes(k) && !k.startsWith("roof_"));
 
 test("each level has all the details of the one below and more, Very low none", () => {
@@ -61,6 +61,10 @@ test("no guessed detail is on a road, in a building, a doorway or a closed area"
   ].filter(Boolean).map((why) => `${k} ${p} ${why}`));
   assert.deepEqual(bad, []);
   assert.deepEqual(guessed(WALL).filter(({ p }) => doors.some((d) => Math.hypot(d[0] - p[0], d[1] - p[1]) < 0.2)).filter(({ k }) => k !== "wall_light"), []);
+});
+
+test("fire equipment stands only where a photo shows it", () => {
+  assert.deepEqual(guessed(["hose_connection"]), []);
 });
 
 test("bikes stand at the racks, and what is on a roof is over the ground", () => {

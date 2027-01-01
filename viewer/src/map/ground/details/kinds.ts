@@ -23,14 +23,12 @@ export const DETAILS = {
   mat_grille: { from: "medium", until: 110 },
   // on walls: the back at y = 0 touches the wall, the front faces -Y; `up` is the height of its lowest point
   wall_light: { from: "medium", until: 110 },
-  camera_dome: { from: "high", until: 60 },
   hose_connection: { from: "high", until: 80 },
   hose_bib: { from: "high", until: 50 },
   wall_vent: { from: "medium", until: 120 },
   downspout: { from: "medium", until: 150 },
   meter_box: { from: "high", until: 90 },
   gas_meter: { from: "medium", until: 120 },
-  wall_horn: { from: "high", until: 60 },
   // on roofs
   roof_vent: { from: "medium", until: 200 },
   roof_gooseneck: { from: "medium", until: 250 },

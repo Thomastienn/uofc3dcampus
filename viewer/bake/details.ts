@@ -19,7 +19,8 @@ import { baseY, glbMeshes, read, ROOT } from "./groundFit.ts";
 
 const SHEET = read("models/_shared/facade_trim.json") as { tiles: Record<string, { v: number[] }>; swatches: Record<string, { uv: number[] }> };
 /** Wall materials without windows, doors or joints that open; a dark tint of them is a shutter or a door, and bare metal too. */
-const PLAIN = ["cream_precast", "ribbed_metal", "neutral", "brick_red", "brick_buff", "concrete_board", "stucco", "metal_panel_h", "metal_seam", "concrete", "cream", "brick", "white"];
+const PLAIN = ["cream_precast", "ribbed_metal", "neutral", "brick_red", "brick_buff", "concrete_board", "stucco", "metal_panel_h", "metal_seam", "concrete", "cream", "brick", "white",
+  ...["concrete_grey", "concrete_board", "concrete_ribbed", "precast_cream", "stucco", "aggregate", "sandstone", "cedar", "brick_buff", "brick_brown", "brick_red", "brick_white", "ribbed_silver", "ribbed_dark"].map((m) => `cf_${m}`)];
 const TALL = 3.6; // m: a painted face lower than this may be a bank of doors or a shutter
 const DARK = 0.2; // linear light under which a tint is dark
 const GLASS = /glass|curtain|storefront|ribbon|spandrel/;
@@ -35,10 +36,11 @@ function shells(): Shells {
     const [x, z] = latLonToWorld(...(read(`models/${code}/meta.json`).centroid_latlon as [number, number]));
     if (!onCampus(x, z)) continue;
     const y = baseY(code, x, z), hangs = !/^(ART|STR|STN|SPT)_/.test(code);
-    for (const { pos, tris, uv, col } of glbMeshes(`${ROOT}models/${code}/${code}.glb`, true)) for (let i = 0; i < tris.length; i += 3) {
+    for (const { pos, tris, uv, col, mat } of glbMeshes(`${ROOT}models/${code}/${code}.glb`, true)) for (let i = 0; i < tris.length; i += 3) {
       const t = tris.slice(i, i + 3), mid = (a: number[], n: number, k: number) => t.reduce((s, v) => s + a[n * v + k], 0) / 3;
       tri.push(...t.flatMap((v) => [x + pos[3 * v], y + pos[3 * v + 1], z + pos[3 * v + 2]]));
-      const name = nameAt(mid(uv!, 2, 0) % 1, mid(uv!, 2, 1)), light = [0, 1, 2].reduce((s, k) => s + mid(col!, 4, k), 0) / 3;
+      // only the trim sheet holds many materials: a place on it says which
+      const name = mat === "facade_trim" ? nameAt(mid(uv!, 2, 0) % 1, mid(uv!, 2, 1)) : mat!, light = [0, 1, 2].reduce((s, k) => s + mid(col!, 4, k), 0) / 3;
       const ys = t.map((v) => pos[3 * v + 1]), low = name === "white" && Math.max(...ys) - Math.min(...ys) < TALL;
       tile.push(hangs && light > DARK && !low ? PLAIN.indexOf(name) + 1 : 0);
       glass.push(+GLASS.test(name));

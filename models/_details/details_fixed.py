@@ -1,5 +1,5 @@
 """Kinds of models/_details (build_details.py) fixed to the ground and to walls: lid_square, valve_cap, trench_drain, irrigation_box,
-tree_grate, mat_grille; wall_light, camera_dome, hose_connection, hose_bib, wall_vent, downspout, meter_box, gas_meter, wall_horn.
+tree_grate, mat_grille; wall_light, hose_connection, hose_bib, wall_vent, downspout, meter_box, gas_meter.
 Roofs: details_roof.py. Sizes and looks: refpack/fixed.md. Ground pieces end 8 to 15 mm over the paving, with nothing under it.
 Wall pieces have the wall at y = 0, no back, their front to -Y and their lowest point at z = 0."""
 
@@ -178,25 +178,6 @@ def wall_light(P):
         disc(P.hi, (x, -0.194, 0.131), 0.008, 6, GALV)
 
 
-def camera_dome(P):
-    """Dome camera 0.17 m across hanging from a white arm on a wall plate: white shroud, smoked bubble."""
-    y = -0.24
-    wbox(P.lo, -0.055, 0.055, -0.016, 0.13, 0.29, WHITE)
-    ps.box(P.lo_only, -0.02, 0.02, y, -0.016, 0.21, 0.25, lambda k, i: None if i in (0, 2) else WHITE)
-    ps.cyl(P.lo_only, 0, y, [(0.05, 0), (0.085, 0.07)], GLASS, n=4, caps=(True, False))
-    ps.cyl(P.lo_only, 0, y, [(0.085, 0.07), (0.04, 0.2)], WHITE, n=4)
-    with smooth(P.md):
-        for B, n in ((P.md_only, 8), (P.hi, 16)):
-            rtube(B, [(0, -0.016, 0.235), (0, y + 0.04, 0.235), (0, y, 0.2), (0, y, 0.16)], 0.021, 6, WHITE)
-            ps.cyl(B, 0, y, [(0.085, 0.07), (0.085, 0.13), (0.06, 0.16), (0.022, 0.175)], WHITE, n=n, caps=(False, False))
-        ps.cyl(P.md_only, 0, y, [(0.04, 0.0), (0.072, 0.07)], GLASS, n=8, caps=(True, False))
-        ps.cyl(P.hi, 0, y, [(0.02, 0.0), (0.05, 0.016), (0.068, 0.042), (0.073, 0.07)], GLASS, n=16, caps=(True, False))
-    ps.cyl(P.hi, 0, y, [(0.073, 0.066), (0.085, 0.07)], BLACK, n=16, caps=(False, False))
-    for x in (-0.04, 0.04):
-        for z in (0.145, 0.275):
-            disc(P.hi, (x, -0.019, z), 0.007, 6, GALV)
-
-
 def hose_connection(P):
     """Fire department connection: polished brass plate 0.42 x 0.24 m with two brass inlets under red caps, each cap with lugs on a chain."""
     wbox(P.lo, -0.21, 0.21, -0.012, 0, 0.24, BRASS)
@@ -336,22 +317,6 @@ def gas_meter(P):
     wbox(P.hi, 0.11, 0.23, -0.01, 0.94, 1.05, GALV)
 
 
-def wall_horn(P):
-    """Fire alarm horn with strobe 0.13 x 0.15 m: red box on a red back box, slotted horn, clear flash lens."""
-    wbox(P.lo, -0.065, 0.065, -0.05, 0, 0.15, CAP_RED)
-    ps.solid(P.lo, [[(-0.05, -0.05, z0), (0.05, -0.05, z0), (0.05, -0.05, z1), (-0.05, -0.05, z1)] if k == 0 else
-                    [(-0.035, -0.078, z0 + 0.008), (0.035, -0.078, z0 + 0.008), (0.035, -0.078, z1 - 0.008), (-0.035, -0.078, z1 - 0.008)]
-                    for k in (0, 1) for z0, z1 in ((0.095, 0.138),)], WHITE)
-    plate(P.md_only, -0.045, 0.045, 0.015, 0.08, -0.054, CAP_RED_DK)
-    for k in range(5):
-        plate(P.hi, -0.045, 0.045, 0.016 + 0.0135 * k, 0.0235 + 0.0135 * k, -0.0535, BLACK_DK)
-    plate(P.hi, -0.012, 0.012, 0.109, 0.124, -0.0815, LENS_DK)                                 # the flash tube
-    for x in (-0.057, 0.057):
-        for z in (0.008, 0.142):
-            disc(P.hi, (x, -0.0535, z), 0.004, 6, GALV)
-    wbox(P.hi, -0.072, 0.072, -0.02, 0.004, 0.146, CAP_RED_DK)
-
-
-PIVOTS = ["wall_light", "camera_dome", "hose_connection", "hose_bib", "wall_vent", "downspout", "meter_box", "gas_meter", "wall_horn"]
-KINDS = {f.__name__: f for f in (lid_square, valve_cap, trench_drain, irrigation_box, tree_grate, mat_grille, wall_light, camera_dome,
-                                 hose_connection, hose_bib, wall_vent, downspout, meter_box, gas_meter, wall_horn)}
+PIVOTS = ["wall_light", "hose_connection", "hose_bib", "wall_vent", "downspout", "meter_box", "gas_meter"]
+KINDS = {f.__name__: f for f in (lid_square, valve_cap, trench_drain, irrigation_box, tree_grate, mat_grille, wall_light,
+                                 hose_connection, hose_bib, wall_vent, downspout, meter_box, gas_meter)}

@@ -1,5 +1,5 @@
 // Small things where no photo says what is there, by rules of where people would expect them. Only what changes nobody's way: never doors, buttons,
-// ramps, racks, signs (PRODUCT.md, sourcing rules). What photos show is in seen/. The same place gives the same things each time (instancing/variants.ts). Pure.
+// ramps, racks, signs, nor safety and security equipment (PRODUCT.md, sourcing rules). What photos show is in seen/. The same place gives the same things each time (instancing/variants.ts). Pure.
 import type { Point } from "../../../../../schema/floorplan";
 import { hash } from "../instancing/variants.ts";
 import { MAP_KINDS } from "../osmGround.ts";
