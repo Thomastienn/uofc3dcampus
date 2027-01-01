@@ -26,9 +26,9 @@ export function screenMirror(renderer: THREE.WebGLRenderer) {
   }));
   let turn = 0;
   return {
-    /** Keep picture, drawn by camera with this depth, for the next frame; small: a quarter as wide and high, for ponds seen from afar. */
-    keep(picture: THREE.Texture, depth: THREE.Texture, w: number, h: number, camera: THREE.PerspectiveCamera, small: boolean) {
-      const part = small ? 4 : 2, W = Math.ceil(w / part), H = Math.ceil(h / part), e = camera.projectionMatrix.elements;
+    /** Keep picture, drawn by camera with this depth, for the next frame. */
+    keep(picture: THREE.Texture, depth: THREE.Texture, w: number, h: number, camera: THREE.PerspectiveCamera) {
+      const W = Math.ceil(w / 2), H = Math.ceil(h / 2), e = camera.projectionMatrix.elements;
       if (target.width !== W || target.height !== H) target.setSize(W, H);
       u.map.value = picture;
       u.depth.value = depth;

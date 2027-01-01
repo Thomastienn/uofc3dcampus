@@ -155,8 +155,6 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   // GTAO reads depth as a perspective camera's: none on the flat 2D map (camera/flat.ts)
   const shaded = () => able && camera.projectionMatrix.elements[11] === -1;
 
-  /** m up from where only ponds small on screen mirror it, unless the ground is wet. */
-  const AFAR = 60;
   /** Something there may mirror the scene. */
   const waters = () => wetU.lifeSoaked.value > 0 || frozenU.value < 1;
   let drawn = full; // the one the scene last went into
@@ -217,7 +215,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     draw(f, true, true, shift);
     const picture = steadied.add(f.shot, f.depthRT.depthTexture!, f.restRT.depthTexture!, shift, camera, ao.gtaoMap, shade(), news);
     if (inside || !waters()) mirror.forget();
-    else mirror.keep(picture, f.shot.depthTexture!, f.shot.width, f.shot.height, camera, !wetU.lifeSoaked.value && camera.position.y > AFAR);
+    else mirror.keep(picture, f.shot.depthTexture!, f.shot.width, f.shot.height, camera);
     lay(picture, 0, true, f.shot.texture);
   }
   /** map to the canvas, under the AO by shade; apart: with more contrast (against around), and what was drawn apart over it. */
