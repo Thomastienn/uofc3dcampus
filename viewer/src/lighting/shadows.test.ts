@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { snapFit, viewFit } from "./shadows.ts";
+import { snapFit, sunShadows, viewFit } from "./shadows.ts";
 
 const cam = (pitch: number) => {
   const c = new THREE.PerspectiveCamera(90, 1, 1, 1000);
@@ -31,4 +31,27 @@ test("snapping rounds r up to a power of root 2 and the centre to whole texels, 
   const n = c.clone().addScaledVector(u, texel * 0.2).addScaledVector(v, -texel * 0.3);
   const b = snapFit({ x: n.x, y: n.y, z: n.z, r: 160 }, u, v, 2048);
   assert.ok(new THREE.Vector3(b.x, b.y, b.z).distanceTo(c) < 1e-9 && b.r === a.r);
+});
+
+test("in motion the shadow square goes with the view, drawn now and then: it never falls back to the whole campus, and at rest it stays", () => {
+  const sun = new THREE.DirectionalLight(), c = new THREE.PerspectiveCamera(45, 1.6, 1, 20000), shadowMap = { needsUpdate: false };
+  sun.position.set(-300, 280, 200);
+  sun.shadow.mapSize.setScalar(4096);
+  const s = sunShadows({ shadowMap } as THREE.WebGLRenderer, sun, c, () => 0), r = () => sun.shadow.camera.right;
+  s.fit(1200);
+  const at = (x: number) => (c.position.set(x, 120, 100), c.lookAt(x, 0, 0), c.updateMatrixWorld());
+  at(0);
+  s.frame(0, true, true, false);
+  s.frame(300, true, true, false);
+  assert.ok(r() < 400);
+  let drawn = 0;
+  for (let i = 1; i <= 200; i++) {
+    at(i * 2);
+    drawn += +s.frame(300 + i * 16, true, true, false);
+    const t = sun.target.position, f = viewFit(c, 0)!;
+    assert.ok(r() < 600, "sharp all the way");
+    assert.ok(Math.hypot(t.x - f.x, t.z - f.z) + f.r < r() * 1.15, "over what is seen, or all but");
+  }
+  assert.ok(drawn > 1 && drawn < 20, `drawn ${drawn} times in 200 frames`);
+  assert.equal(s.frame(4000, true, true, false), false, "no change a moment after it stops");
 });
