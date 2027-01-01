@@ -30,7 +30,8 @@ for ((n = 0; ; n++)); do
   sleep 1
 done
 unlocked() { "$@" 9>&-; }
-ab=(unlocked agent-browser --session "$SESSION-$angle${HEADED:+-headed}")
+# one session per slot: two runs of one worktree in the same browser overwrite each other's page, and save it under the wrong name
+ab=(unlocked agent-browser --session "$SESSION-$angle-$slot${HEADED:+-headed}")
 [[ ${HEADED:-} == 1 ]] && ab+=(--headed)
 ab+=(--args "--ignore-gpu-blocklist,--use-angle=$angle,--disable-backgrounding-occluded-windows,--disable-renderer-backgrounding")
 trap '"${ab[@]}" close >/dev/null 2>&1 || true' EXIT
