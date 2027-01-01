@@ -4,7 +4,7 @@ import type { Color, Point } from "../../../../schema/floorplan";
 import { Batch, inside } from "../../geometry.ts";
 import { barriers } from "./barriers/build.ts";
 import { bleachers, DROPPED, PAVING, PLACED, POSTS, SURFACES, treads } from "./outdoor.ts";
-import { FURNITURE, SIGNALS } from "./furniture.ts";
+import { FURNITURE, MOVED, SIGNALS } from "./furniture.ts";
 import { kerb, nearest, props, segDist, settleAll, settler, type Seg, type Settle } from "./placing.ts";
 import { away, hash, leafOf, mergeTrees, plantRow, scatter, SHRUB, type Plant, type Top } from "./planting.ts";
 import { clearCars, type Stall } from "./paint/lots.ts";
@@ -139,7 +139,7 @@ export function marks(doc: OsmGround, roads: Seg[], rails: Seg[], settle: Settle
   const stand = (s: OsmGround["stops"][number]) => {
     const post = POSTS.at[s.ref ?? ""];
     if (post) { const [x, z] = project(post); return { x: r1(x), z: r1(z), y: POSTS.y, turn: r2(Math.PI - POSTS.dir * Math.PI / 180), post: true }; }
-    const { x, z, turn } = kerb(project(s.at), roads), kind = s.shelter ? "bus_shelter" : "bus_sign";
+    const { x, z, turn } = kerb(project(MOVED[s.at.join()] ?? s.at), roads), kind = s.shelter ? "bus_shelter" : "bus_sign";
     const [sx, sz] = settleAll(kind, [x, z, turn], settle);
     return { x: sx ?? x, z: sz ?? z, turn };
   };
