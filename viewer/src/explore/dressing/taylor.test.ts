@@ -8,7 +8,7 @@ import type { Tall } from "../indoor/tallData.ts";
 import { storey } from "../stairs/storey.ts";
 import { well } from "../stairs/wells.ts";
 import { dress, type P } from "./dressing.ts";
-import { taylor, VOID } from "./taylor.ts";
+import { FLOOR, taylor, VOID } from "./taylor.ts";
 import { PODS, w } from "./taylorPods.ts";
 import { AMPHITHEATRE, MAIN, MAIN_SPACE, WEST, WEST_SPACE } from "./taylorStairs.ts";
 
@@ -80,6 +80,12 @@ test("the atrium void replaces the script's middle part and keeps the forum's sp
   assert.ok(!out.includes(old));
   const kept = out.find((s) => s.rings.length && s.rings[0][0][1] === -110)!;
   assert.deepEqual(kept.cut, [ring(-110)]);
+});
+
+test("the ceiling cut over the west lobby stays inside the floor, or none is cut and it lies on the deck", () => {
+  const lobby = taylor.spaces!([]).find((s) => s.rings[0] === AMPHITHEATRE)!.cut[0], floor = FLOOR.map(([u, n]) => w(u, n));
+  assert.ok(inside(w(-8, 12), lobby));
+  for (const p of lobby) assert.ok(inside(p, floor), `${p}`);
 });
 
 test("floor 02 opens for the stepped seating: its rim ends the outer walls, and the corridor wall beside it stays", () => {
