@@ -21,13 +21,15 @@ if (cfSharp > 0.5) {
   if (roof) { // ponding leaves a dark patch with a paler rim, and gravel and dust drift
     float pond = lifeN(p / 31.0 + 0.61).g;
     tone = 1.04 + 0.25 * lifeSpeck(p, px) + 0.28 * wide.r + 0.14 * mid.r + 0.2 * fine.r - 0.09 * smoothstep(0.5, 0.68, pond) + 0.04 * smoothstep(0.09, 0.0, abs(pond - 0.5));
-  } else { // rain runs down a wall in streaks
-    float run = lifeN(vec2(p.x / 6.0, p.y / 140.0)).g - 0.5;
-    tone = 1.02 + 0.22 * wide.r + 0.22 * mid.r + 0.28 * fine.r + 0.28 * run;
+    cfSlope = 0.2 * fine + 0.1 * mid;
+  } else { // rain runs down a wall in narrow streaks, some parts more than others, and its grain shows up close. Soft clouds look like no real wall
+    float run = lifeN(vec2(p.x / 3.7, p.y / 120.0)).g - 0.5, thin = lifeN(vec2(p.x / 0.83 + 0.3, p.y / 31.0)).r - 0.5;
+    vec2 grain = lifeN(p / 0.61 + 0.17).rg - textureLod(lifeNoise, p / 0.61 + 0.17, 4.0).rg;
+    tone = 1.0 + 0.1 * wide.r + 0.05 * mid.r + 0.3 * run + 0.3 * thin * smoothstep(-0.2, 0.15, mid.g) + 0.12 * grain.r + 0.12 * lifeSpeck(p, px);
+    cfSlope = 0.03 * mid + 0.25 * grain;
   }
   diffuseColor.rgb *= clamp(tone, 0.55, 1.3);
   roughnessFactor = clamp(roughnessFactor - 0.5 * mid.g, 0.05, 1.0);
-  cfSlope = (0.5 * fine + 0.25 * mid) * (roof ? 0.4 : 1.0); // a roof is flat: more of it lights up as clouds
 }`;
 const BEND = `
 if (cfSharp > 0.5) {
