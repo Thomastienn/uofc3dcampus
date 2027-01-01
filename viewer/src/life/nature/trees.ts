@@ -201,12 +201,18 @@ export function trees(st: Stage) {
       #ifdef TREE_GROWN
         // and most of the leaves one sees from there lie in the shade of others, which the cards are too few to cast: darker and duller than lawn
         float away = smoothstep(120.0, 700.0, distance(cameraPosition, vLifeW));
-        leafShade = mix(leafShade, 0.85, 0.6 * away) * mix(1.0, 0.72, away);
+        leafShade = mix(leafShade, 0.95, 0.75 * away) * mix(1.0, 1.12, away);
         if (lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), 0.25 * away * (1.0 - lifeGold));
       #endif
       diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth
       #ifdef TREE_GROWN
         vec3 bareTwig = diffuseColor.rgb;
+      #endif`);
+      // light through the leaves, from behind them and strongest looking at the sun, as on the grown trees (map/ground/grown/leafLook.ts)
+      s.fragmentShader = s.fragmentShader.replace("#include <lights_fragment_begin>", `#include <lights_fragment_begin>
+      #if NUM_DIR_LIGHTS > 0
+        if (lifeLit > 0.5 && vSpray.z > 0.25 && lifeIsLeaf(lifeBase) > 0.5) reflectedLight.directDiffuse += RECIPROCAL_PI * directLight.color * material.diffuseColor * vec3(1.0, 1.1, 0.6)
+          * (vTreeNeedle > 0.5 ? 0.4 : 1.0) * (hull ? vSpray.x : 1.0) * (0.4 * clamp(0.4 - 0.6 * dot(normal, directLight.direction), 0.0, 1.0) + 0.45 * pow(saturate(-dot(geometryViewDir, directLight.direction)), 3.0));
       #endif`);
       // snow lies along a twig, it does not hide the card the twig is on (winter/snow.ts whitens what faces up)
       s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n#ifdef TREE_GROWN\nif (off) diffuseColor.rgb = mix(bareTwig, diffuseColor.rgb, 0.3);\n#endif");
