@@ -162,6 +162,8 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
         """rot and w of a door node on p's outline: a door leaf in the viewer, only for a doorway `wide` m wide."""
         return {"rot": facing(p, mid, ang), "w": round(wide, 2)} if wide else {}
 
+    railed = [s.get("open", False) for s, _ in spaces if s["kind"] not in WALK]  # a stair in the open: no leaf between its rails
+
     space = [n for _, n in vals] + list(every)  # a door joins two of these: the rooms by their place in vals, then the corridor parts
     leads = {k: set() for k in range(len(space))}  # each -> those it has a door to
 
@@ -190,7 +192,7 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
     for i, j, mid, ang, wide in gaps:
         k = j if j is not None else None if hall(mid) is None else len(vals) + hall(mid)
         if k is not None and not solid(i, j, mid):
-            door(i, int(k), mid, **leaf(vals[i][0], mid, ang, wide))
+            door(i, int(k), mid, **({} if railed[i] or j is not None and railed[j] else leaf(vals[i][0], mid, ang, wide)))
             drawn.append((i, int(k), mid.x, mid.y))
 
     closed = {keys.index(t["space"]) for t in floor.get("doors", ()) if t["at"] is None}  # a stair the plan gives no door on this floor

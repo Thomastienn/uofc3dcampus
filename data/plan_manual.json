@@ -1,5 +1,5 @@
 {
- "note": "What a floor plan leaves out and another source draws, by floor, in page points of its sheet (x right, y down). Read by scripts/parse_floorplans.py into data/<ID>.json, as if the sheet had it. stairs: foot is the outline of the stair's space on this floor; rows are the lines of its steps and seats, n of them evenly from x[0] to x[1], each from y[0] to y[1]. credits: the rows the building card lists for them.",
+ "note": "What a floor plan leaves out and another source draws, by floor, in page points of its sheet (x right, y down). Read by scripts/parse_floorplans.py into data/<ID>.json, as if the sheet had it. stairs: foot is the outline of the stair's space on this floor; rows are the lines of its steps and seats, n of them evenly from x[0] to x[1], each from y[0] to y[1]; open: it stands in the open with rails, so its outline is no wall. credits: the rows the building card lists for them.",
  "floors": {
   "EEEL/F02": {
    "credits": [
@@ -39,6 +39,7 @@
       [576.53, 176.14]
      ],
      "rows": [],
+     "open": true,
      "why": "The foot of the open stair up to floor 04. The architects' section draws it 10 m north of the head of 355Y, within half a metre of the steps the floor 04 sheet draws in its opening. This sheet draws the same flight 4.7 m further south, in the north end of 355Y, where its head would end under the slab of floor 04: two drawings against one, so the foot is set out from the floor 04 sheet."
     }
    ]
@@ -54,6 +55,7 @@
       [609.67, 203.75]
      ],
      "rows": [],
+     "open": true,
      "why": "The sheet draws 13 and 14 steps with rails in a hole of the floor, and no space for them: the head of the open stair from floor 03, which the architects' section draws in two flights."
     }
    ]
@@ -71,6 +73,7 @@
       [282.4, 368.79]
      ],
      "rows": [],
+     "open": true,
      "why": "The sheet draws room 238 over the whole west lobby, and floor 01 draws 138Y under its south-east corner. The architects' section and photos show 138Y ending on the deck at the foot of the seats of 238. The space is that of 138Y on floor 01, 0.3 m short of the bridge 238Z."
     }
    ]
@@ -80,8 +83,13 @@
    "stairs": [
     {
      "foot": [
-      [570.01, 406.49],
-      [579.39, 406.22],
+      [570.01, 406.0],
+      [571.88, 405.84],
+      [573.27, 405.76],
+      [574.66, 405.7],
+      [576.05, 405.66],
+      [577.44, 405.65],
+      [579.39, 405.67],
       [582.5, 425.26],
       [586.01, 427.08],
       [596.67, 416.89],
@@ -95,6 +103,7 @@
       [572.51, 435.45]
      ],
      "rows": [],
+     "open": true,
      "why": "The sheet draws lobby stair 100Y whole, without a space for it: its walking line starts at the rim of the oval opening, between the two rails, and goes down to the foot 100Y has on floor 01. The part under the floor of lounge 2400 is left out here."
     }
    ]

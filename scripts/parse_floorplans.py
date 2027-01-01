@@ -95,7 +95,7 @@ def add_left_out(fid, stairs, prims, spaces, features):
             return prims[-1]["id"]
 
         spaces.append({"id": f"{fid}/s{len(spaces)}", "label": None, "kind": "stair", "kindSource": "manual", "shapeIds": [draw(STAIR_SPACE, foot, [["Z"]])],
-                       "polygon": [list(p) for p in (*foot, foot[0])], "centroid": [rnd(c[0]), rnd(c[1])]})
+                       "polygon": [list(p) for p in (*foot, foot[0])], "centroid": [rnd(c[0]), rnd(c[1])], **({"open": True} if st.get("open") else {})})
         lines = [draw(STAIR_LINE, [(x, r["y"][0]), (x, r["y"][1])]) for r in st["rows"]
                  for x in (rnd(r["x"][0] + (r["x"][1] - r["x"][0]) * i / (r["n"] - 1)) for i in range(r["n"]))]
         if lines:
