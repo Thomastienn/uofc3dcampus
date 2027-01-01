@@ -83,6 +83,9 @@ void main() {
   float n = fresh || from != clamp(from, 0.0, 1.0) ? 0.0 : texelFetch(past, ivec2(from * size), 0).a; // below 0: something alive was here
   bool known = n > 0.0;
   n = abs(n);
+  // not where a car, its shade or its light just was (below), nor beside it, as far as pastAt reads: that would stay behind it as a smear
+  if (sure > 0.0) for (int k = 0; k < 4; k++) sure *= step(1.5, abs(texelFetch(past, clamp(ivec2(from * size) + ivec2(k < 2 ? -2 : 2, k % 2 == 0 ? -2 : 2), ivec2(0), ivec2(size) - 1), 0).a));
+  sure *= step(1.5, n);
 
   // how far a new pixel reaches: over its own size at first, then over the screen's finer one. What passes has next to no old pictures to be smooth by: its neighbours instead
   float reach = passing ? 1.7 : 4.0 * mix(1.0, size.y * size.y / (inSize.y * inSize.y), min(n / 16.0, 1.0));
@@ -119,6 +122,7 @@ void main() {
     n = min(n, moved ? mix(${MOVING}.0, ${SLOW}.0, slow) : ${REST}.0);
     now = (held * n + now * dark * w) / (n + w);
   } else now *= dark;
+  if (moved && (passing || (clear < 0.999 && clear > 0.98))) n = 0.0, w = min(w, 1.0);
   gl_FragColor = vec4(fromY(now), min(n + w, ${REST}.0) * (alive ? -1.0 : 1.0));
 }`;
 
