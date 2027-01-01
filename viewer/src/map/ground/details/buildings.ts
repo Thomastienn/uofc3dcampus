@@ -33,12 +33,19 @@ export function onWalls(g: Space, walls: Wall[], fits: Fits): Spot[] {
     out.push({ kind, at: p, dir: bearing(n), ...(up && { up }) });
     return true;
   };
+  /** Sets a kind down `far` m before the wall, where it is clear for r m round and as wide as it is. */
+  const lean = (kind: DetailKind, p: Point, n: Point, far: number, w: number) => {
+    const [x, z] = along(p, n, 0, far);
+    if (!fits(p, n, w, 0.2, 0.5) || g.road(x, z) < 1 || g.path(x, z) < far || g.taken(x, z, w / 2)) return;
+    g.put(x, z, w / 2);
+    out.push({ kind, at: [x, z], dir: bearing(n) });
+  };
   for (const { at, n } of g.doors) {
     if (!n) continue;
     const u = (k: number) => hash(at[0], at[1], k), side = u(1) < 0.5 ? 1 : -1;
     /** The first of the places beside the door where it fits. */
     const beside = (kind: DetailKind, off: number[], up?: number) => off.some((s) => hang(kind, along(at, n, s * side), n, up));
-    beside("wall_light", [1.4, -1.4, 1.9, -1.9, 2.5, -2.5, 3.2, -3.2]) || beside("wall_light", [0], 2.8);
+    beside("wall_light", [1.4, -1.4, 1.9, -1.9, 2.5, -2.5, 3.2, -3.2]) || [2.8, 3.3, 3.8].some((up) => beside("wall_light", [0], up));
     if (u(2) < 0.35) beside("camera_dome", [-1.5, 1.7, -2.2, 2.4, -3, 3.4]);
     if (u(3) < 0.25) beside("hose_connection", [3, -3, 3.8, -3.8, 4.8, -4.8]);
     if (u(4) < 0.25) beside("wall_horn", [-1.9, 2.1, -2.7, 3, -3.6]);
@@ -50,17 +57,18 @@ export function onWalls(g: Space, walls: Wall[], fits: Fits): Spot[] {
     // rain pipes near the corners of a wall, not at each
     for (const [k, s] of [0.35, long - 0.35].entries()) if (u(k) < 0.45 && quiet(at(s), 3)) hang("downspout", at(s), n);
     // groups with gaps: services on walls away from the doors, vents anywhere quiet
-    for (let s = 2 + 10 * u(3), k = 4; s < long - 1; s += 9 + 22 * hash(s, long, 1), k++) {
+    for (let s = 2 + 10 * u(3), k = 4; s < long - 1; s += 7 + 14 * hash(s, long, 1), k++) {
       const p = at(s), pick = u(k), go = (d: number): Point => at(Math.min(long - 0.3, s + d));
       if (pick < 0.3 && quiet(p, 7)) {
-        const gas = hash(...p, 5) < 0.5 && hang("gas_meter", p, n);
+        const gas = hash(...p, 5) < 0.6 && !out.some((o) => o.kind === "gas_meter" && Math.hypot(o.at[0] - p[0], o.at[1] - p[1]) < 40) && hang("gas_meter", p, n);
         if (hang("meter_box", go(gas ? 1.3 : 0), n) && hash(...p, 6) < 0.4) hang("meter_box", go(gas ? 1.9 : 0.6), n);
-        if (hash(...p, 7) < 0.5) hang("hose_bib", go(2.9), n);
+        if (hash(...p, 7) < 0.5 && hang("hose_bib", go(2.9), n) && hash(...p, 10) < 0.5) lean("hose_reel", go(3.6), n, 0.5, 0.6);
       } else if (pick < 0.62 && quiet(p, 3)) {
         const up = 2.4 + Math.round(hash(...p, 8) * 2) * 0.3;
         if (hang("wall_vent", p, n, up) && hash(...p, 9) < 0.45) hang("wall_vent", go(1.1), n, up);
       } else if (pick < 0.75 && quiet(p, 2.5)) hang("hose_bib", p, n);
       else if (pick < 0.85 && quiet(p, 5)) hang("wall_light", p, n, 3);
+      else if (pick > 0.9 && quiet(p, 8)) lean("ladder", p, n, 0.15, 3);
     }
   }
   return out;

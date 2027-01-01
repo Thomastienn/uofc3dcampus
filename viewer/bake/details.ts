@@ -18,8 +18,9 @@ import type { Terrain } from "../src/map/ground/terrain.ts";
 import { baseY, glbMeshes, read, ROOT } from "./groundFit.ts";
 
 const SHEET = read("models/_shared/facade_trim.json") as { tiles: Record<string, { v: number[] }>; swatches: Record<string, { uv: number[] }> };
-/** Wall materials without windows, doors or joints that open; a dark tint of them is a shutter or a door. */
-const PLAIN = ["cream_precast", "ribbed_metal", "neutral", "brick_red", "brick_buff", "concrete_board", "stucco", "metal_panel_h", "metal_seam", "concrete", "cream", "brick", "white", "metal_light", "grey_mid"];
+/** Wall materials without windows, doors or joints that open; a dark tint of them is a shutter or a door, and bare metal too. */
+const PLAIN = ["cream_precast", "ribbed_metal", "neutral", "brick_red", "brick_buff", "concrete_board", "stucco", "metal_panel_h", "metal_seam", "concrete", "cream", "brick", "white"];
+const TALL = 3.6; // m: a painted face lower than this may be a bank of doors or a shutter
 const DARK = 0.2; // linear light under which a tint is dark
 const GLASS = /glass|curtain|storefront|ribbon|spandrel/;
 /** The material at a place on the trim sheet. */
@@ -38,7 +39,8 @@ function shells(): Shells {
       const t = tris.slice(i, i + 3), mid = (a: number[], n: number, k: number) => t.reduce((s, v) => s + a[n * v + k], 0) / 3;
       tri.push(...t.flatMap((v) => [x + pos[3 * v], y + pos[3 * v + 1], z + pos[3 * v + 2]]));
       const name = nameAt(mid(uv!, 2, 0) % 1, mid(uv!, 2, 1)), light = [0, 1, 2].reduce((s, k) => s + mid(col!, 4, k), 0) / 3;
-      tile.push(hangs && light > DARK ? PLAIN.indexOf(name) + 1 : 0);
+      const ys = t.map((v) => pos[3 * v + 1]), low = name === "white" && Math.max(...ys) - Math.min(...ys) < TALL;
+      tile.push(hangs && light > DARK && !low ? PLAIN.indexOf(name) + 1 : 0);
       glass.push(+GLASS.test(name));
     }
   }

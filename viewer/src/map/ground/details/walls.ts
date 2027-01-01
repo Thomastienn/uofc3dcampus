@@ -46,7 +46,7 @@ export function runs(walls: Wall[]): Wall[] {
 }
 
 /** Whether a thing w m wide reaching from y0 to y1 m over the ground fits on the wall at p (looking along n): one plain material without glass,
- *  ledge or door under all of it, and nothing in front for a metre. */
+ *  ledge or door under all of it, and nothing in front for three metres (a recess, a passage). */
 export function fitter({ tri, tile }: Shells, ground: (x: number, z: number) => number) {
   const by = new Near<number>(2);
   for (let i = 0; i < tri.length; i += 9) {
@@ -80,6 +80,6 @@ export function fitter({ tri, tile }: Shells, ground: (x: number, z: number) => 
       if (!h || !h.tile || Math.abs(h.d - 0.5) > PROUD || (kind && h.tile !== kind)) return false;
       kind = h.tile;
     }
-    return !cast([p[0] + 0.45 * n[0], g + (y0 + y1) / 2, p[1] + 0.45 * n[1]], n, 1);
+    return !cast([p[0] + 0.45 * n[0], g + (y0 + y1) / 2, p[1] + 0.45 * n[1]], n, 3);
   };
 }

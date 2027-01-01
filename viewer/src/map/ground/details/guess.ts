@@ -25,7 +25,7 @@ export interface Anchors {
   top: (kind: string, u: number, w: number) => number;
 }
 /** m between the two trees of a hammock (models/_details/details_life.py). */
-const HAMMOCK = [3.6, 4.6];
+const HAMMOCK = [4, 4.5];
 const { wood, plaza, path } = MAP_KINDS;
 
 /** World place of a prop's own (u right, w front). */
@@ -52,7 +52,7 @@ export function guess(g: Space, a: Anchors): Spot[] {
     if (!n) continue;
     const u = (k: number) => hash(at[0], at[1], k), to = (s: number, far: number): Point => [at[0] - s * n[1] + far * n[0], at[1] + s * n[0] + far * n[1]];
     if (u(5) < 0.6 && paved(...to(0, 0.9)) && !g.taken(...to(0, 0.9), 0.5)) put("mat_grille", to(0, 0.9), bearing(n));
-    if (main) for (const s of [-3.1, 3.1]) lay("planter_box", to(s, 1.2), 0.45, bearing(n));
+    if (main) for (const s of [-3.1, 3.1]) lay("planter_box", to(s, 1.2), 0.65, bearing(n));
     if (main && u(6) < 0.4) for (const s of [3.8, -3.8, 4.5]) if (lay("aframe_blank", to(s, 2.2), 0.4, bearing(n))) break;
   }
 
@@ -81,9 +81,9 @@ export function guess(g: Space, a: Anchors): Spot[] {
   // at the waste bins: what a yard has, in the open round them
   for (const [x, z] of ["dumpster", "dumpster_grey", "rolloff"].flatMap((k) => threes(a.props[k]))) {
     if (!onCampus(x, z)) continue;
-    const yard: [DetailKind, number, number][] = [["pallet_stack", 0.75, 0.8], ["cart_blue", 0.6, 0.6], ["cart_blue", 0.45, 0.6], ["traffic_cone", 0.25, 0.7], ["traffic_cone", 0.25, 0.5], ["gas_cage", 0.8, 0.25]];
+    const yard: [DetailKind, number, number][] = [["pallet_stack", 0.75, 0.8], ["cart_blue", 0.6, 0.6], ["cart_blue", 0.45, 0.6], ["traffic_cone", 0.25, 0.7], ["traffic_cone", 0.25, 0.5], ["gas_cage", 0.9, 0.25]];
     yard.forEach(([kind, r, share], i) => {
-      if (hash(x + i, z, 1) > share) return;
+      if (hash(x + i, z, 1) > share || out.filter((o) => o.kind === kind && Math.hypot(o.at[0] - x, o.at[1] - z) < 9).length > (kind === "gas_cage" ? 0 : 1)) return;
       for (let k = 0; k < 24; k++) {
         const turn = 6.283 * hash(x + i, z + k, 2), d = 1.9 + 0.13 * k;
         if (lay(kind, [x + d * Math.cos(turn), z + d * Math.sin(turn)], r, 360 * hash(x, z, 3) + 90 * Math.floor(4 * hash(x, z + i, 4)))) break;
@@ -121,11 +121,13 @@ export function guess(g: Space, a: Anchors): Spot[] {
   // a grate round each tree that stands in paving
   for (const [x, z] of a.trees) if (onCampus(x, z) && g.surface(x, z) === plaza.y && g.road(x, z) > 0.7 && !g.built(x, z) && g.door(x, z) > 2.9) put("tree_grate", [x, z], 0);
 
-  // birdhouses on a few tall trees beside a walk
+  // nest boxes on posts by a few tall trees beside a walk, and a wheelbarrow here and there
   const tall = a.trees.filter(([x, z, h]) => h > 6 && onCampus(x, z) && hash(x, z, 3) < MEDIUM_TREES && lawn(x, z));
   for (const [x, z] of tall) {
     const d = g.path(x, z, 9);
-    if (hash(x, z, 9) < 0.02 && d > 1 && d < 9) put("birdhouse", [x, z], 360 * hash(x, z, 8), 2.4);
+    if (d < 1 || d > 8) continue;
+    if (hash(x, z, 9) < 0.03) lay("birdhouse", [x + 1.6, z + 0.8], 0.3, 360 * hash(x, z, 8), lawn);
+    else if (hash(x, z, 9) > 0.994) lay("wheelbarrow", [x + 1.2, z + 1], 0.8, 360 * hash(x, z, 8), lawn);
   }
 
   // hammocks between two trees as far apart as one is long, at most one in 35 m
@@ -144,7 +146,7 @@ export function guess(g: Space, a: Anchors): Spot[] {
     const u = (k: number) => hash(i, j, k), p: Point = [i + 15 * u(1), j + 15 * u(2)];
     if (!lawn(...p) || !g.free(...p, 2.5) || g.path(...p) < 3) continue;
     const near = g.door(...p, 90), round = (k: number, far: number): Point => { const t = 6.283 * hash(i + k, j, 6), d = far * (0.4 + 0.6 * hash(i, j + k, 6)); return [p[0] + d * Math.cos(t), p[1] + d * Math.sin(t)]; };
-    if (near < 90 && near > 10 && g.road(...p) > 11 && u(3) < 0.14) {
+    if (near < 90 && near > 10 && g.road(...p) > 11 && u(3) < (near < 50 ? 0.3 : 0.08)) {
       if (!lay("picnic_blanket", p, 1, 360 * u(4), lawn)) continue;
       const [cx, cz] = p, h = (k: number) => (hash(cx, cz, k) - 0.5) * 0.9;
       put(u(5) < 0.5 ? "books" : "coffee_cup", [cx + h(1), cz + h(2)], 360 * u(6), 0.02);

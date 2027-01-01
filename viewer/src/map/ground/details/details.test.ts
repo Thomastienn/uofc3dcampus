@@ -26,7 +26,7 @@ const at = (k: string, of = details) => Array.from({ length: (of[k] ?? []).lengt
 const seen = new Set([...NORTH, ...CENTRE, ...SOUTH, ...WEST].map((s) => `${s.kind},${s.at.map((v) => Math.round(v * 100) / 100)}`));
 /** The guessed ones only: what a photo shows stands where it stands. */
 const guessed = (kinds: string[]) => kinds.flatMap((k) => at(k).filter((p) => !seen.has(`${k},${p}`)).map((p) => ({ k, p })));
-const WALL = ["wall_light", "camera_dome", "hose_connection", "hose_bib", "wall_vent", "downspout", "meter_box", "gas_meter", "wall_horn"];
+const WALL = ["ladder", "hose_reel", "wall_light", "camera_dome", "hose_connection", "hose_bib", "wall_vent", "downspout", "meter_box", "gas_meter", "wall_horn"];
 const onGround = Object.keys(details).filter((k) => !WALL.includes(k) && !k.startsWith("roof_"));
 
 test("each level has all the details of the one below and more, Very low none", () => {

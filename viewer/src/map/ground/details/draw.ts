@@ -13,6 +13,9 @@ const TIER_UNTIL: Record<Level, number> = { high: 45, medium: 120, low: Infinity
 /** A kind that shows this far (m) is large enough for its shadow to be seen. */
 const CASTS = 150;
 
+/** Colours of the bikes' frames, near-white in the model. */
+const FRAMES = ["#1d1f22", "#8c1d1d", "#1f4e79", "#d9dad6", "#2f6b4f", "#5b6066", "#c98a1b", "#7fb0b5"].map((c) => new THREE.Color(c));
+
 /** What dressing.ts has for its own props: a model at a tier, whether there is one, their one material, and the height over the land of a thing that may stand on a kerb. */
 export interface Tools {
   has: (url: string) => boolean;
@@ -43,7 +46,7 @@ export function drawDetails({ level, graphics, part, y: land, renderer, redraw }
         const mine = got.filter((g) => g.until >= CASTS === casts);
         const copies = mine.flatMap(({ kind, until }, k) => Array.from({ length: detailY[kind].length }, (_, i): Copy => {
           const [x, z, turn] = details[kind].slice(3 * i, 3 * i + 3);
-          return { kind: k, x, y: land(x, z) + over(x, z, detailY[kind][i]), z, turn, size: 1, until };
+          return { kind: k, x, y: land(x, z) + over(x, z, detailY[kind][i]), z, turn, size: 1, until, ...(kind.startsWith("bike_") && { color: FRAMES[Math.floor(hash(x, z, 4) * FRAMES.length)] }) };
         })).filter((c) => !mine[c.kind].kind.startsWith("bike_") || hash(c.x, c.z, 3) < bikeShare(date));
         if (!copies.length) return [];
         const b = tierBatch(mine.map((g) => g.tiers.map((t) => t.geo)), paint(mine[0].tiers[0].mat), copies, steps, TIER_UNTIL);
