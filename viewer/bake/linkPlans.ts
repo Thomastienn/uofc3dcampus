@@ -52,7 +52,7 @@ export function plans() {
 }
 type Plans = ReturnType<typeof plans>;
 
-type Fact = Omit<Known, "stairs" | "grade"> & { floors: string[]; stairs?: string; grade?: Omit<Grade, "on"> & { floor: string; osm: string }; buried?: [number, number][] };
+type Fact = Omit<Known, "stairs" | "grade"> & { floors: string[]; stairs?: string; grade?: Omit<Grade, "on"> & { floor: string; osm?: string }; buried?: [number, number][] };
 const manual = json<{ walked: { floor: string; label: string }[]; links: Fact[] }>("links_manual.json");
 
 type Read = { space: string; label: string | null };
