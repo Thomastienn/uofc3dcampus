@@ -82,9 +82,10 @@ test("going in and out, and doors not known to be public: gone round, or not min
   const into: NavGraph = { nodes: [node("A"), hall, door("X/F01/u"), door("X/F01/p", { public: true })],
     edges: [walk("A", "X/F01/u", 10), walk("X/F01/u", hall.id, 10), walk("A", "X/F01/p", 110), walk("X/F01/p", hall.id, 110)] };
   const to = (k: number, nav = into) => via(nav, { unproven: k }, undefined, "A", hall.id);
-  assert.deepEqual([to(0), to(toK(1)), to(toK(-1))], ["A X/F01/p X/F01/h", "A X/F01/p X/F01/h", "A X/F01/u X/F01/h"]);
-  const only = { ...into, edges: into.edges.slice(0, 2) }; // no public door
-  assert.deepEqual([to(0, only), to(toK(1), only)], ["A X/F01/u X/F01/h", "A X/F01/u X/F01/h"]);
+  assert.equal(to(0), "A X/F01/u X/F01/h"); // 150 m saves less
+  assert.equal(to(toK(1)), "A X/F01/p X/F01/h");
+  const nearer = { ...into, edges: into.edges.map((e) => (e.meters === 110 ? { ...e, meters: 50 } : e)) }; // 80 m farther
+  assert.deepEqual([to(0, nearer), to(toK(-1), nearer)], ["A X/F01/p X/F01/h", "A X/F01/u X/F01/h"]);
 });
 
 test("a building picked is gone round, and gone through when there is no other way", () => {

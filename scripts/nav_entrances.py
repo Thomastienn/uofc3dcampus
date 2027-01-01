@@ -109,14 +109,13 @@ def tagged(doors, facts=()):
             {q for q, t in at.items() if nav_access.welcome(t)} | {stands(f) for f in facts if f.get("public")})
 
 
-def visited(doors, marks, shut_at, osm_at):
-    """The (x, z), as the graph rounds it, of the door nearest each of the university's `marks` (university()) that shows the public
-    goes in there: an automatic door, or a marker of the routes map on a door OSM has too (osm_at). That map's marker alone is no proof: it also
-    marks exit-only and card doors. doors: by_hand()'s; a door in shut_at is not the one a mark is about, and none within SAME: no door."""
+def visited(doors, marks, shut_at):
+    """The (x, z), as the graph rounds it, of the door nearest each of the university's `marks` (university()): it maps the ways in for
+    visitors. doors: by_hand()'s; a door in shut_at is not the one a mark is about, and none within SAME: no door."""
     at = [q for q in dict.fromkeys((round(d[0], 2), round(d[1], 2)) for ds in doors.values() for d in ds) if q not in shut_at]
     out = set()
-    for p, level in marks:
+    for p, _ in marks:
         q = min(at, key=lambda q: math.dist(q, (p.x, p.y)))
-        if math.dist(q, (p.x, p.y)) < SAME and (level is None or q in osm_at):  # only the routes map names a floor
+        if math.dist(q, (p.x, p.y)) < SAME:
             out.add(q)
     return out

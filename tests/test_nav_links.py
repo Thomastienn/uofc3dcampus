@@ -151,18 +151,13 @@ def test_a_door_is_public_by_its_tags_by_eye_or_as_the_nearest_to_a_mark_of_the_
     osm = [(Point(1, 1), {"access": "permissive"}), (Point(2, 2), {"entrance": "main"}), (Point(3, 3), {"entrance": "yes"}), (Point(4, 4), {"entrance": "main", "locked": "yes"})]
     assert nav_entrances.tagged(osm, [{"at": [9.0, 9.0], "floor": "A/F01", "public": True}])[2] == {(1, 1), (2, 2), (9.0, 9.0)}
     doors = {"A": [(0.004, 0.0), (6.0, 0.0, "A/F01")], "B": [(1.0, 0.0), (40.0, 0.0)]}
-    assert nav_entrances.visited(doors, [(Point(2, 0), "01"), (Point(50, 0), None)], {(1.0, 0.0)}, {(0.0, 0.0)}) == {(0.0, 0.0)}  # not the locked door, and none 10 m off
+    assert nav_entrances.visited(doors, [(Point(2, 0), "01"), (Point(50, 0), None)], shut_at={(1.0, 0.0)}) == {(0.0, 0.0)}  # not the locked door, and none 10 m off
 
 
-def test_a_marker_of_the_routes_map_alone_does_not_make_a_door_public():
-    doors, routes, auto = {"A": [(0.0, 0.0, "A/FB1")]}, (Point(0, 0), "B1"), (Point(2, 0), None)
-    assert nav_entrances.visited(doors, [routes], set(), set()) == set()  # it marks exit-only and card doors too
-    assert nav_entrances.visited(doors, [routes], set(), {(0.0, 0.0)}) == {(0.0, 0.0)}  # OSM has a way in there as well
-    assert nav_entrances.visited(doors, [routes, auto], set(), set()) == {(0.0, 0.0)}  # an automatic door
-
-
-def test_a_door_read_by_eye_can_be_locked():
-    assert nav_entrances.tagged([], [{"at": [1.0, 1.0], "floor": "A/FB1", "locked": True}]) == ({}, {(1.0, 1.0)}, set())
+def test_a_door_read_by_eye_can_be_locked_and_then_no_mark_makes_it_public():
+    read = [{"at": [1.0, 1.0], "floor": "A/FB1", "locked": True}]
+    assert nav_entrances.tagged([], read) == ({}, {(1.0, 1.0)}, set())
+    assert nav_entrances.visited({"A": [(1.0, 1.0, "A/FB1"), (40.0, 0.0)]}, [(Point(1, 1), "B1")], {(1.0, 1.0)}) == set()
 
 
 def way_out(read=None, **osm):
