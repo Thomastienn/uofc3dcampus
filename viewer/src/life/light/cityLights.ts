@@ -3,6 +3,7 @@
 // the campus map (lampLight.ts), a texel per 6.5 m. One draw for them all, loaded when it first gets dark. No real lights.
 import * as THREE from "three";
 import { RECT } from "../../../../city/web/src/night.glsl.js";
+import { aroundMap } from "../../lighting/around.ts";
 import { hills, loadCityGround } from "../../map/ground/city/land.ts";
 import { SAT_FAR_RECT } from "../../map/ground/satellite.ts";
 import { NO_AO } from "../../frame/layers.ts";
@@ -32,11 +33,12 @@ export function farPools(at: ArrayLike<number>, size = SIZE) {
 
 const none = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat);
 none.needsUpdate = true;
-let pools: THREE.Texture = none, hung = () => true;
-/** Their light on the ground, or none while the lamps are switched off (Street furniture in Settings). */
-export const farLampU = { cfFarLamp: { get value() { return hung() ? pools : none; } } };
-/** vec3 farLampAt(p): their light at p, the app's metres; none on campus, whose own map has it. */
-export const FAR_LAMP = `uniform sampler2D cfFarLamp;
+let pools: THREE.Texture = none, hung = () => true, night = () => false;
+/** Their light on the ground, or none while the lamps are switched off (Street furniture in Settings). By day the slot holds the light round each
+ *  wall (lighting/around.ts): the ground reads as many textures as a shader may. */
+export const farLampU = { cfFarLamp: { get value() { return night() ? (hung() ? pools : none) : aroundMap(); } } };
+/** vec3 farLampAt(p): their light at p, the app's metres; none on campus, whose own map has it. Needs cfFarLamp, which lighting/around.ts declares. */
+export const FAR_LAMP = `
 vec3 farLampAt(vec3 p) {
   vec2 e = abs(p.xz - vec2(${RECT[0] + RECT[2] / 2}, ${RECT[1] + RECT[3] / 2})) - vec2(${RECT[2] / 2}, ${RECT[3] / 2});
   vec2 uv = (p.xz - vec2(${SAT_FAR_RECT[0]}, ${SAT_FAR_RECT[1]})) / vec2(${SAT_FAR_RECT[2]}, ${SAT_FAR_RECT[3]});
@@ -90,6 +92,7 @@ export function cityLights(st: Stage, dark: { value: number }) {
   const high = () => st.graphics().lighting && !st.graphics().ultra;
   const shown = () => dark.value > 0 && high();
   hung = () => st.part("furniture").visible;
+  night = () => dark.value > 0;
   let asked = false;
   async function load() {
     const r = await fetch("/images/city_lights.bin");

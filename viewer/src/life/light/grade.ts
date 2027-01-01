@@ -2,6 +2,7 @@
 // then its film curve. It goes on what surface() marks, so floor plans, routes, signs and rooms keep their exact colours; on Ultra
 // itself it is off, as the city is graded there already (city/web/src/post.js).
 import * as THREE from "three";
+import { AROUND, aroundSun, aroundU } from "../../lighting/around.ts";
 import { groundTint } from "../../lighting/look.ts";
 import { satUniforms } from "../../map/ground/satellite.ts";
 import { cityLight } from "../../ultra/light.ts";
@@ -29,7 +30,7 @@ export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, c
 /** Haze under a high sun is blue and darker than the clouds: near white, the far land ends in a bank of fog. As the screen's colours, which three mixes fog in. */
 const AIR = [0.86, 0.905, 0.945];
 
-const DECL = `uniform float cfGrade, cfMist, cfDark; uniform vec3 cfSunAt, cfAir; // cfDark: 1 by night
+const DECL = `uniform float cfGrade, /* 2: for lighting/around.ts, without the film */ cfMist, cfDark; uniform vec3 cfSunAt, cfAir; // cfDark: 1 by night
 uniform vec3 cfSunK, cfSkyE, cfBounceE; // over the app's sun; irradiance from above and from below
 /** The aerial has its own shade in it, lit by blue sky alone: dark blue there is paving or, soft, grass, in our shade already. */
 vec3 cfUnshade(vec3 c, float soft) {
@@ -44,14 +45,17 @@ vec3 cfLook(vec3 c) {
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), leaf = smoothstep(0.02, 0.3, (c.g - max(c.r, c.b)) / max(c.g, 1e-3));
   c = mix(vec3(l), c, mix(1.0, mix(0.9, 0.35, cfDark), leaf)) * mix(vec3(1.0), mix(vec3(1.85, 1.8, 1.6), vec3(0.75, 0.85, 1.05), cfDark), leaf * (1.0 - smoothstep(0.05, 0.3, l)));
   c *= mix(vec3(1.0), vec3(0.72, 0.95, 1.4), cfDark * (1.0 - smoothstep(0.0, 0.03, c.r - c.b))); // what no lamp lights is blue
-  return max(c, 0.0);
+  // paper: what the sun lights full on comes out white, as in a photograph. The film curve's long shoulder keeps white paint in the sun at a light grey
+  l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  return max(c * (1.0 + 0.34 * smoothstep(0.28, 0.72, l)), 0.0);
 }
 /** The clear air between: over d metres it takes light out and puts the sky's in, blue most of all, so that the far land turns blue and pale.
  *  Past some 12 km it is the horizon's own colour. */
 vec3 cfThrough(vec3 c, vec3 sky, float d) {
   vec3 left = exp(-d * vec3(3.5e-5, 5.5e-5, 9e-5));
   return c * left + sky * mix(vec3(0.72, 0.86, 1.04), cfAir, smoothstep(3000.0, 12000.0, d)) * (1.0 - left);
-}`;
+}
+${AROUND}`;
 
 /** Where the lit colour is whole: before the map modes paint over it (campus/modes/zoneShader.ts), so legend colours stay true. */
 export const WHOLE = /if \(cfZone > 0\.5\) \{|#include <opaque_fragment>/;
@@ -61,7 +65,7 @@ export function grade() {
   onSurface((m) => {
     if (m instanceof THREE.MeshBasicMaterial) return;
     patch(m, "grade", (s) => {
-      Object.assign(s.uniforms, u);
+      Object.assign(s.uniforms, u, aroundU);
       const pane = m instanceof THREE.MeshStandardMaterial && glass(m, s) ? PANE : "";
       fragDecl(s, DECL);
       const has = (code: string) => s.fragmentShader.includes(code);
@@ -70,8 +74,7 @@ export function grade() {
         .replace("#include <emissivemap_fragment>", `${aerial ? `if (cfGrade > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, cfUnshade(diffuseColor.rgb, ${aerial === "cfRoofAerial.a" ? "0.0" : "lifeIsSoft(lifeBase)"}), ${aerial});` : ""}
         #include <emissivemap_fragment>`)
         .replace("#include <lights_fragment_end>", `if (cfGrade > 0.5) {
-          float cfUp = 0.5 + 0.5 * inverseTransformDirection(normal, viewMatrix).y;
-          irradiance = mix(cfBounceE, cfSkyE, cfUp * cfUp); // squared: what stands round a wall hides half its sky
+          irradiance = cfAround(vLifeW, inverseTransformDirection(normal, viewMatrix));
           iblIrradiance = vec3(0.0);
           reflectedLight.directDiffuse *= cfSunK;
           reflectedLight.directSpecular *= cfSunK;
@@ -81,7 +84,7 @@ export function grade() {
           ${pane}
         #endif
         #include <lights_fragment_end>`)
-        .replace(WHOLE, (at) => `if (cfGrade > 0.5) outgoingLight = cfLook(cfFilm(outgoingLight));\n${at}`)
+        .replace(WHOLE, (at) => `if (cfGrade > 0.5 && cfGrade < 1.5) outgoingLight = cfLook(cfFilm(outgoingLight));\n${at}`)
         .replace("#include <tonemapping_fragment>", `vec3 cfDone = gl_FragColor.rgb;
         #include <tonemapping_fragment>
         if (cfGrade > 0.5) gl_FragColor.rgb = cfDone;`)
@@ -110,6 +113,7 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   for (const E of [sunE, skyE]) E.forEach((v, i) => (E[i] = v * (1 + (moon - 1) * dark)));
   const up = sunE.map((v, i) => v * from.y + skyE[i]); // on flat open ground
   on.value = 1;
+  aroundSun(e);
   u.cfSunFrom.value.set(from.x, from.y, from.z);
   u.cfSunShade.value = 0.85 * Math.min(1, Math.max(0, e / 5));
   u.cfDark.value = dark;
