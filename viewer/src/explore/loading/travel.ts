@@ -11,7 +11,7 @@ import { interiors, type Access } from "./interiors";
 import type { Steps } from "../../paced";
 import { disposeFinishes } from "../indoor/surfaces/textures/finishes";
 import { buildingAt, destination, halls, inside, type Destination, type Hall } from "../places";
-import { across, bars, open } from "../links/passage";
+import { across, leaves, open } from "../links/passage";
 import { spawn } from "../spawn";
 
 /** Walking through a door, or on through an open way to the next building. */
@@ -210,7 +210,7 @@ export function travel(access: Access, world: CollisionWorld, initial: Start, si
       else if (door.to) {
         const back = doors.find((d) => leadsBack(door, d));
         if (back) void enterAt({ ...t, door: back }, code(door.to), { x, z });
-      } else if (!floor.ways.some((w) => bars(w, door)) && !floor.thresholds.some((l) => l.door.to && blocks(door, l.door))) {
+      } else if (leaves(floor.ways, door, p, dx, dz) && !floor.thresholds.some((l) => l.door.to && blocks(door, l.door))) {
         const out = outdoor(door);
         if (out) void leaveAt(out, { x, z });
       }
