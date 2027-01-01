@@ -14,6 +14,7 @@ import { fall, local, world, type Stretch, type Way } from "./classify.ts";
 import { inside } from "../../geometry.ts";
 
 const EDGE = 0.08, PAST = 0.35; // m: what an outline can be off, and how far past the other plan's edge this one's outer wall can stand
+const LEDGE = 0.35; // m: a step between two floors that nobody takes without a slope
 const SHORT = 1.5; // m: how far before the end of a corridor its building's outline can end
 /** Metres past the other building's edge that a walker may be before it is ready, and that the soft light there takes. */
 export const LOBBY = 2;
@@ -42,7 +43,7 @@ function opening(w: Way, [t0, t1]: number[], [s0, s1]: number[]): Opening {
   return { x, z, rot: Math.atan2(w.ux, w.uz), half: (t1 - t0) / 2, deep: (s1 - s0) / 2 };
 }
 /** From where to where along the wall this floor leaves the place past the line to the other. */
-const yielded = (w: Way) => [w.stretches[0].t[0] - w.aside!, w.stretches.at(-1)!.t[1] + w.aside!];
+const yielded = (w: Way) => [w.stretches[0].t[0] - w.aside![0], w.stretches.at(-1)!.t[1] + w.aside![1]];
 
 /** And out of its outer walls alone: an outline can end before the corridor in it does. Not quite as wide, for the walls along its sides. */
 export const thresholds = (w: Way): Opening[] => w.stretches.map(({ t, near }) => opening(w, [t[0] + 0.1, t[1] - 0.1], [Math.min(near, 0) - SHORT, Math.min(near, 0)]));
@@ -121,7 +122,8 @@ export function hull(outer: Float32Array, ways: Way[]) {
 /** All the room a way takes, as openings. */
 const lobby = (w: Way): Opening[] => w.stretches.map(({ t, near, far }) =>
   opening(w, [t[0] + 0.05, t[1] - 0.05], [Math.min(near, 0) - 0.45, Math.max(far, 0) + LOBBY - 0.05]));
-/** The walls of one way. A slope is closed at its sides too, where it stands off the floor. */
+/** The walls of one way. A slope is closed at its sides too, where it stands off the floor, and so is a place left to the other building at
+ *  another height, all round but for the way: inside walls stop nobody, and this floor has no ground there. */
 function rails(w: Way) {
   const out: number[] = [];
   const line = (t: number, a: number, u: number, b: number) => { if (Math.abs(b - a) + Math.abs(u - t) > 0.05) out.push(...world(w, t, a), ...world(w, u, b)); };
@@ -136,13 +138,19 @@ function rails(w: Way) {
     line(t0, from, t0, 0);
     line(t1, from, t1, 0);
   }
+  if (w.trim?.[0] && Math.abs(w.step) > LEDGE) {
+    const [a, b] = yielded(w), deep = w.trim[0], ends = [a, ...w.stretches.flatMap((r) => r.t), b];
+    for (const s of [0, deep]) for (let i = 0; i < ends.length; i += 2) line(ends[i], s, ends[i + 1], s);
+    line(a, 0, a, deep), line(b, 0, b, deep);
+  }
   return out;
 }
 
+const OVER = 0.12; // m past the line from where the next building's floor is walked
 /** Whether p is past the line where the next building's floor is walked. */
 export function across(w: Way, { x, z }: Point) {
   const [t, s] = local(w, x, z);
-  return s > 0.12 && s < Math.max(w.stretches[0].far, 0) + LOBBY && w.stretches.some((r) => t > r.t[0] - 0.1 && t < r.t[1] + 0.1);
+  return s > OVER && s < Math.max(w.stretches[0].far, 0) + LOBBY && w.stretches.some((r) => t > r.t[0] - 0.1 && t < r.t[1] + 0.1);
 }
 
 const TOUCH = 0.3; // m from a wall to whoever pushes against it
@@ -165,6 +173,22 @@ export function bars({ way, door: { to } }: Joint, { at, out }: Door) {
   const [t, s] = local(way, at.x, at.z);
   return !!to && s > -1.5 && s < 4 && out.x * way.ux + out.z * way.uz > 0.5 && way.stretches.some((r) => t > r.t[0] - 0.8 && t < r.t[1] + 0.8);
 }
+
+const AHEAD = 4, JAMB = 0.5; // m: how far before a way a walker already heads for it, and how far beside it one still slips round its corner
+/** Whether a step by (dx, dz) from p leads into the way, or past its corner but closer to that than to the door at `door`. */
+function into(w: Way, door: Point, p: Point, dx: number, dz: number) {
+  const [t, s] = local(w, p.x, p.z), l = Math.hypot(dx, dz), on = (dx * w.ux + dz * w.uz) / l;
+  if (!(on > 0) || s > OVER || -s / on > AHEAD) return false;
+  const at = t + Math.max(0, -s / on) * (dx * w.uz - dz * w.ux) / l;
+  const miss = ([x, z]: number[]) => { // how far the step goes past a spot: one that lies behind is as far off as it is away
+    const u = x - p.x, v = z - p.z;
+    return u * dx + v * dz > 0 ? Math.abs(u * dz - v * dx) / l : Math.hypot(u, v);
+  };
+  return w.stretches.some(({ t: [a, b] }) => at > a && at < b || at > a - JAMB && at < b + JAMB && miss(world(w, at < a ? a : b, 0)) < miss([door.x, door.z]));
+}
+
+/** Whether a walker who pushes at an outside door of the floor by a step (dx, dz) from p goes out by it, and not on into a way beside it. */
+export const leaves = (ways: Joint[], door: Door, p: Point, dx: number, dz: number) => !ways.some((w) => bars(w, door) || into(w.way, door.at, p, dx, dz));
 
 /** Height over this floor at p that a way's slope gives. */
 export function rise(ways: Way[], { x, z }: Point) {

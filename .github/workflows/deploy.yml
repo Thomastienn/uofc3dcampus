@@ -104,8 +104,11 @@ jobs:
       - name: Look at the live site
         if: steps.older.outputs.yes
         working-directory: viewer
+        # for some seconds Cloudflare answers with the old version and the new one in turn, and an old page finds its files gone: wait until both the commit and
+        # the page's script are the new ones six times in a row
         run: |
-          timeout 300 sh -c "until curl -sf $SITE/commit.txt | cmp -s - dist/commit.txt; do sleep 5; done"
+          export ENTRY=$(grep -om1 'assets/index-[A-Za-z0-9_-]*\.js' dist/index.html)
+          timeout 300 bash -c 'n=0; until [ $n -ge 6 ]; do if curl -sf "$SITE/commit.txt" | cmp -s - dist/commit.txt && curl -sf "$SITE/" | grep -F "$ENTRY" >/dev/null; then n=$((n + 1)); else n=0; fi; sleep 5; done'
           for p in dates notices events; do curl -sSf --retry 3 -o /dev/null "$SITE/api/$p"; done
           node ../city/web/smoke.mjs "$SITE" "$RUNNER_TEMP/live.png"
       - name: Go back to the version before

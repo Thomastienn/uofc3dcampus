@@ -8,12 +8,14 @@ import { App } from "./App";
 import { fetchAhead } from "./later/later";
 import { subscribe } from "./paced";
 import { isDark, ui } from "./store";
+import { keepUnscrolled } from "./unscrolled";
 
 /** Draws the React overlay into a new element over the map. */
 export async function mountUI(app: HTMLElement) {
   const root = document.createElement("div");
   root.className = "overlay";
   app.append(root);
+  keepUnscrolled(window);
   // the page's own search bar has read these files (index.html), so this takes no time: without it the text it hands over goes blank for a moment
   await Promise.race([Promise.all([400, 500].map((w) => document.fonts.load(`${w} 1em Figtree`))), new Promise((late) => setTimeout(late, 300))]).catch(() => {});
   createRoot(root).render(<Themed />);

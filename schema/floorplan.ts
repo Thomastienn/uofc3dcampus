@@ -204,7 +204,12 @@ export interface Floor {
   annotations: Annotations;
   /** Raster plan pages only (scripts/trace_raster.py): wall segments traced from the image, page pt. */
   walls?: [Point, Point][];
+  /** What the sheet leaves out and another source draws (data/plan_manual.json), one row per source. */
+  credits?: FloorCredit[];
 }
+
+/** A row of the building card's sources. date: the day it was read. */
+export interface FloorCredit { what: string; kind: "fact" | "guess"; source: string; url: string; date: string; note?: string }
 
 export interface BuildingFile {
   formatVersion: 1;
@@ -266,7 +271,8 @@ export type OsmTags = Record<string, string>;
  * - door: graph doors drawn in the plan (those with rot), at the opening's midpoint, +z out of the room. w 0.9.
  * - entrance: graph exits snapped onto the nearest space edge, +z faces out of the building.
  * - stair: one that climbs to a floor above: oriented box of the stair space, +z the way its first flight climbs. `runs`: its
- *   flights in walking order, `pads` its landings (viewer/src/interior/planProps/stairs.ts), all world metres. `guess`: no plan
+ *   flights in walking order, `pads` its landings (viewer/src/interior/planProps/stairs.ts), `tiers` what is beside the flights of
+ *   a wide one (planProps/tiers.ts), all world metres. `guess`: no plan
  *   draws its flights, so their shape is a guess from the outline and the doors. A stair space nothing climbs from (a top floor, a
  *   level change) has a flat `steps` per flight instead.
  * - elevator: oriented box of the car, +z faces the nearest corridor/door node, never onto another shaft.
@@ -292,11 +298,14 @@ export interface BoxProp {
   treads?: number;
   runs?: StairRun[];
   pads?: StairPad[];
+  tiers?: StairTiers[];
   guess?: true;
   round?: true;
 }
 /** A flight of a stair, its box on the plan: centre, +z up it, w wide, d from its first tread line to its last, n of them. */
 export interface StairRun { x: number; z: number; rot: number; w: number; d: number; n: number }
+/** Rows to sit on, or narrower steps, beside the flight `beside` (index in runs) of a wide stair: from its foot to its head in n steps. */
+export interface StairTiers extends StairRun { beside: number }
 /** A landing of a stair, its box on the plan, at the top of the flight `after` (index in runs). */
 export interface StairPad { x: number; z: number; rot: number; w: number; d: number; after: number }
 /** Closed outline, world [x, z]: void = guard rail around a hole in a corridor, shaft = full-storey walls around an elevator or a V space the plan draws no way into. */

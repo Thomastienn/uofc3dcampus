@@ -105,7 +105,7 @@ def tagged(doors, facts=()):
     goes in by, as OSM or a fact says. facts: by_hand()'s."""
     at = {(round(p.x, 2), round(p.y, 2)): t for p, t in doors}
     at |= {stands(f): t for f in facts for q, t in list(at.items()) if math.dist(q, f["at"]) <= HERE}
-    return ({q: nav_osm.pick(t) for q, t in at.items()}, {q for q, t in at.items() if nav_access.shut(t)},
+    return ({q: nav_osm.pick(t) for q, t in at.items()}, {q for q, t in at.items() if nav_access.shut(t)} | {stands(f) for f in facts if f.get("locked")},
             {q for q, t in at.items() if nav_access.welcome(t)} | {stands(f) for f in facts if f.get("public")})
 
 

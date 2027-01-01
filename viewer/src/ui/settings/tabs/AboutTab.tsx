@@ -6,7 +6,7 @@ import { List, ListItem } from "@astryxdesign/core/List";
 import { StackItem } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CalendarX, ExternalLink, FileText, Flag, MapIcon, MapPin, Search, ShieldCheck, UserX, type LucideIcon } from "lucide-react";
+import { ChartColumn, Code, ExternalLink, FileText, Flag, MapIcon, MapPin, Search, Send, ShieldCheck, WifiOff, type LucideIcon } from "lucide-react";
 import icon from "../../../../icon.svg";
 import { OSM, PLANS } from "../../../campus/facts/placeSources";
 import type { Credit } from "../../../map/places/amenities";
@@ -41,10 +41,12 @@ const Credits = ({ of }: { of: Credit[] }) => (
       description={<Text type="supporting" color="secondary">{c.source}</Text>} endContent={<ExternalLink size={16} aria-hidden />} />)}
   </List>
 );
-const SENT: [LucideIcon, string][] = [
-  [Search, "A search that nothing here matches goes to the student who makes this app: its words and the day."],
-  [UserX, "Never who you are or where you are."],
-  [CalendarX, "Deleted after 90 days."],
+/** What leaves the device and what does not (../../../../../PRODUCT.md, Privacy). */
+const PRIVACY: [LucideIcon, string][] = [
+  [Search, "Searches and routes are worked out on your device. We never keep them."],
+  [Send, "Reports, notes, room bookings and a shared location go out only when you send them."],
+  [ChartColumn, "Cloudflare counts visits and browsers, without cookies. Weather comes straight from Open-Meteo, which sees your IP address."],
+  [WifiOff, "Works offline: download the whole campus in Settings, Map. Live things, like events and weather, need a connection."],
 ];
 
 export const AboutTab = ({ s }: { s: UIState }) => (
@@ -61,12 +63,16 @@ export const AboutTab = ({ s }: { s: UIState }) => (
     </VStack>
     <Divider />
     <Details title="Privacy" icon={ShieldCheck}>
-      {SENT.map(([Icon, say]) => (
+      {PRIVACY.map(([Icon, say]) => (
         <HStack key={say} gap={3} vAlign="start">
           <Icon size={20} aria-hidden className="ui-fold-icon" />
           <StackItem size="fill"><Text>{say}</Text></StackItem>
         </HStack>
       ))}
+      <List density="compact" edge="flush">
+        <ListItem href="https://github.com/Thomastienn/uofc3dcampus" target="_blank" rel="noopener noreferrer" label={<HStack gap={3} vAlign="center"><Code size={20} aria-hidden className="ui-fold-icon" /><Text>Open source: check the code yourself</Text></HStack>}
+          endContent={<ExternalLink size={16} aria-hidden />} />
+      </List>
     </Details>
     <Divider />
     <Details title="Map data" hint={`${MAP_CREDITS.length} sources`} icon={MapIcon}><Credits of={MAP_CREDITS} /></Details>

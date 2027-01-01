@@ -154,6 +154,12 @@ def test_a_door_is_public_by_its_tags_by_eye_or_as_the_nearest_to_a_mark_of_the_
     assert nav_entrances.visited(doors, [(Point(2, 0), "01"), (Point(50, 0), None)], shut_at={(1.0, 0.0)}) == {(0.0, 0.0)}  # not the locked door, and none 10 m off
 
 
+def test_a_door_read_by_eye_can_be_locked_and_then_no_mark_makes_it_public():
+    read = [{"at": [1.0, 1.0], "floor": "A/FB1", "locked": True}]
+    assert nav_entrances.tagged([], read) == ({}, {(1.0, 1.0)}, set())
+    assert nav_entrances.visited({"A": [(1.0, 1.0, "A/FB1"), (40.0, 0.0)]}, [(Point(1, 1), "B1")], {(1.0, 1.0)}) == set()
+
+
 def way_out(read=None, **osm):
     """A's exit edge and the walkway node it leads to; its floor stands 4 m over the drawn ground."""
     graphs, ways, _ = two_buildings()

@@ -220,7 +220,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-30"
+   "fetched": "2027-01-01"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -230,7 +230,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": "ODbL 1.0",
-   "fetched": "2026-12-30"
+   "fetched": "2027-01-01"
   },
   {
    "name": "University of Calgary Food Services",
@@ -321,7 +321,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-30"
+   "fetched": "2027-01-01"
   },
   {
    "name": "UCalgary Libraries: Hours",
@@ -1807,7 +1807,7 @@
    ],
    "script": "scripts/fetch_outlines.py",
    "licence": null,
-   "fetched": "2026-12-31"
+   "fetched": "2027-01-01"
   },
   {
    "name": "University of Calgary Faculty of Science, Course outlines (PDF)",
@@ -1817,7 +1817,7 @@
    ],
    "script": "scripts/fetch_outline_facts.py",
    "licence": null,
-   "fetched": "2026-12-31"
+   "fetched": "2027-01-01"
   },
   {
    "name": "University of Calgary Faculty of Social Work, Course outlines",
@@ -1951,6 +1951,28 @@
    "note": "One PDF per building, downloaded by hand. Each building's data file has its address, checksum and creation date."
   },
   {
+   "name": "DIALOG and Perkins&Will, drawings on ArchDaily",
+   "url": "https://www.archdaily.com/356805/energy-environment-experiential-learning-perkins-will",
+   "gives": [
+    "EEEL floor 02: Atrium stair from floor 02 up to 03"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Tom Arban, photos on ArchDaily",
+   "url": "https://www.archdaily.com/356805/energy-environment-experiential-learning-perkins-will",
+   "gives": [
+    "EEEL floor 02: Seats beside the upper flights of the atrium stair from floor 02"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
    "name": "University of Calgary Campus Security, UofC Building Hours",
    "url": "https://www.ucalgary.ca/risk/sites/default/files/teams/8/UofC-Building-Hours.pdf",
    "gives": [
@@ -1959,7 +1981,7 @@
    ],
    "script": "scripts/fetch_hours.py",
    "licence": null,
-   "fetched": "2026-12-25"
+   "fetched": "2027-01-01"
   },
   {
    "name": "University of Calgary Libraries booking system (Springshare LibCal)",

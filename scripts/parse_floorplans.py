@@ -3,6 +3,7 @@
 Usage: python3 scripts/parse_floorplans.py [ID ...]   (no args = every PDF in manifest.json)
 
 Lossless layer (floorplan_page.py): every path/text/image with its style, coords rounded to 0.001 pt.
+What a sheet leaves out and another source draws: data/plan_manual.json.
 Semantic layer (floorplan_semantics.py): matched by ArcGIS layer name when the PDF has layers, else by drawing style
 (only 5 PDFs keep layer names; the style of each layer is identical in all of them).
 """
@@ -15,7 +16,7 @@ import sys
 from pathlib import Path
 
 import pymupdf
-from floorplan_geom import area_centroid, rnd
+from floorplan_geom import area_centroid, flatten, inside, rnd
 from floorplan_page import page_primitives
 from floorplan_semantics import LEGEND, norm, semantics
 from floorplan_text import build_glyph_table
@@ -66,6 +67,40 @@ def place_penthouses(floors):
         f["order"] = floor_order(f["level"], f["order"], top)
 
 
+# ---------- what a sheet leaves out ----------
+
+LEFT_OUT = json.loads((OUT_DIR / "plan_manual.json").read_text())["floors"]
+# drawn as the sheets draw them
+STAIR_LINE = {"kind": "path", "layer": "", "fill": None, "stroke": [1.0, 0.40392, 0.12157], "fillOpacity": 1.0, "strokeOpacity": 1.0,
+              "strokeWidth": 1.0, "lineCap": 1, "lineJoin": 1, "dashes": "[] 0", "evenOdd": False}
+STAIR_SPACE = {**STAIR_LINE, "fill": next(e["fill"] for e in LEGEND if e["kind"] == "stair"), "stroke": [0.43137, 0.43137, 0.43137], "strokeWidth": 0.7}
+
+
+def add_left_out(fid, stairs, prims, spaces, features):
+    """Stairs another source draws on this floor (plan_manual.json), as if the sheet had them: with no hole in the floor's outline where one starts."""
+    outlines = {i for f in features if f["kind"] == "floor_outline" for i in f["shapeIds"]}
+    for st in stairs:
+        foot = [tuple(v) for v in st["foot"]]
+        size, c = area_centroid(foot)
+        for p in (p for p in prims if p["id"] in outlines):
+            starts = [i for i, cmd in enumerate(p["commands"]) if cmd[0] == "M"]
+            rings = [p["commands"][a:b] for a, b in zip(starts, [*starts[1:], None])]
+            mids = [area_centroid(flatten(r)[0]) for r in rings]
+            p["commands"] = [cmd for r, (area, mid) in zip(rings, mids) if area > 2 * size or not inside(mid, foot) for cmd in r]
+
+        def draw(style, pts, end=()):
+            xs, ys = zip(*pts)
+            prims.append({**style, "id": f"{fid}/m{len(prims)}", "z": len(prims), "bbox": [min(xs), min(ys), max(xs), max(ys)],
+                          "commands": [["M", *pts[0]], *(["L", *p] for p in pts[1:]), *end]})
+            return prims[-1]["id"]
+
+        spaces.append({"id": f"{fid}/s{len(spaces)}", "label": None, "kind": "stair", "kindSource": "manual", "shapeIds": [draw(STAIR_SPACE, foot, [["Z"]])],
+                       "polygon": [list(p) for p in (*foot, foot[0])], "centroid": [rnd(c[0]), rnd(c[1])]})
+        lines = [draw(STAIR_LINE, [(x, r["y"][0]), (x, r["y"][1])]) for r in st["rows"]
+                 for x in (rnd(r["x"][0] + (r["x"][1] - r["x"][0]) * i / (r["n"] - 1)) for i in range(r["n"]))]
+        features.append({"id": f"{fid}/f{len(features)}", "kind": "stair_lines", "name": None, "shapeIds": lines})
+
+
 # ---------- driver ----------
 
 def parse_building(entry, glyphs, ids_by_name, images_out, log):
@@ -99,6 +134,7 @@ def parse_building(entry, glyphs, ids_by_name, images_out, log):
         if title_id:
             title_id = title_id.replace(f"{tmp}/", f"{fid}/")
         spaces, features, ann = semantics(fid, prims, ids_by_name, set(entry["ids"]))
+        add_left_out(fid, LEFT_OUT.get(fid, {}).get("stairs", []), prims, spaces, features)
         ann = {"title": {"text": title, "primitiveId": title_id}, **ann}
         mpp = ann["scaleBar"]["meters"] / ann["scaleBar"]["lengthPt"] if ann["scaleBar"] else None
         for sp in spaces:
@@ -109,7 +145,8 @@ def parse_building(entry, glyphs, ids_by_name, images_out, log):
                        "page": pno + 1, "pageSize": [rnd(page.rect.width), rnd(page.rect.height)],
                        "scale": {"metersPerPoint": mpp and rnd(mpp, 6)}, "layers": layers,
                        "clips": clips, "primitives": prims, "spaces": spaces,
-                       "features": features, "annotations": ann})
+                       "features": features, "annotations": ann,
+                       **{k: v for k, v in LEFT_OUT.get(fid, {}).items() if k == "credits"}})
         missing = [k for k in ("scaleBar", "copyright", "mapFrame") if not ann.get(k)]
         if missing or not ann.get("northArrow"):
             log.append(f"{fid}: missing {missing + ([] if ann.get('northArrow') else ['northArrow'])}")

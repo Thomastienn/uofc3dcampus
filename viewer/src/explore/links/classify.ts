@@ -23,9 +23,9 @@ export function fall({ step, grade }: Way, x: number, z: number) {
 /** The way from one floor to the next building's. Its frame: `x`, `z` on the line where the walked floor changes, (ux, uz) out of this
  *  building, and along the wall (uz, -ux). `step`: how much higher the other floor is, metres.
  *  `trim`: metres past the line that this floor, and the other, leave to each other where both plans draw the same place at two heights,
- *  and `aside`: how far beyond the sides of the way. `clear`: metres back from the line and past it to the last wall that either plan
+ *  and `aside`: how far beyond each side of the way, in the order of `t`. `clear`: metres back from the line and past it to the last wall that either plan
  *  draws right across the way, though people walk on behind it: the second line of a thick wall, or an end that the other plan runs on through. */
-export interface Way { grade?: Grade; kind: Meeting; x: number; z: number; ux: number; uz: number; step: number; stretches: Stretch[]; slope?: Slope; trim?: [number, number]; aside?: number; clear?: [number, number] }
+export interface Way { grade?: Grade; kind: Meeting; x: number; z: number; ux: number; uz: number; step: number; stretches: Stretch[]; slope?: Slope; trim?: [number, number]; aside?: [number, number]; clear?: [number, number] }
 
 /** A floor of one side: what the plan draws. `doors`: [x, z, rot, width] of the doorways drawn. */
 export interface Side { areas: Area[]; walls: ArrayLike<number>; shell: number; doors: [number, number, number, number][] }
@@ -106,7 +106,7 @@ function directions(a: Side, b: Side, x: number, z: number) {
 }
 
 /** What the plans cannot tell (data/links_manual.json). `width`: the widest the way is, m. `at`: where it is, if not halfway between the ends of the link. `stairs`: the floor whose plan has the stairs between the two. */
-export interface Known { kind?: Meeting; width?: number; stairs?: "here" | "there"; at?: [number, number]; out?: [number, number]; near?: number; far?: number; trim?: [number, number]; aside?: number; clear?: [number, number]; grade?: Grade }
+export interface Known { kind?: Meeting; width?: number; stairs?: "here" | "there"; at?: [number, number]; out?: [number, number]; near?: number; far?: number; trim?: [number, number]; aside?: [number, number]; clear?: [number, number]; grade?: Grade }
 const LEVEL = 0.02, GENTLE = 0.35; // m: a step that is none, and the highest that a gentle slope takes
 const middle = (list: number[]) => [...list].sort((p, q) => p - q)[list.length >> 1];
 type Found = { t: number; c: NonNullable<Column> };
@@ -171,13 +171,13 @@ export function meet(a: Side, b: Side, from: Point, to: Point, step = 0, known: 
     const gate = Math.min(Infinity, ...own.flatMap(([dx, dz]) => { const [t, s] = local(way, dx, dz); return s * sign > 1 && t > way.stretches[0].t[0] && t < way.stretches.at(-1)!.t[1] ? [s * sign - 0.4] : []; }));
     const room = middle(all.map((c) => down === "here" ? line - (c.near - c.back) : c.far + c.ahead - line)) - 0.3, h = Math.abs(step);
     const past = [Math.max(0, ...way.stretches.map((r) => r.near)), Math.max(0, ...way.stretches.map((r) => -r.far))] as [number, number];
-    if (known.trim || past.some((v) => v > 0.2)) way.trim = known.trim ?? past, way.aside = known.aside ?? 0.6;
+    if (known.trim || past.some((v) => v > 0.2)) way.trim = known.trim ?? past, way.aside = known.aside ?? [0.6, 0.6];
     if (known.grade) way.grade = known.grade;
     else way.slope = { on: down, length: cm(Math.min(room, gate, Math.max(1, h * (known.stairs ? 1.75 : h > GENTLE ? 4 : 6)))), ...known.stairs && { steps: true } };
   }
   // the start of the other building's corridor, drawn on this one's plan as far as the sheet goes: its end is no wall
   const stubs = [stub(a, q, way), stub(b, p, turned(way))];
-  if (!known.trim && stubs.some((v) => v > 0)) way.trim = stubs.map((v, i) => cm(Math.max(v, way.trim?.[i] ?? 0))) as [number, number], way.aside ??= 0.6;
+  if (!known.trim && stubs.some((v) => v > 0)) way.trim = stubs.map((v, i) => cm(Math.max(v, way.trim?.[i] ?? 0))) as [number, number], way.aside ??= [0.6, 0.6];
   const clear = known.clear ?? [-1, 1].map((sign) => leftover(a, b, p, q, way, sign)) as [number, number];
   if (way.kind === "open" && clear.some((v) => v > 0)) way.clear = clear;
   // a doorway one of the plans draws between the two floors
@@ -255,7 +255,7 @@ export function local(w: Pick<Way, "x" | "z" | "ux" | "uz">, x: number, z: numbe
 /** And back. */
 export const world = (w: Pick<Way, "x" | "z" | "ux" | "uz">, t: number, s: number): [number, number] => [w.x + t * w.uz + s * w.ux, w.z - t * w.ux + s * w.uz];
 /** The same way from the other building. */
-export const turned = ({ slope, grade, trim, clear, ...w }: Way): Way => ({ ...w, ux: -w.ux || 0, uz: -w.uz || 0, step: -w.step || 0,
+export const turned = ({ slope, grade, trim, aside, clear, ...w }: Way): Way => ({ ...w, ux: -w.ux || 0, uz: -w.uz || 0, step: -w.step || 0,
   stretches: w.stretches.map(({ t, near, far, sides: [p, q] }): Stretch => ({ t: [t[0], t[1]], near: -far, far: -near, sides: [[-p[1], -p[0]], [-q[1], -q[0]]] })).map(mirror).reverse(),
-  ...slope && { slope: { ...slope, on: slope.on === "here" ? "there" : "here" } }, ...grade && { grade: { ...grade, on: grade.on === "here" ? "there" : "here" } }, ...trim && { trim: [trim[1], trim[0]] }, ...clear && { clear: [clear[1], clear[0]] } });
+  ...slope && { slope: { ...slope, on: slope.on === "here" ? "there" : "here" } }, ...grade && { grade: { ...grade, on: grade.on === "here" ? "there" : "here" } }, ...trim && { trim: [trim[1], trim[0]] }, ...aside && { aside: [aside[1], aside[0]] }, ...clear && { clear: [clear[1], clear[0]] } });
 const mirror = ({ t, sides, ...r }: Stretch): Stretch => ({ ...r, t: [-t[1], -t[0]], sides: [sides[1], sides[0]] });

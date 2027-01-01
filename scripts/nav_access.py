@@ -5,7 +5,7 @@ No public source lists the campus's card readers, so this joins what public sour
 - buildings Campus Security keeps secured all day (data/access.json, from its building hours list)
 - staff-only rooms by the room number's last letter: V shafts, mechanical, electrical and comms rooms, U custodial
   (UCalgary Design Standards 9.7 Room Naming Convention; 5.19 puts card readers on critical equipment rooms)
-- rooms a source says need a card (data/graph_manual.json "locked")
+- rooms a source says need a card (data/graph_manual.json "locked"), and outside doors (its "exits" with locked)
 An edge without the mark is unknown, not proven open. An exit a source shows the public goes in by is proven: public=True on its node
 (welcome() here, nav_entrances.visited()).
 

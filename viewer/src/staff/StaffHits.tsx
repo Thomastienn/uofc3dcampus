@@ -14,9 +14,9 @@ export function useDirectory(wanted: boolean): { file?: StaffFile | null; subjec
   return { file, subjects };
 }
 /** The people for q; none until the directory is in, which the first typed search fetches. */
-export function useStaffHits(q: string): ReturnType<typeof findStaff> & { loaded: boolean; count?: number } {
+export function useStaffHits(q: string): ReturnType<typeof findStaff> & { count?: number } {
   const { file, subjects } = useDirectory(q.trim().length > 2);
-  return useMemo(() => ({ ...findStaff(file?.people ?? [], q, subjects), loaded: !!file, count: file?.people.length }), [file, q, subjects]);
+  return useMemo(() => ({ ...findStaff(file?.people ?? [], q, subjects), count: file?.people.length }), [file, q, subjects]);
 }
 
 const icon = <Disc icon={UserRound} hue="teal" />;
