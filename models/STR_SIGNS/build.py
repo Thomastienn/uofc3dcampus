@@ -34,18 +34,19 @@ BLUES = (0.13, 0.22, 0.52), (0.12, 0.42, 0.72)                         # lot sig
 
 # --------------------------------------------------------------------- signs ----
 def main_entrance(K, Kb):
-    """Black wall with the arms and name at the left and the address at the right, shrubs and stones in a mulch bed, a flower bowl
-    at the right end [seen, Jul 2026: 7.9 x 1.45 m by its two ends]."""
-    box(K, -3.95, 3.95, -0.22, 0.22, -0.4, 1.45, PAINT, BLACK)
-    lockup(K, -3.75, 0.62, 0.66, 0.22, LIGHT)
-    text(K, "2500 University Drive NW", 3.45, 0.5, 0.26, 0.22, LIGHT, align="RIGHT", res=2)
-    bed(Kb, -4.9, 5.6, -2.6, 0.7, GRAVEL)
-    for x, y, r, h in ((-3.9, -1.1, 0.75, 0.6), (-2.7, -1.0, 0.7, 0.55), (0.3, -0.9, 0.45, 0.5), (1.6, -1.0, 0.8, 0.5), (3.0, -0.8, 0.4, 0.5)):
+    """Black wall with the arms and name at the left and the address at the right [seen, Jul 2026], 10.9 x 1.45 m; shrubs and stones in a
+    mulch bed, a flower bowl at each end [aerial, Sep 2026]."""
+    box(K, -5.45, 5.45, -0.22, 0.22, -0.4, 1.45, PAINT, BLACK)
+    lockup(K, -5.2, 0.62, 0.66, 0.22, LIGHT)
+    text(K, "2500 University Drive NW", 4.9, 0.5, 0.26, 0.22, LIGHT, align="RIGHT", res=2)
+    bed(Kb, -7.0, 7.0, -3.8, 0.7, GRAVEL)
+    for x, y, r, h in ((-6.5, 0.0, 0.8, 0.6), (-3.6, -1.6, 0.85, 0.6), (-1.5, -1.7, 1.0, 0.6), (3.2, -1.5, 1.1, 0.6), (5.0, -0.9, 0.4, 0.5)):
         mound(K, x, y, r, h, SHRUB, n=8)
-    for x, y, r in ((-4.3, -2.0, 0.4), (-1.9, -1.9, 0.62), (-0.2, -1.6, 0.45)):
+    for x, y, r in ((-4.4, -3.3, 0.5), (-1.0, -3.1, 0.35), (0.5, -2.1, 0.45)):
         mound(K, x, y, r, r * 0.95, STONE, n=6, mat=CONC)
-    lathe(K, 5.0, -0.6, [(0.3, 0.0), (0.34, 0.12), (0.72, 0.42), (0.72, 0.5)], PRECAST, n=12)     # flower bowl [seen]
-    lathe(K, 5.0, -0.6, [(0.6, 0.45), (0.4, 0.68)], sp.GRAVEL_M, (0.5, 0.3, 0.3), n=7, tag="hi")
+    for x, y in ((-6.2, -2.7), (6.1, -0.7)):
+        lathe(K, x, y, [(0.3, 0.0), (0.34, 0.12), (0.72, 0.42), (0.72, 0.5)], PRECAST, n=12)     # flower bowl [seen]
+        lathe(K, x, y, [(0.6, 0.45), (0.4, 0.68)], sp.GRAVEL_M, (0.5, 0.3, 0.3), n=7, tag="hi")
 
 
 def avenue_wall(K, Kb):
@@ -185,10 +186,10 @@ GATE_8 = ["Child Development", "Centre", "General Services", "Building", "Materi
 # key: (lat, lon, facing bearing of the front, draw). Gate pylons stand on their OpenStreetMap nodes (ref = gate number); their red
 # edge is on the south, by the road, so the front faces E [seen at 1, 2, 3, 5, 7, 8].
 SITES = {
-    "main_entrance": (51.074929, -114.12821, 161, main_entrance),       # both ends located from one view [seen, Jul 2026]
+    "main_entrance": (51.0749306, -114.1282379, 180, main_entrance),   # wall and bed on the City aerial [Sep 2026]
     "avenue_wall": (51.08174, -114.12733, 15, avenue_wall),             # faces about NNE [seen]
     "gate_1": (51.07540, -114.12317, 90, pylon("1", ["Campus", "Gate NW"], GATE_1)),
-    "gate_2": (51.0748845, -114.127019, 90, pylon("2", ["University", "Drive NW"], rows=8)),   # list not read
+    "gate_2": (51.0747903, -114.1274263, 90, pylon("2", ["University", "Drive NW"], rows=8)),   # list not read; the OSM node is 30 m NE of the pylon on the City aerial [Sep 2026]
     "gate_3": (51.07453, -114.1311392, 90, pylon("3", ["University", "Gate NW"], GATE_3, west=True)),
     "gate_4": (51.0745134, -114.1323752, 90, pylon("4", ["24 Avenue NW"], rows=3)),         # [osm]; look [inferred] from its row
     "gate_5": (51.0745263, -114.1353891, 90, pylon("5", ["24 Avenue NW"], ["Kananaskis Hall", "Olympus Hall"])),
