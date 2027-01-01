@@ -70,5 +70,9 @@ export const DETAILS = {
   table_terrace: { from: "low", until: 250 },
   cafe_set: { from: "low", until: 250, summer: true },
   seat_flag: { from: "low", until: 350 },
+  // west (models/_details/details_west.py)
+  play_roof: { from: "low", until: 400 },
+  play_tower: { from: "low", until: 300 },
+  log_pile: { from: "low", until: 250 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;
