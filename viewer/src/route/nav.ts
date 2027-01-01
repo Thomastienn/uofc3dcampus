@@ -67,9 +67,9 @@ const FENCED = AVOID;
 /** Metres added to leaving by an emergency exit: it may sound an alarm, so only a way this much shorter takes one: a minute's walk. A guess, no source read. */
 export const EMERGENCY = 80;
 /** Metres added to going in by an outside door no source shows to be public (NavNode.public): it may need a card, so one known to be
- *  public wins however far round it is on campus, and this one is left for where there is no other. Far under LOCKED and AROUND on any
- *  Prefs.unproven (at most 26 times this). */
-export const UNSURE = 1000;
+ *  public wins when it is at most three minutes' walk farther. Of 1,160 walks from beside the doors in doubt, 42 have no other way in and 45 take one
+ *  (51 at 150 m); if all are open after all, the worst walk is 170 m longer (289 m at 350 m or more). */
+export const UNSURE = 250;
 /** A corridor not mapped as public (NavEdge.public) costs this many times more, on floors where some are: there the unmapped
  *  ones are more often back corridors behind a card door. A guess, so it only steers; such a corridor is still walked when shorter by half. */
 const UNPROVEN = 2;
