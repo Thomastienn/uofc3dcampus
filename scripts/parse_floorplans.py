@@ -145,7 +145,8 @@ def parse_building(entry, glyphs, ids_by_name, images_out, log):
                        "page": pno + 1, "pageSize": [rnd(page.rect.width), rnd(page.rect.height)],
                        "scale": {"metersPerPoint": mpp and rnd(mpp, 6)}, "layers": layers,
                        "clips": clips, "primitives": prims, "spaces": spaces,
-                       "features": features, "annotations": ann})
+                       "features": features, "annotations": ann,
+                       **{k: v for k, v in LEFT_OUT.get(fid, {}).items() if k == "credits"}})
         missing = [k for k in ("scaleBar", "copyright", "mapFrame") if not ann.get(k)]
         if missing or not ann.get("northArrow"):
             log.append(f"{fid}: missing {missing + ([] if ann.get('northArrow') else ['northArrow'])}")

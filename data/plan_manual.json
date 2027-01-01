@@ -1,7 +1,11 @@
 {
- "note": "What a floor plan leaves out and another source draws, by floor, in page points of its sheet (x right, y down). Read by scripts/parse_floorplans.py into data/<ID>.json, as if the sheet had it. stairs: foot is the outline of the stair's space on this floor; rows are the lines of its steps and seats, n of them evenly from x[0] to x[1], each from y[0] to y[1].",
+ "note": "What a floor plan leaves out and another source draws, by floor, in page points of its sheet (x right, y down). Read by scripts/parse_floorplans.py into data/<ID>.json, as if the sheet had it. stairs: foot is the outline of the stair's space on this floor; rows are the lines of its steps and seats, n of them evenly from x[0] to x[1], each from y[0] to y[1]. credits: the rows the building card lists for them.",
  "floors": {
   "EEEL/F02": {
+   "credits": [
+    {"what": "Atrium stair from floor 02 up to 03", "kind": "fact", "source": "DIALOG and Perkins&Will, drawings on ArchDaily", "url": "https://www.archdaily.com/356805/energy-environment-experiential-learning-perkins-will", "date": "2027-01-01", "note": "The university's plan of floor 02 leaves this stair out. The architects' long section and upper floor plan draw it."},
+    {"what": "Seats beside the upper flights of the atrium stair from floor 02", "kind": "guess", "source": "Tom Arban, photos on ArchDaily", "url": "https://www.archdaily.com/356805/energy-environment-experiential-learning-perkins-will", "date": "2027-01-01", "note": "The photos show them but no drawing does, so they were placed like the ones beside the first flight."}
+   ],
    "stairs": [
     {
      "foot": [
@@ -18,8 +22,7 @@
       {"n": 4, "x": [493.69, 508.88], "y": [299.98, 328.67]},
       {"n": 4, "x": [525.1, 540.29], "y": [299.98, 328.67]}
      ],
-     "why": "The sheet has a walled gap with no number under the west end of 324Y, which the floor 03 sheet draws as one stair space 12.6 m long and floor 04 builds over. The architects' long section draws it as a stair from floor 02 up to 03 in three flights of 10, 9 and 10 steps, and their upper floor plan draws its first flight in that gap, seats on the north and steps on the south. Steps are measured on the section, scaled to 324Y. Guess: the seats beside the second and third flight are set out as those of the first; the photos show them, no drawing does.",
-     "source": "https://www.archdaily.com/356805/energy-environment-experiential-learning-perkins-will (DIALOG + Perkins&Will, section4.jpg and upper.jpg, read 2027-01-01)"
+     "why": "The sheet has a walled gap with no number under the west end of 324Y, which the floor 03 sheet draws as one stair space 12.6 m long and floor 04 builds over. The architects' long section draws it as a stair from floor 02 up to 03 in three flights of 10, 9 and 10 steps, and their upper floor plan draws its first flight in that gap, seats on the north and steps on the south. Steps are measured on the section, scaled to 324Y. No drawing has the seats beside the second and third flight, only the photos: they are set out as those of the first."
     }
    ]
   }
