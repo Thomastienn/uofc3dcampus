@@ -66,5 +66,9 @@ export const DETAILS = {
   tank_silver: { from: "low", until: 350 },
   chiller: { from: "low", until: 350 },
   air_shaft: { from: "medium", until: 180 },
+  // centre
+  table_terrace: { from: "low", until: 250 },
+  cafe_set: { from: "low", until: 250, summer: true },
+  seat_flag: { from: "low", until: 350 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;
