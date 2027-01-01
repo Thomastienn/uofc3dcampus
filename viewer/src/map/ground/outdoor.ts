@@ -25,7 +25,7 @@ const UC_RACKS = [
 
 /** Street furniture OSM does not have (kinds and dir as in OsmGround.props). */
 export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
-  { kind: "flag_canada", at: [51.07765, -114.12804], dir: 180 }, // Swann Mall, in the triangular planter (Street View)
+  { kind: "flag_canada", at: [51.077666, -114.128026], dir: 180 }, // Swann Mall, in the triangular planter (Street View)
   { kind: "help_phone", at: [51.076558, -114.123038], dir: 128 }, // Lot 32, at the pay shelter's SW end (Street View)
   { kind: "bike_rack", at: [51.079318, -114.130757], dir: null }, // Taylor Institute east entrance (UC ArcGIS), on the racks in the Esri aerial
   // Scurfield Hall east patio (Street View, Esri aerial): two long tables with benches, four loungers on the NW edge
@@ -84,7 +84,7 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "dumpster", at: [51.0798679, -114.1264787], dir: 210 },
   { kind: "dumpster", at: [51.0798004, -114.1262439], dir: 215 },
   { kind: "dumpster", at: [51.0798166, -114.1262067], dir: 215 },
-  { kind: "dumpster", at: [51.0764370, -114.1262897], dir: 240 },
+  { kind: "dumpster", at: [51.0764415, -114.1262755], dir: 152 },
   // Social Sciences walk, Swann Mall, Scurfield and the child care path: benches, chairs and boulders
   { kind: "bench_backless", at: [51.0787365, -114.1282207], dir: 0 },
   { kind: "bench_backless", at: [51.0787320, -114.1281821], dir: 0 },
@@ -227,6 +227,8 @@ export const DROPPED = new Set([
   "51.0803204,-114.1232476", "51.0803243,-114.1232348", "51.0803287,-114.1232205", "51.0803341,-114.1232025",
   "51.079654,-114.1226654",
   "51.0778779,-114.1275966", // stems of the Garden of Learning sculpture, taken for a lamp on the aerial
+  "51.0776698,-114.1279534", "51.0774036,-114.1261375", // shadows of two fingerposts, taken for a road light and a lamp
+  "51.0762695,-114.1281411", // a low post at the entry of lot 10, taken for a road light
   "51.0749558,-114.1281317", // a south entrance flagpole, marked as a road light on the aerial
   // guideposts that are the gate pylons of models/STR_SIGNS
   "51.0748845,-114.127019", "51.07453,-114.1311392", "51.0745134,-114.1323752", "51.0745263,-114.1353891",

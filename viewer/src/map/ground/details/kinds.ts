@@ -98,5 +98,9 @@ export const DETAILS = {
   bench_curved: { from: "low", until: 250 },
   trellis: { from: "low", until: 300 },
   gravel_bed: { from: "low", until: 250 },
+  // east (models/_details/details_east.py)
+  gazebo_grey: { from: "low", until: 350 },
+  play_house: { from: "medium", until: 180 },
+  tire: { from: "medium", until: 120 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

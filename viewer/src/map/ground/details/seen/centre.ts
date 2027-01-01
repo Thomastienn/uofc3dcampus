@@ -33,8 +33,8 @@ export const CENTRE_FURNITURE: Item[] = [
   // drop-off between Scurfield and Mathison Halls: a row of rocks along the kerb, a double row of bike stands
   ...put("boulder", [411.8, 95.7, 60], [408.3, 98, 30], [405.4, 99.6, 50], [403.1, 102.7, 20], [401.7, 106.6, 0]),
   ...put("bike_rack", [403.3, 85.1, 242], [405.2, 88.7, 242]),
-  // loading yard east of Professional Faculties: three waste containers side by side, a picnic table by the wall
-  ...put("rolloff", [275.9, 43.1, 222], [279.5, 42.2, 222], [283, 41.5, 222]),
+  // loading yard east of Professional Faculties: two waste containers, a third between them in east.ts, a picnic table by the wall
+  ...put("rolloff", [275.9, 43.1, 222], [283, 41.5, 222]),
   ...put("picnic_grey", [271.7, 29.4, 310]),
   ...put("planter_round", [-141.6, -70, 0], [-115, 28.4, 0]),
   ...put("manhole", [-73.9, 101, 0], [1.1, -22.6, 0], [68.6, 106.3, 0], [163.1, 123.6, 0], [49.5, -27.2, 0]),
@@ -55,7 +55,7 @@ export const CENTRE: Spot[] = [
     [-156.7, 74, 332], [-159.9, 78.2, 152], [-157.1, 76.7, 332]),
   ...spots("lid_square", [-14.3, -48.1, 60], [65.4, 94, 60], [55.7, 111.7, 30], [138.2, 100.5, 0]),
   // roofs: the tall exhaust fans of Professional Faculties, Administration, Kinesiology, MacEwan Hall and the Student Centre
-  ...spots("roof_fan", [204.7, 66.9, 0, 17.74], [218.4, 58.3, 0, 19.04], [225.8, 66.1, 0, 19.04], [251.6, 37.1, 0, 19.14], [208.9, 25.7, 0, 8.65], [232.1, 12.6, 0, 8.65],
+  ...spots("roof_fan", [251.6, 37.1, 0, 19.14], [208.9, 25.7, 0, 8.65], [232.1, 12.6, 0, 8.65],
     [-163.2, 104.4, 0, 10.8], [-160, 109.6, 0, 10.8], [-35.5, -92.2, 0, 11.05], [-142.7, -42.3, 0, 16.1]),
   // the row of white vents along the long roof edge of Professional Faculties
   ...spots("roof_vent", [218.9, 82, 0, 13.34], [216.8, 83.6, 0, 13.34], [214.9, 85.6, 0, 13.34], [213, 87.3, 0, 13.34], [210.9, 89.2, 0, 13.34], [209.2, 91, 0, 13.34],

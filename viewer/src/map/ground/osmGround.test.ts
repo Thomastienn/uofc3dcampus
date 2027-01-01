@@ -149,7 +149,7 @@ test("a building site is bare earth over the path it took, and nothing old stand
   assert.ok(within(old.cars, 3, x2) > 0 && within(old.trees, 4, x2) === 2);
   assert.deepEqual([within(now.cars, 3, x2), within(now.trees, 4, x2), now.trees.length / 4], [0, 0, 1]);
   assert.ok(now.cars.length > 0);
-  assert.deepEqual([old, now].map((b) => b.props.lamp?.length ?? 0), [3, 0]);
+  assert.equal(old.props.lamp.length - (now.props.lamp?.length ?? 0), 3); // the map's own (details/seen) stay in both
   assert.equal(Math.max(...now.fills.fillPos.filter((_, i, p) => i % 3 === 1 && p[i - 1] >= x0 && p[i - 1] <= x1)), MAP_KINDS.site.y);
 });
 
