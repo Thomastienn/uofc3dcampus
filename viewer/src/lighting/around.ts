@@ -41,7 +41,9 @@ vec3 cfAround(vec3 p, vec3 n) {
   vec2 uv = (p.xz - vec2(${RECT[0]}.0, ${RECT[1]}.0)) / vec2(${RECT[2]}.0, ${RECT[3]}.0), way = n.xz / vec2(${RECT[2]}.0, ${RECT[3]}.0), edge = min(uv, 1.0 - uv);
   float here = cfFront * smoothstep(0.0, 0.04, min(edge.x, edge.y));
   if (here <= 0.0) return even;
-  vec4 a = textureLod(cfFarLamp, uv + way * 6.0, 1.0), b = textureLod(cfFarLamp, uv + way * 16.0, 2.5), c = textureLod(cfFarLamp, uv + way * 44.0, 4.3);
+  // whole levels: between two, each read costs twice. Ground gets nothing from below, and only what is broad hides its sky
+  vec4 a = vec4(0.0, 0.0, 0.0, -1e3), b = a, c = textureLod(cfFarLamp, uv + way * 44.0, 4.0);
+  if (n.y < 0.95) a = textureLod(cfFarLamp, uv + way * 6.0, 1.0), b = textureLod(cfFarLamp, uv + way * 16.0, 3.0);
   vec3 over = vec3(a.a, b.a, c.a) - p.y; // what stands there, over this spot
   float rise = max(max(over.x / 7.0, over.y / 17.0), max(over.z / 46.0, 0.0)), open = 1.0 - rise / sqrt(1.0 + rise * rise);
   // a roof over this spot shows it its walls, not its top
