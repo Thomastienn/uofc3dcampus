@@ -81,8 +81,8 @@ def _bike(P, tubes, post, steer, reach, r):
         bar(P.md_only, at(a), at(b), r * 1.2, WHITE, n=3)
     seat_top = tuple(a + 0.80 * (b - a) for a, b in zip(*post))
     bar(P.hi, at(post[0]), at(seat_top), r, WHITE)
-    bar(P.hi, at(seat_top), at(sad), 0.012, STEEL)
-    bar(P.md_only, at(post[0]), at(sad), r, WHITE, n=3)
+    bar(P.hi, at(seat_top), (0, sad[0], sad[1] + 0.03), 0.012, STEEL)
+    bar(P.md_only, at(post[0]), (0, sad[0], sad[1] + 0.03), r, WHITE, n=3)
     bar(P.hi, at(steer[0]), at(steer[1]), r * 1.15, WHITE)
     bar(P.hi, at(steer[1]), at(reach), 0.014, BLACK)
     bar(P.md_only, at(front), at(reach), r, WHITE, n=3)
@@ -102,11 +102,11 @@ def _bike(P, tubes, post, steer, reach, r):
              for w, y, h in ((0.018, sad[0] - 0.15, 0.045), (0.035, sad[0] - 0.03, 0.05), (0.08, sad[0] + 0.11, 0.065))]
     ps.solid(P.hi, rings, SADDLE, caps=(True, True))
     ps.solid(P.md_only, [rings[0][:2] + rings[0][3:], rings[2][:2] + rings[2][3:]], SADDLE, caps=(False, True))
-    line = lambda a, b, w: sheet(P.lo_only, [at(a), at((b[0] - w, b[1])), at((b[0] + w, b[1]))], WHITE, t=0.012)
-    line(front, steer[1], 0.03)
-    line(rear, tubes[0][1], 0.03)
-    line(bb, steer[0], 0.05)
-    line(rear, (sad[0], sad[1]), 0.05)
+    line = lambda a, b, w: sheet(P.lo_only, [at(a), at((b[0] - w, b[1] - (0 if w else 0.05))), at((b[0] + w, b[1] + (0 if w else 0.05)))], WHITE, t=0.012)
+    line(front, steer[1], 0.05)
+    line(bb, sad, 0.06)
+    line(steer[0], tubes[0][1], 0.0)
+    line(rear, tubes[0][1], 0.06)
     sheet(P.lo_only, [(-0.25, reach[0], reach[1]), (0.25, reach[0], reach[1]), (0, reach[0] + 0.1, reach[1] - 0.03)], BLACK)
     sheet(P.lo_only, [(-0.07, sad[0] + 0.12, sad[1] + 0.05), (0.07, sad[0] + 0.12, sad[1] + 0.05), (0, sad[0] - 0.14, sad[1] + 0.04)], SADDLE)
 
@@ -134,7 +134,7 @@ def bike_drop(P):
         _bike(P, [((-0.375, 0.82), (0.20, 0.80)), ((-0.395, 0.72), (0.07, 0.28))], ((0.07, 0.28), (0.25, 0.98)),
               ((-0.41, 0.66), (-0.37, 0.86)), (-0.46, 0.93), 0.017)
         bar(P.hi, (-0.2, -0.46, 0.93), (0.2, -0.46, 0.93), 0.014, BLACK)
-        bar(P.md_only, (-0.2, -0.46, 0.93), (0.2, -0.46, 0.93), 0.016, BLACK, n=3)
+        bar(P.md_only, (-0.21, -0.48, 0.92), (0.21, -0.48, 0.92), 0.016, BLACK, n=3)
         for s in (-0.2, 0.2):
             hook = [(s, -0.46, 0.93), (s, -0.56, 0.925), (s, -0.605, 0.86), (s, -0.56, 0.79), (s, -0.45, 0.78)]
             rtube(P.hi, hook, 0.015, 4, BLACK_DK, caps=(True, True))
@@ -167,13 +167,13 @@ def longboard(P):
 def picnic_blanket(P):
     """Plaid blanket 1.6 x 1.6 m with slight folds; a flask, a plate with two apples. hi cells are the stripes of the plaid."""
     wave = lambda x, y: 0.012 + 0.011 * math.sin(5.1 * x + 2.2 * y) + 0.008 * math.sin(3.1 * y - 4.0 * x + 1)
-    for B, n in ((P.hi, 13), (P.md_only, 7), (P.lo_only, 3)):
+    for B, n in ((P.hi, 11), (P.md_only, 7), (P.lo_only, 3)):
         side = [-0.8]
         for k in range(n):                                         # the coloured stripes narrower than the ground between
-            side.append(side[-1] + (0.085 if k % 2 == (n == 3) else 0.1625) * {13: 1, 7: 1.945, 3: 5.0}[n])
+            side.append(side[-1] + (0.085 if k % 2 == (n == 3) else 0.1625))
         scale = 1.6 / (side[-1] + 0.8)
         side = [-0.8 + (c + 0.8) * scale for c in side]
-        z = lambda x, y: 0.0 if max(abs(x), abs(y)) > 0.79 else max(0.012, wave(x, y) + 0.008)
+        z = lambda x, y: 0.005 if max(abs(x), abs(y)) > 0.79 else max(0.012, wave(x, y) + 0.008)
         with smooth(B):
             for i in range(n):
                 for j in range(n):
@@ -206,7 +206,7 @@ def hammock(P):
                 for j in range(m):
                     sheet(B, [a[j], b[j], b[j + 1], a[j + 1]], NAVY if m > 2 and j in (0, m - 1) else TEAL, t=0.003)
     for s in (-1, 1):
-        a, b = (s * (half - 0.03), 0, low(half) + 0.02), (s * 2, 0, 1.5)
+        a, b = (s * (half - 0.01), 0, low(half) + 0.011), (s * 2, 0, 1.5)
         bar(P.hi, a, b, 0.012, CORD)
         bar(P.md_only, a, b, 0.014, CORD, n=3)
         sheet(P.lo_only, [a, (b[0], 0, b[2] - 0.02), (b[0], 0, b[2] + 0.02)], CORD)
@@ -267,7 +267,7 @@ def coffee_cup(P):
         ps.cyl(P.hi, 0, 0, rz, look, n=14)
     ps.box(P.hi, -0.006, 0.006, -0.030, -0.024, 0.149, 0.1512, BLACK_DK)
     ps.cyl(P.md_only, 0, 0, [(0.029, 0), (0.034, 0.045), (0.040, 0.1), (0.044, 0.13), (0.038, 0.15)], lambda k, i: SLEEVE if k == 1 else WHITE, n=8)
-    ps.cyl(P.lo_only, 0, 0, [(0.029, 0), (0.042, 0.15)], SLEEVE, n=4)
+    ps.cyl(P.lo_only, 0, 0, [(0.029, 0), (0.034, 0.045), (0.040, 0.1), (0.042, 0.15)], lambda k, i: SLEEVE if k == 1 else WHITE, n=4)
 
 
 def _book(B, x, y, z, ang, cover, l=0.26, w=0.19, h=0.035):
@@ -279,8 +279,9 @@ def _book(B, x, y, z, ang, cover, l=0.26, w=0.19, h=0.035):
     slab(-l / 2, l / 2, -w / 2, w / 2, z, z + 0.004, cover)
     slab(-l / 2 + 0.006, l / 2 - 0.006, -w / 2 + 0.006, w / 2 - 0.002, z + 0.003, z + h - 0.003, PAPER)
     slab(-l / 2, l / 2, -w / 2, w / 2, z + h - 0.004, z + h, cover)
-    sq = lambda v: [(x + c * u - s * v, y + s * u + c * v, zz) for u, zz in ((-l / 2, z), (l / 2, z), (l / 2, z + h), (-l / 2, z + h))]
-    ps.solid(B, [sq(w / 2 - 0.001), sq(w / 2 + 0.005)], cover, (False, True))
+    e = l / 2 + 0.0015
+    sq = lambda v: [(x + c * u - s * v, y + s * u + c * v, zz) for u, zz in ((-e, z + 0.0015), (e, z + 0.0015), (e, z + h + 0.0015), (-e, z + h + 0.0015))]
+    ps.solid(B, [sq(w / 2 - 0.004), sq(w / 2 + 0.005)], cover, (False, True))
 
 
 def books(P):

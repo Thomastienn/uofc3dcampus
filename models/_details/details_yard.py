@@ -5,7 +5,7 @@ import math
 
 import propshapes as ps
 from details_life import bar, sheet
-from propparts import BLACK, BLACK_DK, CONCRETE, GALV, STEEL, WHITE, back, disc, front, obox, rtube, smooth, ycyl
+from propparts import BLACK, BLACK_DK, GALV, STEEL, WHITE, back, disc, front, obox, rtube, smooth, ycyl
 
 ORANGE, ORANGE_DK = ("white", (0.97, 0.36, 0.08)), ("white", (0.80, 0.27, 0.06))
 PRECAST = ("concrete", (0.96, 0.96, 0.95))
@@ -57,16 +57,15 @@ def _tuft(B, x, y, z, n, h, spread, look, w=0.014, seed=0):
 
 def planter_box(P):
     """Cedar planter 1.2 x 0.5 x 0.5 m: three boards a side between corner posts, grasses in the middle, lavender and herbs at the ends."""
-    for B in (P.hi,):
-        for k in range(3):
-            ps.box(B, -0.585, 0.585, -0.235, 0.235, 0.03 + 0.155 * k, 0.178 + 0.155 * k, lambda _, i, k=k: CEDAR[(k + i) % 3] if i >= 0 else CEDAR[1])
-        for x in (-0.57, 0.57):
-            for y in (-0.22, 0.22):
-                ps.box(B, x - 0.03, x + 0.03, y - 0.03, y + 0.03, 0, 0.485, CEDAR[1])
-        for s in (-1, 1):                                                                        # cap rail round the top
-            ps.box(B, -0.62, 0.62, *sorted((s * 0.19, s * 0.27)), 0.483, 0.51, CEDAR[2], bottom=True)
-            ps.box(B, *sorted((s * 0.54, s * 0.62)), -0.19, 0.19, 0.483, 0.509, CEDAR[2], bottom=True)
-        ps.face(B, [(-0.54, -0.19, 0.49), (0.54, -0.19, 0.49), (0.54, 0.19, 0.49), (-0.54, 0.19, 0.49)], SOIL, (0, 0, 1))
+    for k in range(3):
+        ps.box(P.hi, -0.585, 0.585, -0.235, 0.235, 0.03 + 0.155 * k, 0.178 + 0.155 * k, lambda _, i, k=k: CEDAR[(k + i) % 3] if i >= 0 else CEDAR[1])
+    for x in (-0.57, 0.57):
+        for y in (-0.22, 0.22):
+            ps.box(P.hi, x - 0.03, x + 0.03, y - 0.03, y + 0.03, 0, 0.485, CEDAR[1])
+    for s in (-1, 1):                                                                        # cap rail round the top
+        ps.box(P.hi, -0.62, 0.62, *sorted((s * 0.19, s * 0.27)), 0.483, 0.51, CEDAR[2], bottom=True)
+        ps.box(P.hi, *sorted((s * 0.54, s * 0.62)), -0.193, 0.193, 0.486, 0.506, CEDAR[2], bottom=True)
+    ps.face(P.hi, [(-0.54, -0.19, 0.49), (0.54, -0.19, 0.49), (0.54, 0.19, 0.49), (-0.54, 0.19, 0.49)], SOIL, (0, 0, 1))
     for B in (P.md_only, P.lo_only):
         ps.box(B, -0.6, 0.6, -0.25, 0.25, 0, 0.5, lambda k, i: CEDAR[i % 2] if i >= 0 else CEDAR[2])
         ps.patch(B, [(-0.6, -0.25, 0.5), (0.6, -0.25, 0.5), (0.6, 0.25, 0.5), (-0.6, 0.25, 0.5)], 0.06, 0.94, 0.14, 0.86, SOIL)
@@ -74,11 +73,11 @@ def planter_box(P):
         _tuft(P.hi, x, 0.03, 0.49, 17, 0.55, 0.24, LEAF, seed=k)
         _tuft(P.md_only, x, 0.03, 0.50, 9, 0.55, 0.24, LEAF, w=0.022, seed=k)
     for s in (-1, 1):
-        for m in range(6):                                                                       # lavender spikes
-            a = 1.05 * m
-            x, y = s * 0.41 + 0.05 * math.cos(a), 0.05 * math.sin(a)
-            tip = (x + 0.06 * math.cos(a), y + 0.07 * math.sin(a), 0.80 + 0.04 * (m % 3))
-            bar(P.hi, (x + 0.035 * math.cos(a), y + 0.04 * math.sin(a), 0.69), tip, 0.014, LAVENDER, n=3, caps=(False, True))
+        for m in range(9):                                                                       # lavender spikes
+            a = 2.4 * m
+            f = 0.025 + 0.007 * m
+            at = lambda g, z: (s * 0.41 + g * math.cos(a), g * math.sin(a), z)
+            bar(P.hi, at(f, 0.64), at(1.3 * f, 0.84 - 0.06 * (m % 3) - 0.3 * f), 0.012, LAVENDER, n=3, caps=(False, True))
         with smooth(P.B):
             ps.cyl(P.hi, s * 0.41, 0, [(0.08, 0.49), (0.15, 0.57), (0.13, 0.66), (0.03, 0.71)], LEAF[1], n=7)
             ps.cyl(P.md_only, s * 0.41, 0, [(0.13, 0.50), (0.12, 0.66), (0.03, 0.82)], lambda k, i: LAVENDER if k else LEAF[1], n=5, caps=(False, False))
@@ -280,8 +279,8 @@ def birdhouse(P):
 
 
 def gopher_mound(P):
-    """Burrow of a Richardson's ground squirrel: a fan of dug earth 1.0 x 0.8 x 0.12 m, the hole at its back."""
-    hx, hy = 0.0, 0.10
+    """Burrow of a Richardson's ground squirrel: a fan of dug earth 1.0 x 0.8 x 0.12 m, the hole low on its front slope."""
+    hx, hy = 0.0, -0.10
     wob = lambda a: 1 + 0.09 * math.sin(3 * a + 1) + 0.05 * math.sin(7 * a)
     def ring(t, z, n, lump):
         """t = 0 at the hole's rim .. 1 at the foot."""
@@ -289,8 +288,8 @@ def gopher_mound(P):
         for k in range(n):
             a = 2 * math.pi * (k + 0.5) / n
             far = (0.48 * wob(a) * math.cos(a), 0.02 + 0.39 * wob(a) * math.sin(a))
-            rim = (hx + 0.085 * math.cos(a), hy + 0.07 * math.sin(a))
-            pts.append((*(p + (q - p) * t for p, q in zip(rim, far)), max(0.0, z * (1 - 0.35 * math.sin(a)) + lump * math.sin(5 * a + 9 * t))))
+            rim = (hx + 0.12 * math.cos(a), hy + 0.11 * math.sin(a))
+            pts.append((*(p + (q - p) * t for p, q in zip(rim, far)), max(0.0, z * (1 + 0.55 * math.sin(a)) + lump * math.sin(5 * a + 9 * t))))
         return pts
     for B, n, zs in ((P.hi, 20, ((1, 0), (0.78, 0.035), (0.55, 0.075), (0.32, 0.11), (0.14, 0.115), (0, 0.095))),
                      (P.md_only, 10, ((1, 0), (0.55, 0.07), (0.18, 0.115), (0, 0.095))), (P.lo_only, 6, ((1, 0), (0.2, 0.12)))):
@@ -299,20 +298,20 @@ def gopher_mound(P):
             for k, (a, b) in enumerate(zip(rings, rings[1:])):
                 for i in range(n):
                     j = (i + 1) % n
-                    ps.face(B, [a[i], a[j], b[j], b[i]], EARTH[(i * 7 + k * 5) % 3], (0, 0, 1))
+                    ps.face(B, [a[i], a[j], b[j], b[i]], EARTH[k % 2 if k else 2], (0, 0, 1))
             if n == 6:
                 ps.face(B, rings[-1], BLACK_DK, (0, 0, 1))
                 continue
-            deep = [(hx + (x - hx) * 0.8, hy + 0.02 + (y - hy) * 0.8, 0.02) for x, y, _ in rings[-1]]
+            deep = [(hx + (x - hx) * 0.75, hy + 0.03 + (y - hy) * 0.7, 0.012) for x, y, _ in rings[-1]]
             for i in range(n):
                 j = (i + 1) % n
                 mid = [c - (p + q) / 2 for c, p, q in zip((hx, hy, 0.05), rings[-1][i], rings[-1][j])]
                 ps.face(B, [rings[-1][i], rings[-1][j], deep[j], deep[i]], ("white", (0.28, 0.20, 0.14)), mid)
             ps.face(B, deep, ("white", (0.10, 0.07, 0.05)), (0, 0, 1))
-    for k in range(9):                                              # clods down the fan
-        a, t = 2.4 * k, 0.5 + 0.06 * (k % 5)
+    for k in range(8):                                              # clods at the foot of the fan
+        a, t = 2.4 * k, 0.97 + 0.03 * (k % 5)
         x, y, s = 0.48 * t * math.cos(a), 0.02 + 0.39 * t * math.sin(a), 0.014 + 0.004 * (k % 3)
-        ps.cyl(P.hi, x, y, [(s * 1.3, 0.02), (s, 0.07 + s * 0.8)], EARTH[k % 3], n=4)
+        ps.cyl(P.hi, x, y, [(s * 1.4, 0.0), (s, 0.012 + s)], EARTH[k % 3], n=4)
 
 
 KINDS = {"traffic_cone": traffic_cone, "wheel_stop": wheel_stop, "planter_box": planter_box, "pallet_stack": pallet_stack, "gas_cage": gas_cage,
