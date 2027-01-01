@@ -1,5 +1,5 @@
 {
- "note": "What a floor plan leaves out and another source draws, by floor, in page points of its sheet (x right, y down). Read by scripts/parse_floorplans.py into data/<ID>.json, as if the sheet had it. stairs: foot is the outline of the stair's space on this floor; rows are the lines of its steps and seats, n of them evenly from x[0] to x[1], each from y[0] to y[1]. credits: the rows the building card lists for them.",
+ "note": "What a floor plan leaves out and another source draws, by floor, in page points of its sheet (x right, y down). Read by scripts/parse_floorplans.py into data/<ID>.json, as if the sheet had it (stairs, credits), and by scripts/drawn_voids.py (voids). stairs: foot is the outline of the stair's space on this floor; rows are the lines of its steps and seats, n of them evenly from x[0] to x[1], each from y[0] to y[1]. voids: where this floor has no slab and its outline does not say so, or it is a scan with none. ring: its outline, clear of the stairs in it. rail: the stretches of the ring that are open to this floor; the rest is a wall. why: what shows it. How high it runs follows from the floors over it, and over the top floor it is a guess. credits: the rows the building card lists for them.",
  "floors": {
   "EEEL/F02": {
    "credits": [
@@ -24,6 +24,104 @@
      ],
      "why": "The sheet has a walled gap with no number under the west end of 324Y, which the floor 03 sheet draws as one stair space 12.6 m long and floor 04 builds over. The architects' long section draws it as a stair from floor 02 up to 03 in three flights of 10, 9 and 10 steps, and their upper floor plan draws its first flight in that gap, seats on the north and steps on the south. Steps are measured on the section, scaled to 324Y. No drawing has the seats beside the second and third flight, only the photos: they are set out as those of the first."
     }
+   ]
+  },
+  "MTH/F2": {
+   "credits": [
+    {"what": "Openings in floor 02 over floor 01", "kind": "fact", "source": "Haskayne School of Business, Mathison Hall: The Case for Support (floor plans)", "url": "https://haskayne.ucalgary.ca/sites/default/files/Development/21-HSB-136750-Mathison_Hall-Case_for_Support-Publication_LR3.pdf", "date": "2027-01-01", "note": "Page 8 and 9 draw a cross where a floor is open to the one below."},
+    {"what": "Rails round the openings of the atrium", "kind": "fact", "source": "Diamond Schmitt Architects, photos of Mathison Hall", "url": "https://dsai.ca/projects/mathison-hall-haskayne-school-of-business", "date": "2027-01-01", "note": "The photos show the openings as the plans draw them, with a rail at every open edge."}
+   ],
+   "voids": [
+    {"ring": [[319, 315], [384, 315], [384, 463], [319, 463]],
+     "rail": [[[319, 315], [384, 315], [384, 463], [319, 463], [319, 315]]],
+     "why": "Crossed out on the university's scan and on level 2 of the brochure: open over the commons, room 105."},
+    {"ring": [[361.5, 199], [384, 199], [384, 291], [319, 291], [319, 261.5], [361.5, 261.5]],
+     "rail": [[[361.5, 199], [384, 199], [384, 291], [319, 291], [319, 261.5], [361.5, 261.5]]],
+     "why": "The same beside and before the social stair. Its steps 213Y and seats 213 are left out: they have their own shape."}
+   ]
+  },
+  "MTH/F3": {
+   "credits": [
+    {"what": "Openings in floor 03 over floor 02 and lecture theatre 212", "kind": "fact", "source": "Haskayne School of Business, Mathison Hall: The Case for Support (floor plans)", "url": "https://haskayne.ucalgary.ca/sites/default/files/Development/21-HSB-136750-Mathison_Hall-Case_for_Support-Publication_LR3.pdf", "date": "2027-01-01", "note": "Page 8 and 9 draw a cross where a floor is open to the one below."}
+   ],
+   "voids": [
+    {"ring": [[414, 103.3], [309.5, 103.3], [309.5, 106.5], [374, 106.5], [374, 128.7], [309.5, 128.7], [309.5, 147], [321.5, 147], [321.5, 330.5], [309.5, 330.5], [309.5, 333], [316, 340], [322.3, 351.1], [334.9, 343.6], [349.2, 340.6], [363.8, 342.2], [377.1, 348.4], [387.8, 358.5], [394.6, 371.5], [397.0, 386.0], [394.6, 400.5], [387.8, 413.5], [377.1, 423.6], [363.8, 429.8], [349.2, 431.4], [334.9, 428.4], [322.3, 420.9], [323.5, 422], [323.5, 519], [433, 519], [414, 441], [410, 440], [408, 432], [433, 425], [413.5, 355], [410, 353], [409, 346], [433, 340], [413.5, 270], [410, 268], [408, 261], [433, 255.5], [413.5, 185], [410, 183], [409, 176], [435, 170.5], [421, 121]],
+     "rail": [[[414, 103.3], [309.5, 103.3]], [[309.5, 128.7], [309.5, 147]], [[309.5, 330.5], [309.5, 333], [316, 340], [322.3, 351.1]], [[323.5, 422], [323.5, 519]]],
+     "why": "Crossed out on the scan and on level 3 of the brochure: all of floor 02 from the rooms 311 to 321 and the round room 305 to the glass of the long side. Stair 323Y is left out, and the corner at the west door of 305 is cut half a metre short, where the way to it runs. An edge with no rail is the front of a room or the outer wall."},
+    {"ring": [[166, 226], [242, 226], [230, 260], [230, 285], [238, 320], [166, 320]],
+     "rail": [],
+     "why": "Crossed out on both: lecture theatre 212 is two storeys high."}
+   ]
+  },
+  "MTH/F4": {
+   "credits": [
+    {"what": "Openings in floor 04 over floor 03, event rooms 306A and 306B and walkway 323", "kind": "fact", "source": "Haskayne School of Business, Mathison Hall: The Case for Support (floor plans)", "url": "https://haskayne.ucalgary.ca/sites/default/files/Development/21-HSB-136750-Mathison_Hall-Case_for_Support-Publication_LR3.pdf", "date": "2027-01-01", "note": "Page 8 and 9 draw a cross where a floor is open to the one below."},
+    {"what": "How high the openings run over the top floor", "kind": "guess", "source": "Diamond Schmitt Architects, photos of Mathison Hall", "url": "https://dsai.ca/projects/mathison-hall-haskayne-school-of-business", "date": "2027-01-01", "note": "The photos show a roof with high windows over them, but no source gives its height: drawn one storey over floor 04."}
+   ],
+   "voids": [
+    {"ring": [[427.3, 173.5], [427.3, 347], [421, 345], [413, 344], [405, 346], [397, 350], [385.5, 358], [372, 345.5], [372, 336], [383, 336], [383, 173.5]],
+     "rail": [[[383, 173.5], [427.3, 173.5], [427.3, 347], [421, 345], [413, 344], [405, 346], [397, 350], [385.5, 358], [372, 345.5], [372, 336]]],
+     "why": "Crossed out on the scan and on level 4 of the brochure, under the high windows of the roof. An edge with no rail is the front of rooms 411 to 421."},
+    {"ring": [[427.3, 434], [420, 436], [412, 436.5], [404, 434.5], [396, 431], [385.5, 425], [372, 439], [372, 499], [427.3, 499]],
+     "rail": [[[427.3, 434], [420, 436], [412, 436.5], [404, 434.5], [396, 431], [385.5, 425], [372, 439], [372, 499], [427.3, 499], [427.3, 434]]],
+     "why": "The same on the other side of 405."},
+    {"ring": [[226.5, 374.5], [307.5, 374.5], [307.5, 514.5], [226.5, 514.5]],
+     "rail": [],
+     "why": "Crossed out on level 4 of the brochure, blank on the scan: the event rooms 306A and 306B are two storeys high."},
+    {"ring": [[347, 81], [470, 81], [482, 126], [448, 126], [448, 131], [373, 131], [373, 99], [347, 99]],
+     "rail": [[[373, 99], [373, 131], [448, 131]]],
+     "why": "Crossed out on both: walkway 323 to Scurfield Hall is two storeys high."}
+   ]
+  },
+  "HNSC/F2": {
+   "credits": [
+    {"what": "Openings beside the bridge on floor 02", "kind": "fact", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "The scans of these floors draw the edges of the openings with a thick line. Where they have a rail and not a wall is read by eye."}
+   ],
+   "voids": [
+    {"ring": [[187, 319], [278.5, 319], [278.5, 388.5], [214, 384], [187, 379]],
+     "rail": [[[278.5, 319], [278.5, 388.5], [214, 384], [187, 379], [187, 319]]],
+     "why": "Blank between 203Z and 204Z, with a thick line on the side of 200C: open over 102Z."}
+   ]
+  },
+  "HNSC/F3": {
+   "credits": [
+    {"what": "Openings beside the bridges on floor 03", "kind": "fact", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "The scans of these floors draw the edges of the openings with a thick line. Where they have a rail and not a wall is read by eye."}
+   ],
+   "voids": [
+    {"ring": [[156, 317], [177, 317], [206, 351], [194, 369], [156, 361]],
+     "rail": [[[177, 317], [206, 351], [194, 369], [156, 361]]],
+     "why": "Blank on the west of bridge 304Z, edged with a double line."},
+    {"ring": [[243, 317], [284, 317], [284, 387], [266, 382], [226, 342]],
+     "rail": [[[284, 387], [266, 382], [226, 342], [243, 317]]],
+     "why": "The same on its east."},
+    {"ring": [[207, 317], [225, 317], [217, 335]],
+     "rail": [[[225, 317], [217, 335], [207, 317]]],
+     "why": "The same where the two arms of the bridge part."}
+   ]
+  },
+  "HNSC/F4": {
+   "credits": [
+    {"what": "Openings beside the bridge on floor 04", "kind": "fact", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "The scans of these floors draw the edges of the openings with a thick line. Where they have a rail and not a wall is read by eye."},
+    {"what": "How high the openings run over the top floor", "kind": "guess", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "No drawing or photo of the inside was found: drawn up to one storey over floor 04, where the roof is taken to be."}
+   ],
+   "voids": [
+    {"ring": [[156, 317], [234, 317], [242, 367], [156, 350]],
+     "rail": [[[234, 317], [242, 367], [156, 350]]],
+     "why": "Blank on the west of bridge 403Z."},
+    {"ring": [[263, 317], [305, 317], [305, 378], [271, 372]],
+     "rail": [[[305, 378], [271, 372], [263, 317]]],
+     "why": "The same on its east."}
+   ]
+  },
+  "ENG/F01": {
+   "credits": [
+    {"what": "Opening along the east stairs on floor 01", "kind": "fact", "source": "Diamond Schmitt Architects and Gibbs Gage Architects, drawings on ArchDaily", "url": "https://www.archdaily.com/874908", "date": "2027-01-01", "note": "Their plan of level 1 draws an opening there, and their section no floor."},
+    {"what": "How high the openings run over the top floor", "kind": "guess", "source": "Diamond Schmitt Architects and Gibbs Gage Architects, drawings on ArchDaily", "url": "https://www.archdaily.com/874908", "date": "2027-01-01", "note": "Their section has it open to the roof; drawn one storey over floor 04, as the hall beside it."}
+   ],
+   "voids": [
+    {"ring": [[580.2, 233.9], [602, 233.9], [602, 290.5], [598.8, 302], [598.8, 335.4], [580.2, 335.4]],
+     "rail": [[[580.2, 233.9], [580.2, 335.4]]],
+     "why": "The sheet has no space there, but its floor runs on. The architects' plan of level 1 draws a dashed opening west of block A, and their section no slab from the north end to the foot of the stairs. Stair 155Y is left out."}
    ]
   }
  }

@@ -9,6 +9,7 @@ real storeys differ from REAL_STOREY, and that error adds up until a plain roof 
 A roof says little about what is under it, so a space must also look like a hall in the plan: at least 40 m2 and 4 m
 wide (no stair shaft, corridor or offset between two drawings), covered by plan spaces, and made of a few of them.
 Where it is spread over many small rooms the plan lacks the floors above (a one-floor drawing of a two-storey block).
+Openings that no outline has, a scan's among them, come from data/plan_manual.json by drawn_voids.py.
 
 Output, one file per building: { "<floor id>": [{ "top": y, "rings": [[[x, z], ...], ...], "cut": [...], "edges": { "<upper floor id>":
 [[ax, az, bx, bz, rail, ring], ...] } }] }. Floor id: the slab the space stands on. top: metres above the ground floor, on the
@@ -18,6 +19,8 @@ slab between the floor it stands on and `top`), the rings cut into pieces: rail 
 it is a wall, 2 where no slab of that floor lies beside it. GUESS: the plan has no marker for an open edge. A room outline lies 9 to 20 cm
 inside the slab outline on both walls and open galleries, so only a flush outline (3 cm) or a corridor or stair beside the
 edge counts as open.
+Those of drawn_voids.py also have `through` (floors whose outline lacks the opening: the app cuts it), `hall` (pieces with the same number are one open
+hall) and rail 3 (the next piece of the hall lies beside it: nothing stands there).
 """
 
 import json
@@ -28,6 +31,7 @@ from shapely.geometry import Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
+import drawn_voids
 from fetch_satellite import LAT0, LON0, MX, MY
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -165,7 +169,8 @@ def main() -> None:
         if code not in layout or code not in models:
             continue
         slabs, spaces = [], {}
-        for floor in json.loads((DATA / b["file"]).read_text())["floors"]:
+        building = json.loads((DATA / b["file"]).read_text())
+        for floor in building["floors"]:
             x = layout[code]["floors"].get(floor["id"])
             if not x:
                 continue
@@ -194,6 +199,8 @@ def main() -> None:
                     (unary_union([g.simplify(0.05) for _, g in found]) if len(found) > 1 else q).intersection(stand.buffer(-CUT_INSET)))
                     for r in (c.exterior, *c.interiors)]
                 out.setdefault(fid, []).append({"top": top, "rings": rings, "cut": cut, "edges": edges})
+        for fid, drawn in drawn_voids.spaces(building, layout[code]["floors"], outline).items():
+            out.setdefault(fid, []).extend(drawn)
         if out:
             path = folder / f"{code}.json"
             path.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}" for k, v in sorted(out.items())) + "\n}\n")
