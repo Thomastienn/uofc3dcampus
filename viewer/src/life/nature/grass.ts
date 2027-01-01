@@ -144,6 +144,9 @@ export function grass(st: Stage) {
         #endif
         c = mix(c, satC, satK);
       }
+      #ifdef LIT
+      c *= 1.0 - 0.3 * (1.0 - lifeGreen) * smoothstep(60.0, 250.0, lifeFar); // dead blades shade each other: drawn near the eye, and from afar only darker. Paths show on it
+      #endif
       if (!snowFull && near > 0.0) {
         #ifdef LIT
         if (lifeFar < 240.0) lifeTurf(p, lifePx, 1.0 - smoothstep(100.0, 240.0, lifeFar), c, lifeSlope);
@@ -203,6 +206,8 @@ export function grass(st: Stage) {
           #ifdef LIT
           // its broad colour alone: up close its smears are no part of the paving
           if (close > 0.0) satC = mix(satC, cfSatSoft(p, satC), 0.85 * close), satK *= 1.0 - 0.45 * (1.0 - tar) * close;
+          // a path is a few pixels of the photo, mixed with the lawn beside it, and is lost on straw: from afar it keeps its own concrete
+          satK *= 1.0 - 0.65 * (1.0 - asphalt) * (1.0 - close) * (1.0 - smoothstep(900.0, 2200.0, lifeFar));
           #endif
           satC = cfSatSeason(satC, lifeGreen);
           #ifdef LIT
@@ -246,7 +251,7 @@ export function grass(st: Stage) {
         if (lifeFar < 80.0) { // grain by grain near the eye
           vec4 grain = lifeStones(p.yx * 1.1);
           sand *= mix(1.0, 1.7 * smoothstep(0.46, 0.62, 0.5 * (grain.a + grain.b)), 1.0 - smoothstep(45.0, 80.0, lifeFar));
-        }
+        } else sand *= 1.0 - 0.6 * smoothstep(80.0, 300.0, lifeFar); // the grains near the eye cover less than the patches they lie in
         #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), sand);
       }
