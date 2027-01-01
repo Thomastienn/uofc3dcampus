@@ -42,7 +42,8 @@ Preconditions: baseline.
 - **Need.** `$U open ''`, `$U fill "$SB" '3d print a part'`, `$U see 'For “3d printing”'`: `Taylor Family Digital Library` is the first row, under `Maybe what you need:`.
 - **Guesses on the map.** `$U fill "$SB" 'free food'`, `$U see 'Food Bank'`, `$U click button 'Show all on map'`, `$U see 'guesses'`: only the guesses are pinned, and the panel says `guesses`, not `places`.
 - **Course.** `$U open ''`, `$U fill "$SB" 'intro to psychology'`, `$U see 'PSYC 200'`.
-- **No match.** `$U open ''`, `$U fill "$SB" 'zzqqx'`, `$U see 'Nothing matches “zzqqx”'`.- **Clear.** `$U click button "Clear $SB"`, `$U see 'Washrooms'`.
+- **No match.** `$U open ''`, `$U fill "$SB" 'zzqqx'`, `$U see 'Nothing matches “zzqqx”'`.
+- **Clear.** `$U click button "Clear $SB"`, `$U see 'Washrooms'`.
 - **One tap.** `PHONE=1 $U open ''`, `$U click button Food`, `$U see 'Open now'`: pins on the map, a `Food` sheet with the count and rows saying `until …`, `building until …` where only the building's hours are known, or in color `closes in …` or `closed, opens …`. `Open now` leaves only the open ones, on the map too.
 - **More.** `$U open ''` (again with `PHONE=1`), `$U click searchbox "$SB"`, `$U click button More`, `$U click menuitem 'Public art'`, `$U see 'The Rock (painted)'`. By keyboard on the desktop page: Tab from the field to More, Enter opens the menu, Escape closes only it.
 - **Staff.** `$U open ''`, `$U click searchbox "$SB"`, `$U click button Staff`, `$U see '4,652 people'` (the count changes with the directory), `$U click button M`, `$U see 'of 4,652'`, then `$U fill 'Search the staff' 'cpsc professors'`: rows of people, each with a job. A person's card, closed, returns to the list.
