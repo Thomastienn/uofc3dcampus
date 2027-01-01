@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Floor, NavGraph, Point } from "../../../../schema/floorplan";
+import { floorProps } from "./props.ts";
 import { readWells, stairLines, stairWells } from "./wells.ts";
 
 const line = (id: string, a: Point, b: Point) => ({ id, kind: "path", commands: [["M", ...a], ["L", ...b]] });
@@ -72,7 +73,9 @@ const long = (drawnAbove: boolean) => {
   high.spaces[0].polygon = [[0, 0], [3, 0], [3, 14], [0, 14]];
   const g = graph(["F1", "F2"], [["F1/s", "F2/s"]]);
   g.nodes.find((n) => n.id === "F2/d")!.point = [101.5, 14];
-  return stairWells([low, high], { F1: at, F2: at }, g);
+  low.spaces.push({ ...low.spaces[0], id: "F1/r", kind: "room", label: "1", polygon: [[0, 3.1], [3, 3.1], [3, 14], [0, 14]] });
+  const wells = stairWells([low, high], { F1: at, F2: at }, g);
+  return Object.assign(wells, { below: floorProps(low, at, g, false, wells) });
 };
 
 test("a stair over other rooms is as long as the floor above has it, with the rows beside its flights", () => {
@@ -81,6 +84,7 @@ test("a stair over other rooms is as long as the floor above has it, with the ro
   assert.deepEqual(stair.runs!.map((r) => [r.n, Math.round(r.z * 10) / 10]), [[9, 1.6], [9, 6.1], [9, 10.6]]);
   assert.deepEqual(stair.tiers!.map((t) => [t.beside, t.n, t.w]), [[0, 3, 1.5], [1, 3, 1.5], [2, 3, 1.5]]);
   assert.equal(wells.get("F2/s")!.length, 6, "flights and rows, flat, where it comes out");
+  assert.deepEqual(wells.below.filter((p) => p.kind === "steps" || p.kind === "rail"), [], "no raised floor in the room under it");
 });
 
 test("where the floor above draws the flights itself, what the lower one has outside its space is not of the stair", () => {

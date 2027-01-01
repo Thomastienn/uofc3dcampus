@@ -1,6 +1,7 @@
 // Bridge between the three.js scene (main.ts and its modules) and the React overlay (App.tsx): the scene side writes state here, main.ts binds the actions;
 // React reads the state with useSyncExternalStore and calls the actions. Kept free of three.js and React so either side can import it.
 
+import type { FloorCredit } from "../../../schema/floorplan";
 import type { Credit, PointKind } from "../map/places/amenities";
 import type { Facts } from "../campus/facts/facts";
 import type { MapMode } from "../campus/modes/mapModes.ts";
@@ -114,7 +115,7 @@ export interface UIState {
   /** The campus last picked or opened a building on (campus/sites.ts CAMPUSES); the map starts there. */
   campus: string;
   /** Selected building and its floors, top floor first. */
-  building: { id: string; name: string; floors: { id: string; level: string; guessedStairs?: true }[] } | null;
+  building: { id: string; name: string; floors: { id: string; level: string; guessedStairs?: true; credits?: FloorCredit[] }[] } | null;
   floor: string | null;
   /** Room or place picked in search or on the map. */
   place: Spot | null;
