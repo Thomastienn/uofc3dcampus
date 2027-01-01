@@ -37,7 +37,7 @@ function material() {
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCrown;").replace("#include <shadowmap_pars_fragment>", "#include <shadowmap_pars_fragment>\n#define lifeSnow 0.0 // these have a snow of their own");
     afterNormal(s, `
       float needle = step(0.5, vCrown.y);
-      vec3 leaf = lifeTrueLeaf(mix(mix(vec3(0.055, 0.1, 0.03), vec3(0.1, 0.14, 0.035), vCrown.z), vec3(0.035, 0.065, 0.045), needle), needle);
+      vec3 leaf = lifeTrueLeaf(mix(mix(vec3(0.045, 0.085, 0.03), vec3(0.075, 0.11, 0.035), vCrown.z), vec3(0.035, 0.065, 0.045), needle), needle);
       if (lifeTreeOn > 0.0) {
         float late = fract(vCrown.z * 13.7), soft = 1.0 - needle;
         leaf = mix(leaf, mix(vec3(0.5, 0.34, 0.02), vec3(0.46, 0.24, 0.02), late), clamp(lifeGold * 1.7 - 0.45 * late, 0.0, 1.0) * soft);
@@ -45,7 +45,7 @@ function material() {
         leaf = mix(leaf, vec3(0.13, 0.105, 0.085), clamp(lifeDrop * 1.4 - 0.4 * late, 0.0, 1.0) * soft); // bare twigs
         leaf = mix(leaf, ${SNOW}, lifeSnowy * needle * 0.55 * smoothstep(0.1, 0.9, vCrown.x));
       }
-      diffuseColor.rgb = leaf * mix(0.5, 1.15, vCrown.x); // less sky the lower in the crown`);
+      diffuseColor.rgb = leaf * mix(0.3, 0.85, vCrown.x); // less sky the lower in the crown`);
   });
   return m;
 }

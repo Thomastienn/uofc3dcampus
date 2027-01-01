@@ -8,7 +8,8 @@ masked with data/images/city_buildings.bin (run fetch_city_buildings.py first).
 - city_trees.bin: 6 bytes a tree, in blocks of BLOCK m, the tallest first in each: int16 x, z (quarter metres from the viewer's origin), uint8 height
   (quarter metres), uint8 crown radius (decimetres), its high bit set on a conifer. Tops of the canopy over TOP m, off buildings, outside what data/trees.json
   covers; the small ones only as far off as they show (SEEN).
-Conifer: a guess from the crown's shape, as in fetch_trees.py but coarser: the canopy drops to under CONE of its top 2 m out.
+Conifer: a guess from the crown's shape, as in fetch_trees.py but coarser: the canopy drops to under CONE of its top 2 m out. Right for 76% of 7949 of that
+script's trees, 40% of them conifers.
 """
 
 import json
@@ -29,7 +30,7 @@ LAND, TREES = ROOT / "data" / "images" / "city_land.bin", ROOT / "data" / "image
 RAW = ROOT / "local" / "city_land"
 DSM = DTM.replace("-dtm.tif", "-dsm.tif")
 CELL, TILE, PAD, N = 2, 1000, 10, 257  # m a cell, cells a tile and round it, points a side of the land
-BLOCK, TOP, SEEN, CONE = 1500, 4.0, 0.0022, 0.55
+BLOCK, TOP, SEEN, CONE = 1500, 4.0, 0.0022, 0.88
 
 
 def read(url, x0, z0, n):
