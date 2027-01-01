@@ -74,6 +74,8 @@ Need a scene handle `cf` lacks? Add it to `viewer/src/dev/api.ts`. `src/dev/hook
 
 `node viewer/scripts/frame-time.mjs before=<app url> after=<app url>` compares two builds at eye level on High, on the Intel GPU: what a change to the look costs.
 
+`node viewer/scripts/textures.mjs <app url> gl-egl` fails when a shader of High reads more than 16 textures, the most Windows, Mac and iPhone browsers allow. This PC allows 32, so a 17th looks fine here. CI runs it too.
+
 ## Gotchas
 
 - A GPU name containing `SwiftShader` (`stats().gpu`, or the `gpu:` line of `shot.sh`) means software rendering: high quality may never get ready, and frame times say nothing about real devices.
