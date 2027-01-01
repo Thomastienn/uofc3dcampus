@@ -2,7 +2,7 @@
 
 Usage: python3 scripts/build_layout.py
 
-Pages have no georeference. layout_solve.py places them by the neighbour buildings and stairs they share,
+Pages have no georeference. layout_solve.py places them by the neighbour buildings, stairs and elevators they share,
 and by the hand-set shifts in data/layout_manual.json.
 
 That fixes buildings relative to each other only. Each linked group is then shifted onto the
@@ -100,13 +100,14 @@ def load():
             nbs = [(ft["refBuildingId"], u) for ft in f["features"]
                    if ft["kind"] == "neighbour_building" and ft.get("refBuildingId") and (u := union(ft))]
             frame = f["annotations"]["mapFrame"]
-            keys = [(m[1] if (m := STAIR_KEY.match(s["label"])) else s["label"], s["centroid"])
+            keys = [(m[1] if (m := STAIR_KEY.match(s["label"])) else s["label"], s)
                     for s in f["spaces"] if s["kind"] in ("stair", "elevator") and s["label"] and s["shapeIds"]]  # a traced one is too rough
             n = Counter(k for k, _ in keys)
             floors.append({"id": f["id"], "mpp": f["scale"]["metersPerPoint"], "page": f["pageSize"],
                            "frame": frame["bbox"] if frame else None, "fp": largest("building_footprint"),
                            "outline": largest("floor_outline"), "nbs": nbs, "order": f["order"],
-                           "stairs": {k: c for k, c in keys if n[k] == 1}, "shape": anchor.outline(f)})
+                           "stairs": {k: s["centroid"] for k, s in keys if n[k] == 1},
+                           "cars": {k: Polygon(s["polygon"]).bounds for k, s in keys if n[k] == 1 and s["kind"] == "elevator"}, "shape": anchor.outline(f)})
         out[b["id"]] = {"ids": b["ids"], "floors": floors}
     return out
 

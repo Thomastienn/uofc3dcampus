@@ -13,7 +13,9 @@ Floors of one building are also tied by their stairs, which keep their number up
 (201X -> 301X):  O_p + stair_p * mpp_p = O_q + stair_q * mpp_q  for the next floor q with stairs,
 used only when 2+ stairs agree on the shift (a floor whose footprint is missing or wrong); the
 matched stairs share one vote per floor pair, so they never outvote a footprint.
-Floors neither can place, or both place wrong, get a hand-set shift to another floor in
+Then floors are stood on the elevators they share (on_cars): a car is the same box on every floor, while a stair's centre
+moves with how much of it a floor draws, and a footprint's with the walls that floor has.
+Floors none of these can place, or all place wrong, get a hand-set shift to another floor in
 data/layout_manual.json ({floor: {to, shift: [dx, dy] m, why}}: O_floor - O_to = shift), set
 after the solve: no other floor moves for them.
 """
@@ -23,6 +25,8 @@ import numpy as np
 TOL = 0.15  # max relative size difference per axis
 MAX_RES = 10.0  # m, drop worse observations
 STAIR_AGREE = 3.0  # m, stairs matched between two floors must give the same shift within this
+CAR_SAME = 0.2  # m, a car drawn in another size than on the next floor, or off by another shift than the others, tells nothing
+CAR_OFF = 0.3  # m, floors whose cars are closer than this stay as solved
 WEAK = 0.01  # weight of the floor-outline anchor
 
 
@@ -99,6 +103,7 @@ def solve(blds, tol=TOL, max_res=MAX_RES, manual=None):
 
     cen = {n: X[c] for n, c in bcol.items()}
     origin = {f["id"]: X[i] for i, (b, f) in enumerate(pages)}
+    on_cars(blds, origin)
     origin.update({a: origin[m["to"]] + m["shift"] for a, m in (manual or {}).items()})
     sq, nobs = {}, {b: 0 for b in blds}
     for k, (i, n, _, w) in enumerate(eqs):
@@ -132,3 +137,19 @@ def stair_ties(pages):
             if len(ok) >= 2:
                 ties += [(i, j, v, 1.0 / len(ok)) for v in ok]  # one vote per floor pair
     return ties
+
+
+def on_cars(blds, origin):
+    """Move each floor onto the one before it, from the ground floor up and down, where 2+ elevators of both agree that it stands off."""
+    for d in blds.values():
+        fs = sorted((f for f in d["floors"] if f["mpp"] and f.get("cars")), key=lambda f: f["order"])
+        for run in ([f for f in fs if f["order"] >= 0], [f for f in fs if f["order"] <= 1][::-1]):
+            for a, b in zip(run, run[1:]):
+                off = [centre(a["cars"][k]) * a["mpp"] + origin[a["id"]] - centre(b["cars"][k]) * b["mpp"] - origin[b["id"]]
+                       for k in a["cars"].keys() & b["cars"].keys()
+                       if np.all(np.abs(size(a["cars"][k], a["mpp"]) - size(b["cars"][k], b["mpp"])) < CAR_SAME)]
+                if len(off) < 2:
+                    continue
+                med = np.median(off, axis=0)
+                if np.hypot(*med) > CAR_OFF and all(np.hypot(*(o - med)) < CAR_SAME for o in off):
+                    origin[b["id"]] = origin[b["id"]] + med
