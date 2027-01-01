@@ -62,5 +62,9 @@ export const DETAILS = {
   hose_reel: { from: "high", until: 60 },
   birdhouse: { from: "high", until: 60 },
   gopher_mound: { from: "high", until: 60, summer: true },
+  // west (models/_details/details_west.py)
+  play_roof: { from: "low", until: 400 },
+  play_tower: { from: "low", until: 300 },
+  log_pile: { from: "low", until: 250 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;
