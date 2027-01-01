@@ -71,7 +71,7 @@ vec3 lifeWetted(vec2 p, vec3 at, vec3 ray, float holds, float low, float far, fl
   float line = 0.05 + 0.12 * lifeN(vec2(atan(r.x, r.z) * 0.6, 0.3)).g, soft = mix(0.09, 0.03, deep);
   sky = mix(vec3(0.075, 0.085, 0.07) * cfPaneSky, sky, smoothstep(line - soft, line + soft, r.y));
   float share = mix(0.75 * film * holds * (0.02 + 0.98 * pow(1.0 - cosI, 3.5)), 0.95 * back, deep); // grains facing the eye mirror more of what is steep
-  if (share > 0.01) { // what stands there: lamps, cars, lit windows, trees
+  if (share > 0.02) { // what stands there: lamps, cars, lit windows, trees
     vec2 lean = t * mix(0.25, 1.0, deep); // the grains' own turn is in the length of the streak
     vec3 m = reflect(ray, normalize(vec3(-lean.x, 1.0, -lean.y)));
     vec4 seen = cfScreenSeen(at, normalize(vec3(m.x, abs(m.y), m.z)), 1.0 - 0.9 * deep);
