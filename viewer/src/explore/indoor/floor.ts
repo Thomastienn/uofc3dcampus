@@ -47,7 +47,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const ways = joints(doors), through = ways.map((w) => w.way), widened = (o: BuiltFloor) => extended(o, through, party);
   const own: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, areas, ...reshape(f.walls!, shellStart(f)) } : dressed?.shown ?? (reachesIn(f.id) && f.walls ? setBackFloor(f, shellStart(f)) : f), wide = widened(own), shown = wide.f;
   yield;
-  const nav = navigation(shown, graph, cut ? obstacles(level, furnished) : reachesIn(f.id) ? inCorridor : dressed?.obstacles(furnished), through);
+  const nav = navigation(shown, graph, cut ? obstacles(level, furnished) : reachesIn(f.id) ? inCorridor : dressed?.obstacles(furnished), through, (x, z) => dressed?.ground?.(x, z, 0) != null);
   yield;
   const base = f.id === HALL_FLOOR ? dressed?.shown ?? f : own, spread = own === base ? wide : widened(base), plan = spread.f, walls = plan.walls ?? new Float32Array(), shell = shellStart(plan);
   const past = shell === walls.length ? party : [], box = outerWalls(shown); // of a scan

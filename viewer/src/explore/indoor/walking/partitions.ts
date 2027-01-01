@@ -108,8 +108,8 @@ export function reveals(walls: Float32Array, gaps: Opening[]) {
 
 /** Open the plan at graph doors but leave the facade intact. Walls are indexed in all cells
  *  a player's disc can touch from, so motion and camera checks only need the local cell.
- *  `rings`: obstacles. `past`: corridors beyond the facade that have a slab of their own. */
-export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, number][][] = [], past: [number, number][][] = []) {
+ *  `rings`: obstacles. `past`: corridors beyond the facade that have a slab of their own. `seats`: whether one can stand at x, z without one. */
+export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, number][][] = [], past: [number, number][][] = [], seats?: (x: number, z: number) => boolean) {
   const cells = new Map<number, Wall[]>();
   const walls = f.walls ?? [], shell = shellStart(f);
   let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
@@ -169,7 +169,7 @@ export function partitions(f: BuiltFloor, doors: Opening[], rings: [number, numb
       const ax = walls[i], az = walls[i + 1], bx = walls[i + 2], bz = walls[i + 3];
       if ((az > z) !== (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az)) inside = !inside;
     }
-    return inside || within(x, z, past);
+    return inside || within(x, z, past) || !!seats?.(x, z);
   }
   const world: World = {
     move(x, z, dx, dz) {
