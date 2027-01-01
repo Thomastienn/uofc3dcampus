@@ -134,6 +134,17 @@ def test_semantics_gives_a_space_the_number_printed_just_beside_it():
     assert [s["label"] for s in fs.semantics("AB/F01", prims, {}, set())[0]] == ["11", None]  # 3 pt away, and 5
 
 
+def test_a_stair_the_sheet_leaves_out_is_added_as_if_drawn():
+    ring = lambda x0, y0, x1, y1: [["M", x0, y0], ["L", x1, y0], ["L", x1, y1], ["L", x0, y1], ["Z"]]  # noqa: E731
+    floor = {**shape("a", 0, 0, 40, 40, GREY), "commands": ring(0, 0, 40, 40) + ring(1, 1, 9, 19) + ring(20, 20, 30, 30)}
+    prims, spaces, features = [floor], [], [{"id": "AB/F02/f0", "kind": "floor_outline", "shapeIds": ["a"]}]
+    pf.add_left_out("AB/F02", [{"foot": [[0, 0], [10, 0], [10, 20], [0, 20]], "rows": [{"n": 3, "x": [2, 8], "y": [1, 19]}]}], prims, spaces, features)
+    (stair,), (_, steps) = spaces, features
+    assert floor["commands"] == ring(0, 0, 40, 40) + ring(20, 20, 30, 30)  # the hole the stair stands in is gone, another stays
+    assert (stair["kind"], stair["kindSource"], stair["label"], stair["centroid"]) == ("stair", "manual", None, [5, 10])
+    assert steps["kind"] == "stair_lines" and [p["commands"] for p in prims if p["id"] in steps["shapeIds"]] == [[["M", x, 1], ["L", x, 19]] for x in (2, 5, 8)]
+
+
 def parse_run(monkeypatch, tmp_path, *argv):
     (tmp_path / "manifest.json").write_text(json.dumps([{"ids": [i], "buildings": [i], "file": f"{i}.pdf"} for i in ("AB", "BI")]))
     (tmp_path / "parse_log.txt").write_text("the full run's\n")

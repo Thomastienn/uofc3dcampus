@@ -4,10 +4,10 @@ import type { BoxProp, Floor, NavGraph, PathCommand, Point, Prop } from "../../.
 import { PILLAR_MAX, VOID_MIN } from "../../campus/building.ts";
 import { inside, rings, toWorld, type Xform } from "../../geometry.ts";
 import { levelProps, type Line } from "../steps.ts";
-import { flights } from "./flights.ts";
+import { flights, local } from "./flights.ts";
 import { seating } from "./seating.ts";
 import { area, box, dist, mid, obb, prop, r2, SAME, type Seg } from "./shapes.ts";
-import { stairLines } from "./wells.ts";
+import { SILL, stairLines } from "./wells.ts";
 
 const DOOR_W = 0.9, ENTRANCE_W = 1.8, LEAF = 0.1; // m
 /** How far each leaf of a door stands from the middle of its opening, w m wide: 0 for a single door. */
@@ -50,8 +50,11 @@ export function floorProps(floor: Floor, x: Xform, graph: NavGraph | null, groun
   // tread lines, deduped, per smallest space containing their middle
   const segs: Seg[] = [], src: string[] = [];
   const near = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]) < SAME;
+  // of a stair over other rooms (wells.ts): its steps, not the edges of a raised floor in the rooms under it
+  const over = spaces.flatMap(({ s }) => wells?.get(s.id) ?? []).filter((p) => p.tiers);
+  const climbed = (p: Point) => over.some((o) => local({ ...o, ux: Math.sin(o.rot), uz: Math.cos(o.rot) }, p).every((c, i) => Math.abs(c) < [o.w!, o.d!][i] / 2 + SILL));
   for (const { s, id } of stairLines(floor, x))
-    if (!segs.some(([a, b]) => (near(a, s[0]) && near(b, s[1])) || (near(a, s[1]) && near(b, s[0])))) segs.push(s), src.push(id);
+    if (!climbed(mid(s)) && !segs.some(([a, b]) => (near(a, s[0]) && near(b, s[1])) || (near(a, s[1]) && near(b, s[0])))) segs.push(s), src.push(id);
   // per space: its segments, and its source lines rejoined as polylines (seating rows)
   const lines = new Map<string, Seg[]>(), chains = new Map<string, { id: string; pts: Point[] }[]>();
   const outdoors: Seg[] = [];

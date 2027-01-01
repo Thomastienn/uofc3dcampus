@@ -19,7 +19,7 @@ export function stairLines(floor: Floor, x: Xform): { s: Seg; id: string }[] {
 }
 
 const FOOT = 1; // m, a stair's space on one floor goes at most this far past the larger one above that it is a part of
-const SILL = 0.3; // m, how far treads are drawn past a stair's outline
+export const SILL = 0.3; // m, how far treads are drawn past a stair's outline
 const PASSAGE = 0.9; // m, narrowest pair of treads on a landing taken for a flight
 
 /** Every stair space of a building, by id, with what its plan draws in it. at: each floor's place on the map. */

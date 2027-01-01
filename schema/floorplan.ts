@@ -204,7 +204,12 @@ export interface Floor {
   annotations: Annotations;
   /** Raster plan pages only (scripts/trace_raster.py): wall segments traced from the image, page pt. */
   walls?: [Point, Point][];
+  /** What the sheet leaves out and another source draws (data/plan_manual.json), one row per source. */
+  credits?: FloorCredit[];
 }
+
+/** A row of the building card's sources. date: the day it was read. */
+export interface FloorCredit { what: string; kind: "fact" | "guess"; source: string; url: string; date: string; note?: string }
 
 export interface BuildingFile {
   formatVersion: 1;
