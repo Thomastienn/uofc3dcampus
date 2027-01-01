@@ -47,6 +47,8 @@ vec3 cfLook(vec3 c) {
   float dull = smoothstep(0.0, 0.2, rich) * (1.0 - smoothstep(0.25, 0.85, rich)); // what is colourful already needs no more (gold leaves and lawns went neon), and grey stays grey
   c = mix(vec3(l), c, mix(mix(1.1 + 0.25 * dull, 1.0, cfDark), mix(1.03 + 0.15 * dull, 0.35, cfDark), leaf)) * mix(vec3(1.0), mix(vec3(1.85, 1.8, 1.6), vec3(1.15, 1.3, 1.55), cfDark), leaf * (1.0 - smoothstep(0.05, 0.3, l)));
   c *= mix(vec3(1.0), vec3(0.72, 0.95, 1.4), cfDark * (1.0 - smoothstep(0.0, 0.03, c.r - c.b))); // what no lamp lights is blue
+  // an eye used to the dark still sees the shape of a parked car or a crown, where the film curve's foot is black: the darkest gets the most
+  c = c * (1.0 + 0.9 * cfDark * (1.0 - smoothstep(0.0, 0.05, l))) + cfDark * vec3(0.0016, 0.0022, 0.0034);
   // paper: what the sun lights full on comes out white, as in a photograph. The film curve's long shoulder keeps white paint in the sun at a light grey
   l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   return max(c * (1.0 + cfWhite * smoothstep(0.28, 0.72, l)), 0.0);
