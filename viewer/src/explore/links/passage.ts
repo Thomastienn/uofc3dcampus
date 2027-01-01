@@ -175,16 +175,20 @@ export function bars({ way, door: { to } }: Joint, { at, out }: Door) {
 }
 
 const AHEAD = 4, JAMB = 0.5; // m: how far before a way a walker already heads for it, and how far beside it one still slips round its corner
-/** Whether a step by (dx, dz) from p leads into the way. */
-function into(w: Way, p: Point, dx: number, dz: number) {
+/** Whether a step by (dx, dz) from p leads into the way, or past its corner but closer to that than to the door at `door`. */
+function into(w: Way, door: Point, p: Point, dx: number, dz: number) {
   const [t, s] = local(w, p.x, p.z), l = Math.hypot(dx, dz), on = (dx * w.ux + dz * w.uz) / l;
   if (!(on > 0) || s > OVER || -s / on > AHEAD) return false;
   const at = t + Math.max(0, -s / on) * (dx * w.uz - dz * w.ux) / l;
-  return w.stretches.some((r) => at > r.t[0] - JAMB && at < r.t[1] + JAMB);
+  const miss = ([x, z]: number[]) => { // how far the step goes past a spot: one that lies behind is as far off as it is away
+    const u = x - p.x, v = z - p.z;
+    return u * dx + v * dz > 0 ? Math.abs(u * dz - v * dx) / l : Math.hypot(u, v);
+  };
+  return w.stretches.some(({ t: [a, b] }) => at > a && at < b || at > a - JAMB && at < b + JAMB && miss(world(w, at < a ? a : b, 0)) < miss([door.x, door.z]));
 }
 
 /** Whether a walker who pushes at an outside door of the floor by a step (dx, dz) from p goes out by it, and not on into a way beside it. */
-export const leaves = (ways: Joint[], door: Door, p: Point, dx: number, dz: number) => !ways.some((w) => bars(w, door) || into(w.way, p, dx, dz));
+export const leaves = (ways: Joint[], door: Door, p: Point, dx: number, dz: number) => !ways.some((w) => bars(w, door) || into(w.way, door.at, p, dx, dz));
 
 /** Height over this floor at p that a way's slope gives. */
 export function rise(ways: Way[], { x, z }: Point) {
