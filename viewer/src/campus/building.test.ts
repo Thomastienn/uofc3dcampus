@@ -55,6 +55,13 @@ test("planWalls walls the block of rooms inside a ring corridor from both sides,
   assert.ok(Math.abs(of(1) - (38.4 + 0.4 - 1)) < 1e-6);
 });
 
+test("planWalls puts no wall round a stair in the open, nor across its head at the rim of the hole it comes up through", () => {
+  const gallery: Point[] = [[0, 0], [10, 0], [10, 4], [4, 4], [4, 10], [0, 10]], stair = sq(6, 4, 8, 9);
+  const length = (open?: true) => total(planWalls({ features: [], primitives: [], spaces: [{ kind: "room", polygon: gallery, shapeIds: [] }, { kind: "stair", polygon: stair, shapeIds: [], open }] } as unknown as Floor, 1).map((w) => w.run as [Point, Point]));
+  assert.ok(Math.abs(length() - (38 + 12)) < 1e-6);
+  assert.ok(Math.abs(length(true) - 38) < 1e-6); // the gallery's outline less the stair's 2 m
+});
+
 test("wallRuns walls every step of a curve, however short", () => {
   const curve: [number, number][] = [[0, 0], [5, 0], [5.02, 0.01], [5.03, 0.03], [5, 5], [0, 5]];
   assert.equal(wallRuns([curve], 1)[0].length, curve.length);

@@ -24,12 +24,12 @@ def over(p, q):
     return p.intersection(q).area > OVER * min(p.area, q.area)
 
 
-def shafts(floors, flights=True):
+def shafts(floors, flights=True, apart=()):
     """Which stairs (or elevators) of two floors are one: [(node below, node above, rise)]. floors: bottom up, each floor's
     [(polygon, node, y, number)]. One goes to those of the next floor up drawn over it. Plans that draw a flight only on the floor it starts
     or ends on put it beside the next: those left without one are joined to another left without that touches it (flights: stairs; the
-    elevator car next to one is another car), or that has the same number but for the floor (28Y and 128Y) up to BESIDE away. What then
-    has no way up steps over one floor: a mezzanine with other stairs, or a floor an elevator passes."""
+    elevator car next to one is another car), or that has the same number but for the floor (28Y and 128Y) up to BESIDE away, unless the two
+    nodes are a pair in `apart`. What then has no way up steps over one floor: a mezzanine with other stairs, or a floor an elevator passes."""
     out, up, down = [], set(), set()
     full = [f for f in floors if f]
 
@@ -45,7 +45,7 @@ def shafts(floors, flights=True):
         near = sorted((a[0].distance(b[0]), k, m) for k, a in enumerate(lo) for m, b in enumerate(hi) if a[0].distance(b[0]) <= BESIDE)
         for d, k, m in near:
             a, b = lo[k], hi[m]
-            if a[1] not in up and b[1] not in down and ((flights and d <= TOUCH) or (NUMBER.search(a[3]) and NUMBER.findall(a[3]) == NUMBER.findall(b[3]))):
+            if a[1] not in up and b[1] not in down and {a[1], b[1]} not in apart and ((flights and d <= TOUCH) or (NUMBER.search(a[3]) and NUMBER.findall(a[3]) == NUMBER.findall(b[3]))):
                 join(a, b)
     for lo, hi in zip(full, full[2:]):
         for a in (a for a in lo if a[1] not in up):

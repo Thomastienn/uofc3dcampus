@@ -195,3 +195,28 @@ details-terrace ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#c
 details-medium ?shot&quality=medium&off=labels&time=13:00&date=07-15&weather=20#cam=-95,90,35,18,20 fewer than on High: chairs and blankets on the lawn, no cups or balls
 details-winter ?shot&quality=high&off=labels&time=13:00&date=01-15&weather=20#cam=-95,90,35,18,20 no blankets, balls or mounds on a January lawn
 stair-EEEL-2-3 ?shot&quality=low&b=EEEL&floor=2&time=13:00&date=07-15&weather=20#cam=56,-337,26,70,0 the second stair of the atrium, up to floor 3, was missing: the floor plan leaves it out, and rooms 224, 222W and 223W stood in the open; three flights with seats on the north, cut so those rooms stay in view
+void-MTH-1 ?explore&place=MTH+105&quality=low&time=13:00&date=07-15&weather=20 the commons of Mathison Hall had a flat ceiling; it is open up to the roof, with the round room over it
+void-MTH-2 ?explore&place=MTH+240&quality=low&time=13:00&date=07-15&weather=20 solid floor where the atrium drops to floor 01: a rail round each opening, floor 01 under it and the round room over it
+void-MTH-3 ?explore&place=MTH+323&quality=low&time=13:00&date=07-15&weather=20 floor 03 was one solid slab; from the walkway one looks over a rail across floor 02, with glass rooms on the north
+void-MTH-4 ?explore&place=MTH+405&quality=low&time=13:00&date=07-15&weather=20 the same on floor 04, on both sides of 405
+void-MTH-212 ?explore&place=MTH+212&quality=low&time=13:00&date=07-15&weather=20 the lecture theatre had the ceiling of one storey; it is two high
+void-HNSC-1 ?explore&place=HNSC+102Z&quality=low&time=13:00&date=07-15&weather=20 a flat ceiling where the hall is open past the bridges
+void-HNSC-2 ?explore&place=HNSC+204Z&quality=low&time=13:00&date=07-15&weather=20 floor beside the bridge, where the plan has none; a rail along it
+void-HNSC-3 ?explore&place=HNSC+304Z&quality=low&time=13:00&date=07-15&weather=20 the same round the crossing bridges of floor 03
+void-HNSC-4 ?explore&place=HNSC+403Z&quality=low&time=13:00&date=07-15&weather=20 the same on both sides of the bridge of floor 04
+void-ENG-B1 ?explore&place=ENG+38Z&quality=low&time=13:00&date=07-15&weather=20 the basement hall had a flat ceiling under the strip along the east stairs; it is open past floor 01
+void-ENG-1 ?explore&place=ENG+138Z&quality=low&time=13:00&date=07-15&weather=20 a strip of floor beside corridor 138Z where one looks down to the basement; a rail along it, on the right 20 m ahead
+tall-KNB-60 ?explore&place=KNB%2060&quality=low&time=13:00&date=07-15&weather=20 the gym had a 3.2 m ceiling over its court; it is open up to the roof, past the railing of the track on floor 02. Taken while the room still loads: look with the page open, for all of these
+tall-KNB-260 ?explore&place=KNB%20260&quality=low&time=13:00&date=07-15&weather=20 the court below was grass under the sky; the track has a railing and the court lies under it
+tall-AD-109 ?explore&place=AD%20109&quality=low&time=13:00&date=07-15&weather=20 a sawtooth ceiling closed most of the atrium; it is two storeys high from wall to wall
+tall-MH-100Z ?explore&place=MH%20100Z&quality=low&time=13:00&date=07-15&weather=20 looking up by the round stair, the space stopped under floor 03; it passes that gallery too
+tall-MSC-251Z ?explore&place=MSC%20251Z&quality=low&time=13:00&date=07-15&weather=20 looking up, a third of each light well was closed beside the elevators; open up to the top, no sky past the bridge
+tall-MSC-249 ?explore&place=MSC%20249&quality=low&time=13:00&date=07-15&weather=20 the high part of the food court keeps its height, lamps and high glass
+tall-EEEL-161 ?explore&place=EEEL%20161&quality=low&time=13:00&date=07-15&weather=20 the ceiling jumped to 8 m along the north wall; one height
+tall-ENA-201 ?explore&place=ENA%20201&quality=low&time=13:00&date=07-15&weather=20 the ceiling changed height on a diagonal over the seats; one height
+tall-KNA-171 ?explore&place=KNA%20171&quality=low&time=13:00&date=07-15&weather=20 a ceiling closed one end of the pool hall; one height
+open-stair-ENG ?shot&quality=low&b=ENG&floor=3&time=13:00&date=07-15&weather=20#cam=-111,-278,32,80,0 the open stair up to floor 04 was missing, its space a bare corridor: one flight north between rails, no walls round it
+open-stair-TI ?shot&quality=low&b=TI&floor=1&time=13:00&date=07-15&weather=20#cam=-101,-117,26,55,150 the west stair ended nowhere: one flight west, no walls round it
+open-stair-TI-head ?explore&place=TI%20238&quality=low&time=13:00&date=07-15&weather=20 the same from the seats it leads to: one stands on them, and no slats of the ceiling below lie on the deck
+open-stair-CDC ?shot&quality=low&b=CDC&floor=1&time=13:00&date=07-15&weather=20#cam=-944,375,26,55,200 the lobby stair was lines on the floor: it climbs, turns on a landing and climbs on, between the walls its plan draws
+open-stair-CDC-head ?shot&quality=low&b=CDC&floor=2&time=13:00&date=07-15&weather=20#cam=-944,375,26,55,200 no stair came up through the oval opening of floor 02: its head is at the rim
