@@ -5,7 +5,7 @@ import math
 
 import propshapes as ps
 from details_life import bar, sheet
-from propparts import BLACK, BLACK_DK, GALV, STEEL, WHITE, back, disc, front, obox, rtube, smooth, ycyl
+from propparts import BLACK, BLACK_DK, GALV, STEEL, WHITE, back, disc, front, obox, smooth, ycyl
 
 ORANGE, ORANGE_DK = ("white", (0.97, 0.36, 0.08)), ("white", (0.80, 0.27, 0.06))
 PRECAST = ("concrete", (0.96, 0.96, 0.95))
