@@ -135,11 +135,11 @@ export function grass(st: Stage) {
           float lawn = 1.0 - max(lifeNoLawn(cfSatRaw), lifeNoLawn(soft)), light = dot(soft, vec3(0.2126, 0.7152, 0.0722));
           c *= mix(1.0, clamp(light / 0.12, 0.7, 1.3), 0.6 * lawn);
           satK *= mix(1.0, lawn * mix(1.0, 0.1, 1.0 - smoothstep(50.0, 200.0, lifeFar)), near);
-          satC = mix(satC, cfSatSeason(soft, lifeGreen), 1.0 - smoothstep(50.0, 200.0, lifeFar));
+          satC = mix(satC, cfSatSeason(soft, lifeGreen), 1.0 - 0.6 * smoothstep(50.0, 200.0, lifeFar) - 0.4 * smoothstep(900.0, 2200.0, lifeFar));
           // the trees in the photo and their shade of that hour are dark blots on the lawn, green in January too, beside the trees and the shade
-          // drawn here: where it is much darker than a lawn, a lawn it is
+          // drawn here: where it, or what is round it, is much darker than a lawn, a lawn it is. By its own darkness alone the light gaps in that shade are left as blobs
           const vec3 k = vec3(0.2126, 0.7152, 0.0722);
-          satC = mix(satC, c, (1.0 - smoothstep(0.45, 0.85, dot(satC, k) / max(dot(c, k), 0.02))) * (1.0 - smoothstep(900.0, 2200.0, lifeFar)));
+          satC = mix(satC, c, (1.0 - smoothstep(0.45, 0.85, min(dot(satC, k), light) / max(dot(c, k), 0.02))) * (1.0 - smoothstep(900.0, 2200.0, lifeFar)));
         }
         #endif
         c = mix(c, satC, satK);
