@@ -51,10 +51,13 @@
 <p>High looked like a toy: smooth surfaces, colours no camera would record, and rooms where chairs looked pasted on. This branch changes the light, the ground, the trees, the snow and the rooms. On Intel graphics, far views and rooms with no window in view also draw faster than on <code>main</code>.</p>
 
 <dl>
-  <dt>Overall tradeoff</dt><dd>On a dry day, a frame on Intel graphics takes from 3 ms less (from far) to 2 ms more than on <code>main</code>; at night about 3 ms more. <b>Rain is the worst case: 7 to 8 ms more</b>, for example 33.5 to 41.5 ms on a road by night. Rooms with no window in view take about half the time. High downloads about 5.7 MB more on a computer. NVIDIA and the time of the first load were last measured before the city was added: 0.6 ms more at most, and about a second longer (<a href="#speed">all numbers</a>).</dd>
+  <dt>Overall tradeoff</dt><dd>On a dry day, a frame on Intel graphics takes from 4 ms less (from far) to 3 ms more than on <code>main</code>; at night about 3 ms more. <b>Rain is the worst case: 5 to 6 ms more</b>, for example 34.1 to 39.8 ms on a road by night. Part of the cost is paid by drawing fewer pixels and letting the frames before fill in the rest, so fine edges are a little softer while the camera turns. Rooms with no window in view take about half the time. High downloads about 5.7 MB more on a computer. NVIDIA and the time of the first load were last measured before the city was added: 0.6 ms more at most, and about a second longer (<a href="#speed">all numbers</a>).</dd>
 </dl>
 
 <ul class="changes">
+  <li><b>New</b> <a href="#around">Each wall is lit by what stands before it</a></li>
+  <li><b>New</b> <a href="#lawns">The ground has no photographed trees in it</a></li>
+  <li><b>Changed</b> <a href="#tiles">Brick, stone and panels do not show their repeat</a></li>
   <li><b>New</b> <a href="#city">The city goes on to the horizon</a></li>
   <li><b>New</b> <a href="#flecks">The sun comes through the crowns</a></li>
   <li><b>Changed</b> <a href="#walls">Walls wear rain marks, not clouds</a></li>
@@ -70,6 +73,55 @@
   <li><b>Changed</b> <a href="#water">Finer ripples, and leafy trees mirrored in glass</a></li>
   <li><b>Changed</b> <a href="#rooms">Furniture stands on the floor, and lecture seats are curved</a></li>
 </ul>
+
+<h2 id="around">New: each wall is lit by what stands before it</h2>
+<figure class="pair">
+  <div><span>main</span><img src="shade-before.jpg" width="1000" height="625" alt="Walls in the shade are mustard brown"></div>
+  <div><span>Now</span><img src="shade-after.jpg" width="1000" height="625" alt="Walls in the shade are neutral, paler above sunlit ground"></div>
+  <figcaption>Campus from 260 m, 15 July, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=0,0,260,16,180</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Every wall in the shade got the same brown light. A real one gets blue light from the part of the sky it can see, and the colour of the sunlit ground and walls across from it. Games do this with a picture of the scene taken from the light&rsquo;s side, called a <a href="https://www.advances.realtimerendering.com/s2021/jpatry_advances2021/index.html">reflective shadow map</a> (Ghost of Tsushima lights its open world with sky visibility and light bounced off the ground). Here the campus is drawn once from straight above, as colour and height, and each spot reads three blurred points of it. White things in the sun are also brighter, as in drone photos.</dd>
+  <dt>Tradeoff</dt><dd>It knows what lies under the open sky, not what stands under a roof or a bridge. It is rough: 2 m a point.</dd>
+  <dt>Performance</dt><dd>Intel, this change alone: 1.4 to 2.3 ms more a frame. Its reads were then made cheaper, which saved about half a millisecond, as large as the error of the measurement. The picture is drawn again only when the campus, the season, the weather or the time changes.</dd>
+  <dt>Where</dt><dd><code>viewer/src/lighting/around.ts</code>, <code>viewer/src/life/light/surroundLight.ts</code></dd>
+</dl>
+
+<h2 id="lawns">New: the ground has no photographed trees in it</h2>
+<figure class="pair">
+  <div><span>main</span><img src="bare-before.jpg" width="1000" height="625" alt="January lawns full of green blots"></div>
+  <div><span>Now</span><img src="bare-after.jpg" width="1000" height="625" alt="Straw lawns with one long shadow a tree"></div>
+  <figcaption>Campus from 330 m, 15 January without snow, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=01-15&amp;weather=-5#cam=0,0,330,28,60</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="lawns-before.jpg" width="1000" height="625" alt="Two shadows a tree, and dark blots"></div>
+  <div><span>Now</span><img src="lawns-after.jpg" width="1000" height="625" alt="Clean lawns with one set of shadows"></div>
+  <figcaption>The same, 15 July. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=0,0,330,28,60</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="streets-before.jpg" width="1000" height="625" alt="Streets are lost in dark smudges"></div>
+  <div><span>Now</span><img src="streets-after.jpg" width="1000" height="625" alt="Streets and paths run through"></div>
+  <figcaption>Campus from 1300 m, 15 July, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=0,50,1300,35,40</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>The ground is an aerial photo taken on a summer day, so it holds that day&rsquo;s trees and shade. The map then draws its own trees and shade on top. Flight simulators take the shade out of their photos first, which is called de-lighting. Here, a spot of lawn, road or path much darker than it should be gets its plain colour back.</dd>
+  <dt>Tradeoff</dt><dd>A lawn that is dark for another reason, such as a wet hollow, is evened out too. From 900 m up this fades, and past 2200 m the photo is as it was.</dd>
+  <dt>Performance</dt><dd>No difference measured on Intel.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/nature/grass.ts</code></dd>
+</dl>
+
+<h2 id="tiles">Changed: brick, stone and panels do not show their repeat</h2>
+<figure class="pair">
+  <div><span>main</span><img src="stone-before.jpg" width="1000" height="625" alt="The same dark blots come back every 2.4 m"></div>
+  <div><span>Now</span><img src="stone-after.jpg" width="1000" height="625" alt="Even courses of stone"></div>
+  <figcaption>A stone wall, 10 November, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=11-10&amp;weather=5#cam=40,-60,60,6,200</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>A small picture of brick or stone is laid side by side over a wall. Any stain in it comes back with each copy, which is how the eye knows it is a game. The broad stains are now taken out of each copy. Courses, joints and grain stay, and the rain marks laid on top do not repeat.</dd>
+  <dt>Tradeoff</dt><dd>A single brick that is darker than the rest still repeats.</dd>
+  <dt>Performance</dt><dd>No difference measured on Intel.</dd>
+  <dt>Where</dt><dd><code>viewer/src/campus/exteriors/wear.ts</code></dd>
+</dl>
 
 <h2 id="city">New: the city goes on to the horizon</h2>
 <figure class="pair">
@@ -328,15 +380,15 @@
 <table>
   <thead><tr><th>Time to draw a frame on High</th><th>main</th><th>Now</th></tr></thead>
   <tbody>
-    <tr><td>Campus from 1300 m, July, Intel</td><td>40.9 ms</td><td>37.5 ms</td></tr>
-    <tr><td>Campus from 600 m, July, Intel</td><td>34.8 ms</td><td>36.6 ms</td></tr>
-    <tr><td>Campus from 330 m, July, Intel</td><td>34.1 ms</td><td>36.3 ms</td></tr>
-    <tr><td>On a path, July, Intel</td><td>33.4 ms</td><td>35.2 ms</td></tr>
-    <tr><td>Towards Downtown, July, Intel</td><td>30.4 ms</td><td>32.6 ms</td></tr>
-    <tr><td>Towards Downtown by night, Intel</td><td>35.4 ms</td><td>38.7 ms</td></tr>
-    <tr><td>A road in the rain by night, Intel</td><td>33.5 ms</td><td>41.5 ms</td></tr>
-    <tr><td>A road in the rain by day, Intel</td><td>28.9 ms</td><td>35.8 ms</td></tr>
-    <tr><td>The plaza in the rain by day, Intel</td><td>36.5 ms</td><td>44.0 ms</td></tr>
+    <tr><td>Campus from 1300 m, July, Intel</td><td>42.1 ms</td><td>38.4 ms</td></tr>
+    <tr><td>Campus from 600 m, July, Intel</td><td>35.6 ms</td><td>37.4 ms</td></tr>
+    <tr><td>Campus from 330 m, July, Intel</td><td>34.5 ms</td><td>37.0 ms</td></tr>
+    <tr><td>On a path, July, Intel</td><td>34.0 ms</td><td>34.8 ms</td></tr>
+    <tr><td>Towards Downtown, July, Intel</td><td>30.5 ms</td><td>33.1 ms</td></tr>
+    <tr><td>Towards Downtown by night, Intel</td><td>35.0 ms</td><td>37.8 ms</td></tr>
+    <tr><td>A road in the rain by night, Intel</td><td>34.1 ms</td><td>39.8 ms</td></tr>
+    <tr><td>A road in the rain by day, Intel</td><td>29.1 ms</td><td>35.5 ms</td></tr>
+    <tr><td>The plaza in the rain by day, Intel</td><td>37.1 ms</td><td>42.5 ms</td></tr>
     <tr><td>Campus from far, July, NVIDIA, before the city was added</td><td>11.7 ms</td><td>11.4 ms</td></tr>
     <tr><td>On a path, July, NVIDIA, before the city was added</td><td>9.7 ms</td><td>9.9 ms</td></tr>
     <tr><td>The city by night, NVIDIA, before the city was added</td><td>12.5 ms</td><td>12.4 ms</td></tr>
@@ -346,13 +398,14 @@
     <tr><td>Mathematical Sciences 205, facing the windows, Intel</td><td>23 to 24 ms</td><td>20 ms</td></tr>
   </tbody>
 </table>
-<p class="meta">Outdoors on Intel: the median of 40 frames with the camera turning, 1600 by 900, 4 rounds, run twice with main first and then second, and the two averaged, as the page opened second reads about 1 ms slower. What is left of the error is about 0.5 ms, up to 1.5 ms in some views. The Performance lines with a cost of one change compare the commits before and after it the same way. NVIDIA and the rooms are older, with 3 rounds.</p>
+<p class="meta">Outdoors on Intel: the median of 40 frames with the camera turning, 1600 by 900, 5 rounds, run twice with main first and then second, and the two averaged, as the page opened second reads about 1 ms slower. What is left of the error is about 0.5 ms, up to 1.5 ms in some views. The Performance lines with a cost of one change compare the commits before and after it the same way. NVIDIA and the rooms are older, with 3 rounds.</p>
+<p>High draws the campus at 1.05 million pixels at most, where <code>main</code> takes 1.2 million, and blends the frames before into the full picture. Games call this <a href="https://gpuopen.com/fidelityfx-superresolution-2/">temporal upscaling</a>. At 0.9 million, measured on its own, it saved 3.5 to 6 ms a frame, but edges showed small steps on a 1920 by 1080 screen while the camera turned. The saving at 1.05 million is only in the totals above.</p>
 <p>The first load took about 21.8 s instead of 20.9 s on the development server. It has not been measured again since the last speed changes.</p>
 
 <h2>Checks, risk and undo</h2>
 <dl>
-  <dt>Checked</dt><dd>All 108 High test views were drawn and read with the new sun, and every High picture on this page again after the last change. All 47 Medium and Low test views were read before the city was added, which those levels do not draw. The far land was compared with the campus ground at 150,606 points: where they meet it is at most 0.6 m off. No shader of High reads more than 16 textures, the most Windows, Mac and iPhone browsers allow, and GitHub checks that on every push.</dd>
-  <dt>Not checked</dt><dd>Speed on Low and Medium, a real phone, Windows or Mac, and a lost graphics context.</dd>
+  <dt>Checked</dt><dd>Every High picture on this page was drawn and read again after the last change to the look. The other High test views were last read before the newest three changes. Going from night to day and in and out of a map mode was tried for the light round the walls. All 47 Medium and Low test views were read before the city was added, which those levels do not draw. The far land was compared with the campus ground at 150,606 points: where they meet it is at most 0.6 m off. No shader of High reads more than 16 textures, the most Windows, Mac and iPhone browsers allow, and GitHub checks that on every push.</dd>
+  <dt>Not checked</dt><dd>Speed on Low and Medium, a real phone, Windows or Mac. A lost graphics context leaves the map broken until a reload, as on <code>main</code>.</dd>
   <dt>Risk</dt><dd>Medium. On a slow turn in a room, a thin strip at the edge of a window could miss the outdoors for a frame or two. It has not been seen.</dd>
   <dt>Undo</dt><dd>Each change is its own commit, so one can be reverted alone.</dd>
 </dl>

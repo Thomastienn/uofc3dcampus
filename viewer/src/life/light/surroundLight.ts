@@ -31,7 +31,6 @@ export function surroundLight(st: Stage) {
   onDressed(ask);
   onClock(ask); // the weather too, when it shows
   st.onLevel(ask);
-  st.renderer.domElement.addEventListener("webglcontextrestored", ask);
   let year = ui.get().year;
   ui.subscribe(() => year !== ui.get().year && ((year = ui.get().year), ask()));
   // only by day and with the campus as it is: not indoors or under a picked floor, where the ground may be hidden, nor in a map mode's colours. Until then it waits

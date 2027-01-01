@@ -204,3 +204,8 @@ city-far ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,50
 city-downtown ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=300,300,140,16,128 the real Downtown shows once: no painted towers floating over it
 city-fall ?shot&quality=high&off=labels&time=13:00&date=10-05&weather=12#cam=0,50,700,15,300 the far trees turn with the near ones, with no ring where one ends
 city-night ?shot&quality=high&off=labels&time=22:00&date=10-15&weather=8#cam=300,300,140,16,128 Downtown's towers have lit windows
+lawns-bare ?shot&quality=high&off=labels&time=13:00&date=01-15&weather=-5#cam=0,0,330,28,60 lawns without snow were full of green blots, the trees of the summer photo: straw, with one long shadow a tree
+lawns-july ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,0,330,28,60 each tree had two shadows, one of them the photo's: one
+streets-far ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,50,1300,35,40 streets and paths were lost under photographed trees: they show
+walls-shade ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,0,260,16,180 walls in the shade were mustard: lit by the sky and by what the sun lights before them
+stone-near ?shot&quality=high&off=labels&time=13:00&date=11-10&weather=5#cam=40,-60,60,6,200 the stone wall had the same dark blots in each copy of its texture: even courses
