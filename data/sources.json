@@ -2042,7 +2042,29 @@
    "name": "University of Calgary, floor plans (ArcGIS)",
    "url": "https://ucalgary-gs.maps.arcgis.com",
    "gives": [
+    "HNSC floor 2: Which edges of the openings on floor 02 have a rail"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "gives": [
     "HNSC floor 3: Openings beside the bridges on floor 03"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "gives": [
+    "HNSC floor 3: Which edges of the openings on floor 03 have a rail"
    ],
    "script": "scripts/parse_floorplans.py",
    "licence": "Free to view, not to redistribute",
@@ -2065,6 +2087,17 @@
    "url": "https://ucalgary-gs.maps.arcgis.com",
    "gives": [
     "HNSC floor 4: How high the openings run over the top floor"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "gives": [
+    "HNSC floor 4: Which edges of the openings on floor 04 have a rail"
    ],
    "script": "scripts/parse_floorplans.py",
    "licence": "Free to view, not to redistribute",
@@ -2095,9 +2128,20 @@
   },
   {
    "name": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily",
-   "url": "https://www.archdaily.com/874908/schulich-school-of-engineering-diamond-schmitt-architects",
+   "url": "https://www.archdaily.com/874908/schulich-school-of-engineering-redevelopment-and-expansion-diamond-schmitt-architects-plus-gibbs-gage-architects",
    "gives": [
     "ENG floor 03: Open stair from floor 03 up to 04"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily",
+   "url": "https://www.archdaily.com/874908/schulich-school-of-engineering-redevelopment-and-expansion-diamond-schmitt-architects-plus-gibbs-gage-architects",
+   "gives": [
+    "ENG floor 03: Where the open stair up to floor 04 starts"
    ],
    "script": "scripts/parse_floorplans.py",
    "licence": "Free to view, not to redistribute",

@@ -75,7 +75,8 @@
   },
   "HNSC/F2": {
    "credits": [
-    {"what": "Openings beside the bridge on floor 02", "kind": "fact", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "The scans of these floors draw the edges of the openings with a thick line. Where they have a rail and not a wall is read by eye."}
+    {"what": "Openings beside the bridge on floor 02", "kind": "fact", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "The scans of these floors draw the edges of the openings with a thick line. Where they have a rail and not a wall is read by eye."},
+    {"what": "Which edges of the openings on floor 02 have a rail", "kind": "guess", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "The scan draws the edges with thick or double lines and does not say which are rails and which are walls."}
    ],
    "voids": [
     {"ring": [[187, 319], [278.5, 319], [278.5, 388.5], [214, 384], [187, 379]],
@@ -85,7 +86,8 @@
   },
   "HNSC/F3": {
    "credits": [
-    {"what": "Openings beside the bridges on floor 03", "kind": "fact", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "The scans of these floors draw the edges of the openings with a thick line. Where they have a rail and not a wall is read by eye."}
+    {"what": "Openings beside the bridges on floor 03", "kind": "fact", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "The scans of these floors draw the edges of the openings with a thick line. Where they have a rail and not a wall is read by eye."},
+    {"what": "Which edges of the openings on floor 03 have a rail", "kind": "guess", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "The scan draws the edges with thick or double lines and does not say which are rails and which are walls."}
    ],
    "voids": [
     {"ring": [[156, 317], [177, 317], [206, 351], [194, 369], [156, 361]],
@@ -102,7 +104,8 @@
   "HNSC/F4": {
    "credits": [
     {"what": "Openings beside the bridge on floor 04", "kind": "fact", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "The scans of these floors draw the edges of the openings with a thick line. Where they have a rail and not a wall is read by eye."},
-    {"what": "How high the openings run over the top floor", "kind": "guess", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "No drawing or photo of the inside was found: drawn up to one storey over floor 04, where the roof is taken to be."}
+    {"what": "How high the openings run over the top floor", "kind": "guess", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "No drawing or photo of the inside was found: drawn up to one storey over floor 04, where the roof is taken to be."},
+    {"what": "Which edges of the openings on floor 04 have a rail", "kind": "guess", "source": "University of Calgary, floor plans (ArcGIS)", "url": "https://ucalgary-gs.maps.arcgis.com", "date": "2027-01-01", "note": "The scan draws the edges with thick or double lines and does not say which are rails and which are walls."}
    ],
    "voids": [
     {"ring": [[156, 317], [234, 317], [242, 367], [156, 350]],
@@ -126,7 +129,8 @@
   },
   "ENG/F03": {
    "credits": [
-    {"what": "Open stair from floor 03 up to 04", "kind": "fact", "source": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily", "url": "https://www.archdaily.com/874908/schulich-school-of-engineering-diamond-schmitt-architects", "date": "2027-01-01", "note": "The university's plans draw its steps without a stair's space, in two places 4.7 m apart. The architects' section has it where floor 04 opens for it."}
+    {"what": "Open stair from floor 03 up to 04", "kind": "fact", "source": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily", "url": "https://www.archdaily.com/874908/schulich-school-of-engineering-redevelopment-and-expansion-diamond-schmitt-architects-plus-gibbs-gage-architects", "date": "2027-01-01", "note": "The university's plans draw its steps without a stair's space, in two places 4.7 m apart. The architects' section has it where floor 04 opens for it."},
+    {"what": "Where the open stair up to floor 04 starts", "kind": "guess", "source": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily", "url": "https://www.archdaily.com/874908/schulich-school-of-engineering-redevelopment-and-expansion-diamond-schmitt-architects-plus-gibbs-gage-architects", "date": "2027-01-01", "note": "The university's floor 03 plan draws it 4.7 m further south than its floor 04 plan and the architects' section, which are followed here."}
    ],
    "stairs": [
     {
