@@ -5,12 +5,12 @@ import random
 
 import propshapes as ps
 from details_north import DARK, PALE, VOID
-from details_yard import LEAF, SOIL
+from details_yard import LEAF
 from props_lamps import hexlook
 
 SLAB, SLAB_DK = ("concrete", (0.96, 0.95, 0.93)), ("concrete", (0.84, 0.82, 0.80))
 GRATE, GRATE_LT = hexlook("3A3E42"), hexlook("5C6166")
-GREEN = [hexlook(h) for h in ("6F8A3C", "5E7B35", "86994A")]
+GREEN = [hexlook(h) for h in ("5F7733", "516B2F", "6C8038")]
 
 
 def intake_deck(P):
@@ -48,19 +48,15 @@ def shaft_tall(P):
 
 
 def bed_green(P):
-    """Square tree bed 3 x 3 m level with the paving: low green plants in lumps to 0.3 m, over soil."""
-    ps.box(P.lo, -1.5, 1.5, -1.5, 1.5, 0, 0.03, SOIL)
-    ps.patch(P.lo_only, [(-1.5, -1.5, 0.03), (1.5, -1.5, 0.03), (1.5, 1.5, 0.03), (-1.5, 1.5, 0.03)], 0.03, 0.97, 0.03, 0.97, GREEN[0])
+    """Square tree bed 3 x 3 m a hand above the paving: low green plants in lumps to 0.3 m, over darker ones."""
+    ps.box(P.lo, -1.5, 1.5, -1.5, 1.5, 0, 0.1, GREEN[1])
     rng = random.Random(7)
-    for B, n, sides, wide in ((P.md_only, 3, 4, 1.3), (P.hi, 4, 6, 1.1)):
-        w = 2.9 / n
-        for i in range(n):
-            for j in range(n):
-                x, y = -1.45 + (i + 0.5) * w, -1.45 + (j + 0.5) * w
-                h, r = rng.uniform(0.16, 0.3), wide * w * rng.uniform(0.5, 0.56)
-                ps.cyl(B, x, y, [(r, 0.02), (r * 0.55, h)], rng.choice(GREEN), n=sides)
+    for B, n, sides in ((P.md_only, 10, 5), (P.hi, 22, 6)):
+        for k in range(n):
+            r, h = rng.uniform(0.35, 0.55), rng.uniform(0.18, 0.34)
+            ps.cyl(B, rng.uniform(r - 1.5, 1.5 - r), rng.uniform(r - 1.5, 1.5 - r), [(r, 0.09), (r * 0.5, h)], GREEN[k % 3], n=sides)
     for k in range(5):
-        ps.cyl(P.hi, rng.uniform(-1.1, 1.1), rng.uniform(-1.1, 1.1), [(0.16, 0.2), (0.03, 0.42)], rng.choice(LEAF), n=5)
+        ps.cyl(P.hi, rng.uniform(-1.1, 1.1), rng.uniform(-1.1, 1.1), [(0.16, 0.2), (0.03, 0.42)], LEAF[1], n=5)
 
 
 KINDS = {"intake_deck": intake_deck, "shaft_tall": shaft_tall, "bed_green": bed_green}

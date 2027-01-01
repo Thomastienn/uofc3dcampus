@@ -173,16 +173,6 @@ export const NORTH: Spot[] = [
   { kind: "roof_vent", at: [228.4, -110], dir: 0 },
   { kind: "roof_vent", at: [219.5, -108.7], dir: 0 },
   { kind: "roof_vent", at: [216.2, -107.9], dir: 0 },
-  // Roof of Engineering F
-  { kind: "roof_hatch", at: [-180.5, -164.6], dir: 0 },
-  { kind: "roof_hatch", at: [-176.4, -164.6], dir: 0 },
-  { kind: "roof_hatch", at: [-177.7, -169.1], dir: 0 },
-  { kind: "roof_hatch", at: [-177.7, -166.4], dir: 0 },
-  { kind: "roof_fan", at: [-175.6, -169.1], dir: 0 },
-  { kind: "roof_fan", at: [-173.6, -169.1], dir: 0 },
-  { kind: "roof_fan", at: [-171.6, -169.1], dir: 0 },
-  { kind: "roof_fan", at: [-175.6, -166.4], dir: 0 },
-  { kind: "roof_fan", at: [-173.6, -166.4], dir: 0 },
   // Roof of Mathematical Sciences
   { kind: "roof_fan", at: [124.6, -228.1], dir: 0 },
   { kind: "roof_fan", at: [136.3, -226.6], dir: 0 },
