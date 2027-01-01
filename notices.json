@@ -2,7 +2,7 @@
  "formatVersion": 1,
  "hours": {
   "updated": "Updated December 2026",
-  "fetched": "2026-12-31",
+  "fetched": "2027-01-01",
   "buildings": {
    "AD": [
     {
@@ -521,7 +521,7 @@
    "id": "students",
    "name": "UCalgary Current Students",
    "page": "https://www.ucalgary.ca/current-students",
-   "read": "2026-12-31",
+   "read": "2027-01-01",
    "notices": [
     {
      "title": "Upcoming campus closure",
@@ -542,7 +542,7 @@
    "id": "enrolment",
    "name": "UCalgary Enrolment Services",
    "page": "https://www.ucalgary.ca/registrar/contact-and-support",
-   "read": "2026-12-31",
+   "read": "2027-01-01",
    "notices": [
     {
      "title": "Holiday office closure",
@@ -556,49 +556,49 @@
    "id": "parking",
    "name": "UCalgary Parking Services",
    "page": "https://www.ucalgary.ca/ancillary/parking",
-   "read": "2026-12-31",
+   "read": "2027-01-01",
    "notices": []
   },
   {
    "id": "residence",
    "name": "UCalgary Residence Services",
    "page": "https://www.ucalgary.ca/ancillary/residence",
-   "read": "2026-12-31",
+   "read": "2027-01-01",
    "notices": []
   },
   {
    "id": "food",
    "name": "UCalgary Food Services",
    "page": "https://www.ucalgary.ca/ancillary/food-services",
-   "read": "2026-12-31",
+   "read": "2027-01-01",
    "notices": []
   },
   {
    "id": "facilities",
    "name": "UCalgary Facilities",
    "page": "https://www.ucalgary.ca/facilities",
-   "read": "2026-12-31",
+   "read": "2027-01-01",
    "notices": []
   },
   {
    "id": "security",
    "name": "UCalgary Campus Security",
    "page": "https://www.ucalgary.ca/risk/campus-security",
-   "read": "2026-12-31",
+   "read": "2027-01-01",
    "notices": []
   },
   {
    "id": "wellness",
    "name": "UCalgary Wellness Services",
    "page": "https://www.ucalgary.ca/wellness-services",
-   "read": "2026-12-31",
+   "read": "2027-01-01",
    "notices": []
   },
   {
    "id": "bookstore",
    "name": "UCalgary Bookstore",
    "page": "https://shop.ucalgary.ca/",
-   "read": "2026-12-31",
+   "read": "2027-01-01",
    "notices": [
     {
      "title": "The Bookstore is closed for the Holidays",
@@ -611,13 +611,13 @@
   }
  ],
  "clubs": {
-  "read": "2026-12-31",
+  "read": "2027-01-01",
   "week": "2026-09",
   "page": "https://su.ucalgary.ca/programs-services/students-union-clubs/clubs-week/",
   "clubs": [
    {
     "name": "A Woman A Week",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/awomanaweek",
     "short": "AWAW",
     "about": "A Woman A Week is an organization dedicated to recognizing and supporting impactful women through storytelling, fundraising, and group volunteering. We are a community that believes women's work deserves recognition and celebration!",
@@ -627,7 +627,7 @@
    },
    {
     "name": "Accounting Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/asa",
     "short": "ASA",
     "about": "The Accounting Students' Association (ASA) provides support for Haskayne's Accounting Students and creates opportunities for students to connect with the corporate world. Additionally, ASA provides academic support through midterm and final review pack.",
@@ -638,7 +638,7 @@
    },
    {
     "name": "Advocacy for the Ages",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/university-of-calgary-child-advocacy-club",
     "short": "UCalgaryCAC",
     "about": "The University of Calgary Child Advocacy Club (UCalgaryCAC) is a student-run organization at the University of Calgary that focuses on raising awareness for the Calgary and Area Child Advocacy Centre. The aim of the UCalgaryCAC is to fuel the passion i..",
@@ -648,7 +648,7 @@
    },
    {
     "name": "Aesthete Dance Undergraduate Organization",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/pivotduo",
     "short": "PIVOT",
     "about": "Aesthete Dance Undergraduate Organization (aesthete) provides the opportunity for dance undergraduate students and all other members passionate about dance to connect with each other at the University of Calgary.",
@@ -658,7 +658,7 @@
    },
    {
     "name": "Afghan Cultural Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/acauofc",
     "short": "ACA",
     "about": "The Afghan Cultural Association celebrates Afghan heritage through events and food while raising awareness about the situation in Afghanistan, and creating a welcoming environment for UCalgary students.",
@@ -671,7 +671,7 @@
    },
    {
     "name": "Afghan Students Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/na",
     "short": "UCASA",
     "about": "The Association aims to actively represent the voice and the interests of Afghan students at the University of Calgary. To raise awareness about Afghan issues while promoting academic freedom and student rights.",
@@ -683,7 +683,7 @@
    },
    {
     "name": "African-Caribbean Student Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/acsa",
     "short": "ACSA",
     "about": "The African-Caribbean Student Association aims to celebrate the rich diversity, culture, and history of the regions of Africa and the Caribbean.",
@@ -693,7 +693,7 @@
    },
    {
     "name": "Ahmadiyya Muslim Students Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/amsa",
     "short": "AMSA",
     "about": "We are a theological and religious organization, which is mainly devoted to promote universal religious appreciation, awareness, and tolerance to the campus community. We foster an understanding and appraisal of the worldwide community, Ahmadiyya Movem..",
@@ -703,7 +703,7 @@
    },
    {
     "name": "Ahmadiyya Muslim Women's Student Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/amwsa",
     "short": "AMWSA",
     "about": "The Ahmadiyya Muslim Women’s Student Association (AMWSA) fulfills a unique need on campus by providing a dedicated space for individuals who identify as Ahmadi Muslim women to engage in faith-based dialogue, community-building, and leadership.",
@@ -713,7 +713,7 @@
    },
    {
     "name": "AIESEC Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/aiesec-calgary",
     "short": "AIESEC",
     "about": "With presence in 124 countries and territories and with over 60,000 members, AIESEC is the world’s largest student-run organization. For over 60 years, students involved in AIESEC have gained skills and competencies through challenging leadership exper...",
@@ -725,7 +725,7 @@
    },
    {
     "name": "Alliances in Marketing",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/aim",
     "short": "AIM",
     "about": "AIM is designed to give marketing students (and students interested in marketing) the skills, networking opportunities, and relevant experience they need to be successful, while creating a positive community.",
@@ -736,7 +736,7 @@
    },
    {
     "name": "Alpha Gamma Delta - Delta Nu Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/agd-dn",
     "short": "AGD - DN",
     "about": "Alpha Gamma Delta is an international women’s fraternity that promotes academic excellence, philanthropic giving, ongoing leadership and personal development and above all, a spirit of loving sisterhood. The Delta Nu chapter was founded at the Universi...",
@@ -746,7 +746,7 @@
    },
    {
     "name": "Alpha Omicron Pi",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/aopi",
     "short": "AO(Pi)",
     "about": "Alpha Omicron Pi is an international women's fraternity. Our main pillars are philanthropy and sisterhood. We hold business meetings, philanthropy events, social events and develop a feeling of love and sisterhood within our chapter.",
@@ -756,7 +756,7 @@
    },
    {
     "name": "Alzheimer's Awareness Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/alzheimersawarenessassociation",
     "short": "ALZAA",
     "about": "Alzheimer’s Awareness at U of C is a student-led club focused on raising awareness, supporting those affected by Alzheimer’s, and fundraising for the Alzheimer Society of Calgary through events, campaigns, and campus involvement.",
@@ -766,7 +766,7 @@
    },
    {
     "name": "American Sign Language Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/aslclub",
     "short": "ASL Club",
     "about": "A club that promotes and connects the Deaf and hearing community through American Sign Language (ASL). We create a non-judgemental space for beginner to advanced signers to learn and practise ASL.",
@@ -777,7 +777,7 @@
    },
    {
     "name": "Amnesty International U of C",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/aiuofc",
     "short": "aiuofc",
     "about": "Human rights advocacy and activism club!🕯💛 We are a global movement of more than 10 million people committed to creating a world where human rights are enjoyed by everyone.",
@@ -787,7 +787,7 @@
    },
    {
     "name": "AMPower Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/amp-power",
     "about": "This organization would serve to raise awareness and support for individuals that have undergone a amputation that resulted in a loss in one of their limbs. While the physical limitation these indiviuals face is apparent, other aspects are overlooked.",
     "kinds": [
@@ -796,7 +796,7 @@
    },
    {
     "name": "Anakbayan University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/anakbayanuofc",
     "short": "Anakbayan UofC",
     "about": "Anakbayan University of Calgary is a student organization focused on community-building, political education, and advocacy through discussions, workshops, campaigns, and events centered on Filipino and social justice issues.",
@@ -807,7 +807,7 @@
    },
    {
     "name": "Anime Club, The",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/tac",
     "short": "TAC",
     "about": "Dive into anime culture! Join our club for epic movie nights, karaoke, game nights & special events!",
@@ -817,7 +817,7 @@
    },
    {
     "name": "AR Movement",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/wearearmovement",
     "short": "AR",
     "about": "The Anti-Racism Movement’s main priority is to promote racial equity and acceptance through lived experiences, as well as redefining perspectives within and between cultures, raising awareness and importance of racism within different experiences.",
@@ -827,7 +827,7 @@
    },
    {
     "name": "Arab Student Network",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/na-",
     "short": "ASN",
     "about": "The Arab Student Network (ASN) is a cultural organization focused on uniting the greater Arab community and those interested in Arab cultures, traditions, and languages.",
@@ -837,7 +837,7 @@
    },
    {
     "name": "Arise Fellowship",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/arisefellowship",
     "short": "Arise",
     "about": "Arise Fellowship exists to empower young adults to love the people of Calgary by serving and bringing light to darkness. We encourage young adults to serve the vulnerable Calgary by providing physical essentials and preaching the Gospel.",
@@ -848,7 +848,7 @@
    },
    {
     "name": "Arts for Alzheimer's",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/artsforalzheimers",
     "short": "AFA",
     "about": "Arts for Alzheimer’s is a student-led organization that organizes music performances, interactive art activities, and advocacy outreach programs for seniors affected by Alzheimer’s and dementia-related diseases.",
@@ -858,7 +858,7 @@
    },
    {
     "name": "Association of Korean-Canadian Scientists and Engineers University of Calgary Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/akcse",
     "short": "AKCSE UofC",
     "about": "We provide a network of academic and social support to aid in the professional development of students interested in science and engineering.",
@@ -869,7 +869,7 @@
    },
    {
     "name": "Association of Risk Management and Insurance",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/armi",
     "short": "ARMI",
     "about": "ARMI's mission is to bridge the gap between students and industry professionals in risk management and insurance. We host monthly events to foster connections, supported by a strong alumni network. Our initiatives include classroom presentations, a mento",
@@ -881,7 +881,7 @@
    },
    {
     "name": "Autism Awareness Club University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/aacuc",
     "short": "AACUC",
     "about": "University of Calgary's Autism Awareness Club (AACUC) strives to educate the student body and the general public about Autism Spectrum Disorder (ASD) by means of fundraising and volunteer opportunities.",
@@ -891,7 +891,7 @@
    },
    {
     "name": "Autonomous Underwater Vehicles Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/auvcalgary",
     "short": "AUV Calgary",
     "about": "AUV Calgary is a club that will mobilize students and explore the field of submersible technology by developing autonomous underwater vehicles in order to compete in the international Robosub competitions.",
@@ -902,7 +902,7 @@
    },
    {
     "name": "Azerbaijani Students' Association of UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/comingsoon1",
     "short": "AzSACalgary",
     "about": "AzSA is a student club dedicated to sharing Azerbaijani culture, history, and language. We welcome everyone to join us for cultural events, Nowruz, socials, screenings, and collaborations with other cultural groups.",
@@ -915,7 +915,7 @@
    },
    {
     "name": "Baking for a Cause",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/bakingforacause",
     "short": "BfC",
     "about": "A student-run baking club focused on community involvement, volunteer initiatives, and social baking events in collaboration with community-oriented organizations.",
@@ -926,7 +926,7 @@
    },
    {
     "name": "Bengali Students Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/bss",
     "short": "BSS",
     "about": "The purpose of the Bengali Students Society is to promote unity and togetherness throughout the university and local community. Whether it is international students, first year students, graduates, or even non Bengali students; we hope to unite everyo...",
@@ -936,7 +936,7 @@
    },
    {
     "name": "Best Buddies UofC Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/bestbuddies",
     "short": "Best Buddies",
     "about": "Best Buddies is a non profit organization dedicated to creating opportunities for individuals with and without developmental disabilities to come together to form meaningful connections. As a club we plan activities and events that everyone can partici...",
@@ -948,7 +948,7 @@
    },
    {
     "name": "Beyond the Book Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/beyondthebook",
     "short": "Beyond the Book",
     "about": "Beyond the Book Club is a book club that combines the passion for reading with advocacy and focuses on a wide range of themes; from books written by female, BIPOC, and indigenous authors to different topics being covered such as mental health.",
@@ -959,7 +959,7 @@
    },
    {
     "name": "Beyond The Lab",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/beyondthelabclub",
     "short": "BTL",
     "about": "Beyond the Lab is a student-led club that empowers science and health students to solve real-world healthcare challenges through case competitions, workshops, and industry collaboration—bridging science, innovation, and impact",
@@ -970,7 +970,7 @@
    },
    {
     "name": "Bioinformatics Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/binf",
     "short": "BINF Club",
     "about": "BINF Club provides support for exploration of different topics in bioinformatics. Students from all majors are welcome to join!",
@@ -981,7 +981,7 @@
    },
    {
     "name": "Biology Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/bsa",
     "short": "BSA",
     "about": "The Biology Students' Association is a Students' Union sanctioned Faculty of Science departmental club that provides community engagement opportunities, academic resources, and professional development for students in Biological Sciences related degrees.",
@@ -993,7 +993,7 @@
    },
    {
     "name": "Biomechanics Student Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/biomechanicssa",
     "short": "BMECSA",
     "about": "The biomechanics student association is an academic society for students in the biomechanics major and other interested students, and serves as a means to foster a support system, with the purpose of excelling in the field of biomechanics.",
@@ -1003,7 +1003,7 @@
    },
    {
     "name": "Biomedical Engineering Research and Innovation Team",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/bmerit",
     "short": "BMERIT",
     "about": "BMERIT is a student team driven towards solving real problems in the field of biomedical engineering by working with clinicians and patients. We create devices and innovations that solve these issues and ensure these are purposeful and effective.",
@@ -1014,7 +1014,7 @@
    },
    {
     "name": "Biomedical Engineering Students' Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/bmess",
     "short": "BMESS",
     "about": "The Biomedical Engineering Students' Society is a student-run organization at the University of Calgary for students enrolled in the biomedical engineering undergraduate specialization. Our goal is to provide out of the classroom learning opportunities.",
@@ -1024,7 +1024,7 @@
    },
    {
     "name": "Birthday Wishes",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/birthdaywishes",
     "about": "Birthday Wishes is a student-run organization devoted to providing underprivileged children (ages 4-12) from financially insecure homes with a birthday party.",
     "kinds": [
@@ -1033,7 +1033,7 @@
    },
    {
     "name": "Black Aspiring Medical Professionals",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/bamp",
     "short": "BAMP",
     "about": "Black Aspiring Medical Professionals (BAMP) is a student-led initiative founded to address the systemic underrepresentation of Black individuals in medicine and the healthcare field, through mentorship, academic support, and leadership development.",
@@ -1044,7 +1044,7 @@
    },
    {
     "name": "Black Business Student Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/linkedinbbsaucalagary",
     "short": "BBSA",
     "about": "The Black Business Student Association provides professional and academic assistance to black students at the Haskayne School of Business, as well as opportunities for them to enhance their academic and professional journeys.",
@@ -1056,7 +1056,7 @@
    },
    {
     "name": "Black Future Lawyers Calgary Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/nonexistent",
     "short": "BFL UCalgary",
     "about": "The purpose of the Black Future Lawyers (BFL) UCalgary is ultimately to create a supportive community of Black undergraduate students at the University of Calgary who are interested in the legal field.",
@@ -1067,7 +1067,7 @@
    },
    {
     "name": "Board Game Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/boardgameclub",
     "short": "BGC",
     "about": "A club dedicated to weekly meetups for board games, inviting players of all skill levels!",
@@ -1077,7 +1077,7 @@
    },
    {
     "name": "BodyIQ",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/bodyiq",
     "about": "BodyIQ aims to promote health and physical literacy while fostering an inclusive and supportive environment. Through workshops, interactive events, and resources, we aim to empower individuals to better understand and manage their overall well-being.",
     "kinds": [
@@ -1088,7 +1088,7 @@
    },
    {
     "name": "Booked & Busy",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/bookedandbusy",
     "about": "A student-led book club connecting UCalgary readers through trending fiction, social discussion, and volunteer work with local literacy initiatives, creating an inclusive space that blends reading, community, and meaningful impact.",
     "kinds": [
@@ -1098,7 +1098,7 @@
    },
    {
     "name": "Bouldering Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucboulder",
     "short": "UCBoulder",
     "about": "\"Bouldering is 10% climbing, 90% socializing.\"Our club is entirely about encouraging new climbers and boulderers to give the sport a shot, while giving the wise old climbers a chance to connect and mentor these up and coming legends (and each other). T...",
@@ -1109,7 +1109,7 @@
    },
    {
     "name": "Boys Love and Girls Love Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/blgls",
     "short": "BLGLS",
     "about": "A friendly space for students who enjoy Boys Love, Girls Love, and queer media to meet new people, share interests, and have fun together!",
@@ -1119,7 +1119,7 @@
    },
    {
     "name": "Brazilian Student Association at the University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/brasa-ucalgary",
     "short": "BRASA UCalgary",
     "about": "BRASA at the University of Calgary is one of the chapters of the Brazilian Student Association. Our club focus on spreading the Brazilian culture throughout campus, and promoting academic and professional opportunities to its members.",
@@ -1132,7 +1132,7 @@
    },
    {
     "name": "Breathe Easy",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/bez",
     "short": "BEZ",
     "about": "BREATHE EASY is a UCalgary club committed to promoting holistic health through science, movement, nutrition, and more. We aim to provide members with information, strategies, and tips through our media and events. Follow us on IG @breatheeasyuofc!",
@@ -1143,7 +1143,7 @@
    },
    {
     "name": "BRIDGE UCALGARY",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucalgary_bridge",
     "short": "B.R.I.D.G.E",
     "about": "BRIDGE is a student-led club at UofC that brings together students and perspectives from across cultures and business disciplines. By doing so, BRIDGE equips members with the skills, networks, and confidence to lead and innovate in today’s global world.",
@@ -1154,7 +1154,7 @@
    },
    {
     "name": "Business Introverts Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/businessintrovertsclub",
     "about": "The Business Introverts Club strives to provide networking, career development, and educational opportunities focused towards introverted students to support their business career success.",
     "kinds": [
@@ -1164,7 +1164,7 @@
    },
    {
     "name": "Business Pride Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/bpc",
     "short": "BPC",
     "about": "Business Pride Club (BPC) is a club built on an inclusive foundation to connect LGBTQ+ students and allies with businessmen, women, and other individuals in a social and professional manner.",
@@ -1175,7 +1175,7 @@
    },
    {
     "name": "Calgary Association of Veterinary Students",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cavs",
     "short": "CAVS",
     "about": "The Calgary Association of Veterinary Students (CAVS) advocates for the needs of students in the Doctor of Veterinary Medicine (DVM) program at the University of Calgary in academic, social, and professional regards.",
@@ -1185,7 +1185,7 @@
    },
    {
     "name": "Calgary eSports United",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uclol",
     "short": "CeSU",
     "about": "Calgary eSports United (CeSU) is a video game club dedicated to promoting a connected gaming community within the University of Calgary. We will hold regular casual and competitive events for our members, as well as field collegiate eSports teams!",
@@ -1195,7 +1195,7 @@
    },
    {
     "name": "Calgary Genetic Engineering machine",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/erythro2",
     "short": "cGEM",
     "about": "The Calgary Genetic Engineering Machine (cGEM) introduces students to synthetic biology through workshops, events, and hands-on activities, fostering interdisciplinary learning and preparing students for research, innovation, and future iGEM team",
@@ -1206,7 +1206,7 @@
    },
    {
     "name": "Calgary Indigenous STEAM Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cissa",
     "short": "CISSA",
     "about": "A community of Indigenous STEAM students supporting Indigenous engagement, leadership, and advancement in STEAM through mentorship, professional development, social and cultural events, volunteering, and conference attendance.",
@@ -1217,7 +1217,7 @@
    },
    {
     "name": "Calgary Ismaili Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cisa",
     "short": "CISA",
     "about": "The Calgary Ismaili Student’s Association (CISA) is an organization dedicated to developing the physical, academic, social, and cultural well-being of Post-Secondary institution members. CISA executives are elected leaders, representatives of their con...",
@@ -1227,7 +1227,7 @@
    },
    {
     "name": "Calgary Motorsport Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cma",
     "short": "CMA",
     "about": "The UCMA is a student-led community for car and motorcycle enthusiasts. We provide technical education, financial literacy, and safety advocacy through static events and workshops while supporting local charities.",
@@ -1239,7 +1239,7 @@
    },
    {
     "name": "Campus Concussion Awareness Network",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ccan",
     "short": "CCAN",
     "about": "The Campus Concussion Awareness Network is an organization dedicated to promoting concussion and brain injury awareness, prevention and support within the UCalgary community.",
@@ -1249,7 +1249,7 @@
    },
    {
     "name": "Campus Movement",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/dominionhouse",
     "short": "CM",
     "about": "Campus Movement (CM) is a faith-informed club raising next-generation leaders. We blend spiritual growth in Christ with leadership development, peer mentorship, and community service, while deeply respecting student diversity and well-being",
@@ -1261,7 +1261,7 @@
    },
    {
     "name": "Campus Young Liberals",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/campusyoungliberals",
     "short": "UC Liberals",
     "about": "A student‑run club for UCalgary students interested in the Liberal Party of Canada's values, public policy, and Canadian politics. We promote political literacy, civic engagement, and a welcoming space for discussion and involvement.",
@@ -1272,7 +1272,7 @@
    },
    {
     "name": "Canadian Black Nurses Alliance - University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/canadian-black-nurses-alliance",
     "short": "CBNA - UofC",
     "about": "The Canadian Black Nurses Alliance - University of Calgary (CBNA - UCalgary) acts as a chapter of the national CBNA body. CBNA - UCalgary empowers Black nursing students with tools, support & mentorship to thrive academically, professionally & personally",
@@ -1284,7 +1284,7 @@
    },
    {
     "name": "Canadian Blood Services Lifesavers",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cbs_lifesavers",
     "short": "CBS Lifesavers",
     "about": "The Canadian Blood Services (CBS) Lifesavers is a club dedicated to recruiting and sustaining blood donors who are needed to meet the demands of the health care system.",
@@ -1294,7 +1294,7 @@
    },
    {
     "name": "Canadian Lung Cancer Screening Initiative",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/clcsi",
     "short": "CLCSI",
     "about": "The Canadian Lung Cancer Screening Initiative is a 501(c)(3) non-profit aimed at raising awareness about lung cancer and lung cancer screening. Through education, advocacy, and leadership we aim to to increase awareness and early detection of Lung Cancer",
@@ -1305,7 +1305,7 @@
    },
    {
     "name": "Canadian Organization for Undergraduate Health Research Calgary Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/couhr",
     "short": "COUHR Calgary Chapter",
     "about": "Our goal as a not-for-profit organization is to enable students from under-represented groups throughout Canadian universities with a chance to partake in medical research opportunities. These under-represented groups include but are not limited to: lo.",
@@ -1316,7 +1316,7 @@
    },
    {
     "name": "Capital Research Investment Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucinvest",
     "short": "ucinvest",
     "about": "The Capital Research Investment Society is a student-led organization dedicated to making investing and capital research accessible to students of all background.",
@@ -1327,7 +1327,7 @@
    },
    {
     "name": "Catholic Christian Outreach",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cco",
     "short": "CCO",
     "about": "Catholic Christian Outreach (CCO) is a university student movement dedicated to creating community and evangelization, teaching and sharing the Catholic Faith, and equipping students in becoming leaders as to live out the fullness of the Catholic faith.",
@@ -1337,7 +1337,7 @@
    },
    {
     "name": "Chacmool Archaeology Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/chacmoolarky",
     "short": "Chacmool",
     "about": "Chacmool is an undergraduate club dedicated to the archaeology students at UofC, but anyone with an interest can join! The club acts as a uniting force for students and actively hosts events where members can make connections and learn about archaeology.",
@@ -1349,7 +1349,7 @@
    },
    {
     "name": "Cheese Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cheeseclub",
     "about": "A club where we enjoy tasting different cheeses with events like cheese & game night, themed cheese tastings, and fun cheese trivia!",
     "kinds": [
@@ -1358,7 +1358,7 @@
    },
    {
     "name": "Chemical and Oil & Gas Engineering Students' Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/chemical-and-oil-gas-engineering-students-society",
     "short": "CESS",
     "about": "CESS represents the undergraduate Chemical and Oil & Gas Engineering students in the Schulich School of Engineering at the University of Calgary to the school, community and the engineering profession. CESS aims to enhance their undergraduate experience.",
@@ -1368,7 +1368,7 @@
    },
    {
     "name": "Chemistry Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/csa-uofc",
     "short": "CSA",
     "about": "CHSA supports students interested in chemistry and creates opportunities to explore real-world applications through guest talks, workshops, and socials. Additionally, CHSA offers academic support through study sessions, peer help, and course reviews.",
@@ -1379,7 +1379,7 @@
    },
    {
     "name": "Chemistry Students' Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/csc",
     "short": "CSC",
     "about": "We are the Chemistry Students' Chapter; CSC or Chem club for short. Like other clubs on the UofC campus, we are part of the SU, but we are also part of an organization of chemistry students clubs across the nation and supported by the CIC.",
@@ -1390,7 +1390,7 @@
    },
    {
     "name": "Children's Cottage UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/childrenscottageucalgary",
     "about": "This club is working to support Children's Cottage Society in their pursuit of building strong families by preventing harm and neglect to all children. The goal is to create a safe, fostering, and nurturing familial environment for children to thrive in.",
     "kinds": [
@@ -1399,7 +1399,7 @@
    },
    {
     "name": "Chinese Students' Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/chinese-students-society",
     "short": "CSS",
     "about": "The Chinese Students’ Society (CSS) was established in 1968. We are the first and one of the largest Chinese student clubs at the University of Calgary. CSS is a non-profit club dedicated to promoting the Chinese culture, while at the same",
@@ -1410,7 +1410,7 @@
    },
    {
     "name": "Christian Arab Student Organization",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/caso",
     "short": "CASO",
     "about": "CASO (Christian Arab Student Organization) creates a welcoming space for students who share Arab culture and Christian faith to connect, build community, and support one another through social events, discussions, and cultural engagement.",
@@ -1422,7 +1422,7 @@
    },
    {
     "name": "Christian Students at UofC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/christian-students-at-uofc",
     "short": "CSaUC",
     "about": "We are believers in Christ. Thus, we love the Lord Jesus Christ and endeavour to give Him \"the first place in all things\" (Col. 1:18). Our desire is to cooperate with Him for the accomplishment of God's eternal purpose (Eph. 3:11) by ministeri",
@@ -1432,7 +1432,7 @@
    },
    {
     "name": "City Innovation Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/saplsu",
     "short": "SAPLSU",
     "about": "The City Innovation Student Association (CISA) is SAPL’s undergraduate student group tasked with representing the academic and extracurricular interests of BDCI students.",
@@ -1447,7 +1447,7 @@
    },
    {
     "name": "Clashaholics",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/willbegivenlater",
     "short": "CHOL",
     "about": "Clashaholics is a UCalgary Clash Royale club focused on tournaments, competitive play, community events, and bringing students together through mobile esports, strategy, and social gaming.",
@@ -1457,7 +1457,7 @@
    },
    {
     "name": "Classrooms Without Walls UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/classroomswithoutwallsucalgary",
     "short": "CWW UCalgary",
     "about": "The organization aims to support the international organization Classrooms Without Walls to educate students with limited learning resources. We will focus on introducing a new perspective to students with limited access to education worldwide.",
@@ -1469,7 +1469,7 @@
    },
    {
     "name": "Cleats 4 Kids Foundation",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cleats4kids",
     "short": "C4K U of C",
     "about": "An organization dedicated to fostering opportunities for children in need through sports. Giving youth the chance to engage in the sports they are passionate about and facilitating the acquisition of invaluable skills and experiences.",
@@ -1482,7 +1482,7 @@
    },
    {
     "name": "Code the Change YYC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ctcyyc",
     "short": "CTC YYC",
     "about": "Code the Change YYC (CTC YYC) will provide students interested in Computer Science and programming with opportunities to volunteer on non-profit organizations’ software projects. This is a great way to learn programming and volunteer at the same time.",
@@ -1494,7 +1494,7 @@
    },
    {
     "name": "Colorstack UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/colorstack_ucalgary",
     "about": "ColorStack UCalgary is a student-led organization, creating community and opportunity for Black, Latinx, and Indigenous students in computing at the University of Calgary through mentorship, academic support, and career development.",
     "kinds": [
@@ -1503,7 +1503,7 @@
    },
    {
     "name": "Commerce Undergraduate Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/commerce-undergraduate-society",
     "short": "CUS",
     "about": "The Commerce Undergraduate Society is the umbrella group for all the student organizations at the Haskayne School of Business.",
@@ -1515,7 +1515,7 @@
    },
    {
     "name": "Community of Collaboration, Outreach, and Advocacy for ADHDers",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cocoaa",
     "short": "COCOAA",
     "about": "COCOAA aims to provide a welcoming environment for ADHDers to share individual experiences and advocate for ADHD awareness. We aim to communicate recent ADHD research and student-based mentorship for current or incoming U of C undergraduates.",
@@ -1526,7 +1526,7 @@
    },
    {
     "name": "Community Rehabilitation and Disability Studies Student Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/crdssa",
     "short": "CRDS-SA",
     "about": "Our mission is to work in partnership with students and faculty to continually implement positive change in the CRDS program and create a fulfilling student experience!",
@@ -1536,7 +1536,7 @@
    },
    {
     "name": "Competitive Programming Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/problem-solving-club",
     "short": "CPC",
     "about": "The CPC recruits and trains students to represent the University of Calgary at the ACM International Collegiate Programming Contest. It also organizes programming contest events at the University of Calgary and provides students with an outlet and oppo...",
@@ -1546,7 +1546,7 @@
    },
    {
     "name": "Competitive Programming Club, UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cpc",
     "short": "CPC",
     "about": "The Competitive Programming Club is a group of students, faculty, and alumni that recruits and trains students to represent the University of Calgary at the ACM International Collegiate Programming Contest.",
@@ -1557,7 +1557,7 @@
    },
    {
     "name": "Crafting for Charity",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/craftingforcharity",
     "short": "CFC",
     "about": "Student-run club at the University of Calgary that hosts fun crafting activities and donates the products to local charities!",
@@ -1568,7 +1568,7 @@
    },
    {
     "name": "CRESS on campus",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cresscentre",
     "about": "CRESS on campus is an interdisciplinary student hub focused on knowledge translation, where members build essential skills while creating meaningful community impact. It aims to reduce barriers when trying to engage beyond academic disciplines.",
     "kinds": [
@@ -1578,7 +1578,7 @@
    },
    {
     "name": "Crochet for Kids",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/crochetforkidsucalgary",
     "short": "CFK",
     "about": "The aim of the Crochet for Kids Club will be to provide a safe and supportive environment for those who enjoy crochet and knit crafts to come together to make items that can be donated to children in need.",
@@ -1589,7 +1589,7 @@
    },
    {
     "name": "Data Science and Machine Learning Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/dsmlc",
     "short": "DSMLC",
     "about": "The DSMLC aims to provide learning opportunities for students who are interested in incorporating Data Science into their skill sets. We aim to provide students with opportunities through workshops, industry nights, and competitions.",
@@ -1600,7 +1600,7 @@
    },
    {
     "name": "Debate Society, UofC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/debate-society-uofc",
     "short": "UCDS",
     "about": "The University of Calgary Debate Society provides students with the opportunity to learn, practice, and compete at debate. Whether you’re interested in getting better at public speaking, improving critical thinking skills, or joining a community.",
@@ -1611,7 +1611,7 @@
    },
    {
     "name": "Decreasing Disparities in Diagnosis",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/disparitiesindiagnosis",
     "short": "DDD",
     "about": "Our goal is to drive the adoption of diagnostic quality improvement by raising awareness on how the visible factors of age, sex and race influence the risk of diagnostic errors.",
@@ -1622,7 +1622,7 @@
    },
    {
     "name": "Dental Arts Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/dentalartssociety",
     "short": "DAS",
     "about": "The Dental Arts Society aims to explore and share our love for dentistry through creativity. Join us to be part of a fun and welcoming community where students can connect, learn, and grow together in their journey toward a future in dentistry!",
@@ -1633,7 +1633,7 @@
    },
    {
     "name": "Dungeons & Dragons Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/dungeons-dragons-club",
     "short": "DnD",
     "about": "The University of Calgary's Dungeons & Dragons club's main goal is to play and share tabletop games, focusing but not limited to Dungeons & Dragons. Find us on on Instagram as uofc_dnd or on Discord to stay updated!",
@@ -1643,7 +1643,7 @@
    },
    {
     "name": "Early Care Pathways",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/earlycarepathways",
     "short": "ECP",
     "about": "Early Care Pathways delivers hands-on workshops in hygiene, nutrition, and wellness to expand access to preventive health education for children, while offering meaningful community engagement opportunities for University of Calgary students.",
@@ -1654,7 +1654,7 @@
    },
    {
     "name": "Eastern Orthodox Christians",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/eoc",
     "short": "EOC",
     "about": "Eastern Orthodox Christians (EOC) is a Students’ Union club at the University of Calgary dedicated to fostering community, fellowship, and spiritual support for students interested in Eastern Orthodox Christianity.",
@@ -1664,7 +1664,7 @@
    },
    {
     "name": "Eating Disorder Awareness University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/edauc",
     "short": "EDAUC",
     "about": "EDAUC (Eating Disorder Awareness UCalgary) is a student-led group supporting students, staff, and faculty with tools, resources, and awareness to address eating disorders, challenge diet culture, and promote healthy, stigma-free living.",
@@ -1674,7 +1674,7 @@
    },
    {
     "name": "Education Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/education-students-association",
     "short": "ESA",
     "about": "The Education Students' Association is the representative body for the students in the Werklund School of Education at the University of Calgary and future aspiring educators.",
@@ -1684,7 +1684,7 @@
    },
    {
     "name": "Egyptian Student Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/comingsoon",
     "short": "ESA",
     "about": "The ESA aims to create an enjoyable community for all students at the University of Calgary, connecting them to the Egyptian culture and tradition on various levels. This also aims to help students who are currently studying abroad to feel more at home.",
@@ -1694,7 +1694,7 @@
    },
    {
     "name": "Enactus University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/enactus-ucalgary",
     "short": "Enactus UCalgar",
     "about": "Enactus UCalgary is part of a global network of student-run chapters that focus on using business principles to create a positive social change in the community.",
@@ -1707,7 +1707,7 @@
    },
    {
     "name": "Energy and Environment Engineering Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/eeesa",
     "short": "EEESA",
     "about": "The Energy and Environment Engineering Students' Association is an organization which represents students in the Energy and Environment Engineering program at the Schulich School of Engineering. The Club also hosts academic, industry, and social events.",
@@ -1718,7 +1718,7 @@
    },
    {
     "name": "Engineers Without Borders",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/engineers-without-borders",
     "short": "EWB",
     "about": "Dedicated to alleviating poverty around the globe through advocacy, leadership, and focusing on root causes. EWB UCalgary also has a robust local portfolio including promoting research, petitioning government, and engaging youth on sustainability issues.",
@@ -1729,7 +1729,7 @@
    },
    {
     "name": "Environmental Science Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/environmental-science-students-association",
     "short": "ESSA",
     "about": "We are a student/member powered and directed group. We provide academic services and social events to current and prospective students of the U of C ENSC program.",
@@ -1740,7 +1740,7 @@
    },
    {
     "name": "Equalities in All Qualities of Life",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/eqol",
     "short": "E-Q.O.L.",
     "about": "E-Q.O.L. is an interdisciplinary club that improves seniors’ quality of life through accessible design, student-led research, and awareness initiatives. We engineer adaptive games and develop resources that promote equity and longevity for older adults.",
@@ -1752,7 +1752,7 @@
    },
    {
     "name": "Ethiopian and Eritrean Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ethiopian-and-eritrean-students-association",
     "short": "EESA",
     "about": "This is a student-led cultural organization at the University of Calgary that promotes and shares Ethiopian and Eritrean culture, as well as connects Ethiopian and Eritrean students at the University. We have a mentorship program for incoming students ...",
@@ -1764,7 +1764,7 @@
    },
    {
     "name": "Faculty of Arts Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/faculty-of-arts-students-association",
     "short": "FASA",
     "about": "The Faculty of Arts Students' Association builds community, identity and works to increase campus engagement for all students in the Faculty of Arts at the University of Calgary, by hosting events, workshops and activities throughout the academic year.",
@@ -1776,7 +1776,7 @@
    },
    {
     "name": "Filipino Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/filipino-students-association",
     "short": "FSA (UCFSA)",
     "about": "The University of Calgary Filipino Students’ Association (UCFSA) is a club sanctioned by the Student’s Union in 1992. Its goal is to provide its members, as well as the community, with a taste of Filipino culture.",
@@ -1786,7 +1786,7 @@
    },
    {
     "name": "Fish and Wildlife Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/fwc",
     "short": "FWC",
     "about": "The Fish and Wildlife Club is looking to offer students hands-on, in-the-field experiences to help build skills in environmental conservation and research.",
@@ -1799,7 +1799,7 @@
    },
    {
     "name": "FitForward",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/fitforward",
     "short": "FF",
     "about": "Through research-informed workshops and guided, hands-on practice, we train participants to make sports and fitness more accessible to people with adaptive needs, across diverse demographics.",
@@ -1810,7 +1810,7 @@
    },
    {
     "name": "Formula 1 Fan Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/f1fc",
     "short": "F1FC",
     "about": "The goal of Formula 1 Fan Club is to create a sense of community for Formula 1 fans at UCalgary. We help bring fans together to share the excitement and thrill of Formula 1 races.",
@@ -1821,7 +1821,7 @@
    },
    {
     "name": "Foster Futures",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/fosterfutures",
     "short": "FF",
     "about": "Foster Futures is a University of Calgary student club supporting foster and Indigenous youth through mentorship, advocacy, fundraising, care packages, community partnerships to create equitable opportunities, meaningful connections, and lasting impacts.",
@@ -1831,7 +1831,7 @@
    },
    {
     "name": "Fostering Change",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/fosteringchange",
     "about": "Our club raises money for youth living in poverty in Northern Ghana. All funds raised by our club are sent to Create Change, a non-profit organization that provides youth in Ghana with an education while promoting capacity building within the community.",
     "kinds": [
@@ -1841,7 +1841,7 @@
    },
    {
     "name": "Free Kicks Project",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/freekicksproject",
     "short": "FKP",
     "about": "The Free Kicks Project is dedicated to promoting early sport and physical literacy for youth in Canada. We do this by providing youth opportunities to try new sports at no financial cost, in addition to partnering/fundraising with external organizations.",
@@ -1852,7 +1852,7 @@
    },
    {
     "name": "Friends of Doctors without Borders",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/doctorswithoutborders",
     "short": "Doctors without Borders",
     "about": "We support the lifesaving work of Doctors Without Borders/Médecins Sans Frontières (MSF). Our Main Goals are to raise awareness of MSF and global health crises, fundraise for MSF , and encourage students to consider work with MSF to gain experience.",
@@ -1862,7 +1862,7 @@
    },
    {
     "name": "Fuse Collective",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/fuse-collective",
     "short": "Fuse",
     "about": "Founded in 2006, Fuse Collective is a multi-displinary student organization that strives to design and shape the future of sustainability. Our belief is that a sustainable future will be the outcome of collaborative efforts at the intersection of energ...",
@@ -1873,7 +1873,7 @@
    },
    {
     "name": "Future Muslims in Healthcare Student Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/fmhsa",
     "short": "FMHSA",
     "about": "FMHSA provides muslim students at UCalgary interested in pursuing a healthcare career an opportunity to explore valuable mentorship, volunteering, and community-building events. We invite students from every background to be a part of this club!",
@@ -1885,7 +1885,7 @@
    },
    {
     "name": "Game Design Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/game-design-club",
     "short": "GDC",
     "about": "Game Design Club is dedicated to the creation of video games. We combine the resources of artists, programmers and musicians to foster community, create contacts and friends, and build portfolios all at the same time.",
@@ -1896,7 +1896,7 @@
    },
    {
     "name": "Genetics and Genomics",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/geneticsandgenomics",
     "short": "G&G",
     "about": "Genetics and Genomics club strives to allow students to learn and explore topics related to genetics and genomics. As well, to connect students who have similar goals and interests.",
@@ -1907,7 +1907,7 @@
    },
    {
     "name": "Geomatics Engineering Students' Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/geomatics-engineering-students-society",
     "short": "GESS",
     "about": "The Geomatics Engineering Students’ Society (GESS) strives to promote the Geomatics Engineering department, foster ongoing connections with industry, and enrich the social and academic experience of undergraduate students within the department.",
@@ -1920,7 +1920,7 @@
    },
    {
     "name": "Ghanaian Students Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ghanaianstudentsassociation",
     "short": "GHSA",
     "about": "The Ghanaian Student Association is a club that provides representation, unity, and support for Ghanaian students and the broader campus community through community-engaged events that promote connection, cultural exchange, and inclusion.",
@@ -1930,7 +1930,7 @@
    },
    {
     "name": "Girl Up UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/girlupucalgary",
     "about": "Girl Up UCalgary empowers young leaders to advocate for gender equality in education through local workshops and global advocacy. We address social, health, political, and environmental barriers affecting girls’ access to education worldwide.",
     "kinds": [
@@ -1940,7 +1940,7 @@
    },
    {
     "name": "Go Baby Go",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/gbg",
     "short": "GBG",
     "about": "The UCalgary chapter of Go Baby Go is a large team of students which repairs and adapts electric ride-on toy cars for toddlers with restricted mobility, along with designing and building an innovative power mobility device.",
@@ -1950,7 +1950,7 @@
    },
    {
     "name": "Golden Z Club of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/goldenzclubcalgary",
     "short": "Golden Z",
     "about": "Our mission is to empower women through service and advocacy in a world where women's rights are recognized as human rights.",
@@ -1960,7 +1960,7 @@
    },
    {
     "name": "GoodLinks",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/linkages-university-of-calgary-chapter",
     "short": "LINKages - UofC",
     "about": "GoodLinks offers UofC students intergenerational opportunities that bridge the gap between youth and elderly demographics who are typically segregated within society. The club aims to break down stereotypes and foster connections between these groups.",
@@ -1970,7 +1970,7 @@
    },
    {
     "name": "Grief Gang Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/griefgangclub",
     "short": "GGC",
     "about": "GGC is an organization that normalizes talking about grief. It aims at providing a safe space for UCalgary students of all faiths to come together and learn from each other by sharing their grief journey in a non-judgmental way.",
@@ -1981,7 +1981,7 @@
    },
    {
     "name": "Guitar and Harmony Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/guitarandharmonysociety",
     "short": "GHS",
     "about": "The Guitar & Harmony Society is a community for anyone who loves guitar, music, and connection. Whether you're a complete beginner or an experienced player, our club aims to create an environment where guitarists can socialize, learn, jam, and perform.",
@@ -1992,7 +1992,7 @@
    },
    {
     "name": "Gujarati Student's Network",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/gujaratistudentnetwork",
     "short": "GSN",
     "about": "Gujarati Student Network (GSN) builds community at UCalgary through Gujarati culture, events like Garba, and inclusive spaces for students to connect, celebrate traditions, and learn together.",
@@ -2003,7 +2003,7 @@
    },
    {
     "name": "Habitat For Humanity UCalgary Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/habitatsouthernab",
     "short": "HFH UCalgary",
     "about": "Habitat for Humanity UCalgary is a student-led organization at the University of Calgary dedicated to addressing affordable housing issues in the local community. Partnering with Habitat for Humanity, our mission is to mobilize student volunteers to help",
@@ -2013,7 +2013,7 @@
    },
    {
     "name": "Half Asian Persons' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/hapa",
     "short": "HAPA",
     "about": "HAPA exists to unite mixed Asian students navigating the nuances of dual heritage. Through shared stories, cultural dialogues, and shared spaces, we bridge identities not to simplify, but to deepen understanding of mixed heritage.",
@@ -2024,7 +2024,7 @@
    },
    {
     "name": "Harvest Hearts",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/harvesthearts",
     "short": "HH",
     "about": "Harvest Hearts Calgary is dedicated to nourishing low-income families in our community by growing and donating fresh, locally grown produce from our community gardens. We believe that access to nutritious food is a fundamental right, not a privilege.",
@@ -2034,7 +2034,7 @@
    },
    {
     "name": "Haskayne Finance Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/haskayne-finance-club",
     "short": "HFC",
     "about": "Founded in 1989 the Haskayne Finance Club (HFC) is committed to providing unmatched finance focused opportunities to propel members to success in future endeavours and careers.",
@@ -2045,7 +2045,7 @@
    },
    {
     "name": "Haskayne Technology Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/htcuofc",
     "short": "HTC",
     "about": "The Haskayne Technology Club empowers students at the crossroads of technology and business by expanding their industry knowledge, networks, and skill sets, ultimately preparing them for successful careers in business-tech roles.",
@@ -2056,7 +2056,7 @@
    },
    {
     "name": "HAY! Global Partnership for Youth Health",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/hay",
     "short": "HAY!",
     "about": "HAY! connects students in Uganda and Calgary who are focused on youth health and building global partnerships. Join this student-led partnership if you’re passionate about building a healthier world for youth through sustainable initiatives!",
@@ -2067,7 +2067,7 @@
    },
    {
     "name": "Health Analytics Collective",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/healthanalyticscollective",
     "short": "HAC",
     "about": "Health Analytics Collective helps UCalgary students explore how data science, statistics, and health disciplines intersect and can be applied to healthcare challenges through workshops, case competitions, projects, and speaker events.",
@@ -2078,7 +2078,7 @@
    },
    {
     "name": "Health Sciences Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/health-sciences-students-association",
     "short": "HSSA",
     "about": "The Health Sciences Students' Association (HSSA) is a club intended to enhance the social, academic, and professional realms of the Bachelor of Health Sciences student experience.",
@@ -2088,7 +2088,7 @@
    },
    {
     "name": "Heart 4 Heart UofC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/heart4heartuofc",
     "short": "H4H",
     "about": "We are the University of Calgary chapter of Heart 4 Heart, a non-profit that educates students about the most common birth defect: congenital heart disease (CHD), and raises money to fund surgeries for children with CHD in developing countries.",
@@ -2098,7 +2098,7 @@
    },
    {
     "name": "Heart and Stroke UofC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/hsfuofc",
     "short": "HSF UofC",
     "about": "Heart & Stroke UofC is a student-led club at the University of Calgary focused on cardiovascular and stroke awareness. We host workshops and fundraisers to support brain health. Join us to network with professionals and lead local outreach projects.",
@@ -2110,7 +2110,7 @@
    },
    {
     "name": "HeartWise UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/heartwise-ucalgary",
     "short": "HWUC",
     "about": "HeartWise UCalgary is a student-led club promoting cardiovascular health awareness through education, prevention, campus outreach, peer learning, fundraising, volunteering, and community engagement to support healthier students and communities.",
@@ -2120,7 +2120,7 @@
    },
    {
     "name": "Hemoglobal University of Calgary Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/hemoglobal",
     "short": "University of Calgary Hemoglobal",
     "about": "Hemoglobal®, is a Canadian charity which focuses on enhancing medical care for children with fatal blood diseases in emerging Asian nations. The University of Calgary chapter engages students to aid Hemoglobal® through advocacy, fundraising and more.",
@@ -2130,7 +2130,7 @@
    },
    {
     "name": "Henna Hope Fundraisers",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/notavailable",
     "short": "HHF",
     "about": "The mission of Henna Hope Fundraisers is to support charitable organizations by providing henna services. This will be accomplished by raising funds through henna art application events.",
@@ -2141,7 +2141,7 @@
    },
    {
     "name": "Her Health Empowers",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/herhealthempowers",
     "short": "HHER",
     "about": "Her Health Empowers (HHER) uses art, advocacy, and education to destigmatize women’s health issues and support student wellness through creative events, fundraisers, workshops, and community outreach.",
@@ -2152,7 +2152,7 @@
    },
    {
     "name": "Hillel",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/hillel",
     "about": "Our Mission: Enriching the lives of Jewish students so that they may enrich the Jewish people and the world. Our Vision: We envision a world where every student is inspired to make an enduring commitment to Jewish life, learning and Israel.",
     "kinds": [
@@ -2163,7 +2163,7 @@
    },
    {
     "name": "Hindu Student Council UofC Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/hindustudentcouncil",
     "short": "HSC",
     "about": "The Hindu Student Council is 501(c)3 non-profit that aims to provide a supportive and cultural community for Hindu students, nurturing their sense of belonging and heritage connection through empowerment, leadership, and service.",
@@ -2173,7 +2173,7 @@
    },
    {
     "name": "History Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/history-students-association",
     "short": "HSA",
     "about": "The club on campus for all things historical. If you enjoy talking about history, whether you're a major or not, this is the club for you. We host social events like pub nights, movie nights, and trivia nights.",
@@ -2184,7 +2184,7 @@
    },
    {
     "name": "Home Food Community Kitchen",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/homefood",
     "short": "Home Food",
     "about": "Home Food is a community initiative that hosts cooking sessions on meals from diverse cultures, and we aim to celebrate the role food plays in promoting our community's multiculturalism and targeting the issue of food insecurity.",
@@ -2197,7 +2197,7 @@
    },
    {
     "name": "Hong Kong Students’ Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/hksaucalgary",
     "short": "HKSA",
     "about": "Connects University of Calgary students who share an interest in Hong Kong culture, fostering a welcoming and inclusive environment to meet new people, stay connected to our roots, and build connections!",
@@ -2207,7 +2207,7 @@
    },
    {
     "name": "Human Resources Students Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/hrsa",
     "short": "HRSA",
     "about": "The Human Resources Students Association aims to provide aspiring professionals the opportunity to learn how to succeed in the Human Resources field, and connect undergraduate students with resources to educate them on current and future career success.",
@@ -2217,7 +2217,7 @@
    },
    {
     "name": "Humanity First",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/humanityfirst",
     "short": "HF UCalgary",
     "about": "Humanity First UCalgary is a student-led humanitarian club affiliated with Humanity First Canada that organizes volunteer initiatives, fundraisers, and community service projects to support vulnerable populations locally and globally.",
@@ -2227,7 +2227,7 @@
    },
    {
     "name": "Humility Kindness and Love",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/hkl",
     "short": "HKL",
     "about": "HKL (Humility, Kindness, Love) is a student-led club focused on personal growth, reflection, and community impact. Through events, journaling, and outreach, it helps students build character, spread positivity, and live with purpose.",
@@ -2238,7 +2238,7 @@
    },
    {
     "name": "ImmunoReach",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/immunoreach",
     "short": "IR",
     "about": "Student-led initiative translating immunology into community action. We build health resources, run outreach, and develop care kits to improve disease prevention across Calgary.",
@@ -2250,7 +2250,7 @@
    },
    {
     "name": "Improv Club, UofC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/improv-club-uofc",
     "short": "UCIC",
     "about": "We are the UofC’s improvised theatre and improv comedy club. Our club is available, for free, to UofC students of any faculty and major. We host meetings twice week, where we offer free improv theatre coaching, and a supportive on-campus community.",
@@ -2260,7 +2260,7 @@
    },
    {
     "name": "Inter-varsity Christian Fellowship",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/inter-varsity-christian-fellowship",
     "short": "IVCF",
     "about": "Welcome to Inter-Varsity Christian Fellowship (IVCF) at the University of Calgary! There are a number of ways you can connect and stay connected with us throughout the year, so please come back often to see what we're up to and what we have planned.We ...",
@@ -2270,7 +2270,7 @@
    },
    {
     "name": "International Medical Aid® University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/imauofc",
     "short": "IMA® UofC",
     "about": "IMA® UofC serves to promote global healthcare initiatives via the raising of funds and awareness for an overburdened hospital in Mombasa, Kenya, as well as to provide personalized support to students looking to travel abroad with IMA® from IMA® alumni.",
@@ -2281,7 +2281,7 @@
    },
    {
     "name": "International Relations Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/international-relations-club",
     "short": "IRC",
     "about": "The IRSA is committed to aiding in developing a strong International Relations community and identity on campus. We strive to provide academic, social, and volunteer events, related to the field of International Relations and all things political.",
@@ -2292,7 +2292,7 @@
    },
    {
     "name": "Invisible Disability Education and Advocacy Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ideaa",
     "short": "IDEAA",
     "about": "IDEAA seeks to fundraise and raise awareness for invisible disabilities. Club members will have the opportunity to participate in disability information sessions and fundraising activities as well as social events.",
@@ -2303,7 +2303,7 @@
    },
    {
     "name": "Islamic Relief Canada at UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/islamicreliefucalgary",
     "short": "Islamic Relief UCalgary",
     "about": "Islamic Relief UCalgary is a student-run, volunteer-driven organization that aims to raise awareness in Calgary and advocate for the well-being of orphans worldwide by supporting their education, health care, food, shelter, and other necessities.",
@@ -2313,7 +2313,7 @@
    },
    {
     "name": "Jack.org UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/jackdotorgucalgary",
     "about": "Jack.org UCalgary is working to support the national organization, Jack.org in its mission to revolutionize mental health.",
     "kinds": [
@@ -2322,7 +2322,7 @@
    },
    {
     "name": "Jade Tile Mahjong 玉牌麻将社",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/jadetilemahjong",
     "short": "JTM",
     "about": "Jade Tile Mahjong (JTM) is a welcoming student community that is dedicated to the game of mahjong. At social play nights, workshops, and events, we create an inclusive space for students of all skill levels to exchange and learn.",
@@ -2332,7 +2332,7 @@
    },
    {
     "name": "Jafari Ethics Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/wwwinstagramcomjescalgary",
     "short": "JES",
     "about": "JES provides a welcoming space for Shia students (and others) at UofC to explore and practice Islamic teachings inspired by the Ahlulbayt, Sunnah, and Quran. Fostering community, learning, and connection for Shia students and all who are interested.",
@@ -2342,7 +2342,7 @@
    },
    {
     "name": "Japanese Culture Collective",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/jcc",
     "short": "JCC",
     "about": "The Japanese Culture Collective (JCC) is a student-run club at the University of Calgary. Our goal is to connect students that share an interest in Japanese culture, including literature and language.",
@@ -2353,7 +2353,7 @@
    },
    {
     "name": "Japanese Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/jsa_nihonkai",
     "short": "Nihonkai",
     "about": "Your Japanese Home in Calgary! A student community built around Japanese-speaking connections. Through career resources, campus life support, and social events, we create a space where students can feel at home, even miles away from Japan.",
@@ -2364,7 +2364,7 @@
    },
    {
     "name": "Jewelry Making Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/jmc",
     "short": "JMC",
     "about": "The JMC welcomes everyone who loves jewelry! We have crafting events for creating all kinds of jewelry: from simple friendship bracelets to elaborate handmade jewelry. We aim to create a community for all students interested in creating jewelry.",
@@ -2374,7 +2374,7 @@
    },
    {
     "name": "Journal of Undergraduate Research in Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/jurc",
     "short": "JURC",
     "about": "The Journal of Undergraduate Research at Calgary (JURC) is a student-led, peer-reviewed journal that publishes original research by University of Calgary undergraduates across all disciplines, giving students a formal venue for their scholarly work",
@@ -2385,7 +2385,7 @@
    },
    {
     "name": "Justice For All",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/justiceforall",
     "short": "JFA",
     "about": "Justice For All (JFA) UCalgary is a student-run club focused on raising awareness of global justice and humanitarian issues through dialogue, events, and community engagement.",
@@ -2396,7 +2396,7 @@
    },
    {
     "name": "K-pop Learn it Together",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/k-pop-learn-it-together",
     "short": "K-LiT",
     "about": "K-pop Learn it Together (K-LiT) is a dance club in the University of Calgary that aims to foster a sense of community and acts as a means for students to cultivate friendships with others who share similar interests. There will be no experience require...",
@@ -2406,7 +2406,7 @@
    },
    {
     "name": "Kappa Sigma Fraternity",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/kappa-sigma-fraternity",
     "short": "Kappa Sigma",
     "about": "Become a Man! Join the oldest and most preferred college fraternity in the world. From its traditional Renaissance founding to it reincarnation in the 19th century, Kappa Sigma helps to promote practical life skills that will propel young men to succeed.",
@@ -2416,7 +2416,7 @@
    },
    {
     "name": "Kinesiology Outreach for Resilient Employment",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/kore_posture",
     "short": "KORE",
     "about": "Bring kinesiology and preventive health knowledge to the people who need it most but receive it least: tradespeople, manual laborers, farmers, and other physically demanding workforces. Providing preventative care through education before chronic injury.",
@@ -2428,7 +2428,7 @@
    },
    {
     "name": "Kinesiology Students' Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/kinesiology-student-society",
     "short": "KSS",
     "about": "We are the Society of Kinesiology undergraduate students at the University of Calgary, passionately committed to enhancing your university experience. Our dynamic events blend academics and social life. We also offer a peer tutoring program for members.",
@@ -2440,7 +2440,7 @@
    },
    {
     "name": "Kiwanis International, University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/kiwanis-international-university-of-calgary",
     "short": "KIUC",
     "about": "Kiwanis International, University of Calgary (KIUC) is a service-based club dedicated to Service, Leadership, and Fellowship. CKI is dedicated to improving lives of children one community it a time. KIUC also contributes funding to the Water....",
@@ -2450,7 +2450,7 @@
    },
    {
     "name": "Korean Campus Ministry",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/kcm",
     "short": "KCM",
     "about": "Korean Campus Ministry (KCM) is a place where Korean-Canadian post-secondary students throughout Calgary can come together to share their passion and commitment towards Christ and encourage each other to build the Kingdom of God within their daily lives.",
@@ -2460,7 +2460,7 @@
    },
    {
     "name": "Korean Students Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/koreanstudentsassociation",
     "short": "KSA",
     "about": "The Korean Students Association welcomes all University of Calgary students to bring together the Korean community by promoting Korean culture, traditions, and language.",
@@ -2470,7 +2470,7 @@
    },
    {
     "name": "Kula Ring",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/kula-ring",
     "about": "The Kula Ring is a social undergraduate club for Social-Cultural and Biological Anthropology. We connect students and faculty through engaging events such as fundraisers, student support events, and more! Our club room is ES 830, come check us out!",
     "kinds": [
@@ -2482,7 +2482,7 @@
    },
    {
     "name": "Latin America Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/lasa",
     "short": "LASA",
     "about": "The Latin American Students' Association (LASA) promotes unity among students of different backgrounds and fosters the integration of the Latin American community. Follow us on Insta: lasaucalgary to stay updated!",
@@ -2492,7 +2492,7 @@
    },
    {
     "name": "Latin American Sisterhood",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/latinamericansisterhood",
     "short": "LAS",
     "about": "A welcoming and supportive group of Latin American women that fosters connection and encourages building friendships given our shared language, culture, and experiences to navigate challenges of university life in Canada.",
@@ -2502,7 +2502,7 @@
    },
    {
     "name": "Learning Beyond Borders",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/learning-beyond-borders",
     "short": "LBB",
     "about": "The LBB student group strives to establish a flow of knowledge and resources between the University of Calgary and the Ugandan primary and secondary schools, the basis of our cause, by spreading awareness about inequalities and organizing fundraisers.",
@@ -2512,7 +2512,7 @@
    },
    {
     "name": "Legal Bridge",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/legalbridge",
     "about": "Legal Bridge aims to connect students in all degrees who wish to pursue a career in law with a new community. It provides engaging actives such as networking nights, law school admissions panelists, legal case competitions, LSAT prep sessions and more.",
     "kinds": [
@@ -2522,7 +2522,7 @@
    },
    {
     "name": "Lifeline Volunteering Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/lifelinevolunteeringassociation",
     "short": "LVA",
     "about": "LVA provides undergrads with volunteer opportunities in the healthcare and community space via internal and external events. Members gain unique experience through club-led fundraisers and initiatives, community outreach, workshops, and much more!",
@@ -2532,7 +2532,7 @@
    },
    {
     "name": "Lift Locally, Lead Globally",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/notapplicable",
     "short": "LIFT (Local Inititative For Transformation)",
     "about": "The club aims to create a positive change through local and global service, uniting people to support others and inspire a culture of giving.",
@@ -2543,7 +2543,7 @@
    },
    {
     "name": "LoveWorld Campus Ministry",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/lwcm",
     "short": "LWCM",
     "about": "The LW Campus Ministry is a unique club established on campuses of tertiary institutions around the world; to influence generations of students who would be ready to change the world; We are shaping the future today with the Gospel of our Lord Jesus!",
@@ -2553,7 +2553,7 @@
    },
    {
     "name": "Malayalee Students' Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/malayaleeculturalassociation",
     "short": "MSS",
     "about": "To allow University of Calgary students to celebrate and participate in traditional festivities/holidays of Kerala, especially in instances where they do not have other means to.",
@@ -2565,7 +2565,7 @@
    },
    {
     "name": "Malaysian Singaporean Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/mssa",
     "short": "MSSA",
     "about": "Hello! We are the Malaysian Singaporean Students Association. We aim to connect International students from Malaysia and Singapore or anyone who shares the same heritage. We also want to share our culture to those who are curious! So, makan when?",
@@ -2575,7 +2575,7 @@
    },
    {
     "name": "Man+Kind",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/man-up-for-mental-health",
     "short": "Man-Up",
     "about": "We are a diverse group of students representing many different faculties, countries, and backgrounds. One thing we all have in common is a passion for improving mental health.",
@@ -2585,7 +2585,7 @@
    },
    {
     "name": "Martial Arts/Sparring Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/martial-arts-sparring-club",
     "short": "MASC",
     "about": "Spreading the Joy & Values of Martial Arts to all - Open Mat sessions, Instructional Classes/Seminars, Grasp new Techniques/Drills or Spar! - Train with National Champions or Beginners alike - Develop Confidence, Competence & Mental skills",
@@ -2596,7 +2596,7 @@
    },
    {
     "name": "Medicine4Youth: UCalgary Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/medicine4youth_ucalgary",
     "short": "M4Y",
     "about": "M4Y's strives to empower youth interested in or pursuing careers in medicine and supporting them to take confident steps toward healthcare professions through mentorship opportunities, workshops and engagement with the UCalgary pre-medical community.",
@@ -2607,7 +2607,7 @@
    },
    {
     "name": "MEDLIFE (Medicine, Education and Development for Low Income Families Everywhere) UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/medlifeucalgary",
     "short": "MedLife UCalgary",
     "about": "Our chapter empowers change. Partnering with Latin American and African communities, we enhance healthcare, education, and development. Through fundraising, trips, and local projects, we drive impact and student engagement.",
@@ -2617,7 +2617,7 @@
    },
    {
     "name": "Memory Makers",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/memorymakers",
     "short": "MM",
     "about": "Memory Makers (MM) is a University of Calgary club offering a welcoming space for students to relax, socialize, and get creative! Join us for monthly themed events, including but not limited to crafting, painting, and cooking. No pressure, just fun.",
@@ -2627,7 +2627,7 @@
    },
    {
     "name": "Mind And Motion Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/mindandmotionsociety",
     "short": "MMS",
     "about": "A club that promotes all aspects of human wellbeing by allowing members to explore different areas of health, such as but not limited to, social health, life skills, physical health and mental health through physical activity.",
@@ -2638,7 +2638,7 @@
    },
    {
     "name": "Model United Nations Team, UofC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/model-united-nations-team-uofc",
     "short": "UCMUNT",
     "about": "The University of Calgary Model United Nations Team is a twenty-year old academically competitive team. We have made our mark internationally in intercollegiate competitions through debate, engaging in current events, winning major prizes, and creating...",
@@ -2648,7 +2648,7 @@
    },
    {
     "name": "Molar Mission",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/molarmission-uofc",
     "about": "Molar Mission is a student led organization that promotes oral health education for children and youth through interactive workshops on brushing, flossing, cavities and lifelong presentation dental habits.",
     "kinds": [
@@ -2658,7 +2658,7 @@
    },
    {
     "name": "Music Undergraduate Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/music-undergraduate-society",
     "short": "MUS",
     "about": "The Music Undergraduate Society (MUS) gives members the opportunity to connect with the musical community of Calgary. We provide networking and work opportunities, sponsored discounts at local businesses, and academic help and resources.",
@@ -2668,7 +2668,7 @@
    },
    {
     "name": "MusicBox Children’s Charity",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/musicbox-childrens-charity",
     "short": "MBCC",
     "about": "MusicBox Children's Charity brings music education to vulnerable children across Canada. Our volunteers make arts more accessible by giving virtual music lessons at local nonprofit organizations.",
@@ -2678,7 +2678,7 @@
    },
    {
     "name": "Muslim Innovators in Science & Technology",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/mist",
     "short": "MIST",
     "about": "MIST is a community of STEM students that create hands-on workshops, community initiatives, and mentorship services to help undergraduate students grow professionally and interpersonally. We use practical learning and networking to build STEM leaders.",
@@ -2689,7 +2689,7 @@
    },
    {
     "name": "Muslim Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/msa",
     "short": "MSA",
     "about": "MSA strives to promote an awareness of Islam on campus by clarifying the ideas and concepts of Islam to both Muslims & non-Muslims. We aim to provide a welcoming social environment for students through a variety of engaging events and programs.",
@@ -2700,7 +2700,7 @@
    },
    {
     "name": "Muslimah Empowered Chapter of University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/mec",
     "short": "MEC",
     "about": "To advance future muslimah empowerment by being a catalyst for their personal, professional, and spiritual growth and to administer specialized opportunity for muslimah leadership development by pursuing female empowerment in the Calgary community.",
@@ -2713,7 +2713,7 @@
    },
    {
     "name": "Muslimah in Recreation Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/missucalgary",
     "short": "MISS UCalgary",
     "about": "Muslimah in Recreation Society aims to create a safe space for women to practice sports and physical activities. We will serve to empower and inspire Muslim women to pursue positive changes and growth. Come join a unified and fun team of Muslimah!",
@@ -2724,7 +2724,7 @@
    },
    {
     "name": "Muslims of Southern Alberta Initiating Change on Campus",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/mosaic-on-campus",
     "short": "MOSAIC on Campus",
     "about": "MOSAIC on Campus is a Muslim directed organization aimed at providing diverse opportunities for community engagement, both on and off campus. We strive to share the benefits of volunteerism, while building a strong sense of community and unique identity.",
@@ -2734,7 +2734,7 @@
    },
    {
     "name": "Muslims Without Borders: UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/idrfucalgary",
     "short": "IDRF UCalgary",
     "about": "MWB UCalgary is a student-led club committed to driving meaningful change through fundraising and advocacy. Rooted in Islamic principles of charity (sadaqah), justice (‘adl), and service (khidmah).",
@@ -2746,7 +2746,7 @@
    },
    {
     "name": "NATO Youth UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/natoyouthucalgary",
     "about": "The NATO Association of Canada Youth Atlantic Treaty Association at UCalgary promotes dialogue on international security, transatlantic relations, and NATO-related issues through networking, professional development, and student engagement initiatives.",
     "kinds": [
@@ -2755,7 +2755,7 @@
    },
    {
     "name": "Natural Sciences Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/natural-sciences-students-association",
     "short": "NSSA",
     "about": "Providing a sense of community for Natural Science students. The Natural Sciences Program is for students with a broad interest in science and through a multidisciplinary approach.",
@@ -2766,7 +2766,7 @@
    },
    {
     "name": "Navigators, UofC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/navigators-uofc",
     "short": "Navigators",
     "about": "We are a community of students on campus who want to provide a place where people hang out with people and seek to build a genuine Christ-centered community. Our regular events include a weekly discussion dinner, Bible studies, community service events...",
@@ -2776,7 +2776,7 @@
    },
    {
     "name": "NCA Campus Fellowship",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ncacampusfellowship",
     "short": "NCF",
     "about": "NCA Campus Fellowship is an Outreach Department of New Covenant Assembly (NCA) Calgary. Our vision is to support and empower Post-Secondary students in their Christian faith, as they journey through young adulthood, relationships and identity.",
@@ -2786,7 +2786,7 @@
    },
    {
     "name": "Network of Individuals Living with Mental Illnesses",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/nilmi",
     "short": "NILMI",
     "about": "NILMI is a club for students living with mental disorders and allies. We connect peers together to create a judgment-free zone through social events and peer groups for specific mental disorders. We also host awareness events and fundraising initiatives.",
@@ -2797,7 +2797,7 @@
    },
    {
     "name": "Neuroscience Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/neuroscience-students-association",
     "short": "NSA",
     "about": "The Neuroscience Students’ Association aims to furnish a comprehensive experience to undergraduates interested in the discipline of neuroscience through mentorship and exposure to the various research areas of the field.",
@@ -2807,7 +2807,7 @@
    },
    {
     "name": "Nigerian Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/nigerian-students-association",
     "short": "NSA",
     "about": "The Nigeria Students' Association(NSA) is a socio-cultural organization that aims to showcase the rich and diverse culture, customs, and traditions of Nigeria for students of Nigerian and Non-Nigerian descent at the University of Calgary.",
@@ -2817,7 +2817,7 @@
    },
    {
     "name": "NSBE University of Calgary Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/nsbeuofc",
     "short": "NSBE UOFC",
     "about": "NSBE UCalgary Chapter is a dynamic student organization at the University of Calgary dedicated to fostering diversity, representation and excellence in engineering and related fields. Our chapter is part of the National Society of Black Engineers (NSBE).",
@@ -2828,7 +2828,7 @@
    },
    {
     "name": "Nuclear Energy Students Community",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/nesc",
     "short": "NESC",
     "about": "Facilitating the establishment of connections among undergraduate students with a keen interest in energy science, with a specific focus on the nuclear energy sector, in order to explore potential career opportunities, scholarships, and related avenues.",
@@ -2845,7 +2845,7 @@
    },
    {
     "name": "NōD Magazine",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/nod-magazine",
     "short": "NōD",
     "about": "NōD Magazine is a creative publication. We publish poetry, prose, visual art, and all intersecting forms, and we encourage submissions from new writers, previously unpublished writers, and established writers alike.",
@@ -2855,7 +2855,7 @@
    },
    {
     "name": "Operation Smile UCalgary Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/operationsmileucalgary",
     "short": "Operation Smile UCalgary",
     "about": "Operation Smile UCalgary supports Operation Smile Canada’s mission to provide safe treatment to children with cleft lip or palate in underserved areas. Through fundraising and awareness campaigns, we empower students to advocate for global health equity.",
@@ -2866,7 +2866,7 @@
    },
    {
     "name": "Operations-Supply Chain Management Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/osma",
     "short": "OSMA",
     "about": "OSMA aims to connect Operations and Supply Chain Management students with networking and career-building opportunities to promote their academic and professional development.",
@@ -2877,7 +2877,7 @@
    },
    {
     "name": "Opportunity Bridge Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/websitelinkbelow",
     "short": "OBS",
     "about": "The Opportunity Bridge Society connects students with real opportunities for growth. Through workshops, networking events, and mentorship, members gain skills, confidence, and connections to help bridge the gap between education and future careers.",
@@ -2889,7 +2889,7 @@
    },
    {
     "name": "Origami-Aid",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/origami-aid",
     "short": "ORI-AID",
     "about": "Origami-Aid (ORI-AID), is an active non-profit student club dedicated to promoting community involvement at the University of Calgary. The club organizes weekly events during the academic year, in which members fold origami models and meet new people.",
@@ -2899,7 +2899,7 @@
    },
    {
     "name": "Orthodox Coptic Student Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ocsa",
     "short": "OCSA",
     "about": "OCSA is a Christ-centered campus ministry. We are open to all students seeking fellowship and spiritual growth in the light of our Lord. We strive for the well-being and success of each of our members: spiritually, personally and academically.",
@@ -2909,7 +2909,7 @@
    },
    {
     "name": "Outdoor Adventurers, UofC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/outdoor-adventurers-uofc",
     "short": "UCOA",
     "about": "Explore the outdoors with UCOA! Get outside with people in an environmentally friendly manner. We promote personal growth and healthy lifestyles in the UCalgary community. Applications here will be denied, Club operates using Meetup. Link in description.",
@@ -2921,7 +2921,7 @@
    },
    {
     "name": "PACT (Policy for AI & Civic Technology)",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/pact-ucalgary",
     "short": "PACT UCalgary",
     "about": "PACT is a student-led organization at UCalgary working at the intersection of AI, emerging technology, and public policy. We're the on-ramp into AI policy that doesn't otherwise exist for undergraduates in Canada.",
@@ -2931,7 +2931,7 @@
    },
    {
     "name": "Pakistani Students' Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/pss",
     "short": "PSS",
     "about": "The Pakistani Students Society is committed to promoting awareness of diverse Pakistani traditions, proving to be a home away from home for local and international Pakistani students alike, while fundraising for charities selected by its members.",
@@ -2941,7 +2941,7 @@
    },
    {
     "name": "Palestine Advocacy Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/pac",
     "short": "PAC",
     "about": "A values-driven student club focused on raising awareness about the Palestinian cause through peaceful advocacy, education, and inclusive community engagement.",
@@ -2953,7 +2953,7 @@
    },
    {
     "name": "Panhellenic Association, UofC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/panhellenic-association-uofc",
     "short": "Panhellenic UofC",
     "about": "The Panhellenic Association oversees all women’s sorority chapters and continually encourages the women to go above and beyond individual and shared expectations. The University of Calgary’s Sororities have numerous talents that enhance the reputation ...",
@@ -2963,7 +2963,7 @@
    },
    {
     "name": "Parents Achieving Intellectual Needs",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/painuofc",
     "short": "PAIN",
     "about": "A club focused on connecting parent students with resources and creating community. All students are welcome (with children or none!). Tips, tricks, and support will be provided to help parents navigate the challenges on top of school while parenting.",
@@ -2975,7 +2975,7 @@
    },
    {
     "name": "Paws United Rescue Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/purs_uofc",
     "short": "PURS",
     "about": "PURS is a club dedicated to stopping animal abuse and raising awareness for animal welfare. To accomplish this, we will support various animal shelters in the city.",
@@ -2985,7 +2985,7 @@
    },
    {
     "name": "Petroleum and Energy Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/petroleum-and-energy-society",
     "short": "PES",
     "about": "At PES we recognize the demand for strong technical and professional leaders in the energy industry. PES has taken steps to ensure that our student members are receiving access to professional development and resources that will help them to become fut...",
@@ -2995,7 +2995,7 @@
    },
    {
     "name": "Phi Gamma Delta",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/phi-gamma-delta",
     "short": "FIJI",
     "about": "We're a fraternity but not quite the \"Animal House\" stereotype that comes to mind. On Mondays we wear business attire and host a weekly dinner at our house off campus, 2459 22A Street NW, as a way to start the week off right. After our meeting we usu...",
@@ -3005,7 +3005,7 @@
    },
    {
     "name": "Philosophia: University of Calgary Undergraduate Philosophy Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/philosophia",
     "short": "Philosophia",
     "about": "Philosophia is an inclusive philosophical community for anyone even mildly interested in philosophy! We cater to all levels (including, and especially, beginners) and are a great place for students to not only forge friendships but also exchange ideas.",
@@ -3015,7 +3015,7 @@
    },
    {
     "name": "Photography Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/photographyclub",
     "about": "The Photography Club aims to share knowledge, passion, and stories through the lens! We welcome photographers of all types and skill levels.",
     "kinds": [
@@ -3024,7 +3024,7 @@
    },
    {
     "name": "Physics and Astronomy Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/physics-and-astronomy-students-association",
     "short": "PASA",
     "about": "PASA is a lively and welcoming socio-academic club for any physics/astrophysics/math/geeky enthusiasts and friends. Our rooms are equipped with everything you need to study, look stuff up, and socialize. Find us at ST 058/060.",
@@ -3035,7 +3035,7 @@
    },
    {
     "name": "Piano Melodies Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/pianomelodiessociety",
     "short": "PMS",
     "about": "A club dedicated to appreciating all things piano. Whether that be playing or listening to classical, contemporary or songs from favourite movies and TV shows, all are welcome to join and learn more about the piano.",
@@ -3045,7 +3045,7 @@
    },
    {
     "name": "Plant Biology Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/plbisa",
     "short": "PLBISA",
     "about": "The Plant Biology Students' Assocaiton is a student-led organization supported by the Faculty of Plant Biology that aims to connect students who share an interest in plants and plant science as well as proving academic and professional development.",
@@ -3056,7 +3056,7 @@
    },
    {
     "name": "Political Review",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/political-review",
     "short": "UCPR",
     "about": "UofC's Political Review is a student-led club paper and promoting political inclusivity, research and publishing. It fosters unity across various perspectives through debates and other events that encourage civil discourse and political understanding.",
@@ -3067,7 +3067,7 @@
    },
    {
     "name": "Political Science Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/political-science-association",
     "short": "PSA",
     "about": "Hey there! We're the University of Calgary Political Science Association (PSA), a non-partisan organization that represents the Political Science department here at the University of Calgary!",
@@ -3079,7 +3079,7 @@
    },
    {
     "name": "Power to Change",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/power-to-change",
     "short": "P2C",
     "about": "Power to Change exists to help students discover Jesus and change the world. Power to Change aims to serve the campus by being a spiritual resource for students, especially for those who wish to dialogue about issues of faith.",
@@ -3089,7 +3089,7 @@
    },
    {
     "name": "Pre-Law Women's Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/prelawwomenssociety",
     "short": "PLWS",
     "about": "Pre-Law Women’s Society is a student-led club that empowers undergraduate women aspiring to enter the legal field through mentorship, networking, speaker events, and resources that foster confidence, community, and access to legal education.",
@@ -3099,7 +3099,7 @@
    },
    {
     "name": "Pre-Optometry Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/pre-optometry-students-association",
     "short": "POSA",
     "about": "POSA is a club dedicated to students interested in optometry. We provide information about applications, interviews, shadowing, and the Optometry Admission Test. We host events with optometry schools, optometry students, and optometrists.",
@@ -3111,7 +3111,7 @@
    },
    {
     "name": "Pre-Veterinary Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/pre-veterinary-students-association",
     "short": "PVSA",
     "about": "The PVSA aims to give students interested in careers in Veterinary Medicine, and other animal-related careers, an opportunity for exposure to experiences and opportunities that will inform, educate, inspire them and ultimately aid them in deciding thei...",
@@ -3121,7 +3121,7 @@
    },
    {
     "name": "Project90",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/project90",
     "about": "We are a student club at the University of Calgary that runs hands-on design projects in partnership with local non-profits. Our projects benefit communities locally and abroad, so if you want to change the world then you’ve come to the right place!",
     "kinds": [
@@ -3134,7 +3134,7 @@
    },
    {
     "name": "Psychology Undergraduate Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/psychology-undergraduate-students-association",
     "short": "PSYCHS",
     "about": "PSYCHS strives to help Psychology majors get the most out of their academic career by connecting them with their peers and informing them on what they need to do to succeed. This is done through various fun events and academic info sessions that get me...",
@@ -3145,7 +3145,7 @@
    },
    {
     "name": "Punjabi cultural Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/pca",
     "short": "PCA",
     "about": "Fostering Punjabi culture promotion and celebration for youth at University of Calgary through events, workshops, and cultural exchanges, cultivating community bonds and student involvement.",
@@ -3155,7 +3155,7 @@
    },
    {
     "name": "Punjabi Professionals Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ppa",
     "short": "PPA",
     "about": "The PPA connects UCalgary undergrads with hard-to-reach Punjabi professionals in corporate, legal, and medical sectors. We facilitate internships, mentorships, and networking to bridge the gap between students and community industry leaders.",
@@ -3166,7 +3166,7 @@
    },
    {
     "name": "Queers on Campus",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/queers-on-campus",
     "short": "QC",
     "about": "Queers on Campus works to provide social events, education, and advocacy for the queer community on campus.",
@@ -3177,7 +3177,7 @@
    },
    {
     "name": "Qur'an Project UofC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/quranprojectuofc",
     "short": "QP UofC",
     "about": "Quran Project UofC strives to create space for Muslim students to foster a healthy understanding of the Quran and Islam within the Western context. We achieve this multifaceted goal through Arabic language education and the dissemination of knowledge.",
@@ -3189,7 +3189,7 @@
    },
    {
     "name": "Real Estate Student Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/resa",
     "short": "RESA",
     "about": "Our mission is to promote the growth of future leaders in the real estate industry by bridging the gap between students and industry leaders. We envision a student association that opens the door and gives students a glance into the professional world.",
@@ -3202,7 +3202,7 @@
    },
    {
     "name": "Reason and Justice Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/reasonandjusticesociety",
     "short": "RJS",
     "about": "Reason and Justice Society connects philosophy and pre-law for students exploring legal studies. Through workshops and events, it develops critical thinking, ethics, and argumentation skills while offering exposure to legal practice and jurisprudence.",
@@ -3212,7 +3212,7 @@
    },
    {
     "name": "Redeemed Christian Fellowship, University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/rccgrehobothassembly_org",
     "short": "RCF-UofC",
     "about": "RCF is a Christian club at UCalgary dedicated to helping university students become rooted in God's Word, deepen their relationship with God, and connect with other believers.",
@@ -3222,7 +3222,7 @@
    },
    {
     "name": "Reel Awareness Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/reel-awareness-club",
     "short": "RAC",
     "about": "Movies worth talking about. We watch a movie every second Wednesday, then talk about the health topics in it, including mental health. No film or health knowledge needed. Free to join.",
@@ -3233,7 +3233,7 @@
    },
    {
     "name": "Robogals UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/robogals-ucalgary",
     "short": "RG",
     "about": "Robogals UCalgary is a Chapter of a non-profit, international student-run organization dedicated to promoting engineering, science and technology to girls in elementary and junior high. Our motive is to inspire, engage and empower young women into STEM.",
@@ -3243,7 +3243,7 @@
    },
    {
     "name": "Robotics Operation & Autonomous Mapping",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/roam",
     "short": "ROAM",
     "about": "ROAM is a student-led team building autonomous systems for mapping real-world environments, combining robotics and geomatics to create digital twins, develop SLAM-based solutions, and compete in technical challenges.",
@@ -3253,7 +3253,7 @@
    },
    {
     "name": "Rotaract",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/rotaract",
     "about": "The University of Calgary Rotaract Club engages university students in humanitarian services and to become leaders in the community.",
     "kinds": [
@@ -3262,7 +3262,7 @@
    },
    {
     "name": "Run For Little Ones",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/run-for-little-ones",
     "short": "RFLO",
     "about": "Run For Little ones is affiliated with the non-profit organization Run For Little Ones. The goal of RFLO was to raise money and awareness for the Edwards Family Neonatal Intensive Care Unit (NICU) at the Alberta Children's Hospital.",
@@ -3272,7 +3272,7 @@
    },
    {
     "name": "Rundle Group of Geoscience",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/rundle-group-of-geoscience",
     "short": "Rundle",
     "about": "The Rundle Group, like many other clubs, was created to provide students with the chance to optimize their University experience. Rundle organizes several yearly events, such as “Rock for the Gallagher” (a fundraiser for the Gallagher Library), the Dep...",
@@ -3283,7 +3283,7 @@
    },
    {
     "name": "Running Is Our Therapy",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/riot",
     "short": "RIOT",
     "about": "New to running? Compete on the national level? Looking to run awesome trails in Calgary while meeting new friends? Whoever you are, RIOT welcomes you!",
@@ -3294,7 +3294,7 @@
    },
    {
     "name": "School Outreach Ministry at the University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/scomuofc",
     "short": "SCOM UofC",
     "about": "The School Outreach Ministry acts as a helping hand to those who have been victims of isolation, mental health crises, and an outlet to create lasting relationships with others and more importantly, with Jesus Christ.",
@@ -3304,7 +3304,7 @@
    },
    {
     "name": "Schulich Ignite",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/schulichignite",
     "about": "Schulich Ignite is a student led organization that teaches high school students and beginners to code through mentorship and lectures.",
     "kinds": [
@@ -3314,7 +3314,7 @@
    },
    {
     "name": "Schulich Soundstage",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/schulich-soundstage",
     "short": "Sch. S",
     "about": "Soundstage is a long standing club within the Schulich school. Our aim is to encourage musicianship among U of C students, specifically catering to the engineering faculty, and to engage our members in musical opportunities and activities. Soundstage o...",
@@ -3324,7 +3324,7 @@
    },
    {
     "name": "Schulich UAV",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/schulich-uav",
     "short": "SUAV",
     "about": "We are Schulich UAV, an engineering club at the University of Calgary that focuses on contributing to the field of unmanned aviation by participating in design projects and collegiate competitions.",
@@ -3334,7 +3334,7 @@
    },
    {
     "name": "Science FUNdamentals Foundation of Alberta: Calgary Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/scifuncalgary",
     "short": "SciFUN Calgary",
     "about": "SciFUN UofC is a branch of the Science FUNdamentals Foundation of Alberta, established at the University of Alberta with the mandate to “provide accessible science education for all” by creating fun and interactive science programming for grades K-6",
@@ -3345,7 +3345,7 @@
    },
    {
     "name": "Shenanigans! Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/shenanigans-club",
     "short": "Shenanigans",
     "about": "Shenanigans! is a Students’ Union club that holds events at least once a month to simply hang out, play games, and have fun! Some of our past events include variants of tag, capture the flag, scavenger hunts, and ice skating.",
@@ -3356,7 +3356,7 @@
    },
    {
     "name": "Sikh Academic Forum",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/sikhacademicforum",
     "short": "SAF",
     "about": "The Sikh Academic Forum is a student club that gives students a platform to engage in critical and constructive dialogue about Sikh Academia, and provides networking and mentorship opportunities for those interested in pursuing a career in Sikh Academia.",
@@ -3366,7 +3366,7 @@
    },
    {
     "name": "Sikh Students Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/sikh-students-association",
     "short": "SSA",
     "about": "The Sikh Students' Association is a student club that works to collectively make a positive change on campus and within the larger community while spreading awareness of the principles and foundations of what Sikhi is based upon.",
@@ -3376,7 +3376,7 @@
    },
    {
     "name": "SmileCare Network",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/smilecarenetwork",
     "about": "SmileCare Network is a student-led University of Calgary club improving local oral hygiene access through SmileKit packing, community distribution, outreach, and practical oral health education.",
     "kinds": [
@@ -3387,7 +3387,7 @@
    },
    {
     "name": "Social Infrastructure Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/sic",
     "short": "SIC",
     "about": "SIC is building the social infrastructure UCalgary needs. We research, advocate, and organize to revive campus community life — fighting isolation, lowering barriers, and making human connection a priority again.",
@@ -3399,7 +3399,7 @@
    },
    {
     "name": "Society of Undergraduate Mathematics - Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/society-of-undergraduate-mathematics-calgary",
     "short": "SUM-C",
     "about": "UCalgary's Undergraduate Math Club!",
@@ -3411,7 +3411,7 @@
    },
    {
     "name": "Society of Undergraduates in Economics",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/society-of-undergraduates-in-economics",
     "short": "SUE",
     "about": "Welcome to the Society of Undergraduates in Economics.Our mission is to serve the career, academic and social needs of students enrolled in economics as well as those with an interest in economics. We host a broad range of events throughout the year wi...",
@@ -3421,7 +3421,7 @@
    },
    {
     "name": "South Asian Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/southasianstudentassociation",
     "short": "SASA UofC",
     "about": "The South Asian Students' Association provides an inclusive space for students to explore and celebrate the diverse cultures, traditions, and identities of South Asia while fostering community, cultural exchange, and engagement across campus.",
@@ -3432,7 +3432,7 @@
    },
    {
     "name": "South Asian Women’s Wellness Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/sawws",
     "short": "SAWWS",
     "about": "South Asian Women’s Wellness Society is a student-led club at the University of Calgary focused on promoting mental, physical, and reproductive health awareness among South Asian women through workshops, discussions, outreach, and community initiatives.",
@@ -3445,7 +3445,7 @@
    },
    {
     "name": "Southern African Students Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/southernafricanstudentsassociation",
     "short": "SASA",
     "about": "At SASA, our mission is to foster a vibrant and welcoming space where Southern African students feel a sense of home, while also sharing and celebrating the diverse cultures of the region with the entire university community.",
@@ -3455,7 +3455,7 @@
    },
    {
     "name": "St. Francis Xavier Chaplaincy at the University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/sfxc",
     "short": "SFXC UCalgary",
     "about": "The St. Francis Xavier Chaplaincy is a Catholic group on campus that fosters a community for Catholic students. We engage in lots of fun events on campus and St. Mary's Cathedral. Come on out and meet up with some fellow Catholics!",
@@ -3465,7 +3465,7 @@
    },
    {
     "name": "St. Pius X Student Fellowship",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/spxfellowship",
     "short": "SPX Fellowship",
     "about": "SPX Fellowship provides a welcoming environment for all students to explore the Catholic faith and build meaningful relationships, while supporting their spiritual growth in connection with St. Pius X Parish and the broader catholic community.",
@@ -3476,7 +3476,7 @@
    },
    {
     "name": "Stars for Scholarly Youth",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/starsforsscholarlyyouth",
     "short": "SSY",
     "about": "We seek to equalize opportunities in the pursuit of education and self-development for underserved youth (grades 5 - 12) who are involved in community interventions and/ or don't have the financial capacity by creating a tutoring and mentorship network.",
@@ -3489,7 +3489,7 @@
    },
    {
     "name": "STEM Art Hub",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/stemarthub",
     "short": "S.A. Hub",
     "about": "STEM Art Hub aims to create an open-minded platform for students in STEM to cultivate artistic curiosity, as well as to bridge the gap between the arts and sciences.",
@@ -3500,7 +3500,7 @@
    },
    {
     "name": "STEM Fellowship",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/stemfellowship",
     "short": "STEM",
     "about": "STEM Fellowship is a student-run, national organization that provides a platform for students interested in STEM fields to connect with one another and with professionals, engage in research and improve skills in scholarly writing and data sciences. We...",
@@ -3510,7 +3510,7 @@
    },
    {
     "name": "STEMPossible",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/stempossible",
     "about": "STEMPossible is a club dedicated to inspiring and helping underrepresented children find their spark in STEM. Our club aims to encourage children in hospitals, schools, and other marginalized communities to experience the joy in STEM.",
     "kinds": [
@@ -3522,7 +3522,7 @@
    },
    {
     "name": "STRIDE Run Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/stride",
     "short": "STRIDE",
     "about": "A kinesiology student-led run club built around community, health and fitness goals. The focus of the club is not just to complete your mileage goals in running, but to find a community to enjoy it with along the way.",
@@ -3532,7 +3532,7 @@
    },
    {
     "name": "Student Association for Geriatric Empowerment",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/sage",
     "short": "SAGE",
     "about": "SAGE is dedicated to bridging the empathy gap in aging by forging intergenerational connections to reduce social isolation, raising awareness and advocating for change in issues in geriatric care, and organizing healthcare worker appreciation initiative.",
@@ -3542,7 +3542,7 @@
    },
    {
     "name": "Student Veterinary Emergency & Critical Care Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/student-veterinary-emergency-critical-care-society",
     "short": "SVECCS",
     "about": "Our club aims to promote interest in veterinary emergency and critical care medicine by providing opportunities for hands on experiences in team environments, furthering education and exploring work opportunities in this exciting field.",
@@ -3552,7 +3552,7 @@
    },
    {
     "name": "Students for Direct Action",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/sda",
     "short": "SDA",
     "about": "SDA is a directly democratic club that employs grassroots organizing campaigns to build a just and sustainable world from the ground up. We empower students with the skills necessary to participate in and foment movements that share our 5 Values.",
@@ -3564,7 +3564,7 @@
    },
    {
     "name": "Students Interested in Medical Sciences",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/students-interested-in-medical-sciences",
     "short": "SIMS",
     "about": "Students Interested in the Medical Sciences (SIMS) is an undergraduate club at the University of Calgary that hosts events geared to promoting careers in medicine, medical research and the health care industry.",
@@ -3576,7 +3576,7 @@
    },
    {
     "name": "Students of the Arts and Science Honours Academy",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/sasha",
     "short": "SASHA",
     "about": "SASHA is the official representative body for all students who are a part of the Arts and Science Honours Academy at the University of Calgary. We host events and offer opportunities for involvement, socialization, academic enrichment, and networking.",
@@ -3587,7 +3587,7 @@
    },
    {
     "name": "Students Supporting Israel",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ssimovement",
     "short": "SSI",
     "about": "Students Supporting Israel promotes positive understanding of Israel on campus through education, culture, and collaboration. SSI aims to be inclusive and diverse, fostering dialogue and nuanced advocacy.",
@@ -3599,13 +3599,13 @@
    },
    {
     "name": "Students' Union Clubs",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/suclubs",
     "about": "With over 300 registered clubs at the University of Calgary, your Students' Union is committed to supporting the multitude of interests and activities of undergraduate students. There's something for everyone!"
    },
    {
     "name": "Sudanese Student Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ssa",
     "short": "SSA",
     "about": "The Sudanese Student Association (SSA) serves as a cultural hub dedicated to celebrating Sudan’s rich heritage through traditional events, history workshops, and community advocacy. By fostering an inclusive environment, the club ensures all students fee",
@@ -3615,7 +3615,7 @@
    },
    {
     "name": "Swing Dance Club, UofC",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/swing-dance-club-uofc",
     "short": "UofC Swing",
     "about": "Welcome to Swing with UofC! We are an University of Calgary SU-sanctioned club with the goal of spreading our love of swing dancing around campus. No partner or experience is required, and everyone is welcome!",
@@ -3625,7 +3625,7 @@
    },
    {
     "name": "Table Tennis Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/table-tennis-club",
     "short": "PONG",
     "about": "Table Tennis Club, otherwise known as PONG, is a club dedicated to fostering a fun, active, and engaged campus through a shared love of the sport of table tennis (otherwise known as Ping Pong).",
@@ -3636,7 +3636,7 @@
    },
    {
     "name": "Taiwanese Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/taiwanese-students-association",
     "short": "TSA",
     "about": "Bringing together University of Calgary students who have a shared interest in Taiwanese culture, are of Taiwanese ethnicity who wish to connect with other like-individuals, or those who wish to make new friends in an inclusive environment!",
@@ -3646,7 +3646,7 @@
    },
    {
     "name": "Taking Strides Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/taking-strides-calgary",
     "short": "TSC",
     "about": "Taking Strides is a student-run, non-profit organization, whose main priority is to benefit the lives of children with disabilities and special needs through inclusive, weekly sessions designed to improve physical literacy through a variety of programs.",
@@ -3656,7 +3656,7 @@
    },
    {
     "name": "Tamil Students Organization",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/tamilstudentsorganization",
     "short": "TSO",
     "about": "The Tamil Student Organization strives to promote and preserve Tamil culture through events such as festivals, performing arts, and language-based activities, offering students of all backgrounds a platform to connect, celebrate, and learn together",
@@ -3668,7 +3668,7 @@
    },
    {
     "name": "Tech Start UCalgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/techstartucalgary",
     "about": "Each year, we combine software, design, and strategy to build collaborative software projects. We also explore the world of startups and tech entrepreneurship with various events throughout the year. Find out more at techstartucalgary.com!",
     "kinds": [
@@ -3678,7 +3678,7 @@
    },
    {
     "name": "The Anxiety Awareness Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/anxietyawarenessclub",
     "short": "AXA",
     "about": "The Anxiety Awareness Club is a club open to University of Calgary students, with the purpose of raising awareness and reducing stigmas related to anxiety. We promise to help provide students with techniques/safe spaces to help deal with anxiety.",
@@ -3688,7 +3688,7 @@
    },
    {
     "name": "The Children's Health Advocates in support of the Alberta Children's Hospital Foundation",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cha",
     "short": "CHA",
     "about": "The Children's Health Advocates (CHA) is dedicated to fundraising, volunteering and advocating for the Alberta Children's Hospital Foundation and other children's advocacy organizations.",
@@ -3698,7 +3698,7 @@
    },
    {
     "name": "The cosmetic club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cos",
     "short": "COS",
     "about": "An organization focused on creating high-quality, safe, innovative cosmetic products to enhance beauty, skincare, and personal wellness through sustainable and research-based practices.",
@@ -3709,7 +3709,7 @@
    },
    {
     "name": "The Cybersecurity Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/none",
     "short": "InfoSec",
     "about": "Dedicated to providing space for students to learn information security tools and skills. Hosting hands on workshops, speakers on various infosec topics, and capture the flag hacking competitions. Open to students of all background and faculties!",
@@ -3720,7 +3720,7 @@
    },
    {
     "name": "The ENGL Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/englclub",
     "short": "TEnC",
     "about": "The ENGL Club strives to foster a community of like-minded students invested in the art of literature and literary studies. Our goal is to create a communal space for lovers of literature to be supported by their peers.",
@@ -3731,7 +3731,7 @@
    },
    {
     "name": "The Fern Collective",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/theferncollective",
     "short": "TFC",
     "about": "The Fern Collective is a student-led initiative supporting victims of crime through education, awareness, and resource-sharing. We equip students to respond with empathy and connect peers to appropriate professional and community support services.",
@@ -3746,7 +3746,7 @@
    },
    {
     "name": "The Grand Chowder Syndicate",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/tgcs",
     "short": "TGCS",
     "about": "The Grand Chowder Syndicate (TGCS) is a student collective bound by ancient culinary tradition. We gather over chowder to build a mystical intellectual network, blending ritual with social and professional connection. Sorbitio Invicta",
@@ -3756,7 +3756,7 @@
    },
    {
     "name": "The Jazz Room",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/thejazzroom",
     "short": "TJR",
     "about": "TJR is dedicated to providing students of all backgrounds and abilities with opportunities to appreciate and enjoy jazz. Our club will offer spaces to listen to and play jazz music, as well as fundraise and support jazz.",
@@ -3766,7 +3766,7 @@
    },
    {
     "name": "The Knowledge Bridge Engineering Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/knowledge_bridge_engineering_club",
     "short": "KBE",
     "about": "The Knowledge Bridge Engineering Club connects student expectations with course outcomes by collaborating with faculty and industry to create resources that link lectures and labs to real-world applications, highlighting their importance to students.",
@@ -3777,7 +3777,7 @@
    },
    {
     "name": "The Line Dance Saloon",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/linedancesaloon",
     "about": "The Line Dance Saloon provides a beginner-friendly western dance community where students can connect through line dancing and social dance. Through lessons and socials, the club fosters belonging, community, and student well-being.",
     "kinds": [
@@ -3786,7 +3786,7 @@
    },
    {
     "name": "The Medicine and Technology Nexus",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/mtnyyc",
     "short": "Medtech Nexus",
     "about": "MedTech Nexus is a student-led club at the University of Calgary dedicated to exploring the intersection of medicine, healthcare, and technology. We foster innovation and collaboration through workshops, speaker series, and research/fundraising projects.",
@@ -3797,7 +3797,7 @@
    },
    {
     "name": "The Mustard Seed, U of C",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/the-mustard-seed-u-of-c",
     "short": "Mustard Seed",
     "about": "The Mustard Seed U of C is an on-campus club representing The Mustard Seed. Working together, we strive to accomplish our shared vision of \"Building community, growing hope, and supporting change.\" The aim of our club is to combat poverty at its root b...",
@@ -3807,7 +3807,7 @@
    },
    {
     "name": "The Palliser Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/palliser",
     "about": "The Palliser Club aims to serve, promote, and inspire enthusiasm for the study of Geography in all its various aspects among the student community at the University of Calgary. It serves as a representative for the needs and concerns of its members.",
     "kinds": [
@@ -3817,7 +3817,7 @@
    },
    {
     "name": "The Pan-african Village Collective- An African Heritage and Wellness Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/thepanafricanvillagecollective",
     "short": "PVC",
     "about": "The PVC is a student-led club promoting wellness, outreach, cultural preservation, and community care within African diaspora communities, while encouraging critical conversations on cultural barriers affecting health and well-being",
@@ -3829,7 +3829,7 @@
    },
    {
     "name": "The Poker Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/the-poker-society",
     "short": "TPS",
     "about": "The Poker Society is a recreational and educational student club where no real money is involved, no gambling takes place, and players do not risk anything. Designed for fun and educational space for students to learn strategy, develop critical thinking.",
@@ -3839,7 +3839,7 @@
    },
    {
     "name": "The Production Animal Health Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/the-production-animal-health-club",
     "short": "PAH Club",
     "about": "The Production Animal Health Club will be comprised of students interested in the health of food and fibre producing animals. The emphasis of the club will be focused on developing skills in monitoring the health of food and fibre-producing animals on ...",
@@ -3849,14 +3849,14 @@
    },
    {
     "name": "The Sandbox",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/the-sandbox",
     "short": "SB",
     "about": "This is an example of a portal intended for use by SU Staff. We call it \"The Sandbox\" because it's here for training purposes. Build, play, and explore the features of ClubHub so that you're better able to train.."
    },
    {
     "name": "Trading Card Game Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/tcgclub",
     "short": "TCGC",
     "about": "Trading Card Game Club is a welcoming community for students interested in TCGs such as Pokémon, Magic: The Gathering, Yu-Gi-Oh!, and many more. No prior experience is required. Open to collectors, competitive and casual players, and anyone interested!",
@@ -3866,7 +3866,7 @@
    },
    {
     "name": "TriClub",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uctri",
     "short": "UCTri",
     "about": "The TriClub is a student-led organization that motivates and uplifts athletes in the sport of triathlon (swimming, cycling, and running).",
@@ -3876,7 +3876,7 @@
    },
    {
     "name": "U of C Badminton Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/u-of-c-badminton-club",
     "short": "UCBC",
     "about": "The UCBC is dedicated to bringing the badminton community to UofC. By holding weekly sessions and semesterly events, we hope that we can bridge the gap for those seeking a community to fit their lifestyle. All level are welcome!",
@@ -3887,7 +3887,7 @@
    },
    {
     "name": "U of C Creative Writing Circle",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/cwc",
     "short": "CWC",
     "about": "The U of C Creative Writing Circle (CWC) is an organization which endeavours to create a positive, supportive, and inspirational community for students wanting to express themselves through all forms of creative writing, regardless of their experience.",
@@ -3897,7 +3897,7 @@
    },
    {
     "name": "U of C Ski and Board Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/u-of-c-ski-and-board-club",
     "short": "Ski Club",
     "about": "The U of C Ski and Board Club is a student run non-profit organization that is dedicated to the promotion of skiing and snowboarding to the students of the U of C. The Ski and Board Club is the largest, oldest (and best) club on campus. We been around ...",
@@ -3908,7 +3908,7 @@
    },
    {
     "name": "UC Cheer",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uc-cheer",
     "short": "UCC",
     "about": "The University of Calgary Cheer Team is a group of university students who support their school, community and the sport of cheerleading in Calgary. Their first season started in January of 2012 where the team performed at the Dino Men's Basketball Gam...",
@@ -3919,7 +3919,7 @@
    },
    {
     "name": "UC Dance Company",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucdc",
     "short": "UCDC",
     "about": "The UC Dance Company is a team composed of high level dancers within the University of Calgary who aim to support the community performing at university athletic games and charitable events while working on choreography, technique, and team spirit.",
@@ -3930,7 +3930,7 @@
    },
    {
     "name": "UC Moot Court Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uc-moot-court-society",
     "short": "UCMCS",
     "about": "Moot court is a trial simulation in which competitors appeal a trial decision to Supreme Court judges; our organization trains and funds students to compete in nmooting competitions.",
@@ -3941,7 +3941,7 @@
    },
    {
     "name": "UC Pottery Studio",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucpotterystudio",
     "short": "UCPS",
     "about": "A student-run hub for all like-minded individuals to create pottery projects, be a part of a community, and collaborate to encourage an artful campus.",
@@ -3951,7 +3951,7 @@
    },
    {
     "name": "UC University Bible Fellowship",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucubf",
     "short": "UC UBF",
     "about": "Calgary UBF is a Christian organization that helps the University of Calgary students study the Bible through individual and group Bible study and have a personal faith in Jesus as his/her Saviour. We do leadership activities and humanitarian work.",
@@ -3961,7 +3961,7 @@
    },
    {
     "name": "UCalgary Aquarist Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucalgaryaquaristsociety",
     "short": "Aquarist Society",
     "about": "The Aquarist Society will cultivate knowledge, education, and community around various subjects regarding freshwater and marine aqua culture. This will include research, conservation, husbandry, and more.",
@@ -3975,7 +3975,7 @@
    },
    {
     "name": "UCalgary Astronomy Network",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucastronomynetwork",
     "short": "UCAN",
     "about": "The UCalgary Astronomy Network unites space enthusiasts of all backgrounds, offering professor talks, stargazing Space Nights, and fun social events to learn, connect, and explore the universe together.",
@@ -3985,7 +3985,7 @@
    },
    {
     "name": "UCalgary Bhangra Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucbc",
     "short": "UCBC",
     "about": "UCBC focuses on promoting student wellness in an enthusiastic and energetic way. Join our Bhangra workshops to relieve some stress by learning an exciting and heart-pumping dance routine. Volunteer with us to learn more about Bhangra and its origins!",
@@ -3997,7 +3997,7 @@
    },
    {
     "name": "UCalgary Christian Persecution Relief",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucalgarychristianpersecutionrelief",
     "short": "UCPR",
     "about": "UCalgary Christian Persecution Relief (UCPR) is a student led humanitarian and advocacy club focused on raising awareness of global Christian persecution through education, fundraising, human rights advocacy, and community engagement.",
@@ -4009,7 +4009,7 @@
    },
    {
     "name": "UCalgary Fashion Network",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucalgary-fashion-network",
     "short": "UCFN",
     "about": "The UCalgary Fashion Network is a student-run network providing opportunities for individuals to raise awareness about diversity and sustainability in the fashion industry, engage in community development projects, and network with industry professionals",
@@ -4021,7 +4021,7 @@
    },
    {
     "name": "UCalgary Figure Skating",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/1-ucfs",
     "short": "UCFS",
     "about": "Our club will be focused on supporting the figure skaters at the University of Calgary by instilling a welcoming, engaging and fun enviornment.",
@@ -4032,7 +4032,7 @@
    },
    {
     "name": "UCalgary Gaming Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ugc",
     "short": "UGC",
     "about": "UGC is UCalgary's go-to casual gaming club. We bring students together through gaming nights, expos, tournaments, and more. No pressure, just good games and good people.",
@@ -4042,7 +4042,7 @@
    },
    {
     "name": "UCalgary Lodgers",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucalgarylodgers",
     "short": "UCL",
     "about": "A year-round social community and digital lounge designed to help UCalgary students decompress, network, and build meaningful peer connections across all departments.",
@@ -4053,7 +4053,7 @@
    },
    {
     "name": "UCalgary Readers Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucrs",
     "short": "UCRS",
     "about": "A club that aims to create an active and inclusive community of people who love to read.",
@@ -4063,7 +4063,7 @@
    },
    {
     "name": "UCalgary Sleep Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucalgarysleepclub",
     "short": "SC",
     "about": "UCalgary Sleep Club promotes better sleep habits through expert-led workshops, CBT-I resources, and sleep education. We support students with sleep issues like insomnia via workshops, events, and online content to foster wellness and awareness on campus.",
@@ -4075,7 +4075,7 @@
    },
    {
     "name": "UCalgary Sociology and Law & Society Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucslsa",
     "short": "UC_SLSA",
     "about": "The UCalgary Sociology and Law & Society Association is a student-led organization that is dedicated to enhancing the undergraduate student experience through social events, networking and career opportunities, as well as student advocacy.",
@@ -4085,7 +4085,7 @@
    },
    {
     "name": "UCalgary Toastmasters",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucalgarytoastmasters",
     "about": "We are the UCalgary chapter of Toastmasters, a nonprofit organization that builds confidence and teaches public speaking skills. In a supportive community, members deliver speeches, respond to impromptu questions, and give/receive constructive feedback.",
     "kinds": [
@@ -4094,7 +4094,7 @@
    },
    {
     "name": "UCBollyverse",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucbollyverse",
     "short": "UCB",
     "about": "UCBollyverse (UCB) is a UCalgary club that celebrates Bollywood and South Asian dance. We host workshops, performances, and social events for all skill levels, creating an inclusive space for cultural expression, creativity, and community.",
@@ -4105,7 +4105,7 @@
    },
    {
     "name": "UCVM Equine Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucvm-equine-club",
     "short": "UCVM Equine",
     "about": "The Equine Club is a club that is geared to increase the exposure of vet med students to the equine industry. We aim to do this through seminars, videos, wet labs, weekend horse clinics, farm tours and trips and potentially international travel. This u...",
@@ -4115,7 +4115,7 @@
    },
    {
     "name": "UCVM Investigative Medicine",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/im",
     "short": "CVIM",
     "about": "The IM club exists to provide a medium to bring together veterinary students, veterinarians, graduate students, and researchers to foster an environment with a common objective of advancing education and collaboration within veterinary research.",
@@ -4126,7 +4126,7 @@
    },
    {
     "name": "UCVM Pathology Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucvm-pathology-club",
     "short": "UCVM Path",
     "about": "This is a club for the veterinary pathology enthusiasts of UCVM. Our aim is to provide extra experience in veterinary pathology through field experience and seminars, as well as help students network and connect with current veterinary pathologists.",
@@ -4136,7 +4136,7 @@
    },
    {
     "name": "UCVM Radiology Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucvm-radiology-club",
     "short": "Rad Club",
     "about": "The RadVet club is a student-run organization specifically for students enrolled in the faculty of Veterinary Medicine at the University of Calgary. The clubs purpose is to aid students in learning Veterinary Radiology as a discipline.",
@@ -4146,7 +4146,7 @@
    },
    {
     "name": "Ukrainian Students Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uss",
     "short": "USS",
     "about": "The Ukrainian Students Society brings students together through fundraisers, socials, and cultural events — building community, celebrating Ukrainian heritage, and advocating for Ukraine as it fights for its independence.",
@@ -4156,7 +4156,7 @@
    },
    {
     "name": "Undergraduate Access 2 Justice",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/access-to-justice",
     "short": "A2J",
     "about": "The Undergraduate Access to Justice Club is a student-led organization focused on addressing barriers between individuals and the justice system through advocacy, education, and discussions surrounding legal accessibility and social inequality.",
@@ -4167,7 +4167,7 @@
    },
    {
     "name": "Undergraduate Nursing Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/undergraduate-nursing-society",
     "short": "UNS",
     "about": "University of Calgary's Undergraduate Nursing Society is a club maintained by Nursing students for Nursing students! We work hard to raise nursing awareness and create a memorable experience for our students during their 4 year journey through the prog...",
@@ -4177,7 +4177,7 @@
    },
    {
     "name": "UNICEF on Campus",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/unicef-on-campus",
     "short": "UNICEF",
     "about": "UNICEF on Campus is a non-profit club, open to anyone interested in playing a role to provide children the support and resources they deserve.",
@@ -4187,7 +4187,7 @@
    },
    {
     "name": "University of Calgary Actuarial Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucas",
     "short": "UCAS",
     "about": "We are a student organization that is established for student benefit. We engage with employers nationwide and organize events for students to enhance their actuarial education and career prospects.",
@@ -4198,7 +4198,7 @@
    },
    {
     "name": "University of Calgary AIAA Student Branch",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucalgaryaiaastudentbranch",
     "about": "University of Calgary's official Student Branch of the American Institute of Aeronautics and Astronautics! The branch strives to connect our student members to the AIAA and the greater aerospace community, and with starting their careers professionally.",
     "kinds": [
@@ -4208,7 +4208,7 @@
    },
    {
     "name": "University of Calgary AWS Student Builder Group",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/awscloudclub",
     "about": "The AWS Student Builder Group at the University of Calgary exists to support student learning, professional development, and community engagement in cloud computing through activities aligned with the SU and AWS Student Builder Group Global Program.",
     "kinds": [
@@ -4217,7 +4217,7 @@
    },
    {
     "name": "University of Calgary Chess Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uccc",
     "short": "UCCC",
     "about": "The UCCC is geared towards promoting the sport of chess among all demographics, from beginner to master. Our objective is to assist fellow enthusiasts and players to hone their chess skills and continue to reach new peaks of excellence.",
@@ -4227,7 +4227,7 @@
    },
    {
     "name": "University of Calgary Consulting Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucalgaryconsulting",
     "short": "UCCA",
     "about": "The University of Calgary Consulting Association (UCCA), formerly Haskayne Consulting Club, provides opportunities for members to learn about a career in consulting through events, unpaid internships, and pro-bono consulting projects.",
@@ -4238,7 +4238,7 @@
    },
    {
     "name": "University of Calgary Dancer’s Network",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uofcdn",
     "short": "UofCDN",
     "about": "UofC Dancer's Network will be a dance club focused on hip hop and open-style choreography, creating an inclusive space for students of all experience levels to learn, perform, and build community through dance and student collaboration on campus together",
@@ -4249,7 +4249,7 @@
    },
    {
     "name": "University of Calgary Dental Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/university-of-calgary-dental-society",
     "short": "UCDS",
     "about": "The UCDS is a club dedicated to creating a network of people interested in the field of dentistry. The UCDS holds events to help future dentists (and people who are just curious) get more information about the discipline and dental school.",
@@ -4259,7 +4259,7 @@
    },
    {
     "name": "University of Calgary Disc Golf Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucdgc",
     "short": "UCDGC",
     "about": "The University of Calgary Disc Golf Club is a student group for players of all skill levels to play rounds, practice, compete, and meet others interested in disc golf.",
@@ -4270,7 +4270,7 @@
    },
    {
     "name": "University of Calgary Firearms Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucfa",
     "short": "UCFA",
     "about": "The University of Calgary Firearms Association is dedicated to training its members in the safe operation, storage, transportation and use of firearms.",
@@ -4281,7 +4281,7 @@
    },
    {
     "name": "University of Calgary Kiva Chapter",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucalgary-kiva",
     "short": "UCalgary Kiva",
     "about": "UCalgary Kiva is the first and only student microfinance group at UCalgary. Our organization is a chapter of Kiva.org, a non-profit institution that helps provide life-changing microloans to people in need worldwide, especially in developing nations.",
@@ -4294,7 +4294,7 @@
    },
    {
     "name": "University of Calgary Lifting Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/inprogress",
     "short": "UCPL",
     "about": "University of Calgary Powerlifting aims to provide students of UofC who share the same love and passion for lifting heavy, a safe lifting environment where we can all strive to be the best version of ourselves.",
@@ -4305,7 +4305,7 @@
    },
    {
     "name": "University of Calgary Mountain Bike Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucmtb",
     "short": "UCMTB",
     "about": "A space for people who love being outdoors to get together and enjoy nature, relieve stress, and have fun!",
@@ -4316,7 +4316,7 @@
    },
    {
     "name": "University of Calgary New Democrats",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucndp",
     "short": "UCNDP",
     "about": "We are your campus club for the New Democratic Party! We exist to connect UofC students to progressive initiatives and the New Democratic Party.",
@@ -4326,7 +4326,7 @@
    },
    {
     "name": "University of Calgary Pickleball Community",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uofcpickleball",
     "short": "UofC Pickleball",
     "about": "The UofC Pickleball Community is a student-led club focused on bringing students together through fun, inclusive, and social pickleball activities. We host casual games and plan to organize tournaments, social events, and community initiatives.",
@@ -4337,7 +4337,7 @@
    },
    {
     "name": "University of Calgary Sailing Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uofcsailingclub",
     "short": "UCSC",
     "about": "The UCSC aims to grow the dinghy and keelboat sailing community at the university through recreational/casual events, education, and competitive opportunities through the Canadian Intercollegiate Sailing Association (CICSA).",
@@ -4348,7 +4348,7 @@
    },
    {
     "name": "University of Calgary Trivia Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uctc",
     "short": "UCTC",
     "about": "Who invented the telephone? In what year did the Titanic sink? What is a group of flamingos called? University of Calgary Trivia Club (UCTC) is a casual and semi-competitive club that caters to all those who enjoy trivia no matter how trivial!",
@@ -4359,7 +4359,7 @@
    },
    {
     "name": "Unmasking: Neurodivergency Advocacy Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/unaa",
     "short": "UNAA",
     "about": "Unmasking: Neurodivergency Advocacy Association (UNAA) at the University of Calgary aims to be a platform for students to share their experiences with neurodivergency and advocate for themselves and each other.",
@@ -4369,7 +4369,7 @@
    },
    {
     "name": "UofC Fibre Arts Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/fibrearts",
     "short": "Fibre Arts Club",
     "about": "This club offers students the chance to unwind while doing different kinds of fibre arts (knitting, crocheting, felting, weaving and embroidery)!",
@@ -4379,7 +4379,7 @@
    },
    {
     "name": "UofC FinTech",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/fintechcalgary",
     "short": "FC",
     "about": "UofC FinTech is a dynamic community passionate about the convergence of technology and finance. This club aims to facilitate networking and collaboration in the fintech space. It will play a crucial role to promote the growth of fintech Initiatives.",
@@ -4390,7 +4390,7 @@
    },
    {
     "name": "UofC HOSA- Future Health Professionals",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/hosa",
     "short": "HOSA",
     "about": "HOSA is an organization that encourages health related competencies, education, and leadership to enhance the knowledge and skills of both the students and community. The most prominent event is the national and international conferences held annually.",
@@ -4401,7 +4401,7 @@
    },
    {
     "name": "UofC Palliative & End-of-Life Care Association (PECA)",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/peca",
     "short": "PECA",
     "about": "PECA is a student-led UCalgary club focused on palliative care, end-of-life care, and grief support. Through education, volunteering, and hospice connections, it promotes compassionate care and support for patients and those experiencing loss.",
@@ -4411,7 +4411,7 @@
    },
    {
     "name": "UofC Poetry Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uofc-poetry-club",
     "about": "We are a club bringing together poetry lovers at the U of C. All poetry readers and writers welcome, whether you're new to the art form or an experienced writer. Join our club to learn, grow your art, and support others like you!",
     "kinds": [
@@ -4421,7 +4421,7 @@
    },
    {
     "name": "UofC Pre-Law Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uofcprelawsociety",
     "short": "UofCPLS",
     "about": "Est. 2007 | The University of Calgary Pre-Law Society is a community of like-minded individuals who aspire to pursue a career in the legal field; proudly supported by the UCalgary Faculty of Law.",
@@ -4431,7 +4431,7 @@
    },
    {
     "name": "UofC Relay for Life",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/rfl",
     "short": "RFL",
     "about": "UofC Relay for Life aims to provide a safe, collaborative, supportive and fun environment for students to celebrate survivors and remember their loved ones while raising money for cancer research.",
@@ -4441,7 +4441,7 @@
    },
    {
     "name": "Urban Calgary Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/urban-calgary-students-association",
     "short": "Urban CSA",
     "about": "UrbanCSA is the Urban Studies student club at the University of Calgary, connecting students to the city through events, conversations, tours, collaborations and opportunities to engage with Calgary beyond the classroom!",
@@ -4451,7 +4451,7 @@
    },
    {
     "name": "User Experience Design Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/uxdesignclub",
     "short": "UX Design Club",
     "about": "A student club focused on UX and UI design. We host workshops, design jams, and socials to help students build skills, connect with others, and explore real-world design in a supportive, beginner-friendly space.",
@@ -4462,7 +4462,7 @@
    },
    {
     "name": "Vegan Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/veganclub",
     "short": "VC",
     "about": "To create community between vegans, vegetarians and veg-curious students on campus, to raise awareness about a plant-based lifestyle and to create a safe space for everyone.",
@@ -4472,7 +4472,7 @@
    },
    {
     "name": "Verbatim, the Undergraduate Linguistics Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/verbatim",
     "short": "Verbatim",
     "about": "Verbatim is a club for students of linguistics and any student interested in language studies. Please come join us in CHC 209 for homework help, fun hangouts and a textbook library!",
@@ -4483,7 +4483,7 @@
    },
    {
     "name": "Veterinary Business and Networking Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/veterinarybusinessandnetworkingclub",
     "short": "VBNC",
     "about": "A club for all business and management savvy individuals. Our goal is to create an environment where future veterinary leaders can learn from current veterinary industry leaders about things that our curriculum does not cover.",
@@ -4497,7 +4497,7 @@
    },
    {
     "name": "Vida at the University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/vida_uofc",
     "short": "Vida UofC",
     "about": "Vida Volunteer is a registered nonprofit connecting students worldwide with underserved communities in Central America through hands-on medical, dental, and veterinary service-learning trips that develop healthcare skills and inspire the next generation",
@@ -4508,7 +4508,7 @@
    },
    {
     "name": "Vietnamese Students' Association",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/vietnamese-students-association",
     "short": "VSA",
     "about": "The mission of the Vietnamese Students Association (VSA) at the University of Calgary is to establish a foundation where students can interact with, learn from, and inspire one another.",
@@ -4518,7 +4518,7 @@
    },
    {
     "name": "Wander Women",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/ucwaw",
     "short": "UCWaW",
     "about": "UCWaW is dedicated to empowerment in fitness and the outdoors. Our goal is to foster community through accessibility, inclusion and representation. We welcome all women, femme, non-binary and allies comfortable in women centred spaces.",
@@ -4528,7 +4528,7 @@
    },
    {
     "name": "War Child University of Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/warchilduofc",
     "short": "War Child UofC",
     "about": "Join us in raising awareness about children affected by conflict and support War Child Canada through student-led initiatives. This club provides a welcoming space for students interested in global issues, children's rights and education.",
@@ -4538,7 +4538,7 @@
    },
    {
     "name": "WayBionic",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/waybionic",
     "about": "Our club is dedicated to developing a bionic arm for remote surgical applications…",
     "kinds": [
@@ -4548,7 +4548,7 @@
    },
    {
     "name": "Wear Red Canada Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/wear-red-canada",
     "short": "UCWRC",
     "about": "Wear Red Canada Club is powered by the Canadian Women's Heart Health Alliance and aims to raise awareness about women's heart health by organizing events, presentations, and collaborations. Join us to make a difference in Canadian women's heart outcomes!",
@@ -4561,7 +4561,7 @@
    },
    {
     "name": "Wellness Inclusion Diversity Equity Veterinary Student Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/wideclub",
     "short": "WIDE Club",
     "about": "We are a veterinary student group dedicated to promoting mental health, as well as creating a safe space for BIPOC, LBGTQ, & ally students by increasing awareness of anti-racism and anti-discriminatory practices within UCVM.",
@@ -4573,7 +4573,7 @@
    },
    {
     "name": "Werklund Physical Education Canada",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/werklundphe",
     "short": "Werklund PHE",
     "about": "Werklund PHE Canada Student Chapter aims to bring UofC students opportunities to develop and connect with resources to develop their knowledge and understanding surrounding Health and Physical Education content.",
@@ -4585,7 +4585,7 @@
    },
    {
     "name": "Wildlife Conservation Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/world-wildlife-fund-calgary",
     "short": "WCC",
     "about": "The WCC aims to increase awareness regarding wildlife that are at risk of extinction through different volunteering opportunities and fundraising events in which the funds will be donated to chosen wildlife conservation organizations.",
@@ -4598,7 +4598,7 @@
    },
    {
     "name": "Wings of Wisdom",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/wow_123",
     "short": "WOW",
     "about": "Wings of Wisdom is a student-led club founded at the University of Calgary showcasing diverse healthcare careers beyond med school. From public health to biotech, WOW empowers students to discover their wings in healthcare and leave them saying WOW!",
@@ -4608,7 +4608,7 @@
    },
    {
     "name": "Women in Business",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/women-in-business",
     "short": "WiB",
     "about": "Women in Business is a student-run organization that aims to empower women pursuing careers in business and leadership roles within those careers, and to bring awareness to on-going pertinent workplace gender issues.",
@@ -4620,7 +4620,7 @@
    },
    {
     "name": "Women in Computer Science",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/womenincs",
     "short": "WiCS",
     "about": "A place for women in computer science to come together, learn together, grow together, and succeed together. We want to help bridge the gap of female representation in computer science fields.",
@@ -4631,7 +4631,7 @@
    },
    {
     "name": "Women in Cybersecurity",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/wicys",
     "short": "WiCyS",
     "about": "Women in Cybersecurity aims to connect female and non-binary students at the University of Calgary to resources such as employers, mentors and cybersecurity certifications. The organization is a registered student chapter under the WiCyS global network.",
@@ -4641,7 +4641,7 @@
    },
    {
     "name": "Women in Dental Club",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/women-in-dental-uofc",
     "short": "WIDC",
     "about": "We want to support women pursuing future careers in dentistry by providing opportunities for knowledge, community, and networking. Our goal is to promote accessibility to oral healthcare and provide education on oral health within local communities.",
@@ -4652,7 +4652,7 @@
    },
    {
     "name": "Women In Politics",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/womeninpolitics",
     "short": "WIP",
     "about": "Aiming to provide a safe and social space for students in political science at the University of Calgary.",
@@ -4664,7 +4664,7 @@
    },
    {
     "name": "Women in Science and Engineering",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/women-in-science-and-engineering",
     "short": "WISE",
     "about": "Women in Science and Engineering (WISE) is a University of Calgary student organization dedicated to supporting and encouraging women who are interested or engaged in science or engineering careers. WISE works towards fostering an academic environment ...",
@@ -4675,7 +4675,7 @@
    },
    {
     "name": "Women's Health Awareness",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/womenshealthawareness",
     "short": "WHA",
     "about": "The Women’s Health Awareness Club is a student-led organization focused on promoting education, health literacy, and open dialogue around women’s health through workshops, awareness initiatives, and evidence-based discussions",
@@ -4686,7 +4686,7 @@
    },
    {
     "name": "Women's Mental Health Society",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/wmhsociety",
     "short": "WMHS",
     "about": "A student-led club dedicated to empowering women by raising awareness about mental health and fostering a supportive, community-driven environment through both indoor and outdoor activities.",
@@ -4696,7 +4696,7 @@
    },
    {
     "name": "Women’s Harmony, Empowerment, and Resilience in AI",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/herai",
     "short": "HerAI",
     "about": "HerAI is a student-run club dedicated to creating an inclusive and welcoming space for undergraduate students interested in Artificial Intelligence and Machine Learning by helping reduce barriers for women and underrepresented groups in the field.",
@@ -4707,7 +4707,7 @@
    },
    {
     "name": "Work it Out",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/work-it-out",
     "short": "WIO",
     "about": "We host fitness events to meaningful conversations to work out your problems, exemplifying our primary focus on conflict resolution. We are safe space for members on campus navigating conflict, and offer various resources.",
@@ -4717,7 +4717,7 @@
    },
    {
     "name": "YouCreate",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/youcreate",
     "about": "We are a club dedicated to empowering youth through artistic and musical community service projects.",
     "kinds": [
@@ -4728,7 +4728,7 @@
    },
    {
     "name": "Youreka Calgary",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/youreka-calgary",
     "short": "Youreka",
     "about": "We believe in providing meaningful research and mentorship opportunities for youth across Canada. Our mission is to empower youth to become innovators, thought-leaders, and active citizens by connecting them with meaningful experiential education.",
@@ -4738,7 +4738,7 @@
    },
    {
     "name": "Youth Lifting Youth",
-    "seen": "2026-12",
+    "seen": "2027-01",
     "page": "https://suuofc.campuslabs.ca/engage/organization/yly",
     "short": "YLY",
     "about": "Youth Lifting Youth exists aims to promote youth engagement in community welfare and empower vulnerable communities. This includes uplifting marginalized youth and supporting Maskan: a transitional home for women and children escaping domestic violence",
