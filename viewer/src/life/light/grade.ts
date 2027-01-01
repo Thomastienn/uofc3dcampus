@@ -49,7 +49,7 @@ vec3 cfLook(vec3 c) {
 /** The clear air between: over d metres it takes light out and puts the sky's in, blue most of all, so that the far land turns blue and pale.
  *  Past some 12 km it is the horizon's own colour. */
 vec3 cfThrough(vec3 c, vec3 sky, float d) {
-  vec3 left = exp(-d * vec3(9e-5, 1.25e-4, 1.8e-4));
+  vec3 left = exp(-d * vec3(3.5e-5, 5.5e-5, 9e-5));
   return c * left + sky * mix(vec3(0.72, 0.86, 1.04), cfAir, smoothstep(3000.0, 12000.0, d)) * (1.0 - left);
 }`;
 
