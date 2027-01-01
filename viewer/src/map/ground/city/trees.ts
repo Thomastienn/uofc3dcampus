@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { afterNormal, fragDecl, world } from "../../../life/glsl.ts";
 import { patch, surface } from "../../../life/hooks.ts";
 import { LEAF_GLSL } from "../../../life/nature/kinds.ts";
-import { seasonU } from "../../../life/nature/trees.ts";
+import { MELT, MELTED, meltU, seasonU } from "../../../life/nature/trees.ts";
 import { SNOW } from "../../../life/winter/snow.ts";
 import { blockMeshes, readBlocks, type Shape } from "./blocks.ts";
 
@@ -36,11 +36,12 @@ function material() {
   const m = surface(new THREE.MeshLambertMaterial());
   patch(m, "cityTrees", (s) => {
     world(s);
-    Object.assign(s.uniforms, seasonU);
-    fragDecl(s, LEAF_GLSL, "uniform float lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh;");
-    s.vertexShader = s.vertexShader.replace("#include <common>", "attribute vec4 cityAt, cityOwn; // x, z, ground, height (quarter m); radius (dm), 1 a conifer\nvarying vec3 vCrown; // how high in it, 1 a conifer, its own number\n#include <common>")
+    Object.assign(s.uniforms, seasonU, meltU);
+    fragDecl(s, LEAF_GLSL, "uniform float lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh;", "varying vec4 vMelt;");
+    s.vertexShader = s.vertexShader.replace("#include <common>", "attribute vec4 cityAt, cityOwn; // x, z, ground, height (quarter m); radius (dm), 1 a conifer\nvarying vec3 vCrown; // how high in it, 1 a conifer, its own number\n#include <common>\n" + MELT)
       .replace("#include <beginnormal_vertex>", `float crownNo = fract(sin(dot(cityAt.xy, vec2(12.9898, 78.233))) * 43758.5453), pine = cityOwn.y;
       vCrown = vec3(position.y, pine, crownNo);
+      vMelt = lifeMelt(cityAt.xy * 0.25);
       vec3 objectNormal = vec3(position.x, pine > 0.5 ? 0.35 : 1.6 * position.y - 0.5, position.z);`)
       .replace("#include <begin_vertex>", `// no two the same: each side of a crown bulges by itself
       float bulge = 0.8 + 0.45 * fract(sin(dot(position.xz + position.y, vec2(91.7, 37.1)) + crownNo * 50.0) * 437.5), v = position.y;
@@ -67,7 +68,8 @@ function material() {
         leaf = mix(leaf, vec3(0.13, 0.105, 0.085), clamp(lifeDrop * 1.4 - 0.4 * late, 0.0, 1.0) * soft); // bare twigs
         leaf = mix(leaf, ${SNOW}, lifeSnowy * needle * 0.55 * smoothstep(0.1, 0.9, vCrown.x));
       }
-      diffuseColor.rgb = vCrown.x < 0.0 ? vec3(0.09, 0.07, 0.055) : leaf * mix(0.3, 0.85, vCrown.x) * (0.35 + 1.3 * tuft); // less sky the lower in the crown`);
+      diffuseColor.rgb = vCrown.x < 0.0 ? vec3(0.09, 0.07, 0.055) : leaf * mix(0.3, 0.85, vCrown.x) * (0.35 + 1.3 * tuft); // less sky the lower in the crown
+      ${MELTED("step(0.0, vCrown.x)")}`);
   });
   return m;
 }

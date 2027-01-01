@@ -45,6 +45,21 @@ vec3 lifePhoto(vec2 p) {
   float l = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)) / 0.105, 0.35, 1.4), green = smoothstep(0.15, 0.4, 1.0 - c.b / max(c.g, 1e-3));
   return mix(vec3(1.0), pow(l, 0.55) * vec3(clamp(c.r / max(c.g, 1e-3) / 0.74, 0.7, 1.05), 1.0, clamp(c.b / max(c.g, 1e-3) / 0.43, 0.75, 1.1)), green);
 }`;
+/** The far aerial's colour round a trunk at world xz p, as the ground there takes light (map/ground/satellite.ts cfSatLit); a 1 where there is one.
+ *  As in Flight Simulator, far trees fade into the photo they stand on: dark crowns on pale lots read as specks. */
+export const MELT = `uniform sampler2D cfSatFar; uniform float cfSatFarOn; uniform vec4 cfSatFarBounds;
+varying vec4 vMelt;
+vec4 lifeMelt(vec2 p) {
+  vec2 uv = (p - cfSatFarBounds.xy) / cfSatFarBounds.zw;
+  return cfSatFarOn < 0.5 || uv != clamp(uv, 0.0, 1.0) ? vec4(0.0) : vec4(textureLod(cfSatFar, uv, 3.0).rgb * vec3(0.56, 0.64, 0.46), 1.0); // ~26 m across; greener than it, as a crown is
+}`;
+export const meltU = { cfSatFar: satUniforms.cfSatFar, cfSatFarOn: satUniforms.cfSatFarOn, cfSatFarBounds: satUniforms.cfSatFarBounds };
+/** The edit for it in afterNormal, where `crown` says 1 on leaves: diffuseColor and normal go to the ground's. */
+export const MELTED = (crown: string) => `{
+  float melt = (${crown}) * vMelt.a * smoothstep(300.0, 1800.0, distance(cameraPosition, vLifeW)) * (1.0 - max(lifeGold, lifeSnowy));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vMelt.rgb, 0.6 * melt);
+  normal = normalize(mix(normal, viewMatrix[1].xyz, 0.75 * melt)); // lit as that ground is
+}`;
 export const photoU = { cfSatCore: satUniforms.cfSatCore, cfSatCoreOn: satUniforms.cfSatCoreOn, cfSatCoreBounds: satUniforms.cfSatCoreBounds };
 const PREFIX = "/models/_trees/";
 let forest: THREE.Object3D | undefined;
@@ -92,9 +107,9 @@ export function trees(st: Stage) {
     if (onU.value > 0 && dropU.value > 0) (m.defines ??= {}), (m.defines.TREE_DROP = "");
     patch(m, "trees", (s) => {
       world(s);
-      Object.assign(s.uniforms, seasonU, grownU, photoU, { lifeLit: satUniforms.cfSatFilm, lifeSprays: { value: sprayTexture() } });
+      Object.assign(s.uniforms, seasonU, grownU, photoU, meltU, { lifeLit: satUniforms.cfSatFilm, lifeSprays: { value: sprayTexture() } });
       s.vertexShader = s.vertexShader
-        .replace("#include <common>", `#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;\n#ifdef TREE_GROWN\nuniform vec3 grownEye;\nvarying float vGone;\n${PHOTO}\n#endif`)
+        .replace("#include <common>", `#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;\n#ifdef TREE_GROWN\nuniform vec3 grownEye;\nvarying float vGone;\n${PHOTO}\n${MELT}\n#endif`)
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           vTreeP = transformed;
           vSpray = lifeSpray;
@@ -104,10 +119,11 @@ export function trees(st: Stage) {
             #ifdef TREE_GROWN
               vGone = ${GONE};
               vPhoto = lifePhoto((modelMatrix * lifeI[3]).xz);
+              vMelt = lifeMelt((modelMatrix * lifeI[3]).xz);
             #endif
             ${SWAY}
           }`);
-      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL, `#ifdef TREE_GROWN\n${DITHER}\n${LEAF_GLSL}\nvarying float vGone;\nvarying vec3 vPhoto;\n#endif`);
+      fragDecl(s, "uniform float lifeLit, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom;", "varying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;", TREE_GLSL, SPRAY_GLSL, `#ifdef TREE_GROWN\n${DITHER}\n${LEAF_GLSL}\nvarying float vGone;\nvarying vec3 vPhoto;\nvarying vec4 vMelt;\n#endif`);
       // High: a tree near the eye is a grown one (map/ground/grown/), and this crown fades in behind it
       s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n#ifdef TREE_GROWN\nif (vGone < 1.0 && lifeTileHash(floor(vec2(vTreeP.x + 2.0 * vTreeP.y, vTreeP.z - 1.4 * vTreeP.y) * 2.3)) >= vGone) discard;\n#endif");
       afterNormal(s, `
@@ -203,6 +219,7 @@ export function trees(st: Stage) {
         float away = smoothstep(120.0, 700.0, distance(cameraPosition, vLifeW));
         leafShade = mix(leafShade, 0.95, 0.75 * away) * mix(1.0, 1.12, away);
         if (lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), 0.25 * away * (1.0 - lifeGold));
+        ${MELTED("lifeIsLeaf(lifeBase) * step(0.25, vSpray.z)")}
       #endif
       diffuseColor.rgb *= leafShade; // last, so the season's colours keep the depth
       #ifdef TREE_GROWN
