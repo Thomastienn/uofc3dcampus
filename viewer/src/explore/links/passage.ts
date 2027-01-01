@@ -42,7 +42,7 @@ function opening(w: Way, [t0, t1]: number[], [s0, s1]: number[]): Opening {
   return { x, z, rot: Math.atan2(w.ux, w.uz), half: (t1 - t0) / 2, deep: (s1 - s0) / 2 };
 }
 /** From where to where along the wall this floor leaves the place past the line to the other. */
-const yielded = (w: Way) => [w.stretches[0].t[0] - w.aside!, w.stretches.at(-1)!.t[1] + w.aside!];
+const yielded = (w: Way) => [w.stretches[0].t[0] - w.aside![0], w.stretches.at(-1)!.t[1] + w.aside![1]];
 
 /** And out of its outer walls alone: an outline can end before the corridor in it does. Not quite as wide, for the walls along its sides. */
 export const thresholds = (w: Way): Opening[] => w.stretches.map(({ t, near }) => opening(w, [t[0] + 0.1, t[1] - 0.1], [Math.min(near, 0) - SHORT, Math.min(near, 0)]));

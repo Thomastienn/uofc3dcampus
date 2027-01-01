@@ -172,6 +172,7 @@
   {"at": [-240.38, 207.61], "floor": null, "why": "OSM's door stands inside the tunnel that the floor B1 plan draws"},
   {"at": [-163.5, -217.39], "door": [-163.2, -216.0], "floor": "ENE/F1", "rise": 0, "why": "the double door in the east wall of 131Z on Block E's floor 1 plan, where the Indoor Building Routes map ends its 01 line at an 01 entrance; OSM says level 1. OSM's footprint puts it at Block G, whose floor B1 has a stair there"},
   {"at": [233.9, -166.7], "floor": "ST/FB1", "why": "OSM says level 0, as it does for the other doors of floor B1, and the LiDAR ground is at that floor's height; on floor 01 the walkway to MS runs over it"},
+  {"at": [165.88, 106.91], "floor": "MFH/F01", "why": "both floor 01 plans draw the room behind it, MFH 149Z and PF 1240Z; the LiDAR ground outside is at the height of MFH's floor, 1.8 m below PF's"},
   {"at": [83.43, 90.46], "floor": "MFH/FM1", "rise": 0, "why": "corridor 1480Z of the floor M1 plan ends at it and OSM says level 0.5; the LiDAR ground is at the height of floor M1. On floor 01 it would open into room 171"},
   {"at": [86.8, 35.1], "floor": "MT/F01", "rise": 0, "why": "the outer double doors of vestibule 140Z on the floor 01 plan, at the east end of lobby 120Z; OpenStreetMap's covered walk along the tower (w1323366080) passes 0.5 m in front of them. No map has a door of this building"},
   {"at": [54.7, 54.0], "floor": "MT/F01", "why": "the outer double doors of vestibule 119Z on the floor 01 plan, at the west end of lobby 120Z. No map has a door of this building"},

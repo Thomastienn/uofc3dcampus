@@ -9,7 +9,7 @@ import { inside } from "../../geometry.ts";
 import { navigation } from "../indoor/walking/navigation.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
 import { slabPlan } from "../indoor/surfaces/slabs.ts";
-import { world, type Way } from "./classify.ts";
+import { turned, world, type Way } from "./classify.ts";
 import { triangles, without } from "../stairs/wells.ts";
 import { across, atEnd, bars, blind, breadth, extended, gone, hull, inWay, joints, meets, nudge, openings, rise, storeys } from "./passage.ts";
 
@@ -82,6 +82,13 @@ test("where the plans overlap each floor ends at the line, and the strip of a wa
   assert.deepEqual(gone([way]).floor, []);
   const [area] = extended(floor, [{ ...lap, clear: [1.4, 0] }]).f.areas!;
   assert.deepEqual([Math.min(...area.ring.map(([x]) => x)), Math.max(...area.ring.map(([x]) => x))].map((x) => Math.round(x * 100) / 100), [3.52, 5]);
+});
+
+test("a room both plans draw is left to the other building as far as it goes on each side, from both", () => {
+  const room: Way = { ...way, x: 5, trim: [3, 0], aside: [1, 4] }, back = turned({ ...room, trim: [0, 3] });
+  const wide = (w: Way) => { const zs = gone([w]).floor[0].map(([, z]) => z); return [Math.min(...zs), Math.max(...zs)]; };
+  assert.deepEqual(wide(room), [-6, 3], "t runs against z there");
+  assert.deepEqual(wide(back), [-6, 3]);
 });
 
 test("the gap is part of the floor, and a wall with a building behind it is told apart", () => {
