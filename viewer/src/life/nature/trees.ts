@@ -225,9 +225,9 @@ export function trees(st: Stage) {
       #ifdef TREE_GROWN
         vec3 bareTwig = diffuseColor.rgb;
       #endif`);
-      // light through the leaves, from behind them and strongest looking at the sun, as on the grown trees (map/ground/grown/leafLook.ts)
+      // light through the leaves, from behind them and strongest looking at the sun, as on the grown trees (map/ground/grown/leafLook.ts): High only, it took Medium 1 ms
       s.fragmentShader = s.fragmentShader.replace("#include <lights_fragment_begin>", `#include <lights_fragment_begin>
-      #if NUM_DIR_LIGHTS > 0
+      #if NUM_DIR_LIGHTS > 0 && defined( TREE_GROWN )
         if (lifeLit > 0.5 && vSpray.z > 0.25 && lifeIsLeaf(lifeBase) > 0.5) reflectedLight.directDiffuse += RECIPROCAL_PI * directLight.color * material.diffuseColor * vec3(1.0, 1.1, 0.6)
           * (vTreeNeedle > 0.5 ? 0.4 : 1.0) * (hull ? vSpray.x : 1.0) * (0.4 * clamp(0.4 - 0.6 * dot(normal, directLight.direction), 0.0, 1.0) + 0.45 * pow(saturate(-dot(geometryViewDir, directLight.direction)), 3.0));
       #endif`);
