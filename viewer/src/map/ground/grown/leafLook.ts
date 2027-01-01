@@ -8,6 +8,7 @@ import { PHOTO, photoU, seasonU } from "../../../life/nature/trees.ts";
 import { SNOW } from "../../../life/winter/snow.ts";
 import { LEAF_VERTEX, VERTEX_DECL, vertexUniforms } from "./glsl.ts";
 import { DITHER, grownU } from "./band.ts";
+import { flecks } from "./flecks.ts";
 import { SIDE } from "./sheet.ts";
 import { REACH } from "./skin.ts";
 
@@ -44,6 +45,7 @@ export function leafShadows(sheet: THREE.Texture) {
     Object.assign(s.uniforms, { grownSheet: { value: sheet }, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom });
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${DECL}`)
       .replace("#include <map_fragment>", "#include <map_fragment>\nvec4 cut = grownCut();\nif (cut.x < 0.5 && cut.y < 0.3) discard;");
+    flecks(s);
   };
   return m;
 }

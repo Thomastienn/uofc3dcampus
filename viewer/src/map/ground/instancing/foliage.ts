@@ -3,6 +3,7 @@
 // texture stand on its outside. One material and draw call, as before.
 import * as THREE from "three";
 import type { Level } from "../../../quality";
+import { flecks } from "../grown/flecks.ts";
 
 type Rgb = [number, number, number];
 /** The levels' tiers, and one for trees a few pixels high. */
@@ -205,6 +206,7 @@ export function leafShadow() {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSpray = lifeSpray;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${SPRAY_GLSL}`)
       .replace("#include <map_fragment>", "#include <map_fragment>\nif (vSpray.z > 0.75 && lifeCut(vSpray.xy, 0.0).x < 0.5) discard;");
+    flecks(s);
   };
   return m;
 }
