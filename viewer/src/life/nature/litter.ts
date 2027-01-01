@@ -24,7 +24,7 @@ const highU = { value: 0 };
  *  lawns never flicker. */
 const LEAVES_GLSL = `
 uniform float lifeLitterHigh; // here and not with the cover's: fragDecl puts this code before that
-// High: half of them dry and brown, all as bright as such leaves measure (a turned aspen, dry grass: USGS splib05a)
+// High: a third of them dry and brown, all as bright as such leaves measure (a turned aspen, dry grass: USGS splib05a)
 #define LEAF_MEAN mix(vec3(0.58, 0.3, 0.05), vec3(0.33, 0.205, 0.05), lifeLitterHigh)
 vec4 lifeHash4(vec2 p) {
   vec4 q = fract(p.xyxy * vec4(0.1031, 0.103, 0.0973, 0.1099));
@@ -46,7 +46,7 @@ vec4 lifeLeafLayer(vec2 p, float s, float cover, float px, vec2 sun, out float s
   // linear: aspen and ash gold to amber, a few rusty maple reds, the oldest brown
   vec3 col = h.z < 0.4 ? mix(vec3(0.78, 0.5, 0.05), vec3(0.7, 0.36, 0.03), h.w)
     : h.z < 0.7 ? vec3(0.62, 0.27, 0.03) : h.z < 0.82 ? vec3(0.5, 0.09, 0.02) : vec3(0.3, 0.15, 0.05);
-  col = mix(col, fract(h.x * 31.7) < 0.5 ? vec3(0.23, 0.145, 0.06) : col * 0.8, lifeLitterHigh);
+  col = mix(col, fract(h.x * 31.7) < 0.3 ? vec3(0.23, 0.145, 0.06) : col * 0.95, lifeLitterHigh);
   col *= (0.8 + 0.4 * fract(h.x * 7.13)) * (1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.015 + aa, abs(q.y))) * step(abs(t), 0.85)); // midrib
   float far = smoothstep(0.15, 0.5, aa);
   shade = step(h.x, cover) * sh * (1.0 - far);
@@ -101,7 +101,7 @@ float lifeLitterAt(vec2 p, out float heap) {
   float wide = smoothstep(0.3, 0.75, lifeN(mat2(0.96, 0.28, -0.28, 0.96) * p / 290.0 + 0.41).r);
   // blown leaves lie in a thin scatter; only the crowns' share (and the drifts below) gather in thick patches
   float blown = lifeLitter * mix(0.04, 0.2, wide);
-  vec3 near = mix(vec3(4.0, 1.7, 0.7), vec3(3.0, 0.9, 0.35), lifeLitterHigh); // High: thick under the crowns, green lawn between them
+  vec3 near = mix(vec3(4.0, 1.7, 0.7), vec3(3.0, 1.4, 0.55), lifeLitterHigh); // High: thick under the crowns, a greener lawn between them
   float amt = 1.0 - exp(-lifeLitter * dot(e, near));
   vec2 w = lifeN(p / 71.0).rg - 0.5;
   // a quicker warp, over a few clumps: without it the 3.7 m clumps and 5.5 m streaks tile in a visible grid
