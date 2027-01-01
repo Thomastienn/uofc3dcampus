@@ -243,8 +243,8 @@ export interface NavNode {
   w?: number;
   /** Exits that only let people out, from OSM entrance=exit or emergency (scripts/build_graph.py): no way in. */
   out?: "exit" | "emergency";
-  /** Exits a source shows the public goes in by (scripts/nav_entrances.py): OSM says so or calls it the main entrance, the university's maps
-   *  mark it, or a photo shows it is the main one. Absent = no source says, so it may need a card. */
+  /** Exits a source shows the public goes in by (scripts/nav_entrances.py): OSM says so or calls it the main entrance, the university
+   *  maps an automatic door there or marks a door OSM has too, or a photo shows it is the main one. Absent = no source says, so it may need a card. */
   public?: true;
   /** Doors and exits no source draws: the place is worked out (scripts/build_graph.py), so it may be off. */
   guess?: true;
