@@ -29,7 +29,7 @@ const glbs = async () => {
 };
 
 /** Load a .glb that is not a building (the train, interior props). */
-export const loadGlb = (url: string) => import("./exteriors/glb").then((m) => m.load(url));
+export const loadGlb = (url: string, bytes?: ArrayBuffer) => import("./exteriors/glb").then((m) => m.load(url, bytes));
 
 /** Signature of a geometry's attribute layout so BatchedMesh only groups compatible geometries. */
 function attrSig(g: THREE.BufferGeometry) {

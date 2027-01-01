@@ -188,4 +188,10 @@ pool ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-61,73,1
 pool-above ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-66,73,60,35,20 the same from above: dark, no white
 stair-EEEL-1 ?shot&quality=low&b=EEEL&floor=1&time=13:00&date=07-15&weather=20#cam=36,-339,32,80,0 the stair of the atrium was one switchback in the foot of it: four flights with rows of seats beside them, cut so the washrooms under it stay in view
 stair-EEEL-2 ?shot&quality=low&b=EEEL&floor=2&time=13:00&date=07-15&weather=20#cam=36,-339,32,80,0 the same from the floor it climbs to: it fills its orange space and stays inside the walls
+details-racks ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=42,-113,22,20,0 campus was bare beside the train station: bikes in the racks, lids in the paving, seats by the door
+details-court ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-135,-225,30,18,0 the same: red chairs about the court, as in the aerial
+details-roofs ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=215,70,70,40,0 the same: fans, vents and hatches stand on the roofs, none in the air or over the edge
+details-terrace ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-82,-24,45,30,180 the same: red umbrellas stand on the MacEwan Hall terrace
+details-medium ?shot&quality=medium&off=labels&time=13:00&date=07-15&weather=20#cam=-95,90,35,18,20 fewer than on High: chairs and blankets on the lawn, no cups or balls
+details-winter ?shot&quality=high&off=labels&time=13:00&date=01-15&weather=20#cam=-95,90,35,18,20 no blankets, balls or mounds on a January lawn
 stair-EEEL-2-3 ?shot&quality=low&b=EEEL&floor=2&time=13:00&date=07-15&weather=20#cam=56,-337,26,70,0 the second stair of the atrium, up to floor 3, was missing: the floor plan leaves it out, and rooms 224, 222W and 223W stood in the open; three flights with seats on the north, cut so those rooms stay in view

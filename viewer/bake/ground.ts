@@ -3,13 +3,14 @@
 // and car park paint), upright.bin (hedges, walls, fences) and stops.bin (the bus stops in plain colours); walks.bin (the paths Explore can start on, src/explore/spawn.ts); what stands and moves on it: data/bin/scenery.bin; the surface
 // one walks on: data/bin/footing.bin; and data/marks.json. Formats: src/map/ground/fills/code.ts, scenery.bin has a header only (src/bin.ts).
 // Reads data/osm_ground.json (scripts/fetch_osm.py ground), trees.json (LiDAR), osm_bus.json (fetch_osm.py bus), lamps.json (street
-// lights OSM lacks, fetch_lamps.py), osm.json, osm_all.json, worksites_manual.json, amenities.json and terrain.json. Run: node bake/ground.ts
+// lights OSM lacks, fetch_lamps.py), osm.json, osm_all.json, worksites_manual.json, amenities.json, terrain.json
+// and what details.ts reads (props.json, so after bake.ts). Run: node bake/ground.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { binWriter } from "../src/bin.ts";
 import { latLonToWorld } from "../src/campus/model.ts";
 import { inside } from "../src/geometry.ts";
-import { gridOf } from "../src/map/works/built.ts";
+import { gridOf, gridReader } from "../src/map/works/built.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
 import { encode } from "../src/map/ground/fills/code.ts";
 import { GRID, laid, SIGN, squares, THIN } from "../src/map/ground/fills/shapes.ts";
@@ -19,6 +20,7 @@ import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
 import { bakeOsmGround, MAP_KINDS, project, sitesNow, withSites, type Marks, type Site } from "../src/map/ground/osmGround.ts";
 import { terrain, type Terrain } from "../src/map/ground/terrain.ts";
+import { details } from "./details.ts";
 import { glbMeshes } from "./groundFit.ts";
 
 const NEAR = 750; // m from the origin to a square's middle: the main campus, which the first view shows
@@ -55,7 +57,7 @@ if (existsSync(DATA + "osm_ground.json")) {
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
     shrubs: existsSync(DATA + "shrubs.json") ? read("shrubs.json").shrubs : [],
     spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) }, sites);
-  const { fills, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = bakeOsmGround(doc, land, splitter(paved(doc)));
+  const map = bakeOsmGround(doc, land, splitter(paved(doc))), { fills, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = map;
   const far = (s: { x: number; z: number }) => Math.hypot(s.x, s.z);
   const sq = [...squares(fills, land).values()].sort((a, b) => far(a) - far(b));
   const signals = all.filter((e) => e.at && e.tags?.highway === "traffic_signals").map((e) => e.at!);
@@ -69,6 +71,7 @@ if (existsSync(DATA + "osm_ground.json")) {
     return glbMeshes(`${ROOT}${c}/${c}_lo.glb`).flatMap(({ pos, tris }) => tris.flatMap((_, i) => (i % 3 ? [] : [[0, 1, 2].flatMap((k) => [x + pos[3 * tris[i + k]], z + pos[3 * tris[i + k] + 2]])])));
   });
   const works = { bare, built: gridOf(outlines, models) };
+  const small = details(doc, land, map, gridReader(works.built), [...bare, ...(read("amenities.json").closed as { ring: [number, number][] }[]).map((a) => a.ring)]);
   const sizes = [
     zipped("walks", binWriter().pack({ paths: movers.paths ?? [] })),
     zipped("ground", encode(sq.filter((s) => far(s) < NEAR), GRID, false)),
@@ -77,11 +80,11 @@ if (existsSync(DATA + "osm_ground.json")) {
     zipped("paint", encode([...laid(paint, land, false).values()], THIN, false)),
     zipped("upright", encode([...laid(upright, land, true).values()], THIN, true)),
     zipped("stops", encode([...laid(plainStops(marks.stops, land), land, true, SIGN).values()], SIGN, true)),
-    zipped("scenery", binWriter().pack({ trees, treeKinds, cars, marks, props, propY, movers, banks: snowBanks(doc), rail: railway(doc, land), works })),
+    zipped("scenery", binWriter().pack({ trees, treeKinds, cars, marks, props, propY, ...small, movers, banks: snowBanks(doc), rail: railway(doc, land), works })),
     zipped("footing", Buffer.concat([binWriter().pack({ format: "footing" }), heights])),
   ];
   // the stops, stations and car parks again, small: search and their tags must not wait for the map (map/places/sources.ts)
   writeFileSync(DATA + "marks.json", JSON.stringify({ stops: marks.stops, stations: marks.stations, lots: marks.lots }));
   console.log(sizes.join(", "), "gzipped;", sq.reduce((n, s) => n + s.over.length, 0), "corners,", sq.reduce((n, s) => n + s.pieces.reduce((m, p) => m + p.length - 2, 0), 0), "triangles;",
-    trees.length / 4, "trees,", cars.length / 3, "cars,", marks.stops.length, "stops,", marks.trains.length, "trains,", Object.values(props).reduce((n, v) => n + v.length / 3, 0), "props");
+    trees.length / 4, "trees,", cars.length / 3, "cars,", marks.stops.length, "stops,", marks.trains.length, "trains,", Object.values(props).reduce((n, v) => n + v.length / 3, 0), "props,", Object.values(small.details).reduce((n, v) => n + v.length / 3, 0), "details");
 } else console.log("no data/osm_ground.json: run python3 scripts/fetch_osm.py ground for the map under the plans");

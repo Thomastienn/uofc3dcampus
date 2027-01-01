@@ -2,7 +2,7 @@
 // placed on the Esri aerial; Apple Look Around and Esri were viewed only. Kinds: models/_props/props_*.py.
 // Positions are approximate (a few metres) where noted. dir = compass bearing the front faces.
 
-type Item = { kind: string; at: number[]; dir: number | null };
+export type Item = { kind: string; at: number[]; dir: number | null };
 
 /** n items evenly spaced from a to b, both ends included (a lone item sits at a). */
 export function row(kind: string, a: number[], b: number[], n: number, dir: number): Item[] {
