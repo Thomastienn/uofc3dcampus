@@ -20,12 +20,12 @@ if (cfSharp > 0.5) {
   float tone, px = sqrt(length(dFdx(p)) * length(dFdy(p))); // m a pixel
   if (roof) { // ponding leaves a dark patch with a paler rim, and gravel and dust drift
     float pond = lifeN(p / 31.0 + 0.61).g;
-    tone = 1.04 + 0.25 * lifeSpeck(p, px) + 0.28 * wide.r + 0.14 * mid.r + 0.2 * fine.r - 0.09 * smoothstep(0.5, 0.68, pond) + 0.04 * smoothstep(0.09, 0.0, abs(pond - 0.5));
+    tone = 1.04 + 0.08 * lifeSpeck(p, px) + 0.16 * wide.r + 0.07 * mid.r + 0.1 * fine.r - 0.09 * smoothstep(0.5, 0.68, pond) + 0.04 * smoothstep(0.09, 0.0, abs(pond - 0.5));
     cfSlope = 0.2 * fine + 0.1 * mid;
   } else { // rain runs down a wall in narrow streaks, some parts more than others, and its grain shows up close. Soft clouds look like no real wall
     float run = lifeN(vec2(p.x / 3.7, p.y / 120.0)).g - 0.5, thin = lifeN(vec2(p.x / 0.83 + 0.3, p.y / 31.0)).r - 0.5;
     vec2 grain = lifeN(p / 0.61 + 0.17).rg - textureLod(lifeNoise, p / 0.61 + 0.17, 4.0).rg;
-    tone = 1.0 + 0.1 * wide.r + 0.05 * mid.r + 0.3 * run + 0.3 * thin * smoothstep(-0.2, 0.15, mid.g) + 0.12 * grain.r + 0.12 * lifeSpeck(p, px);
+    tone = 1.0 + 0.08 * wide.r + 0.03 * mid.r + 0.16 * run + 0.16 * thin * smoothstep(-0.2, 0.15, mid.g) + 0.1 * grain.r + 0.05 * lifeSpeck(p, px);
     cfSlope = 0.03 * mid + 0.25 * grain;
   }
   diffuseColor.rgb *= clamp(tone, 0.55, 1.3);

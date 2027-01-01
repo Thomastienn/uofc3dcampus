@@ -79,7 +79,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
             ivec2 at = ivec2(gl_FragCoord.xy), last = textureSize(map, 0) - 1;
             vec3 n = texelFetch(map, min(at + ivec2(0, 1), last), 0).rgb, s = texelFetch(map, max(at - ivec2(0, 1), 0), 0).rgb, e = texelFetch(map, min(at + ivec2(1, 0), last), 0).rgb, w = texelFetch(map, max(at - ivec2(1, 0), 0), 0).rgb;
             vec3 lo = min(c, min(min(n, s), min(e, w))), hi = max(c, max(max(n, s), max(e, w)));
-            float k = -0.15 * sqrt(clamp(min(lo.g, 1.0 - hi.g) / max(hi.g, 1e-3), 0.0, 1.0));
+            float k = -0.09 * sqrt(clamp(min(lo.g, 1.0 - hi.g) / max(hi.g, 1e-3), 0.0, 1.0));
             c = clamp((c + (n + s + e + w) * k) / (1.0 + 4.0 * k), 0.0, 1.0);
             c = spotContrast(c, around, vUv, contrast);
             // glow: the bright parts of the picture's small copies, which are there already
@@ -90,7 +90,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
             // film: a deeper toe, shade a little cool and light a little warm, darker corners
             c = 1.0 - (1.0 - c) * (1.0 - vec3(0.85, 0.66, 0.42) * (1.0 - texture2D(ao, vUv).b)); // sunTrace.ts's shafts
             float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-            c *= mix(1.0, l * (3.0 - 2.0 * l), 0.27 * (1.0 - warm)); // on the brightness alone: channel by channel it turned lawns to lime
+            c *= mix(1.0, l * (3.0 - 2.0 * l), 0.2 * (1.0 - warm)); // on the brightness alone: channel by channel it turned lawns to lime
             c *= mix(vec3(0.97, 1.0, 1.05), vec3(1.01, 1.0, 0.98), max(warm, smoothstep(0.05, 0.35, l)));
             vec2 q = vUv - 0.5;
             c *= 1.0 - 0.1 * smoothstep(0.25, 0.9, dot(q, q) * 1.7);
