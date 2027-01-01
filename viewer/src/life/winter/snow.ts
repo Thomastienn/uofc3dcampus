@@ -125,18 +125,14 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
     // (each less what is broad in it, which would show the noise's repeat)
     vec2 p = vLifeW.xz, u = mat2(0.8, 0.6, -0.6, 0.8) * p / 13.7, v = mat2(0.28, -0.96, 0.96, 0.28) * p / 3.7;
     vec2 lump = lifeN(p / 47.0).rg - 0.5 + 1.2 * (lifeN(u).rg - textureLod(lifeNoise, u, 6.0).rg), boot = 1.2 * (lifeN(v).rg - textureLod(lifeNoise, v, 5.0).rg);
-    float px = sqrt(length(dFdx(p)) * length(dFdy(p))), white = 0.7, crust = 0.0;
+    float px = sqrt(length(dFdx(p)) * length(dFdy(p))), white = 0.7;
     vec2 hand = vec2(0.0);
-    if (px < 0.08) { // near the eye: crumbs, and the crust the wind has cut, long along it and blue under its edge
-      float close = smoothstep(0.08, 0.02, px), n = lifeN(mat2(0.92, -0.39, 0.39, 0.92) * p / vec2(9.0, 3.4)).r + 0.25 * boot.x;
-      hand = (lifeTex(lifeNoise, p.yx / 0.83).rg - 0.5) * close;
-      crust = close * smoothstep(0.5, 0.51, n) * smoothstep(0.58, 0.51, n) * smoothstep(0.0, 0.12, lump.y); // in some stretches
-    }
+    if (px < 0.08) hand = (lifeTex(lifeNoise, p.yx / 0.83).rg - 0.5) * smoothstep(0.08, 0.02, px); // near the eye: crumbs
     #ifdef GROUND
-      if (lifeIsSoft(lifeBase) + lifeIsWater(lifeBase) < 0.5) white = 0.52, crust = 0.0; // trodden
+      if (lifeIsSoft(lifeBase) + lifeIsWater(lifeBase) < 0.5) white = 0.52; // trodden
     #endif
     normal = normalize(normal + mat3(viewMatrix) * vec3(lump.x + 0.7 * boot.x + hand.x, 0.0, lump.y + 0.7 * boot.y + hand.y) * 0.5 * lifeSnowy1);
-    diffuseColor.rgb *= mix(vec3(1.0), white * (1.0 + 0.45 * lump.x + 0.3 * boot.y + 0.5 * hand.x + 0.14 * lifeSpeck(p, px)) * mix(vec3(1.0), vec3(0.72, 0.8, 0.9), crust), lifeSnowy1);
+    diffuseColor.rgb *= mix(1.0, white * (1.0 + 0.45 * lump.x + 0.3 * boot.y + 0.5 * hand.x + 0.14 * lifeSpeck(p, px)), lifeSnowy1);
   }
   #include <emissivemap_fragment>`);
 });
