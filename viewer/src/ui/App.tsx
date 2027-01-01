@@ -331,6 +331,7 @@ export function App() {
 
   return (
     <>
+      <div className="ui-ios-top" aria-hidden />
       <VStack gap={2} className="ui-left">
         <SearchBar s={s} onTyped={setTyped} onUse={onSearch} clear={clearQ} compact={narrow || !!panel} onSettings={() => setSettings(true)} onNumbers={onNumbers} onTeaching={() => onNumbers("teaching")} onCourse={(c) => (setPulse(false), setDegree(null), setNumbers(false), setPerson(null), setDates(null), setDirTo(null), setCourse(c))}
           onEvent={(e) => (setCourse(null), setDegree(null), setNumbers(false), setPerson(null), setPulse(false), setDates(null), setDirTo(null), setPicked(e))}
