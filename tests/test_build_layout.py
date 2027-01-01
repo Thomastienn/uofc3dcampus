@@ -121,6 +121,24 @@ def test_stairs_place_a_floor_whose_footprint_is_missing():
     assert stair_ties([("A", f1), ("A", f2)]) == []
 
 
+def test_floors_stand_on_the_elevators_they_share():
+    """Footprints put A/F02 3 m east of where its elevators are; they are right where both agree."""
+    blds = campus()
+    f1, f2 = blds["A"]["floors"]
+    f2["fp"] = [v + d for v, d in zip(f2["fp"], (-20, 0, -20, 0))]  # 20 pt * 0.15 m
+    world = {"01X": (-30.0, -10.0, -28.0, -8.0), "02X": (20.0, 15.0, 22.0, 17.0)}
+    for f, o, m in ((f1, (-100.0, -80.0), 0.25), (f2, (-60.0, -50.0), 0.15)):
+        f["order"] = int(f["id"][-1])
+        f["cars"] = {k: [*np.subtract(w[:2], o) / m, *np.subtract(w[2:], o) / m] for k, w in world.items()}
+    gap = lambda o: o["A/F02"] - o["A/F01"]
+    want = solve(campus())[1]
+    assert np.allclose(gap(solve(blds)[1]), gap(want), atol=0.01)
+    by_hand = {"A/F01": {"to": "A/F02", "shift": [0.0, 0.0]}}  # where the solve left A/F01 is wrong: A/F02 does not follow it
+    assert np.allclose(solve(blds, manual=by_hand)[1]["A/F02"], solve(blds | {"A": {**blds["A"], "floors": [{**f1, "cars": {}}, f2]}})[1]["A/F02"])
+    f2["cars"]["02X"] = [v + 10 for v in f2["cars"]["02X"]]  # the two disagree: as solved
+    assert np.hypot(*(gap(solve(blds)[1]) - gap(want))) > 1
+
+
 def test_ground_outline_places_a_building_with_no_footprint():
     """C has no footprint on any page; its upper floor's outline is 20 m off. Stairs tie the floors,
     so F01's outline must hold the building, not average with F02's (one vote per floor pair)."""

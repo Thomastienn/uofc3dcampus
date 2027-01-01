@@ -46,3 +46,10 @@ test("walk line climbs each flight over its own steps, floor to floor", () => {
     }
   }
 });
+
+test("rows of seats beside a flight climb from its foot to its head in their own steps, without rails", () => {
+  const s: Stair = { runs: [{ x: 0, z: 0, rot: 0, w: 2, d: 3, n: 12 }], tiers: [{ x: 3, z: 0, rot: 0, w: 4, d: 2, n: 4, beside: 0 }] };
+  const rows = stairPieces(s, 4).filter((p) => p.x > 1.5);
+  assert.deepEqual(rows.filter((p) => p.part === "step").map((p) => p.y + p.h / 2), [1, 2, 3]);
+  assert.ok(rows.every((p) => p.part !== "rail"));
+});

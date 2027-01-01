@@ -60,3 +60,31 @@ test("no treads drawn: a marked guess; joined to a stair with no outline, still 
   assert.deepEqual([...byEye.keys()], ["F1/s"]);
   assert.equal(stairWells(plain, { F1: at, F2: at }, graph(["F1", "F2"], [])).size, 0);
 });
+
+/** A straight stair of three flights and a row of seats beside each, drawn on the lower floor over its rooms: its space there, 3 x 6 m, is only
+ * the first flight; the floor above has the 3 x 14 m it takes up. */
+const long = (drawnAbove: boolean) => {
+  const flight = (k: number) => [...Array.from({ length: 9 }, (_, i) => line(`w${k}-${i}`, [0, 0.5 + 4.5 * k + 0.28 * i], [1.5, 0.5 + 4.5 * k + 0.28 * i])),
+    ...Array.from({ length: 3 }, (_, i) => line(`r${k}-${i}`, [1.5, 0.5 + 4.5 * k + 0.84 * i], [3, 0.5 + 4.5 * k + 0.84 * i]))];
+  const all = [0, 1, 2].flatMap(flight), low = floor("F1", false), high = floor("F2", drawnAbove);
+  Object.assign(low, { primitives: all, features: [{ id: "f", kind: "stair_lines", shapeIds: all.map((l) => l.id) }] });
+  low.spaces[0].polygon = [[0, 0], [3, 0], [3, 3], [0, 3]];
+  high.spaces[0].polygon = [[0, 0], [3, 0], [3, 14], [0, 14]];
+  const g = graph(["F1", "F2"], [["F1/s", "F2/s"]]);
+  g.nodes.find((n) => n.id === "F2/d")!.point = [101.5, 14];
+  return stairWells([low, high], { F1: at, F2: at }, g);
+};
+
+test("a stair over other rooms is as long as the floor above has it, with the rows beside its flights", () => {
+  const wells = long(false), [stair] = wells.get("F1/s")!;
+  assert.equal(stair.d, 14);
+  assert.deepEqual(stair.runs!.map((r) => [r.n, Math.round(r.z * 10) / 10]), [[9, 1.6], [9, 6.1], [9, 10.6]]);
+  assert.deepEqual(stair.tiers!.map((t) => [t.beside, t.n, t.w]), [[0, 3, 1.5], [1, 3, 1.5], [2, 3, 1.5]]);
+  assert.equal(wells.get("F2/s")!.length, 6, "flights and rows, flat, where it comes out");
+});
+
+test("where the floor above draws the flights itself, what the lower one has outside its space is not of the stair", () => {
+  const [stair] = long(true).get("F1/s")!;
+  assert.equal(stair.tiers, undefined);
+  assert.equal(stair.d, 3);
+});

@@ -98,7 +98,8 @@ export function well(prop: BoxProp, from: string, to: string, rise: number): Wel
     const [px, py, pz] = line[i], d = Math.hypot(x - px, z - pz);
     return py === y && y > 0.01 && y < rise - 0.01 && d > 0.01 ? [{ x: (x + px) / 2, z: (z + pz) / 2, rot: Math.atan2(x - px, z - pz), w: 0.7, d, foot: y, head: y }] : [];
   });
-  const slopes = [...flights.map(({ r, foot, head }): Slope => ({ x: r.x, z: r.z, rot: r.rot, w: r.w, d: r.d, foot, head })), ...pads.filter((p) => p.head < rise - 0.01), ...joins];
+  const beside = (prop.tiers ?? []).map((t) => ({ ...flights[t.beside], r: t }));
+  const slopes = [...[...flights, ...beside].map(({ r, foot, head }): Slope => ({ x: r.x, z: r.z, rot: r.rot, w: r.w, d: r.d, foot, head })), ...pads.filter((p) => p.head < rise - 0.01), ...joins];
   // the floor it comes out on also goes on over a low landing there, one of three flights: the next stair up starts from it
   const last = runs.at(-1), past = (p: Slope) => last && (p.x - last.x) * Math.sin(last.rot) + (p.z - last.z) * Math.cos(last.rot) > last.d / 2;
   const top = pads.filter((p) => p.head >= rise - 0.01 || p.head <= UNDER && past(p)).map((p) => corners(p, 0.02));
@@ -123,6 +124,16 @@ export function wellsOf(graph: NavGraph, stairs: (floorId: string) => BoxProp[])
     if (prop && hi && !out.has(prop)) out.set(prop, well(prop, lo.floorId, hi.floorId, drawnRise(Math.abs(e.rise))));
   }
   return [...out.values()];
+}
+
+/** Whether a prop is a flat tread over a hole: the map draws the flights that come up to a top floor so, here they would lie over the open stairwell. */
+export const lid = (kind: string, x: number, z: number, holes: Point[][]) => kind.startsWith("tread") && holes.some((h) => within(h, x, z));
+
+const THICK = 0.25; // m, a step with its waist
+/** How high the walls of the floor may stand at x, z: they end under the stairs `up` from it that go over its rooms. Undefined without one. */
+export function wallTop(up: Well[]) {
+  const over = up.filter((w) => w.prop.tiers);
+  return over.length ? (x: number, z: number) => Math.min(...over.filter((w) => inBox(w.prop, x, z)).flatMap((w) => w.slopes.map((s) => (height(s, x, z) ?? Infinity) - THICK))) : undefined;
 }
 
 const APRON = 0.65; // m of floor kept before the foot of a stair that starts over the one below

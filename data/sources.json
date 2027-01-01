@@ -220,7 +220,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-30"
+   "fetched": "2027-01-01"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -230,7 +230,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": "ODbL 1.0",
-   "fetched": "2026-12-30"
+   "fetched": "2027-01-01"
   },
   {
    "name": "University of Calgary Food Services",
@@ -321,7 +321,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2026-12-30"
+   "fetched": "2027-01-01"
   },
   {
    "name": "UCalgary Libraries: Hours",

@@ -5,7 +5,7 @@ import type { BoxProp, StairRun } from "../../../schema/floorplan";
 
 /** Box centred on (x, y, z), size w x h x d, turned by rot about y, then tilted by pitch (rad) so its +z end rises. */
 export interface Piece { x: number; y: number; z: number; w: number; h: number; d: number; rot?: number; pitch?: number; part: "step" | "nosing" | "landing" | "rail" }
-export type Stair = Pick<BoxProp, "runs" | "pads">;
+export type Stair = Pick<BoxProp, "runs" | "pads" | "tiers">;
 
 const RISER = 0.18; // m, max riser: a plan can draw fewer treads than the storey needs
 const RAIL_H = 0.92, RAIL = 0.05; // m, handrail height above the nosing line, rail section
@@ -24,9 +24,10 @@ export function levels(runs: StairRun[], rise: number) {
 }
 
 /** rise: floor to floor. */
-export function stairPieces({ runs = [], pads = [] }: Stair, rise: number): Piece[] {
+export function stairPieces({ runs = [], pads = [], tiers = [] }: Stair, rise: number): Piece[] {
   const out: Piece[] = [], at = levels(runs, rise);
-  for (const { r, risers, h, foot, sx, cz } of at) {
+  const beside = tiers.map((r) => ({ ...at[r.beside], r, risers: r.n, h: (at[r.beside].head - at[r.beside].foot) / r.n }));
+  for (const { r, risers, h, foot, sx, cz } of [...at, ...beside]) {
     const steps = risers - 1, go = r.d / steps; // the last riser steps onto a landing or the upper floor
     /** A piece v across and u along the flight. */
     const put = (part: Piece["part"], v: number, y: number, u: number, w: number, ph: number, d: number, pitch?: number) =>
@@ -36,6 +37,7 @@ export function stairPieces({ runs = [], pads = [] }: Stair, rise: number): Piec
       put("step", 0, (top + bottom) / 2, u + go / 2, r.w, top - bottom, go);
       put("nosing", 0, top + 0.003, u + 0.025, r.w, 0.006, 0.05);
     }
+    if ("beside" in r) continue; // no rails on seats
     // a rail on each side, parallel to the nosing line, first to last nosing, plus a post at each end
     const dy = (steps - 1) * h, dz = (steps - 1) * go;
     for (const v of [-r.w / 2 + RAIL, r.w / 2 - RAIL]) {

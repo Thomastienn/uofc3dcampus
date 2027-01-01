@@ -56,7 +56,7 @@ export function* decorate(f: BuiltFloor, graph: NavGraph, lights: Fixture[] = []
     const left = runs(gaps, x, z, dx, dz).flatMap(([a, b]) => [x + a * dx, z + a * dz, x + b * dx, z + b * dz]);
     return without(Float32Array.from(left), past);
   })).walls]).map(([ax, az, bx, bz]): [Point, Point] => [[ax, az], [bx, bz]]);
-  yield* paneling(group, f, all, glazing, doors, lining, [...surround, ...whole?.solid ?? [], ...reveals(walls, gaps) as [Point, Point][]], style, light, [plan.x + plan.span / 2, plan.z + plan.span / 2], wall, cut?.wallTop);
+  yield* paneling(group, f, all, glazing, doors, lining, [...surround, ...whole?.solid ?? [], ...reveals(walls, gaps) as [Point, Point][]], style, light, [plan.x + plan.span / 2, plan.z + plan.span / 2], wall, cut?.wallTop ?? gone?.wallTop);
   yield;
   hardware(group, f, walls, shell, lights, all, doors, style, cut, tall);
   const boards = info && (yield* signs(f, graph, info, all, [...whole?.holes ?? [], ...gone?.ceiling ?? []], cut));
