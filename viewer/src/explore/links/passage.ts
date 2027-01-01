@@ -14,6 +14,7 @@ import { fall, local, world, type Stretch, type Way } from "./classify.ts";
 import { inside } from "../../geometry.ts";
 
 const EDGE = 0.08, PAST = 0.35; // m: what an outline can be off, and how far past the other plan's edge this one's outer wall can stand
+const LEDGE = 0.35; // m: a step between two floors that nobody takes without a slope
 const SHORT = 1.5; // m: how far before the end of a corridor its building's outline can end
 /** Metres past the other building's edge that a walker may be before it is ready, and that the soft light there takes. */
 export const LOBBY = 2;
@@ -121,7 +122,8 @@ export function hull(outer: Float32Array, ways: Way[]) {
 /** All the room a way takes, as openings. */
 const lobby = (w: Way): Opening[] => w.stretches.map(({ t, near, far }) =>
   opening(w, [t[0] + 0.05, t[1] - 0.05], [Math.min(near, 0) - 0.45, Math.max(far, 0) + LOBBY - 0.05]));
-/** The walls of one way. A slope is closed at its sides too, where it stands off the floor. */
+/** The walls of one way. A slope is closed at its sides too, where it stands off the floor, and so is a place left to the other building at
+ *  another height, all round but for the way: inside walls stop nobody, and this floor has no ground there. */
 function rails(w: Way) {
   const out: number[] = [];
   const line = (t: number, a: number, u: number, b: number) => { if (Math.abs(b - a) + Math.abs(u - t) > 0.05) out.push(...world(w, t, a), ...world(w, u, b)); };
@@ -135,6 +137,11 @@ function rails(w: Way) {
     const t0 = w.stretches[0].t[0], t1 = w.stretches.at(-1)!.t[1], from = -w.slope.length * (1 - Math.min(1, 0.3 / Math.abs(w.step)));
     line(t0, from, t0, 0);
     line(t1, from, t1, 0);
+  }
+  if (w.trim?.[0] && Math.abs(w.step) > LEDGE) {
+    const [a, b] = yielded(w), deep = w.trim[0], ends = [a, ...w.stretches.flatMap((r) => r.t), b];
+    for (const s of [0, deep]) for (let i = 0; i < ends.length; i += 2) line(ends[i], s, ends[i + 1], s);
+    line(a, 0, a, deep), line(b, 0, b, deep);
   }
   return out;
 }
