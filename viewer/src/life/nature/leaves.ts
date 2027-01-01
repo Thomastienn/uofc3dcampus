@@ -9,7 +9,7 @@ import { bare, leafPiles, leavesLie } from "../clock";
 import { lastingSnow, lookDate, onBuilt, onClock, onDressed, patch, snowCover } from "../hooks";
 import { mapLines } from "../movers/lines";
 import { fleet, glbMesh, movers } from "../movers/movers";
-import { type Crown, type LeafMap, leafMap, pileSpots, type Shelter } from "./leafmap";
+import { type Crown, type LeafMap, leafMap, pileSpots, type Shelter, stacked } from "./leafmap";
 import { shelter } from "./shelter";
 import { type Swept, swept } from "./swept";
 
@@ -18,9 +18,11 @@ const blank = () => Object.assign(new THREE.DataTexture(new Uint8Array(4), 1, 1)
  *  1 / depth, m). */
 export const leafMapU = { value: blank() }, leafBoxU = { value: new THREE.Vector4(0, 0, 1, 1) };
 /** The drifts round the buildings (shelter.ts: r 0..1) over their box, the same way. */
-export const driftMapU = { value: blank() }, driftBoxU = { value: new THREE.Vector4(0, 0, 1, 1) };
+export const driftBoxU = { value: new THREE.Vector4(0, 0, 1, 1) };
 /** The windrows along the paths (swept.ts: r 0..1) over their box, the same way. */
-export const sweptMapU = { value: blank() }, sweptBoxU = { value: new THREE.Vector4(0, 0, 1, 1) };
+export const sweptBoxU = { value: new THREE.Vector4(0, 0, 1, 1) };
+/** Both in one texture, and where in it each is (leafmap.ts stacked). */
+export const banksMapU = { value: blank() }, driftInU = { value: new THREE.Vector4(0, 0, 0, 0) }, sweptInU = { value: new THREE.Vector4(0, 0, 0, 0) };
 /** m from the main campus's middle (the world origin) the leaves reach: 2.5 m texels. shortcut: the other campuses and the
  *  city trees farther out get none; tile the map if they need them. */
 const REACH = 1500;
@@ -44,15 +46,16 @@ function broadleaf(b: THREE.BatchedMesh) {
   return out;
 }
 
-/** Upload a map (leaf map or drifts) to u, its box to box. */
-function upload(u: { value: THREE.DataTexture }, box: THREE.Vector4, g: { x0: number; z0: number; cell: number; w: number; h: number }, data: Uint8Array, format: THREE.PixelFormat) {
-  const tex = new THREE.DataTexture(data, g.w, g.h, format);
+type Grid = { x0: number; z0: number; cell: number; w: number; h: number };
+const lay = (box: THREE.Vector4, g: Grid) => box.set(g.x0, g.z0, 1 / (g.w * g.cell), 1 / (g.h * g.cell));
+/** Upload a map to u. */
+function upload(u: { value: THREE.DataTexture }, g: { w: number; h: number; data: Uint8Array }, format: THREE.PixelFormat) {
+  const tex = new THREE.DataTexture(g.data, g.w, g.h, format);
   tex.magFilter = tex.minFilter = THREE.LinearFilter;
   tex.unpackAlignment = 1; // one-byte drift rows of any width
   tex.needsUpdate = true;
   u.value.dispose();
   u.value = tex;
-  box.set(g.x0, g.z0, 1 / (g.w * g.cell), 1 / (g.h * g.cell));
 }
 
 export function leaves(st: Stage) {
@@ -82,7 +85,7 @@ export function leaves(st: Stage) {
   const buildMap = () => {
     if (map || !forest || !fallOn()) return;
     trees = broadleaf(forest).filter((t) => Math.max(Math.abs(t.x), Math.abs(t.z)) < REACH);
-    if ((map = leafMap(trees))) upload(leafMapU, leafBoxU.value, map, map.data, THREE.RGBAFormat);
+    if ((map = leafMap(trees))) upload(leafMapU, map, THREE.RGBAFormat), lay(leafBoxU.value, map);
     place();
   };
   onDressed((url, [b]) => {
@@ -90,12 +93,21 @@ export function leaves(st: Stage) {
     (forest = b as THREE.BatchedMesh), (map = undefined);
     buildMap();
   });
+  const banks = () => {
+    const both = stacked([walls && { ...walls, data: walls.drift }, edges]);
+    upload(banksMapU, both, THREE.RedFormat);
+    // mipmapped: a 1 m band, sampled from afar, would break into dashes
+    Object.assign(banksMapU.value, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true });
+    driftInU.value.fromArray(both.places[0]);
+    sweptInU.value.fromArray(both.places[1]);
+    place();
+  };
   // the drifts once, when a level and season first show leaves: a second or so over every exterior's triangles
   const drift = () => {
     if (walls || !built || !fallOn()) return;
     if (!(walls = shelter(st.scene.children.filter((o) => o.name === "exterior"), REACH))) return;
-    upload(driftMapU, driftBoxU.value, walls, walls.drift, THREE.RedFormat);
-    place();
+    lay(driftBoxU.value, walls);
+    banks();
   };
   onBuilt(() => ((built = true), drift()));
   // the paths' windrows once, the same way
@@ -104,10 +116,8 @@ export function leaves(st: Stage) {
     sweeping = true;
     void mapLines.then(({ paths }) => {
       if (!(edges = swept(paths ?? []))) return;
-      upload(sweptMapU, sweptBoxU.value, edges, edges.data, THREE.RedFormat);
-      // mipmapped: a 1 m band, sampled from afar, would break into dashes
-      Object.assign(sweptMapU.value, { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true });
-      place();
+      lay(sweptBoxU.value, edges);
+      banks();
     });
   };
   const g = movers(st, "furniture", () => {});

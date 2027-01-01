@@ -255,7 +255,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     },
     /** Free the targets the settings do not draw into (tens of MB each): those of AO, those of fewer pixels. Drawing makes them again. */
     keep(lit: boolean, slowable: boolean) {
-      if (!lit) steadied.reset(true);
+      if (!lit) steadied.reset(true), mirror.free();
       if (!lit) for (const t of [full.shot, full.depthRT, plain.shot, plain.depthRT, plain.restRT, sum]) t.setSize(1, 1);
       if (!slowable) for (const t of [soft.shot, soft.depthRT, plainSoft.shot, plainSoft.depthRT, plainSoft.restRT]) t.setSize(1, 1);
     },

@@ -42,5 +42,7 @@ export function screenMirror(renderer: THREE.WebGLRenderer) {
     },
     /** There is no last frame. */
     forget: () => void (screenU.cfScreenOn.value = 0),
+    /** Nor room for one, until it is kept again. */
+    free: () => void ((screenU.cfScreenOn.value = 0), target.setSize(1, 1)),
   };
 }

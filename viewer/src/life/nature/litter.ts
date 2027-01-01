@@ -12,7 +12,7 @@ import { bare, leavesLie } from "../clock";
 import { fragDecl, world } from "../glsl";
 import { lastingSnow, lookDate, onClock, onDressed, onSurface, patch, snowCover } from "../hooks";
 import { autumn, GROUND_GLSL, toLinear } from "./kinds";
-import { driftBoxU, driftMapU, leafBoxU, leafMapU, sweptBoxU, sweptMapU } from "./leaves";
+import { banksMapU, driftBoxU, driftInU, leafBoxU, leafMapU, sweptBoxU, sweptInU } from "./leaves";
 
 /** How much of the season's leaves lie 0..1. */
 export const litterU = { value: 0 };
@@ -88,10 +88,8 @@ const LITTER_GLSL = `
 uniform float lifeLitter;
 uniform sampler2D lifeLeafMap;
 uniform vec4 lifeLeafBox;
-uniform sampler2D lifeDrift;
-uniform vec4 lifeDriftBox;
-uniform sampler2D lifeSwept;
-uniform vec4 lifeSweptBox;
+uniform sampler2D lifeBanks; // the drifts and the windrows, in lifeDriftIn and lifeSweptIn of it
+uniform vec4 lifeDriftBox, lifeDriftIn, lifeSweptBox, lifeSweptIn;
 float lifeIsRoad(vec3 c) {
   return step(${WHEELS.map((h) => `distance(c, vec3(${lin(h)}))`).reduce((a, b) => `min(${a}, ${b})`)}, 0.01);
 }
@@ -115,10 +113,10 @@ float lifeLitterAt(vec2 p, out float heap) {
   float clump = lifeN(c).r;
   float rag = lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 1.1 + 0.3 + v).g;
   vec2 d = (p - lifeDriftBox.xy) * lifeDriftBox.zw;
-  float drift = texture2D(lifeDrift, d).r * step(0.0, min(d.x, d.y)) * step(max(d.x, d.y), 1.0);
+  float drift = textureLod(lifeBanks, lifeDriftIn.xy + d * lifeDriftIn.zw, 0.0).r * step(0.0, min(d.x, d.y)) * step(max(d.x, d.y), 1.0);
   // the leaves blown off the paths, in a windrow along each edge (swept.ts), as many as fell near it
   vec2 sw = (p - lifeSweptBox.xy) * lifeSweptBox.zw;
-  float edge = texture2D(lifeSwept, sw).r * step(0.0, min(sw.x, sw.y)) * step(max(sw.x, sw.y), 1.0);
+  float edge = texture2D(lifeBanks, lifeSweptIn.xy + sw * lifeSweptIn.zw).r * step(0.0, min(sw.x, sw.y)) * step(max(sw.x, sw.y), 1.0);
   drift = max(drift, edge * min(1.0, 0.2 + 2.0 * amt));
   amt = 1.0 - (1.0 - amt) * (1.0 - lifeLitter * drift * (0.6 + 0.8 * rag));
   // the clumps' tops a little brighter than their thin parts; no slope shading, the noise's slopes read as swirls of mud
@@ -132,7 +130,7 @@ float lifeLitterAt(vec2 p, out float heap) {
 
 const edit = (m: THREE.Material) => patch(m, "litter", (s) => {
   world(s);
-  Object.assign(s.uniforms, { lifeLitter: litterU, lifeLitterHigh: highU,lifeLeafMap: leafMapU, lifeLeafBox: leafBoxU, lifeDrift: driftMapU, lifeDriftBox: driftBoxU, lifeSwept: sweptMapU, lifeSweptBox: sweptBoxU });
+  Object.assign(s.uniforms, { lifeLitter: litterU, lifeLitterHigh: highU,lifeLeafMap: leafMapU, lifeLeafBox: leafBoxU, lifeBanks: banksMapU, lifeDriftBox: driftBoxU, lifeDriftIn: driftInU, lifeSweptBox: sweptBoxU, lifeSweptIn: sweptInU });
   fragDecl(s, GROUND_GLSL, LITTER_GLSL, LEAVES_GLSL);
   // after the lawns and the snow (snow applies right before emissivemap_fragment), before lighting
   s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>

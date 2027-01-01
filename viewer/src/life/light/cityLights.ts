@@ -31,7 +31,9 @@ export function farPools(at: ArrayLike<number>, size = SIZE) {
 
 const none = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat);
 none.needsUpdate = true;
-export const farLampU = { cfFarLamp: { value: none as THREE.Texture } };
+let pools: THREE.Texture = none, hung = () => true;
+/** Their light on the ground, or none while the lamps are switched off (Street furniture in Settings). */
+export const farLampU = { cfFarLamp: { get value() { return hung() ? pools : none; } } };
 /** vec3 farLampAt(p): their light at p, the app's metres; none on campus, whose own map has it. */
 export const FAR_LAMP = `uniform sampler2D cfFarLamp;
 vec3 farLampAt(vec3 p) {
@@ -41,6 +43,8 @@ vec3 farLampAt(vec3 p) {
 }`;
 
 const vertexShader = /* glsl */ `
+#include <common>
+#include <logdepthbuf_pars_vertex>
 attribute float lamp; // m the glare reaches
 uniform float high, dark;
 varying vec3 vLight;
@@ -49,6 +53,7 @@ void main() {
   float far = length(at.xyz), px = min(lamp * high * projectionMatrix[1][1] * 0.5 / max(-at.z, 0.1), 0.045 * high); // glare is in the eye: no bigger for a lamp close by
   at.xyz *= 1.0 - min(0.5, (1.0 + far * 0.01) / far); // toward the eye, out of its own lamp head and the crown it stands in
   gl_Position = projectionMatrix * at;
+  #include <logdepthbuf_vertex>
   float shown = max(px, 1.6);
   gl_PointSize = 2.0 * shown;
   // which lamps are the old sodium ones is made up: the city has changed most to LED
@@ -56,8 +61,10 @@ void main() {
   vLight = (h < 0.16 ? vec3(1.0, 0.5, 0.17) : mix(vec3(1.0, 0.72, 0.44), vec3(1.0, 0.86, 0.7), fract(h * 7.0))) * dark * 1.5 * pow(px / shown, 0.55) * exp(-far / ${AIR.toFixed(1)});
 }`;
 const fragmentShader = /* glsl */ `
+#include <logdepthbuf_pars_fragment>
 varying vec3 vLight;
 void main() {
+  #include <logdepthbuf_fragment>
   float d = dot(gl_PointCoord * 2.0 - 1.0, gl_PointCoord * 2.0 - 1.0);
   gl_FragColor = vec4(vLight * (1.2 * exp(-d * 16.0) + 0.34 * exp(-d * 4.0)) * smoothstep(1.0, 0.6, d), 1.0);
 }`;
@@ -74,13 +81,14 @@ export function cityLights(st: Stage, dark: { value: number }) {
     points.renderOrder = 200;
     points.onBeforeRender = (r) => void (u.high.value = r.getDrawingBufferSize(size).y);
     points.visible = shown();
-    st.scene.add(points);
+    st.part("furniture").add(points); // hidden with the other lamps, and with the ground they stand on
     all.push(points);
     st.redraw();
   };
   const all: THREE.Points[] = [];
   const high = () => st.graphics().lighting && !st.graphics().ultra;
-  const shown = () => dark.value > 0 && high() && st.part("furniture").visible;
+  const shown = () => dark.value > 0 && high();
+  hung = () => st.part("furniture").visible;
   let asked = false;
   async function load() {
     const r = await fetch("/images/city_lights.bin");
@@ -90,7 +98,7 @@ export function cityLights(st: Stage, dark: { value: number }) {
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.magFilter = THREE.LinearFilter;
     t.generateMipmaps = t.needsUpdate = true;
-    farLampU.cfFarLamp.value = t;
+    pools = t;
     layer(pos, 1.7);
   }
   return {

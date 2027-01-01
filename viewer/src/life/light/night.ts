@@ -63,7 +63,7 @@ function lit(m: THREE.Material) {
       }
       #endif`);
     }
-    s.fragmentShader = s.fragmentShader.replace(WHOLE, (at) => `if (cfNight > 0.0) outgoingLight += cfNight * ${LAMP} * diffuseColor.rgb * (lampAt(cfLampMap, vLifeW, inverseTransformDirection(normal, viewMatrix).y) + farLampAt(vLifeW));\n${at}`);
+    s.fragmentShader = s.fragmentShader.replace(WHOLE, (at) => `if (cfNight > 0.0) outgoingLight += cfNight * ${LAMP} * diffuseColor.rgb * (lampAt(cfLampMap, vLifeW, inverseTransformDirection(normal, viewMatrix).y) + cfNightHigh * farLampAt(vLifeW));\n${at}`);
   });
 }
 
