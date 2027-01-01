@@ -136,6 +136,10 @@ export function grass(st: Stage) {
           c *= mix(1.0, clamp(light / 0.12, 0.7, 1.3), 0.6 * lawn);
           satK *= mix(1.0, lawn * mix(1.0, 0.1, 1.0 - smoothstep(50.0, 200.0, lifeFar)), near);
           satC = mix(satC, cfSatSeason(soft, lifeGreen), 1.0 - smoothstep(50.0, 200.0, lifeFar));
+          // the trees in the photo and their shade of that hour are dark blots on the lawn, green in January too, beside the trees and the shade
+          // drawn here: where it is much darker than a lawn, a lawn it is
+          const vec3 k = vec3(0.2126, 0.7152, 0.0722);
+          satC = mix(satC, c, (1.0 - smoothstep(0.45, 0.85, dot(satC, k) / max(dot(c, k), 0.02))) * (1.0 - smoothstep(900.0, 2200.0, lifeFar)));
         }
         #endif
         c = mix(c, satC, satK);
