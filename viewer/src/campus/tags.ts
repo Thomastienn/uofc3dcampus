@@ -238,14 +238,14 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
         f.group.add(f.tags);
       }
     },
-    /** Turns the number tags of floor f's stairs, elevators and washrooms into their signs, and adds one at each way out. Once per set of tags. */
+    /** Turns the number tags of floor f's stairs, elevators and washrooms into their signs, and adds one at each way out and at a stair or elevator with no number. Once per set of tags. */
     signs(f: BuiltFloor, graph: NavGraph) {
       if (!f.tags || f.tags.userData.signs) return;
       f.tags.userData.signs = true;
       const byNode = new Map(f.rooms.map((r) => [r[3], r]));
       for (const [n, kind] of amenities(f, graph)) {
         const r = byNode.get(n.id);
-        if (n.floorId !== f.id || (kind !== "exit" && !r)) continue;
+        if (n.floorId !== f.id || (kind === "washroom" && !r)) continue;
         const el = (r && tagOf.get(r)) ?? document.createElement("div"), [color, glyph] = ICONS[kind];
         el.classList.remove("shaft"); // an elevator numbered as one
         el.classList.add("tag", "room", "sign", kind);
