@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LAND, TREES = ROOT / "data" / "images" / "city_land.bin", ROOT / "data" / "images" / "city_trees.bin"
 RAW = ROOT / "local" / "city_land"
 DSM = DTM.replace("-dtm.tif", "-dsm.tif")
-CELL, TILE, PAD, N = 2, 1000, 10, 257  # m a cell, cells a tile and round it, points a side of the land
+CELL, TILE, PAD, N = 2, 1000, 10, 129  # m a cell, cells a tile and round it, points a side of the land
 BLOCK, TOP, SEEN, CONE = 1500, 4.0, 0.0022, 0.88
 
 

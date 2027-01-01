@@ -31,7 +31,7 @@ export function cityGround(dm: Int16Array, campus: Y) {
         const x = X + (i / (n - 1)) * W, z = Z + (j / (n - 1)) * D;
         pos.set([x, at(i, j) + LAND - (own(x, z) ? 2 : 0), z], (j * n + i) * 3); // a little under the campus's edge, so no gap shows there
         const mx = x + W / (n - 1) / 2, mz = z + D / (n - 1) / 2;
-        if (i < n - 1 && j < n - 1 && !own(mx, mz, 90)) index.push(j * n + i, (j + 1) * n + i, j * n + i + 1, j * n + i + 1, (j + 1) * n + i, (j + 1) * n + i + 1);
+        if (i < n - 1 && j < n - 1 && !own(mx, mz, 170)) index.push(j * n + i, (j + 1) * n + i, j * n + i + 1, j * n + i + 1, (j + 1) * n + i, (j + 1) * n + i + 1);
       }
     const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)).setIndex(index);
     g.computeVertexNormals();

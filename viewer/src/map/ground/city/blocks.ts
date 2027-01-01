@@ -5,8 +5,9 @@ import { NO_AO } from "../../../frame/layers.ts";
 
 /** m: the files' blocks. */
 const BLOCK = 1500;
-/** Drawn while this large or larger over its distance: some 3 pixels on a desktop screen. */
-const SEEN = 0.0028;
+/** Drawn while this large or larger over its distance: some 3 pixels on a desktop screen, and from the ground, where what is nearer hides all but the
+ *  tall ones, 10. Eye heights (m) between the two. */
+const SEEN = { above: 0.0032, below: 0.01, from: 25, to: 140 };
 
 export interface Block {
   /** Per thing: x, z (quarter m), the ground under it (dm) and five numbers of its own. */
@@ -56,7 +57,10 @@ export function blockMeshes(blocks: Block[], shape: THREE.BufferGeometry, mat: T
     g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
     const m = Object.assign(new THREE.Mesh(g, mat), { name });
     m.layers.set(NO_AO); // past its clip box
-    m.onBeforeRender = (_r, _s, camera) => void (g.instanceCount = atLeast(sizes, SEEN * box.distanceToPoint(eye.setFromMatrixPosition(camera.matrixWorld))));
+    m.onBeforeRender = (_r, _s, camera) => {
+      const far = box.distanceToPoint(eye.setFromMatrixPosition(camera.matrixWorld)), { above, below, from, to } = SEEN;
+      g.instanceCount = atLeast(sizes, far * THREE.MathUtils.lerp(below, above, THREE.MathUtils.smoothstep(eye.y, from, to)));
+    };
     return m;
   });
 }
