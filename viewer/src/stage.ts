@@ -199,6 +199,8 @@ export function stage(app: HTMLElement) {
     invalidateAO: () => frame.invalidate(),
     /** Resolves once the next frame has rendered (asks for one). */
     rendered: () => new Promise<void>((done) => (waiting.push(done), redraw())),
+    /** What the bare land is drawn with. */
+    hillsMat,
     /** Ground height at x, z. */
     y: (x: number, z: number) => ground3d.y(x, z),
     /** Ground-floor y of a building: measured, else the ground at its centre (buildings past the terrain grid, stations). */

@@ -12,7 +12,7 @@ import { framer } from "./camera/fit";
 import { campusFraming } from "./camera/framing";
 import { exploreView } from "./explore/explore";
 import { satelliteGround } from "./map/ground/satellite";
-import { surroundings } from "./map/ground/surroundings";
+import { surroundings } from "./map/ground/city/surroundings";
 import { located, onLocated } from "./map/location/gps";
 import { levelOf } from "./map/location/floorTrack";
 import { locateTap } from "./map/location/heading";
@@ -136,7 +136,7 @@ const under = underTap(st, campus, exteriors);
 const closed = closedLook(st, exteriors.tint);
 mapZones(st, exteriors.triangles, campus);
 const sat = satelliteGround(st, phone);
-const surr = surroundings(st, loadGlb);
+const surr = surroundings(st, loadGlb, !phone);
 /** Interior props, instanced and restacked with their floors (interior/propMeshes.ts). */
 const props = propMeshes(st, campus, (code) => exteriors.visible(code) || gone(code));
 /** ?dev: the navigation graph over the plans (dev/navGraph.ts). */

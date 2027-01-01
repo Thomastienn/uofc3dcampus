@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import type { Level } from "../../quality.ts";
+import type { Level } from "../../../quality.ts";
 import { shouldShowSurroundings, surroundings, SURROUNDINGS_URL } from "./surroundings.ts";
 
 test("shouldShowSurroundings is true only on high when enabled", () => {
@@ -21,6 +21,8 @@ test("surroundings lazy-loads once on high, casts and takes shadows, and hides o
     level: () => cur,
     onLevel: (fn: () => void) => { onLvl = fn; },
     part: () => group,
+    y: () => 0,
+    hillsMat: new THREE.Material(),
     redraw: () => { redraws++; },
     renderer: { shadowMap: { needsUpdate: false } },
   };

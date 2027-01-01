@@ -3,6 +3,7 @@
 // the campus map (lampLight.ts), a texel per 6.5 m. One draw for them all, loaded when it first gets dark. No real lights.
 import * as THREE from "three";
 import { RECT } from "../../../../city/web/src/night.glsl.js";
+import { loadCityGround } from "../../map/ground/city/land.ts";
 import { SAT_FAR_RECT } from "../../map/ground/satellite.ts";
 import { NO_AO } from "../../frame/layers.ts";
 import type { Stage } from "../../stage.ts";
@@ -93,8 +94,9 @@ export function cityLights(st: Stage, dark: { value: number }) {
   async function load() {
     const r = await fetch("/images/city_lights.bin");
     if (!r.ok) throw new Error(`city_lights.bin: ${r.status}`);
+    const { y } = await loadCityGround(st.y).catch(() => st); // the hills they stand on, or flat land without
     const at = new Int16Array(await r.arrayBuffer()), t = new THREE.DataTexture(farPools(at), SIZE, SIZE, THREE.RedFormat), pos: number[] = [];
-    for (let i = 0; i < at.length; i += 2) if (!onCampus(at[i], at[i + 1])) pos.push(at[i], st.y(at[i], at[i + 1]) + HANG, at[i + 1]);
+    for (let i = 0; i < at.length; i += 2) if (!onCampus(at[i], at[i + 1])) pos.push(at[i], y(at[i], at[i + 1]) + HANG, at[i + 1]);
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.magFilter = THREE.LinearFilter;
     t.generateMipmaps = t.needsUpdate = true;
