@@ -1973,6 +1973,28 @@
    "note": "Read by eye: data/plan_manual.json."
   },
   {
+   "name": "DIALOG and Perkins&Will, drawings on ArchDaily",
+   "url": "https://www.archdaily.com/356805/energy-environment-experiential-learning-perkins-will",
+   "gives": [
+    "EEEL floor 01: Height of lecture theatre 161"
+   ],
+   "script": "scripts/build_tall_spaces.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/tall_manual.json."
+  },
+  {
+   "name": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily",
+   "url": "https://www.archdaily.com/874908/",
+   "gives": [
+    "ENA floor 02: Height of lecture theatre 201"
+   ],
+   "script": "scripts/build_tall_spaces.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/tall_manual.json."
+  },
+  {
    "name": "University of Calgary Campus Security, UofC Building Hours",
    "url": "https://www.ucalgary.ca/risk/sites/default/files/teams/8/UofC-Building-Hours.pdf",
    "gives": [

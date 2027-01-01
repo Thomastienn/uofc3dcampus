@@ -3,13 +3,13 @@ import type { Point } from "../../../../schema/floorplan";
 import type { Built, BuiltFloor } from "../../campus/scene";
 import { nearby } from "./nearby.ts";
 
-/** Piece kinds. CLEAR is never in the data: a dressing draws that piece itself (explore/dressing). */
+/** Piece kinds. CLEAR: nothing is drawn there, as the hall goes on past it or a dressing draws that piece itself (explore/dressing). */
 export const RAIL = 1, NONE = 2, CLEAR = 3;
-/** [ax, az, bx, bz, kind, ring]: a piece of the space's outline on an upper floor: a wall (0), an open edge (1) or no slab beside it (2). */
+/** [ax, az, bx, bz, kind, ring]: a piece of the space's outline on an upper floor: a wall (0), an open edge (1), no slab beside it (2) or more of the hall (3). */
 export type Piece = [number, number, number, number, number, number];
-/** `floor` is the slab it stands on, `top` the metres above the building's ground floor, `rings` its outline then holes,
+/** `floor` is the slab it stands on, `from` the lowest floor of the hall it is part of (none: `floor`), `top` the metres above the building's ground floor, `rings` its outline then holes,
  * `cut` the same inside the slab outline: the hole for the ceiling. Without rings it is only that hole, and a dressing draws the rest. */
-export interface Tall { floor: string; top: number; rings: Point[][]; cut: Point[][]; edges: Record<string, Piece[]> }
+export interface Tall { floor: string; from?: string; top: number; rings: Point[][]; cut: Point[][]; edges: Record<string, Piece[]> }
 
 export async function tallSpaces(code: string): Promise<Tall[]> {
   try {
@@ -29,12 +29,12 @@ export function hollow(floor: string, top: number, ring: Point[], upper: string[
   return { floor, top, rings: [ring], cut: [ring], edges: Object.fromEntries(upper.map((id) => [id, edge])) };
 }
 
-/** The spaces floor `w` stands in, and those it looks into from above. */
+/** The spaces floor `w` stands in, and the others of the halls it looks into. */
 export function around(b: Built, w: BuiltFloor, all: Tall[]) {
   const level = new Map(b.floors.map((f) => [f.id, f.y]));
   return {
     stand: all.filter((s) => s.floor === w.id),
-    beside: all.filter((s) => level.get(s.floor)! < w.y && w.y < s.top),
+    beside: all.filter((s) => s.floor !== w.id && level.get(s.from ?? s.floor)! <= w.y && w.y < s.top),
   };
 }
 
