@@ -189,3 +189,12 @@ pool-above ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-6
 stair-EEEL-1 ?shot&quality=low&b=EEEL&floor=1&time=13:00&date=07-15&weather=20#cam=36,-339,32,80,0 the stair of the atrium was one switchback in the foot of it: four flights with rows of seats beside them, cut so the washrooms under it stay in view
 stair-EEEL-2 ?shot&quality=low&b=EEEL&floor=2&time=13:00&date=07-15&weather=20#cam=36,-339,32,80,0 the same from the floor it climbs to: it fills its orange space and stays inside the walls
 stair-EEEL-2-3 ?shot&quality=low&b=EEEL&floor=2&time=13:00&date=07-15&weather=20#cam=56,-337,26,70,0 the second stair of the atrium, up to floor 3, was missing: the floor plan leaves it out, and rooms 224, 222W and 223W stood in the open; three flights with seats on the north, cut so those rooms stay in view
+tall-KNB-60 ?explore&place=KNB%2060&quality=low&time=13:00&date=07-15&weather=20 the gym had a 3.2 m ceiling over its court; it is open up to the roof, past the railing of the track on floor 02. Taken while the room still loads: look with the page open, for all of these
+tall-KNB-260 ?explore&place=KNB%20260&quality=low&time=13:00&date=07-15&weather=20 the court below was grass under the sky; the track has a railing and the court lies under it
+tall-AD-109 ?explore&place=AD%20109&quality=low&time=13:00&date=07-15&weather=20 a sawtooth ceiling closed most of the atrium; it is two storeys high from wall to wall
+tall-MH-100Z ?explore&place=MH%20100Z&quality=low&time=13:00&date=07-15&weather=20 looking up by the round stair, the space stopped under floor 03; it passes that gallery too
+tall-MSC-251Z ?explore&place=MSC%20251Z&quality=low&time=13:00&date=07-15&weather=20 looking up, a third of each light well was closed beside the elevators; open up to the top, no sky past the bridge
+tall-MSC-249 ?explore&place=MSC%20249&quality=low&time=13:00&date=07-15&weather=20 the high part of the food court keeps its height, lamps and high glass
+tall-EEEL-161 ?explore&place=EEEL%20161&quality=low&time=13:00&date=07-15&weather=20 the ceiling jumped to 8 m along the north wall; one height
+tall-ENA-201 ?explore&place=ENA%20201&quality=low&time=13:00&date=07-15&weather=20 the ceiling changed height on a diagonal over the seats; one height
+tall-KNA-171 ?explore&place=KNA%20171&quality=low&time=13:00&date=07-15&weather=20 a ceiling closed one end of the pool hall; one height
