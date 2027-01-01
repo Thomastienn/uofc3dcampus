@@ -62,5 +62,9 @@ export const DETAILS = {
   hose_reel: { from: "high", until: 60 },
   birdhouse: { from: "high", until: 60 },
   gopher_mound: { from: "high", until: 60, summer: true },
+  // centre
+  table_terrace: { from: "low", until: 250 },
+  cafe_set: { from: "low", until: 250, summer: true },
+  seat_flag: { from: "low", until: 350 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;
