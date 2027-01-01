@@ -24,6 +24,7 @@ export function onWalls(g: Space, walls: Wall[], fits: Fits): Spot[] {
   const hang = (kind: DetailKind, p: Point, n: Point, up = HUNG[kind]!.up) => {
     const { w, h } = HUNG[kind]!;
     if (out.some((o) => Math.hypot(o.at[0] - p[0], o.at[1] - p[1]) < (w + (HUNG[o.kind]?.w ?? 0)) / 2 + 0.25)) return false;
+    if (kind === "downspout" && out.some((o) => o.kind === kind && Math.hypot(o.at[0] - p[0], o.at[1] - p[1]) < 4)) return false; // one at a corner
     if (!fits(p, n, w + 0.1, Math.max(0.15, up - 0.05), up + h + 0.05)) return false;
     if (!up) { // stands at the foot: not in a walker's line, nor on a road
       const [x, z] = along(p, n, 0, DEEP / 2);
