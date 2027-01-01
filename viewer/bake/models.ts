@@ -55,7 +55,7 @@ for (const [name, f] of interiorGlbs()) {
   cpSync(f, `${DATA}models/_interior/${name}.glb`);
 }
 // families map/ground/dressing.ts instances on the map (models/_tools/PROPS.md): each kind in variants.json at three tiers, and variants.json
-for (const fam of ["_props", "_vehicles", "_trees", "_transit"]) {
+for (const fam of ["_props", "_vehicles", "_trees", "_transit", "_details"]) {
   const list = `${MODELS}${fam}/variants.json`;
   if (!existsSync(list)) continue;
   copy.add(list);

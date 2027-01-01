@@ -14,8 +14,8 @@ export function tierAt(d: number, steps: Level[]) {
   return i;
 }
 
-/** A copy: which kind, its base position, rotation.y, scale, how much wider still (none: 1), how many times as far off as it is it counts for its tier (none: 1) and instance colour (none: white, the model's own). */
-export interface Copy { kind: number; x: number; y: number; z: number; turn: number; size: number; wide?: number; off?: number; color?: THREE.Color }
+/** A copy: which kind, its base position, rotation.y, scale, how much wider still (none: 1), how many times as far off as it is it counts for its tier (none: 1), m from the camera out to which it draws at all (none: any, or GONE for one with `off`) and instance colour (none: white, the model's own). */
+export interface Copy { kind: number; x: number; y: number; z: number; turn: number; size: number; wide?: number; off?: number; until?: number; color?: THREE.Color }
 
 /** m from the camera past which a copy that counts as farther than it is (a shrub) is under two pixels, and not drawn. */
 const GONE = 450;
@@ -23,7 +23,7 @@ const GONE = 450;
 const STEP = 5;
 
 /** Every copy (the trees, or the parked cars) in one BatchedMesh: one draw call, culled per copy, each at the tier its camera
- *  distance picks. geos[k][t]: kind k at tier steps[t] (models share one texture atlas, so one material draws them all). */
+ *  distance picks. geos[k][t]: kind k at tier steps[t], fewer for a kind that is gone before the later ones (models share one texture atlas, so one material draws them all). */
 export function tierBatch(geos: THREE.BufferGeometry[][], mat: THREE.Material, trees: Copy[], steps: Level[], until: Record<Level, number> = TIER_UNTIL) {
   const all = geos.flat();
   const b = new THREE.BatchedMesh(trees.length, all.reduce((s, g) => s + g.attributes.position.count, 0),
@@ -34,10 +34,10 @@ export function tierBatch(geos: THREE.BufferGeometry[][], mat: THREE.Material, t
   const n = trees.length;
   const tier = new Uint8Array(n), gone = new Uint8Array(n);
   // flat typed arrays instead of retaining n JS Copy objects: lower heap and faster cache-linear distance loop
-  const px = new Float32Array(n), py = new Float32Array(n), pz = new Float32Array(n), pk = new Uint16Array(n), off = new Float32Array(n);
+  const px = new Float32Array(n), py = new Float32Array(n), pz = new Float32Array(n), pk = new Uint16Array(n), off = new Float32Array(n), far = new Float32Array(n), end = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
     const t = trees[i];
-    (px[i] = t.x), (py[i] = t.y), (pz[i] = t.z), (pk[i] = t.kind), (off[i] = (t.off ?? 1) ** 2);
+    (px[i] = t.x), (py[i] = t.y), (pz[i] = t.z), (pk[i] = t.kind), (off[i] = (t.off ?? 1) ** 2), (far[i] = (t.until ?? (t.off ? GONE : Infinity)) ** 2 * off[i]), (end[i] = ids[t.kind].length - 1);
     o.position.set(t.x, t.y, t.z);
     o.rotation.y = t.turn;
     o.scale.set(t.size * (t.wide ?? 1), t.size, t.size * (t.wide ?? 1));
@@ -52,7 +52,6 @@ export function tierBatch(geos: THREE.BufferGeometry[][], mat: THREE.Material, t
   const release = function (this: THREE.BufferAttribute) { this.array = new (this.array.constructor as new (k: number) => THREE.TypedArray)(0); };
   for (const [k, a] of Object.entries(b.geometry.attributes)) if (k !== "position" && k !== "lifeNeedle" && a instanceof THREE.BufferAttribute) a.onUpload(release);
   const sq = steps.map((l) => until[l] * until[l]);
-  const sLast = steps.length - 1;
   const last = new THREE.Vector3(Infinity, 0, 0), eye = new THREE.Vector3(), inv = new THREE.Matrix4();
   cullOnChange(b);
   const draw = b.onBeforeRender.bind(b);
@@ -64,8 +63,8 @@ export function tierBatch(geos: THREE.BufferGeometry[][], mat: THREE.Material, t
       for (let i = 0; i < n; i++) {
         const dx = px[i] - lx, dy = py[i] - ly, dz = pz[i] - lz, d2 = (dx * dx + dy * dy + dz * dz) * off[i];
         let k = 0;
-        while (k < sLast && d2 > sq[k]) k++;
-        if (off[i] > 1 && +(d2 > GONE * GONE * off[i]) !== gone[i]) b.setVisibleAt(i, !(gone[i] ^= 1));
+        while (k < end[i] && d2 > sq[k]) k++;
+        if (+(d2 > far[i]) !== gone[i]) b.setVisibleAt(i, !(gone[i] ^= 1));
         if (k !== tier[i]) b.setGeometryIdAt(i, ids[pk[i]][(tier[i] = k)]);
       }
     }

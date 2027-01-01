@@ -25,6 +25,8 @@ import { foliage, leafShadow } from "./instancing/foliage";
 import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
 import { glossy, paintOnly } from "../../life/movers/cars/paint";
 import { parkedShade, type Parked } from "../../life/movers/cars/parked";
+import { drawDetails } from "./details/draw";
+import type { Details } from "./details/shown";
 import { shades } from "../../life/movers/shade";
 import { shapeOf } from "../../life/movers/shape";
 import { kerbs, kerbsShow } from "./kerb/draw";
@@ -63,12 +65,12 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
   // read scenery.bin in a block so long-lived onLevel/plant/park closures never pin the bank and mover JSON
   let treePts!: { x: number; z: number; h: number; want: string }[];
   let carCoords!: number[];
-  let propData!: Record<string, number[]>, propY!: Record<string, number[]>;
+  let propData!: Record<string, number[]>, propY!: Record<string, number[]>, small!: Details;
   let stops!: Marks["stops"];
   let trains!: Marks["trains"];
   let sites!: Site[];
   {
-    const { head } = await readBin<{ trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]>; propY: Record<string, number[]>; movers: MoverLines; banks: Banks; rail: Railway; works: { bare: [number, number][][]; built: number[] } }>("/bin/scenery.bin");
+    const { head } = await readBin<{ trees: number[]; treeKinds: string[]; cars: number[]; marks: Marks; props: Record<string, number[]>; propY: Record<string, number[]>; movers: MoverLines; banks: Banks; rail: Railway; works: { bare: [number, number][][]; built: number[] } } & Details>("/bin/scenery.bin");
     void kerbs(st, [mouths]); // not before the file is in: without it all of this is tried again, and would lay the kerbs twice
     gotBanks(head.banks); // life/winter/banks.ts draws them while snow lies
     drawRail(st, head.rail);
@@ -78,15 +80,16 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     carCoords = head.cars;
     propData = head.props;
     propY = head.propY;
+    small = { details: head.details, detailY: head.detailY };
     // on an area closed since the bake nothing old stands any more
     sites = sitesOf((await closedNow()).areas, gridReader(head.works.built), head.works.bare);
     const cleared = sites.filter((s) => !s.known);
     if (cleared.length) {
       treePts = treePts.filter((t) => !cleared.some((s) => inside([t.x, t.z], s.ring)));
       carCoords = left(carCoords, cleared);
-      for (const [k, at] of Object.entries(propData)) {
-        propData[k] = left(at, cleared);
-        if (propY[k]) propY[k] = left(propY[k], cleared, 1, at);
+      for (const [at, y] of [[propData, propY], [small.details, small.detailY]]) for (const [k, all] of Object.entries(at)) {
+        at[k] = left(all, cleared);
+        if (y[k]) y[k] = left(y[k], cleared, 1, all);
       }
     }
     // life/movers/train.ts and cars/traffic.ts drive on these, no car or bus through a site
@@ -190,7 +193,7 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     const ok = loaded.filter((e) => e.tiers.every(Boolean)) as { at: At[]; tiers: { geo: THREE.BufferGeometry; mat: THREE.Material }[] }[];
     if (!ok.length) return;
     const src = ok[0].tiers[0].mat;
-    const mat = ownMat ? surface(reflectSky(src.clone())) : (sharedPropMat ??= surface(reflectSky(src.clone())));
+    const mat = ownMat ? surface(reflectSky(src.clone())) : propMat(src);
     const copies: Copy[] = ok.flatMap((e, k) => e.at.map(({ x, z, turn, size = 1, y = MAP_KINDS.path.y }) =>
       ({ kind: k, x, y: st.y(x, z) + over(x, z, y), z, turn, size })));
     const b = tierBatch(ok.map((e) => e.tiers.map((t) => t.geo)), mat, copies, steps, PROP_UNTIL);
@@ -204,6 +207,8 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     redraw();
   };
   let sharedPropMat: THREE.Material | undefined;
+  const propMat = (src: THREE.Material) => (sharedPropMat ??= surface(reflectSky(src.clone())));
+  const details = drawDetails(st, small, { has: (url) => tiers.has(url.replace(".glb", "_lo.glb")), model, paint: propMat, over });
   /** Each copy as the kind of models/<name>/ its position picks by weight (variants.json); `one` places a copy of kind v. */
   const family = async <A extends { x: number; z: number; want?: string }>(name: string, kind: ModelKind, at: A[], one: (v: Variant, a: A, geo: THREE.BufferGeometry) => At | At[]) => {
     if (!at.length) return;
@@ -349,6 +354,7 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     plant().catch((e) => console.warn("no trees", e)),
     park().catch((e) => console.warn("no cars", e)),
     rebuildProps().catch((e) => console.warn("no props", e)),
+    details(),
     ...soloItems.map(([k]) => instance(`/models/_props/${k}.glb`, /signal|_sign$/.test(k) ? "signals" : "furniture", () => stand(k))),
     // trains: one car lies along local +x, three cars of one kind per train
     family("_transit", "trains", trains, (_, t, geo) => {
@@ -364,7 +370,7 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     const cars = park().catch((e) => console.warn("no cars", e));
     if (!graphics().scenery) return Promise.all([trees, cars]); // the rest is hidden: it stays as it is until Scenery is back
     const props = rebuildProps().catch((e) => console.warn("no props", e));
-    return Promise.all([trees, cars, props, ...[...placed].map(([url, ims]) =>
+    return Promise.all([trees, cars, props, details(), ...[...placed].map(([url, ims]) =>
       model(url, copyTier(url)).then(({ geo, mat }) => {
         const old = ims[0].geometry;
         for (const im of ims) (im.geometry = geo), (im.material = mat), im.computeBoundingSphere();
