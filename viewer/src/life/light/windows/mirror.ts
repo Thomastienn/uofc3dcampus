@@ -45,7 +45,7 @@ uniform samplerCube cfSkyCube;
 uniform float cfPaneBare;
 uniform vec3 cfPaneSun, cfPaneSky; // light a white thing sends back in full sun, and in shade
 /** The sky's colours are the screen's: as light that the film curve (film.ts) turns into them. */
-vec3 cfSkyAt(vec3 r) { vec3 c = textureLod(cfSkyCube, r, 0.0).rgb; return c * (0.9 + 1.4 * c * c); }
+vec3 cfSkyAt(vec3 r) { vec3 c = textureLod(cfSkyCube, r, 0.0).rgb; c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 0.8); return c * (0.9 + 1.4 * c * c); } // a little greyed: glass is no perfect mirror
 /** A row of trees at s along it and height y: colour, and how much of it is there. w: a pixel there, m. */
 vec4 cfTrees(float s, float y, float seed, float w, float lit) {
   float gap = 7.5, k = floor(s / gap), best = 0.0, shade = 1.0, fir = 0.0;
@@ -61,7 +61,7 @@ vec4 cfTrees(float s, float y, float seed, float w, float lit) {
     bool cone = b > 0.62;
     if (cone) d = 0.2 * high * (1.0 - y / high) * (0.8 + 0.2 * abs(fract(y * 0.9 + b) - 0.5) * 2.0) - abs(x);
     else d = (1.0 - length(vec2(x / (0.36 * high), (y - 0.62 * high) / (0.4 * high)))) * 0.36 * high;
-    float there = smoothstep(-0.08 - w, 0.08 + w, d + (cone ? 0.45 : 1.0) * leafy);
+    float there = smoothstep(-0.08 - w, 0.08 + w, d + (cone ? 0.6 * sqrt(max(0.0, 1.0 - y / high)) : 1.0) * leafy);
     if (!cone) {
       // bare, its branches fan out from the trunk under a haze of twigs
       vec2 o = vec2(x, y - 0.24 * high);
