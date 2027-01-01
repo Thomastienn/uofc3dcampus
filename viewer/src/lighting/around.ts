@@ -24,6 +24,8 @@ let light: THREE.Texture = none;
 export const aroundMap = () => light;
 /** How much it counts with the sun e degrees up. */
 let wanted = 0, ready = false, stale = false;
+/** Whether it counts now: by night the lamps and lit windows would be in it. */
+export const aroundCounts = () => wanted > 0;
 export const aroundSun = (e: number) => {
   wanted = THREE.MathUtils.smoothstep(e, LOW, WHOLE);
   stale = true;
@@ -59,6 +61,9 @@ const map = () => new THREE.WebGLRenderTarget(RECT[2] / TEXEL, RECT[3] / TEXEL, 
 
 interface Light { cfGrade: { value: number }; cfSunK: { value: THREE.Vector3 }; cfSkyE: { value: THREE.Vector3 }; cfBounceE: { value: THREE.Vector3 }; cfMist: { value: number }; cfSunFrom: { value: THREE.Vector3 } }
 
+/** Whether the light differs enough to light the map anew: the sun by about half a degree, or its light or the sky's by 2 %. The live clock asks every minute. */
+export const shifted = (was: number[], now: number[]) => now.some((v, i) => !(Math.abs(v - was[i]) <= (i < 3 ? 0.008 : 0.02 * Math.abs(was[i]))));
+
 /** Draws the map. u: grade.ts's light; flat: what the sun and the sky give flat ground, over pi; hide: what is not to be in it. */
 export function around(renderer: THREE.WebGLRenderer, scene: THREE.Scene, u: Light, flat: { sun: THREE.IUniform<THREE.Vector3>; sky: THREE.IUniform<THREE.Vector3> }) {
   // from above, the picture's up is north (-z)
@@ -69,7 +74,7 @@ export function around(renderer: THREE.WebGLRenderer, scene: THREE.Scene, u: Lig
   camera.updateMatrixWorld();
   // the kind of target High's frames go to (frame/passes.ts), so no material needs another shader for it
   const shot = Object.assign(new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1), internalFormat: "RGBA8", colorSpace: THREE.SRGBColorSpace }), { isXRRenderTarget: true });
-  let plain: THREE.WebGLRenderTarget | undefined, lit: THREE.WebGLRenderTarget | undefined;
+  let plain: THREE.WebGLRenderTarget | undefined, lit: THREE.WebGLRenderTarget | undefined, under: number[] = [];
   const pack = pass({ map: { value: shot.texture }, depth: { value: shot.depthTexture } }, `uniform sampler2D map; uniform highp sampler2D depth; varying vec2 vUv;
     void main() {
       vec2 at = vec2(vUv.x, 1.0 - vUv.y); // rows from north to south, as the map's other textures
@@ -113,12 +118,15 @@ export function around(renderer: THREE.WebGLRenderer, scene: THREE.Scene, u: Lig
       pack.render(renderer);
       renderer.setRenderTarget(null);
       shot.setSize(1, 1);
-      stale = true;
+      stale = true, under = [];
     },
     /** Light it as the sun stands now, if that has changed; true: it did. */
     light() {
       if (!plain || !lit || !stale || !wanted) return false;
       stale = false;
+      const now = [u.cfSunFrom, flat.sun, flat.sky].flatMap((v) => v.value.toArray());
+      if (ready && !shifted(under, now)) return false;
+      under = now;
       over.value = plain.texture;
       renderer.setRenderTarget(lit);
       shine.render(renderer);
