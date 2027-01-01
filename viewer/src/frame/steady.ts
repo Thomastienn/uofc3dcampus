@@ -84,8 +84,8 @@ void main() {
   bool known = n > 0.0;
   n = abs(n);
 
-  // how far a new pixel reaches: over its own size at first, then over the screen's finer one
-  float reach = 4.0 * mix(1.0, size.y * size.y / (inSize.y * inSize.y), min(n / 16.0, 1.0));
+  // how far a new pixel reaches: over its own size at first, then over the screen's finer one. What passes has next to no old pictures to be smooth by: its neighbours instead
+  float reach = passing ? 1.7 : 4.0 * mix(1.0, size.y * size.y / (inSize.y * inSize.y), min(n / 16.0, 1.0));
   vec3 lo = vec3(9.0), hi = vec3(-9.0), sum = vec3(0.0), mean = vec3(0.0), sq = vec3(0.0);
   float w = 0.0, clear = 1.0; // clear: less where there is rain or headlight, which has no depth (over.ts)
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
@@ -114,7 +114,7 @@ void main() {
     // a wire thinner than a pixel is missed by some of the new pictures. Where nothing can have moved, it is still there
     vec3 held = known && !alive ? old : mix(clamp(old, a, b), old, clear < 0.999 ? 0.0 : sure);
     n *= 1.0 - 0.7 * min(1.0, max(0.0, distance(old, held) - ${SLACK.toFixed(3)}) * 6.0); // it is something else now: start over sooner
-    if (passing) n = min(n, 2.0); // it covers this pixel for a few frames only, and must show
+    if (passing) n = min(n, 0.6); // it covers this pixel for a few frames only, and must show; more, and a car's roof had the rings of where it was
     if (clear < 0.999) n = min(n, 0.3 + ${REST}.0 * pow(clear, 16.0)); // a drop for one
     n = min(n, moved ? mix(${MOVING}.0, ${SLOW}.0, slow) : ${REST}.0);
     now = (held * n + now * dark * w) / (n + w);
