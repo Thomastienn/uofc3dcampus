@@ -126,6 +126,9 @@ export function wellsOf(graph: NavGraph, stairs: (floorId: string) => BoxProp[])
   return [...out.values()];
 }
 
+/** Whether a prop is a flat tread over a hole: the map draws the flights that come up to a top floor so, here they would lie over the open stairwell. */
+export const lid = (kind: string, x: number, z: number, holes: Point[][]) => kind.startsWith("tread") && holes.some((h) => within(h, x, z));
+
 const THICK = 0.25; // m, a step with its waist
 /** How high the walls of the floor may stand at x, z: they end under the stairs `up` from it that go over its rooms. Undefined without one. */
 export function wallTop(up: Well[]) {

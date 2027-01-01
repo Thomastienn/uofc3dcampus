@@ -103,7 +103,7 @@ def solve(blds, tol=TOL, max_res=MAX_RES, manual=None):
 
     cen = {n: X[c] for n, c in bcol.items()}
     origin = {f["id"]: X[i] for i, (b, f) in enumerate(pages)}
-    on_cars(blds, origin)
+    on_cars(blds, origin, manual or {})
     origin.update({a: origin[m["to"]] + m["shift"] for a, m in (manual or {}).items()})
     sq, nobs = {}, {b: 0 for b in blds}
     for k, (i, n, _, w) in enumerate(eqs):
@@ -139,10 +139,11 @@ def stair_ties(pages):
     return ties
 
 
-def on_cars(blds, origin):
-    """Move each floor onto the one before it, from the ground floor up and down, where 2+ elevators of both agree that it stands off."""
+def on_cars(blds, origin, manual):
+    """Move each floor onto the one before it, from the ground floor up and down, where 2+ elevators of both agree that it stands off.
+    A floor set by hand is passed over: where the solve left it is known to be wrong."""
     for d in blds.values():
-        fs = sorted((f for f in d["floors"] if f["mpp"] and f.get("cars")), key=lambda f: f["order"])
+        fs = sorted((f for f in d["floors"] if f["mpp"] and f.get("cars") and f["id"] not in manual), key=lambda f: f["order"])
         for run in ([f for f in fs if f["order"] >= 0], [f for f in fs if f["order"] <= 1][::-1]):
             for a, b in zip(run, run[1:]):
                 off = [centre(a["cars"][k]) * a["mpp"] + origin[a["id"]] - centre(b["cars"][k]) * b["mpp"] - origin[b["id"]]

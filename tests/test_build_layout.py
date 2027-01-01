@@ -133,6 +133,8 @@ def test_floors_stand_on_the_elevators_they_share():
     gap = lambda o: o["A/F02"] - o["A/F01"]
     want = solve(campus())[1]
     assert np.allclose(gap(solve(blds)[1]), gap(want), atol=0.01)
+    by_hand = {"A/F01": {"to": "A/F02", "shift": [0.0, 0.0]}}  # where the solve left A/F01 is wrong: A/F02 does not follow it
+    assert np.allclose(solve(blds, manual=by_hand)[1]["A/F02"], solve(blds | {"A": {**blds["A"], "floors": [{**f1, "cars": {}}, f2]}})[1]["A/F02"])
     f2["cars"]["02X"] = [v + 10 for v in f2["cars"]["02X"]]  # the two disagree: as solved
     assert np.hypot(*(gap(solve(blds)[1]) - gap(want))) > 1
 

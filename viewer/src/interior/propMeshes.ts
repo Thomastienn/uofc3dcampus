@@ -67,10 +67,10 @@ const FIXED = new Set([...KIT, ...STRETCH, "shaft", "guard", "cap", "tread", "tr
 
 /** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows;
  * `own`: those floors, each once; `shaft`: as high as the walls where they are cut low; `aloft`: of a stair over other rooms, left out there to show them; `tint` their colours, for tinted kinds. */
-interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; own: BuiltFloor[]; stretch: boolean; shaft: boolean; aloft: boolean; tint?: Float32Array }
+interface PropSet { k: string; ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; own: BuiltFloor[]; stretch: boolean; shaft: boolean; aloft: boolean; tint?: Float32Array }
 
-/** Explore leaves out the props its own scenery replaces (explore/indoor/floor.ts): those of floor f at x, z. Set before the next restack. */
-export const propMask = new Set<(f: BuiltFloor, x: number, z: number) => boolean>();
+/** Explore leaves out the props its own scenery replaces (explore/indoor/floor.ts): those of floor f at x, z; `k`: the kind, or the part of a stair or steps. Set before the next restack. */
+export const propMask = new Set<(f: BuiltFloor, x: number, z: number, k: string) => boolean>();
 
 /** How high the stair with a piece at x, z climbs, for the floors walked in Explore that have one that is not STOREY. Set as propMask is. */
 export const stairRise = new Map<BuiltFloor, (x: number, z: number) => number | undefined>();
@@ -214,7 +214,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
         homes.push([im, FIXED.has(k) ? scene : part("indoor")]);
         return im;
       });
-      made.push({ ims, base: new Float32Array(m), floors, own: [...new Set(floors)], stretch: STRETCH.has(k), shaft: k === "shaft", aloft, tint });
+      made.push({ k, ims, base: new Float32Array(m), floors, own: [...new Set(floors)], stretch: STRETCH.has(k), shaft: k === "shaft", aloft, tint });
     }
     for (const m of new Set(homes.map(([im]) => im.material as THREE.Material))) lampLit(m);
     // their shaders first: left to the frame that shows them, they hold it up for a tenth of a second each
@@ -253,7 +253,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
     leon?.place((f) => (shown(f) ? campus.y(f) : null));
     const cut = new Set([...campus.buildings()].flatMap((b) => b.floors).filter((f) => low(f.group)));
     const masks = [...propMask];
-    for (const { ims, base, floors, own, stretch, shaft, aloft, tint } of propSets) {
+    for (const { k, ims, base, floors, own, stretch, shaft, aloft, tint } of propSets) {
       // an empty set (its floors behind their exterior models: most of the campus) still costs its draw set-up, so hide it
       if (!own.some(shown)) {
         for (const im of ims) (im.count = 0), (im.visible = false), (im.boundingSphere ??= new THREE.Sphere());
@@ -263,13 +263,13 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
       const a = ims[0].instanceMatrix.array as Float32Array;
       let n = 0;
       floors.forEach((f, i) => {
-        if (!shown(f) || aloft && cut.has(f) || masks.some((hide) => hide(f, base[16 * i + 12], base[16 * i + 14]))) return;
+        if (!shown(f) || aloft && cut.has(f) || masks.some((hide) => hide(f, base[16 * i + 12], base[16 * i + 14], k))) return;
         const o = 16 * n++;
         a.set(base.subarray(16 * i, 16 * i + 16), o);
         if (tint) colours!.array.set(tint.subarray(3 * i, 3 * i + 3), (3 * o) / 16);
         if (stretch) {
           const rise = stairRise.get(f)?.(base[16 * i + 12], base[16 * i + 14]) ?? STOREY * campus.explode;
-          for (const k of [1, 5, 9, 13]) a[o + k] *= rise / STOREY;
+          for (const e of [1, 5, 9, 13]) a[o + e] *= rise / STOREY;
         }
         if (shaft && cut.has(f)) a[o + 5] = WALL_H - 0.02; // under the tops of the walls there
         a[o + 13] += campus.y(f) + (propLift.get(f)?.(base[16 * i + 12], base[16 * i + 14]) ?? 0); // building ground + floor

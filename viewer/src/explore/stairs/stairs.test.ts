@@ -9,7 +9,7 @@ import { siteOf } from "../../campus/sites.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
 import { advance, player, type World } from "../motion.ts";
 import { footing, storey } from "./storey.ts";
-import { wallTop, well, wellsOf, without, within, type Well } from "./wells.ts";
+import { lid, wallTop, well, wellsOf, without, within, type Well } from "./wells.ts";
 
 const none = { x: 0, z: 0 }, open: World = { move: (x, z, dx, dz) => ({ x: x + dx, z: z + dz }), boom: () => 1 };
 
@@ -159,4 +159,10 @@ test("walls of the rooms under a stair end below its steps; beside it, and under
   assert.ok(Math.abs(top(-2, 0) - 1.75) < 0.01 && Math.abs(top(1, 2) - 2.75) < 0.01);
   assert.equal(top(4, 0), Infinity);
   assert.equal(wallTop([well({ ...prop, tiers: undefined }, "A", "B", 4)]), undefined);
+});
+
+test("over an open stairwell only the map's flat treads are left out, not a door or a rail at it", () => {
+  const hole: [number, number][] = [[0, 0], [2, 0], [2, 4], [0, 4]];
+  assert.deepEqual(["tread", "tread_edge", "door", "handrail", "step", "shaft"].map((k) => lid(k, 1, 1, [hole])), [true, true, false, false, false, false]);
+  assert.equal(lid("tread", 3, 1, [hole]), false);
 });
