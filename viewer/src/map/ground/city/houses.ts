@@ -52,6 +52,12 @@ function material() {
       } else {
         float k = vCity.z * 4.0;
         diffuseColor.rgb = k < 1.0 ? vec3(0.5, 0.47, 0.41) : k < 2.0 ? vec3(0.4, 0.36, 0.29) : k < 3.0 ? vec3(0.34, 0.34, 0.34) : vec3(0.3, 0.24, 0.19);
+        if (vWall.y > 10.0) { // windows, made up as the lit ones: rows of them, and three of four towers all glass; from afar only their share of the wall
+          float glassy = step(40.0, vWall.y) * step(fract(k * 7.3), 0.75), wide = mix(0.3, 0.46, glassy), tall = mix(0.24, 0.42, glassy);
+          vec2 w = vec2(vWall.x / 3.0, vCity.y / 3.5), px = fwidth(w), f = abs(fract(w) - 0.5);
+          float pane = mix(step(f.x, wide) * step(f.y, tall), 4.0 * wide * tall, smoothstep(0.3, 0.8, max(px.x, px.y)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.05, 0.065, 0.08), vec3(0.09, 0.13, 0.17), fract(k * 3.1)), pane);
+        }
         diffuseColor.rgb *= mix(0.55, 1.0, smoothstep(0.0, 3.5, vCity.y)); // the foot of a wall sees less sky
       }`)
       // which windows are lit is made up, as on the painted downtown (life/light/horizon.ts). Seen from afar each stands for a few, so that they stay points
