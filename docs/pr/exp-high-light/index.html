@@ -48,13 +48,20 @@
 
 <h1>High graphics: main and now</h1>
 <p class="meta">Branch <code>exp/high-light</code> against <code>main</code> at <code>801104dfe</code>. An experiment, not merged. Both pictures of a pair come from the same link.</p>
-<p>High looked like a toy: smooth surfaces, colours no camera would record, and rooms where chairs looked pasted on. This branch changes the light, the ground, the trees, the snow and the rooms. On Intel graphics, far views and rooms with no window in view also draw faster than on <code>main</code>.</p>
+<p>High looked like a toy: smooth surfaces, colours no camera would record, and rooms where chairs looked pasted on. This branch changes the light, the ground, the trees, the snow and the rooms. It also takes out the blinking, the late shadows and the blur.</p>
 
 <dl>
-  <dt>Overall tradeoff</dt><dd>On a dry day, a frame on Intel graphics takes from 4 ms less (from far) to 3 ms more than on <code>main</code>; at night about 3 ms more. <b>Rain is the worst case: 5 to 6 ms more</b>, for example 34.1 to 39.8 ms on a road by night. Part of the cost is paid by drawing fewer pixels and letting the frames before fill in the rest, so fine edges are a little softer while the camera turns. Rooms with no window in view take about half the time. High downloads about 5.7 MB more on a computer. NVIDIA and the time of the first load were last measured before the city was added: 0.6 ms more at most, and about a second longer (<a href="#speed">all numbers</a>).</dd>
+  <dt>Overall tradeoff</dt><dd><b>About 15 % slower than <code>main</code> on Intel graphics at 2560 by 1440</b>: 73 ms a frame instead of 63 on average, in a test browser that adds about 12 ms of its own. This pays for a picture that is sharp and does not blink. High now draws 2.1 million pixels, where <code>main</code> draws 1.2 million and this branch drew 1.05 million before. Rain costs more, 5 to 6 ms in the older test. Rooms with no window in view take about half the time. High downloads about 5.7 MB more on a computer (<a href="#speed">all numbers</a>).</dd>
 </dl>
 
 <ul class="changes">
+  <li><b>Fixed</b> <a href="#blink">Nothing blinks when the camera turns, and the picture is sharp</a></li>
+  <li><b>Fixed</b> <a href="#late">Shadows keep up with the view</a></li>
+  <li><b>Fixed</b> <a href="#shrubs">Shrubs and far trees are green</a></li>
+  <li><b>Fixed</b> <a href="#cars">Moving cars leave no trail</a></li>
+  <li><b>Fixed</b> <a href="#cracks">Snow has no blue cracks</a></li>
+  <li><b>Fixed</b> <a href="#holes">Trees and cars are not black holes by night</a></li>
+  <li><b>New</b> <a href="#air">Bluer air, calmer surfaces, far trees that sit in the land</a></li>
   <li><b>New</b> <a href="#around">Each wall is lit by what stands before it</a></li>
   <li><b>New</b> <a href="#lawns">The ground has no photographed trees in it</a></li>
   <li><b>Changed</b> <a href="#tiles">Brick, stone and panels do not show their repeat</a></li>
@@ -73,6 +80,95 @@
   <li><b>Changed</b> <a href="#water">Finer ripples, and leafy trees mirrored in glass</a></li>
   <li><b>Changed</b> <a href="#rooms">Furniture stands on the floor, and lecture seats are curved</a></li>
 </ul>
+
+<h2 id="blink">Fixed: nothing blinks when the camera turns, and the picture is sharp</h2>
+<table>
+  <thead><tr><th>Blinking points in each 1000, a frame, in a slow turn</th><th>main</th><th>Now</th></tr></thead>
+  <tbody>
+    <tr><td>Campus from far</td><td>4.3</td><td>1.5</td></tr>
+    <tr><td>Campus from mid height</td><td>7.1</td><td>0.6</td></tr>
+    <tr><td>Close to a building</td><td>9.1</td><td>0.1</td></tr>
+    <tr><td>At eye height</td><td>1.2</td><td>0.01</td></tr>
+    <tr><td>Lawns</td><td>3.5</td><td>0.2</td></tr>
+    <tr><td>Night</td><td>2.6</td><td>0.8</td></tr>
+    <tr><td>Snow</td><td>9.5</td><td>0.8</td></tr>
+    <tr><td>Autumn</td><td>8.8</td><td>0.4</td></tr>
+  </tbody>
+</table>
+<dl>
+  <dt>Why</dt><dd>What is left in the views from above is cars and trains that really move. A wall with ribs one pixel apart was drawn anew each frame, lit one moment and dark the next. The frames before it were thrown away as wrong. On a 2560 by 1440 screen the scene was also drawn at half its width and height, which is why it looked like a view without glasses. Now more pixels are drawn, and a spot that stands still keeps its past. Windows also no longer restart the still picture each second.</dd>
+  <dt>Tradeoff</dt><dd>Drawing more pixels is the largest cost on this page.</dd>
+  <dt>Performance</dt><dd>About 13 ms for each million pixels more on Intel. Together with every other change: 73 ms, and 63 ms on <code>main</code>.</dd>
+  <dt>Where</dt><dd><code>viewer/src/frame/steady.ts</code>, <code>viewer/src/frame/passes.ts</code></dd>
+</dl>
+
+<h2 id="late">Fixed: shadows keep up with the view</h2>
+<dl>
+  <dt>Why</dt><dd>The shadow picture was fitted to the view only after the camera stopped, so shade came late and then jumped. It now follows while the camera moves.</dd>
+  <dt>Tradeoff</dt><dd>After a turn, shadows may stay up to 1.4 times coarser than when you arrive there directly.</dd>
+  <dt>Performance</dt><dd>Part of the totals above. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/lighting/shadows.ts</code></dd>
+</dl>
+
+<h2 id="shrubs">Fixed: shrubs and far trees are green</h2>
+<figure class="pair">
+  <div><span>main</span><img src="shrubs-far-before.jpg" width="1000" height="625" alt="Campus from above on main"></div>
+  <div><span>Now</span><img src="shrubs-far-after.jpg" width="1000" height="625" alt="Green shrubs and trees, lawns with no outlined blobs"></div>
+  <figcaption>Campus from 450 m, 15 July, 15:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=15:00&amp;date=07-15&amp;weather=20#cam=0,50,450,22,40</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>On this branch a brightness above 1 ran over in a byte and came out black, and some crowns were neon green. Lawns also showed the outline of old tree shade from the aerial photo.</dd>
+  <dt>Tradeoff</dt><dd>None found.</dd>
+  <dt>Performance</dt><dd>No extra work is drawn. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/map/ground/instancing/foliage.ts</code>, <code>viewer/src/life/nature/trees.ts</code>, <code>viewer/src/life/nature/grass.ts</code></dd>
+</dl>
+
+<h2 id="cars">Fixed: moving cars leave no trail</h2>
+<figure class="pair">
+  <div><span>main</span><img src="cars-close-before.jpg" width="1000" height="625" alt="Cars on main"></div>
+  <div><span>Now</span><img src="cars-close-after.jpg" width="1000" height="625" alt="Cars now"></div>
+  <figcaption>Parked cars, 15 July, 13:00. A still picture cannot show the trail; it was checked on frames of moving traffic. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=215.5,208.7,40,14,0</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>The blend of frames kept rings of where a car and its shade had been.</dd>
+  <dt>Tradeoff</dt><dd>The shade of a moving car is a little less smooth while the camera turns slowly.</dd>
+  <dt>Performance</dt><dd>A few more reads a pixel. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/frame/steady.ts</code>, <code>viewer/src/life/movers/shade.ts</code></dd>
+</dl>
+
+<h2 id="cracks">Fixed: snow has no blue cracks</h2>
+<figure class="pair">
+  <div><span>main</span><img src="snow-cracks-before.jpg" width="1000" height="625" alt="Snow on main"></div>
+  <div><span>Now</span><img src="snow-cracks-after.jpg" width="1000" height="625" alt="Snow with soft lumps only"></div>
+  <figcaption>A lawn in the snow, 15 January, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=01-15&amp;weather=-10,snow#cam=215.5,208.7,30,12,0</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>A wind crust drawn on this branch looked like cracks in ice.</dd>
+  <dt>Tradeoff</dt><dd>None found.</dd>
+  <dt>Performance</dt><dd>Less is computed. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/winter/snow.ts</code></dd>
+</dl>
+
+<h2 id="holes">Fixed: trees and cars are not black holes by night</h2>
+<figure class="pair">
+  <div><span>main</span><img src="night-trees-before.jpg" width="1000" height="625" alt="Night on main"></div>
+  <div><span>Now</span><img src="night-trees-after.jpg" width="1000" height="625" alt="Dim trees and cars that can be seen"></div>
+  <figcaption>A car park, 15 July, 22:30. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=22:30&amp;date=07-15&amp;weather=12#cam=215.5,208.7,30,12,0</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>What no lamp lit was darker than a screen can show, on <code>main</code> too, and lamps turned the grass acid yellow. The darkest surfaces now get a little light.</dd>
+  <dt>Tradeoff</dt><dd>The night is a little brighter than a camera would show, on Medium and Low too.</dd>
+  <dt>Performance</dt><dd>No difference expected: only numbers changed. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/light/grade.ts</code>, <code>viewer/src/life/light/daylight.ts</code>, <code>viewer/src/life/light/night.ts</code></dd>
+</dl>
+
+<h2 id="air">New: bluer air, calmer surfaces, far trees that sit in the land</h2>
+<dl>
+  <dt>Why</dt><dd>Beside pictures of Flight Simulator and Cities: Skylines II, the horizon was a grey bank, and the grain on roofs and lawns was up to twice as strong. Far trees now take the colour of the photo under them, as Flight Simulator does (Asobo, Representing the Planet, GDC 2022). The pictures in the sections below show it.</dd>
+  <dt>Tradeoff</dt><dd>Fine grain is weaker close up.</dd>
+  <dt>Performance</dt><dd>Part of the totals above. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/light/skyDome.ts</code>, <code>viewer/src/life/light/grade.ts</code>, <code>viewer/src/campus/exteriors/wear.ts</code>, <code>viewer/src/life/nature/trees.ts</code></dd>
+</dl>
 
 <h2 id="around">New: each wall is lit by what stands before it</h2>
 <figure class="pair">
@@ -380,6 +476,8 @@
 <table>
   <thead><tr><th>Time to draw a frame on High</th><th>main</th><th>Now</th></tr></thead>
   <tbody>
+    <tr><td><b>Campus from 450 m, 2560 by 1440, Intel, as it is now</b></td><td>64 to 73 ms</td><td>72 to 75 ms</td></tr>
+    <tr><td><b>Close to a building, 2560 by 1440, Intel, as it is now</b></td><td>54 to 63 ms</td><td>72 to 74 ms</td></tr>
     <tr><td>Campus from 1300 m, July, Intel</td><td>42.1 ms</td><td>38.4 ms</td></tr>
     <tr><td>Campus from 600 m, July, Intel</td><td>35.6 ms</td><td>37.4 ms</td></tr>
     <tr><td>Campus from 330 m, July, Intel</td><td>34.5 ms</td><td>37.0 ms</td></tr>
@@ -398,14 +496,15 @@
     <tr><td>Mathematical Sciences 205, facing the windows, Intel</td><td>23 to 24 ms</td><td>20 ms</td></tr>
   </tbody>
 </table>
+<p class="meta"><b>Only the first two rows are the branch as it is now</b>: two runs each, in turn with <code>main</code>. The rows below them were taken while High drew 1.05 million pixels. At 1600 by 900 it now draws all 1.44 million, so expect about 5 ms more outdoors than they say (estimated, not measured).</p>
 <p class="meta">Outdoors on Intel: the median of 40 frames with the camera turning, 1600 by 900, 5 rounds, run twice with main first and then second, and the two averaged, as the page opened second reads about 1 ms slower. The last change to the colour of paths and lawns came after these runs. What is left of the error is about 0.5 ms, up to 1.5 ms in some views. The Performance lines with a cost of one change compare the commits before and after it the same way. NVIDIA and the rooms are older, with 3 rounds.</p>
-<p>High draws the campus at 1.05 million pixels at most, where <code>main</code> takes 1.2 million, and blends the frames before into the full picture. Games call this <a href="https://gpuopen.com/fidelityfx-superresolution-2/">temporal upscaling</a>. At 0.9 million, measured on its own, it saved 3.5 to 6 ms a frame, but edges showed small steps on a 1920 by 1080 screen while the camera turned. The saving at 1.05 million is only in the totals above.</p>
+<p>High draws the scene at 2.1 million pixels at most, where <code>main</code> takes 1.2 million, and blends the frames before into the full picture. Games call this <a href="https://gpuopen.com/fidelityfx-superresolution-2/">temporal upscaling</a>. While the camera moves on a slow computer it draws 0.7 times the width and height.</p>
 <p>The first load took about 21.8 s instead of 20.9 s on the development server. It has not been measured again since the last speed changes.</p>
 
 <h2>Checks, risk and undo</h2>
 <dl>
-  <dt>Checked</dt><dd>All 118 High and 86 Medium and Low test views, and every High picture on this page, were drawn and read after the last change to the look. Going from night to day and in and out of a map mode was tried for the light round the walls. The far land was compared with the campus ground at 150,606 points: where they meet it is at most 0.6 m off. No shader of High reads more than 16 textures, the most Windows, Mac and iPhone browsers allow, and GitHub checks that on every push.</dd>
-  <dt>Not checked</dt><dd>Speed on Low and Medium, a real phone, Windows or Mac. A lost graphics context leaves the map broken until a reload, as on <code>main</code>.</dd>
+  <dt>Checked</dt><dd>187 test views were drawn and read after the fixes, before the last two small ones (night light and the mark of moving cars); the night views and every picture on this page again after them. Blinking was measured in nine views, and smears were looked for behind moving cars. Medium and Low were compared with <code>main</code> in eight views. No shader of High reads more than 16 textures, the most Windows, Mac and iPhone browsers allow, and GitHub checks that on every push.</dd>
+  <dt>Not checked</dt><dd>Speed on Low and Medium and in the rain since the fixes, a real phone, Windows or Mac. A lost graphics context leaves the map broken until a reload, as on <code>main</code>.</dd>
   <dt>Risk</dt><dd>Medium. On a slow turn in a room, a thin strip at the edge of a window could miss the outdoors for a frame or two. It has not been seen.</dd>
   <dt>Undo</dt><dd>Each change is its own commit, so one can be reverted alone.</dd>
 </dl>
