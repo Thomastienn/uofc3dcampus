@@ -24,11 +24,12 @@ const draco = await new Function("require", "__filename", "__dirname", readFileS
   createRequire(DRACO), DRACO, dirname(DRACO))();
 
 /** Local positions and triangle indices of every primitive of a .glb.
+ *  looks: with each corner's place on the trim sheet (uv) and tint (col, rgba).
  *  shortcut: node transforms are ignored, the models (modelkit export) have none; upgrade if one ever does. */
-export function glbMeshes(file: string) {
+export function glbMeshes(file: string, looks = false) {
   const b = readFileSync(file), n = b.readUInt32LE(12);
   const j = JSON.parse(b.toString("utf8", 20, 20 + n)), bin = b.subarray(28 + n);
-  const out: { pos: number[]; tris: number[] }[] = [];
+  const out: { pos: number[]; tris: number[]; uv?: number[]; col?: number[] }[] = [];
   for (const m of j.meshes)
     for (const p of m.primitives) {
       const ext = p.extensions?.KHR_draco_mesh_compression;
@@ -39,8 +40,15 @@ export function glbMeshes(file: string) {
       dec.GetAttributeFloatForAllPoints(mesh, dec.GetAttributeByUniqueId(mesh, ext.attributes.POSITION), arr);
       const pos = Array.from({ length: mesh.num_points() * 3 }, (_, i) => arr.GetValue(i)), tris: number[] = [];
       for (let f = 0; f < mesh.num_faces(); f++) dec.GetFaceFromMesh(mesh, f, face), tris.push(face.GetValue(0), face.GetValue(1), face.GetValue(2));
+      const more = (name: string, n: number) => {
+        const a = new draco.DracoFloat32Array();
+        dec.GetAttributeFloatForAllPoints(mesh, dec.GetAttributeByUniqueId(mesh, ext.attributes[name]), a);
+        const v = Array.from({ length: mesh.num_points() * n }, (_, i) => a.GetValue(i));
+        draco.destroy(a);
+        return v;
+      };
+      out.push({ pos, tris, ...(looks && { uv: more("TEXCOORD_0", 2), col: more("COLOR_0", 4) }) });
       for (const o of [dec, mesh, arr, face]) draco.destroy(o);
-      out.push({ pos, tris });
     }
   return out;
 }
