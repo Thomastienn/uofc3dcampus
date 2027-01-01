@@ -98,5 +98,9 @@ export const DETAILS = {
   bench_curved: { from: "low", until: 250 },
   trellis: { from: "low", until: 300 },
   gravel_bed: { from: "low", until: 250 },
+  // oval (models/_details/details_oval.py)
+  flood_mast: { from: "low", until: 700 },
+  goal_soccer: { from: "low", until: 350 },
+  fence_field: { from: "low", until: 250 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

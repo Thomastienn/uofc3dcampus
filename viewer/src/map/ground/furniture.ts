@@ -35,6 +35,8 @@ export const RESTYLE: Record<string, string> = {
 /** OSM props mapped metres off, by "lat,lon" of data/osm_ground.json: where the Esri aerial shows their foot. */
 export const MOVED: Record<string, number[]> = {
   "51.0767512,-114.1315686": [51.0767464, -114.131518], // Alberta flag by Dining Centre: 3.6 m E, off the walk
+  // two of the three picnic tables on the Oval's terrace (City aerial, Sep 2026)
+  "51.0774479,-114.1352775": [51.077447, -114.1353], "51.0773586,-114.1351921": [51.0774352, -114.1352632],
 };
 
 export const FURNITURE: Item[] = [
