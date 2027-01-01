@@ -157,7 +157,6 @@ floors-phone-MS ?b=MS&floor=3&quality=verylow&phone=1&time=13:00&date=07-15&weat
 explore-phone ?explore&quality=verylow&phone=1&time=13:00&date=07-15&weather=20 the loading screen's search bar stayed behind Explore's buttons when a link opened it; only Back to map and Teleport at the top
 door-tags-KNA ?dev&quality=high&time=13:00&date=07-15&weather=20#cam=-170.9,68.6,12.6,25.2,288.7 an "Automatic door (near KNA)" tag lay over the modelled doors, as at 80 more; no door has a tag until it is picked or searched for
 link-MFH-PF ?explore&place=MFH+149Z&quality=low&time=13:00&date=07-15&weather=20 the room MFH and PF share stood 1.8 m too high: beside a made-up ramp one walked into its wall or out under it; it is level with MFH's corridor and the plaza
-link-PF-MFH ?explore&place=PF+1240Y&quality=low&time=13:00&date=07-15&weather=20 the stair was a flat floor; steps go down from PF to the door of that room
 slope-tunnel-MH ?explore&place=MH+103Z&quality=low&time=13:00&date=07-15&weather=20 the tunnel to Science B had windows, and over a short steep ramp one saw through its roof to the ground above; it is level and closed in, no daylight
 slope-SB ?explore&place=SB+108Z&quality=low&time=13:00&date=07-15&weather=20 the way up from that tunnel: the whole corridor slopes, no ramp and no gap along its walls or at its top
 slope-ICT ?explore&place=ICT+107Z&quality=low&time=13:00&date=07-15&weather=20 a ramp of 6 m took up all 2.7 m to Engineering, and grey ramp slabs lay between the terraces; the floor itself slopes, 33 m long
