@@ -39,13 +39,13 @@ vec3 cfUnshade(vec3 c, float soft) {
   return mix(c, 1.5 * l * mix(vec3(1.02, 1.0, 0.93), vec3(0.75, 1.17, 0.42), soft), k);
 }
 ${film.glsl}
-/** Living green is a little duller than the film curve leaves it, and its shade is lighter: light goes through leaves. By night no light does,
- *  and the eye sees hardly any green. In and out: linear sRGB. */
+/** Living green is a little duller than the film curve leaves it, and its shade is lighter: light goes through leaves. By night the eye sees hardly any green,
+ *  and crowns are dim, not holes. In and out: linear sRGB. */
 vec3 cfLook(vec3 c) {
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), leaf = smoothstep(0.02, 0.3, (c.g - max(c.r, c.b)) / max(c.g, 1e-3));
   float rich = 1.0 - min(c.r, min(c.g, c.b)) / max(max(c.r, max(c.g, c.b)), 1e-3);
   float dull = smoothstep(0.0, 0.2, rich) * (1.0 - smoothstep(0.25, 0.85, rich)); // what is colourful already needs no more (gold leaves and lawns went neon), and grey stays grey
-  c = mix(vec3(l), c, mix(mix(1.1 + 0.25 * dull, 1.0, cfDark), mix(1.03 + 0.15 * dull, 0.35, cfDark), leaf)) * mix(vec3(1.0), mix(vec3(1.85, 1.8, 1.6), vec3(0.75, 0.85, 1.05), cfDark), leaf * (1.0 - smoothstep(0.05, 0.3, l)));
+  c = mix(vec3(l), c, mix(mix(1.1 + 0.25 * dull, 1.0, cfDark), mix(1.03 + 0.15 * dull, 0.35, cfDark), leaf)) * mix(vec3(1.0), mix(vec3(1.85, 1.8, 1.6), vec3(1.15, 1.3, 1.55), cfDark), leaf * (1.0 - smoothstep(0.05, 0.3, l)));
   c *= mix(vec3(1.0), vec3(0.72, 0.95, 1.4), cfDark * (1.0 - smoothstep(0.0, 0.03, c.r - c.b))); // what no lamp lights is blue
   // paper: what the sun lights full on comes out white, as in a photograph. The film curve's long shoulder keeps white paint in the sun at a light grey
   l = dot(c, vec3(0.2126, 0.7152, 0.0722));
