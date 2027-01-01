@@ -11,10 +11,7 @@ import { clearCars, type Stall } from "./paint/lots.ts";
 import { coat } from "./paint/coat.ts";
 import { groundPaint, painted, TONES } from "./paint/paint.ts";
 import { HATCHED } from "./paint/seen.ts";
-import { CENTRE_FURNITURE } from "./details/seen/centre.ts";
-import { NORTH_FURNITURE } from "./details/seen/north.ts";
-import { SOUTH_FURNITURE } from "./details/seen/south.ts";
-import { WEST_FURNITURE } from "./details/seen/west.ts";
+import { SEEN_FURNITURE } from "./details/seen.ts";
 import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 import { bakeFooting, footing } from "../../explore/footing.ts";
@@ -303,7 +300,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
     if (footing(heights, x, z) <= MAP_KINDS.wood.y) trees.push(r1(x), r1(z), h, treeKinds.length);
   }
   treeKinds.push(SHRUB);
-  const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE, ...SIGNALS, ...NORTH_FURNITURE, ...CENTRE_FURNITURE, ...SOUTH_FURNITURE, ...WEST_FURNITURE], [...segsOf("road"), ...segsOf("path")], project, settle),
+  const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE, ...SIGNALS, ...SEEN_FURNITURE], [...segsOf("road"), ...segsOf("path")], project, settle),
     ...Object.fromEntries(Object.entries(road.props).map(([k, v]) => [k, settleAll(k, v, settle)])), plug_post: plugs };
   const bins = ["dumpster", "dumpster_grey", "rolloff"].flatMap((k) => placed[k] ?? []);
   for (let i = cars.length - 3; i >= 0; i -= 3) if (bins.some((x, j) => j % 3 === 0 && Math.hypot(x - cars[i], bins[j + 1] - cars[i + 1]) < 3.8)) cars.splice(i, 3); // no car on a waste bin

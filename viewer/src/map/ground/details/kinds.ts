@@ -76,5 +76,27 @@ export const DETAILS = {
   news_box: { from: "medium", until: 130 },
   bollard_light: { from: "medium", until: 110 },
   stone_bed: { from: "low", until: 250 },
+  // yards and roofs, seen (models/_details/details_plant.py)
+  container_grey: { from: "low", until: 400 },
+  container_blue: { from: "low", until: 400 },
+  container_red: { from: "low", until: 400 },
+  generator_box: { from: "low", until: 400 },
+  roof_unit: { from: "low", until: 400 },
+  roof_duct: { from: "low", until: 350 },
+  roof_skylight: { from: "low", until: 350 },
+  transformer_box: { from: "low", until: 250 },
+  garden_shed: { from: "low", until: 300 },
+  barrel_blue: { from: "medium", until: 120 },
+  tent_white: { from: "low", until: 350, summer: true },
+  // streets and squares, seen (models/_details/details_street.py)
+  board_slate: { from: "medium", until: 200 },
+  panel_info: { from: "medium", until: 150 },
+  lane_post: { from: "medium", until: 130 },
+  guard_post_red: { from: "medium", until: 130 },
+  tub_concrete: { from: "medium", until: 180 },
+  planter_long: { from: "low", until: 250 },
+  bench_curved: { from: "low", until: 250 },
+  trellis: { from: "low", until: 300 },
+  gravel_bed: { from: "low", until: 250 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;
