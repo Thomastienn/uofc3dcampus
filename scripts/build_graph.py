@@ -155,7 +155,7 @@ def main(ids):
     print("doors only the university maps:", ", ".join(f"{b} {len(d)}" for b, d in sorted(more.items())))
     entrances = {b: [(points[i].x, points[i].y) for i in m] + more.get(b, []) for b, m in mapped.items()}
     nav_entrances.by_hand(entrances, nav_building.MANUAL["exits"])
-    open_at |= nav_entrances.visited({b: ds for b, ds in entrances.items() if b not in secured}, marks, shut_at)
+    open_at |= nav_entrances.visited({b: ds for b, ds in entrances.items() if b not in secured}, marks, shut_at, tags_at)
     keyed = {r["space"] for r in nav_building.MANUAL["locked"]}
 
     def one(b):
