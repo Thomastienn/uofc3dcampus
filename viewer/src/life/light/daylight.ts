@@ -95,7 +95,7 @@ export function timeOfDay(st: Stage) {
     hemi.groundColor.copy(p.ground);
     hemi.intensity = p.hemiI * (high ? 1 : lerp(2, 1.7, day)) * lerp(1, SHADE.sky, day);
     if (st.graphics().ultra) noGrade(), groundTint.value.setRGB(1, 1, 1);
-    else setGrade(real, s.elevation, from, sun, over, st.graphics().lighting && p.up ? p.gold : 0, st.graphics().lighting ? 0.55 : 1); // the lamps and windows stand out against less
+    else setGrade(real, s.elevation, from, sun, over, st.graphics().lighting && p.up ? p.gold : 0, st.graphics().lighting ? 0.55 : 1, st.graphics().lighting ? 0.34 : 0); // the lamps and windows stand out against less; below High the plain white paths would glare
     fog.color.copy(p.fog);
     scene.environmentIntensity = p.env * over.light;
     scene.background = null; // the dome draws the sky

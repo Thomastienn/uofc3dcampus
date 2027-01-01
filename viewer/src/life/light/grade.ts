@@ -24,13 +24,13 @@ const PANE_LOW = [1.0, 1.08, 1.2], PANE_TOP = [0.34, 0.5, 0.78];
 const on = satUniforms.cfSatFilm;
 export const u = { cfGrade: on, cfSunK: { value: new THREE.Vector3(1, 1, 1) }, cfSkyE: { value: new THREE.Vector3() }, cfBounceE: { value: new THREE.Vector3() }, cfMist: { value: 0 }, cfSunAt: { value: new THREE.Vector3(0, 1, 0) },
   // for frame/sunTrace.ts: where the shadows come from, how much of the sun they take, the sun's light and the ground's over the sky's, and how strong its shafts
-  cfSunFrom: { value: new THREE.Vector3(0, 1, 0) }, cfSunShade: { value: 0 }, cfSunOver: { value: new THREE.Vector2(1, 0.2) }, cfShafts: { value: 0 }, cfDark: { value: 0 },
+  cfSunFrom: { value: new THREE.Vector3(0, 1, 0) }, cfSunShade: { value: 0 }, cfSunOver: { value: new THREE.Vector2(1, 0.2) }, cfShafts: { value: 0 }, cfDark: { value: 0 }, cfWhite: { value: 0 },
   cfAir: { value: new THREE.Vector3(1, 1, 1) } }; // the horizon's haze over the app's, for skyDome.ts too
 
 /** Haze under a high sun is blue and darker than the clouds: near white, the far land ends in a bank of fog. As the screen's colours, which three mixes fog in. */
 const AIR = [0.86, 0.905, 0.945];
 
-const DECL = `uniform float cfGrade, /* 2: for lighting/around.ts, without the film */ cfMist, cfDark; uniform vec3 cfSunAt, cfAir; // cfDark: 1 by night
+const DECL = `uniform float cfGrade, /* 2: for lighting/around.ts, without the film */ cfMist, cfDark, cfWhite; uniform vec3 cfSunAt, cfAir; // cfDark: 1 by night
 uniform vec3 cfSunK, cfSkyE, cfBounceE; // over the app's sun; irradiance from above and from below
 /** The aerial has its own shade in it, lit by blue sky alone: dark blue there is paving or, soft, grass, in our shade already. */
 vec3 cfUnshade(vec3 c, float soft) {
@@ -47,7 +47,7 @@ vec3 cfLook(vec3 c) {
   c *= mix(vec3(1.0), vec3(0.72, 0.95, 1.4), cfDark * (1.0 - smoothstep(0.0, 0.03, c.r - c.b))); // what no lamp lights is blue
   // paper: what the sun lights full on comes out white, as in a photograph. The film curve's long shoulder keeps white paint in the sun at a light grey
   l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  return max(c * (1.0 + 0.34 * smoothstep(0.28, 0.72, l)), 0.0);
+  return max(c * (1.0 + cfWhite * smoothstep(0.28, 0.72, l)), 0.0);
 }
 /** The clear air between: over d metres it takes light out and puts the sky's in, blue most of all, so that the far land turns blue and pale.
  *  Past some 12 km it is the horizon's own colour. */
@@ -105,8 +105,8 @@ export function grade() {
 }
 
 type V3 = { x: number; y: number; z: number };
-/** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1), the night's own light times `moon`; `sun` is the app's light, set for the same moment. */
-export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0, moon = 1) {
+/** Light for the sun at `real` (elevation e degrees) with shadows from `from`, under the clouds `o`, its shade cooler by `cool` (0..1), the night's own light times `moon`, sunlit white this much brighter than the film has it; `sun` is the app's light, set for the same moment. */
+export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLight, o = CLEAR, cool = 0, moon = 1, white = 0) {
   const snow = snowCover(lookDate());
   const l = cityLight(real, e, from), app = sun.color.toArray().map((c) => c * sun.intensity);
   const dark = Math.min(1, Math.max(0, (-2 - e) / 6)), { sunE, skyE, ev, low } = sunSky(l, e, from.y, o, cool, snow);
@@ -117,6 +117,7 @@ export function setGrade(real: V3, e: number, from: V3, sun: THREE.DirectionalLi
   u.cfSunFrom.value.set(from.x, from.y, from.z);
   u.cfSunShade.value = 0.85 * Math.min(1, Math.max(0, e / 5));
   u.cfDark.value = dark;
+  u.cfWhite.value = white;
   u.cfShafts.value = (0.35 + 0.35 * low) * Math.min(1, Math.max(0, (38 - e) / 14)) *Math.min(1, Math.max(0, (e + 1) / 3)) * (1 - o.grey);
   u.cfMist.value = 0.75 * low * Math.min(1, Math.max(0, (e + 1) / 4)) * (1 - o.grey);
   u.cfAir.value.fromArray(AIR.map((v) => 1 - (1 - v) * (1 - low) * (1 - o.grey)));
