@@ -7,15 +7,19 @@ import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 
 /** Off: High as before, with 4x MSAA and a running mean only once nothing moves (post.ts refine()). */
 export const STEADY = true;
-/** Frames with nothing new after which the picture gets no better: every shift twice. */
+/** Frames with nothing new after which the picture gets no better: every shift once. With half as many shifts, each twice, lines thinner than a pixel were dashed. */
 export const SETTLED = 32;
-/** Frames that count, at rest and in motion. */
-const REST = 28, MOVING = 5;
-/** Standard deviations of the new pixels round it that an old colour may be off, in motion and at rest. */
-const LOOSE = 1.25, LOOSE_REST = 9;
+/** Frames that count, at rest and where the picture goes by slowly and fast. */
+const REST = 28, SLOW = 20, MOVING = 6;
+/** Standard deviations of the new pixels round it that an old colour may be off: fast, slowly and at rest. */
+const LOOSE = 1.25, LOOSE_SLOW = 4, LOOSE_REST = 9;
+/** Scene pixels a frame: under the first all counts as slow, over the second as fast. In a slow turn a window bar thinner than a pixel is in some of the
+ *  new pictures only: held to each as in a fast one, it blinked. */
+const SPEED = [0.3, 4];
 const SLACK = 0.02;
-/** Scene pixels drawn at most, and the least share of the screen's width and height: a screen of pixel ratio 2 has up to 6 million. */
-const PIXELS = 1.05e6, LEAST = 0.5;
+/** Scene pixels drawn at most, and the least share of the screen's width and height: a screen of pixel ratio 2 has up to 6 million. With half as
+ *  many, a 2560 x 1440 screen was drawn at half its width and height and looked out of focus in motion. */
+const PIXELS = 2.1e6, LEAST = 0.5;
 
 /** Share of the screen's width and height the scene is drawn at. */
 export const shareOf = (w: number, h: number) => Math.min(1, Math.max(LEAST, Math.sqrt(PIXELS / (w * h))));
@@ -26,7 +30,7 @@ const halton = (i: number, base: number) => {
   return r;
 };
 /** Shifts in pixels of the scene's picture, evenly over one pixel in any run of them. */
-export const SHIFTS = Array.from({ length: 16 }, (_, i) => new THREE.Vector2(halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5));
+export const SHIFTS = Array.from({ length: SETTLED }, (_, i) => new THREE.Vector2(halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5));
 
 const fragmentShader = `
 uniform sampler2D map, depth, still, rest, ao, past; // still: depth of only what never moves; rest: of that and what sways
@@ -56,19 +60,25 @@ void main() {
   vec2 inSize = vec2(textureSize(map, 0)), size = vec2(textureSize(past, 0));
   vec2 at = vUv * inSize - shift; // this pixel in the new picture
   ivec2 mid = ivec2(floor(at)), last = ivec2(inSize) - 1;
-  float near = 0.0; // reversed depth: the nearest is the largest
-  bool alive = !quiet, passing = false; // leaves or a car may show here; a car, a bird
+  float near = 0.0, far = 1.0; // reversed depth: the nearest is the largest
+  bool alive = !quiet, passing = false, solid = true; // leaves or a car may show here; a car, a bird; neither
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
     ivec2 q = clamp(mid + ivec2(x, y), ivec2(0), last);
     float z = texelFetch(depth, q, 0).r;
-    near = max(near, z);
-    if (z != texelFetch(still, q, 0).r) alive = true, passing = passing || z != texelFetch(rest, q, 0).r;
+    near = max(near, z); far = min(far, z);
+    if (z != texelFetch(still, q, 0).r) alive = true, solid = false, passing = passing || z != texelFetch(rest, q, 0).r;
   }
 
   vec2 from = vUv;
+  float slow = 1.0, sure = 0.0; // sure: what was here is here
   if (moved) {
     vec4 p = back * vec4(vUv * 2.0 - 1.0, near, 1.0);
     from = p.xy / p.w * 0.5 + 0.5;
+    float speed = length((from - vUv) * inSize);
+    slow = 1.0 - smoothstep(${SPEED[0].toFixed(1)}, ${SPEED[1].toFixed(1)}, speed);
+    // ribs about a pixel apart are all dark in one new picture and all light in the next, so their wall blinked as one: no range of new colours
+    // holds both. What comes out from behind something has that beside it for its first frame, at under a pixel a frame; away from such a step in depth the old colour holds
+    if (solid && far > 0.0 && near - far < 0.03 * near) sure = 1.0 - smoothstep(0.7, 1.6, speed);
   }
   float n = fresh || from != clamp(from, 0.0, 1.0) ? 0.0 : texelFetch(past, ivec2(from * size), 0).a; // below 0: something alive was here
   bool known = n > 0.0;
@@ -96,16 +106,17 @@ void main() {
   float dark = bounced(mix(1.0, occ.r, shade), now.x) * mix(1.0, occ.g, smoothstep(0.08, 0.3, now.x)); // sunTrace.ts: what is dark already is in some shadow
   if (n > 0.0) {
     mean /= 9.0;
-    vec3 dev = sqrt(max(sq / 9.0 - mean * mean, 0.0)) * (moved ? ${LOOSE.toFixed(2)} : ${LOOSE_REST.toFixed(2)}) + 0.004;
-    lo = max(lo, mean - dev) * dark; hi = min(hi, mean + dev) * dark;
+    vec3 dev = sqrt(max(sq / 9.0 - mean * mean, 0.0)) * (moved ? mix(${LOOSE.toFixed(2)}, ${LOOSE_SLOW.toFixed(2)}, slow) : ${LOOSE_REST.toFixed(2)}) + 0.004;
+    float wide = moved ? slow : 0.0;
+    lo = mix(max(lo, mean - dev), mean - dev, wide) * dark; hi = mix(min(hi, mean + dev), mean + dev, wide) * dark;
     vec3 a = min(lo, hi), b = max(lo, hi);
     vec3 old = toY(moved ? pastAt(from, size) : texelFetch(past, ivec2(gl_FragCoord.xy), 0).rgb);
     // a wire thinner than a pixel is missed by some of the new pictures. Where nothing can have moved, it is still there
-    vec3 held = known && !alive ? old : clamp(old, a, b);
+    vec3 held = known && !alive ? old : mix(clamp(old, a, b), old, clear < 0.999 ? 0.0 : sure);
     n *= 1.0 - 0.7 * min(1.0, max(0.0, distance(old, held) - ${SLACK.toFixed(3)}) * 6.0); // it is something else now: start over sooner
     if (passing) n = min(n, 2.0); // it covers this pixel for a few frames only, and must show
     if (clear < 0.999) n = min(n, 0.3 + ${REST}.0 * pow(clear, 16.0)); // a drop for one
-    n = min(n, moved ? ${MOVING}.0 : ${REST}.0);
+    n = min(n, moved ? mix(${MOVING}.0, ${SLOW}.0, slow) : ${REST}.0);
     now = (held * n + now * dark * w) / (n + w);
   } else now *= dark;
   gl_FragColor = vec4(fromY(now), min(n + w, ${REST}.0) * (alive ? -1.0 : 1.0));

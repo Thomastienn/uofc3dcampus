@@ -10,9 +10,9 @@ test("the shifts cover one pixel evenly and do not move the picture on average",
 
 test("a sharp screen draws fewer of its pixels, never under half its width and height, an ordinary one all", () => {
   assert.equal(shareOf(1366, 768), 1);
-  assert.ok(shareOf(1920, 1080) > 0.7);
-  assert.ok(shareOf(2560, 1600) < 0.7);
-  assert.equal(shareOf(3840, 2160), 0.5);
+  assert.equal(shareOf(1920, 1080), 1);
+  assert.ok(shareOf(2560, 1440) > 0.75 && shareOf(2560, 1440) < 1); // at half, moving looked out of focus
+  assert.equal(shareOf(5120, 2880), 0.5);
 });
 
 test("the past counts only while the camera, the scene and the screen stay as they were", () => {
