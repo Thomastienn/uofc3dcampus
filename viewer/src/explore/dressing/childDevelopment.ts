@@ -14,7 +14,7 @@ export const RIM: P[] = [...EAST, ...HEAD.slice(1), WEST[1], [-947.61, 380.46], 
 
 export const childDevelopment: Dressing = {
   levels: { [F01]: 0, [F02]: 4 },
-  edges: [...[EAST, WEST].map((line): Edge => ({ floors: [F02], line, kind: "rail" })), { floors: [F02], line: HEAD, kind: "glass" }], // nothing is drawn there
+  edges: [...[EAST, WEST].map((line): Edge => ({ floors: [F02], line, kind: "rail" })), { floors: [F02], line: HEAD, kind: "open" }],
   spaces: (all) => [hollow(F01, 8, RIM, [F02]), ...all.filter((t) => t.floor !== F01 || t.rings[0].some(([x]) => x > -938))],
   obstacles: () => [],
   draw() {},

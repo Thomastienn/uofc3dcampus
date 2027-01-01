@@ -43,7 +43,7 @@ const DRESSINGS: Record<string, Dressing> = { TFDL: library, MSC: foodCourt, TI:
 const pieces = (edges: Edge[]): Piece[] => edges.flatMap(({ line }) => line.slice(1).map((b, i): Piece => [...line[i], ...b, 0, 0]));
 
 /** The dressing of floor `f`, or null where the plan stands as it is. `floors`: the building's floors without the walls the
- * edges replace (an outer wall stays in the list, as it still stops the walker). */
+ * edges replace (an outer wall stays in the list, as it still stops the walker, except along an `open` edge). */
 export function dress(b: Built, f: BuiltFloor, all: Tall[], d = DRESSINGS[b.id]) {
   const level = d?.levels[f.id];
   if (level == null) return null;
@@ -51,14 +51,15 @@ export function dress(b: Built, f: BuiltFloor, all: Tall[], d = DRESSINGS[b.id])
   const floors = b.floors.map((g) => {
     const list = on(g.id, "glass", "rail", "open"), holes = d.openings?.[g.id] ?? [];
     if (!g.walls || !list.length && !holes.length) return g;
-    const shell = shellStart(g), gone = alongPieces(g.walls, list), keep: number[] = [];
+    const shell = shellStart(g), gone = alongPieces(g.walls, list), free = alongPieces(g.walls, on(g.id, "open")), keep: number[] = [], outer: number[] = [];
     for (let i = 0; i < shell; i += 4) if (!gone(i)) keep.push(...g.walls.subarray(i, i + 4));
+    for (let i = shell; i < g.walls.length; i += 4) if (!free(i)) outer.push(...g.walls.subarray(i, i + 4));
     const rims = holes.flatMap((r) => r.flatMap((p, i) => [...p, ...r[(i + 1) % r.length]]));
-    return { ...g, walls: Float32Array.from([...keep, ...g.walls.subarray(shell), ...rims]), shell: keep.length };
+    return { ...g, walls: Float32Array.from([...keep, ...outer, ...rims]), shell: keep.length };
   });
   const shown = floors.find((g) => g.id === f.id)!;
   const spaces = (d.spaces?.(all) ?? all).map((s): Tall => ({ ...s, edges: Object.fromEntries(Object.entries(s.edges).map(([id, list]) => {
-    const flat = Float32Array.from(list.flatMap((p) => p.slice(0, 4))), rail = alongPieces(flat, on(id, "rail")), clear = alongPieces(flat, on(id, "glass"));
+    const flat = Float32Array.from(list.flatMap((p) => p.slice(0, 4))), rail = alongPieces(flat, on(id, "rail")), clear = alongPieces(flat, on(id, "glass", "open"));
     return [id, list.map((p, i): Piece => [p[0], p[1], p[2], p[3], rail(i * 4) ? RAIL : clear(i * 4) ? CLEAR : p[4], p[5]])];
   })) }));
   return {
