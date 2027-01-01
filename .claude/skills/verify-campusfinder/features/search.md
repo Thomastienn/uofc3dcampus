@@ -7,7 +7,7 @@ One field finds rooms, buildings, places, courses, events and staff, by name or 
 - `search-room` lists rooms matching a code and opens the room's card.
 - `search-need` guesses from what somebody needs, marked `Maybe what you need:`, with the known phrase a guess came from.
 - `search-course` finds a course by the words of its title.
-- `search-none` says plainly that nothing matches, and sends the words of the failed search once.
+- `search-none` says plainly that nothing matches.
 - `tap-room` opens the card of the room under a tap on the shown floor, off its tag too.
 - `tap-building` opens the building whose roof or wall is tapped.
 - `tap-place` opens the card of the residence, public art or sports facility whose model is tapped, as its tag does.
@@ -42,7 +42,7 @@ Preconditions: baseline.
 - **Need.** `$U open ''`, `$U fill "$SB" '3d print a part'`, `$U see 'For “3d printing”'`: `Taylor Family Digital Library` is the first row, under `Maybe what you need:`.
 - **Guesses on the map.** `$U fill "$SB" 'free food'`, `$U see 'Food Bank'`, `$U click button 'Show all on map'`, `$U see 'guesses'`: only the guesses are pinned, and the panel says `guesses`, not `places`.
 - **Course.** `$U open ''`, `$U fill "$SB" 'intro to psychology'`, `$U see 'PSYC 200'`.
-- **No match.** `$U open ''`, `$U fill "$SB" 'zzqqx'`, `$U see 'Nothing matches “zzqqx”'`. 2 s later the dev server prints `missed: [ 'zzqqx', … ]` in `$(git rev-parse --git-dir)/dev/vite.log`, once per page load. An email, a student number and a search with a sure guess (`latte`) are never sent.
+- **No match.** `$U open ''`, `$U fill "$SB" 'zzqqx'`, `$U see 'Nothing matches “zzqqx”'`.
 - **Clear.** `$U click button "Clear $SB"`, `$U see 'Washrooms'`.
 - **One tap.** `PHONE=1 $U open ''`, `$U click button Food`, `$U see 'Open now'`: pins on the map, a `Food` sheet with the count and rows saying `until …`, `building until …` where only the building's hours are known, or in color `closes in …` or `closed, opens …`. `Open now` leaves only the open ones, on the map too.
 - **More.** `$U open ''` (again with `PHONE=1`), `$U click searchbox "$SB"`, `$U click button More`, `$U click menuitem 'Public art'`, `$U see 'The Rock (painted)'`. By keyboard on the desktop page: Tab from the field to More, Enter opens the menu, Escape closes only it.
