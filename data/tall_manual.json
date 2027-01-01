@@ -1,0 +1,13 @@
+{
+ "note": "Rooms whose height a drawing shows and the exterior model's roof does not give well, by floor. Read by scripts/build_tall_spaces.py. room: its number on the plan. top: its ceiling in metres above the ground floor, on the 4 m storeys of data/layout.json; one storey over its floor means no tall space. what: the credit in data/sources.json.",
+ "rooms": {
+  "EEEL/F01": [
+   {"room": "161", "top": 4, "what": "Height of lecture theatre 161", "source": "DIALOG and Perkins&Will, drawings on ArchDaily", "url": "https://www.archdaily.com/356805/energy-environment-experiential-learning-perkins-will", "date": "2027-01-01",
+    "why": "The architects' cross section draws the roof over the part that reaches past the tower level with floor 02. The model has that roof at 7.0 m, which is 1.6 storeys of 4.5 m and so counted as two, but the ground storey here is higher than that."}
+  ],
+  "ENA/F02": [
+   {"room": "201", "top": 9.3, "what": "Height of lecture theatre 201", "source": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily", "url": "https://www.archdaily.com/874908/", "date": "2027-01-01",
+    "why": "The architects' long section draws one ceiling over the whole room, 5.9 m above floor 02 at the front: 5.3 m on storeys of 4 m. The model's two roofs, 11.5 and 10.4 m, count as two storeys and one. The ceiling is drawn flat here; the section steps it by about 1 m."}
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { alongPieces, unrailed, voids, type Piece, type Tall } from "./tallData.ts";
+import { alongPieces, around, unrailed, voids, type Piece, type Tall } from "./tallData.ts";
 
 const pieces: Piece[] = [[0, 0, 10, 0, 1, 0]];
 
@@ -25,4 +25,12 @@ test("an opening drawn by hand is cut out of the floors it runs through, with th
   const left = unrailed(Float32Array.from([...railing, ...across, ...room, ...outer]), 12, all, "A/F02");
   assert.deepEqual([...left.walls], [...Float32Array.from([...room, ...outer])]);
   assert.equal(left.shell, 4);
+});
+
+test("a strip of a hall further up shows from every floor of the hall", () => {
+  const floors = [0, 4, 8, 12].map((y, i) => ({ id: `X/F0${i + 1}`, y })), b = { floors } as unknown as Parameters<typeof around>[0];
+  const strip: Tall = { floor: "X/F03", from: "X/F02", top: 16, rings: [], cut: [], edges: {} }, plain: Tall = { ...strip, from: undefined };
+  const shown = (s: Tall) => b.floors.map((w) => { const { stand, beside } = around(b, w, [s]); return stand.length ? "stand" : beside.length ? "beside" : "-"; });
+  assert.deepEqual(shown(strip), ["-", "beside", "stand", "beside"]);
+  assert.deepEqual(shown(plain), ["-", "-", "stand", "beside"]);
 });

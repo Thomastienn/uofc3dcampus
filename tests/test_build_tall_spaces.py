@@ -3,10 +3,10 @@
 import sys
 from pathlib import Path
 
-from shapely.geometry import box
+from shapely.geometry import Point, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from build_tall_spaces import apart, edge_pieces, tall_spaces  # noqa: E402
+from build_tall_spaces import apart, edge_pieces, joined, tall_spaces  # noqa: E402
 
 SLAB = box(0, 0, 40, 20)
 HOLE = box(10, 5, 20, 15)
@@ -45,6 +45,37 @@ def test_basement_past_the_building_has_the_ground_over_it():
     assert found([(-4, "B", box(0, 0, 80, 20)), (0, "1", SLAB)], [(4.5, SLAB), (9, box(40, 0, 80, 20))]) == {}
 
 
+def test_basement_hall_is_open_through_a_floor_further_up():
+    bay = box(0, 0, 40, 20).difference(box(10, 5, 40, 15))  # floor 1 stops short round the hall, floor 2 has a hole there
+    assert found([(-4, "B", SLAB), (0, "1", bay), (4, "2", WELL)], [(11.5, SLAB)]) == {"B": [(12, 100), (4, 200)]}
+
+
+def test_hole_is_one_space_under_a_vault():
+    vault = [(8.5, box(0, 0, 12, 20)), (11.3, box(12, 0, 18, 20)), (8.5, box(18, 0, 40, 20))]
+    assert found([(0, "1", SLAB), (4, "2", WELL)], vault) == {"1": [(8, 100)]}
+
+
+def test_hole_runs_past_the_floor_its_roof_clears():
+    roofs = [(11.1, SLAB)]  # 2.5 storeys, over a gallery on the third floor
+    assert found([(0, "1", SLAB), (4, "2", WELL), (8, "3", WELL), (12, "4", box(0, 0, 5, 20))], roofs)["1"] == [(12, 100)]
+
+
+def test_low_roof_in_a_ring_of_taller_floors_is_not_tall():
+    assert found([(0, "1", SLAB), (4, "2", WELL), (8, "3", WELL)], [(13.5, WELL), (4.6, HOLE)]) == {}
+
+
+def test_gallery_strip_under_a_hole_is_part_of_it():
+    strip = box(10, 5, 12, 15)  # 20 m2 of floor 2 under the hole of floor 3
+    spaces = found([(0, "1", SLAB), (4, "2", WELL.union(strip)), (8, "3", WELL)], [(13.5, SLAB)])
+    assert spaces == {"1": [(12, 80)], "2": [(12, 20)]}
+
+
+def test_drawn_height_goes_before_the_roof():
+    slabs, roofs, room = [(0, "1", SLAB), (4, "2", box(0, 0, 20, 20))], [(9, SLAB)], box(20, 0, 40, 20)
+    assert tall_spaces(slabs, roofs, drawn={"1": [(5.3, room)]})["1"] == [(5.3, room)]
+    assert tall_spaces(slabs, roofs, drawn={"1": [(4, room)]}) == {}
+
+
 def rooms_of(*boxes):
     return {"1": list(boxes)}
 
@@ -77,6 +108,17 @@ def test_no_slab_beside_the_edge_is_a_wall_and_short_rails_are_walled():
     ring = [[-10, 0], [0, 0], [0, 10], [-10, 10]]
     assert {e[4] for e in edge_pieces([ring], slab, [("corridor", box(0.1, 0, 20, 10))]) if e[1] == e[3] == 10 and e[2] < -1} == {2}
     assert {e[4] for e in edge_pieces([ring], slab, [("corridor", box(0.1, 0, 20, 0.4))]) if e[:4] == [0, 0, 0, 10]} == {0}
+
+
+def test_edge_is_open_where_the_room_or_the_hall_goes_on():
+    slab, ring = box(0, 0, 20, 10), [[-10, 0], [0, 0], [0, 10], [-10, 10]]
+    assert [e[4] for e in edge_pieces([ring], slab, [("room", box(-10, -5, 20, 15))]) if e[:4] == [0, 0, 0, 10]] == [1]
+    far = [e for e in edge_pieces([ring], slab, [], lambda at: at.x < -9) if e[:4] == [-10, 10, -10, 0]]
+    assert [e[4] for e in far] == [3]
+    floors = {0: (box(-30, 0, 20, 10), [("room", box(-30, 0, 0, 10))])}
+    assert joined(Point(-10, 5), 0, [(0, box(-30, 0, -10, 10))], floors)  # one room under both
+    floors = {0: (box(-30, 0, 20, 10), [("room", box(-9.9, 0, 0, 10)), ("room", box(-30, 0, -10.1, 10))])}
+    assert not joined(Point(-10, 5), 0, [(0, box(-30, 0, -10, 10))], floors)  # a wall between two rooms
 
 
 def test_overlapping_spaces_on_one_floor_are_made_disjoint():

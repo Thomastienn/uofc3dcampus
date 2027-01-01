@@ -12,7 +12,7 @@ import { drawTables, hallAt, hallObstacles, ROT, TREE } from "./foodCourtTables.
 import { at, flat, glazing } from "./shapes.ts";
 
 const F02 = "MSC/F02", F03 = "MSC/F03";
-const FLOOR = 4, LOW = 7.2, TOP = 12; // floor 02 and its ceiling (plan), the ceiling of the high part (tall space data)
+const FLOOR = 4, LOW = 7.2, TOP = 12; // floor 02 and its ceiling (plan), the ceiling of the high part (the next storey)
 const TILE = 0xe9e1cd, JOINT = 0xa9a69e, TERRACOTTA = 0x965a48, BASE = 0xb0a897, CREAM = 0xe4dfd3, MAROON = 0x7d3f38, LAMP = 0xf0e6cc;
 
 /** Plan outlines of 249 and the strips 248Z, 249Z, 249A, 249B and the stair 249Y, simplified to 0.3 m. */
@@ -31,7 +31,8 @@ const TILED: P[][] = [
 ];
 /** The round columns of floor 02 (props.json, kind pillar). The first stands in the high part and runs up to its ceiling. */
 const COLUMNS: P[] = [[-105.57, -33.48], [-97.79, -37.98], [-88.7, -43.22], [-84.58, -36.09], [-92.82, -50.36]];
-/** The high part of the hall (data/interiors/tall/MSC.json) and its edges on floor 03, from the plan: the slab edge on the west,
+/** The high part of the hall, where floor 03 has no slab, and its edges there, from the plan (the outside model's roof is too low over it
+ * for data/interiors/tall to have it): the slab edge on the west,
  * the glazed room fronts to the north (photo), the long north-east side below the high glass (photo). */
 const HIGH: P[] = [[-106.92, -41.66], [-99.84, -28.77], [-102.41, -28.09], [-108.46, -24.58], [-115.48, -36.72]];
 const GALLERY: P[] = [[-115.48, -36.72], [-108.46, -24.58], [-108.03, -24.83]];
@@ -86,7 +87,7 @@ function ceiling(s: Parts) {
 const band = (s: Parts, color: number, line: P[], y0: number, y1: number, inset = 0) =>
   line.slice(1).forEach(([bx, bz], i) => { const [ax, az] = line[i]; s.wall(color, ax - 0.876 * inset, az + 0.482 * inset, bx - 0.876 * inset, bz + 0.482 * inset, y0, y1); });
 
-/** The sides of the high part that data/interiors/tall leaves to the dressing: a cream bulkhead with a maroon stripe, then
+/** The sides of the high part (`glass` in the edges below): a cream bulkhead with a maroon stripe, then
  * the high glass on the north-east (photo); a fascia, the glazed fronts of floor 03 and a cream band on the north-west (photo). */
 function highWalls(s: Parts, g: Parts) {
   band(s, CREAM, GLASS_NE, LOW, 8.3);
@@ -105,7 +106,7 @@ export const foodCourt: Dressing = {
     { floors: [F03], line: FRONT, kind: "glass" },
     { floors: [F03], line: GLASS_NE, kind: "glass" },
   ],
-  spaces: (all) => [...all, hollow(F02, 8, DOME, []), hollow(F02, 8, WELL, [])],
+  spaces: (all) => [...all, hollow(F02, TOP, HIGH, [F03]), hollow(F02, 8, DOME, []), hollow(F02, 8, WELL, [])],
   obstacles: (level, furnished = true) => level === FLOOR ? [...COLUMNS.map(([x, z]) => [[x - 0.3, z - 0.3], [x + 0.3, z - 0.3], [x + 0.3, z + 0.3], [x - 0.3, z + 0.3]] as P[]), ...furnished ? hallObstacles() : [], ...stairObstacles()] : [],
   replaces: (x, z, level) => level === FLOOR && (COLUMNS.some((c) => near(x, z, c, 0.3)) || onStair(x, z)),
   draw(s, g, level, holes, furnished) {
