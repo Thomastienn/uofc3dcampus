@@ -33,7 +33,7 @@ export function useEventHits(q: string, buildings: { id: string; name: string }[
   return useMemo(() => {
     const r = findEvents(events, q, Date.now());
     const note = !r.asked || r.hits.length ? "" : !store ? "Loading events…" : none(store) ? "Events could not be loaded. Try again later." : "No events found";
-    return { ...r, note, loaded: !!store && !none(store) };
+    return { ...r, note };
   }, [events, q, store]);
 }
 

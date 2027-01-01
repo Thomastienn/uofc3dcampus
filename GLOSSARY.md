@@ -73,7 +73,7 @@ Somewhere people walk to that is not found by room number: food, a café, shop, 
 _Avoid_: POI, business
 
 **Need**:
-What someone is after, said in their own words and not by the name of a place, course or club ("fix my bike", "somewhere quiet to cry"). Search guesses which one it is for and lists it under "Maybe what you need". A search is **failed** when nothing here has its words and no such guess is a sure one.
+What someone is after, said in their own words and not by the name of a place, course or club ("fix my bike", "somewhere quiet to cry"). Search guesses which one it is for and lists it under "Maybe what you need".
 _Avoid_: Intent, query (for the need itself)
 
 **Course**:

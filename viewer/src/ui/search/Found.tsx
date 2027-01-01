@@ -26,7 +26,6 @@ import { readConditions } from "../../map/places/query/conditions";
 import { SURE } from "../../map/places/query/needs";
 import { asksNotices } from "../../notices/list";
 import { NoticeHit } from "../../notices/NoticeHit";
-import { sendMissed } from "../../report/missed";
 import type { Results } from "../../search";
 import { StaffHits, useStaffHits } from "../../staff/StaffHits";
 import type { Person } from "../../staff/staff";
@@ -38,7 +37,7 @@ import { size } from "../Header";
 import { actions, hitKey, isSpot, spotName, ui, type Hit, type UIState } from "../store";
 import { courseCard, degreeCard, eventCard, noteList, personCard } from "./recent/cards";
 import { note, notePlace } from "./recent/recent";
-import { aboveSubject, arrange, asksHours, asksKind, failed, norm, nothingMatches, TOP } from "./results";
+import { aboveSubject, arrange, asksHours, asksKind, norm, nothingMatches, TOP } from "./results";
 
 /** What a result that is no place opens. */
 export interface Opens { onCourse: (c: CourseRef) => void; onEvent: (e: Listed) => void; onPerson: (p: Person) => void; onDegree: (d: OpenDegree) => void; onDates: (k: Kind | null) => void; onNotices: () => void; onClubs: (q: string) => void; onPrograms: (k: ProgramKind | null) => void; onAwards: (find: string) => void; onTeaching: () => void; onWork: () => void; onMine: () => void; onCourses: () => void; onBook: () => void; onStaff: (q: string) => void }
@@ -85,16 +84,6 @@ export function Found({ s, q, setQ, done, onPick, rows, listed, pending, onCours
     pending.current = "";
     rows.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.click();
   }, [q, dq, sure, any]);
-  /** Every list that could still have something is in. */
-  const loaded = !!s.wording?.phrases && !!s.wording.vectors && staff.loaded && events.loaded && courses.loaded && clubs.loaded;
-  // a link's lost place was not typed
-  const missed = sure && loaded && dq === q && !!norm(q) && q !== s.linkMiss && failed(none, others, fit, [courses, clubs]);
-  // only once it has stood a while: half a word finds nothing either
-  useEffect(() => {
-    if (!missed) return;
-    const t = setTimeout(() => sendMissed(q), 2000);
-    return () => clearTimeout(t);
-  }, [q, missed]);
   if (!norm(q)) return null;
   const placeHit = (x: Hit) => <HitItem key={hitKey(x)} h={x} onPick={() => onPick(x)} hours={hours} why={why?.get(hitKey(x))} />;
   const booking = () => { const { place } = ui.get(); if (place) notePlace(place); done(); };
