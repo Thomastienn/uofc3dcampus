@@ -66,8 +66,8 @@ const STRETCH = new Set(["step", "nosing", "landing", "rail"]);
 const FIXED = new Set([...KIT, ...STRETCH, "shaft", "guard", "cap", "tread", "tread_edge", "ramp", "ramp_end", "handrail"]);
 
 /** Instances sharing one matrix list: `base` holds their matrices relative to their floor, which restackProps follows;
- * `own`: those floors, each once; `shaft`: as high as the walls where they are cut low; `tint` their colours, for tinted kinds. */
-interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; own: BuiltFloor[]; stretch: boolean; shaft: boolean; tint?: Float32Array }
+ * `own`: those floors, each once; `shaft`: as high as the walls where they are cut low; `aloft`: of a stair over other rooms, left out there to show them; `tint` their colours, for tinted kinds. */
+interface PropSet { ims: THREE.InstancedMesh[]; base: Float32Array; floors: BuiltFloor[]; own: BuiltFloor[]; stretch: boolean; shaft: boolean; aloft: boolean; tint?: Float32Array }
 
 /** Explore leaves out the props its own scenery replaces (explore/indoor/floor.ts): those of floor f at x, z. Set before the next restack. */
 export const propMask = new Set<(f: BuiltFloor, x: number, z: number) => boolean>();
@@ -130,14 +130,14 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
    * a glass guard with a steel cap; a stair becomes its stairPieces boxes. */
   async function loadProps() {
     const [all, glbs]: [Record<string, Prop[]>, Record<string, Parts>] = await Promise.all([getProps(), getKit()]);
-    const at = new Map<string, { k: string; m: number[]; floors: BuiltFloor[]; c: string[] }>();
+    const at = new Map<string, { k: string; aloft: boolean; m: number[]; floors: BuiltFloor[]; c: string[] }>();
     const m = new THREE.Object3D();
     let floor: BuiltFloor;
     const boards: SignProp[] = [], boardFloors: BuiltFloor[] = [];
     const stairs: { f: BuiltFloor; p: BoxProp }[] = [];
-    const add = (k: string, mx: THREE.Matrix4, c?: string) => {
-      const key = ROOM_MODELS.has(k) ? k : `${k} ${cell(mx.elements[12], mx.elements[14])}`;
-      const set = at.get(key) ?? at.set(key, { k, m: [], floors: [], c: [] }).get(key)!;
+    const add = (k: string, mx: THREE.Matrix4, c?: string, aloft = false) => {
+      const key = ROOM_MODELS.has(k) ? k : `${k} ${aloft} ${cell(mx.elements[12], mx.elements[14])}`;
+      const set = at.get(key) ?? at.set(key, { k, aloft, m: [], floors: [], c: [] }).get(key)!;
       if (c) set.c[set.floors.length] = c;
       set.m.push(...mx.elements);
       set.floors.push(floor);
@@ -186,7 +186,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
             m.rotation.set(-(s.pitch ?? 0), s.rot ?? 0, 0, "YXZ");
             m.scale.set(s.w, s.h, s.d);
             m.updateMatrix();
-            add(s.part, m.matrix.premultiply(turn));
+            add(s.part, m.matrix.premultiply(turn), undefined, !!p.tiers && s.y > WALL_H);
           }
         } else if (p.kind === "seating") {
           const y = p.y ?? 0, n = Math.max(1, Math.round(w / SEAT));
@@ -203,7 +203,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
       }
     }
     const made: PropSet[] = [], homes: [THREE.InstancedMesh, THREE.Object3D][] = [];
-    for (const { k, m, floors, c } of at.values()) {
+    for (const { k, aloft, m, floors, c } of at.values()) {
       const shared = new THREE.InstancedBufferAttribute(new Float32Array(m.length), 16); // one upload for all the kind's materials
       const parts = k === "door" ? [...glbs.door, ...farDoor] : glbs[k] ?? PARTS[k];
       const tint = c.length ? new Float32Array(floors.flatMap((_, i) => new THREE.Color(c[i] ?? "#ffffff").toArray())) : undefined;
@@ -214,7 +214,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
         homes.push([im, FIXED.has(k) ? scene : part("indoor")]);
         return im;
       });
-      made.push({ ims, base: new Float32Array(m), floors, own: [...new Set(floors)], stretch: STRETCH.has(k), shaft: k === "shaft", tint });
+      made.push({ ims, base: new Float32Array(m), floors, own: [...new Set(floors)], stretch: STRETCH.has(k), shaft: k === "shaft", aloft, tint });
     }
     for (const m of new Set(homes.map(([im]) => im.material as THREE.Material))) lampLit(m);
     // their shaders first: left to the frame that shows them, they hold it up for a tenth of a second each
@@ -253,7 +253,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
     leon?.place((f) => (shown(f) ? campus.y(f) : null));
     const cut = new Set([...campus.buildings()].flatMap((b) => b.floors).filter((f) => low(f.group)));
     const masks = [...propMask];
-    for (const { ims, base, floors, own, stretch, shaft, tint } of propSets) {
+    for (const { ims, base, floors, own, stretch, shaft, aloft, tint } of propSets) {
       // an empty set (its floors behind their exterior models: most of the campus) still costs its draw set-up, so hide it
       if (!own.some(shown)) {
         for (const im of ims) (im.count = 0), (im.visible = false), (im.boundingSphere ??= new THREE.Sphere());
@@ -263,7 +263,7 @@ export function propMeshes({ renderer, scene, camera, redraw, part, invalidateAO
       const a = ims[0].instanceMatrix.array as Float32Array;
       let n = 0;
       floors.forEach((f, i) => {
-        if (!shown(f) || masks.some((hide) => hide(f, base[16 * i + 12], base[16 * i + 14]))) return;
+        if (!shown(f) || aloft && cut.has(f) || masks.some((hide) => hide(f, base[16 * i + 12], base[16 * i + 14]))) return;
         const o = 16 * n++;
         a.set(base.subarray(16 * i, 16 * i + 16), o);
         if (tint) colours!.array.set(tint.subarray(3 * i, 3 * i + 3), (3 * o) / 16);

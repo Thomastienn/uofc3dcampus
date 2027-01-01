@@ -21,8 +21,8 @@ import { shine } from "./shine.ts";
 export const CEILING = 3.2;
 /** Metres a space's floor runs on under its walls. The slab must lie under all of it: the space writes no depth, and what is drawn later shows through. */
 export const UNDER = 0.05;
-/** What the stairs and the ways to other buildings leave out of a floor and of the ceiling over it, as convex outlines. */
-export interface Gone { floor: Point[][]; ceiling: Point[][] }
+/** What the stairs and the ways to other buildings leave out of a floor and of the ceiling over it, as convex outlines. `wallTop`: how high walls may stand at x, z. */
+export interface Gone { floor: Point[][]; ceiling: Point[][]; wallTop?: (x: number, z: number) => number }
 
 /** Shell edges are the closed rings from bakeBuilding, in drawing order.
  * Scanned plans with traced walls have no shell. Use their movement bounds.

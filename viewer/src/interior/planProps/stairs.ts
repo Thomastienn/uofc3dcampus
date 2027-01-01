@@ -2,10 +2,12 @@
 import type { BoxProp, Point } from "../../../../schema/floorplan";
 import { inside } from "../../geometry.ts";
 import { local, overlap, type Flight } from "./flights.ts";
-import { box, dist, obb, prop, type Box } from "./shapes.ts";
+import { box, dist, obb, prop, type Box, type Seg } from "./shapes.ts";
+import { tiers } from "./tiers.ts";
 
-/** A stair space of one floor. small: pairs of treads, too few to be sure of; up: the stair it climbs to on a floor above, absent at the top. */
-export interface Well { id: string; poly: Point[]; doors: Point[]; flights: Flight[]; small: Flight[]; up?: string }
+/** A stair space of one floor. small: pairs of treads, too few to be sure of; up: the stair it climbs to on a floor above, absent at the top;
+ * over: all lines of a stair drawn whole, over other rooms of the floor it climbs from. */
+export interface Well { id: string; poly: Point[]; doors: Point[]; flights: Flight[]; small: Flight[]; up?: string; over?: Seg[] }
 /** A flight walked up: +u is up. */
 export type Climb = Omit<Flight, "ragged">;
 
@@ -45,12 +47,12 @@ function pair(f: Climb, g: Climb): Climb | null {
 /** The flights from `below` up to `above` in the order and direction that make the shortest walk from a door of the one to
  * a door of the other, weighed with what the plans say. first: how sure a flight is the first one up; foot: a point by its foot. */
 function order(fs: Flight[], below: Well, above: Well, first: (f: Climb) => number, foot: (f: Climb) => Point | null, again: number): Climb[] {
-  const drawn = fs.reduce((s, f) => s + f.n, 0);
+  const drawn = fs.reduce((s, f) => s + f.n, 0), most = below.over ? Infinity : RISERS[1]; // drawn over rooms, all its flights are this storey's
   let best: Climb[] = [], cost = Infinity;
   const walk = (path: Climb[], left: Climb[], so: number, n: number) => { // n: tread lines climbed
     if (so - (path.length ? 0 : FIRST) >= cost) return;
     if (path.length) {
-      const head = end(path[path.length - 1], 1), c = so + trip(path[path.length - 1], 1, above.doors) + AWAY * astray(head, above) + 2.5 * Math.max(0, RISERS[0] - n, n - RISERS[1]) + 0.12 * Math.max(0, drawn - n);
+      const head = end(path[path.length - 1], 1), c = so + trip(path[path.length - 1], 1, above.doors) + AWAY * astray(head, above) + 2.5 * Math.max(0, RISERS[0] - n, n - most) + 0.12 * Math.max(0, drawn - n);
       if (c < cost) (cost = c), (best = path);
     }
     left.forEach((f, i) => {
@@ -92,7 +94,7 @@ function merge(a: Flight[], b: Flight[]) {
 /** What a floor's plan says of the first flight up from it: the flight, and whether it is cut to its foot end (a floor with no stair below draws nothing else). */
 export function clue(w: Well, lowest: boolean): { f: Flight; stub: boolean } | null {
   const [a, b] = [...w.flights].sort((p, q) => q.ragged - p.ragged);
-  if (!a) return null;
+  if (!a || w.over) return null; // drawn whole: its break line is not where the floor cuts it
   if (lowest && (!b || w.flights.every((f) => f === a || overlap({ ...f, d: 99 }, { ...a, d: 99 }) > 0.5))) return { f: a, stub: true };
   return a.ragged >= 2 && (!b || a.ragged >= b.ragged + 2) ? { f: a, stub: false } : null;
 }
@@ -249,7 +251,11 @@ function landings(run: Climb[], poly: Point[]): (Box & { after: number })[] {
 /** The stair prop of a well its flights climb from. */
 export function stairProp(w: Well, { run, guess }: { run: Climb[]; guess: boolean }): BoxProp {
   const flat = (b: Box) => { const { x, z, rot, w, d } = prop("stair", b); return { x, z, rot, w: w!, d: d! }; };
+  const beside = w.over ? tiers(run, w.over) : [];
   return prop("stair", box(w.poly, run[0].ux, run[0].uz), {
-    runs: run.map((c) => ({ ...flat(c), n: c.n })), pads: landings(run, w.poly).map((b) => ({ ...flat(b), after: b.after })), ...(guess && { guess: true as const }),
+    runs: run.map((c) => ({ ...flat(c), n: c.n })),
+    pads: [...landings(run, w.poly), ...beside.flatMap((t) => t.pad)].map((b) => ({ ...flat(b), after: b.after })),
+    ...(beside.length && { tiers: beside.map((t) => ({ ...flat(t), n: t.n, beside: t.beside })) }),
+    ...(guess && { guess: true as const }),
   });
 }

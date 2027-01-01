@@ -28,7 +28,7 @@ import { readyFinishes } from "./surfaces/textures/finishes";
 import { CEILING } from "./surfaces/slabs";
 import { shafts } from "../stairs/shaft";
 import { storey } from "../stairs/storey";
-import { holesIn, inBox, within, type Well } from "../stairs/wells";
+import { holesIn, inBox, wallTop, within, type Well } from "../stairs/wells";
 
 /** `start`: where the walker lands, set by travel.ts on the way in. */
 export type Opened = ReturnType<typeof openFloor> extends Steps<infer O> ? O : never;
@@ -59,7 +59,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   yield;
   const stairs = storey(wells, f.id), taken = gone(through);
   const over = [...new Set(stairs.up.map((w) => w.to))].flatMap((to) => holesIn(wells, to, f.id));
-  const holes = { floor: [...taken.floor, ...holesIn(wells, f.id)], ceiling: [...taken.ceiling, ...over, ...cut?.open ? [cut.open] : []] };
+  const holes = { floor: [...taken.floor, ...holesIn(wells, f.id)], ceiling: [...taken.ceiling, ...over, ...cut?.open ? [cut.open] : []], wallTop: wallTop(stairs.up) };
   yield;
   const plain = cut ? wells.filter((w) => w.prop.x !== STAIR.x || w.prop.z !== STAIR.z) : wells; // the hall draws what is round its own stair
   const well = shafts(plain, f.id, plain.length < wells.length ? storey(plain, f.id) : stairs, f.walls ?? new Float32Array(), CEILING, (id) => b.floors.find((o) => o.id === id)?.level ?? "");
@@ -100,9 +100,11 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
     Object.assign(m.material, { clippingPlanes: prism(FACADE), clipIntersection: true });
     glazing.push(m);
   }
+  // on a top floor the map draws the flights that come up to it flat: here they would lie over the open stairwell
+  const overHole = (x: number, z: number) => !stairs.up.some((w) => inBox(w.prop, x, z)) && holes.floor.some((h) => within(h, x, z));
   // the hall has its own stair and columns, and a link its own doors
   const replaced = (p: BuiltFloor, x: number, z: number) => p === f && (links.some((l) => Math.hypot(l.x - x, l.z - z) < 1.2) || through.some((w) => inWay(w, x, z)) ||
-    !!dressed?.replaces(x, z) || !!cut?.inside(x, z));
+    !!dressed?.replaces(x, z) || !!cut?.inside(x, z) || overHole(x, z));
   if (parts.children.length) f.group.add(...parts.children);
   // what this added to the floor, and what gives way to it
   const added = f.group.children.filter((o) => !before.has(o));
