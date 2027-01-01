@@ -43,7 +43,7 @@ vec3 lifePhoto(vec2 p) {
   if (cfSatCoreOn < 0.5 || uv != clamp(uv, 0.0, 1.0)) return vec3(1.0);
   vec3 c = textureLod(cfSatCore, uv, 4.0).rgb; // ~6 m across, a crown
   float l = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)) / 0.105, 0.35, 1.4), green = smoothstep(0.15, 0.4, 1.0 - c.b / max(c.g, 1e-3));
-  return mix(vec3(1.0), pow(l, 0.55) * vec3(clamp(c.r / max(c.g, 1e-3) / 0.74, 0.7, 1.05), 1.0, clamp(c.b / max(c.g, 1e-3) / 0.43, 0.75, 1.1)), green);
+  return mix(vec3(1.0), pow(l, 0.55) * vec3(clamp(c.r / max(c.g, 1e-3) / 0.74, 0.88, 1.05), 1.0, clamp(c.b / max(c.g, 1e-3) / 0.43, 0.85, 1.1)), green);
 }`;
 /** The far aerial's colour round a trunk at world xz p, as the ground there takes light (map/ground/satellite.ts cfSatLit); a 1 where there is one.
  *  As in Flight Simulator, far trees fade into the photo they stand on: dark crowns on pale lots read as specks. */
@@ -109,7 +109,7 @@ export function trees(st: Stage) {
       world(s);
       Object.assign(s.uniforms, seasonU, grownU, photoU, meltU, { lifeLit: satUniforms.cfSatFilm, lifeSprays: { value: sprayTexture() } });
       s.vertexShader = s.vertexShader
-        .replace("#include <common>", `#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;\n#ifdef TREE_GROWN\nuniform vec3 grownEye;\nvarying float vGone;\n${PHOTO}\n${MELT}\n#endif`)
+        .replace("#include <common>", `#include <common>\nuniform float lifeSway, lifeWindT;\nattribute float lifeNeedle, lifeBloom;\nattribute vec4 lifeSpray;\nvarying vec4 vSpray;\nvarying vec3 vTreeP;\nvarying float vTreeSeed, vTreeNeedle, vTreeBloom;\n#ifdef TREE_GROWN\nuniform vec3 grownEye;\nuniform float grownIn;\nvarying float vGone;\n${PHOTO}\n${MELT}\n#endif`)
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           vTreeP = transformed;
           vSpray = lifeSpray;
@@ -117,7 +117,7 @@ export function trees(st: Stage) {
           vTreeBloom = lifeBloom; // and 1 on crabapples, 2 on chokecherries
           {${INSTANCE}
             #ifdef TREE_GROWN
-              vGone = ${GONE};
+              vGone = max(${GONE}, 1.0 - grownIn);
               vPhoto = lifePhoto((modelMatrix * lifeI[3]).xz);
               vMelt = lifeMelt((modelMatrix * lifeI[3]).xz);
             #endif
@@ -144,7 +144,7 @@ export function trees(st: Stage) {
           twig = cut.z > 0.5 && vTreeNeedle < 0.5;
         #endif
         #ifdef TREE_GROWN
-          off = !hull && min(cut.x, 1.0) <= grownDither(); // leaves smaller than a pixel cover a part of it: cut at a half they are flat chunks
+          off = !hull && clamp(mix(2.2, 1.0, smoothstep(1.0, 3.0, lifeLod)) * (cut.x - 0.5) + 0.5, 0.0, 1.0) <= grownDither(); // leaves smaller than a pixel cover a part of it: cut at a half they are flat chunks. Larger ones have an edge, or the crown is a smudge
         #else
           off = cut.x < 0.5;
         #endif
@@ -216,8 +216,8 @@ export function trees(st: Stage) {
       // from afar a crown's boughs run together: at full strength they are black and lime specks
       #ifdef TREE_GROWN
         // and most of the leaves one sees from there lie in the shade of others, which the cards are too few to cast: darker and duller than lawn
-        float away = smoothstep(120.0, 700.0, distance(cameraPosition, vLifeW));
-        leafShade = mix(leafShade, 0.95, 0.75 * away) * mix(1.0, 1.12, away);
+        float away = smoothstep(300.0, 1500.0, distance(cameraPosition, vLifeW));
+        leafShade = mix(leafShade, 0.95, 0.7 * away) * mix(1.0, 1.12, away);
         if (lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), 0.25 * away * (1.0 - lifeGold));
         ${MELTED("lifeIsLeaf(lifeBase) * step(0.25, vSpray.z)")}
       #endif

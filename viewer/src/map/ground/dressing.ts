@@ -251,6 +251,7 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     // trees are matte foliage and bark: Lambert skips PBR + 16-tap PMREM IBL + facade_trim roof/window shaders
     const src = got[0][0].mat as THREE.MeshStandardMaterial;
     const treeMat = surface(new THREE.MeshLambertMaterial({ color: src.color, map: src.map, vertexColors: src.vertexColors, side: THREE.DoubleSide }));
+    if (level() === "high" && !graphics().ultra) treeMat.defines = { ...treeMat.defines, TREE_GROWN: "" }; // High's crowns look the same before and after the grown trees stand
     const copies = shown.map(({ x, z, h, want }): Copy => {
       if (want === SHRUB) { // a dense crown whose trunk and round underside are in the ground
         const kind = kinds.findIndex((v) => v.kind === BUSHY[+(hash(x, z) < 0.5)]), size = (1.3 * h) / (CROWN * kinds[kind].h!);

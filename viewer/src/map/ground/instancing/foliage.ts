@@ -109,7 +109,7 @@ export function foliage(geo: THREE.BufferGeometry, tier: CrownTier, needle: bool
   // the hull first, so what it hides is not shaded
   if (H) {
     let skin = 0;
-    const lit = 0.38 + 0.62 * ((hull - CROWN.high.hull) / (CROWN.verylow.hull - CROWN.high.hull)); // deep in the crown it is dark, near the outside as light as the cards
+    const lit = Math.min(1, 0.38 + 0.62 * ((hull - CROWN.high.hull) / (CROWN.verylow.hull - CROWN.high.hull))); // deep in the crown it is dark, near the outside as light as the cards
     const at0 = idx.getX(faces.find((f) => grown(idx.getX(f)) === 1) ?? faces[0]), ring = (j: number, i: number) => bark + j * sides + (i % sides);
     for (let k = 0; k < H; k++) {
       const j = Math.floor(k / sides), t = k < rings * sides ? (j + 0.5) / rings : k > rings * sides ? 1 : 0.4 / rings, a = ((k % sides) + 0.5 * (j % 2)) * (6.2832 / sides);
@@ -185,10 +185,12 @@ export function foliage(geo: THREE.BufferGeometry, tier: CrownTier, needle: bool
 export const SPRAY_GLSL = `
 uniform sampler2D lifeSprays;
 varying vec4 vSpray;
+float lifeLod = 0.0; // how many times halved the spray was read there
 vec3 lifeCut(vec2 uv, float grain) {
   vec4 t = texture2D(lifeSprays, uv);
   vec2 dx = dFdx(uv) * vec2(512.0, 256.0), dy = dFdy(uv) * vec2(512.0, 256.0);
   float lod = max(0.0, 0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-6)));
+  lifeLod = lod;
   return vec3(t.r * (1.0 + 0.18 * lod), t.g / max(t.r, 0.05), t.a * (1.0 + 0.15 * lod) + grain * clamp(0.35 * (lod - 0.5), 0.0, 0.8));
 }
 /** The leaves on the hull at p, a spot on the tree (m): their lightness, laid on along the axis the face looks down. */
