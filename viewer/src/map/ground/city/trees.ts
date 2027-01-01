@@ -8,7 +8,7 @@ import { seasonU } from "../../../life/nature/trees.ts";
 import { SNOW } from "../../../life/winter/snow.ts";
 import { blockMeshes, readBlocks } from "./blocks.ts";
 
-const SIDES = 6;
+const SIDES = 5;
 /** A crown 1 m wide each way and 1 m high: its foot, its widest (the shader sets how high) and its top. */
 function shape() {
   const pos = [0, 0, 0], index: number[] = [];

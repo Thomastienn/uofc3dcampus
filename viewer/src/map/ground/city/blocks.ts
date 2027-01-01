@@ -5,9 +5,9 @@ import { NO_AO } from "../../../frame/layers.ts";
 
 /** m: the files' blocks. */
 const BLOCK = 1500;
-/** Drawn while this large or larger over its distance: some 3 pixels on a desktop screen, and from the ground, where what is nearer hides all but the
+/** Drawn while this large or larger over its distance: some 4 pixels on a desktop screen, and from the ground, where what is nearer hides all but the
  *  tall ones, 10. Eye heights (m) between the two. */
-const SEEN = { above: 0.0032, below: 0.01, from: 25, to: 140 };
+const SEEN = { above: 0.004, below: 0.01, from: 25, to: 140 };
 
 export interface Block {
   /** Per thing: x, z (quarter m), the ground under it (dm) and five numbers of its own. */
