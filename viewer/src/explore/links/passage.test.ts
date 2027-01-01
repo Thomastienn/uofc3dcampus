@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { scanWalls } from "../../../bake/scanWalls.ts";
 import { SHELL_H } from "../../campus/building.ts";
 import type { BuiltFloor } from "../../campus/scene";
-import { leadsBack, type Door } from "../doors.ts";
+import { indoorSide, leadsBack, pushes, type Door } from "../doors.ts";
 import { inside } from "../../geometry.ts";
 import { terrain } from "../../map/ground/terrain.ts";
 import { navigation } from "../indoor/walking/navigation.ts";
@@ -12,7 +12,7 @@ import { partitions } from "../indoor/walking/partitions.ts";
 import { slabPlan } from "../indoor/surfaces/slabs.ts";
 import { local, turned, world, type Way } from "./classify.ts";
 import { triangles, without } from "../stairs/wells.ts";
-import { across, atEnd, bars, blind, breadth, extended, gone, hull, inWay, joints, meets, nudge, openings, rise, storeys } from "./passage.ts";
+import { across, atEnd, bars, blind, breadth, extended, gone, hull, inWay, joints, leaves, meets, nudge, open, openings, rise, storeys } from "./passage.ts";
 
 /** Out of the east wall of a floor 10 m square round (0, 0), 4 m wide, with 1 m between the plans. */
 const way: Way = { kind: "open", x: 5.5, z: 0, ux: 1, uz: 0, step: 0, stretches: [{ t: [-2, 2], near: -0.5, far: 0.5, sides: [[-0.5, 0.5], [-0.5, 0.5]] }] };
@@ -180,6 +180,47 @@ test("whoever walks at a link from anywhere in the hall before it goes through o
     }
   }
   assert.deepEqual(off, []);
+});
+
+test("whoever walks into the way to the next building does not go out by a door beside it, and every outside door still opens", { skip: !ready && "no baked data" }, async () => {
+  const { plans } = await import("../../../bake/linkPlans.ts"), p = plans(), thrown = new Set<string>(), closed: string[] = [];
+  const crosses = (w: Way, a: [number, number], b: [number, number]) => {
+    const [t0, s0] = local(w, ...a), [t1, s1] = local(w, ...b), t = t0 - s0 * (t1 - t0) / (s1 - s0);
+    return s0 < 0 && s1 > s0 && w.stretches.some((r) => t > r.t[0] && t < r.t[1]);
+  };
+  let tried = 0;
+  const doors: Door[] = JSON.parse(readFileSync(new URL("doors.json", DATA), "utf8"));
+  for (const id of new Set(doors.filter((d) => open(d) && !AWAY.test(d.floor)).map((d) => d.floor))) {
+    const { f, graph } = p.floor(id), ways = joints(doors.filter((o) => o.floor === id)), plan = extended(f, ways.map((j) => j.way)).f;
+    const nav = navigation(plan, graph, undefined, ways.map((j) => j.way)), exits = doors.filter((d) => d.floor === id && !d.to).map((d) => indoorSide(nav, d));
+    // from wherever the straight line to a door, and on through it, leads into no way, walking at it opens it
+    for (const e of exits) for (let a = -4; a <= 4; a += 0.5) for (let b = -4; b <= 4; b += 0.5) {
+      const x = e.x + a, z = e.z + b, { x: u, z: v } = e.door.at, l = Math.hypot(u - x, v - z), dx = (u - x) / l, dz = (v - z) / l, at = { x, z };
+      if (!nav.clear(x, z) || ways.some((w) => bars(w, e.door) || crosses(w.way, [x, z], [u, v]))) continue;
+      for (let k = 0; k < 90 && !ways.some((o) => across(o.way, at)); k++) {
+        Object.assign(at, nav.hull.move(at.x, at.z, 0.07 * dx, 0.07 * dz));
+        if (!pushes(e, at, dx, dz)) continue;
+        tried++;
+        if (!leaves(ways, e.door, at, dx, dz)) closed.push(`${id} at ${u}, ${v}: from ${x.toFixed(1)}, ${z.toFixed(1)}`);
+        break;
+      }
+    }
+    for (const { way: w, door } of ways) for (const r of w.stretches) for (let t0 = r.t[0] - 3; t0 <= r.t[1] + 3; t0 += 0.5) for (let t1 = r.t[0] + 0.4; t1 <= r.t[1] - 0.4; t1 += 0.4) {
+      const [x, z] = world(w, t0, -3), [u, v] = world(w, t1, 0), l = Math.hypot(u - x, v - z), dx = (u - x) / l, dz = (v - z) / l, at = { x, z };
+      if (!nav.clear(x, z) || dx * w.ux + dz * w.uz < 0.7) continue;
+      for (let k = 0; k < 90; k++) {
+        Object.assign(at, nav.hull.move(at.x, at.z, 0.07 * dx, 0.07 * dz));
+        if (ways.some((o) => across(o.way, at))) break; // the app asks this first
+        const out = exits.find((e) => pushes(e, at, dx, dz) && leaves(ways, e.door, at, dx, dz));
+        if (!out) continue;
+        thrown.add(`${id} to ${door.to}: out by the door at ${out.door.at.x}, ${out.door.at.z}`);
+        break;
+      }
+    }
+  }
+  assert.deepEqual([...thrown], []);
+  assert.ok(tried > 1000, `${tried} walks at a door`);
+  assert.deepEqual(closed, []);
 });
 
 test("a room two linked floors draw at different heights, with a door to outside, is on the floor as high as the ground there", { skip: !ready && "no baked data" }, async () => {

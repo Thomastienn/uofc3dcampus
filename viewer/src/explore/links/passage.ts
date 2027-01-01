@@ -146,10 +146,11 @@ function rails(w: Way) {
   return out;
 }
 
+const OVER = 0.12; // m past the line from where the next building's floor is walked
 /** Whether p is past the line where the next building's floor is walked. */
 export function across(w: Way, { x, z }: Point) {
   const [t, s] = local(w, x, z);
-  return s > 0.12 && s < Math.max(w.stretches[0].far, 0) + LOBBY && w.stretches.some((r) => t > r.t[0] - 0.1 && t < r.t[1] + 0.1);
+  return s > OVER && s < Math.max(w.stretches[0].far, 0) + LOBBY && w.stretches.some((r) => t > r.t[0] - 0.1 && t < r.t[1] + 0.1);
 }
 
 const TOUCH = 0.3; // m from a wall to whoever pushes against it
@@ -172,6 +173,22 @@ export function bars({ way, door: { to } }: Joint, { at, out }: Door) {
   const [t, s] = local(way, at.x, at.z);
   return !!to && s > -1.5 && s < 4 && out.x * way.ux + out.z * way.uz > 0.5 && way.stretches.some((r) => t > r.t[0] - 0.8 && t < r.t[1] + 0.8);
 }
+
+const AHEAD = 4, JAMB = 0.5; // m: how far before a way a walker already heads for it, and how far beside it one still slips round its corner
+/** Whether a step by (dx, dz) from p leads into the way, or past its corner but closer to that than to the door at `door`. */
+function into(w: Way, door: Point, p: Point, dx: number, dz: number) {
+  const [t, s] = local(w, p.x, p.z), l = Math.hypot(dx, dz), on = (dx * w.ux + dz * w.uz) / l;
+  if (!(on > 0) || s > OVER || -s / on > AHEAD) return false;
+  const at = t + Math.max(0, -s / on) * (dx * w.uz - dz * w.ux) / l;
+  const miss = ([x, z]: number[]) => { // how far the step goes past a spot: one that lies behind is as far off as it is away
+    const u = x - p.x, v = z - p.z;
+    return u * dx + v * dz > 0 ? Math.abs(u * dz - v * dx) / l : Math.hypot(u, v);
+  };
+  return w.stretches.some(({ t: [a, b] }) => at > a && at < b || at > a - JAMB && at < b + JAMB && miss(world(w, at < a ? a : b, 0)) < miss([door.x, door.z]));
+}
+
+/** Whether a walker who pushes at an outside door of the floor by a step (dx, dz) from p goes out by it, and not on into a way beside it. */
+export const leaves = (ways: Joint[], door: Door, p: Point, dx: number, dz: number) => !ways.some((w) => bars(w, door) || into(w.way, door.at, p, dx, dz));
 
 /** Height over this floor at p that a way's slope gives. */
 export function rise(ways: Way[], { x, z }: Point) {
