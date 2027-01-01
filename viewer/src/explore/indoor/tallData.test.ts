@@ -15,3 +15,9 @@ test("a wall across the piece, or mostly beyond its end, keeps its facade", () =
   assert.equal(open(0), false);
   assert.equal(open(4), false);
 });
+
+test("a short wall goes with a curve drawn in steps as short, and is the end of another wall by a long piece", () => {
+  const short = new Float32Array([5, 0, 5.15, 0]);
+  assert.equal(alongPieces(short, pieces)(0), false);
+  assert.equal(alongPieces(short, [[4.95, 0, 5.15, 0, 1, 0]])(0), true);
+});

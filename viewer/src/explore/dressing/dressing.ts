@@ -8,6 +8,7 @@ import { Parts } from "../hall/parts.ts";
 import { shellStart } from "../indoor/walking/partitions.ts";
 import type { Ground } from "../stairs/ground.ts";
 import { alongPieces, CLEAR, RAIL, type Piece, type Tall } from "../indoor/tallData.ts";
+import { childDevelopment } from "./childDevelopment.ts";
 import { foodCourt } from "./foodCourt.ts";
 import { library } from "./library.ts";
 import { taylor } from "./taylor.ts";
@@ -37,7 +38,7 @@ export interface Dressing {
   draw(solid: Parts, glass: Parts, level: number, holes: (floor: string) => Point[][], furnished: boolean): void;
 }
 
-const DRESSINGS: Record<string, Dressing> = { TFDL: library, MSC: foodCourt, TI: taylor };
+const DRESSINGS: Record<string, Dressing> = { TFDL: library, MSC: foodCourt, TI: taylor, CDC: childDevelopment };
 
 const pieces = (edges: Edge[]): Piece[] => edges.flatMap(({ line }) => line.slice(1).map((b, i): Piece => [...line[i], ...b, 0, 0]));
 
