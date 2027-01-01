@@ -182,9 +182,14 @@ def build_floor(g, floor, xf, plan, usual, onward, guess=False, doors=(), outs=(
     stair = [k == "stair" for k in kinds]
     tree = shapely.STRtree([p for p, _ in vals])
     drawn = []  # (space, space, x, z) of each door the plan draws
+
+    def solid(i, j, mid):
+        """Whether room i has no way to room j, or to the corridor at mid, though the plan draws them open there."""
+        return any({keys[i], k} in floor.get("solid", ()) for k in ([keys[j]] if j is not None else [s["id"] for s, p in spaces if s["kind"] in WALK and p.distance(mid) < WALL]))
+
     for i, j, mid, ang, wide in gaps:
         k = j if j is not None else None if hall(mid) is None else len(vals) + hall(mid)
-        if k is not None and (j is None or {keys[i], keys[j]} not in floor.get("solid", ())):
+        if k is not None and not solid(i, j, mid):
             door(i, int(k), mid, **leaf(vals[i][0], mid, ang, wide))
             drawn.append((i, int(k), mid.x, mid.y))
 
@@ -446,7 +451,7 @@ def build(bid, d, entry, doors=(), heights=None, outs=()):
         on.setdefault(f, []).append((x, z))
     plans = {f["id"]: drawn_on(f, xf[f["id"]]) for f in floors}
     flights = [(kind, *t) for kind in ("stair", "elevator") for t in shafts([[(p, s["id"], xf[f["id"]]["y"], s.get("label") or "")
-               for s, p in plans[f["id"]][0] if s["kind"] == kind] for f in floors], flights=kind == "stair")]  # (kind, below, above, rise)
+               for s, p in plans[f["id"]][0] if s["kind"] == kind] for f in floors], flights=kind == "stair", apart=floors[0].get("solid", ()) if floors else ())]  # (kind, below, above, rise)
     onward = {n for _, a, b, _ in flights for n in (a, b)}
     shaft_doors = [d for *_, ds in plans.values() for d in ds]
     for f in floors:
