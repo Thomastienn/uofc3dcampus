@@ -14,7 +14,7 @@ export function useClubHits(q: string, alone: boolean, vectors: Vectors | null |
   const [clubs, setClubs] = useState<Club[]>([]), wanted = !clubs.length && q.trim().length > 2;
   useEffect(() => { if (wanted) void loadClubs().then((f) => f && setClubs(current(f, noticeDay()))); }, [wanted]);
   const meanings = useMemo(() => (vectors && clubs.length ? clubMeanings(clubs, vectors) : undefined), [clubs, vectors]);
-  return useMemo(() => clubRows(clubs, q, alone ? meanings : undefined),[clubs, q, alone, meanings]);
+  return useMemo(() => clubRows(clubs, q, alone ? meanings : undefined), [clubs, q, alone, meanings]);
 }
 
 export function ClubHits({ q, hits, asked, all, onClubs }: ReturnType<typeof useClubHits> & { q: string; onClubs: (q: string) => void }) {
