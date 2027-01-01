@@ -50,9 +50,9 @@ if (patch.pos.length) head.corners.push(part("corners", patch.pos, patch.col));
 const gz = gzipSync(w.pack(head), { level: 9 });
 writeFileSync(DATA + "bin/kerbs.bin", gz);
 const { buffer, byteOffset, byteLength } = gunzipSync(readFileSync(DATA + "bin/scenery.bin"));
-const { head: { trees, props } } = parseBin<{ trees: number[]; props?: Record<string, number[]> }>(buffer.slice(byteOffset, byteOffset + byteLength) as ArrayBuffer);
+const { head: { trees, props, details } } = parseBin<{ trees: number[]; props?: Record<string, number[]>; details?: Record<string, number[]> }>(buffer.slice(byteOffset, byteOffset + byteLength) as ArrayBuffer);
 const places = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1] }));
-const up = stands([...places(trees, 4), ...Object.values(props ?? {}).flatMap((a) => places(a, 3))], [...squares.values()].map((m) => m.stone), [...squares.values()].map((m) => m.bank), land.y);
+const up = stands([...places(trees, 4), ...[props, details].flatMap((o) => Object.values(o ?? {})).flatMap((a) => places(a, 3))], [...squares.values()].map((m) => m.stone), [...squares.values()].map((m) => m.bank), land.y);
 writeFileSync(DATA + "bin/stands.bin", gzipSync(binWriter().pack({ stands: up }), { level: 9 })); // a header only: every file in bin/ is read as one
 console.log("stands", Object.keys(up).length, "trees and things on a bank or a kerb");
 const tris = (k: "stone" | "bank") => [...squares.values()].reduce((n, m) => n + m[k].pos.length / 9, 0);
