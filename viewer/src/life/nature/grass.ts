@@ -208,7 +208,7 @@ export function grass(st: Stage) {
           #ifdef LIT
           // the shadows of the hour it was taken lie in the photo as soft stains, under those of the hour shown: its brightness goes to that of
           // the paving round it, or to the fill's where all of that is in shade
-          float even = 1.0 - smoothstep(300.0, 1100.0, lifeFar);
+          float even = 1.0 - smoothstep(900.0, 2200.0, lifeFar);
           if (even > 0.0) {
             const vec3 k = vec3(0.2126, 0.7152, 0.0722);
             vec3 round = cfSatSoft(p, satC), fill = 0.85 * diffuseColor.rgb;
