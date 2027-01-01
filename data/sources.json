@@ -1973,6 +1973,28 @@
    "note": "Read by eye: data/plan_manual.json."
   },
   {
+   "name": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily",
+   "url": "https://www.archdaily.com/874908/schulich-school-of-engineering-diamond-schmitt-architects",
+   "gives": [
+    "ENG floor 03: Open stair from floor 03 up to 04"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Diamond Schmitt Architects, section and photos of the Taylor Institute",
+   "url": "https://dsai.ca/wp-content/uploads/Taylor-Institute-section-1-1.jpg",
+   "gives": [
+    "TI floor 02: West stair from floor 01 up to the amphitheatre, room 238"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
    "name": "University of Calgary Campus Security, UofC Building Hours",
    "url": "https://www.ucalgary.ca/risk/sites/default/files/teams/8/UofC-Building-Hours.pdf",
    "gives": [

@@ -25,6 +25,79 @@
      "why": "The sheet has a walled gap with no number under the west end of 324Y, which the floor 03 sheet draws as one stair space 12.6 m long and floor 04 builds over. The architects' long section draws it as a stair from floor 02 up to 03 in three flights of 10, 9 and 10 steps, and their upper floor plan draws its first flight in that gap, seats on the north and steps on the south. Steps are measured on the section, scaled to 324Y. No drawing has the seats beside the second and third flight, only the photos: they are set out as those of the first."
     }
    ]
+  },
+  "ENG/F03": {
+   "credits": [
+    {"what": "Open stair from floor 03 up to 04", "kind": "fact", "source": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily", "url": "https://www.archdaily.com/874908/schulich-school-of-engineering-diamond-schmitt-architects", "date": "2027-01-01", "note": "The university's plans draw its steps without a stair's space, in two places 4.7 m apart. The architects' section has it where floor 04 opens for it."}
+   ],
+   "stairs": [
+    {
+     "foot": [
+      [576.53, 115.09],
+      [587.23, 115.09],
+      [587.23, 176.14],
+      [576.53, 176.14]
+     ],
+     "rows": [],
+     "why": "The foot of the open stair up to floor 04. The architects' section draws it 10 m north of the head of 355Y, within half a metre of the steps the floor 04 sheet draws in its opening. This sheet draws the same flight 4.7 m further south, in the north end of 355Y, where its head would end under the slab of floor 04: two drawings against one, so the foot is set out from the floor 04 sheet."
+    }
+   ]
+  },
+  "ENG/F04": {
+   "credits": [],
+   "stairs": [
+    {
+     "foot": [
+      [609.67, 124.77],
+      [623.52, 124.77],
+      [623.52, 203.75],
+      [609.67, 203.75]
+     ],
+     "rows": [],
+     "why": "The sheet draws 13 and 14 steps with rails in a hole of the floor, and no space for them: the head of the open stair from floor 03, which the architects' section draws in two flights."
+    }
+   ]
+  },
+  "TI/F02": {
+   "credits": [
+    {"what": "West stair from floor 01 up to the amphitheatre, room 238", "kind": "fact", "source": "Diamond Schmitt Architects, section and photos of the Taylor Institute", "url": "https://dsai.ca/wp-content/uploads/Taylor-Institute-section-1-1.jpg", "date": "2027-01-01", "note": "The university's plan of floor 02 leaves this stair out. The architects' section and photos show it ending at the foot of the seats."}
+   ],
+   "stairs": [
+    {
+     "foot": [
+      [288.89, 379.57],
+      [321.16, 360.14],
+      [314.67, 349.36],
+      [282.4, 368.79]
+     ],
+     "rows": [],
+     "why": "The sheet draws room 238 over the whole west lobby, and floor 01 draws 138Y under its south-east corner. The architects' section and photos show 138Y ending on the deck at the foot of the seats of 238. The space is that of 138Y on floor 01, 0.3 m short of the bridge 238Z."
+    }
+   ]
+  },
+  "CDC/F02": {
+   "credits": [],
+   "stairs": [
+    {
+     "foot": [
+      [570.01, 406.49],
+      [579.39, 406.22],
+      [582.5, 425.26],
+      [586.01, 427.08],
+      [596.67, 416.89],
+      [606.19, 412.63],
+      [611.05, 414.25],
+      [616.45, 417.02],
+      [619.35, 420.19],
+      [620.64, 422.29],
+      [602.82, 429.85],
+      [582.43, 443.14],
+      [572.51, 435.45]
+     ],
+     "rows": [],
+     "why": "The sheet draws lobby stair 100Y whole, without a space for it: its walking line starts at the rim of the oval opening, between the two rails, and goes down to the foot 100Y has on floor 01. The part under the floor of lounge 2400 is left out here."
+    }
+   ]
   }
  }
 }

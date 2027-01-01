@@ -98,7 +98,8 @@ def add_left_out(fid, stairs, prims, spaces, features):
                        "polygon": [list(p) for p in (*foot, foot[0])], "centroid": [rnd(c[0]), rnd(c[1])]})
         lines = [draw(STAIR_LINE, [(x, r["y"][0]), (x, r["y"][1])]) for r in st["rows"]
                  for x in (rnd(r["x"][0] + (r["x"][1] - r["x"][0]) * i / (r["n"] - 1)) for i in range(r["n"]))]
-        features.append({"id": f"{fid}/f{len(features)}", "kind": "stair_lines", "name": None, "shapeIds": lines})
+        if lines:
+            features.append({"id": f"{fid}/f{len(features)}", "kind": "stair_lines", "name": None, "shapeIds": lines})
 
 
 # ---------- driver ----------
