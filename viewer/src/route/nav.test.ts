@@ -335,13 +335,14 @@ test("an exit that only lets people out is left by, never gone in by; an emergen
 });
 
 test("an outside door no source shows to be public is gone in by only when it saves more than UNSURE, and named; out of it is free", () => {
-  const nav = building(false), r = at("AD/F1/r", "AD/F1"), osm1 = at("osm/1", "outdoor"); // in by e1: 5 m; round outside and in by e2: 205 m
+  const nav = building(false), r = at("AD/F1/r", "AD/F1"), osm1 = at("osm/1", "outdoor"); // in by e1: 5 m; round outside and in by e2
   const round = nav.edges.find((e) => e.from === "osm/1" && e.to === "osm/2")!;
+  round.meters = 2 * UNSURE;
   delete nav.nodes.find((n) => n.id === "AD/F1/e1")!.public;
   const near = navigator(nav)(osm1, r, best)!;
   assert.deepEqual([near.unsure.map((n) => n.id), near.locked, near.cost], [["AD/F1/e1"], [], 5 + UNSURE]);
   assert.deepEqual(navigator(nav)(osm1, r, best, undefined, undefined, new Set(["AD"]))!.closed, ["AD"]); // closed as well: both are said
-  round.meters = UNSURE - 1; // hardly farther: the door known to be open
+  round.meters = 600; // a long way round on campus: still the door known to be open
   const known = navigator(nav)(osm1, r, best)!;
   assert.deepEqual([known.nodes.map((n) => n.id), known.unsure], [["osm/1", "osm/2", "AD/F1/e2", "AD/F1/c", "AD/F1/r"], []]);
   const out = navigator(nav)(r, osm1, best)!;

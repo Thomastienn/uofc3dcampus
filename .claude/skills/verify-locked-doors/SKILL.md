@@ -35,7 +35,7 @@ Any output from the first, or another hash from the second: run it.
 |---|---|
 | prices, which way through a door needs a card | `nav.ts`: `cost`, `LOCKED`, `lock`, `sealed`, the route's own rooms |
 | what a wheelchair cannot pass, added on step-free settings (far under `LOCKED`) | `ground.ts`: `BARRIER`, `LIMITED`, `ROUGH` |
-| a way in no source shows to be public: it may need a card, so it costs a little more, and the route says so. No card door for this check (far under `LOCKED`) | `nav.ts`: `UNSURE`, `NavNode.public` |
+| a way in no source shows to be public: it may need a card, so it is taken only when no other way in is within 1 km more, and the route says so. No card door for this check (far under `LOCKED`) | `nav.ts`: `UNSURE`, `NavNode.public` |
 | the fine tunes: metres added, at most 25 times 100% on Never, so all of them together stay under `LOCKED`. The check knows no slopes, which `climb` adds up to 250 m a metre for | `tune/prices.ts`: `UNIT`, `NEVER` |
 | closed construction areas, `LOCKED` a walk edge, so many times a card door: safe while they cut nobody outside them off (docs/research/closed-areas.md) | `nav.ts`: `FENCED`; `scripts/nav_closed.py` |
 | where a route may start or end | `nav.ts`: `resolve` |

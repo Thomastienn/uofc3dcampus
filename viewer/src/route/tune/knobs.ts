@@ -14,7 +14,7 @@ const words = (none: string, some: (k: number) => string, never = "As few as pos
   k === Infinity ? never : Math.abs(k) < 0.05 ? none : some(k);
 const round = (unit: number, one: string) => words("No preference", (k) => `Goes ${m(unit * k)} round to skip ${one}`);
 const less = "As little as possible";
-const maybe = (k: number) => `Only to save ${m(UNSURE * (1 + k))}`;
+const maybe = (k: number) => `Only to save ${+((UNSURE * (1 + k)) / 1000).toFixed(1)} km`;
 const ridesSay = words("", (k) => `Elevator to save ${m(UNIT.elevators * (1 + k))} or more`, "No elevators");
 
 /** A slider for one preference: three ends go both ways. */
