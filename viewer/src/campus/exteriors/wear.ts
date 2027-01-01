@@ -31,6 +31,15 @@ if (cfSharp > 0.5) {
   diffuseColor.rgb *= clamp(tone, 0.55, 1.3);
   roughnessFactor = clamp(roughnessFactor - 0.5 * mid.g, 0.05, 1.0);
 }`;
+/** A tile's own broad stains come back with every copy of it, and a wall shows them as a pattern: they are taken out, and the courses,
+ *  joints and grain stay. WEAR lays its own, which do not repeat, over that. */
+const EVEN = `
+#ifdef USE_MAP
+if (cfSharp > 0.5) {
+  float cfTop = log2(float(textureSize(map, 0).x));
+  diffuseColor.rgb *= clamp(textureLod(map, vMapUv, cfTop).rgb / max(textureLod(map, vMapUv, cfTop - 3.0).rgb, 0.01), 0.5, 2.0);
+}
+#endif`;
 const BEND = `
 if (cfSharp > 0.5) {
   vec3 a = abs(cfFace.y) > 0.7 ? vec3(1.0, 0.0, 0.0) : abs(cfFace.x) > abs(cfFace.z) ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
@@ -50,16 +59,16 @@ if (cfSharp > 0.5) {
 }
 #endif`;
 
-/** Wear m, unless it is glass. */
-export function wear(m: THREE.Material) {
+/** Wear m, unless it is glass. tiled: its texture is read as it is, one copy beside the other. */
+export function wear(m: THREE.Material, tiled = false) {
   if (!(m instanceof THREE.MeshStandardMaterial) || m.transparent || GLASS.test(m.name)) return m;
   const trim = m.name === "facade_trim";
-  patch(m, trim ? "wearTrim" : "wear", (s) => {
+  patch(m, trim ? "wearTrim" : tiled ? "wearTiled" : "wear", (s) => {
     world(s), needNoise();
     s.uniforms.cfSharp = sharpU;
     if (!s.fragmentShader.includes("uniform float cfSharp")) s.fragmentShader = `uniform float cfSharp;\n${s.fragmentShader}`;
     afterNormal(s, trim ? BEND + TRIM_BEND : BEND);
-    s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_maps>", `${WEAR}\n#include <normal_fragment_maps>`);
+    s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_maps>", `${tiled ? EVEN : ""}${WEAR}\n#include <normal_fragment_maps>`);
   });
   return m;
 }
