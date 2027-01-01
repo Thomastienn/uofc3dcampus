@@ -50,6 +50,10 @@
 <p class="meta">Branch <code>exp/high-light</code> against <code>main</code> at <code>801104dfe</code>. An experiment, not merged. Both pictures of a pair come from the same link.</p>
 <p>High looked like a toy: smooth surfaces, colours no camera would record, and rooms where chairs looked pasted on. This branch changes the light, the ground, the trees, the snow and the rooms. On Intel graphics, far views and rooms with no window in view also draw faster than on <code>main</code>.</p>
 
+<dl>
+  <dt>Overall tradeoff</dt><dd>On a dry day and at night, a frame on Intel graphics takes from 5 ms less to 3 ms more than on <code>main</code>. <b>Rain is the worst case: 7 to 10 ms more</b>, for example 28.8 to 37.7 ms on a road by night. On NVIDIA the difference is 0.6 ms at most. Rooms with no window in view take about half the time. High downloads about 2.7 MB more on a computer. The first load took about a second longer (<a href="#speed">all numbers</a>).</dd>
+</dl>
+
 <ul class="changes">
   <li><b>Changed</b> <a href="#day">Clear days look like a clear day</a></li>
   <li><b>Changed</b> <a href="#night">Night is a city at night</a></li>
@@ -84,6 +88,7 @@
 <dl>
   <dt>Why</dt><dd>Sun and shade were nearly the same tone, the air between took a quarter of the colour from a city 1.5 km away, and the sky was pale as high up as the map camera sees. Cloud shadows had no shape, so nothing showed how large the land is.</dd>
   <dt>Tradeoff</dt><dd>The campus can lie in a cloud&rsquo;s shadow for some minutes. The lower levels get the new sun, air and sky too.</dd>
+  <dt>Performance</dt><dd>Not timed alone. All changes together, July, Intel: 41.9 to 36.6 ms from far, 33.1 to 33.9 ms from 330 m, 33.0 to 34.6 ms on a path.</dd>
   <dt>Where</dt><dd><code>viewer/src/life/light/sunSky.ts</code>, <code>viewer/src/life/light/grade.ts</code>, <code>viewer/src/life/light/skyDome.ts</code>, <code>viewer/src/life/light/cloudShadows.ts</code></dd>
 </dl>
 
@@ -100,7 +105,8 @@
 </figure>
 <dl>
   <dt>Why</dt><dd>Night was the day picture, darker and blue. The lights are the 105,857 street lights in the City of Calgary&rsquo;s open data.</dd>
-  <dt>Tradeoff</dt><dd>A 423 KB file, loaded on High only. Places between lamps are darker than on <code>main</code>.</dd>
+  <dt>Tradeoff</dt><dd>A 423 KB file, loaded on High only. Places between lamps are darker than on <code>main</code>. The data does not say which lamps are orange, so that is a guess.</dd>
+  <dt>Performance</dt><dd>Not timed alone. All changes together, dry night, Intel: no difference over the city (41.4 ms), 36.3 to 39.4 ms on the plaza.</dd>
   <dt>Where</dt><dd><code>viewer/src/life/light/cityLights.ts</code>, <code>viewer/src/life/light/night.ts</code></dd>
 </dl>
 
@@ -118,6 +124,7 @@
 <dl>
   <dt>Why</dt><dd>A wet road reflected only the sky. Now it reflects the last frame, as games do.</dd>
   <dt>Tradeoff</dt><dd>In the rain a frame takes longer on Intel graphics (see Speed). What is outside the picture cannot be mirrored.</dd>
+  <dt>Performance</dt><dd>Not timed alone. All changes together, in the rain, Intel: 28.8 to 37.7 ms on a road by night, 28.1 to 37.7 ms by day, 31.4 to 38.6 ms on the plaza. NVIDIA: 9.5 to 10.1 ms by night. Most of it is probably the mirrored picture, as dry views did not slow down like this.</dd>
   <dt>Where</dt><dd><code>viewer/src/frame/screenSeen.ts</code>, <code>viewer/src/frame/screenMirror.ts</code>, <code>viewer/src/life/nature/ground/wet.ts</code></dd>
 </dl>
 
@@ -135,6 +142,7 @@
 <dl>
   <dt>Why</dt><dd>The gold sun and the blue sky added up to a pink that daylight never has: 12% less green than the <a href="https://en.wikipedia.org/wiki/Standard_illuminant">measured daylight curve</a> with the sun under 10 degrees. Roads turned lilac on winter afternoons and paving at every sunset.</dd>
   <dt>Tradeoff</dt><dd>None measured: the colour is worked out once when the time changes, not every frame. It applies to every level but very low.</dd>
+  <dt>Performance</dt><dd>Not timed. The colour is worked out once when the time changes, not every frame.</dd>
   <dt>Where</dt><dd><code>viewer/src/life/light/sunSky.ts</code></dd>
 </dl>
 
@@ -152,6 +160,7 @@
 <dl>
   <dt>Why</dt><dd>Lawns in mid-October were one flat orange. Leaves are now as bright as such leaves measure, and half of them are dry and brown.</dd>
   <dt>Tradeoff</dt><dd>The lawn is darker than before. Leaf piles take shadows on every level; the new colours are on High only.</dd>
+  <dt>Performance</dt><dd>Not timed.</dd>
   <dt>Where</dt><dd><code>viewer/src/life/nature/litter.ts</code>, <code>viewer/src/life/nature/leaves.ts</code></dd>
 </dl>
 
@@ -169,6 +178,7 @@
 <dl>
   <dt>Why</dt><dd>Snow was one white with nothing in it, so lawns had no depth.</dd>
   <dt>Tradeoff</dt><dd>Snow is a little darker, or its shape would be lost in white.</dd>
+  <dt>Performance</dt><dd>Intel: 25.3 to 26.3 ms close up, 29.4 to 30.6 ms from above. Two later fixes to snow were not timed.</dd>
   <dt>Where</dt><dd><code>viewer/src/life/winter/snow.ts</code></dd>
 </dl>
 
@@ -186,6 +196,7 @@
 <dl>
   <dt>Why</dt><dd>Lawn colours in the aerial photo tinted trees and shrubs yellow. Blue spruces sent back 26% of the light. Real ones measure about 10% in the <a href="https://pubs.usgs.gov/of/2003/ofr-03-395/datatable.html">USGS spectral library</a>. They looked frosted in July, and fall trees were pale lemon.</dd>
   <dt>Tradeoff</dt><dd>Trees differ less from each other in brightness, because the aerial photo now counts for less.</dd>
+  <dt>Performance</dt><dd>Intel: 31.8 to 33.2 ms from 330 m, no difference on a path. Timed together with the leafy trees in glass and the lawn colour.</dd>
   <dt>Where</dt><dd><code>viewer/src/map/ground/grown/leafLook.ts</code>, <code>viewer/src/life/nature/trees.ts</code></dd>
 </dl>
 
@@ -203,6 +214,7 @@
 <dl>
   <dt>Why</dt><dd>Past about 100 m every surface went smooth, which is what made the map look like a toy.</dd>
   <dt>Tradeoff</dt><dd>A sharper aerial of the land around campus: 3.7 MB instead of 1.4 MB, on High only and not on phones.</dd>
+  <dt>Performance</dt><dd>Intel: no difference from far or on a path, 30.8 to 32.3 ms from 330 m. Simpler trees past 800 m, made to pay for it, save 3.2 ms from far and 1.1 ms from 330 m. Leaving out building parts too small to see saves another 1.1 ms from far.</dd>
   <dt>Where</dt><dd><code>viewer/src/map/ground/satellite.ts</code>, <code>viewer/src/campus/exteriors/wear.ts</code>, <code>viewer/src/life/nature/ground/turf.ts</code></dd>
 </dl>
 
@@ -215,6 +227,7 @@
 <dl>
   <dt>Why</dt><dd>Under full cloud the sky still had bright stripes round the horizon and fair-weather clouds.</dd>
   <dt>Tradeoff</dt><dd>None found.</dd>
+  <dt>Performance</dt><dd>No difference measured (28.9 and 28.7 ms, Intel).</dd>
   <dt>Where</dt><dd><code>viewer/src/life/light/skyDome.ts</code>, <code>viewer/src/lighting/clouds.ts</code></dd>
 </dl>
 
@@ -232,6 +245,7 @@
 <dl>
   <dt>Why</dt><dd>The mirrored trees had holes 1 to 3 m wide, and the ripples were too large for a small pool.</dd>
   <dt>Tradeoff</dt><dd>None found.</dd>
+  <dt>Performance</dt><dd>Intel: 32.6 to 33.5 ms at the pool, timed together with the snow. No difference measured at the glass wall (26.3 and 26.5 ms).</dd>
   <dt>Where</dt><dd><code>viewer/src/life/nature/water.ts</code>, <code>viewer/src/life/light/windows/mirror.ts</code></dd>
 </dl>
 
@@ -244,6 +258,7 @@
 <dl>
   <dt>Why</dt><dd>From high up, the far towers stood above the edge of the land with a gap under them.</dd>
   <dt>Tradeoff</dt><dd>Downtown fades out by 120 m up, on every level.</dd>
+  <dt>Performance</dt><dd>Not timed alone. It was made together with the simpler far trees. Nothing new is drawn.</dd>
   <dt>Where</dt><dd><code>viewer/src/map/ground/dressing.ts</code></dd>
 </dl>
 
@@ -261,19 +276,22 @@
 <dl>
   <dt>Why</dt><dd>Nothing under the furniture was in shade, and every side of it had the same brightness.</dd>
   <dt>Tradeoff</dt><dd>One more soft patch is drawn for each piece. This is on every level.</dd>
+  <dt>Performance</dt><dd>The soft shade was not timed alone. Together with leaving out the campus when no window shows it, Intel: 25 to 27 ms down to 14 ms in Science B 146, 23 to 24 ms down to 20 ms in Mathematical Sciences 205.</dd>
   <dt>Where</dt><dd><code>viewer/src/interior/contact.ts</code>, <code>viewer/src/interior/propMeshes.ts</code></dd>
 </dl>
 
-<h2>Speed</h2>
+<h2 id="speed">Speed</h2>
 <table>
   <thead><tr><th>Time to draw a frame on High</th><th>main</th><th>Now</th></tr></thead>
   <tbody>
     <tr><td>Campus from far, July, Intel</td><td>41.9 ms</td><td>36.6 ms</td></tr>
-    <tr><td>Campus from 450 m, July, Intel</td><td>33.1 ms</td><td>33.9 ms</td></tr>
+    <tr><td>Campus from 330 m, July, Intel</td><td>33.1 ms</td><td>33.9 ms</td></tr>
     <tr><td>On a path, July, Intel</td><td>33.0 ms</td><td>34.6 ms</td></tr>
     <tr><td>The city by night, Intel</td><td>41.4 ms</td><td>41.4 ms</td></tr>
     <tr><td>The plaza by night, Intel</td><td>36.3 ms</td><td>39.4 ms</td></tr>
     <tr><td>A road in the rain by night, Intel</td><td>28.8 ms</td><td>37.7 ms</td></tr>
+    <tr><td>A road in the rain by day, Intel</td><td>28.1 ms</td><td>37.7 ms</td></tr>
+    <tr><td>The plaza in the rain by day, Intel</td><td>31.4 ms</td><td>38.6 ms</td></tr>
     <tr><td>Campus from far, July, NVIDIA</td><td>11.7 ms</td><td>11.4 ms</td></tr>
     <tr><td>On a path, July, NVIDIA</td><td>9.7 ms</td><td>9.9 ms</td></tr>
     <tr><td>The city by night, NVIDIA</td><td>12.5 ms</td><td>12.4 ms</td></tr>
@@ -283,13 +301,13 @@
     <tr><td>Mathematical Sciences 205, facing the windows, Intel</td><td>23 to 24 ms</td><td>20 ms</td></tr>
   </tbody>
 </table>
-<p class="meta">Outdoors: the median of 40 frames with the camera turning, 3 rounds, 1600 by 900. Rain is the one case that got much slower on Intel: the mirrored picture costs 7 to 10 ms there. Rooms were measured before the last changes to sun, sky and leaves, which are all outdoors. Rooms draw faster because the campus behind the walls is left out when no window shows it (<code>viewer/src/frame/closedRoom.ts</code>). Far views draw faster because building parts and far trees too small to see are left out or simplified (<code>viewer/src/campus/exteriors/parts.ts</code>).</p>
+<p class="meta">Outdoors: the median of 40 frames with the camera turning, 3 rounds, 1600 by 900. Rain is the one case that got much slower on Intel: 7 to 10 ms, all changes together. The Performance lines with a cost of one change compare the commits before and after it, 5 rounds. Two runs of the same code differ by up to 0.6 ms. This table was measured before the last fix, which puts two leaf textures into one. Rooms were measured before the last changes to sun, sky and leaves, which are all outdoors. Rooms draw faster because the campus behind the walls is left out when no window shows it (<code>viewer/src/frame/closedRoom.ts</code>). Far views draw faster because building parts and far trees too small to see are left out or simplified (<code>viewer/src/campus/exteriors/parts.ts</code>).</p>
 <p>The first load took about 21.8 s instead of 20.9 s on the development server. It has not been measured again since the last speed changes.</p>
 
 <h2>Checks, risk and undo</h2>
 <dl>
-  <dt>Checked</dt><dd>All 108 High test views were drawn and read with the new sun, and some 20 of them again after the last changes to leaves, sky, air and cloud shadows. All 47 Medium and Low test views were read. The tests passed on GitHub. The views on this page were drawn from the current branch.</dd>
-  <dt>Not checked</dt><dd>Speed on Low and Medium, a real phone, and a lost graphics context.</dd>
+  <dt>Checked</dt><dd>All 108 High test views were drawn and read with the new sun, and some 20 of them again after the last changes to leaves, sky, air and cloud shadows. All 47 Medium and Low test views were read. The tests passed on GitHub. No shader of High reads more than 16 textures, the most Windows, Mac and iPhone browsers allow, and GitHub now checks that on every push. The views on this page were drawn from the current branch.</dd>
+  <dt>Not checked</dt><dd>Speed on Low and Medium, a real phone, Windows or Mac, and a lost graphics context.</dd>
   <dt>Risk</dt><dd>Medium. On a slow turn in a room, a thin strip at the edge of a window could miss the outdoors for a frame or two. It has not been seen.</dd>
   <dt>Undo</dt><dd>Each change is its own commit, so one can be reverted alone.</dd>
 </dl>
