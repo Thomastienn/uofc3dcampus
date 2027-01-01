@@ -17,6 +17,8 @@ const LOOSE = 1.25, LOOSE_SLOW = 4, LOOSE_REST = 9;
  *  new pictures only: held to each as in a fast one, it blinked. */
 const SPEED = [0.3, 4];
 const SLACK = 0.02;
+/** Frames that count, under which a pixel was a car's: any other counts about a whole one from its first. */
+const GONE = 0.75;
 /** Scene pixels drawn at most, and the least share of the screen's width and height: a screen of pixel ratio 2 has up to 6 million. With half as
  *  many, a 2560 x 1440 screen was drawn at half its width and height and looked out of focus in motion. */
 const PIXELS = 2.1e6, LEAST = 0.5;
@@ -83,9 +85,9 @@ void main() {
   float n = fresh || from != clamp(from, 0.0, 1.0) ? 0.0 : texelFetch(past, ivec2(from * size), 0).a; // below 0: something alive was here
   bool known = n > 0.0;
   n = abs(n);
-  // not where a car, its shade or its light just was (below), nor beside it, as far as pastAt reads: that would stay behind it as a smear
-  if (sure > 0.0) for (int k = 0; k < 4; k++) sure *= step(1.5, abs(texelFetch(past, clamp(ivec2(from * size) + ivec2(k < 2 ? -2 : 2, k % 2 == 0 ? -2 : 2), ivec2(0), ivec2(size) - 1), 0).a));
-  sure *= step(1.5, n);
+  // not where a car, its shade or its light just was (kept below at under ${GONE}), nor beside it, as far as pastAt reads: that would stay behind it as a smear
+  if (sure > 0.0) for (int k = 0; k < 4; k++) sure *= step(${GONE}, abs(texelFetch(past, clamp(ivec2(from * size) + ivec2(k < 2 ? -2 : 2, k % 2 == 0 ? -2 : 2), ivec2(0), ivec2(size) - 1), 0).a));
+  sure *= step(${GONE}, n);
 
   // how far a new pixel reaches: over its own size at first, then over the screen's finer one. What passes has next to no old pictures to be smooth by: its neighbours instead
   float reach = passing ? 1.7 : 4.0 * mix(1.0, size.y * size.y / (inSize.y * inSize.y), min(n / 16.0, 1.0));
@@ -122,7 +124,7 @@ void main() {
     n = min(n, moved ? mix(${MOVING}.0, ${SLOW}.0, slow) : ${REST}.0);
     now = (held * n + now * dark * w) / (n + w);
   } else now *= dark;
-  if (moved && (passing || (clear < 0.999 && clear > 0.98))) n = 0.0, w = min(w, 1.0);
+  if (moved && (passing || (clear < 0.999 && clear > 0.99))) n = 0.0, w = min(w, 0.6); // over 0.99: shade or light, not a faint drop
   gl_FragColor = vec4(fromY(now), min(n + w, ${REST}.0) * (alive ? -1.0 : 1.0));
 }`;
 

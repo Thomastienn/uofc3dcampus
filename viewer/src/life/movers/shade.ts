@@ -32,7 +32,7 @@ const frag = /* glsl */ `
   vec3 was = cfFilm(0.1 * (cfSun * sun + cfSky)), now = cfFilm(0.1 * (cfSun * sun * (1.0 - cfHit) * (1.0 - 0.5 * cfHid) + cfSky * (1.0 - cfHid)));
   vec3 left = pow(clamp(now / max(was, 1e-4), 0.0, 1.0), vec3(1.0 / 2.2)); // the picture it multiplies is sRGB already
   left = mix(left, vec3(1.0), smoothstep(${(0.6 * FAR).toFixed(1)}, ${FAR.toFixed(1)}, vAway));
-  gl_FragColor = vec4(left, left.g < 0.99 ? 0.004 : 0.0);`; // alpha: the mark of what moves and has no depth (frame/over.ts), for those that drive
+  gl_FragColor = vec4(left, left.g < 0.95 ? 0.004 : 0.0);`; // alpha: the mark of what moves and has no depth (frame/over.ts), for those that drive
 
 /** Shades for up to n vehicles in one draw. ground(x, z): the height they stand on; sunny: with the sun's shade, for those in no shadow map. */
 export function shades(st: Stage, n: number, ground: (x: number, z: number) => number, sunny = true) {
