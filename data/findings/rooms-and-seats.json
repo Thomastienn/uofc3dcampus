@@ -35,22 +35,22 @@
  "methods": {
   "seats": {
    "formula": "Seats the Classroom Search Tool gives each room, for the rooms found on our plans.",
-   "check": "224 of the 245 rooms have 1 to 4 m² of floor on the plans for each seat.",
+   "check": "235 of the 251 rooms have 1 to 4 m² of floor on the plans for each seat.",
    "wrongIf": "a room has left the tool, or is not on a plan."
   },
   "washrooms": {
    "formula": "Classroom seats / rooms the plans draw as washrooms.",
-   "check": "38 of the 47 all-gender washrooms in the Students' Union guide are on the plans, so the plans miss some.",
+   "check": "40 of the 47 all-gender washrooms in the Students' Union guide are on the plans, so the plans miss some.",
    "wrongIf": "washrooms were added since the plan, or some are for staff only."
   },
   "nearest": {
    "formula": "The washroom with the shortest walk from the room, on the app's walking map.",
-   "check": "38 of the 47 all-gender washrooms in the Students' Union guide are on the plans, so the plans miss some.",
+   "check": "40 of the 47 all-gender washrooms in the Students' Union guide are on the plans, so the plans miss some.",
    "wrongIf": "a nearer one is missing from the plans, or this one is locked or for one gender."
   },
   "area": {
    "formula": "The area of each room as drawn on the floor plans, added up by what the plan says it is. Walls are left out.",
-   "check": "The widest floor of 51 buildings covers 92% of the outline OpenStreetMap draws for the middle one, 87% to 98% for the middle half.",
+   "check": "The widest floor of 51 buildings covers 92% of the outline OpenStreetMap draws for the middle one, 87% to 99% for the middle half.",
    "wrongIf": "a plan's scale is off, or the plan is out of date."
   },
   "free": {
@@ -230,7 +230,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "AD washroom with no number, floor 01, under a minute",
+    "value": "AD 139W, floor 01, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -243,7 +243,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "AD washroom with no number, floor 01, under a minute",
+    "value": "AD 139W, floor 01, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -851,7 +851,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "CHF 211W, floor 02, under a minute",
+    "value": "CHF 209W, floor 02, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -933,31 +933,31 @@
    {
     "key": "classroom-seats",
     "label": "Classroom seats",
-    "value": 825,
+    "value": 1119,
     "mark": "signal",
     "sources": [
      "classrooms",
      "plans"
     ],
     "method": "seats",
-    "note": "In the 21 rooms the Classroom Search Tool lists here."
+    "note": "In the 25 rooms the Classroom Search Tool lists here."
    },
    {
     "key": "seats-per-washroom",
     "label": "Classroom seats for each washroom",
-    "value": 118,
+    "value": 112,
     "mark": "signal",
     "sources": [
      "classrooms",
      "plans"
     ],
     "method": "washrooms",
-    "note": "7 washrooms on the floor plans, of any size."
+    "note": "10 washrooms on the floor plans, of any size."
    },
    {
     "key": "floor-area",
     "label": "Floor area on the plans",
-    "value": 10704,
+    "value": 10439,
     "mark": "guess",
     "sources": [
      "plans"
@@ -968,13 +968,65 @@
    {
     "key": "area-by-use",
     "label": "What the floors are made of",
-    "value": "other rooms 64%, corridors 15%, classrooms 14%, stairs and elevators 5%, washrooms 2%",
+    "value": "other rooms 51%, corridors 21%, classrooms 19%, stairs and elevators 7%, washrooms 2%",
     "mark": "guess",
     "sources": [
      "plans",
      "classrooms"
     ],
     "method": "area"
+   }
+  ],
+  "EDC 170D": [
+   {
+    "key": "nearest-washroom",
+    "label": "Nearest washroom",
+    "value": "EDC 180W, floor 01, under a minute",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "method": "nearest"
+   }
+  ],
+  "EDC 171": [
+   {
+    "key": "nearest-washroom",
+    "label": "Nearest washroom",
+    "value": "EDC 180W, floor 01, under a minute",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "method": "nearest"
+   }
+  ],
+  "EDC 172": [
+   {
+    "key": "nearest-washroom",
+    "label": "Nearest washroom",
+    "value": "EDC 180W, floor 01, under a minute",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "method": "nearest"
+   }
+  ],
+  "EDC 179": [
+   {
+    "key": "nearest-washroom",
+    "label": "Nearest washroom",
+    "value": "EDC 180W, floor 01, under a minute",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "method": "nearest"
    }
   ],
   "EDC 252": [
@@ -1007,7 +1059,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "EDT 233W, floor 02, under a minute",
+    "value": "EDC 162W, floor 01, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1020,7 +1072,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "EDT 233W, floor 02, about 1 min",
+    "value": "EDC 162W, floor 01, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1033,7 +1085,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "EDT 233W, floor 02, about 1 min",
+    "value": "EDC 162W, floor 01, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1046,7 +1098,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "EDT 233W, floor 02, about 1 min",
+    "value": "EDC 162W, floor 01, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1059,7 +1111,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "EDT 233W, floor 02, about 1 min",
+    "value": "EDC 162W, floor 01, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1072,7 +1124,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "EDT 233W, floor 02, about 1 min",
+    "value": "EDC 162W, floor 01, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1176,7 +1228,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "EDC 80W, floor B1, about 2 min",
+    "value": "EDC 162W, floor 01, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -1278,7 +1330,7 @@
    {
     "key": "floor-area",
     "label": "Floor area on the plans",
-    "value": 10573,
+    "value": 10626,
     "mark": "guess",
     "sources": [
      "plans"
@@ -3422,19 +3474,19 @@
    {
     "key": "classroom-seats",
     "label": "Classroom seats",
-    "value": 437,
+    "value": 491,
     "mark": "signal",
     "sources": [
      "classrooms",
      "plans"
     ],
     "method": "seats",
-    "note": "In the 10 rooms the Classroom Search Tool lists here."
+    "note": "In the 12 rooms the Classroom Search Tool lists here."
    },
    {
     "key": "seats-per-washroom",
     "label": "Classroom seats for each washroom",
-    "value": 27,
+    "value": 31,
     "mark": "signal",
     "sources": [
      "classrooms",
@@ -3446,7 +3498,7 @@
    {
     "key": "floor-area",
     "label": "Floor area on the plans",
-    "value": 16108,
+    "value": 17249,
     "mark": "guess",
     "sources": [
      "plans"
@@ -3457,7 +3509,7 @@
    {
     "key": "area-by-use",
     "label": "What the floors are made of",
-    "value": "other rooms 70%, corridors 21%, classrooms 4%, stairs and elevators 4%, washrooms 2%",
+    "value": "other rooms 64%, corridors 24%, classrooms 6%, stairs and elevators 4%, washrooms 2%",
     "mark": "guess",
     "sources": [
      "plans",
@@ -3557,11 +3609,37 @@
     "method": "nearest"
    }
   ],
+  "PF 2216": [
+   {
+    "key": "nearest-washroom",
+    "label": "Nearest washroom",
+    "value": "PF 2202W, floor 02, under a minute",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "method": "nearest"
+   }
+  ],
   "PF 2265": [
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "PF 2247W, floor 02, under a minute",
+    "value": "PF 2250W, floor 02, under a minute",
+    "mark": "guess",
+    "sources": [
+     "plans",
+     "osm"
+    ],
+    "method": "nearest"
+   }
+  ],
+  "PF 2275": [
+   {
+    "key": "nearest-washroom",
+    "label": "Nearest washroom",
+    "value": "PF 2202W, floor 02, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -3681,19 +3759,19 @@
    {
     "key": "seats-per-washroom",
     "label": "Classroom seats for each washroom",
-    "value": 94,
+    "value": 86,
     "mark": "signal",
     "sources": [
      "classrooms",
      "plans"
     ],
     "method": "washrooms",
-    "note": "10 washrooms on the floor plans, of any size."
+    "note": "11 washrooms on the floor plans, of any size."
    },
    {
     "key": "floor-area",
     "label": "Floor area on the plans",
-    "value": 13300,
+    "value": 13412,
     "mark": "guess",
     "sources": [
      "plans"
@@ -4715,7 +4793,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 25W, floor B1, under a minute",
+    "value": "ST 23W, floor B1, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4728,7 +4806,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 25W, floor B1, under a minute",
+    "value": "ST 23W, floor B1, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4741,7 +4819,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 25W, floor B1, under a minute",
+    "value": "ST 23W, floor B1, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4754,7 +4832,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 25W, floor B1, under a minute",
+    "value": "ST 23W, floor B1, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4767,7 +4845,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 25W, floor B1, about 1 min",
+    "value": "ST 23W, floor B1, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4780,7 +4858,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 25W, floor B1, about 1 min",
+    "value": "ST 23W, floor B1, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4793,7 +4871,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 25W, floor B1, about 1 min",
+    "value": "ST 23W, floor B1, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4897,7 +4975,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 25W, floor B1, about 1 min",
+    "value": "ST 23W, floor B1, about 1 min",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4923,7 +5001,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 25W, floor B1, under a minute",
+    "value": "ST 23W, floor B1, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -4936,7 +5014,7 @@
    {
     "key": "nearest-washroom",
     "label": "Nearest washroom",
-    "value": "SS 25W, floor B1, under a minute",
+    "value": "ST 23W, floor B1, under a minute",
     "mark": "guess",
     "sources": [
      "plans",
@@ -5157,7 +5235,7 @@
    {
     "key": "classrooms",
     "label": "Classrooms the university lists, on our plans",
-    "value": 245,
+    "value": 251,
     "mark": "signal",
     "sources": [
      "classrooms",
@@ -5168,7 +5246,7 @@
    {
     "key": "classroom-seats",
     "label": "Classroom seats",
-    "value": 15711,
+    "value": 16059,
     "mark": "signal",
     "sources": [
      "classrooms",
@@ -5179,7 +5257,7 @@
    {
     "key": "free-fewest",
     "label": "Fewest listed classrooms free",
-    "value": "78 of 245, Mon 11:30",
+    "value": "84 of 251, Mon 11:30",
     "mark": "signal",
     "sources": [
      "search",
@@ -5191,7 +5269,7 @@
    {
     "key": "free-0800",
     "label": "Listed classrooms free at 8:00",
-    "value": "Mon 211, Tue 205, Wed 214, Thu 205, Fri 224",
+    "value": "Mon 217, Tue 211, Wed 220, Thu 211, Fri 230",
     "mark": "signal",
     "sources": [
      "search",
@@ -5203,7 +5281,7 @@
    {
     "key": "free-1000",
     "label": "Listed classrooms free at 10:00",
-    "value": "Mon 91, Tue 93, Wed 115, Thu 97, Fri 134",
+    "value": "Mon 97, Tue 99, Wed 121, Thu 103, Fri 140",
     "mark": "signal",
     "sources": [
      "search",
@@ -5215,7 +5293,7 @@
    {
     "key": "free-1200",
     "label": "Listed classrooms free at 12:00",
-    "value": "Mon 126, Tue 120, Wed 135, Thu 113, Fri 153",
+    "value": "Mon 132, Tue 126, Wed 141, Thu 119, Fri 159",
     "mark": "signal",
     "sources": [
      "search",
@@ -5227,7 +5305,7 @@
    {
     "key": "free-1400",
     "label": "Listed classrooms free at 14:00",
-    "value": "Mon 100, Tue 98, Wed 116, Thu 83, Fri 148",
+    "value": "Mon 106, Tue 104, Wed 122, Thu 89, Fri 154",
     "mark": "signal",
     "sources": [
      "search",
@@ -5239,7 +5317,7 @@
    {
     "key": "free-1600",
     "label": "Listed classrooms free at 16:00",
-    "value": "Mon 155, Tue 132, Wed 141, Thu 126, Fri 211",
+    "value": "Mon 161, Tue 138, Wed 147, Thu 132, Fri 217",
     "mark": "signal",
     "sources": [
      "search",
@@ -5251,7 +5329,7 @@
    {
     "key": "free-1800",
     "label": "Listed classrooms free at 18:00",
-    "value": "Mon 219, Tue 221, Wed 214, Thu 217, Fri 235",
+    "value": "Mon 225, Tue 227, Wed 220, Thu 223, Fri 241",
     "mark": "signal",
     "sources": [
      "search",
@@ -5263,7 +5341,7 @@
    {
     "key": "free-2000",
     "label": "Listed classrooms free at 20:00",
-    "value": "Mon 230, Tue 218, Wed 226, Thu 221, Fri 245",
+    "value": "Mon 236, Tue 224, Wed 232, Thu 227, Fri 251",
     "mark": "signal",
     "sources": [
      "search",
@@ -5275,7 +5353,7 @@
    {
     "key": "size-1",
     "label": "Rooms and classes of 1 to 20",
-    "value": "34 rooms, 1,407 class hours a week, 41 a room",
+    "value": "35 rooms, 1,407 class hours a week, 40 a room",
     "mark": "signal",
     "sources": [
      "search",
@@ -5287,7 +5365,7 @@
    {
     "key": "size-21",
     "label": "Rooms and classes of 21 to 40",
-    "value": "84 rooms, 1,396 class hours a week, 17 a room",
+    "value": "88 rooms, 1,396 class hours a week, 16 a room",
     "mark": "signal",
     "sources": [
      "search",
@@ -5323,7 +5401,7 @@
    {
     "key": "size-151",
     "label": "Rooms and classes of over 150",
-    "value": "16 rooms, 250 class hours a week, 16 a room",
+    "value": "17 rooms, 250 class hours a week, 15 a room",
     "mark": "signal",
     "sources": [
      "search",
