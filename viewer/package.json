@@ -19,7 +19,7 @@
     "verify": "tsc --noEmit && node --test --test-concurrency=4 \"src/**/*.test.ts\" \"bake/*.test.ts\""
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@astryxdesign/core": "0.7.17",

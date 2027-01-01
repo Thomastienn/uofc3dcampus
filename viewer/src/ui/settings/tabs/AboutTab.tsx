@@ -70,7 +70,7 @@ export const AboutTab = ({ s }: { s: UIState }) => (
         </HStack>
       ))}
       <List density="compact" edge="flush">
-        <ListItem href="https://github.com/Thomastienn/uofc3dcampus" target="_blank" rel="noopener noreferrer" label={<HStack gap={3} vAlign="center"><Code size={20} aria-hidden className="ui-fold-icon" /><Text>The code is public: check it yourself</Text></HStack>}
+        <ListItem href="https://github.com/Thomastienn/uofc3dcampus" target="_blank" rel="noopener noreferrer" label={<HStack gap={3} vAlign="center"><Code size={20} aria-hidden className="ui-fold-icon" /><Text>Open source: check the code yourself</Text></HStack>}
           endContent={<ExternalLink size={16} aria-hidden />} />
       </List>
     </Details>
