@@ -6,10 +6,11 @@ import { SHELL_H } from "../../campus/building.ts";
 import type { BuiltFloor } from "../../campus/scene";
 import { leadsBack, type Door } from "../doors.ts";
 import { inside } from "../../geometry.ts";
+import { terrain } from "../../map/ground/terrain.ts";
 import { navigation } from "../indoor/walking/navigation.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
 import { slabPlan } from "../indoor/surfaces/slabs.ts";
-import { world, type Way } from "./classify.ts";
+import { local, turned, world, type Way } from "./classify.ts";
 import { triangles, without } from "../stairs/wells.ts";
 import { across, atEnd, bars, blind, breadth, extended, gone, hull, inWay, joints, meets, nudge, openings, rise, storeys } from "./passage.ts";
 
@@ -84,6 +85,13 @@ test("where the plans overlap each floor ends at the line, and the strip of a wa
   assert.deepEqual([Math.min(...area.ring.map(([x]) => x)), Math.max(...area.ring.map(([x]) => x))].map((x) => Math.round(x * 100) / 100), [3.52, 5]);
 });
 
+test("a room both plans draw is left to the other building as far as it goes on each side, from both", () => {
+  const room: Way = { ...way, x: 5, trim: [3, 0], aside: [1, 4] }, back = turned({ ...room, trim: [0, 3] });
+  const wide = (w: Way) => { const zs = gone([w]).floor[0].map(([, z]) => z); return [Math.min(...zs), Math.max(...zs)]; };
+  assert.deepEqual(wide(room), [-6, 3], "t runs against z there");
+  assert.deepEqual(wide(back), [-6, 3]);
+});
+
 test("the gap is part of the floor, and a wall with a building behind it is told apart", () => {
   const { f, solid, from } = extended(floor, [way], [5, -4, 5, -3]);
   assert.equal(f.areas!.length, 1);
@@ -150,6 +158,39 @@ test("every link of the main campus is walked through from corridor to corridor,
     const { f } = p.floor(id);
     if (f.shell! < f.walls!.length) assert.ok(Math.abs(area(f) - area(extended(f, [], list).f)) < 1, `${id}: its slab changes`);
   }
+});
+
+test("whoever walks at a link from anywhere in the hall before it goes through or stops: never onto what is left to the other building at another height", { skip: !ready && "no baked data" }, async () => {
+  const { plans } = await import("../../../bake/linkPlans.ts"), p = plans();
+  const doors: Door[] = JSON.parse(readFileSync(new URL("doors.json", DATA), "utf8")), off: string[] = [];
+  for (const d of doors) {
+    const w = d.way;
+    if (!w?.trim?.[0] || Math.abs(w.step) < 0.35 || AWAY.test(d.floor)) continue;
+    const { f, graph } = p.floor(d.floor), ways = joints(doors.filter((o) => o.floor === d.floor)).map((j) => j.way);
+    const { hull } = navigation(extended(f, ways).f, graph, undefined, ways), [left] = gone([{ ...w, slope: undefined }]).floor, [t0, t1] = breadth(w);
+    for (let t = t0 - 6; t <= t1 + 6; t += 0.5) {
+      const [x, z] = world(w, t, -2), at = { x, z };
+      if (!f.areas!.some((a) => a.kind === "corridor" && inside([x, z], a.ring)) || inside([x, z], left)) continue;
+      for (let k = 0; k < 80 && !ways.some((o) => across(o, at)); k++) {
+        Object.assign(at, hull.move(at.x, at.z, 0.07 * w.ux, 0.07 * w.uz));
+        if (!inside([at.x, at.z], left) || local(w, at.x, at.z)[1] < 0.35) continue;
+        off.push(`${d.floor} to ${d.to}: from ${x.toFixed(1)}, ${z.toFixed(1)}`);
+        break;
+      }
+    }
+  }
+  assert.deepEqual(off, []);
+});
+
+test("a room two linked floors draw at different heights, with a door to outside, is on the floor as high as the ground there", { skip: !ready && "no baked data" }, async () => {
+  const { plans } = await import("../../../bake/linkPlans.ts"), p = plans(), land = terrain(JSON.parse(readFileSync(new URL("terrain.json", DATA), "utf8")));
+  const doors: Door[] = JSON.parse(readFileSync(new URL("doors.json", DATA), "utf8")), off: string[] = [];
+  for (const o of doors) for (const to of o.to ? [] : new Set(doors.filter((d) => d.floor === o.floor && d.to).map((d) => d.to!))) {
+    const own = p.floor(o.floor), other = p.floor(to), ground = land.y(o.at.x + 2 * o.out.x, o.at.z + 2 * o.out.z);
+    if (![own, other].every(({ f }) => f.areas?.some((a) => a.kind && inside([o.inner.x, o.inner.z], a.ring)))) continue;
+    if (Math.abs(ground - own.y) > Math.abs(ground - other.y) + 0.35) off.push(`the door of ${o.floor} at ${o.at.x}, ${o.at.z} is ${to}'s`);
+  }
+  assert.deepEqual(off, []);
 });
 
 test("on the main campus no outline stops a walk the graph makes from hall to hall", { skip: !ready && "no baked data" }, async () => {
