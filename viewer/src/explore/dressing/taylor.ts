@@ -8,7 +8,7 @@ import { hollow, type Tall } from "../indoor/tallData.ts";
 import type { Dressing, Edge, P } from "./dressing.ts";
 import { balustrade, flat, glazing } from "./shapes.ts";
 import { PODS, TOP, UNDERSIDES, WHITE, floorOutlines, plate, podsAndFurniture, ubox, un, w } from "./taylorPods.ts";
-import { AMPHITHEATRE, stairsAndAmphitheatre } from "./taylorStairs.ts";
+import { AMPHITHEATRE, deckFurniture, seating, stairsAndAmphitheatre } from "./taylorStairs.ts";
 
 const F01 = "TI/F01", F02 = "TI/F02", FM1 = "TI/FM1";
 /** PLAN: the hole in floor 02 over the atrium (slab outline of data/TI.json, floor 02); the pods stand as peninsulas into it. */
@@ -83,13 +83,14 @@ export const taylor: Dressing = {
   levels: { [F01]: 0, [F02]: 4, [FM1]: 2 },
   edges: EDGES,
   openings: { [F02]: [AMPHITHEATRE] },
+  ground: { [F02]: seating },
   // the exact void replaces the script's middle part; the forum's space (room 160) stays as it is
   spaces: (all) => [hollow(F01, TOP, VOID, [F02]), { ...hollow(F01, TOP, AMPHITHEATRE, [F02]), cut: [LOBBY] }, POD_CUT,
     ...all.filter((t) => t.floor !== F01 || t.rings[0].some(([, z]) => z > -110))
       .map((t) => ({ ...t, cut: t.cut.filter((r) => !inside([r.reduce((a, p) => a + p[0], 0) / r.length, r.reduce((a, p) => a + p[1], 0) / r.length], VOID)) }))],
-  obstacles: (level, furnished = true) => level === 0 ? floorOutlines(furnished) : level === 4 ? [AMPHITHEATRE] : [],
+  obstacles: (level, furnished = true) => level === 0 ? floorOutlines(furnished) : level === 4 ? deckFurniture() : [],
   // the plan's stairs 132Y, its flight on floor 02 and 138Y: their pieces are masked by their own centres; the pods have no doors (PHOTO)
-  replaces: (x, z, level) => inRect(un([x, z]), [0, 13.9, 16.2, 19.2]) || inRect(un([x, z]), [-10, -4.4, 8.4, 10.2]) ||
+  replaces: (x, z, level) => inRect(un([x, z]), [0, 13.9, 16.2, 19.2]) || inRect(un([x, z]), [-14.9, -4.4, 8.4, 10.2]) ||
     level === 4 && PODS.some(({ neck }) => inRect(un([x, z]), neck, 0.5)),
   lamps: (x, z) => inside([x, z], AMPHITHEATRE) || UNDERSIDES.some((q) => inside(un([x, z]), q)),
   draw(s, g, _, __, furnished) {

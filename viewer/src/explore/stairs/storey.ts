@@ -1,4 +1,5 @@
 // The stairs of the floor walked, as its walker meets them: what is stood on, what leads along, and where the next floor takes over.
+import type { Point } from "../../../../schema/floorplan";
 import type { Terrain } from "../motion";
 import { floorGround, STEP, type Ground } from "./ground.ts";
 import { lead } from "./guide.ts";
@@ -39,10 +40,11 @@ function aside(w: Well, foot: boolean, floor: Ground): Well & { aside?: boolean 
   return { ...w, aside: true, line: w.line.map((p, i) => (i === end ? to : p)) };
 }
 
-/** `all`: the building's stairs (wellsOf). `more`: anything else to walk on, such as a ramp in a passage to the next building. */
-export function storey(all: Well[], floor: string, more?: Ground): Storey {
+/** `all`: the building's stairs (wellsOf). `more`: anything else to walk on, such as a ramp in a passage to the next building, or the steps in `open`:
+ * convex outlines where the floor has no slab, besides the stairs' own. */
+export function storey(all: Well[], floor: string, more?: Ground, open: Point[][] = []): Storey {
   const up = all.filter((w) => w.from === floor), down = all.filter((w) => w.to === floor);
-  const base = (w: Well) => (w.to === floor ? -w.rise : 0), own = floorGround(up, down, holesIn(all, floor));
+  const base = (w: Well) => (w.to === floor ? -w.rise : 0), own = floorGround(up, down, [...holesIn(all, floor), ...open]);
   const stairs = [...up.map((w) => aside(w, true, own)), ...down.map((w) => aside(w, false, own))];
   return {
     up, down,

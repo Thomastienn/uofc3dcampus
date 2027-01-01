@@ -57,7 +57,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   if (style.finish !== "plain") yield* readyFinishes(b.id);
   const portal = portals(through, ways.map((w) => name(w.door.to!.split("/")[0])), b.id), shut = shutDoors(links);
   yield;
-  const stairs = storey(wells, f.id), taken = gone(through);
+  const stairs = storey(wells, f.id, dressed?.ground, dressed?.openings), taken = gone(through);
   const over = [...new Set(stairs.up.map((w) => w.to))].flatMap((to) => holesIn(wells, to, f.id));
   const holes = { floor: [...taken.floor, ...holesIn(wells, f.id)], ceiling: [...taken.ceiling, ...over, ...cut?.open ? [cut.open] : []], wallTop: wallTop(stairs.up) };
   yield;
