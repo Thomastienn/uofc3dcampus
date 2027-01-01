@@ -187,6 +187,8 @@ export function stage(app: HTMLElement) {
     get clouds() { return clouds(); },
     /** Run f every frame on levels that move, else before each rendered frame with time held (see motion). */
     animate: (f: (t: number, dt: number) => void) => void motion.push(f),
+    /** The scene draws itself as it moves, so a change shows without asking for a frame (not in a room that shows nothing of the outdoors). */
+    moving: () => moving() && (ground.visible || !ui.get().explore?.indoor),
     /** Map fills, building ground patches and map dressing; hidden with the ground layer. */
     ground,
     /** The group a model kind's meshes go in, so its Settings switch can hide them. */

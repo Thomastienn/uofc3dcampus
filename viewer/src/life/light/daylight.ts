@@ -36,7 +36,7 @@ export function timeOfDay(st: Stage) {
   dome.mesh.name = "sky";
   dome.mesh.onBeforeRender = (_r, _s, cam) => void (dome.u.lift.value = Math.max(cam.position.y - st.y(0, 0), 0));
   scene.add(dome.mesh);
-  st.animate(mirrorSky(renderer, dome.mesh, () => st.graphics().lighting && !st.graphics().ultra, st.redraw));
+  st.animate(mirrorSky(renderer, dome.mesh, () => st.graphics().lighting && !st.graphics().ultra, () => st.moving() || st.redraw())); // asked for each second, every frame it came with was taken for a new picture (frame/steady.ts)
   // the Rockies (scripts/fetch_horizon.py); without the file the dome shows downtown alone. Data, not colour: no sRGB, no mips
   void buildingsIn.then(() => new THREE.TextureLoader().load("/horizon.png", (t) => {
     t.generateMipmaps = false;
