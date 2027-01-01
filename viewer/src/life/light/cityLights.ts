@@ -3,7 +3,7 @@
 // the campus map (lampLight.ts), a texel per 6.5 m. One draw for them all, loaded when it first gets dark. No real lights.
 import * as THREE from "three";
 import { RECT } from "../../../../city/web/src/night.glsl.js";
-import { loadCityGround } from "../../map/ground/city/land.ts";
+import { hills, loadCityGround } from "../../map/ground/city/land.ts";
 import { SAT_FAR_RECT } from "../../map/ground/satellite.ts";
 import { NO_AO } from "../../frame/layers.ts";
 import type { Stage } from "../../stage.ts";
@@ -46,12 +46,12 @@ vec3 farLampAt(vec3 p) {
 const vertexShader = /* glsl */ `
 #include <common>
 #include <logdepthbuf_pars_vertex>
-attribute float lamp; // m the glare reaches
-uniform float high, dark;
+attribute vec2 lamp; // m the glare reaches, and how far the hills lift it
+uniform float high, dark, hills;
 varying vec3 vLight;
 void main() {
-  vec4 at = modelViewMatrix * vec4(position, 1.0);
-  float far = length(at.xyz), px = min(lamp * high * projectionMatrix[1][1] * 0.5 / max(-at.z, 0.1), 0.045 * high); // glare is in the eye: no bigger for a lamp close by
+  vec4 at = modelViewMatrix * vec4(position + vec3(0.0, lamp.y * hills, 0.0), 1.0);
+  float far = length(at.xyz), px = min(lamp.x * high * projectionMatrix[1][1] * 0.5 / max(-at.z, 0.1), 0.045 * high); // glare is in the eye: no bigger for a lamp close by
   at.xyz *= 1.0 - min(0.5, (1.0 + far * 0.01) / far); // toward the eye, out of its own lamp head and the crown it stands in
   gl_Position = projectionMatrix * at;
   #include <logdepthbuf_vertex>
@@ -71,11 +71,11 @@ void main() {
 }`;
 
 export function cityLights(st: Stage, dark: { value: number }) {
-  const u = { dark, high: { value: 1 } }, size = new THREE.Vector2();
+  const u = { dark, hills, high: { value: 1 } }, size = new THREE.Vector2();
   const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader, fragmentShader, transparent: true, depthWrite: false, toneMapped: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); // light added
-  const layer = (at: number[], reach: number) => {
-    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3)).setAttribute("lamp", new THREE.Float32BufferAttribute(new Float32Array(at.length / 3).fill(reach), 1));
+  const layer = (at: number[], reach: number, lift?: number[]) => {
+    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(at, 3)).setAttribute("lamp", new THREE.Float32BufferAttribute(Array.from({ length: at.length / 3 }, (_, i) => [reach, lift?.[i] ?? 0]).flat(), 2));
     const points = new THREE.Points(g, mat);
     points.frustumCulled = false;
     points.layers.set(NO_AO);
@@ -94,14 +94,18 @@ export function cityLights(st: Stage, dark: { value: number }) {
   async function load() {
     const r = await fetch("/images/city_lights.bin");
     if (!r.ok) throw new Error(`city_lights.bin: ${r.status}`);
-    const { y } = await loadCityGround(st.y).catch(() => st); // the hills they stand on, or flat land without
-    const at = new Int16Array(await r.arrayBuffer()), t = new THREE.DataTexture(farPools(at), SIZE, SIZE, THREE.RedFormat), pos: number[] = [];
-    for (let i = 0; i < at.length; i += 2) if (!onCampus(at[i], at[i + 1])) pos.push(at[i], y(at[i], at[i + 1]) + HANG, at[i + 1]);
+    const { y } = await loadCityGround(st.y);
+    const at = new Int16Array(await r.arrayBuffer()), t = new THREE.DataTexture(farPools(at), SIZE, SIZE, THREE.RedFormat), pos: number[] = [], lift: number[] = [];
+    for (let i = 0; i < at.length; i += 2) if (!onCampus(at[i], at[i + 1])) {
+      const flat = st.y(at[i], at[i + 1]);
+      pos.push(at[i], flat + HANG, at[i + 1]);
+      lift.push(y(at[i], at[i + 1]) - flat);
+    }
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.magFilter = THREE.LinearFilter;
     t.generateMipmaps = t.needsUpdate = true;
     pools = t;
-    layer(pos, 1.7);
+    layer(pos, 1.7, lift);
   }
   return {
     /** The lamps' heads on campus: x, y, z each. */

@@ -76,6 +76,9 @@ export function cityGround(dm: Int16Array, campus: Y) {
   return { y, shape };
 }
 
+/** 1 while that land is drawn, else 0: what stands on it is at the flat land's height then (life/light/cityLights.ts). */
+export const hills = { value: 0 };
+
 let loading: Promise<ReturnType<typeof cityGround>> | undefined;
 /** Fetch it, once for all who ask; again after a failure. */
 export const loadCityGround = (campus: Y) =>
