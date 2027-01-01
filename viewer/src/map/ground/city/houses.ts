@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { fragDecl, world } from "../../../life/glsl.ts";
 import { patch, surface } from "../../../life/hooks.ts";
+import { u as grade } from "../../../life/light/grade.ts";
 import { SAT_GLSL, satUniforms } from "../satellite.ts";
 import { blockMeshes, readBlocks } from "./blocks.ts";
 
@@ -25,12 +26,13 @@ function shape() {
 
 const VERTEX = `attribute vec4 cityAt, cityOwn; // x, z, ground, angle; length, width, height at the eaves, rise of the roof
 varying vec3 vCity; // 1 on a roof; m over the ground; the building's own number
+varying vec2 vWall; // m along the wall, and how high the building is
 #include <common>`;
 function material() {
   const m = surface(new THREE.MeshLambertMaterial());
   patch(m, "cityHouses", (s) => {
     world(s);
-    Object.assign(s.uniforms, satUniforms);
+    Object.assign(s.uniforms, satUniforms, { cityDark: grade.cfDark });
     fragDecl(s, SAT_GLSL);
     s.vertexShader = s.vertexShader.replace("#include <common>", VERTEX)
       .replace("#include <beginnormal_vertex>", `float cityTurn = cityAt.w * ${Math.PI / 256};
@@ -41,8 +43,9 @@ function material() {
       .replace("#include <begin_vertex>", `float cityUp = position.y < 0.5 ? -4.0 : citySides.z + step(1.5, position.y) * citySides.w;
       vec2 cityP = cityAt.xy * 0.25 + along * position.x * citySides.x + over * position.z * citySides.y;
       vec3 transformed = vec3(cityP.x, cityAt.z * 0.1 + cityUp, cityP.y);
+      vWall = vec2(normal.x == 0.0 ? position.x * citySides.x : position.z * citySides.y + 500.0, citySides.z);
       vCity = vec3(normal.y, cityUp, fract(sin(dot(cityAt.xy, vec2(12.9898, 78.233))) * 43758.5453));`);
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCity;")
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCity;\nvarying vec2 vWall;\nuniform float cityDark;")
       .replace("vec3 lifeBase = diffuseColor.rgb;", `vec3 lifeBase = vec3(0.5); // no lawn or road, whatever its colour
       if (vCity.x > 0.5) {
         diffuseColor.rgb = cfSatFarOn > 0.5 ? cfSatLit(texture2D(cfSatFar, (vLifeW.xz - cfSatFarBounds.xy) / cfSatFarBounds.zw).rgb) : vec3(0.3);
@@ -50,6 +53,15 @@ function material() {
         float k = vCity.z * 4.0;
         diffuseColor.rgb = k < 1.0 ? vec3(0.5, 0.47, 0.41) : k < 2.0 ? vec3(0.4, 0.36, 0.29) : k < 3.0 ? vec3(0.34, 0.34, 0.34) : vec3(0.3, 0.24, 0.19);
         diffuseColor.rgb *= mix(0.55, 1.0, smoothstep(0.0, 3.5, vCity.y)); // the foot of a wall sees less sky
+      }`)
+      // which windows are lit is made up, as on the painted downtown (life/light/horizon.ts). Seen from afar each stands for a few, so that they stay points
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      if (cityDark > 0.0 && vCity.x < 0.5 && vWall.y > 10.0) {
+        vec2 w = vec2(vWall.x / 3.0, vCity.y / 3.5);
+        float many = exp2(ceil(log2(max(1.0, 1.5 * max(fwidth(w.x), fwidth(w.y))))));
+        vec2 room = floor(w / many), f = abs(fract(w / many) - 0.5);
+        float lit = step(0.66, fract(sin(dot(room + vCity.z * 91.0, vec2(12.9898, 78.233))) * 43758.5453)) * step(max(f.x, f.y), many > 1.5 ? 0.5 : 0.32);
+        totalEmissiveRadiance += cityDark * lit * vec3(1.0, 0.72, 0.42) * 1.8;
       }`);
   });
   return m;
@@ -60,4 +72,4 @@ export const cityHouses = (file: ArrayBuffer, y: (x: number, z: number) => numbe
   blockMeshes(readBlocks(file, 12, y, (v, o) => {
     const [l, w, h] = [4, 6, 8].map((b) => v.getUint16(o + b, true)), rise = v.getUint8(o + 11);
     return { own: [v.getUint8(o + 10), l, w, h, rise], high: (h + rise) / 10, size: Math.max(l, h + rise) / 10 };
-  }), shape(), material(), "city houses");
+  }), { g: shape() }, material(), "city houses");

@@ -199,3 +199,8 @@ night-plaza ?shot&quality=high&off=labels&time=22:00&date=10-15&weather=8#cam=-6
 blue-hour ?shot&quality=high&off=labels&time=19:05&date=10-15&weather=8#cam=0,50,700,12,150 the sky after sunset was grey-brown: deep blue, lamps and windows warm under it
 wet-road-night ?shot&quality=high&off=labels&time=22:00&date=10-15&weather=8,rain#cam=-58,-394.5,12,8,255 a wet road at night was matt black: lamps, headlights and windows lie on it in long streaks, with no dots or bands where it mirrors itself
 wet-plaza ?shot&quality=high&off=labels&time=14:00&date=10-15&weather=12,rain#cam=-60,60,14,8,20 wet slabs mirrored only a sky: trees, walls and the lamp posts show in them, sharp in puddles
+shade-flecks ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-150,0,25,10,120 a tree's shade was one solid blob and concrete walls wore soft clouds: spots of sun in the shade, walls with narrow rain runs
+city-far ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,50,600,22,40 houses and trees ended on a line with a flat photo past it: the city goes on to the horizon and Nose Hill stands over it
+city-downtown ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=300,300,140,16,128 the real Downtown shows once: no painted towers floating over it
+city-fall ?shot&quality=high&off=labels&time=13:00&date=10-05&weather=12#cam=0,50,700,15,300 the far trees turn with the near ones, with no ring where one ends
+city-night ?shot&quality=high&off=labels&time=22:00&date=10-15&weather=8#cam=300,300,140,16,128 Downtown's towers have lit windows

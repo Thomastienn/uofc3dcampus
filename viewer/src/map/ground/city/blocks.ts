@@ -46,8 +46,11 @@ export function atLeast(sizes: ArrayLike<number>, least: number) {
   return lo;
 }
 
+/** What every thing looks like. With `near`: that many of its index draw a finer one for the blocks within so many m, the rest a plain one. */
+export interface Shape { g: THREE.BufferGeometry; near?: number; within?: number }
+
 /** The blocks as meshes: `shape` once per thing, which mat's shader places by cityAt and cityOwn. */
-export function blockMeshes(blocks: Block[], shape: THREE.BufferGeometry, mat: THREE.Material, name: string) {
+export function blockMeshes(blocks: Block[], { g: shape, near = 0, within = 0 }: Shape, mat: THREE.Material, name: string) {
   const eye = new THREE.Vector3();
   return blocks.map(({ at, sizes, box }) => {
     const g = new THREE.InstancedBufferGeometry(), data = new THREE.InstancedInterleavedBuffer(at, 8);
@@ -59,6 +62,8 @@ export function blockMeshes(blocks: Block[], shape: THREE.BufferGeometry, mat: T
     m.layers.set(NO_AO); // past its clip box
     m.onBeforeRender = (_r, _s, camera) => {
       const far = box.distanceToPoint(eye.setFromMatrixPosition(camera.matrixWorld)), { above, below, from, to } = SEEN;
+      if (far < within) g.setDrawRange(0, near);
+      else g.setDrawRange(near, Infinity);
       g.instanceCount = atLeast(sizes, far * THREE.MathUtils.lerp(below, above, THREE.MathUtils.smoothstep(eye.y, from, to)));
     };
     return m;

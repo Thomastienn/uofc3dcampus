@@ -4,10 +4,9 @@ import * as THREE from "three";
 import type { Level } from "../../../quality.ts";
 import { fragDecl, world } from "../../../life/glsl.ts";
 import { patch } from "../../../life/hooks.ts";
+import { painted } from "../../../life/light/horizon.ts";
 import { NO_AO } from "../../../frame/layers.ts";
-import { cityHouses } from "./houses.ts";
 import { loadCityGround } from "./land.ts";
-import { cityTrees } from "./trees.ts";
 import { SAT_GLSL, satUniforms } from "../satellite.ts";
 
 export const SURROUNDINGS_URL = "/models/_surroundings/surroundings.glb";
@@ -55,7 +54,7 @@ const file = async (name: string) => {
 };
 /** The rest of the city: the lie of the land, every building and the trees. */
 async function pastCampus(st: Host) {
-  const [{ y, shape }, houses, trees] = await Promise.all([loadCityGround(st.y), file("city_buildings.bin"), file("city_trees.bin")]);
+  const [{ y, shape }, houses, trees, { cityHouses }, { cityTrees }] = await Promise.all([loadCityGround(st.y), file("city_buildings.bin"), file("city_trees.bin"), import("./houses.ts"), import("./trees.ts")]);
   const land = Object.assign(new THREE.Mesh(shape(), st.hillsMat), { name: "city land", renderOrder: 6 }); // after all that hides it
   land.layers.set(NO_AO);
   return [land, ...cityHouses(houses, y), ...cityTrees(trees, y)];
@@ -66,12 +65,14 @@ export function surroundings(st: Host, loadGlb: (url: string) => Promise<THREE.O
   let enabled = true;
   let loaded: THREE.Object3D | null = null;
   let loading: Promise<void> | null = null;
+  let past = false; // the city past campus is in
 
   function sync() {
     const show = shouldShowSurroundings(st.level(), enabled);
     const group = st.part("surroundings");
     if (group.visible !== show) st.renderer.shadowMap.needsUpdate = true;
     group.visible = show;
+    painted.value = show && past ? 0 : 1;
     if (!show) loaded?.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); // gives back 45 MB of graphics memory; three uploads it again when it next draws
     if (!show || loaded || loading) return void st.redraw();
     loading = loadGlb(SURROUNDINGS_URL)
@@ -90,7 +91,7 @@ export function surroundings(st: Host, loadGlb: (url: string) => Promise<THREE.O
         group.visible = shouldShowSurroundings(st.level(), enabled);
         st.renderer.shadowMap.needsUpdate = true;
         st.redraw();
-        if (wide) pastCampus(st).then((all) => (group.add(...all), st.redraw())).catch((e) => console.warn("the city round campus", e));
+        if (wide) pastCampus(st).then((all) => (group.add(...all), (past = true), sync())).catch((e) => console.warn("the city round campus", e));
       })
       .catch((e) => {
         console.warn("surroundings.glb", e);

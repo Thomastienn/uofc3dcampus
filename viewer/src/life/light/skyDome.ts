@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { CLOUD_GLSL, cloudU } from "../../lighting/clouds";
 import { u as grade } from "./grade";
-import { paintHorizon, STRIP } from "./horizon";
+import { painted, paintHorizon, STRIP } from "./horizon";
 
 /** data/horizon.png's window (scripts/fetch_horizon.py, update both together): bearings b0..b1, elevations e0..e1 degrees. */
 export const ROCKIES = { b0: 195, b1: 305, e0: -0.5, e1: 2 };
@@ -27,6 +27,7 @@ void main() {
 const fragmentShader = /* glsl */ `
 #include <common>
 uniform sampler2D sky, horizon, rockies;
+uniform float painted;
 uniform vec3 tintH, tintTop, glow, sunDir, cfAir;
 uniform float stars, snowLine, lift;
 varying vec3 vDir;
@@ -84,7 +85,7 @@ void main() {
     // a few lit windows at night, ~0.1 x 0.05 degree cells
     vec2 w = floor(be / vec2(0.09, 0.05));
     o += stars * step(0.85, hash13(vec3(w, 3.0))) * hash13(vec3(w, 9.0)) * vec3(0.3, 0.22, 0.1);
-    c = mix(c, o, h.a * smoothstep(120.0, 50.0, lift));
+    c = mix(c, o, h.a * painted * smoothstep(120.0, 50.0, lift));
   }
   c *= mix(pow(cfAir, vec3(2.2)), vec3(1.0), smoothstep(0.0, 5.0, be.y));
   gl_FragColor = vec4(c, 1.0);
@@ -112,6 +113,7 @@ export function skyDome(sky: THREE.Texture) {
     /** How dark it is, 0..1. */
     stars: { value: 0 },
     horizon: { value: horizonTexture() },
+    painted,
     /** The Rockies (data/horizon.png), empty till it loads. */
     rockies: { value: new THREE.Texture() },
     /** The snow strip's altitude (horizon.ts g) where snow starts: high in summer, low in winter. */
