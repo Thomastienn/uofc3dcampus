@@ -20,16 +20,14 @@ const NONE: ReturnType<typeof findCourses> = { hits: [], first: false };
 let meanings: ReturnType<typeof courseMeanings> | undefined;
 /** What the courses are about, made once, by the first search that needs it: 6,000 titles take a moment. */
 const about = (ix: CourseIndex, { phrases, vectors }: Wording) => (vectors ? (meanings ??= courseMeanings(ix, phrases?.subjects ?? {}, vectors)) : undefined);
-/** The courses for q; none until the index is in. alone: no place matches q and it asks for nothing else. pass: q asks for those with a study session today.
- *  loaded: every file they could be found by is in. */
-export function useCourses(q: string, alone: boolean, wording: Wording | null): ReturnType<typeof findCourses> & { pass?: PassToday; loaded: boolean } {
+/** The courses for q; none until the index is in. alone: no place matches q and it asks for nothing else. pass: q asks for those with a study session today. */
+export function useCourses(q: string, alone: boolean, wording: Wording | null): ReturnType<typeof findCourses> & { pass?: PassToday } {
   const [ix, setIx] = useState<CourseIndex | null>(null), [topics, setTopics] = useState<Topics | null>(null);
   useEffect(() => void loadCourses().then(setIx), []);
   const found = useMemo(() => (ix ? findCourses(ix, q, alone, topics, alone && wording ? about(ix, wording) : undefined) : NONE), [ix, q, alone, topics, wording]), pass = usePassToday(ix, q);
   const miss = !!ix && !!wording && alone && !found.hits.length && q.trim().length > 2;
   useEffect(() => { if (miss) void loadTopics().then(setTopics); }, [miss]);
-  const loaded = !!ix && (!miss || !!topics);
-  return pass ? { ...NONE, first: true, pass, loaded } : { ...found, loaded };
+  return pass ? { ...NONE, first: true, pass } : found;
 }
 
 /** Above the courses that do without something, what the list is. together: with another list or over one subject's courses, so its own count is not theirs. */
