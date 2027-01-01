@@ -45,7 +45,7 @@ const Credits = ({ of }: { of: Credit[] }) => (
 const PRIVACY: [LucideIcon, string][] = [
   [Search, "Searches and routes are worked out on your device. We never keep them."],
   [Send, "Reports, notes, room bookings and a shared location go out only when you send them."],
-  [ChartColumn, "Cloudflare counts visits and browsers, without cookies."],
+  [ChartColumn, "Cloudflare counts visits and browsers, without cookies. Weather comes straight from Open-Meteo, which sees your IP address."],
   [WifiOff, "Works offline: download the whole campus in Settings, Map. Live things, like events and weather, need a connection."],
 ];
 
