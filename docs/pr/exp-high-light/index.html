@@ -104,7 +104,7 @@
   <figcaption>Campus from 1300 m, 15 July, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=0,50,1300,35,40</code></figcaption>
 </figure>
 <dl>
-  <dt>Why</dt><dd>The ground is an aerial photo taken on a summer day, so it holds that day&rsquo;s trees and shade. The map then draws its own trees and shade on top. Flight simulators take the shade out of their photos first, which is called de-lighting. Here, a spot of lawn, road or path much darker than it should be gets its plain colour back.</dd>
+  <dt>Why</dt><dd>The ground is an aerial photo taken on a summer day, so it holds that day&rsquo;s trees and shade. The map then draws its own trees and shade on top. Flight simulators take the shade out of their photos first, which is called de-lighting. Here, a spot of lawn, road or path much darker than it should be gets its plain colour back. From afar, paths also keep more of their own concrete under the photo, and dead winter lawns are duller, so the paths stand out.</dd>
   <dt>Tradeoff</dt><dd>A lawn that is dark for another reason, such as a wet hollow, is evened out too. From 900 m up this fades, and past 2200 m the photo is as it was.</dd>
   <dt>Performance</dt><dd>No difference measured on Intel.</dd>
   <dt>Where</dt><dd><code>viewer/src/life/nature/grass.ts</code></dd>
@@ -398,13 +398,13 @@
     <tr><td>Mathematical Sciences 205, facing the windows, Intel</td><td>23 to 24 ms</td><td>20 ms</td></tr>
   </tbody>
 </table>
-<p class="meta">Outdoors on Intel: the median of 40 frames with the camera turning, 1600 by 900, 5 rounds, run twice with main first and then second, and the two averaged, as the page opened second reads about 1 ms slower. What is left of the error is about 0.5 ms, up to 1.5 ms in some views. The Performance lines with a cost of one change compare the commits before and after it the same way. NVIDIA and the rooms are older, with 3 rounds.</p>
+<p class="meta">Outdoors on Intel: the median of 40 frames with the camera turning, 1600 by 900, 5 rounds, run twice with main first and then second, and the two averaged, as the page opened second reads about 1 ms slower. The last change to the colour of paths and lawns came after these runs. What is left of the error is about 0.5 ms, up to 1.5 ms in some views. The Performance lines with a cost of one change compare the commits before and after it the same way. NVIDIA and the rooms are older, with 3 rounds.</p>
 <p>High draws the campus at 1.05 million pixels at most, where <code>main</code> takes 1.2 million, and blends the frames before into the full picture. Games call this <a href="https://gpuopen.com/fidelityfx-superresolution-2/">temporal upscaling</a>. At 0.9 million, measured on its own, it saved 3.5 to 6 ms a frame, but edges showed small steps on a 1920 by 1080 screen while the camera turned. The saving at 1.05 million is only in the totals above.</p>
 <p>The first load took about 21.8 s instead of 20.9 s on the development server. It has not been measured again since the last speed changes.</p>
 
 <h2>Checks, risk and undo</h2>
 <dl>
-  <dt>Checked</dt><dd>Every High picture on this page was drawn and read again after the last change to the look. The other High test views were last read before the newest three changes. Going from night to day and in and out of a map mode was tried for the light round the walls. All 47 Medium and Low test views were read before the city was added, which those levels do not draw. The far land was compared with the campus ground at 150,606 points: where they meet it is at most 0.6 m off. No shader of High reads more than 16 textures, the most Windows, Mac and iPhone browsers allow, and GitHub checks that on every push.</dd>
+  <dt>Checked</dt><dd>All 118 High and 86 Medium and Low test views, and every High picture on this page, were drawn and read after the last change to the look. Going from night to day and in and out of a map mode was tried for the light round the walls. The far land was compared with the campus ground at 150,606 points: where they meet it is at most 0.6 m off. No shader of High reads more than 16 textures, the most Windows, Mac and iPhone browsers allow, and GitHub checks that on every push.</dd>
   <dt>Not checked</dt><dd>Speed on Low and Medium, a real phone, Windows or Mac. A lost graphics context leaves the map broken until a reload, as on <code>main</code>.</dd>
   <dt>Risk</dt><dd>Medium. On a slow turn in a room, a thin strip at the edge of a window could miss the outdoors for a frame or two. It has not been seen.</dd>
   <dt>Undo</dt><dd>Each change is its own commit, so one can be reverted alone.</dd>
