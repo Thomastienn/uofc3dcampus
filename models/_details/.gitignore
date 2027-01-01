@@ -1,0 +1,4 @@
+*.blend1
+*.blend@
+renders/view_only/
+refs/view_only/

@@ -8,15 +8,15 @@ import { hollow, type Tall } from "../indoor/tallData.ts";
 import type { Dressing, Edge, P } from "./dressing.ts";
 import { balustrade, flat, glazing } from "./shapes.ts";
 import { PODS, TOP, UNDERSIDES, WHITE, floorOutlines, plate, podsAndFurniture, ubox, un, w } from "./taylorPods.ts";
-import { AMPHITHEATRE, stairsAndAmphitheatre } from "./taylorStairs.ts";
+import { AMPHITHEATRE, deckFurniture, seating, stairsAndAmphitheatre } from "./taylorStairs.ts";
 
 const F01 = "TI/F01", F02 = "TI/F02", FM1 = "TI/FM1";
 /** PLAN: the hole in floor 02 over the atrium (slab outline of data/TI.json, floor 02); the pods stand as peninsulas into it. */
 export const VOID: P[] = [[-81.92, -127.9], [-83.88, -131.18], [-83.83, -131.21], [-83.93, -131.39], [-86.76, -129.7], [-86.65, -129.52], [-86.58, -129.56], [-84.61, -126.27], [-84.68, -126.23], [-84.57, -126.07], [-83.69, -126.59], [-83.46, -126.2], [-89.01, -122.86], [-89.25, -123.25], [-88.37, -123.77], [-88.48, -123.95], [-88.55, -123.91], [-89.45, -125.42], [-89.38, -125.46], [-89.49, -125.64], [-91.65, -124.33], [-91.54, -124.17], [-91.49, -124.2], [-90.57, -122.68], [-90.64, -122.66], [-90.54, -122.48], [-90.32, -122.6], [-90.09, -122.22], [-92.99, -120.47], [-93.22, -120.86], [-92.34, -121.39], [-92.45, -121.56], [-92.52, -121.52], [-94.09, -124.14], [-94.03, -124.18], [-94.13, -124.35], [-96.55, -122.89], [-96.45, -122.73], [-96.38, -122.75], [-94.8, -120.14], [-94.87, -120.1], [-94.77, -119.93], [-94.29, -120.22], [-94.06, -119.82], [-95.27, -119.1], [-100.0, -126.96], [-97.46, -128.49], [-97.22, -128.09], [-98.1, -127.57], [-98.01, -127.39], [-97.94, -127.43], [-97.03, -125.92], [-97.08, -125.87], [-96.99, -125.71], [-94.39, -127.26], [-94.49, -127.44], [-94.55, -127.4], [-95.46, -128.91], [-95.39, -128.95], [-95.5, -129.13], [-96.16, -128.73], [-96.4, -129.12], [-94.88, -130.03], [-94.99, -130.22], [-86.08, -135.57], [-85.97, -135.39], [-85.93, -135.42], [-79.97, -128.31], [-82.4, -126.85], [-82.63, -127.24], [-81.75, -127.76], [-81.85, -127.94]];
-/** The west lobby, whose ceiling gives way to the amphitheatre's deck and the open stair 138Y. */
-const LOBBY: P[] = ([[-18.7, 8.45], [-4.7, 8.45], [-4.7, 17.1], [-18.7, 17.1]] as P[]).map(([u, n]) => w(u, n));
+/** The west lobby, whose ceiling gives way to the amphitheatre's deck and the open stair 138Y. Inside floor 01's outline: one that crosses it cuts nothing. */
+const LOBBY: P[] = ([[-18.7, 8.6], [-4.7, 8.6], [-4.7, 17.1], [-16.5, 17.1], [-16.5, 16.5], [-18.7, 16.5]] as P[]).map(([u, n]) => w(u, n));
 /** PLAN: the atrium floor on floor 01, rooms 132Z and 138Z together (u, n), simplified. */
-const FLOOR: P[] = [[-19, 16.6], [-16.8, 16.8], [-16.5, 17.9], [-8.8, 17.9], [-8.7, 18.2], [-4.4, 18.2], [-4.4, 19.1], [-5.2, 19.2], [-5.3, 22.8], [-5.1, 23.1], [-4.4, 23.1], [-4.3, 23.4], [-1.2, 23.4], [-1.2, 20.7], [12, 20.4], [12.1, 23.4], [17.2, 23.5], [17.4, 23.2], [17.3, 21.7], [17.9, 21.6], [17.9, 17.1], [20.5, 16.9], [20.4, 15.6], [18, 15.6], [18, 15.4], [19.2, 15.3], [19.2, 11.6], [19.1, 9.9], [18, 9.8], [18, 9.6], [20.4, 9.6], [20.5, 8.5], [18.2, 8.4], [18.2, 7.4], [19.5, 7.3], [19.4, 4.9], [14, 4.8], [13.8, 4.6], [12.8, 4.7], [12.6, 5], [12.6, 7.6], [11.4, 7.6], [11.4, 6.7], [10.1, 6.6], [9.9, 7.6], [9.7, 6.9], [3.3, 6.9], [3.1, 7.6], [3, 6.7], [1.6, 6.7], [1.6, 7.6], [0.4, 7.6], [0.3, 4.6], [-0.8, 4.6], [-0.9, 4.9], [-1.4, 4.9], [-1.4, 3.3], [-3.4, 3.2], [-3.6, 3.5], [-3.5, 6], [-10.7, 5.9], [-10.9, 8.5], [-18.9, 8.5]];
+export const FLOOR: P[] = [[-19, 16.6], [-16.8, 16.8], [-16.5, 17.9], [-8.8, 17.9], [-8.7, 18.2], [-4.4, 18.2], [-4.4, 19.1], [-5.2, 19.2], [-5.3, 22.8], [-5.1, 23.1], [-4.4, 23.1], [-4.3, 23.4], [-1.2, 23.4], [-1.2, 20.7], [12, 20.4], [12.1, 23.4], [17.2, 23.5], [17.4, 23.2], [17.3, 21.7], [17.9, 21.6], [17.9, 17.1], [20.5, 16.9], [20.4, 15.6], [18, 15.6], [18, 15.4], [19.2, 15.3], [19.2, 11.6], [19.1, 9.9], [18, 9.8], [18, 9.6], [20.4, 9.6], [20.5, 8.5], [18.2, 8.4], [18.2, 7.4], [19.5, 7.3], [19.4, 4.9], [14, 4.8], [13.8, 4.6], [12.8, 4.7], [12.6, 5], [12.6, 7.6], [11.4, 7.6], [11.4, 6.7], [10.1, 6.6], [9.9, 7.6], [9.7, 6.9], [3.3, 6.9], [3.1, 7.6], [3, 6.7], [1.6, 6.7], [1.6, 7.6], [0.4, 7.6], [0.3, 4.6], [-0.8, 4.6], [-0.9, 4.9], [-1.4, 4.9], [-1.4, 3.3], [-3.4, 3.2], [-3.6, 3.5], [-3.5, 6], [-10.7, 5.9], [-10.9, 8.5], [-18.9, 8.5]];
 
 const inRect = ([u, n]: P, [u0, u1, n0, n1]: number[], m = 0.15) => u > u0 - m && u < u1 + m && n > n0 - m && n < n1 + m;
 const mid = ([a, b]: P[]): P => un([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
@@ -83,13 +83,14 @@ export const taylor: Dressing = {
   levels: { [F01]: 0, [F02]: 4, [FM1]: 2 },
   edges: EDGES,
   openings: { [F02]: [AMPHITHEATRE] },
+  ground: { [F02]: seating },
   // the exact void replaces the script's middle part; the forum's space (room 160) stays as it is
   spaces: (all) => [hollow(F01, TOP, VOID, [F02]), { ...hollow(F01, TOP, AMPHITHEATRE, [F02]), cut: [LOBBY] }, POD_CUT,
     ...all.filter((t) => t.floor !== F01 || t.rings[0].some(([, z]) => z > -110))
       .map((t) => ({ ...t, cut: t.cut.filter((r) => !inside([r.reduce((a, p) => a + p[0], 0) / r.length, r.reduce((a, p) => a + p[1], 0) / r.length], VOID)) }))],
-  obstacles: (level, furnished = true) => level === 0 ? floorOutlines(furnished) : level === 4 ? [AMPHITHEATRE] : [],
+  obstacles: (level, furnished = true) => level === 0 ? floorOutlines(furnished) : level === 4 ? deckFurniture() : [],
   // the plan's stairs 132Y, its flight on floor 02 and 138Y: their pieces are masked by their own centres; the pods have no doors (PHOTO)
-  replaces: (x, z, level) => inRect(un([x, z]), [0, 13.9, 16.2, 19.2]) || inRect(un([x, z]), [-10, -4.4, 8.4, 10.2]) ||
+  replaces: (x, z, level) => inRect(un([x, z]), [0, 13.9, 16.2, 19.2]) || inRect(un([x, z]), [-14.9, -4.4, 8.4, 10.2]) ||
     level === 4 && PODS.some(({ neck }) => inRect(un([x, z]), neck, 0.5)),
   lamps: (x, z) => inside([x, z], AMPHITHEATRE) || UNDERSIDES.some((q) => inside(un([x, z]), q)),
   draw(s, g, _, __, furnished) {

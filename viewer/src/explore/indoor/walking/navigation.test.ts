@@ -121,3 +121,11 @@ test("a floor with no cached graph can still open at a labelled room", () => {
   assert.equal(land().z, 3);
   assert.deepEqual(door({ x: 0, z: 0 }), []);
 });
+
+test("one walks through the walls inside a building, but not out over an opening in its floor", () => {
+  const { f, graph } = floor(), open: [number, number][] = [[2, 2], [5, 2], [5, 5], [2, 5]];
+  const through = navigation(f, graph).hull.move(0, 3, 3, 0), stopped = navigation(f, graph, [], [], [open]);
+  assert.ok(through.x > 2.9);
+  assert.ok(stopped.hull.move(0, 3, 3, 0).x < 2);
+  assert.ok(!stopped.clear(3, 3), "nor does one land there");
+});

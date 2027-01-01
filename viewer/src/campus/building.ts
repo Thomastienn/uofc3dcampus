@@ -1,5 +1,5 @@
 // Floorplan JSON -> world-space geometry batches. Pure (no DOM), run offline by bake.ts.
-import type { BBox, BuildingFile, Floor, Point, Primitive } from "../../../schema/floorplan";
+import type { BBox, BuildingFile, Floor, FloorCredit, Point, Primitive } from "../../../schema/floorplan";
 import { Batch, CONTEXT, FURNITURE, inside, rings, roles, toWorld, unionBBox, type Xform } from "../geometry.ts";
 import type { Room } from "./floors.ts";
 import { cutaway, type Cutaway } from "./plan/cutaway.ts";
@@ -113,12 +113,14 @@ function holes(floor: Floor, mpp: number) {
   }));
 }
 
-/** Walls of a floor's spaces, page pt, each with the index of its space. An elevator shaft is closed even where its door is drawn open. */
+/** Walls of a floor's spaces, page pt, each with the index of its space. An elevator shaft is closed even where its door is drawn open,
+ * and a stair in the open has none, nor has the space beside it where it opens onto it. */
 export function planWalls(floor: Floor, mpp: number): { space: number; run: Point[]; ring: Point[] }[] {
   const cut = holes(floor, mpp);
   const all = floor.spaces.flatMap((s, space) => s.polygon.length > 2 ? [s.polygon, ...cut[space]].map((ring) => ({ space, ring })) : []);
   return wallRuns(all.map((a) => a.ring), mpp).flatMap((runs, i) => {
     const { space, ring } = all[i];
+    if (floor.spaces[space].open) return [];
     return (floor.spaces[space].kind === "elevator" ? [[...ring, ring[0]]] : runs).map((run) => ({ space, run, ring }));
   });
 }
@@ -195,6 +197,8 @@ export interface BakedFloor {
   areas: BakedArea[];
   /** The plans draw no steps in some stairs up from it: their shape is a guess (interior/planProps/stairs.ts). */
   guessedStairs?: true;
+  /** Sources other than the building's floor plan for what is drawn on it. */
+  credits?: FloorCredit[];
   /** Its elevators (map/places/lifts.ts): [world x, world z, number in the building]. Missing in an older bake. */
   lifts?: [number, number, number][];
 }
@@ -218,7 +222,7 @@ export function bakeBuilding(d: BuildingFile, entry: LayoutEntry, c: Campus) {
       if (s.kind === "washroom") r.push(1);
       return r;
     });
-    const baked: BakedFloor = { id: floor.id, level: floor.level, order: floor.order, y, x, region, raster, plan, shell, cut: null, rooms, areas: floorAreas(floor, x) };
+    const baked: BakedFloor = { id: floor.id, level: floor.level, order: floor.order, y, x, region, raster, plan, shell, cut: null, rooms, areas: floorAreas(floor, x), ...(floor.credits && { credits: floor.credits }) };
     floors.push(baked);
     if (floor === groundFloor && (fp || !raster)) { // a scan's "roads" are plan lines; a pasted plan has real ones around it
       blocks = new Batch(x);

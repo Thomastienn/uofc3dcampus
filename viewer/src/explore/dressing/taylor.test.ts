@@ -5,11 +5,12 @@ import type { Built, BuiltFloor } from "../../campus/scene";
 import { inside } from "../../geometry.ts";
 import { Parts } from "../hall/parts.ts";
 import type { Tall } from "../indoor/tallData.ts";
+import { storey } from "../stairs/storey.ts";
 import { well } from "../stairs/wells.ts";
 import { dress, type P } from "./dressing.ts";
-import { taylor, VOID } from "./taylor.ts";
+import { FLOOR, taylor, VOID } from "./taylor.ts";
 import { PODS, w } from "./taylorPods.ts";
-import { AMPHITHEATRE, MAIN, MAIN_SPACE } from "./taylorStairs.ts";
+import { AMPHITHEATRE, MAIN, MAIN_SPACE, WEST, WEST_SPACE } from "./taylorStairs.ts";
 
 // data/props.json TI/F01: stairs, the lift and the entrances, then doors of rooms on the atrium (world metres).
 const POINTS: P[] = [[-92.25, -132.18], [-100, -117.72], [-82.62, -140.08], [-72.2, -138.69], [-112.31, -115.7],
@@ -42,6 +43,25 @@ test("the main stair is climbed east, the way it is drawn", () => {
   assert.ok(near(line[1], w(3.4, 18.25)) && near(line.at(-2)!, w(13.64, 18.25)), JSON.stringify(line));
 });
 
+test("the west stair leads to the deck of the amphitheatre, and its tiers are climbed from there", () => {
+  const plan = JSON.parse(readFileSync(new URL("../../../../data/TI.json", import.meta.url), "utf8")).floors.find((f: { id: string }) => f.id === "TI/F01");
+  assert.equal(plan.spaces.find((s: { id: string }) => s.id === WEST_SPACE)?.label, "138Y", "bake.ts finds it by this space");
+  const all = [well(WEST, "TI/F01", "TI/F02", 4)], id = "TI/F02", on = storey(all, id, taylor.ground![id], taylor.openings![id]);
+  /** Height above floor 01 after a walk from y along the line between two (u, n) spots; null where the way is shut. */
+  const walk = (y: number, [u0, n0]: P, [u1, n1]: P) => {
+    let h: number | null = y - 4;
+    for (let k = 0; k <= 100 && h != null; k++) h = on.ground(...w(u0 + (u1 - u0) * k / 100, n0 + (n1 - n0) * k / 100), h);
+    return h == null ? null : Math.round((h + 4) * 10) / 10;
+  };
+  assert.equal(walk(1.5, [-7.2, 9.3], [-10.8, 9.3]), 2.9); // up the flight to the deck
+  assert.equal(walk(2.9, [-10.8, 9.3], [-10.8, 14]), 2.9);
+  assert.equal(walk(2.9, [-10.8, 14], [-7, 14.9]), 2.9); // along the deck, which ends at the open stair
+  assert.equal(walk(2.9, [-7, 12], [-7, 9.5]), null);
+  assert.equal(walk(2.9, [-10.8, 14], [-22, 14]), 5.9); // up the ten tiers
+  assert.equal(walk(2.9, [-10.8, 9.3], [-15, 9.3]), 4.1); // and up the aisle beside them
+  assert.equal(on.ground(...w(0, 9.3), 0), 0); // the bridge is a floor as any other
+});
+
 test("obstacles do not overlap each other or the storefront glass", () => {
   const list = taylor.obstacles(0);
   assert.ok(list.length > 3);
@@ -49,7 +69,6 @@ test("obstacles do not overlap each other or the storefront glass", () => {
     assert.ok(!near(a, STOREFRONT, 0.3), `obstacle ${i} touches the glass line`);
     list.slice(i + 1).forEach((b, j) => assert.ok(!overlap(a, b), `obstacles ${i} and ${i + j + 1} overlap`));
   });
-  assert.equal(taylor.obstacles(4).length, 1); // the amphitheatre 238 on floor 02
 });
 
 test("the atrium void replaces the script's middle part and keeps the forum's space", () => {
@@ -61,6 +80,12 @@ test("the atrium void replaces the script's middle part and keeps the forum's sp
   assert.ok(!out.includes(old));
   const kept = out.find((s) => s.rings.length && s.rings[0][0][1] === -110)!;
   assert.deepEqual(kept.cut, [ring(-110)]);
+});
+
+test("the ceiling cut over the west lobby stays inside the floor, or none is cut and it lies on the deck", () => {
+  const lobby = taylor.spaces!([]).find((s) => s.rings[0] === AMPHITHEATRE)!.cut[0], floor = FLOOR.map(([u, n]) => w(u, n));
+  assert.ok(inside(w(-8, 12), lobby));
+  for (const p of lobby) assert.ok(inside(p, floor), `${p}`);
 });
 
 test("floor 02 opens for the stepped seating: its rim ends the outer walls, and the corridor wall beside it stays", () => {

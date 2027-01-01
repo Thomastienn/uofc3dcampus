@@ -11,6 +11,10 @@ import { clearCars, type Stall } from "./paint/lots.ts";
 import { coat } from "./paint/coat.ts";
 import { groundPaint, painted, TONES } from "./paint/paint.ts";
 import { HATCHED } from "./paint/seen.ts";
+import { CENTRE_FURNITURE } from "./details/seen/centre.ts";
+import { NORTH_FURNITURE } from "./details/seen/north.ts";
+import { SOUTH_FURNITURE } from "./details/seen/south.ts";
+import { WEST_FURNITURE } from "./details/seen/west.ts";
 import { roadDetails, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 import { bakeFooting, footing } from "../../explore/footing.ts";
@@ -222,7 +226,7 @@ const middle = (ring: Point[]): Point => [ring.reduce((s, p) => s + p[0], 0) / r
 
 /** The fills in the order they lie on each other, y over the ground, the paint and what stands upright on the ground, trees (mergeTrees: LiDAR, OSM and wood scatter) and their kinds,
  *  parked cars (park), markers (marks) and street furniture (props). split: a path's piece off the asphalt and over it (kerb/paved.ts);
- *  the latter go to `mouths`, drawn only while the kerbs are not. */
+ *  the latter go to `mouths`, drawn only while the kerbs are not. stalls: those of the painted lots. */
 export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split?: (ring: Point[]) => { off: Point[][]; over: Point[][] }) {
   const fills = new Batch(identity), mouths = new Batch(identity);
   const wood: Plant[] = [];
@@ -299,7 +303,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
     if (footing(heights, x, z) <= MAP_KINDS.wood.y) trees.push(r1(x), r1(z), h, treeKinds.length);
   }
   treeKinds.push(SHRUB);
-  const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE, ...SIGNALS], [...segsOf("road"), ...segsOf("path")], project, settle),
+  const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE, ...SIGNALS, ...NORTH_FURNITURE, ...CENTRE_FURNITURE, ...SOUTH_FURNITURE, ...WEST_FURNITURE], [...segsOf("road"), ...segsOf("path")], project, settle),
     ...Object.fromEntries(Object.entries(road.props).map(([k, v]) => [k, settleAll(k, v, settle)])), plug_post: plugs };
   const bins = ["dumpster", "dumpster_grey", "rolloff"].flatMap((k) => placed[k] ?? []);
   for (let i = cars.length - 3; i >= 0; i -= 3) if (bins.some((x, j) => j % 3 === 0 && Math.hypot(x - cars[i], bins[j + 1] - cars[i + 1]) < 3.8)) cars.splice(i, 3); // no car on a waste bin
@@ -307,5 +311,5 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
   const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"), settle);
   return { fills, mouths, paint, upright, heights, trees, treeKinds, cars: clearCars(cars, [...HATCHED, ...(doc.cleared ?? []).map((r) => r.map(project))]), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
-    props: placed, propY };
+    props: placed, propY, stalls: stalls.flat() };
 }

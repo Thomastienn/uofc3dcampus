@@ -215,9 +215,9 @@ def test_doors_only_where_the_plan_draws_no_wall():
     assert "rot" not in guess  # routable, but no door leaf where the plan draws a wall
 
 
-def leaves(spaces):
+def leaves(spaces, **more):
     """(x, z, width cut to 0.1 m) of the door leaves of a one-floor building of (kind, ring) spaces. Widths run OPEN up each jamb."""
-    d = {"floors": [{"id": "B/F01", "order": 1, "spaces": [space(f"B/F01/{i}", k, r) for i, (k, r) in enumerate(spaces)]}]}
+    d = {"floors": [{"id": "B/F01", "order": 1, "spaces": [space(f"B/F01/{i}", k, r) | (more if k == "stair" else {}) for i, (k, r) in enumerate(spaces)]}]}
     g, _ = bg.build("B", d, entry(d))
     return sorted((n["point"][0], n["point"][1], int(n["w"] * 10) / 10) for n in g["nodes"] if n["kind"] == "door" and "rot" in n)
 
@@ -256,6 +256,7 @@ def test_open_stair_has_no_door_a_stairwell_does():
     assert leaves([c, ("stair", box(5, 2, 6.5, 8))]) == []
     well = [[5, 2.1], [6, 2.1], [6, 2], [7, 2], [7, 2.1], [8, 2.1], [8, 8], [5, 8]]
     assert leaves([c, ("stair", well)]) == [(6.5, 2.0, 1.0)]
+    assert leaves([c, ("stair", well)], open=True) == []  # between rails (data/plan_manual.json)
     assert leaves([c, ("stair", box(5, 2, 6.1, 8)), ("room", box(0, 2.1, 4.9, 8)), ("room", box(6.2, 2.1, 9, 8))]) == [(5.55, 2.0, 1.1)]
 
 

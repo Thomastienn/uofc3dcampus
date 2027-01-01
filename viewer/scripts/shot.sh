@@ -30,7 +30,8 @@ for ((n = 0; ; n++)); do
   sleep 1
 done
 unlocked() { "$@" 9>&-; }
-ab=(unlocked agent-browser --session "$SESSION-$angle${HEADED:+-headed}")
+# one session per slot: two runs of one worktree in the same browser overwrite each other's page, and save it under the wrong name
+ab=(unlocked agent-browser --session "$SESSION-$angle-$slot${HEADED:+-headed}")
 [[ ${HEADED:-} == 1 ]] && ab+=(--headed)
 ab+=(--args "--ignore-gpu-blocklist,--use-angle=$angle,--disable-backgrounding-occluded-windows,--disable-renderer-backgrounding")
 trap '"${ab[@]}" close >/dev/null 2>&1 || true' EXIT
@@ -49,6 +50,9 @@ while (($#)); do
   # ready flag (data-ready on <html>, main.ts)
   "${ab[@]}" wait --fn "document.documentElement.dataset.ready" --timeout "${READY_MS:-150000}" >/dev/null ||
     { echo "shot.sh: $1 not ready after ${READY_MS:-150000} ms" >&2; exit 1; }
+  # the flag says nothing of the floor Explore 3D starts on: its Teleport button is busy until that floor shows
+  [[ $1 != *explore* ]] || "${ab[@]}" wait --fn "(() => { const nav = document.querySelector('.explore-nav'); return nav && !nav.querySelector('[aria-busy=true]'); })()" --timeout "${READY_MS:-150000}" >/dev/null ||
+    { echo "shot.sh: no floor in $1 after ${READY_MS:-150000} ms" >&2; exit 1; }
   [[ -n $page ]] || echo "gpu: $("${ab[@]}" eval "(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER); })()")"
   page=$base
   out=$(realpath -m "$2") # the daemon may not share our cwd

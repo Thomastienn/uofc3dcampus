@@ -168,6 +168,10 @@ def other():
         row("University of Calgary, floor plans (ArcGIS)", "https://ucalgary-gs.maps.arcgis.com",
             ["Floor plans: rooms, walls, doors, stairs"], "scripts/parse_floorplans.py",
             note="One PDF per building, downloaded by hand. Each building's data file has its address, checksum and creation date."),
+        *(row(c["source"], c["url"], [f"{fid.replace('/F', ' floor ')}: {c['what']}"], "scripts/parse_floorplans.py", "Free to view, not to redistribute", c["date"], note="Read by eye: data/plan_manual.json.")
+          for fid, f in load("plan_manual.json")["floors"].items() for c in f["credits"]),
+        *(row(c["source"], c["url"], [f"{fid.replace('/F', ' floor ')}: {c['what']}"], "scripts/build_tall_spaces.py", "Free to view, not to redistribute", c["date"], note="Read by eye: data/tall_manual.json.")
+          for fid, rooms in load("tall_manual.json")["rooms"].items() for c in rooms),
         row("University of Calgary Campus Security, UofC Building Hours", hours["source"],
             ["Building hours", "Buildings secured 24 hours"], "scripts/fetch_hours.py", fetched=hours["fetched"]),
         row("University of Calgary Libraries booking system (Springshare LibCal)", load("bookable.json")["source"],
