@@ -2,7 +2,7 @@
 import type { Point } from "../../../../../schema/floorplan";
 
 /** One painted shape: its outline in world metres, its colour, the fill it lies on (osmGround.ts MAP_KINDS). */
-export interface Mark { ring: Point[]; color: Tone; on: "road" | "parking" | "path" }
+export interface Mark { ring: Point[]; color: Tone; on: "road" | "parking" | "path" | "pitch" }
 export type Tone = "white" | "yellow" | "blue" | "red";
 
 const sub = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]];

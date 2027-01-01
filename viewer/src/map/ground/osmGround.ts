@@ -7,12 +7,14 @@ import { bleachers, DROPPED, PAVING, PLACED, POSTS, SURFACES, treads } from "./o
 import { FURNITURE, SIGNALS } from "./furniture.ts";
 import { kerb, nearest, props, segDist, settleAll, settler, type Seg, type Settle } from "./placing.ts";
 import { away, hash, leafOf, mergeTrees, plantRow, scatter, SHRUB, type Plant, type Top } from "./planting.ts";
-import { clearCars, type Stall } from "./paint/lots.ts";
+import { clearCars, rowStalls, type Stall } from "./paint/lots.ts";
 import { coat } from "./paint/coat.ts";
 import { groundPaint, painted, TONES } from "./paint/paint.ts";
+import { ROWS, type Row } from "./paint/rows.ts";
 import { HATCHED } from "./paint/seen.ts";
+import { UNPAINTED, WALKS } from "./paint/strokes.ts";
 import { SEEN_FURNITURE } from "./details/seen.ts";
-import { roadDetails, type Lane } from "./roads.ts";
+import { roadDetails, seenWalk, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 import { bakeFooting, footing } from "../../explore/footing.ts";
 
@@ -162,8 +164,8 @@ export function marks(doc: OsmGround, roads: Seg[], rails: Seg[], settle: Settle
 
 /** Parked cars in a lot: double rows of stalls along its longest edge, some empty, none on a road or path. Flat x, z, heading.
  *  Given plugs (and a lot of PLUG_LOT up), adds a plug_post (flat x, z, turn) every second stall on the head line of each double row.
- *  Given stalls, adds every stall, taken or not (paint/lots.ts). */
-export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[], stalls?: Stall[]): number[] {
+ *  Given stalls, adds every stall, taken or not (paint/lots.ts). Given seen rows (paint/rows.ts), the stalls are theirs. */
+export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[], stalls?: Stall[], seen: Row[] = []): number[] {
   const outer = rings[0];
   let ux = 1, uz = 0, best = 0, area = 0;
   for (let i = 1; i < outer.length; i++) {
@@ -171,8 +173,9 @@ export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[], stal
     area += ax * bz - bx * az;
     if (l > best) (best = l), (ux = (bx - ax) / l), (uz = (bz - az) / l);
   }
-  if (Math.abs(area) / 2 < MIN_LOT) return [];
   if (Math.abs(area) / 2 < PLUG_LOT) plugs = undefined;
+  if (seen.length) return parkSeen(seen, plugs, stalls);
+  if (Math.abs(area) / 2 < MIN_LOT) return [];
   // lot frame: u along the longest edge, v across it
   const lot = rings.map((r) => r.map(([x, z]): Point => [x * ux + z * uz, -x * uz + z * ux]));
   const us = lot[0].map((p) => p[0]), vs = lot[0].map((p) => p[1]);
@@ -204,6 +207,23 @@ export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[], stal
   return out;
 }
 
+/** The rows read off the aerial whose middle stall lies in a car park. */
+const seenRows = (ring: Point[]) => ROWS.filter((r) => { const on = rowStalls(r, 0); return inside(on[on.length >> 2].p, ring); });
+/** park() for a car park whose rows were read off the aerial. */
+function parkSeen(rows: Row[], plugs?: number[], stalls?: Stall[]): number[] {
+  const out: number[] = [], posts: Point[] = [];
+  rows.forEach((row, k) => {
+    for (const { p, u, v, row: j, i, head: q } of rowStalls(row, k)) {
+      const along = (row[6] ?? STALL_D) < 4, [x, z] = along ? u : v; // along: one behind the other at a kerb
+      stalls?.push({ p, u, row: j, i });
+      if (plugs && !along && i % 2 && !posts.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < 2)) posts.push(q), plugs.push(r1(q[0]), r1(q[1]), r2(Math.atan2(-u[1], u[0])));
+      if (hash(i + row[0], j + row[1]) > CAR_FILL) continue;
+      out.push(r1(p[0]), r1(p[1]), r2(Math.atan2(-z, x) + (hash(j + row[1], i + row[0]) < 0.5 ? Math.PI : 0)));
+    }
+  });
+  return out;
+}
+
 /** Colour of a fill: its surface where OSM tags one that looks unlike the kind's own, else the kind's. */
 export const colorOf = ({ kind, tags }: { kind: MapKind; tags?: Tags }) => SURFACES[kind]?.[tags?.surface ?? ""] ?? MAP_KINDS[kind].color;
 /** A building site as it stands (data/worksites_manual.json), rings and lines as [lat, lon]. */
@@ -230,6 +250,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   const lines = doc.lines.map((l) => ({ ...l, pts: l.line.map(project), w: lineWidth(l) }));
   const segs = lines.flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   const cars: number[] = [], plugs: number[] = [], stalls: Stall[][] = [];
+  const seenLots: Row[] = [], guessed: Stall[][] = [];
   for (const a of doc.areas) {
     const rs = a.rings.map((r) => r.map(project));
     const k = MAP_KINDS[a.kind];
@@ -238,7 +259,10 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
     if (paving) fills.fill(rs, k.y + 0.01, rgb(paving));
     if (a.kind === "wood") wood.push(...scatter(rs));
     const [lat, lon] = a.rings[0][0], [la0, la1, lo0, lo1] = PLUG_BOX;
-    if (a.kind === "parking") cars.push(...park(rs, segs, lat > la0 && lat < la1 && lon > lo0 && lon < lo1 ? plugs : undefined, painted([lat, lon]) ? stalls[stalls.push([]) - 1] : undefined));
+    if (a.kind !== "parking") continue;
+    const seen = seenRows(rs[0]), own: Stall[] = [];
+    cars.push(...park(rs, segs, lat > la0 && lat < la1 && lon > lo0 && lon < lo1 ? plugs : undefined, own, seen));
+    if (painted([lat, lon])) stalls.push(own), seen.length ? seenLots.push(...seen) : guessed.push(own);
   }
   // the round joins and ends of all ways first (6 corners), their stretches (4) over them: where the surface changes, both ways end straight
   for (const corners of [6, 4]) for (const { pts, w, kind, highway, crossing, tags } of lines) {
@@ -259,13 +283,16 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
     const c = project(p), l = lines.find((l) => l.kind === "road" && l.pts.some((q) => Math.hypot(q[0] - c[0], q[1] - c[1]) < 0.1));
     if (l) fills.fill([Array.from({ length: 20 }, (_, k): Point => [c[0] + TURN_R * Math.cos(k * Math.PI / 10), c[1] + TURN_R * Math.sin(k * Math.PI / 10)])], MAP_KINDS.road.y, rgb(colorOf(l)));
   }
-  const road = roadDetails({ crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
+  const replaced = (p: Point) => UNPAINTED.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 4) || WALKS.some(([, , a, b]) => Math.hypot((a[0] + b[0]) / 2 - p[0], (a[1] + b[1]) / 2 - p[1]) < 5);
+  const road = roadDetails({ crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })).filter((c) => !replaced(c.at)),
     signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
   const heights = bakeFooting([fills, mouths]); // before the paint, a coat no one stands higher on
-  for (const q of road.paint) fills.fill([q], MAP_KINDS.road.y + 0.01, rgb(TONES.white));
+  const surface = ([x, z]: Point) => { const y = footing(heights, x, z); return (["road", "parking", "pitch"] as const).find((k) => MAP_KINDS[k].y === y) ?? null; };
+  const walks = WALKS.flatMap((w) => seenWalk(w, lanes)).filter((q) => surface(middle(q)) === "road");
+  for (const q of [...road.paint, ...walks]) fills.fill([q], MAP_KINDS.road.y + 0.01, rgb(TONES.white));
   const paint = new Batch(identity); // lies on the ground already, the fills not (fills/shapes.ts lays them there)
   const near = lines.filter((l) => l.line.some(painted));
-  for (const { ring, color, on } of groundPaint({ lanes, stalls, stall: [STALL_W, STALL_D],
+  for (const { ring, color, on } of groundPaint({ lanes, rows: seenLots, surface, stalls: guessed, stall: [STALL_W, STALL_D],
     ways: near.filter((l) => l.kind === "road").map((l) => ({ id: l.osm ?? "", cls: l.highway ?? "", pts: l.pts, h: l.w / 2, one: !!l.oneway, tags: l.tags ?? {} })),
     paths: near.filter((l) => l.kind === "path" && l.tags?.cycle_network && !l.crossing).map((l) => l.pts),
     crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),

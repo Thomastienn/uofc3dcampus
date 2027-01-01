@@ -59,7 +59,7 @@ test("a line over a crest is cut there and stays on the ground; on even ground i
 test("groundPaint puts road, path and lot paint on its own fill", () => {
   const stalls: Stall[] = [];
   park([rect(60, 40)], [], undefined, stalls);
-  const marks = groundPaint({ ways: [{ id: "", cls: "tertiary", pts: [[0, 60], [80, 60]], h: 4.5, one: false, tags: {} }], paths: [[[0, 80], [30, 80]]], crossings: [], lanes: [], stalls: [stalls], spaces: [], stall: [2.7, 5.5] });
+  const marks = groundPaint({ ways: [{ id: "", cls: "tertiary", pts: [[0, 60], [80, 60]], h: 4.5, one: false, tags: {} }], paths: [[[0, 80], [30, 80]]], crossings: [], lanes: [], stalls: [stalls], spaces: [], rows: [], surface: () => null, stall: [2.7, 5.5] });
   const at = (on: string) => marks.filter((m) => m.on === on && m.color === "yellow").flatMap((m) => m.ring).filter(([x, z]) => x >= -1 && x < 90 && z >= 0 && z < 100);
   assert.ok(at("path").every((p) => Math.abs(p[1] - 80) < 0.1) && at("path").length > 0);
   assert.ok(at("parking").every((p) => p[1] <= 40.01) && at("parking").length > 100);
