@@ -4,8 +4,13 @@
 // Directories starting with "_" and model variants without <CODE>/<CODE>.glb are skipped.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
 import type { BuildingModel, ModelManifest } from "../../schema/model";
 import { parseMeta } from "../src/campus/model.ts";
+import { binWriter } from "../src/bin.ts";
+import { DETAILS } from "../src/map/ground/details/kinds.ts";
+import { kindsAt, packUrl, stepsOf, type Pack } from "../src/map/ground/details/shown.ts";
+import { ladder } from "../src/map/ground/instancing/tierBatch.ts";
 import { interiorGlbs } from "./interiorModels.ts";
 
 const MODELS = new URL("../../models/", import.meta.url).pathname;
@@ -55,7 +60,7 @@ for (const [name, f] of interiorGlbs()) {
   cpSync(f, `${DATA}models/_interior/${name}.glb`);
 }
 // families map/ground/dressing.ts instances on the map (models/_tools/PROPS.md): each kind in variants.json at three tiers, and variants.json
-for (const fam of ["_props", "_vehicles", "_trees", "_transit", "_details"]) {
+for (const fam of ["_props", "_vehicles", "_trees", "_transit"]) {
   const list = `${MODELS}${fam}/variants.json`;
   if (!existsSync(list)) continue;
   copy.add(list);
@@ -82,6 +87,18 @@ for (const f of copy) {
   const to = DATA + "models/" + relative(MODELS, f);
   mkdirSync(dirname(to), { recursive: true });
   cpSync(f, to);
+}
+// the small details of the map (models/_details/), a pack per first level and tier (map/ground/details/shown.ts Pack)
+mkdirSync(DATA + "models/_details", { recursive: true });
+for (const from of ["low", "medium", "high"] as const) for (const tier of ["high", "medium", "low"] as const) {
+  const at: Pack["at"] = {}, glbs: Buffer[] = [];
+  for (const kind of kindsAt(from)) {
+    if (DETAILS[kind].from !== from || !(["high", "medium", "low"] as const).some((l) => kindsAt(l).includes(kind) && stepsOf(kind, ladder(l)).includes(tier))) continue;
+    const glb = readFileSync(`${MODELS}_details/${kind}${{ high: "", medium: "_md", low: "_lo" }[tier]}.glb`);
+    at[kind] = [glbs.reduce((n, b) => n + b.length, 0), glb.length];
+    glbs.push(glb);
+  }
+  writeFileSync(DATA + packUrl(from, tier).slice(1), gzipSync(Buffer.concat([binWriter().pack({ at }), ...glbs]), { level: 9 }));
 }
 const manifest: ModelManifest = { formatVersion: 1, models, tiers };
 writeFileSync(DATA + "models.json", JSON.stringify(manifest));

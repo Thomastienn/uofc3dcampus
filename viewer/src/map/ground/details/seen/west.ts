@@ -133,12 +133,7 @@ export const WEST: Spot[] = [
   { kind: "bike_upright", at: [-358, 59.2], dir: 62 },
   { kind: "bike_drop", at: [-357.6, 60], dir: 62 },
   { kind: "bike_upright", at: [-357.2, 60.8], dir: 242 },
-  // Roofs: the Child Development Centre's hoods, the rows of vents on both wings of Yamnuska Hall
-  { kind: "roof_fan", at: [-1017.9, 343.5], dir: 180 },
-  { kind: "roof_fan", at: [-1011.7, 343.5], dir: 180 },
-  { kind: "roof_fan", at: [-1006.9, 343], dir: 180 },
-  { kind: "roof_fan", at: [-977.8, 367.4], dir: 180 },
-  { kind: "roof_gooseneck", at: [-980.7, 373.2], dir: 180 },
+  // Roofs: the rows of vents on both wings of Yamnuska Hall
   { kind: "roof_gooseneck", at: [-551.2, 308], dir: 0 },
   { kind: "roof_vent", at: [-547.4, 305.6], dir: 0 },
   { kind: "roof_vent", at: [-541.6, 305.6], dir: 0 },

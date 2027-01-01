@@ -12,6 +12,7 @@ of `modelkit.py` (Builder, shared trim material, AO bake, Draco export, `mk.budg
 | vehicles (parked cars) | `models/_vehicles/` | `build_vehicles.py` | 2000 / 350 / 40 |
 | trees | `models/_trees/` | `build_trees.py` | 1500 / 400 / 80 |
 | props (street furniture) | `models/_props/` | `build_props.py` | 1500 / 300 / 60 |
+| details (lids, wall lights, bikes) | `models/_details/` | `build_details.py` | 600 / 150 / 40 |
 | transit (C-Train car) | `models/_transit/` | `build_ctrain.py` | 14000 / 3000 / 500 |
 | animals (lawn wildlife) | `models/_animals/` | `build_animals.py` | 800 / 350 / 150 |
 

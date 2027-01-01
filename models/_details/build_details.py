@@ -14,7 +14,34 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "_tools"), os.path.join(HERE, "..", "_props")]
+import modelkit as mk  # noqa: E402
+import numpy as np  # noqa: E402
 import propkit as pk  # noqa: E402
+
+_bake = mk.bake_ao
+
+
+def bake_ao(obj, *args):
+    """The baked shade, the same at all corners that share a vertex, colour and shading: its noise would split them, and the file grows by a third."""
+    me, n = obj.data, len(obj.data.loops)
+
+    def colours():
+        c = np.empty(n * 4, np.float32)
+        me.color_attributes["Col"].data.foreach_get("color", c)
+        return c.reshape(n, 4)
+
+    before = colours()
+    _bake(obj, *args)
+    after, same = colours(), {}
+    for loop in me.loops:
+        key = (loop.vertex_index, *(round(v, 2) for v in me.corner_normals[loop.index].vector), *np.round(before[loop.index], 3))
+        same.setdefault(key, []).append(loop.index)
+    for ix in same.values():
+        after[ix] = after[ix].mean(axis=0)
+    me.color_attributes["Col"].data.foreach_set("color", after.ravel())
+
+
+mk.bake_ao = bake_ao
 
 KINDS, PIVOTS = {}, []
 for f in sorted(glob.glob(os.path.join(HERE, "details_*.py"))):

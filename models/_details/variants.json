@@ -1,0 +1,222 @@
+[
+  {
+    "kind": "table_terrace",
+    "weight": 1
+  },
+  {
+    "kind": "cafe_set",
+    "weight": 1
+  },
+  {
+    "kind": "seat_flag",
+    "weight": 1
+  },
+  {
+    "kind": "lid_square",
+    "weight": 1
+  },
+  {
+    "kind": "valve_cap",
+    "weight": 1
+  },
+  {
+    "kind": "trench_drain",
+    "weight": 1
+  },
+  {
+    "kind": "irrigation_box",
+    "weight": 1
+  },
+  {
+    "kind": "tree_grate",
+    "weight": 1
+  },
+  {
+    "kind": "mat_grille",
+    "weight": 1
+  },
+  {
+    "kind": "wall_light",
+    "weight": 1
+  },
+  {
+    "kind": "camera_dome",
+    "weight": 1
+  },
+  {
+    "kind": "hose_connection",
+    "weight": 1
+  },
+  {
+    "kind": "hose_bib",
+    "weight": 1
+  },
+  {
+    "kind": "wall_vent",
+    "weight": 1
+  },
+  {
+    "kind": "downspout",
+    "weight": 1
+  },
+  {
+    "kind": "meter_box",
+    "weight": 1
+  },
+  {
+    "kind": "gas_meter",
+    "weight": 1
+  },
+  {
+    "kind": "wall_horn",
+    "weight": 1
+  },
+  {
+    "kind": "bike_upright",
+    "weight": 1
+  },
+  {
+    "kind": "bike_drop",
+    "weight": 1
+  },
+  {
+    "kind": "longboard",
+    "weight": 1
+  },
+  {
+    "kind": "picnic_blanket",
+    "weight": 1
+  },
+  {
+    "kind": "hammock",
+    "weight": 1
+  },
+  {
+    "kind": "ball_soccer",
+    "weight": 1
+  },
+  {
+    "kind": "disc",
+    "weight": 1
+  },
+  {
+    "kind": "coffee_cup",
+    "weight": 1
+  },
+  {
+    "kind": "books",
+    "weight": 1
+  },
+  {
+    "kind": "umbrella_table",
+    "weight": 1
+  },
+  {
+    "kind": "aframe_blank",
+    "weight": 1
+  },
+  {
+    "kind": "tank_silver",
+    "weight": 1
+  },
+  {
+    "kind": "chiller",
+    "weight": 1
+  },
+  {
+    "kind": "air_shaft",
+    "weight": 1
+  },
+  {
+    "kind": "roof_vent",
+    "weight": 1
+  },
+  {
+    "kind": "roof_gooseneck",
+    "weight": 1
+  },
+  {
+    "kind": "roof_fan",
+    "weight": 1
+  },
+  {
+    "kind": "roof_hatch",
+    "weight": 1
+  },
+  {
+    "kind": "roof_dish",
+    "weight": 1
+  },
+  {
+    "kind": "roof_pipes",
+    "weight": 1
+  },
+  {
+    "kind": "news_box",
+    "weight": 1
+  },
+  {
+    "kind": "bollard_light",
+    "weight": 1
+  },
+  {
+    "kind": "stone_bed",
+    "weight": 1
+  },
+  {
+    "kind": "play_roof",
+    "weight": 1
+  },
+  {
+    "kind": "play_tower",
+    "weight": 1
+  },
+  {
+    "kind": "log_pile",
+    "weight": 1
+  },
+  {
+    "kind": "traffic_cone",
+    "weight": 1
+  },
+  {
+    "kind": "wheel_stop",
+    "weight": 1
+  },
+  {
+    "kind": "planter_box",
+    "weight": 1
+  },
+  {
+    "kind": "pallet_stack",
+    "weight": 1
+  },
+  {
+    "kind": "gas_cage",
+    "weight": 1
+  },
+  {
+    "kind": "cart_blue",
+    "weight": 1
+  },
+  {
+    "kind": "ladder",
+    "weight": 1
+  },
+  {
+    "kind": "wheelbarrow",
+    "weight": 1
+  },
+  {
+    "kind": "hose_reel",
+    "weight": 1
+  },
+  {
+    "kind": "birdhouse",
+    "weight": 1
+  },
+  {
+    "kind": "gopher_mound",
+    "weight": 1
+  }
+]

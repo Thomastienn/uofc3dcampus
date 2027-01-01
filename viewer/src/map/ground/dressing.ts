@@ -208,7 +208,7 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
   };
   let sharedPropMat: THREE.Material | undefined;
   const propMat = (src: THREE.Material) => (sharedPropMat ??= surface(reflectSky(src.clone())));
-  const details = drawDetails(st, small, { has: (url) => tiers.has(url.replace(".glb", "_lo.glb")), model, paint: propMat, over });
+  const details = drawDetails(st, small, { paint: propMat, over });
   /** Each copy as the kind of models/<name>/ its position picks by weight (variants.json); `one` places a copy of kind v. */
   const family = async <A extends { x: number; z: number; want?: string }>(name: string, kind: ModelKind, at: A[], one: (v: Variant, a: A, geo: THREE.BufferGeometry) => At | At[]) => {
     if (!at.length) return;
