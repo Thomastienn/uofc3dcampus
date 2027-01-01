@@ -52,7 +52,7 @@ export function guess(g: Space, a: Anchors): Spot[] {
     if (!n) continue;
     const u = (k: number) => hash(at[0], at[1], k), to = (s: number, far: number): Point => [at[0] - s * n[1] + far * n[0], at[1] + s * n[0] + far * n[1]];
     if (u(5) < 0.6 && paved(...to(0, 0.9)) && !g.taken(...to(0, 0.9), 0.5)) put("mat_grille", to(0, 0.9), bearing(n));
-    if (main) for (const s of [-2.9, 2.9]) lay("planter_box", to(s, 0.9), 0.45, bearing(n));
+    if (main) for (const s of [-3.1, 3.1]) lay("planter_box", to(s, 1.2), 0.45, bearing(n));
     if (main && u(6) < 0.4) for (const s of [3.8, -3.8, 4.5]) if (lay("aframe_blank", to(s, 2.2), 0.4, bearing(n))) break;
   }
 
@@ -111,7 +111,7 @@ export function guess(g: Space, a: Anchors): Spot[] {
             return true;
           };
           if (flat("lid_square", to(0, r), 0.35)) { flat("valve_cap", to(0.95, r + 0.1), 0.12); if (u(4) < 0.45) flat("valve_cap", to(1.4, r - 0.15), 0.12); }
-        } else if (u(2) < 0.85) for (let k = 0; k < 1 + 2.6 * u(5); k++) lay("irrigation_box", to(0.65 * k, half + 0.45 + 0.3 * u(6 + k)), 0.25, dir, lawn);
+        } else if (u(2) < 0.58) for (let k = 0; k < 1 + 2.6 * u(5); k++) lay("irrigation_box", to(0.65 * k, half + 0.45 + 0.3 * u(6 + k)), 0.25, dir, lawn);
         if (out.length > before) quiet.push(m);
       }
       done += l;
@@ -144,19 +144,19 @@ export function guess(g: Space, a: Anchors): Spot[] {
     const u = (k: number) => hash(i, j, k), p: Point = [i + 15 * u(1), j + 15 * u(2)];
     if (!lawn(...p) || !g.free(...p, 2.5) || g.path(...p) < 3) continue;
     const near = g.door(...p, 90), round = (k: number, far: number): Point => { const t = 6.283 * hash(i + k, j, 6), d = far * (0.4 + 0.6 * hash(i, j + k, 6)); return [p[0] + d * Math.cos(t), p[1] + d * Math.sin(t)]; };
-    if (near < 90 && near > 10 && g.road(...p) > 11 && u(3) < 0.3) {
+    if (near < 90 && near > 10 && g.road(...p) > 11 && u(3) < 0.14) {
       if (!lay("picnic_blanket", p, 1, 360 * u(4), lawn)) continue;
       const [cx, cz] = p, h = (k: number) => (hash(cx, cz, k) - 0.5) * 0.9;
       put(u(5) < 0.5 ? "books" : "coffee_cup", [cx + h(1), cz + h(2)], 360 * u(6), 0.02);
       if (u(7) < 0.35) lay("picnic_blanket", round(1, 5), 1, 360 * u(8), lawn);
       if (u(9) < 0.6) lay(u(10) < 0.5 ? "ball_soccer" : "disc", round(2, 7), 0.15, 360 * u(4), lawn);
-    } else if (near > 40 && u(3) > 0.88 && g.road(...p) > 5) for (let k = 0; k < 2 + 4 * u(5); k++) lay("gopher_mound", round(k, 6), 0.3, 360 * hash(i, j + k, 7), lawn);
+    } else if (near > 40 && u(3) > 0.965 && g.road(...p) > 5) for (let k = 0; k < 2 + 4 * u(5); k++) lay("gopher_mound", round(k, 6), 0.3, 360 * hash(i, j + k, 7), lawn);
   }
 
   // wheel stops only where a stall's head looks at a walk, in lots whose stalls are painted
   for (const { p, u, row } of a.stalls) {
     const v: Point = row % 2 ? [u[1], -u[0]] : [-u[1], u[0]], to = (d: number): Point => [p[0] + d * v[0], p[1] + d * v[1]];
-    if (g.path(...to(4)) < 0.6 && g.path(...to(2)) > 0.3 && !a.stalls.some((o) => Math.hypot(o.p[0] - to(5.5)[0], o.p[1] - to(5.5)[1]) < 2)) put("wheel_stop", to(2), bearing(v));
+    if (g.road(...to(2)) > 0.9 && g.path(...to(4)) < 0.6 && g.path(...to(2)) > 0.3 && !a.stalls.some((o) => Math.hypot(o.p[0] - to(5.5)[0], o.p[1] - to(5.5)[1]) < 2)) put("wheel_stop", to(2), bearing(v));
   }
   return [...out, ...onWalls(g, a.walls, a.fits), ...onRoofs(g, a.walls)];
 }

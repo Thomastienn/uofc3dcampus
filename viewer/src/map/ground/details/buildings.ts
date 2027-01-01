@@ -38,10 +38,10 @@ export function onWalls(g: Space, walls: Wall[], fits: Fits): Spot[] {
     const u = (k: number) => hash(at[0], at[1], k), side = u(1) < 0.5 ? 1 : -1;
     /** The first of the places beside the door where it fits. */
     const beside = (kind: DetailKind, off: number[], up?: number) => off.some((s) => hang(kind, along(at, n, s * side), n, up));
-    beside("wall_light", [1.4, -1.4, 1.9, -1.9, 2.5]) || beside("wall_light", [0], 2.8);
-    if (u(2) < 0.35) beside("camera_dome", [-1.5, 1.7, -2.2, 2.4]);
-    if (u(3) < 0.25) beside("hose_connection", [3, -3, 3.8, -3.8]);
-    if (u(4) < 0.25) beside("wall_horn", [-1.9, 2.1, -2.7]);
+    beside("wall_light", [1.4, -1.4, 1.9, -1.9, 2.5, -2.5, 3.2, -3.2]) || beside("wall_light", [0], 2.8);
+    if (u(2) < 0.35) beside("camera_dome", [-1.5, 1.7, -2.2, 2.4, -3, 3.4]);
+    if (u(3) < 0.25) beside("hose_connection", [3, -3, 3.8, -3.8, 4.8, -4.8]);
+    if (u(4) < 0.25) beside("wall_horn", [-1.9, 2.1, -2.7, 3, -3.6]);
   }
   for (const { a, b, n, tile } of walls) {
     const long = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (k: number) => hash(a[0] + b[0], a[1] + b[1], k);

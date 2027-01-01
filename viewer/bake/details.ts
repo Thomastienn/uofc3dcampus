@@ -19,7 +19,7 @@ import { baseY, glbMeshes, read, ROOT } from "./groundFit.ts";
 
 const SHEET = read("models/_shared/facade_trim.json") as { tiles: Record<string, { v: number[] }>; swatches: Record<string, { uv: number[] }> };
 /** Wall materials without windows, doors or joints that open; a dark tint of them is a shutter or a door. */
-const PLAIN = ["cream_precast", "ribbed_metal", "neutral", "brick_red", "brick_buff", "concrete_board", "stucco", "metal_panel_h", "metal_seam", "concrete", "cream", "brick"];
+const PLAIN = ["cream_precast", "ribbed_metal", "neutral", "brick_red", "brick_buff", "concrete_board", "stucco", "metal_panel_h", "metal_seam", "concrete", "cream", "brick", "white", "metal_light", "grey_mid"];
 const DARK = 0.2; // linear light under which a tint is dark
 const GLASS = /glass|curtain|storefront|ribbon|spandrel/;
 /** The material at a place on the trim sheet. */
@@ -55,7 +55,7 @@ function doorsOf(walls: ReturnType<typeof wallsOf>): Door[] {
   const out: Door[] = [];
   for (const { at, low, main } of [...osm, ...plans]) {
     if (!onCampus(...at)) continue;
-    let best = 2.5, door: Door = { at };
+    let best = 3.5, door: Door = { at };
     for (const { a, b, n } of walls) {
       if (Math.abs((at[0] - a[0]) * n[0] + (at[1] - a[1]) * n[1]) > best) continue;
       const d = segDist(at, [a, b, 0]);
@@ -64,8 +64,8 @@ function doorsOf(walls: ReturnType<typeof wallsOf>): Door[] {
       (best = d), (door = { at: [at[0] - s * n[0], at[1] - s * n[1]], n, main });
     }
     const same = out.find((o) => Math.hypot(o.at[0] - door.at[0], o.at[1] - door.at[1]) < 2);
-    if (same) same.main ||= main;
-    else out.push(low ? door : { at: door.at });
+    if (!same) out.push(low ? door : { at: door.at });
+    else Object.assign(same, low && !same.n && door, { main: same.main || main });
   }
   return out;
 }
