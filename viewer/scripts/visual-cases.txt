@@ -194,3 +194,4 @@ details-roofs ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam
 details-terrace ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-82,-24,45,30,180 the same: red umbrellas stand on the MacEwan Hall terrace
 details-medium ?shot&quality=medium&off=labels&time=13:00&date=07-15&weather=20#cam=-95,90,35,18,20 fewer than on High: chairs and blankets on the lawn, no cups or balls
 details-winter ?shot&quality=high&off=labels&time=13:00&date=01-15&weather=20#cam=-95,90,35,18,20 no blankets, balls or mounds on a January lawn
+stair-EEEL-2-3 ?shot&quality=low&b=EEEL&floor=2&time=13:00&date=07-15&weather=20#cam=56,-337,26,70,0 the second stair of the atrium, up to floor 3, was missing: the floor plan leaves it out, and rooms 224, 222W and 223W stood in the open; three flights with seats on the north, cut so those rooms stay in view

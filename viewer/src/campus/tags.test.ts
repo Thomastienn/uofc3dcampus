@@ -11,7 +11,7 @@ function fakeElement() {
   const classes = new Set<string>();
   let toggles = 0;
   return {
-    style: {} as Record<string, string>,
+    style: { setProperty() {} } as unknown as Record<string, string>,
     dataset: {} as Record<string, string>,
     className: "",
     title: "",
@@ -56,6 +56,21 @@ test("a place in a closed building has a tag at its floor's height; its floor op
     f.tags!.visible = false; // the building open with no floor picked
     tags.zoom();
     assert.equal(outside[0].visible, true);
+  } finally {
+    (globalThis as unknown as { document: unknown }).document = prevDoc;
+  }
+});
+
+test("a stair with no number gets its sign, a washroom with none does not", () => {
+  const prevDoc = globalThis.document;
+  (globalThis as unknown as { document: unknown }).document = { createElement: fakeElement };
+  try {
+    const st = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), controls: { addEventListener() {} }, y: () => 0, redraw() {} } as unknown as Stage;
+    const tags = campusTags(st, { current: null } as unknown as CampusScene, undefined, { hit: () => null });
+    const f = { id: "AB/F02", rooms: [], tags: new THREE.Group(), areas: [{ kind: "washroom", ring: [[8, 8], [12, 8], [12, 12], [8, 12]] }] };
+    const node = (kind: string, x: number) => ({ id: kind, floorId: f.id, kind, point: [x, x] });
+    tags.signs(f as never, { nodes: [node("stair", 1), node("space", 10)], edges: [] } as never);
+    assert.deepEqual(f.tags.children.map((o) => [o.position.x, (o as unknown as { element: { title: string } }).element.title]), [[1, "Stairs"]]);
   } finally {
     (globalThis as unknown as { document: unknown }).document = prevDoc;
   }
