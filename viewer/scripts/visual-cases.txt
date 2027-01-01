@@ -189,3 +189,14 @@ pool-above ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-6
 stair-EEEL-1 ?shot&quality=low&b=EEEL&floor=1&time=13:00&date=07-15&weather=20#cam=36,-339,32,80,0 the stair of the atrium was one switchback in the foot of it: four flights with rows of seats beside them, cut so the washrooms under it stay in view
 stair-EEEL-2 ?shot&quality=low&b=EEEL&floor=2&time=13:00&date=07-15&weather=20#cam=36,-339,32,80,0 the same from the floor it climbs to: it fills its orange space and stays inside the walls
 stair-EEEL-2-3 ?shot&quality=low&b=EEEL&floor=2&time=13:00&date=07-15&weather=20#cam=56,-337,26,70,0 the second stair of the atrium, up to floor 3, was missing: the floor plan leaves it out, and rooms 224, 222W and 223W stood in the open; three flights with seats on the north, cut so those rooms stay in view
+void-MTH-1 ?explore&place=MTH+105&quality=low&time=13:00&date=07-15&weather=20 the commons of Mathison Hall had a flat ceiling; it is open up to the roof, with the round room over it
+void-MTH-2 ?explore&place=MTH+240&quality=low&time=13:00&date=07-15&weather=20 solid floor where the atrium drops to floor 01: a rail round each opening, floor 01 under it and the round room over it
+void-MTH-3 ?explore&place=MTH+323&quality=low&time=13:00&date=07-15&weather=20 floor 03 was one solid slab; from the walkway one looks over a rail across floor 02, with glass rooms on the north
+void-MTH-4 ?explore&place=MTH+405&quality=low&time=13:00&date=07-15&weather=20 the same on floor 04, on both sides of 405
+void-MTH-212 ?explore&place=MTH+212&quality=low&time=13:00&date=07-15&weather=20 the lecture theatre had the ceiling of one storey; it is two high
+void-HNSC-1 ?explore&place=HNSC+102Z&quality=low&time=13:00&date=07-15&weather=20 a flat ceiling where the hall is open past the bridges
+void-HNSC-2 ?explore&place=HNSC+204Z&quality=low&time=13:00&date=07-15&weather=20 floor beside the bridge, where the plan has none; a rail along it
+void-HNSC-3 ?explore&place=HNSC+304Z&quality=low&time=13:00&date=07-15&weather=20 the same round the crossing bridges of floor 03
+void-HNSC-4 ?explore&place=HNSC+403Z&quality=low&time=13:00&date=07-15&weather=20 the same on both sides of the bridge of floor 04
+void-ENG-B1 ?explore&place=ENG+38Z&quality=low&time=13:00&date=07-15&weather=20 the basement hall had a flat ceiling under the strip along the east stairs; it is open past floor 01
+void-ENG-1 ?explore&place=ENG+138Z&quality=low&time=13:00&date=07-15&weather=20 a strip of floor beside corridor 138Z where one looks down to the basement; a rail along it, on the right 20 m ahead

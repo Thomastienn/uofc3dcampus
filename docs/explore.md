@@ -102,13 +102,14 @@ The outside models do not follow the plans to the metre, so `indoor/carve.ts` le
 
 ## Tall spaces
 
-Atriums, lecture theatres and gyms rise past a storey. Where the plans show one, the floor has no 3.2 m ceiling there and you see up to its top. From a floor beside it you see the floors above and below through the void, and the void edge is a glass rail or a wall instead of facade glass. The Engineering floors are skipped: the hall is hand-built.
+Atriums, lecture theatres and gyms rise past a storey. Where the plans show one, the floor has no 3.2 m ceiling there and you see up to its top. From a floor beside it you see the floors above and below through the void, and the void edge is a glass rail or a wall instead of facade glass. The Engineering floors show only the strip along the east stairs: the hall is hand-built.
 
 What comes from where (`scripts/build_tall_spaces.py`, `data/interiors/tall/<building>.json`):
 
 - **Plan**: the outline of a space is where a floor outline has a hole or stops short. The floors drawn beside it are the real plan floors (slabs, walls, ceilings) at their own heights.
 - **Model**: where no slab above it closes a space, the exterior model's roof says how high it runs. A roof says little about the plan under it. So a space must also be 40 m2 and 4 m wide, mostly inside a few plan spaces, and not a block of small rooms. This drops shafts, corridors and one-floor drawings of two-storey blocks (CSB, DC, KNB). It may still keep some single-floor drawings of a tall block.
 - **Guessed**: `top` is the nominal 4 m storeys, so under a 7 m roof the cap sits about 1 m too high. An edge is a rail where a corridor or stair, or an outline flush with the slab edge (3 cm), lies beside it, else a wall. The plan has no mark for an open edge: room outlines lie 9 to 20 cm inside the slab outline on both walls and galleries, so an open gallery can come out as a wall. The halls below correct this by hand. The rail height, the slab thickness (0.8 m), all colours, and walls up to `top` where no floor adjoins. Above a rail the void edge is a wall from the gallery's ceiling (3.2 m) up, so the sky does not show over the gallery. Spaces on one floor are cut apart where they overlap, so a ceiling hole has no overlapping rings.
+- **By hand** (`voids` in `data/plan_manual.json`, read by `scripts/drawn_voids.py`): openings that no floor outline has. Mathison Hall and Hunter Student Commons are scans, and floor 01 of Engineering runs on over the strip along its east stairs. Each has its outline, which of its edges have a rail, and why. The app cuts these floors itself, and nobody walks out over the opening. They run up to one storey over the top floor, which is a guess.
 
 Left out: the lights and furniture on the other floors, doors and signs there, and anything above `top`.
 

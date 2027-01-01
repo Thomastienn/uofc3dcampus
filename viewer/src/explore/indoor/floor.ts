@@ -13,7 +13,7 @@ import { isolate } from "./isolate";
 import { decorate } from "./surfaces/decor";
 import { without } from "./surfaces/faces";
 import { tallScene } from "./tallScene";
-import type { Tall } from "./tallData";
+import { unrailed, voids, type Tall } from "./tallData";
 import { navigation } from "./walking/navigation";
 import { mouths } from "./walking/strays";
 import { whereabouts } from "./where";
@@ -28,7 +28,7 @@ import { readyFinishes } from "./surfaces/textures/finishes";
 import { CEILING } from "./surfaces/slabs";
 import { shafts } from "../stairs/shaft";
 import { storey } from "../stairs/storey";
-import { holesIn, inBox, lid, wallTop, within, type Well } from "../stairs/wells";
+import { corners, holesIn, inBox, lid, wallTop, within, without as cutOut, type Well } from "../stairs/wells";
 
 /** `start`: where the walker lands, set by travel.ts on the way in. */
 export type Opened = ReturnType<typeof openFloor> extends Steps<infer O> ? O : never;
@@ -45,11 +45,15 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const areas = f.areas?.map((a) => (a.label === "122" || a.label === "135" ? { kind: "corridor" as const, ring: a.ring } : a));
   if (reachesIn(f.id)) party = setBack(f.id, party);
   const ways = joints(doors), through = ways.map((w) => w.way), widened = (o: BuiltFloor) => extended(o, through, party);
-  const own: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, areas, ...reshape(f.walls!, shellStart(f)) } : dressed?.shown ?? (reachesIn(f.id) && f.walls ? setBackFloor(f, shellStart(f)) : f), wide = widened(own), shown = wide.f;
+  const drawn: BuiltFloor = cut && f.id === HALL_FLOOR ? { ...f, areas, ...reshape(f.walls!, shellStart(f)) } : dressed?.shown ?? (reachesIn(f.id) && f.walls ? setBackFloor(f, shellStart(f)) : f);
+  // openings the plan's outline lacks: no floor, no ceiling, no railings drawn as walls, and no way in but the flights
+  const missing = voids(spaces, f.id), railless = (o: BuiltFloor): BuiltFloor => (missing.length && o.walls ? { ...o, ...unrailed(o.walls, shellStart(o), spaces, f.id) } : o);
+  const flights = wells.filter((w) => w.from === f.id || w.to === f.id).flatMap((w) => w.slopes.map((p) => corners(p, 0.5)));
+  const own = railless(drawn), wide = widened(own), shown = wide.f;
   yield;
-  const nav = navigation(shown, graph, cut ? obstacles(level, furnished) : reachesIn(f.id) ? inCorridor : dressed?.obstacles(furnished), through);
+  const nav = navigation(shown, graph, cut ? obstacles(level, furnished) : reachesIn(f.id) ? inCorridor : dressed?.obstacles(furnished), through, cutOut(missing, flights));
   yield;
-  const base = f.id === HALL_FLOOR ? dressed?.shown ?? f : own, spread = own === base ? wide : widened(base), plan = spread.f, walls = plan.walls ?? new Float32Array(), shell = shellStart(plan);
+  const base = f.id === HALL_FLOOR ? railless(dressed?.shown ?? f) : own, spread = own === base ? wide : widened(base), plan = spread.f, walls = plan.walls ?? new Float32Array(), shell = shellStart(plan);
   const past = shell === walls.length ? party : [], box = outerWalls(shown); // of a scan
   const thresholds = doors.filter((d) => !open(d)).map((d) => (d.to && wallSide(nav, d, walls, shell)) || indoorSide(nav, d));
   const links = thresholds.filter((t) => t.door.to).map((t) => linkAt(t, name(t.door.to!.split("/")[0]), walls, shell, nav.world));
@@ -59,7 +63,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   yield;
   const stairs = storey(wells, f.id), taken = gone(through);
   const over = [...new Set(stairs.up.map((w) => w.to))].flatMap((to) => holesIn(wells, to, f.id));
-  const holes = { floor: [...taken.floor, ...holesIn(wells, f.id)], ceiling: [...taken.ceiling, ...over, ...cut?.open ? [cut.open] : []], wallTop: wallTop(stairs.up) };
+  const holes = { floor: [...taken.floor, ...holesIn(wells, f.id), ...missing], ceiling: [...taken.ceiling, ...over, ...missing, ...cut?.open ? [cut.open] : []], wallTop: wallTop(stairs.up) };
   yield;
   const plain = cut ? wells.filter((w) => w.prop.x !== STAIR.x || w.prop.z !== STAIR.z) : wells; // the hall draws what is round its own stair
   const well = shafts(plain, f.id, plain.length < wells.length ? storey(plain, f.id) : stairs, f.walls ?? new Float32Array(), CEILING, (id) => b.floors.find((o) => o.id === id)?.level ?? "");

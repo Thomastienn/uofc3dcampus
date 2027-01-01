@@ -1,15 +1,17 @@
 // Spaces open over several storeys, from scripts/build_tall_spaces.py (data/interiors/tall/<building>.json).
 import type { Point } from "../../../../schema/floorplan";
 import type { Built, BuiltFloor } from "../../campus/scene";
+import { inside, triangulate } from "../../geometry.ts";
 import { nearby } from "./nearby.ts";
 
-/** Piece kinds. CLEAR is never in the data: a dressing draws that piece itself (explore/dressing). */
+/** Piece kinds. CLEAR: nothing to draw, as the hall goes on there (Tall.hall) or a dressing draws that piece itself (explore/dressing). */
 export const RAIL = 1, NONE = 2, CLEAR = 3;
 /** [ax, az, bx, bz, kind, ring]: a piece of the space's outline on an upper floor: a wall (0), an open edge (1) or no slab beside it (2). */
 export type Piece = [number, number, number, number, number, number];
 /** `floor` is the slab it stands on, `top` the metres above the building's ground floor, `rings` its outline then holes,
- * `cut` the same inside the slab outline: the hole for the ceiling. Without rings it is only that hole, and a dressing draws the rest. */
-export interface Tall { floor: string; top: number; rings: Point[][]; cut: Point[][]; edges: Record<string, Piece[]> }
+ * `cut` the same inside the slab outline: the hole for the ceiling. Without rings it is only that hole, and a dressing draws the rest.
+ * Of an opening drawn by hand (data/plan_manual.json): `through`, the floors whose outline lacks it, and `hall`, the same number for all pieces of one open hall. */
+export interface Tall { floor: string; top: number; rings: Point[][]; cut: Point[][]; edges: Record<string, Piece[]>; through?: string[]; hall?: number }
 
 export async function tallSpaces(code: string): Promise<Tall[]> {
   try {
@@ -36,6 +38,25 @@ export function around(b: Built, w: BuiltFloor, all: Tall[]) {
     stand: all.filter((s) => s.floor === w.id),
     beside: all.filter((s) => level.get(s.floor)! < w.y && w.y < s.top),
   };
+}
+
+/** Where floor `id` has no slab though its outline does not say so, as triangles: no floor or ceiling to draw there, and no way in. */
+export const voids = (all: Tall[], id: string): Point[][] => all.filter((s) => s.through?.includes(id)).flatMap((s) => triangulate(s.rings));
+
+const RAILING = 0.7; // m: a scan draws a railing as two lines and the counter along it as a third, this far from the edge at most
+/** `walls` less those the plan of floor `id` draws along the open edges of its voids and in them: a scan's railings. Keeps the outer walls (from `shell` on). */
+export function unrailed(walls: Float32Array, shell: number, all: Tall[], id: string) {
+  const own = all.filter((s) => s.through?.includes(id));
+  if (!own.length) return { walls, shell };
+  const rails = own.flatMap((s) => s.edges[id].filter((p) => p[4] === RAIL)), keep: number[] = [];
+  const by = (x: number, z: number) => rails.some(([ax, az, bx, bz]) => {
+    const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(ax + t * dx - x, az + t * dz - z) < RAILING;
+  });
+  const rail = (i: number) => by(walls[i], walls[i + 1]) && by(walls[i + 2], walls[i + 3]) && by((walls[i] + walls[i + 2]) / 2, (walls[i + 1] + walls[i + 3]) / 2);
+  const over = (x: number, z: number) => own.some((s) => s.rings.filter((r) => inside([x, z], r)).length % 2);
+  for (let i = 0; i < shell; i += 4) if (!rail(i) && !over((walls[i] + walls[i + 2]) / 2, (walls[i + 1] + walls[i + 3]) / 2)) keep.push(...walls.subarray(i, i + 4));
+  return { walls: Float32Array.from([...keep, ...walls.subarray(shell)]), shell: keep.length };
 }
 
 /** Whether shell wall `i` of `walls` runs along one of the pieces (most of its length within 30 cm and parallel). */
