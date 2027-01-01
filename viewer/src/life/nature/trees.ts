@@ -43,7 +43,7 @@ vec3 lifePhoto(vec2 p) {
   if (cfSatCoreOn < 0.5 || uv != clamp(uv, 0.0, 1.0)) return vec3(1.0);
   vec3 c = textureLod(cfSatCore, uv, 4.0).rgb; // ~6 m across, a crown
   float l = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)) / 0.105, 0.35, 1.4), green = smoothstep(0.15, 0.4, 1.0 - c.b / max(c.g, 1e-3));
-  return mix(vec3(1.0), pow(l, 0.55) * vec3(clamp(c.r / max(c.g, 1e-3) / 0.74, 0.7, 1.3), 1.0, clamp(c.b / max(c.g, 1e-3) / 0.43, 0.75, 1.1)), green);
+  return mix(vec3(1.0), pow(l, 0.55) * vec3(clamp(c.r / max(c.g, 1e-3) / 0.74, 0.7, 1.05), 1.0, clamp(c.b / max(c.g, 1e-3) / 0.43, 0.75, 1.1)), green);
 }`;
 export const photoU = { cfSatCore: satUniforms.cfSatCore, cfSatCoreOn: satUniforms.cfSatCoreOn, cfSatCoreBounds: satUniforms.cfSatCoreBounds };
 const PREFIX = "/models/_trees/";
@@ -142,7 +142,7 @@ export function trees(st: Stage) {
           diffuseColor.rgb = lifeTrueLeaf(diffuseColor.rgb, vTreeNeedle);
         #endif
         float g = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-        diffuseColor.rgb = mix(vec3(g), diffuseColor.rgb, vTreeNeedle > 0.5 ? 0.65 : 0.78) * (vTreeNeedle > 0.5 ? 0.75 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.12, 1.05, 0.9), vTreeSeed);
+        diffuseColor.rgb = mix(vec3(g), diffuseColor.rgb, vTreeNeedle > 0.5 ? 0.65 : 0.78) * (vTreeNeedle > 0.5 ? 0.75 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.04, 1.04, 0.9), vTreeSeed);
         #ifdef TREE_GROWN
           if (lifeBase.g >= lifeBase.r) diffuseColor.rgb *= vTreeNeedle > 0.5 ? vPhoto.ggg : vPhoto; // needles do not dry out with the lawn: the photo's lightness only
         #endif
@@ -190,7 +190,7 @@ export function trees(st: Stage) {
         float up = inverseTransformDirection(normal, viewMatrix).y;
         diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, needle * lifeSnowy * smoothstep(0.15, 0.5, up) * smoothstep(0.35, 0.6, n));
       }
-      if (lifeLit > 0.5 && lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb *= vTreeNeedle > 0.5 ? vec3(1.2) : mix(vec3(1.3, 1.3, 1.15), vec3(1.0), lifeGold); // the light green leaves let through (life/light/grade.ts)
+      if (lifeLit > 0.5 && lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb *= vTreeNeedle > 0.5 ? vec3(1.2) : mix(vec3(1.15, 1.2, 0.9), vec3(1.0), lifeGold); // the light green leaves let through (life/light/grade.ts)
       if (off) diffuseColor.rgb = vec3(0.13, 0.105, 0.085), leafShade = mix(0.7, 1.1, vSpray.w);
       #ifdef TREE_GROWN
         // twigs from afar are a haze, as the grown trees' are (map/ground/grown/), not blots

@@ -42,7 +42,7 @@ ${film.glsl}
  *  and the eye sees hardly any green. In and out: linear sRGB. */
 vec3 cfLook(vec3 c) {
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722)), leaf = smoothstep(0.02, 0.3, (c.g - max(c.r, c.b)) / max(c.g, 1e-3));
-  c = mix(vec3(l), c, mix(1.0, mix(0.9 - 0.18 * smoothstep(0.12, 0.4, l), 0.35, cfDark), leaf)) * mix(vec3(1.0), mix(vec3(1.85, 1.8, 1.6), vec3(0.75, 0.85, 1.05), cfDark), leaf * (1.0 - smoothstep(0.05, 0.3, l)));
+  c = mix(vec3(l), c, mix(1.0, mix(0.9, 0.35, cfDark), leaf)) * mix(vec3(1.0), mix(vec3(1.85, 1.8, 1.6), vec3(0.75, 0.85, 1.05), cfDark), leaf * (1.0 - smoothstep(0.05, 0.3, l)));
   c *= mix(vec3(1.0), vec3(0.72, 0.95, 1.4), cfDark * (1.0 - smoothstep(0.0, 0.03, c.r - c.b))); // what no lamp lights is blue
   return max(c, 0.0);
 }

@@ -67,13 +67,14 @@ export const overTrim = ([r, g, b]: RGB): RGB => [r * CREAM[0], g * CREAM[1], b 
 export const TREE_GLSL = `
 float lifeIsLeaf(vec3 c) { return max(step(c.r * ${LEAF}, c.g), step(c.g * ${LEAF}, c.b)); }
 float lifeIsFruit(vec3 c) { return (1.0 - lifeIsLeaf(c)) * step(c.g * ${FRUIT.toFixed(1)}, c.r); }`;
-/** A green leaf as bright as leaves are. The models' tints run from 0.07 to 0.27, but nearly every kind measured reflects 0.06 to 0.13 of the light, a blue
- *  spruce 0.10 with less blue than green (USGS spectral library splib05a): each is drawn most of the way there. */
+/** A green leaf as bright as leaves in a crown are. The models' tints run from 0.07 to 0.27, but nearly every kind measured reflects 0.06 to 0.13 of the
+ *  light, a blue spruce 0.10 with less blue than green (USGS spectral library splib05a), and in a crown they shade one another: each is drawn most
+ *  of the way to the lower half of that, and none yellower than a healthy leaf. */
 export const LEAF_GLSL = `
 vec3 lifeTrueLeaf(vec3 c, float needle) {
   if (c.r >= c.g) return c; // purple leaves, fruit
-  c *= pow(mix(0.115, 0.08, needle) / dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.6);
-  return vec3(c.rg, min(c.b, 0.9 * c.g));
+  c *= pow(mix(0.085, 0.07, needle) / dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.8);
+  return vec3(min(c.r, 0.72 * c.g), c.g, min(c.b, 0.9 * c.g));
 }`;
 
 const smooth = (a: number, b: number, x: number) => {

@@ -92,9 +92,9 @@ export function leafMaterial(sheet: THREE.Texture) {
       if (leaf.r > leaf.g && fruit < 0.5) leaf = leaf * vec3(1.2, 1.35, 1.4) + 0.008;
       leaf = lifeTrueLeaf(leaf, needle);
       float g = dot(leaf, vec3(0.2126, 0.7152, 0.0722));
-      leaf = mix(vec3(g), leaf, needle > 0.5 ? 0.65 : 0.6) * (needle > 0.5 ? 0.98 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.12, 1.05, 0.9), vTreeSeed);
+      leaf = mix(vec3(g), leaf, needle > 0.5 ? 0.65 : 0.6) * (needle > 0.5 ? 0.98 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.04, 1.04, 0.9), vTreeSeed);
       if (vTint.g >= vTint.r) leaf *= needle > 0.5 ? vPhoto.ggg : vPhoto;
-      leaf *= mix(vec3(0.92, 0.97, 1.0), vec3(1.12, 1.04, 0.8), own); // no two leaves the same green
+      leaf *= mix(vec3(0.92, 0.97, 1.0), vec3(1.06, 1.03, 0.8), own); // no two leaves the same green
       float n = lifeN(vLifeW.xz * 0.12 + vLifeW.y * 0.05).r;
       if (lifeTreeOn > 0.0) {
         float late = fract(vTreeSeed * 13.7), drop = clamp(lifeDrop * 1.4 - 0.4 * late, 0.0, 1.0), lum = dot(leaf, vec3(0.3, 0.59, 0.11));
@@ -118,8 +118,8 @@ export function leafMaterial(sheet: THREE.Texture) {
       vec2 ux = dFdx(vLeafAt.xy), uy = dFdy(vLeafAt.xy);
       vec3 across = (ay * ux.y - ax * uy.y) * sign(ux.x * uy.y - uy.x * ux.y); // the way the picture's width runs over the card
       normal = normalize(normal + 1.1 * spot.x * normalize(across + 1e-9));
-      leaf *= mix(0.45, 1.55, tone) * deep * mix(0.8 + 0.5 * vLeafAt.w, 1.05, 0.7 * grownFar); // a spray in and one out of the light, one crown from afar
-      leafThrough = (needle > 0.5 ? 0.6 : 2.0) * (0.42 + 1.1 * tone) * (1.0 - fruit);
+      leaf *= mix(0.45, 1.3, tone) * deep * mix(0.8 + 0.5 * vLeafAt.w, 1.05, 0.7 * grownFar); // a spray in and one out of the light, one crown from afar
+      leafThrough = (needle > 0.5 ? 0.6 : 1.8) * (0.42 + 0.9 * tone) * (1.0 - fruit);
       if (twig) leaf = vec3(0.17, 0.135, 0.105) * mix(0.7, 1.1, vLeafAt.z), leafThrough = 0.0, normal = normalize(vNormal);
       if (lifeSnowy > 0.0) {
         float top = inverseTransformDirection(facing, viewMatrix).y; // over 0: the eye sees this spray from above
