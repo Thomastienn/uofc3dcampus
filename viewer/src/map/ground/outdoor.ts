@@ -66,7 +66,7 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "picnic_grey", at: [51.0808958, -114.1285371], dir: 180 },
   { kind: "bench_slab", at: [51.0808877, -114.1284984], dir: 180 },
   { kind: "waste_basket", at: [51.0809003, -114.1286043], dir: 90 },
-  { kind: "bench_grey", at: [51.0806503, -114.1284769], dir: 180 },
+  { kind: "bench_grey", at: [51.0806446, -114.1284777], dir: 180 },
   // Science B court: loungers, tables and a bin (Street View Jul 2026), and the electrical cabinets behind the trees
   { kind: "lounger", at: [51.0791484, -114.1294031], dir: 165 },
   { kind: "lounger", at: [51.0791457, -114.1293730], dir: 165 },
