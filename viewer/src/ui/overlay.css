@@ -127,7 +127,7 @@
 .ui-status {
   align-self: start;
 }
-/* paints nothing. From the home screen, iOS 26 on blurs the page's top, over Explore's buttons, unless something fixed, as wide as the
+/* paints nothing. From the home screen, iOS 26 on blurs the page's top, over the search or Explore's buttons, unless something fixed, as wide as the
    screen, over 10 px high and with a plain colour is there: then the status bar takes that colour instead */
 .overlay .ui-ios-top {
   position: fixed;
