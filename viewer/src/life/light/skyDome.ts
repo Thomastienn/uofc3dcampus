@@ -48,6 +48,8 @@ void main() {
   // the canvas is the haze colour at the horizon, so tintH turns it into the fog colour there
   vec3 tint = mix(tintH, tintTop, smoothstep(0.0, 0.31, d.y));
   c *= tint;
+  float clear = min(1.0, 7.2 * (1.0 - cfAir.r)); // a high sun in a clear sky: its blue is deep from some ten degrees up, or white clouds do not stand out
+  c *= mix(vec3(1.0), vec3(0.62, 0.8, 0.97), clear * smoothstep(0.015, 0.17, d.y));
   float toward = max(dot(normalize(d.xz + 1e-6), normalize(sunDir.xz + 1e-6)), 0.0);
   float low = exp(-max(d.y, 0.0) * 9.0);
   c += glow * pow(toward, 4.0) * low * 0.8;
@@ -63,7 +65,7 @@ void main() {
   // the horizon: bearing clockwise from north (world x east, z south) and elevation, in degrees
   vec2 be = vec2(mod(degrees(atan(d.x, -d.z)), 360.0), degrees(asin(clamp(d.y, -1.0, 1.0))));
   // by a high sun the far clouds sink into the same haze as the land's edge, or they are a white bank before the Rockies
-  c = mix(c, pow(vec3(0.933, 0.945, 0.957), vec3(2.2)) * tintH, min(1.0, 7.2 * (1.0 - cfAir.r)) * smoothstep(2.5, 0.3, be.y));
+  c = mix(c, pow(vec3(0.933, 0.945, 0.957), vec3(2.2)) * tintH, clear * smoothstep(2.5, 0.3, be.y));
   // the land from the map's edge to the Rockies' feet, hazed, white in winter
   vec3 plain = mix(vec3(0.34, 0.43, 0.48), vec3(0.62, 0.68, 0.76), smoothstep(0.65, 0.4, snowLine)) * tintH * (1.0 - 0.45 * stars);
   c = mix(c, plain, 0.8 * smoothstep(60.0, 15.0, lift) * smoothstep(0.75, 0.25, be.y)); // from higher up the map's land ends under it, and it would be a stripe in the sky

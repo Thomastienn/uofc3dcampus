@@ -45,6 +45,7 @@ vec4 cfClouds(vec3 d) {
     m = mix(m, vec2(mix(grey, m.r + (1.0 - m.g) * grey, 0.12), 1.0), cfCloudMix.z * smoothstep(-0.02, 0.05, d.y));
   }
   m *= mix(smoothstep(-0.12, 0.22, d.y), 1.0, cfCloudMix.z); // far ones, low down, hazed
+  m.r = mix(0.95 * m.g, m.r, max(mix(0.6, 1.0, smoothstep(0.1, 0.8, m.g)), cfCloudMix.z)); // a thin edge lets the sun through: bright, not a dark fringe on the blue
   float lit = m.r / max(m.g, 1e-3);
   return vec4(mix(vec3(0.86, 0.94, 1.08), vec3(1.0), smoothstep(0.4, 0.9, lit)) * m.r * (1.0 - cfCloudMix.w), m.g);
 }`;
