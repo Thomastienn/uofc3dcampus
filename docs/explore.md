@@ -149,12 +149,12 @@ Credits: [UCalgary](https://esl.ucalgary.ca/japanese/university-calgary-jp), [Ca
 
 ![The Taylor Institute atrium: hanging pods, the west stair and the stepped seating](explore/taylor.jpg)
 
-The atrium and west lobby on floor 01 (TI 132Z and 138Z), and the bridges, pods and stepped seating on floor 02.
+The atrium and west lobby on floor 01 (TI 132Z and 138Z), and the bridges, pods and stepped seating on floor 02. The west stair 138Y leads to the deck at the foot of the seats, 1.1 m under floor 02, and the steps are walked on from there.
 
 - **Plan**: the atrium opening, the four pods, the two bridges, the stairs 132Y and 138Y and the outline of the stepped seating (TI 238).
 - **Entrances** (OpenStreetMap): the west and east main doors. The drawing and a photo show the west one too, about 1 m farther south.
-- **Drawings** (the architects' level 1 plan and section): the free columns (to about 0.5 m).
-- **Photos**: the wood slats, the glass rails, the hanger rods, the high windows, the open stairs, and the stepped seating with its glass end wall.
+- **Drawings** (the architects' level 1 plan and section): the free columns (to about 0.5 m), and where stair 138Y ends.
+- **Photos**: the wood slats, the glass rails, the hanger rods, the high windows, the open stairs, the aisle steps beside the seats, and the stepped seating with its glass end wall.
 - **Guessed**: ten steps of 0.3 m, the chairs and benches, the floor pattern and all colours.
 
 Credits: architects Diamond Schmitt and Gibbs Gage. Photographs by Ed White, Tom Arban and the Taylor Institute, via the [Diamond Schmitt project page](https://dsai.ca/projects/taylor-institute-for-teaching-and-learning), [Architect Magazine](https://www.architectmagazine.com/?p=269638) and the [Taylor Institute](https://taylorinstitute.ucalgary.ca/about/the-building).
@@ -182,7 +182,7 @@ The room lighting files in `data/interiors/lighting/` are illustrative layouts i
 
 Run the usual viewer bake to generate `data/bin/footing.bin`. This compressed grid records the topmost map surface over the terrain at half-metre intervals. It loads on entry. Older caches fall back to an approximate foot height. Building collisions use projected exteriors with a layout-box fallback. The ground one can walk on under a building, such as an arcade, a passage or a porch, comes from `data/bin/under.bin`, which `node bake/under.ts` works out from the exterior models (`viewer/src/explore/under.ts`). Only the first 4 m behind an outside door stay shut, where the floor plan has a room: that is indoors. Run it again after a change to a model. Vehicles, smaller props, trees, water and public art do not block movement.
 
-`viewer/src/explore/stairs/` makes stairs walkable, without a scene. `wells.ts` turns each stair of `data/props.json` into its slopes, its walking line and the holes it needs, and reads from the navigation graph which floor it leads to. `storey.ts` puts together what one floor has: the height under the walker, the turn at a landing (`guide.ts`) and the moment the next floor takes over, 55% of the way along. The floors a stair within 16 m leads to load ahead, and are drawn over and under yours. A storey lower than 3.4 m is climbed as 4 m. Anything else to stand on, such as a sloped passage between buildings, plugs in as a `Ground` (`ground.ts`): the height at x, z for someone at height y, or null where there is none. `node --test src/explore/stairs/stairs.test.ts` walks every stair of the main campus up and down with W alone, and names each one that does not arrive.
+`viewer/src/explore/stairs/` makes stairs walkable, without a scene. `wells.ts` turns each stair of `data/props.json` into its slopes, its walking line and the holes it needs, and reads from the navigation graph which floor it leads to. `storey.ts` puts together what one floor has: the height under the walker, the turn at a landing (`guide.ts`) and the moment the next floor takes over, 55% of the way along. The floors a stair within 16 m leads to load ahead, and are drawn over and under yours. A storey lower than 3.4 m is climbed as 4 m. Anything else to stand on, such as a sloped passage between buildings or the steps of the Taylor Institute's seating, plugs in as a `Ground` (`ground.ts`): the height at x, z for someone at height y, or null where there is none. `node --test src/explore/stairs/stairs.test.ts` walks every stair of the main campus up and down with W alone, and names each one that does not arrive.
 
 A route's **Walk** view draws the same rooms (`viewer/src/route/walkthrough/inside.ts`, through `explore/loading/interiors.ts`): the walker's floor, and the next building's beside it where a link joins them. It changes floor halfway up a stair and once in an elevator. Where the route passes a door the plan does not draw, the wall has a plain gap without a frame. Outdoors the buildings keep their outside models.
 

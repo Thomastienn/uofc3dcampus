@@ -17,7 +17,7 @@ import type { Places } from "../src/map/places/places.ts";
 import { authoredProps, checkInteriors, type Bounds, type InteriorFile } from "../src/interior/authored.ts";
 import { placeProps } from "../src/interior/placeProps.ts";
 import { floorProps } from "../src/interior/planProps/props.ts";
-import { MAIN, MAIN_SPACE } from "../src/explore/dressing/taylorStairs.ts";
+import { MAIN, MAIN_SPACE, WEST, WEST_SPACE } from "../src/explore/dressing/taylorStairs.ts";
 import { STAIR, STAIR_SPACE } from "../src/explore/hall/plan.ts";
 import { stairWells } from "../src/interior/planProps/wells.ts";
 import { roomProps, type Water } from "../src/interior/roomProps.ts";
@@ -131,7 +131,7 @@ let useProps = 0;
 let total = 0;
 /** Interior props of every floor by floor id, for props.json: interior/propMeshes.ts loads them all at startup, so they stay out of the large floor files. */
 /** Stairs a hall draws by hand, by the space they climb from: in the place of the plan's own reading, so the map, routes and Explore show one stair. */
-const HAND_DRAWN = [[STAIR_SPACE, STAIR], [MAIN_SPACE, MAIN]] as const;
+const HAND_DRAWN = [[STAIR_SPACE, STAIR], [MAIN_SPACE, MAIN], [WEST_SPACE, WEST]] as const;
 const allProps: Record<string, Prop[]> = {};
 /** Rooms as photos show them, by floor id and label (data/looks.json), for the floors walked in Explore. */
 const allLooks: Record<string, Record<string, RoomLook>> = {};

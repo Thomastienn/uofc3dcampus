@@ -209,3 +209,8 @@ tall-MSC-249 ?explore&place=MSC%20249&quality=low&time=13:00&date=07-15&weather=
 tall-EEEL-161 ?explore&place=EEEL%20161&quality=low&time=13:00&date=07-15&weather=20 the ceiling jumped to 8 m along the north wall; one height
 tall-ENA-201 ?explore&place=ENA%20201&quality=low&time=13:00&date=07-15&weather=20 the ceiling changed height on a diagonal over the seats; one height
 tall-KNA-171 ?explore&place=KNA%20171&quality=low&time=13:00&date=07-15&weather=20 a ceiling closed one end of the pool hall; one height
+open-stair-ENG ?shot&quality=low&b=ENG&floor=3&time=13:00&date=07-15&weather=20#cam=-111,-278,32,80,0 the open stair up to floor 04 was missing, its space a bare corridor: one flight north between rails, no walls round it
+open-stair-TI ?shot&quality=low&b=TI&floor=1&time=13:00&date=07-15&weather=20#cam=-101,-117,26,55,150 the west stair ended nowhere: one flight west, no walls round it
+open-stair-TI-head ?explore&place=TI%20238&quality=low&time=13:00&date=07-15&weather=20 the same from the seats it leads to: one stands on them, and no slats of the ceiling below lie on the deck
+open-stair-CDC ?shot&quality=low&b=CDC&floor=1&time=13:00&date=07-15&weather=20#cam=-944,375,26,55,200 the lobby stair was lines on the floor: it climbs, turns on a landing and climbs on, between the walls its plan draws
+open-stair-CDC-head ?shot&quality=low&b=CDC&floor=2&time=13:00&date=07-15&weather=20#cam=-944,375,26,55,200 no stair came up through the oval opening of floor 02: its head is at the rim

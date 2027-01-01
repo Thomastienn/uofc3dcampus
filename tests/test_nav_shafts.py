@@ -75,3 +75,16 @@ def test_an_elevator_drawn_shut_opens_on_each_hall_beside_it_in_the_middle_of_it
 def test_a_closet_on_a_stair_that_passes_the_floor_by_is_left_to_it():
     g = storeys([HALL, SHUT, OTHER, ("1V", "room", 14, 2.3, 16, 8)], [HALL, OPEN, OTHER])
     assert [to for *_, to in ways(g, "1V")] == ["1Y"]
+
+
+def test_two_stairs_of_one_number_read_to_be_apart_are_not_one():
+    below, above = ("01Y", "stair", 10, 2, 14, 8), ("101Y", "stair", 15.5, 2, 19, 8)
+    rides = lambda **facts: [{e["from"], e["to"]} for e in storeys([HALL, below, OTHER], [HALL, above, OTHER], **facts)["edges"] if e["kind"] == "stair"]  # noqa: E731
+    pair = {"B/F01/01Y", "B/F02/101Y"}
+    assert pair in rides()
+    assert rides(solid=[pair]) == [{"B/F01/2Y", "B/F02/2Y"}]
+
+
+def test_a_stair_read_to_be_shut_off_from_a_hall_has_no_door_the_plan_draws_to_it():
+    drawn = lambda **facts: [w for w in ways(storeys([HALL, OPEN, OTHER], **facts), "1Y") if not w[2]]  # noqa: E731
+    assert drawn() and not drawn(solid=[{"B/F01/1Y", "B/F01/Z"}])

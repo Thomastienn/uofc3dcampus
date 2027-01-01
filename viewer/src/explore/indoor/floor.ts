@@ -51,7 +51,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   const flights = wells.filter((w) => w.from === f.id || w.to === f.id).flatMap((w) => w.slopes.map((p) => corners(p, 0.5)));
   const own = railless(drawn), wide = widened(own), shown = wide.f;
   yield;
-  const nav = navigation(shown, graph, cut ? obstacles(level, furnished) : reachesIn(f.id) ? inCorridor : dressed?.obstacles(furnished), through, cutOut(missing, flights));
+  const nav = navigation(shown, graph, cut ? obstacles(level, furnished) : reachesIn(f.id) ? inCorridor : dressed?.obstacles(furnished), through, cutOut(missing, flights), (x, z) => dressed?.ground?.(x, z, 0) != null);
   yield;
   const base = f.id === HALL_FLOOR ? railless(dressed?.shown ?? f) : own, spread = own === base ? wide : widened(base), plan = spread.f, walls = plan.walls ?? new Float32Array(), shell = shellStart(plan);
   const past = shell === walls.length ? party : [], box = outerWalls(shown); // of a scan
@@ -61,7 +61,7 @@ export function* openFloor(b: Built, f: BuiltFloor, graph: NavGraph, clip: Retur
   if (style.finish !== "plain") yield* readyFinishes(b.id);
   const portal = portals(through, ways.map((w) => name(w.door.to!.split("/")[0])), b.id), shut = shutDoors(links);
   yield;
-  const stairs = storey(wells, f.id), taken = gone(through);
+  const stairs = storey(wells, f.id, dressed?.ground, dressed?.openings), taken = gone(through);
   const over = [...new Set(stairs.up.map((w) => w.to))].flatMap((to) => holesIn(wells, to, f.id));
   const holes = { floor: [...taken.floor, ...holesIn(wells, f.id), ...missing], ceiling: [...taken.ceiling, ...over, ...missing, ...cut?.open ? [cut.open] : []], wallTop: wallTop(stairs.up) };
   yield;

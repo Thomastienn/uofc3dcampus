@@ -6,7 +6,9 @@ import type { Point } from "../../../../schema/floorplan";
 import type { Built, BuiltFloor } from "../../campus/scene";
 import { Parts } from "../hall/parts.ts";
 import { shellStart } from "../indoor/walking/partitions.ts";
+import type { Ground } from "../stairs/ground.ts";
 import { alongPieces, CLEAR, RAIL, type Piece, type Tall } from "../indoor/tallData.ts";
+import { childDevelopment } from "./childDevelopment.ts";
 import { foodCourt } from "./foodCourt.ts";
 import { library } from "./library.ts";
 import { taylor } from "./taylor.ts";
@@ -19,9 +21,11 @@ export interface Dressing {
   /** The floors that stand in or look into the hall, and their height above floor 01 (data/layout.json). */
   levels: Record<string, number>;
   edges: Edge[];
-  /** Outlines per floor where the plan draws a flat room and the sources show none (stepped seating): no slab, no way in.
+  /** Outlines per floor where the plan draws a flat room and the sources show none (stepped seating): no slab, and no way in but by `ground`.
    * They lie inside the slab, clear of its edges. Add a `glass` edge and a space for each. */
   openings?: Record<string, P[][]>;
+  /** What is walked on in those outlines, per floor. */
+  ground?: Record<string, Ground>;
   /** The building's tall spaces, where the sources know more than data/interiors/tall. */
   spaces?(all: Tall[]): Tall[];
   /** Closed outlines a walker on the floor at `level` cannot enter: columns, and the furniture where it is drawn. */
@@ -34,7 +38,7 @@ export interface Dressing {
   draw(solid: Parts, glass: Parts, level: number, holes: (floor: string) => Point[][], furnished: boolean): void;
 }
 
-const DRESSINGS: Record<string, Dressing> = { TFDL: library, MSC: foodCourt, TI: taylor };
+const DRESSINGS: Record<string, Dressing> = { TFDL: library, MSC: foodCourt, TI: taylor, CDC: childDevelopment };
 
 const pieces = (edges: Edge[]): Piece[] => edges.flatMap(({ line }) => line.slice(1).map((b, i): Piece => [...line[i], ...b, 0, 0]));
 
@@ -59,6 +63,7 @@ export function dress(b: Built, f: BuiltFloor, all: Tall[], d = DRESSINGS[b.id])
   })) }));
   return {
     floors, shown, spaces, level,
+    ground: d.ground?.[f.id], openings: d.openings?.[f.id],
     obstacles: (furnished: boolean) => d.obstacles(level, furnished),
     /** Whether outer wall `i` of the walked floor is glass the dressing draws. */
     glazed: alongPieces(shown.walls ?? new Float32Array(), on(f.id, "glass")),

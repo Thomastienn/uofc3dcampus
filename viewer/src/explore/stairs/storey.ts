@@ -1,4 +1,5 @@
 // The stairs of the floor walked, as its walker meets them: what is stood on, what leads along, and where the next floor takes over.
+import type { Point } from "../../../../schema/floorplan";
 import type { Terrain } from "../motion";
 import { floorGround, STEP, type Ground } from "./ground.ts";
 import { lead } from "./guide.ts";
@@ -9,6 +10,8 @@ const OVER = 0.55;
 
 export type Storey = Terrain & {
   up: Well[]; down: Well[];
+  /** Whether (x, z) is floor, or anything else to walk on near its height, but no stair. */
+  floor(x: number, z: number): boolean;
   /** The stair whose other floor is walked from here on, and how much higher that floor is, metres. */
   swap(p: { x: number; z: number; y: number }): { well: Well; to: string; by: number } | null;
 };
@@ -39,18 +42,20 @@ function aside(w: Well, foot: boolean, floor: Ground): Well & { aside?: boolean 
   return { ...w, aside: true, line: w.line.map((p, i) => (i === end ? to : p)) };
 }
 
-/** `all`: the building's stairs (wellsOf). `more`: anything else to walk on, such as a ramp in a passage to the next building. */
-export function storey(all: Well[], floor: string, more?: Ground): Storey {
+/** `all`: the building's stairs (wellsOf). `more`: anything else to walk on, such as a ramp in a passage to the next building, or the steps in `open`:
+ * convex outlines where the floor has no slab, besides the stairs' own. */
+export function storey(all: Well[], floor: string, more?: Ground, open: Point[][] = []): Storey {
   const up = all.filter((w) => w.from === floor), down = all.filter((w) => w.to === floor);
-  const base = (w: Well) => (w.to === floor ? -w.rise : 0), own = floorGround(up, down, holesIn(all, floor));
-  const stairs = [...up.map((w) => aside(w, true, own)), ...down.map((w) => aside(w, false, own))];
+  const base = (w: Well) => (w.to === floor ? -w.rise : 0), own = floorGround(up, down, [...holesIn(all, floor), ...open]);
+  const ground = (x: number, z: number, y: number, down?: boolean) => {
+    const h = own(x, z, y, down), g = more?.(x, z, y);
+    return g != null && (h == null || g > h) ? g : h;
+  };
+  const stairs = [...up.map((w) => aside(w, true, ground)), ...down.map((w) => aside(w, false, ground))];
   return {
     up, down,
-    ground(x, z, y, down) {
-      const h = own(x, z, y, down), g = more?.(x, z, y);
-      if (g != null && (h == null || g > h)) return g;
-      return h;
-    },
+    floor: (x, z) => own(x, z, 0) === 0 || more?.(x, z, 0) != null,
+    ground,
     lead: (p, ux, uz, last) => lead(stairs, base, p, p.y, ux, uz, last),
     swap(p) {
       for (const w of p.y > 0 ? up : down) {
@@ -67,7 +72,7 @@ export function storey(all: Well[], floor: string, more?: Ground): Storey {
 export function footing(on: Storey, clear: (x: number, z: number) => boolean, { x, z }: { x: number; z: number }) {
   for (let r = 0; r <= 4; r += 0.2) for (let k = 0; k < (r ? 16 : 1); k++) {
     const a = x + r * Math.sin(k * Math.PI / 8), b = z + r * Math.cos(k * Math.PI / 8);
-    if (on.ground(a, b, 0) === 0 && clear(a, b)) return { x: a, z: b };
+    if (on.floor(a, b) && clear(a, b)) return { x: a, z: b };
   }
   return { x, z };
 }

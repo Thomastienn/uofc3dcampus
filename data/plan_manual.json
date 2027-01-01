@@ -1,5 +1,5 @@
 {
- "note": "What a floor plan leaves out and another source draws, by floor, in page points of its sheet (x right, y down). Read by scripts/parse_floorplans.py into data/<ID>.json, as if the sheet had it (stairs, credits), and by scripts/drawn_voids.py (voids). stairs: foot is the outline of the stair's space on this floor; rows are the lines of its steps and seats, n of them evenly from x[0] to x[1], each from y[0] to y[1]. voids: where this floor has no slab and its outline does not say so, or it is a scan with none. ring: its outline, clear of the stairs in it. rail: the stretches of the ring that are open to this floor; the rest is a wall. why: what shows it. How high it runs follows from the floors over it, and over the top floor it is a guess. credits: the rows the building card lists for them.",
+ "note": "What a floor plan leaves out and another source draws, by floor, in page points of its sheet (x right, y down). Read by scripts/parse_floorplans.py into data/<ID>.json, as if the sheet had it (stairs, credits), and by scripts/drawn_voids.py (voids). stairs: foot is the outline of the stair's space on this floor; rows are the lines of its steps and seats, n of them evenly from x[0] to x[1], each from y[0] to y[1]; open: it stands in the open with rails, so its outline is no wall. voids: where this floor has no slab and its outline does not say so, or it is a scan with none. ring: its outline, clear of the stairs in it. rail: the stretches of the ring that are open to this floor; the rest is a wall. why: what shows it. How high it runs follows from the floors over it, and over the top floor it is a guess. credits: the rows the building card lists for them.",
  "floors": {
   "EEEL/F02": {
    "credits": [
@@ -122,6 +122,88 @@
     {"ring": [[580.2, 233.9], [602, 233.9], [602, 290.5], [598.8, 302], [598.8, 335.4], [580.2, 335.4]],
      "rail": [[[580.2, 233.9], [580.2, 335.4]]],
      "why": "The sheet has no space there, but its floor runs on. The architects' plan of level 1 draws a dashed opening west of block A, and their section no slab from the north end to the foot of the stairs. Stair 155Y is left out."}
+   ]
+  },
+  "ENG/F03": {
+   "credits": [
+    {"what": "Open stair from floor 03 up to 04", "kind": "fact", "source": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily", "url": "https://www.archdaily.com/874908/schulich-school-of-engineering-diamond-schmitt-architects", "date": "2027-01-01", "note": "The university's plans draw its steps without a stair's space, in two places 4.7 m apart. The architects' section has it where floor 04 opens for it."}
+   ],
+   "stairs": [
+    {
+     "foot": [
+      [576.53, 115.09],
+      [587.23, 115.09],
+      [587.23, 176.14],
+      [576.53, 176.14]
+     ],
+     "rows": [],
+     "open": true,
+     "why": "The foot of the open stair up to floor 04. The architects' section draws it 10 m north of the head of 355Y, within half a metre of the steps the floor 04 sheet draws in its opening. This sheet draws the same flight 4.7 m further south, in the north end of 355Y, where its head would end under the slab of floor 04: two drawings against one, so the foot is set out from the floor 04 sheet."
+    }
+   ]
+  },
+  "ENG/F04": {
+   "credits": [],
+   "stairs": [
+    {
+     "foot": [
+      [609.67, 124.77],
+      [623.52, 124.77],
+      [623.52, 203.75],
+      [609.67, 203.75]
+     ],
+     "rows": [],
+     "open": true,
+     "why": "The sheet draws 13 and 14 steps with rails in a hole of the floor, and no space for them: the head of the open stair from floor 03, which the architects' section draws in two flights."
+    }
+   ]
+  },
+  "TI/F02": {
+   "credits": [
+    {"what": "West stair from floor 01 up to the amphitheatre, room 238", "kind": "fact", "source": "Diamond Schmitt Architects, section and photos of the Taylor Institute", "url": "https://dsai.ca/wp-content/uploads/Taylor-Institute-section-1-1.jpg", "date": "2027-01-01", "note": "The university's plan of floor 02 leaves this stair out. The architects' section and photos show it ending at the foot of the seats."}
+   ],
+   "stairs": [
+    {
+     "foot": [
+      [288.89, 379.57],
+      [321.16, 360.14],
+      [314.67, 349.36],
+      [282.4, 368.79]
+     ],
+     "rows": [],
+     "open": true,
+     "why": "The sheet draws room 238 over the whole west lobby, and floor 01 draws 138Y under its south-east corner. The architects' section and photos show 138Y ending on the deck at the foot of the seats of 238. The space is that of 138Y on floor 01, 0.3 m short of the bridge 238Z."
+    }
+   ]
+  },
+  "CDC/F02": {
+   "credits": [],
+   "stairs": [
+    {
+     "foot": [
+      [570.01, 406.0],
+      [571.88, 405.84],
+      [573.27, 405.76],
+      [574.66, 405.7],
+      [576.05, 405.66],
+      [577.44, 405.65],
+      [579.39, 405.67],
+      [582.5, 425.26],
+      [586.01, 427.08],
+      [596.67, 416.89],
+      [606.19, 412.63],
+      [611.05, 414.25],
+      [616.45, 417.02],
+      [619.35, 420.19],
+      [620.64, 422.29],
+      [602.82, 429.85],
+      [582.43, 443.14],
+      [572.51, 435.45]
+     ],
+     "rows": [],
+     "open": true,
+     "why": "The sheet draws lobby stair 100Y whole, without a space for it: its walking line starts at the rim of the oval opening, between the two rails, and goes down to the foot 100Y has on floor 01. The part under the floor of lounge 2400 is left out here."
+    }
    ]
   }
  }

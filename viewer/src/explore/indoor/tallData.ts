@@ -59,13 +59,14 @@ export function unrailed(walls: Float32Array, shell: number, all: Tall[], id: st
   return { walls: Float32Array.from([...keep, ...walls.subarray(shell)]), shell: keep.length };
 }
 
+const SHORT = 0.2, STEP = 0.25; // m: a shorter wall is the end of another one that meets the edge, unless the edge itself is drawn in such short steps: a curve
 /** Whether shell wall `i` of `walls` runs along one of the pieces (most of its length within 30 cm and parallel). */
 export function alongPieces(walls: Float32Array, pieces: Piece[]) {
   const by = nearby(pieces.length, (i) => pieces[i]);
   return (i: number) => {
     const ax = walls[i], az = walls[i + 1], dx = walls[i + 2] - ax, dz = walls[i + 3] - az, length = Math.hypot(dx, dz);
-    if (length < 0.2) return false;
-    const close = by(ax, az, ax + dx, az + dz, 0.31);
+    if (length < 0.01) return false;
+    const close = by(ax, az, ax + dx, az + dz, 0.31).filter((k) => length >= SHORT || Math.hypot(pieces[k][2] - pieces[k][0], pieces[k][3] - pieces[k][1]) < STEP);
     let near = 0;
     if (close.length) for (const t of [0.1, 0.3, 0.5, 0.7, 0.9]) {
       const x = ax + dx * t, z = az + dz * t;

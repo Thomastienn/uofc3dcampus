@@ -34,3 +34,9 @@ test("a strip of a hall further up shows from every floor of the hall", () => {
   assert.deepEqual(shown(strip), ["-", "beside", "stand", "beside"]);
   assert.deepEqual(shown(plain), ["-", "-", "stand", "beside"]);
 });
+
+test("a short wall goes with a curve drawn in steps as short, and is the end of another wall by a long piece", () => {
+  const short = new Float32Array([5, 0, 5.15, 0]);
+  assert.equal(alongPieces(short, pieces)(0), false);
+  assert.equal(alongPieces(short, [[4.95, 0, 5.15, 0, 1, 0]])(0), true);
+});
