@@ -15,7 +15,7 @@ const REST = 28, MOVING = 5;
 const LOOSE = 1.25, LOOSE_REST = 9;
 const SLACK = 0.02;
 /** Scene pixels drawn at most, and the least share of the screen's width and height: a screen of pixel ratio 2 has up to 6 million. */
-const PIXELS = 1.2e6, LEAST = 0.5;
+const PIXELS = 1.05e6, LEAST = 0.5;
 
 /** Share of the screen's width and height the scene is drawn at. */
 export const shareOf = (w: number, h: number) => Math.min(1, Math.max(LEAST, Math.sqrt(PIXELS / (w * h))));
