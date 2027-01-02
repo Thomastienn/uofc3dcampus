@@ -41,7 +41,7 @@ CREDITED = {
     "programs.json": "fetch_programs.py",
     "sections/*.json": "fetch_sections.py",
     "class_buildings.json": "fetch_past_rooms.py",
-    "busy.json": "fetch_past_rooms.py",
+    "busy/*.json":"fetch_past_rooms.py",
     "offered.json": "fetch_sections.py",
     "course_patterns.json": "fetch_sections.py",
     "city_trees.json": "fetch_city_trees.py",
@@ -111,6 +111,7 @@ def credited():
     for pattern, script in CREDITED.items():
         for path in sorted(DATA.glob(pattern)):
             doc = json.loads(path.read_text())
+            doc = doc.get("schedules", [doc])[-1]  # pass.json: the page is read for the newest only
             for c in doc["credits"]:
                 url = c["url"].split(" ")[0]
                 osm = url == OSM

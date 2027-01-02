@@ -5,6 +5,7 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { loadAcademic } from "../../campus/facts/facts.ts";
+import { campusIso } from "../../campus/facts/hours/hours.ts";
 import { BUSY } from "../../campus/modes/mapModes.ts";
 import type { CampusScene } from "../../campus/scene";
 import { gone } from "../../campus/years/past.ts";
@@ -22,8 +23,11 @@ const WIDTHS = [2, 3.5, 5.5], CASING = 2.5;
 const COLORS = BUSY.map((c) => new THREE.Color(c).toArray());
 
 export async function busyLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw">, campus: Pick<CampusScene, "nodeY">) {
-  const [file, dates] = await Promise.all([loadBusy(), loadAcademic()]);
-  if (!file) throw new Error("busy.json did not load");
+  const dayShown = () => busy.get().picked?.date ?? campusIso(sceneDate(location.search)).slice(0, 10);
+  let day = dayShown(), loading = false; // of `file`: another day can be in another term
+  const [first, dates] = await Promise.all([loadBusy(day), loadAcademic()]);
+  if (!first) throw new Error("the guess did not load");
+  let file = first;
   const over = { depthTest: false, depthWrite: false, transparent: true, toneMapped: false }; // over the buildings, as a route
   const line = (m: LineMaterial, order: number) => Object.assign(new LineSegments2(new LineSegmentsGeometry(), m), { renderOrder: order, frustumCulled: false });
   const lines = WIDTHS.map((w) => [line(new LineMaterial({ ...over, color: 0xffffff, linewidth: w + CASING }), 7), line(new LineMaterial({ ...over, vertexColors: true, linewidth: w }), 8)]);
@@ -36,14 +40,14 @@ export async function busyLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw
   function draw() {
     const { floor, busy: now } = ui.get(), b = floor?.split("/")[0];
     const seen = (id: string) => !gone(id.split("/")[0]) && (!floor || id === floor || id.split("/")[0] !== b);
-    const halls = file!.halls.flatMap((h) => {
-      const level = now && seen(file!.floors[h.floor]) ? levelAt(h.days, now.when) : undefined;
+    const halls = file.halls.flatMap((h) => {
+      const level = now && seen(file.floors[h.floor]) ? levelAt(h.days, now.when) : undefined;
       return level === undefined ? [] : [{ ...h, level }];
     }).sort((x, y) => x.level - y.level);
     lines.forEach(([casing, color], i) => {
       const at: number[] = [], colors: number[] = [];
       for (const h of halls) if (h.wide === i + 1) {
-        const y = campus.nodeY({ id: "", floorId: file!.floors[h.floor], kind: "corridor", point: [h.at[0], h.at[1]] }) + LIFT;
+        const y = campus.nodeY({ id: "", floorId: file.floors[h.floor], kind: "corridor", point: [h.at[0], h.at[1]] }) + LIFT;
         for (let k = 2; k < h.at.length; k += 2) at.push(h.at[k - 2], y, h.at[k - 1], h.at[k], y, h.at[k + 1]), colors.push(...COLORS[h.level], ...COLORS[h.level]);
       }
       casing.geometry.dispose();
@@ -59,10 +63,15 @@ export async function busyLayer({ scene, redraw }: Pick<Stage, "scene" | "redraw
       const timer = setInterval(sync, 60_000), counts = occupancy.subscribe(sync); // the half hours pass
       stop = () => (clearInterval(timer), counts());
     } else if (!on && stop) stop(), (stop = null);
-    if (on) {
-      const when = whenAt(file!, dates, sceneDate(location.search), busy.get().picked);
+    if (on && dayShown() !== day) {
+      const next = (day = dayShown());
+      loading = true;
+      void loadBusy(next).then((f) => { if (next === day) (file = f ?? file), (loading = false), sync(); });
+    }
+    if (on && !loading) { // the day before stays until then
+      const when = whenAt(file, dates, sceneDate(location.search), busy.get().picked);
       const counted = when.live ? countedLevel(occupancy.get().data) : undefined, key = JSON.stringify([when, counted]);
-      if (key !== shown) return (shown = key), ui.set({ busy: { when, levels: levelsAt(file!, when, counted) } }); // which comes back here
+      if (key !== shown) return (shown = key), ui.set({ busy: { when, levels: levelsAt(file, when, counted) } }); // which comes back here
     }
     const visible = on && !s.route && !s.explore && !reach.get().from, draws = `${shown} ${s.floor} ${s.explode} ${s.year}`; // a route's and the reach map's lines take the map
     if (visible && draws !== drawn) (drawn = draws), draw();

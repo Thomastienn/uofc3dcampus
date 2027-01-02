@@ -12,9 +12,9 @@ export const PREFIX = "campus-";
 export const cacheName = (version: string) => PREFIX + version;
 
 /** Root files the app fetches (files.test.ts checks src for others). Every other root file is bake input left in data/. */
-export const ROOT = ["/index.html", "/campus.json", "/clubs.json", "/layout.json","/amenities.json", "/places.json", "/lockers.json", "/osm_facts.json", "/building_info.json", "/dining.json", "/academic_dates.json", "/parking.json", "/parking_seen.json", "/loops.json", "/stars.json", "/transit_timetable.json", "/models.json", "/marks.json","/osm.json", "/props.json", "/doors.json", "/party_walls.json", "/looks.json", "/room_facts.json", "/course_index.json", "/course_topics.json", "/course_ids.json", "/needs_manual.json", "/word_vectors.bin", "/programs.json", "/student_awards.json", "/work_terms_manual.json", "/page_facts.json","/class_buildings.json", "/busy.json", "/pass.json", "/bookable_rooms.json"];
+export const ROOT = ["/index.html", "/campus.json", "/clubs.json", "/layout.json","/amenities.json", "/places.json", "/lockers.json", "/osm_facts.json", "/building_info.json", "/dining.json", "/academic_dates.json", "/parking.json", "/parking_seen.json", "/loops.json", "/stars.json", "/transit_timetable.json", "/models.json", "/marks.json","/osm.json", "/props.json", "/doors.json", "/party_walls.json", "/looks.json", "/room_facts.json", "/course_index.json", "/course_topics.json", "/course_ids.json", "/needs_manual.json", "/word_vectors.bin", "/programs.json", "/student_awards.json", "/work_terms_manual.json", "/page_facts.json","/class_buildings.json", "/pass.json", "/bookable_rooms.json"];
 /** Folders the app fetches from; raster_fit_check/ is a bake debug picture. */
-const DIRS = /^\/(assets|bin|clouds|enrolment|floors|found|graph|grading|floor_png|images|interiors|models|osm|parking_seen_years|subjects)\//;
+const DIRS = /^\/(assets|bin|busy|clouds|enrolment|floors|found|graph|grading|floor_png|images|interiors|models|osm|parking_seen_years|subjects)\//;
 
 /** A built file the offline cache manages: anything else goes to the network as before. */
 export const kept = (path: string) => ROOT.includes(path) || DIRS.test(path);
@@ -26,7 +26,7 @@ export const pageFile = (path: string) => (path === "/" ? "/index.html" : path);
 const ASKED = /^\/((props|course_topics|course_ids|needs_manual|student_awards|page_facts)\.json|word_vectors\.bin|bin\/(.+\.floors|feet|footing|scenery|under)\.bin|assets\/draco_.+)$/;
 /** High's own (map/ground/kerb/ and grown/), megabytes: like the models, saved only once it is fetched. */
 const HIGH = /^\/(bin\/(kerbs|stands)\.bin|assets\/bark-.+)$/;
-const campus = (m: Manifest) => Object.keys(m.files).filter((p) => (ROOT.includes(p) || /^\/(assets|bin)\//.test(p)) && !HIGH.test(p));
+const campus = (m: Manifest) => Object.keys(m.files).filter((p) => (ROOT.includes(p) || /^\/(assets|bin|busy)\//.test(p)) && !HIGH.test(p));
 
 /** Saved at install, so any build opens offline: the page, its code, and the map and campus every visit loads. */
 export const shell = (m: Manifest) => campus(m).filter((p) => !ASKED.test(p));

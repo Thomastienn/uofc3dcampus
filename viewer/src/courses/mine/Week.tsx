@@ -7,7 +7,8 @@ import { nameOf } from "./ics";
 import type { Slot, weekWith } from "./mine";
 import "./week.css";
 
-export const idOf = (date: string, x: Slot) => `${date} ${x.start} ${x.m.nbr}`;
+/** Its term first: a class picked says which term is shown (mine.ts shownTerm). */
+export const idOf = (date: string, x: Slot) => `${x.m.term} ${date} ${x.start} ${x.m.nbr}`;
 
 /** place: a block's second line, and what a screen reader says of it. rushed: the blocks one cannot walk to in time, by idOf. */
 export function Week({ days, today, min, picked, rushed, place, onPick }: {

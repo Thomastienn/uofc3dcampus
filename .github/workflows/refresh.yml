@@ -192,3 +192,5 @@ jobs:
           fi
           printf '%s\n' "The site keeps its last good data until this is fixed." "" "$failed" "$late" "" "Latest run: $RUN" > body.md
           if [ -n "$issue" ]; then gh issue edit "$issue" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi
+          # a red run is what GitHub sends an email about; an issue by its own bot is easy to miss
+          exit 1

@@ -2,8 +2,9 @@
 """How busy each building and hall probably is in every half hour of a class week, guessed from the timetable.
 
 Usage: python3 scripts/build_busy.py   (after fetch_enrolment.py, fetch_past_rooms.py, build_graph.py and `npm run bake` in viewer/)
-  data/enrolment/<the term on now or next>.json + local/contacts + data/graph + data/room_facts.json + data/parking.json ->
-  data/busy.json, and prints how often levels guessed this way were right on past terms (busy_check.py)
+  data/enrolment/<term>.json + local/contacts + data/graph + data/room_facts.json + data/parking.json ->
+  data/busy/<term>.json for each term on now or ahead that is ready(), and prints how often levels guessed this way were right on
+  past terms (busy_check.py). The files of other terms go.
 
 The university publishes when a class meets and how many are enrolled, not where, and nobody counts people in the halls. So:
 - each class is spread over the buildings it may meet in, by its course's past and its size (busy_place.py);
@@ -16,6 +17,7 @@ all enrolled students come, and how they walk, is assumed. Why, and the tests: d
 """
 import collections
 import datetime
+import functools
 import json
 from typing import NamedTuple
 
@@ -30,7 +32,7 @@ import busy_walk
 from busy_place import MOST, chances, common
 from predict import tens
 
-OUT = data.DATA / "busy.json"
+OUT = data.DATA / "busy"
 DAYS = ["Mo", "Tu", "We", "Th", "Fr"]
 FULL = .85  # students to seats, where only the students are known
 ALIKE, STRAIGHT = 1.25, .25  # how much two pieces' people may differ in one line; metres a line may be off its hall
@@ -54,11 +56,16 @@ def rows(sections):
     return out, first.isoformat(), last.isoformat()
 
 
+@functools.cache
+def past_rule():
+    """(subject, number, component) -> {building: chance}, learnt once for all terms."""
+    kept = past_lists.past_rows()
+    return past_lists.by_both(past_lists.by_record(kept), past_lists.by_model(kept))(past_lists.history(kept), past_lists.NEWEST)
+
+
 def past_of(sections):
     """[{building: chance}] of each section by its course's past, or else its subject's; {} for neither."""
-    kept = past_lists.past_rows()
-    guess = past_lists.by_both(past_lists.by_record(kept), past_lists.by_model(kept))(past_lists.history(kept), past_lists.NEWEST)
-    return [guess(s["subject"], s["number"], s["component"]) for s in sections]
+    return [past_rule()(s["subject"], s["number"], s["component"]) for s in sections]
 
 
 def lines(ways, halls):
@@ -114,8 +121,12 @@ class Term(NamedTuple):
 
 
 def current(rooms):
-    """The Term on now or next, spread over the buildings by each class's past and size. rooms: the listed classrooms."""
-    id = data.current().id
+    """The Term on now or next."""
+    return spread(data.current().id, rooms)
+
+
+def spread(id, rooms):
+    """The Term `id`, spread over the buildings by each class's past and size. rooms: the listed classrooms."""
     term = data.read(f"enrolment/{id}.json")
     classes, first, last = rows(term["sections"])
     sections = [s for s, _, _ in classes]
@@ -133,11 +144,20 @@ def current(rooms):
     return Term(id, first, last, places, chance, students, on, usual, new, days, {**term["credits"][0], "read": term["from"]})
 
 
-def main():
-    rooms = data.classrooms(data.spaces(data.main_campus()))
-    term, ways = current(rooms), busy_walk.load()
+def ready(first, sections, today):
+    """Whether a term's students are in: it has started, or half its seats are taken. The few who enrol first say little of who will come."""
+    known = [(s["enrolled"], s["capacity"]) for s in sections if s["capacity"] and s["enrolled"] is not None]
+    return first <= today or 0 < sum(c for _, c in known) <= 2 * sum(n for n, _ in known)
+
+
+def shown(today):
+    """The ids of the terms that get a file. A term is over after its last meeting, weeks after most of its classes end."""
+    ahead = [t for t in data.terms() if max(m.get("to", "") for s in t.sections for m in s["meetings"]) >= today and (data.DATA / f"enrolment/{t.id}.json").exists()]
+    return [t.id for t in ahead if ready(t.first, data.read(f"enrolment/{t.id}.json")["sections"], today)]
+
+
+def write(term, rooms, ways, seats_of):
     places, chance, students, on = term.places, term.chance, term.students, term.on
-    seats_of = {k: v["cap"] for k, v in data.read("room_facts.json")["rooms"].items() if v.get("cap")}
     tested, chosen = (check.replay(ways, [(c["building"], c["seats"]) for c in rooms], seats_of, term.usual, t) for t in (check.TERMS, check.CHOOSING))
     held = {t: tens(right / of) for t, (right, of) in chosen["sure"].items()}
     agreed = {str(h): [sum(tested["sure"][t][k] for t in held if held[t] == h) for k in (0, 1)] for h in sorted(set(held.values()))}
@@ -166,10 +186,24 @@ def main():
         "halls": [{"floor": floors.index(graph.floor[nodes[0]]), "wide": 1 + int(np.searchsorted(WIDE, check.busiest(week)[0], "right")),
                    "at": [round(float(v), 1) for xy in LineString(graph.point[nodes]).simplify(STRAIGHT).coords for v in xy], "days": ninths(week)} for nodes, week in drawn],
     }
-    OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n")
-    print(json.dumps(out["tested"]))
+    OUT.mkdir(exist_ok=True)
+    (OUT / f"{term.id}.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")
+    print(term.id, json.dumps(out["tested"]))
     print(f"{len(on)} rows, {round(students @ on.reshape(len(on), -1).sum(1) / 2)} student hours a week, no past {round(term.new)} of {round(students.sum())} students")
-    print(len(judged), "buildings", len(drawn), "halls", OUT.stat().st_size // 1000, "KB")
+    print(len(judged), "buildings", len(drawn), "halls", (OUT / f"{term.id}.json").stat().st_size // 1000, "KB")
+
+
+def main():
+    ids = shown(datetime.date.today().isoformat())
+    if not ids:
+        raise SystemExit("no term on now or ahead has its students: data/busy stays as it was")
+    rooms, ways = data.classrooms(data.spaces(data.main_campus())), busy_walk.load()
+    seats_of = {k: v["cap"] for k, v in data.read("room_facts.json")["rooms"].items() if v.get("cap")}
+    for id in ids:
+        write(spread(id, rooms), rooms, ways, seats_of)
+    for path in OUT.glob("*.json"):
+        if path.stem not in ids:
+            path.unlink()
 
 
 if __name__ == "__main__":

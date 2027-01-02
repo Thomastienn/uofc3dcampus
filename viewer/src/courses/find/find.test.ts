@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { CourseIndex, Topics } from "../courses.ts";
+import type { CourseIndex, Term, Topics } from "../courses.ts";
 import { courseMeanings, topicOf } from "./about.ts";
-import { findCourses, listCourses } from "./find.ts";
+import { findCourses, inTerm, listCourses, listTerms } from "./find.ts";
 
 const ix: CourseIndex = {
   credits: [], fetched: "2026-12-10", terms: [], load: {}, names: {},
   subjects: { ART: [["231", "Drawing I"]], ARTS: [["501", "Topics"]], CPSC: [["217", "Intro I"], ["219", "Intro II"], ["502B", "Project"], ["599.01", "Topic"]] },
 };
+const term = (id: string, name: string): Term => ({ id, name, from: "", to: "", fetched: "" }), WINTER = term("2271", "Winter 2027");
 const labels = (q: string) => findCourses(ix, q).hits.map((h) => ("count" in h ? `${h.subject}:${h.count}` : h.subject + h.number));
 
 test("a code with a number lists the courses starting so, above places", () => {
@@ -41,7 +42,7 @@ test("'courses' lists every subject, with a subject its courses", () => {
 });
 
 test("'no prerequisites' lists only the free courses, alone or with a subject", () => {
-  const free = { ...ix, free: { term: "Winter 2027", subjects: { ART: ix.subjects.ART, CPSC: ix.subjects.CPSC.slice(0, 1) } } };
+  const free = { ...ix, terms: [WINTER], next: "2271", free: { 2271: { subjects: { ART: ix.subjects.ART, CPSC: ix.subjects.CPSC.slice(0, 1) } } } };
   const of = (q: string) => findCourses(free, q).hits.map((h) => ("count" in h ? `${h.subject}:${h.count}` : h.subject + h.number));
   for (const q of ["no prerequisites", "courses no prereqs", "Without prerequisite"]) assert.deepEqual(of(q), ["ART:1", "CPSC:1"], q);
   assert.deepEqual(of("cpsc courses no prerequisites"), ["CPSC217"]);
@@ -50,7 +51,7 @@ test("'no prerequisites' lists only the free courses, alone or with a subject", 
 });
 
 test("'no final' lists only the courses without one, alone, with a subject or with no prerequisites, and names the list even when none is on it", () => {
-  const { ART, CPSC } = ix.subjects, lists = { ...ix, free: { term: "Winter 2027", subjects: { ART, CPSC: CPSC.slice(0, 1) } }, noFinal: { term: "Winter 2027", subjects: { CPSC: CPSC.slice(0, 2) }, of: 9, read: "2026-12-29" } };
+  const { ART, CPSC } = ix.subjects, lists = { ...ix, terms: [WINTER], next: "2271", free: { 2271: { subjects: { ART, CPSC: CPSC.slice(0, 1) } } }, noFinal: { 2271: { subjects: { CPSC: CPSC.slice(0, 2) }, of: 9, read: "2026-12-29" } } };
   const of = (q: string) => findCourses(lists, q), names = (q: string) => of(q).hits.map((h) => ("count" in h ? `${h.subject}:${h.count}` : h.subject + h.number));
   for (const q of ["no final", "courses with no final exam", "without a final", "no finals", "No-final exams"]) assert.deepEqual([names(q), of(q).only], [["CPSC:2"], ["noFinal"]], q);
   for (const q of ["no final project", "no final papers"]) assert.equal(of(q).only, undefined, q);
@@ -58,6 +59,41 @@ test("'no final' lists only the courses without one, alone, with a subject or wi
   assert.deepEqual(names("no prerequisites no final"), ["CPSC:1"]);
   assert.deepEqual([names("arts no final"), of("arts no final").first, of("arts no final").only], [[], true, ["noFinal"]]);
   for (const q of ["final exam", "cpsc final", "finals week"]) assert.equal(of(q).only, undefined, q);
+});
+
+const { ART: ART_ALL, CPSC: CPSC_ALL } = ix.subjects;
+/** Winter is under way, spring the next to start; only winter and fall have outlines. */
+const termed: CourseIndex = { ...ix, terms: [WINTER, term("2273", "Spring 2027"), term("2277", "Fall 2027")], next: "2273",
+  free: { 2271: { subjects: { CPSC: CPSC_ALL.slice(0, 1) } }, 2273: { subjects: { ART: ART_ALL } }, 2277: { subjects: { ART: ART_ALL, CPSC: CPSC_ALL.slice(1, 3) } } },
+  noFinal: { 2271: { subjects: { CPSC: CPSC_ALL.slice(0, 2) }, of: 9, read: "2027-01-20" }, 2273: { subjects: {}, of: 0, read: "2027-01-20" }, 2277: { subjects: { CPSC: CPSC_ALL.slice(2, 3) }, of: 1, read: "2027-01-20" } } };
+
+test("the lists are of the next term, or of the one a search names, which is no subject, number or title", () => {
+  const names = (q: string) => { const c = findCourses(termed, q); return [c.term?.name, ...c.hits.map((h) => ("count" in h ? `${h.subject}:${h.count}` : h.subject + h.number))]; };
+  for (const q of ["courses no prerequisites", "no prereqs spring 2027"]) assert.deepEqual(names(q), ["Spring 2027", "ART:1"], q);
+  for (const q of ["courses no prerequisites fall 2027", "No prereqs in Fall  2027", "fall 2027 courses without prerequisites"]) assert.deepEqual(names(q), ["Fall 2027", "ART:1", "CPSC:2"], q);
+  assert.deepEqual(names("no final exam"), ["Winter 2027", "CPSC:2"], "the next term has no outlines yet");
+  assert.deepEqual(names("cpsc courses no prerequisites fall 2027"), ["Fall 2027", "CPSC219", "CPSC502B"]);
+  assert.deepEqual(names("cpsc 21 no prereqs fall 2027"), ["Fall 2027", "CPSC219"]);
+  assert.deepEqual(names("no prereqs no final fall 2027"), ["Fall 2027", "CPSC:1"], "on both lists of that term");
+  for (const q of ["no prerequisites fall 2031", "no final spring 2027"]) assert.deepEqual([names(q), findCourses(termed, q, true).hits], [[undefined], []], `${q}: another term's are not given for it`);
+  assert.equal(findCourses(termed, "cpsc fall 2027").only, undefined, "a term alone asks for no list");
+});
+
+test("a course opened from a list opens on its term, and the picker changes the term alone", () => {
+  assert.deepEqual(findCourses(termed, "cpsc no prereqs fall 2027").hits[0], { subject: "CPSC", number: "219", title: "Intro II", term: "2277" });
+  assert.deepEqual(findCourses(termed, "art no prereqs").hits, [{ subject: "ART", number: "231", title: "Drawing I", term: "2273" }]);
+  assert.equal("term" in findCourses(termed, "cpsc 219").hits[0], false);
+  assert.deepEqual([listTerms(termed, ["free"]), listTerms(termed, ["noFinal"]), listTerms(termed, ["free", "noFinal"])].map((ts) => ts.map((t) => t.id)), [["2271", "2273", "2277"], ["2271", "2277"], ["2271", "2277"]]);
+  assert.equal(inTerm(termed, ["free"], "CPSC courses no prerequisites", "2277"), "CPSC courses no prerequisites fall 2027");
+  assert.equal(inTerm(termed, ["free"], "CPSC courses no prerequisites fall 2027", "2271"), "CPSC courses no prerequisites winter 2027");
+  assert.equal(inTerm(termed, ["free"], "CPSC no prereqs in Fall 2027", "2273"), "CPSC no prereqs", "the next term needs no name");
+});
+
+test("an index cached when it had one term's lists offers none", () => {
+  const old = { ...ix, terms: [WINTER], free: { term: "Winter 2027", subjects: ix.subjects }, noFinal: { term: "Winter 2027", subjects: ix.subjects, of: 9, read: "2026-12-29" } } as unknown as CourseIndex;
+  assert.deepEqual([listTerms(old, ["free"]), listTerms(old, ["noFinal"])], [[], []]);
+  for (const q of ["no prerequisites", "cpsc no final", "no prereqs winter 2027"]) assert.deepEqual(listCourses(old, q).hits, [], q);
+  assert.equal(findCourses(old, "cpsc courses").hits.length, 4);
 });
 
 test("place searches list no course", () => {

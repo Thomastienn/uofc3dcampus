@@ -1,4 +1,4 @@
-// How busy each building and hall probably is, half hour by half hour (data/busy.json, scripts/build_busy.py): our guess from the
+// How busy each building and hall probably is, half hour by half hour (data/busy/<term>.json, scripts/build_busy.py): our guess from the
 // class timetable, and from where people eat and sit between classes, as nobody counts them there. This works out which half hour is shown and what the guess says of it.
 import { academicDay, classesOff, type AcademicDates } from "../../campus/facts/hours/academic.ts";
 import { campusClock, campusIso } from "../../campus/facts/hours/hours.ts";
@@ -7,7 +7,7 @@ import type { Credit } from "../../map/places/amenities.ts";
 import { fullness, isLive } from "../../occupancy/areas.ts";
 import type { Occupancy } from "../../occupancy/read.ts";
 import { addCredits } from "../../ui/store.ts";
-import { plusDays } from "../courses.ts";
+import { loadCourses, plusDays, type Term } from "../courses.ts";
 import type { Time } from "./live.ts";
 import { HALVES, OPENS } from "./pulse.ts";
 
@@ -67,6 +67,9 @@ export function whenAt(b: Busy, a: AcademicDates | null, now: Date, picked?: Tim
   return { date, slot, live: !picked, now: date === today.date ? today.slot : null, row: rowOf(b, a, date) };
 }
 
+/** The time to show with a guess loaded for `held.date`: what is picked on that day, or, while another day's guess is on its way, the time it was loaded with. */
+export const timeFor = (held: { date: string; time: Time | null }, date: string, picked: Time | null) => (held.date === date ? picked : held.time);
+
 /** The first weekday with classes from `today` on, at its busiest; null when the term has none left. */
 export function nextClasses(b: Busy, a: AcademicDates | null, today: string): Time | null {
   for (let d = today > b.from ? today : b.from; d <= b.to; d = plusDays(d, 1)) {
@@ -76,10 +79,9 @@ export function nextClasses(b: Busy, a: AcademicDates | null, today: string): Ti
   return null;
 }
 
-/** Whether the panel can show `date`, as an old link's may be over or past the end: from today to the guess's last day, where the
- *  guess is for the term shown, else to that term's next class day. */
-export const shows = (date: string, today: string, b: Busy | null, next?: { term: string; date: string }) =>
-  today <= date && date <= (b && b.term === next?.term ? b.to : next?.date ?? today);
+/** Whether the panel can show `date`, as an old link's may be over or past the end: from today to the last day a guess is for (lastBusy),
+ *  or to the next class day where that is later or there is no guess. */
+export const shows = (date: string, today: string, last = today, next = today) => today <= date && (date <= last || date <= next);
 
 /** A day picked: at the time already picked, else at that weekday's busiest, or noon where it has none. */
 export const onDay = (b: Busy, a: AcademicDates | null, date: string, slot?: number): Time => ({ date, slot: slot ?? b.peaks[rowOf(b, a, date) ?? -1] ?? 24 });
@@ -90,7 +92,26 @@ export const guessWhy = ({ tested: { terms, buildings, halls }, buildings: all }
   `Worked out from class times and sizes, where such courses met before, and where people between classes can eat or sit. Nobody counts people here, so how many come, stay and eat is assumed. ` + (id && all[id]?.odds.every((d) => !+d) ? "Few classes meet in this building, so past terms cannot test the guess here." : `With the real rooms of ${terms.join(" and ")} in place of guessed ones, the level was the same ${inTen(buildings.right)} times for buildings and ${inTen(halls.right)} for halls.`);
 export const busySource = (b: Busy, id: string): FactSource => ({ what: "How busy it is", kind: "guess", source: b.credits[0].source, url: b.credits[0].url, date: readOn(b.credits[0].read), note: guessWhy(b, id) });
 
-let file: Promise<Busy | null> | undefined;
-/** Fetched once; null when the network is down, and tried again on the next open. */
-export const loadBusy = () =>
-  (file ??= fetch("/busy.json").then((r) => r.json() as Promise<Busy>).then((f) => (addCredits(f.credits), f)).catch(() => ((file = undefined), null)));
+const withGuess = (terms: Term[]) => terms.filter((t) => t.busy);
+/** The term whose guess a date goes by: the first whose classes are not over by then, else the last there is. terms: the index's. */
+export const busyTerm = (terms: Term[], date: string): Term | undefined => withGuess(terms).find((t) => t.busy! >= date) ?? withGuess(terms).at(-1);
+/** The term whose enrolment the panel needs for a date, when that is not `near`, the one on now or next: undefined then, and for a day before its classes. */
+export function otherTerm(terms: Term[], date: string, near: string): string | undefined {
+  const t = busyTerm(terms, date);
+  return t?.enrolment && t.id !== near && t.from <= date ? t.id : undefined;
+}
+/** The last day any guess is for. */
+export const lastBusy = (terms: Term[]) => withGuess(terms).at(-1)?.busy;
+
+const files = new Map<string, Promise<Busy | null>>();
+/** The guess for a date, each term's fetched once; null when the network is down, and tried again on the next open. */
+export async function loadBusy(date: string): Promise<Busy | null> {
+  const id = busyTerm((await loadCourses())?.terms ?? [], date)?.id;
+  if (!id) return null;
+  let p = files.get(id);
+  if (!p) {
+    p = fetch(`/busy/${id}.json`).then((r) => r.json() as Promise<Busy>).then((f) => (addCredits(f.credits), f)).catch(() => (files.delete(id), null));
+    files.set(id, p);
+  }
+  return p;
+}
