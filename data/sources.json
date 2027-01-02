@@ -2517,12 +2517,12 @@
    "name": "The City of Calgary, EagleView (Pictometry)",
    "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Pictometry_Calgary_Web_2026/MapServer",
    "gives": [
-    "Which trees in the groves are conifers"
+    "Which trees are conifers, where no record says"
    ],
    "script": "scripts/trace_tree_kinds.py",
    "licence": "Free to view, not to redistribute",
    "fetched": "2027-01-02",
-   "note": "A guess from the colour and shape of their crowns."
+   "note": "A guess from the colour and shape of their crowns, on the main campus."
   },
   {
    "name": "City of Calgary Open Data, Streetlight Poles",

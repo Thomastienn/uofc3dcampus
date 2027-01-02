@@ -1,9 +1,10 @@
-"""Which of the trees between the LiDAR's tops are conifers -> data/tree_conifers.json (scripts/fetch_trees.py --gaps).
+"""Which trees of the campus core are conifers and which are not -> data/tree_kinds.json (scripts/fetch_trees.py --gaps).
 
 Needs scikit-learn and data/ref/canopy.npy. Reads data/trees.json and the City's aerial of Sep 2026 (scripts/count_parked.py: 9 cm a pixel;
 free to view, not to redistribute, so tiles stay in gitignored data/ref). Learns on the trees whose kind is known (City of Calgary records,
-data/tree_survey.json) from the colour of the crown in the photo and how the canopy falls away around it, then lists the trees of the gaps
-it is more than SURE are conifers. It prints how often that is right on blocks of ground it did not learn from.
+data/tree_survey.json) from the colour of the crown in the photo and how the canopy falls away around it, then lists the others it has a
+firm view of: the LiDAR's tops past TOP either way, where that beats the rule of fetch_trees.py, and the conifers past GAP between them, as
+all of those were broadleaf. It prints how often it is right on blocks of ground it did not learn from.
 Usage: python3 scripts/trace_tree_kinds.py
 """
 import json
@@ -19,9 +20,9 @@ import fetch_city_trees
 from build_shrubs import CORE
 from count_parked import metres_per_pixel, mosaic, pixel
 from fetch_satellite import DATA, to_latlon
-from fetch_trees import CANOPY, known
+from fetch_trees import CANOPY, known, rule
 
-SURE = 0.8
+TOP, GAP = 0.7, 0.8  # how sure it must be
 STRIP = 215  # m of the photo in memory at once
 BLOCK, FOLDS = 120, 7  # m: trees planted together are of one kind, so whole blocks are held back
 
@@ -69,19 +70,22 @@ def main():
     p = np.zeros(len(rows))
     for f in range(FOLDS):
         p[fold == f] = sure(learn(rows[fold != f]), rows[fold == f])
-    conifer = np.array([said[k] == "c" for k in rows])
-    right, found = conifer[p > SURE].mean(), (p[conifer] > SURE).mean()
-    gaps = [k for k in range(tops, len(trees)) if k in seen]
-    told = [k for k, q in zip(gaps, sure(learn(rows), gaps)) if q > SURE]
-    both = [k for k in told if k in said]
-    print(f"{len(rows)} trees of a known kind, {conifer.sum()} of them conifers: a conifer it is sure of is one {right:.0%} of the time, and it finds "
-          f"{found:.0%} of them.\n{len(told)} of {len(gaps)} trees of the gaps are conifers; of the {len(both)} with a city record, "
-          f"{sum(said[k] == 'c' for k in both)} are")
-    (DATA / "tree_conifers.json").write_text(json.dumps({
+    conifer, guess = np.array([said[k] == "c" for k in rows]), np.array([kind == "c" for kind in rule([trees[k] for k in rows])])
+    both = np.where(p > TOP, True, np.where(p < 1 - TOP, False, guess))
+    right = conifer[p > GAP].mean()
+    print(f"{len(rows)} trees of a known kind: the rule is right {np.mean(guess == conifer):.0%} of the time, with the photo {np.mean(both == conifer):.0%}; "
+          f"past {GAP} a conifer is one {right:.0%} of the time")
+    rest = [k for k in seen if k not in said]
+    q = dict(zip(rest, sure(learn(rows), rest)))
+    conifers = [k for k in rest if q[k] > (TOP if k < tops else GAP)]
+    others = [k for k in rest if k < tops and q[k] < 1 - TOP]
+    print(f"of {len(rest)} others {len(conifers)} are conifers, {sum(k >= tops for k in conifers)} of them between the tops, and {len(others)} tops are not")
+    (DATA / "tree_kinds.json").write_text(json.dumps({
         "source": "City of Calgary aerial (EagleView Pictometry), 16-18 September 2026, and the canopy of data/trees.json's LiDAR",
         "read": date.today().isoformat(),
-        "note": f"scripts/trace_tree_kinds.py: [lat, lon] of the trees between the tops that look like conifers, a guess right about {right:.0%} of the time",
-        "conifers": [trees[k][:2] for k in told]}, separators=(",", ":")))
+        "note": f"scripts/trace_tree_kinds.py: c conifers, b broadleaf: [lat, lon] of trees told by their looks from above, a guess. With it the kinds of the "
+                f"tops are right about {np.mean(both == conifer):.0%} of the time, and the conifers between the tops {right:.0%}",
+        "c": [trees[k][:2] for k in conifers], "b": [trees[k][:2] for k in others]}, separators=(",", ":")))
 
 
 if __name__ == "__main__":
