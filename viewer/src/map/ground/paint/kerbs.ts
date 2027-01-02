@@ -24,10 +24,10 @@ export function onLine(pts: Point[], p: Point) {
 
 /** The hatched kerbs (KERBS): a line off the kerb, bars to the kerb between, a gap for each word, which reads from the road. */
 export function hatchedKerbs(ways: Way[]): Point[][] {
-  return KERBS.flatMap(({ way, a, b, wide, words }) => {
-    const w = ways.find((w) => w.id === way);
+  return KERBS.flatMap(({ way, a, b, wide, words, kerb }) => {
+    const on = ways.find((w) => w.id === way), w = on && kerb ? { ...on, pts: kerb, h: 0 } : on;
     if (!w) return [];
-    const na = onLine(w.pts, a), side = na.right ? 1 : -1, [from, to] = [na.s, onLine(w.pts, b).s].sort((x, y) => x - y);
+    const na = onLine(w.pts, a), side = kerb || na.right ? 1 : -1, [from, to] = [na.s, onLine(w.pts, b).s].sort((x, y) => x - y);
     const inner = shift(w.pts, side * (w.h - 0.2 - wide)), outer = shift(w.pts, side * (w.h - 0.2)), text = words.map((t) => ({ ...t, s: onLine(w.pts, t.at).s })), out: Point[][] = [];
     const k = arcs(inner).at(-1)! / arcs(w.pts).at(-1)!, m = arcs(outer).at(-1)! / arcs(w.pts).at(-1)!; // the sides are longer or shorter than the middle in a bend
     out.push(...strip(inner, [from * k, to * k], THIN), ...strip(outer, [from * m, to * m], THIN));

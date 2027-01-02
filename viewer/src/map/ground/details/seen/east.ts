@@ -26,6 +26,7 @@ export const EAST_FURNITURE: Item[] = [
   // round Mathison Hall
   ...put("lamp", [334, 144, 0], [315.4, 155, 0], [343.1, 159.2, 0], [324.2, 170, 0], [404.4, 167.9, 0]),
   // the Child Care Centre's yard
+  ...put("lamp", [330.8, 109, 0]), // at the bike racks by Scurfield's south door
   ...put("lamp", [397.2, -13, 0], [401.1, -50.9, 0]),
   // lot east of Administration: a pole on the walk, its arm over the stalls
   ...put("road_lamp_black", [259.7, -26.1, 62]),

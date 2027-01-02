@@ -222,6 +222,7 @@ export const POSTS: { dir: number; y: number; at: Record<string, number[]> } = {
 
 /** OSM props, gates and barriers (by their first point) and surveyed lamps left out, as "lat,lon". */
 export const DROPPED = new Set([
+  "51.0795732,-114.1244142", // no lamp but the board by Campus Drive (details/seen/northeast.ts)
   "51.078166,-114.1311025", "51.078149,-114.1310887", // MSC picnic tables: indoor food-court seating (Street View 2018)
   "51.0767708,-114.1315113", "51.0767464,-114.131518", // the Dining Centre flagpoles, marked as lamps on the aerial
   "51.0778097,-114.1282591", "51.0779555,-114.1283932", // Swann Mall banner lamps (furniture.ts)

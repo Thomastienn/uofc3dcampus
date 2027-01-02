@@ -15,12 +15,13 @@ import { MAP_KINDS, project, ribbon, sitesNow, withSites, type OsmGround } from 
 import { BUS_LOOP } from "../src/map/ground/outdoor.ts";
 import { kerbPaint } from "../src/map/ground/paint/kerbs.ts";
 import { painted } from "../src/map/ground/paint/paint.ts";
+import { patches } from "../src/map/ground/paint/paving.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
 
 const SQUARE = 200;
 const DATA = new URL("../../data/", import.meta.url).pathname, read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
 const osm: OsmGround = read("osm_ground.json");
-const doc = withSites({ ...osm, areas: [...osm.areas, BUS_LOOP], homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring) }, sitesNow(read("worksites_manual.json").sites, read("amenities.json").closed));
+const doc = withSites({ ...osm, areas: [...osm.areas, BUS_LOOP, ...patches()], homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring) }, sitesNow(read("worksites_manual.json").sites, read("amenities.json").closed));
 const land = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
 
 const lines = nearLines(doc), shape = paved(doc, lines), runs = kerbLines(doc, shape);

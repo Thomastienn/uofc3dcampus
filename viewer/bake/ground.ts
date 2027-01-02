@@ -15,11 +15,11 @@ import { moverLines } from "../src/life/movers/lines.ts";
 import { encode } from "../src/map/ground/fills/code.ts";
 import { GRID, laid, SIGN, squares, THIN } from "../src/map/ground/fills/shapes.ts";
 import { paved, splitter } from "../src/map/ground/kerb/paved.ts";
-import { PAVED } from "../src/map/ground/paint/paving.ts";
+import { BARE, patches, PAVED } from "../src/map/ground/paint/paving.ts";
 import { BUS_LOOP, COURT_SLAB, STOP_MODELS } from "../src/map/ground/outdoor.ts";
 import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
-import { bakeOsmGround, MAP_KINDS, project, sitesNow, withSites, type Marks, type Site } from "../src/map/ground/osmGround.ts";
+import { bakeOsmGround, MAP_KINDS, project, sitesNow, withSites, type Marks, type OsmGround, type Site } from "../src/map/ground/osmGround.ts";
 import { terrain, type Terrain } from "../src/map/ground/terrain.ts";
 import { details } from "./details.ts";
 import { glbMeshes } from "./groundFit.ts";
@@ -53,10 +53,10 @@ if (existsSync(DATA + "osm_ground.json")) {
   const land = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
   const osm = read("osm_ground.json"), all: { at?: number[]; line?: number[][]; tags?: Record<string, string> }[] = existsSync(DATA + "osm_all.json") ? read("osm_all.json").elements : [];
   const sites = sitesNow(read("worksites_manual.json").sites as Site[], read("amenities.json").closed);
-  const doc = withSites({ ...osm, areas: [...osm.areas, COURT_SLAB, BUS_LOOP, ...PAVED.map((r) => ({ kind: "plaza" as const, rings: [[...r, r[0]].map(([x, z]) => worldToLatLon(x, z))] }))], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
+  const doc = withSites({ ...osm, areas: [...osm.areas, COURT_SLAB, BUS_LOOP, ...patches(), ...PAVED.map((r) => ({ kind: "plaza" as const, rings: [[...r, r[0]].map(([x, z]) => worldToLatLon(x, z))] }))], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
-    lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
-    shrubs: existsSync(DATA + "shrubs.json") ? read("shrubs.json").shrubs : [],
+    lidar: existsSync(DATA + "trees.json") ? (read("trees.json").trees as OsmGround["lidar"])!.filter((t) => !BARE.some((r) => inside(project(t as number[]), r))) : [],
+    shrubs: existsSync(DATA + "shrubs.json") ? (read("shrubs.json").shrubs as number[][]).filter((t) => !BARE.some((r) => inside(project(t), r))) : [],
     spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) }, sites);
   const map = bakeOsmGround(doc, land, splitter(paved(doc))), { fills, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = map;
   const far = (s: { x: number; z: number }) => Math.hypot(s.x, s.z);
