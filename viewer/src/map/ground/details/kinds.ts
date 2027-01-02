@@ -122,5 +122,8 @@ export const DETAILS = {
   roof_pipe_bank: { from: "low", until: 400 },
   post_low: { from: "medium", until: 150 },
   sign_tall: { from: "low", until: 400 },
+  // small buildings (models/_details/details_huts.py)
+  hut_gable: { from: "low", until: 500 },
+  hut_flat: { from: "low", until: 500 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

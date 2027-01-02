@@ -19,6 +19,10 @@ export const QUAD_FURNITURE: Item[] = [
   ...put("planter_drum", [-154.3, -65.2, 0]),
   // two flat stones beside the walk north of the Student Centre
   ...put("boulder_pale", [-117.9, -85.8, 70], [-115.6, -86.3, 100]),
+  // two white blocks across the court behind MacEwan Hall
+  ...put("stone_block", [-53.1, -89.6, 90], [-50.8, -90.3, 90]),
+  // the second barrier at the builders' yard
+  ...put("jersey_barrier", [-225.6, -108.3, 342]),
   // a second red chair on the lawn east of the Dining Centre
   ...put("chair_adirondack", [-32.5, 190, 205]),
 ];
@@ -33,6 +37,10 @@ export const QUAD: Spot[] = [
   ...spots("pallet_stack", [-38.5, -30.6, 330]),   // boards by the wall there
   ...spots("tree_grate", [32.7, 146.2, 60], [34.2, 148.8, 60], [33, 151.5, 60], [36.6, 150.3, 60], [35, 155.8, 60]),   // tree squares in the paving
   ...spots("tub_concrete", [49, 169.9, 0], [50.1, 169.9, 0]),   // pair of tubs at the door behind it
+
+  // two small buildings no map has: in the Physical Plant yard and among the trees north of 24 Avenue
+  ...spots("hut_gable", [-222, -178.5, 186]),
+  ...spots("hut_flat", [-126.8, 376.8, 180]),
 
   // Kinesiology, roof terrace on the link: tables with chairs
   ...spots("cafe_set", [-196.9, -22.7, 60, 3.55], [-195.9, -19.9, 330, 3.55], [-195.2, -18, 60, 3.55]),

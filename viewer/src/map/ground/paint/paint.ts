@@ -6,13 +6,13 @@ import { clearOf, lanePaint, LINE, type Band, type Way } from "./lanes.ts";
 import { hoop, soccer, tennis } from "./fields.ts";
 import { accessible, hatch, marksOn, rowLines, stallLines, type Stall } from "./lots.ts";
 import type { Row } from "./rows.ts";
-import { ACCESSIBLE, ARROWS, HATCHED, LINES } from "./seen.ts";
+import { ACCESSIBLE, ARROWS, GREEN, HATCHED, LINES } from "./seen.ts";
 import { arcs, dashes, strip, type Mark, type Tone } from "./stripe.ts";
 import { COURTS, FIELDS, HOOPS, STROKES, WORDS } from "./strokes.ts";
 import { arrow, put, square, wheelchair, word } from "./symbols.ts";
 
 /** The paint's colours (sRGB hex), worn and dusty; the blue no paler, or the ground shader takes it for water (life/nature/kinds.ts). */
-export const TONES = { white: 0xd9d8d2, yellow: 0xd8ae4a, blue: 0x5a9ad6, red: 0xa85548, chalk: 0xd2d2bd };
+export const TONES = { white: 0xd9d8d2, yellow: 0xd8ae4a, blue: 0x5a9ad6, red: 0xa85548, chalk: 0xd2d2bd, green: 0x9db88a, band: 0xbdb8ae };
 const BOX = [51.066, 51.0885, -114.1425, -114.114]; // [lat0, lat1, lon0, lon1]: the main campus, the roads round it and Brentwood station
 /** Whether paint is drawn at [lat, lon]. */
 export const painted = ([lat, lon]: number[]) => lat > BOX[0] && lat < BOX[1] && lon > BOX[2] && lon < BOX[3];
@@ -58,6 +58,7 @@ export function groundPaint({ ways, paths, crossings, lanes, stalls, spaces, row
   });
   return [
     ...drawn("white", "white", LINE), ...drawn("whiteDash", "white", LINE, CAMPUS_DASH), ...drawn("stop", "white", STOP),
+    ...seen("green", GREEN), ...GREEN.flatMap((g) => seen("white", strip([...g, g[0]], [0, arcs([...g, g[0]]).at(-1)!], LINE))),
     ...drawn("yellow", "yellow", LINE), ...drawn("yellowDash", "yellow", LINE, CAMPUS_DASH), ...drawn("bump", "yellow", STOP), ...drawn("red", "red", RED),
     ...WORDS.flatMap((w) => seen("yellow", put(word(w.text, 0.75, 0.1), w.at, heading(w.toward)))),
     ...seen("yellow", rows.flatMap(rowLines)),
