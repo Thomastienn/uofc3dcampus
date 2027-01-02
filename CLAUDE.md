@@ -1,5 +1,6 @@
 # Project rules
 
+Run `echo $CLAUDE_CODE_REMOTE` first. If it prints `true`, read `docs/cloud.md` before anything else: its rules win over **Workflow**.
 Working in `viewer/`: read `viewer/CLAUDE.md` first.
 Changing what users see or what the data says: read `PRODUCT.md` first (sourcing rules, product principles); for the look, `DESIGN.md`.
 
@@ -36,7 +37,7 @@ Changing what users see or what the data says: read `PRODUCT.md` first (sourcing
 ## Workflow
 
 - Skip the Ultra graphics level (`viewer/src/ultra/`, `city/`) for now: do not test, screenshot, review or change it unless I ask about Ultra by name. For the visual cases below, leave its views out: `viewer/scripts/shot.sh --cases <dir> $(awk '!/^#/ && $2 !~ /quality=ultra/ {print $1}' viewer/scripts/visual-cases.txt)`.
-- Full test runs go to GitHub, not this PC: push your branch, then list its runs with `gh run list --branch <branch>`. Wait for each run with `gh run watch <id> --exit-status >/dev/null` as a background command, one per run: a foreground watch prints the whole status into the conversation every 3 s. During the wait, do the `reviewer` and montage steps below where they apply, not after it. Read a failure with `gh run view <id> --log-failed`; if that prints nothing, `gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs`. A run that fails on a tree that passed before is a flake: fix its cause, do not only rerun it. CI builds the app and runs the viewer, city and Python tests and a browser smoke test; a change to routing, plans or the nav graph also starts the locked-door check, so do not run `check.mjs` here. Locally run only the test files of what you are editing. A new push cancels the branch's older run: batch commits, then push. A push of only `.md` files starts no run and cancels none.
+- Full test runs go to GitHub, not this PC: push your branch, then list its runs with `gh run list --branch <branch>`. Wait for each run with `gh run watch <id> --exit-status >/dev/null` as a background command, one per run: a foreground watch prints the whole status into the conversation every 3 s. During the wait, do the `reviewer` and montage steps below where they apply, not after it. Read a failure with `gh run view <id> --log-failed`; if that prints nothing, `gh api repos/{owner}/{repo}/actions/jobs/<job id>/logs`. A run that fails on a tree that passed before is a flake: fix its cause, do not only rerun it. CI builds the app and runs the viewer, city and Python tests and a browser smoke test; a change to routing, plans or the nav graph also starts the locked-door check, so do not run `check.mjs` here. Locally run only the test files of what you are editing. A new push cancels the branch's older run: batch commits, and push again once all `reviewer` and montage fixes are committed, not after each. A push of only `.md` files starts no run and cancels none.
 - Work in a separate git worktree. Done means the latest run of each workflow on the branch has passed (a branch of only `.md` pushes has none): then merge to `main` without asking (`git merge --no-ff <branch>`, whose hook runs the checks), remove the worktree, and stop any orphaned processes or subagents you started. Wait for my go-ahead only when I called the work an experiment or told you to hold: put that work on an `exp/<name>` branch, which the merge hook refuses without `ALLOW_EXP=1`.
 - Branches: start from `main` and merge into the local `main`; the main checkout stays on it. A push to `origin/main` goes live on uofcmap.com once CI passes, so push `main` only when I say "deploy":
   1. `git pull --no-rebase` for the newest data, which GitHub merges into `origin/main` daily;
@@ -57,23 +58,6 @@ Changing what users see or what the data says: read `PRODUCT.md` first (sourcing
 - If you must stop midway, save progress first so the work can resume.
 - Send long command output to a scratch file and search it, instead of printing it into the conversation.
 - Edit files with the edit tool, not with `sed -i` or scripted rewrites.
-
-## Cloud sessions (Claude Code on the web)
-
-Only when `CLAUDE_CODE_REMOTE` is `true`. Where these rules differ from **Workflow**, these win; the rest of **Workflow** still holds. An idle VM can be reclaimed, and only what is on GitHub is sure to survive, so the work lives in a pull request from the start.
-
-- **Open the PR at the first commit**, and make that commit early. Work on the branch the session gave you, with no worktree for yourself. If the branch's PR is already merged, start a new branch from `origin/main` and open a new PR.
-- **Push before every stop**: before you ask me something, wait for CI or a subagent, or end a turn. This beats "batch commits". Nothing may exist only in the VM; what cannot be committed (a finding, a decision, what is left) goes into the PR description, so a new session can continue from the PR alone.
-- **Title**: start it with `WIP: ` until the work is done, or `EXP: ` for an experiment, which keeps that prefix. Do not open a draft: taking a PR out of draft needs GraphQL, which is blocked.
-- **Done** means: the latest run of each workflow passed, the `reviewer` and montage steps are dealt with, the description follows `CONTRIBUTING.md` (with its report where it asks for one), and `WIP: ` is gone. Then stop. Never merge into or push to `main` from the cloud: I merge the PR.
-- **`gh pr` and `gh issue` fail** (GraphQL). Use the built-in GitHub tools, or REST: `gh api repos/Thomastienn/uofc3dcampus/pulls -f title=... -f head=<branch> -f base=main -f body=...`. `gh run` works; give it `-R Thomastienn/uofc3dcampus`. For an issue, put `Fixes #<n>` in the PR description instead of closing it by hand.
-- **CI logs** come from `*.blob.core.windows.net`, which the default network access blocks. If `--log-failed` fails, rerun the failing step in the VM, and tell me to allow that domain. A host that answers `CONNECT tunnel failed, response 403` is blocked the same way: name it, do not look for a way around it.
-- **Watching CI**: if a tool can subscribe to the PR's activity, use it; a `gh run watch` dies with the VM. After a restart, background commands and subagents are gone: check the PR, the branch and the runs before you go on.
-- **Subagents**: merge each one's branch into yours and push as soon as it finishes. Do not push their branches: the cloud cannot delete a branch on GitHub.
-- **Setup**: git-ignored files are missing. Install only what the task needs. Python: `pip install --break-system-packages -r .github/requirements.txt` (needs Python 3.12). Screenshots: `npm i -g agent-browser`, `apt-get install -y imagemagick fontconfig fonts-dejavu-core`, and, as Ubuntu's ImageMagick 6 has no `magick` command, an executable `/usr/local/bin/magick` holding `#!/bin/sh` and `exec "$@"`. App: `npm ci` in `viewer/` and `city/web/`, `npm run bake && npm run models` in `viewer/`, and `python3 scripts/build_graph.py` (minutes: run it in the background). For commands that compare with `main`, such as the `reviewer`'s, first run `git fetch origin main:main`, with `--unshallow` if the clone is shallow.
-- **No git hooks run**, and a merge on GitHub skips them too: check the 500-line cap on the files you changed yourself.
-- **Pictures** are drawn in software (SwiftShader): use `quality=verylow` or `low`, and do not judge speed, Ultra or shaders from them. Say in the PR what still needs a look on a real GPU.
-- **Not in the cloud**: Blender, `local/`, the unlicensed files in `data/ref/`, `data/dining.json`, and the Blender and three.js skills. If the task needs one of them, stop and tell me to run it on my PC.
 
 ## Code size limits
 
