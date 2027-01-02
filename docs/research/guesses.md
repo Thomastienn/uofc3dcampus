@@ -27,6 +27,7 @@ the better one on cases it had not seen is used (`scripts/predict.py`).
 | File | Decides | A user sees | Method | Truth, cases | Score |
 |---|---|---|---|---|---|
 | `scripts/fetch_trees.py` | conifer or broadleaf, for 14,218 of 15,013 trees | the tree's shape; green or bare in winter | canopy drops over 0.54 m in the first metre from the top | city tree records and the Street View survey, 795 trees in 191 blocks | right 78%, the rule before it 67%. On the 157 surveyed campus trees 73% against 69%, which may be chance |
+| `scripts/trace_tree_kinds.py` | conifer or broadleaf, for 721 trees of the campus core where the row above says otherwise | the same | a random forest on the colour of the crown in the City's aerial of September 2026 and how the canopy falls away around it, used past 70% sure for a top and 80% for a tree between the tops | the same records and survey, 602 trees in the core | right 83%, the rule above 77% (gain 2.9 to 8.4 points). On the 193 surveyed campus trees 73% against 67% (2.0 to 10.5). Past 80% a conifer is one 94% of the time, measured on tops: too few trees between them have a record |
 | `scripts/fetch_trees.py` | tree, or a pole or roof edge | a tree that is not there | canopy left 2 m out, under 0.55 of the height | the survey, 212 tops the rule keeps | 87% are trees. A model trained on the 27 false ones found none of them |
 | `scripts/osm_facts.py` `match_places` | which listed place an OSM feature is | hours and contact on a place's card | most words shared, within 40 m, then nearest | features named by id, 11 | 7 right, 0 wrong, 4 left out |
 | `scripts/osm_facts.py` `join_washrooms` | which washroom an OSM point is | who a washroom is for, its features | the one washroom within 4 m | Map For All points that print the room, 50 | 11 answered, 8 right. Other distances do no better on so few |
@@ -103,7 +104,8 @@ where they are written (`viewer/src/explore/`, `interior/roomUse/`, `map/ground/
   one-number rule 78%. On the half of the blocks kept for the final test the rule gained 9.3 points over the old one (95% range 3.5 to 16.2) and
   the model 8.5 (-0.3 to 18.5). A form of the model that did not know which trees the city planted gained 10.9 (3.0 to 20.1), but only
   1.6 over the rule (-2.8 to 7.0), and it called half of the campus conifers broadleaf. So the rule is used.
-- Trees: aerial photos could tell a conifer from a bare tree, but the photos on disk cover car parks, 9% of the trees and 17 of the city's.
+- Trees: aerial photos could tell a conifer from a bare tree, but the photos on disk covered car parks, 9% of the trees and 17 of the city's.
+  Done on 2027-01-02, with the City's 2026 photo of the whole campus core (`scripts/trace_tree_kinds.py`, in the table).
 - Food outlets: the address rule is right for 2 more of 6. That is no proof, and nobody sees this guess, so nothing changed.
 - Search by need, 2026-12-26: rare words weighing more, 128 or 256 numbers per word where 64 are used, 900 more phrases, one vector for all forms of a word ("movie",
   "movies"), and the full text of the course descriptions. On the 179 texts of the testers' third round none moved the first row by more than 2 points, which is chance.

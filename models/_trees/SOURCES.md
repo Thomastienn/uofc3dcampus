@@ -9,10 +9,10 @@ Heights, forms and colours come from the references below and general botanical 
 | Kind | Species | H (m) | Form used | Weight |
 |---|---|---|---|---|
 | `blue_spruce` | Colorado blue spruce, *Picea pungens* | 13 | broad dense cone to the ground, silvery blue-grey | 14 |
-| `white_spruce` | white spruce, *Picea glauca* (native) | 15 | narrow cone, dark blue-green | 11 |
-| `lodgepole_pine` | lodgepole pine, *Pinus contorta* var. *latifolia* (Alberta's tree) | 15 | long bare trunk, narrow crown on top | 5 |
-| `scots_pine` | Scots pine, *Pinus sylvestris* | 13 | orange upper bark, flat irregular pads | 4 |
-| `siberian_larch` | Siberian larch, *Larix sibirica* | 14 | airy cone, soft light green | 2 |
+| `white_spruce` | white spruce, *Picea glauca* (native) | 15 | narrow cone, dark blue-green | 5 |
+| `lodgepole_pine` | lodgepole pine, *Pinus contorta* var. *latifolia* (Alberta's tree) | 15 | long bare trunk, narrow crown on top | 0.3 |
+| `scots_pine` | Scots pine, *Pinus sylvestris* | 13 | orange upper bark, flat irregular pads | 0.5 |
+| `siberian_larch` | Siberian larch, *Larix sibirica* | 14 | airy cone, soft light green | 0.5 |
 | `green_ash` | green ash, *Fraxinus pennsylvanica* | 12 | irregular rounded oval | 14 |
 | `trembling_aspen` | trembling aspen, *Populus tremuloides* (native) | 13 | slim white trunk, narrow oval crown | 11 |
 | `american_elm` | American elm, *Ulmus americana* (incl. Brandon elm) | 16 | vase: forked limbs, wide arching top | 9 |
@@ -24,12 +24,13 @@ Heights, forms and colours come from the references below and general botanical 
 | `littleleaf_linden` | littleleaf linden, *Tilia cordata* | 10 | dense pyramidal oval, dark green | 3 |
 | `mountain_ash` | European mountain ash, *Sorbus aucuparia* | 8 | upright oval, orange berry clusters | 3 |
 | `bur_oak` | bur oak, *Quercus macrocarpa* | 11 | stout trunk, crooked limbs, broad crown | 2 |
-| `magpie_spruce` | egg: white spruce with a black-billed magpie's domed stick nest | 15 | | 0.5 |
+| `magpie_spruce` | egg: white spruce with a black-billed magpie's domed stick nest | 15 | | 0.3 |
 | `snag` | egg: dead standing tree (wildlife snag), woodpecker hole | 10 | | 0.5 |
 | `plains_cottonwood` | egg: lone giant plains cottonwood, *Populus deltoides* (Bow / Elbow river valleys) | 24 | | 0.3 |
 
-Weights follow Calgary's public tree inventory (Colorado spruce and green ash lead by a wide margin, poplars
-and aspen next) and the campus' native aspen and spruce stands.
+Weights of the conifers follow the City's 485 records on and around campus (data/city_trees.json: 338 blue and 114 white spruces, 11 larches,
+21 pines, 1 cedar). Those of the broadleaf trees follow Calgary's public tree inventory (green ash leads by a wide margin, poplars and aspen next) and
+the campus' native aspen stands.
 
 ## Bark
 

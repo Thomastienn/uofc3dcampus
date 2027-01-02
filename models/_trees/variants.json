@@ -11,7 +11,7 @@
   },
   {
     "kind": "white_spruce",
-    "weight": 11,
+    "weight": 5,
     "scale": [
       0.55,
       1.2
@@ -21,7 +21,7 @@
   },
   {
     "kind": "lodgepole_pine",
-    "weight": 5,
+    "weight": 0.3,
     "scale": [
       0.7,
       1.15
@@ -31,7 +31,7 @@
   },
   {
     "kind": "scots_pine",
-    "weight": 4,
+    "weight": 0.5,
     "scale": [
       0.7,
       1.2
@@ -41,7 +41,7 @@
   },
   {
     "kind": "siberian_larch",
-    "weight": 2,
+    "weight": 0.5,
     "scale": [
       0.7,
       1.2
@@ -161,7 +161,7 @@
   },
   {
     "kind": "magpie_spruce",
-    "weight": 0.5,
+    "weight": 0.3,
     "scale": [
       0.8,
       1.1
