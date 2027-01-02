@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A more real look: main and now</title>
+<style>
+  /* Colours and sizes from DESIGN.md */
+  :root { --accent: #c2410c; --accent-text: #a02f00; --ink: #000; --ink-2: #474747; --fill: #f1f1f1; --line: #00000024; }
+  * { box-sizing: border-box; }
+  ::selection { background: #ebcdc3; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 1rem/1.55 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+  main { max-width: 72rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+  h1, h2, h3 { line-height: 1.25; text-wrap: balance; margin: 0; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.375rem; margin-top: 4rem; }
+  p, ul, dl, table { max-width: 70ch; }
+  p { margin: .75rem 0 0; }
+  a { color: var(--accent-text); text-underline-offset: .2em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code { font-size: .875em; overflow-wrap: anywhere; }
+  .meta { color: var(--ink-2); }
+  .changes { list-style: none; padding: 0; margin: 1.5rem 0 0; border-top: 1px solid var(--line); }
+  .changes li { display: grid; grid-template-columns: 7rem 1fr; padding: .625rem 0; border-bottom: 1px solid var(--line); }
+  .changes b { font-weight: 600; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.25rem 0 0; }
+  .pair img { display: block; width: 100%; height: auto; border-radius: .75rem; background: var(--fill); }
+  .pair span { display: block; margin-bottom: .375rem; font-weight: 600; }
+  .pair figcaption { grid-column: 1 / -1; color: var(--ink-2); font-size: .875rem; }
+  dl { margin: 1.25rem 0 0; display: grid; grid-template-columns: 7rem 1fr; row-gap: .75rem; }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+  .bars { margin: 1.25rem 0 0; max-width: 44rem; }
+  .bars div { display: grid; grid-template-columns: 4rem 1fr; align-items: center; margin-top: .5rem; }
+  .bars i { display: flex; align-items: center; height: 2rem; font-style: normal; font-weight: 600; }
+  .bars i::before { content: ""; width: calc(var(--n) / var(--max) * 90%); height: 100%; margin-right: .5rem; border-radius: .375rem; background: #8a8a8a; }
+  .bars .after i::before { background: var(--accent); }
+  .bars figcaption { font-weight: 600; }
+  table { border-collapse: collapse; margin-top: 2rem; width: 100%; }
+  th, td { text-align: right; padding: .5rem 0 .5rem 1rem; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; font-weight: 400; }
+  thead th, thead th:first-child { font-weight: 600; }
+  @media (max-width: 40rem) { .pair { grid-template-columns: 1fr; } .changes li, dl { grid-template-columns: 1fr; } dl { row-gap: .25rem; } dd { margin-bottom: .75rem; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>A more real look: main and now</h1>
+<p class="meta">Branch <code>exp/real-look</code> against <code>main</code> at <code>c3df42fe7</code>. On hold, not merged. Both pictures of a pair come from the same link.</p>
+<p>Buildings and roofs on High still looked like meshes, and the picture like a scale model. The goal is the look of Microsoft Flight Simulator from the air, and of real photos up close.</p>
+
+<dl>
+  <dt>Overall tradeoff</dt><dd><b>High takes about 0.5 ms more a frame and Medium about 0.7 ms more</b> on Intel graphics (means 37.8 to 38.2 ms and 16.2 to 17.0 ms). The worst view is 1.6 ms slower on High and 1.9 ms on Medium. High downloads 0.9 MB more. Noon pictures are a little darker.</dd>
+</dl>
+
+<ul class="changes">
+  <li><b>Added</b> <a href="#roofs">Flat roofs look used</a></li>
+  <li><b>Added</b> <a href="#walls">Photographed walls and rain stains</a></li>
+  <li><b>Changed</b> <a href="#hedges">Hedges grow leaves</a></li>
+  <li><b>Changed</b> <a href="#roads">Asphalt is pale and fine</a></li>
+  <li><b>Changed</b> <a href="#light">Sun against shade, and haze</a></li>
+  <li><b>Fixed</b> <a href="#snow">Spruces are less white under snow</a></li>
+</ul>
+
+<h2 id="roofs">Added: flat roofs look used</h2>
+<figure class="pair">
+  <div><span>Main</span><img src="air-before.jpg" alt="MacEwan Hall and its neighbours from the air, main" loading="lazy"></div>
+  <div><span>Now</span><img src="air-after.jpg" alt="MacEwan Hall and its neighbours from the air, this branch" loading="lazy"></div>
+  <figcaption>July, 14:00, from the height people use most.</figcaption>
+</figure><figure class="pair">
+  <div><span>Main</span><img src="roof-before.jpg" alt="Flat roofs from above, main" loading="lazy"></div>
+  <div><span>Now</span><img src="roof-after.jpg" alt="Flat roofs from above, this branch" loading="lazy"></div>
+  <figcaption>The same roofs, closer.</figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>From the map's usual height, roofs fill most of the picture, and each was one clean grey plane. Real flat roofs have marks where ponds dried, darker sheets where a leak was mended, and dirt along the parapet and round the machines.</dd>
+  <dt>Tradeoff</dt><dd>Which roof has which mark is made up. The dirt is not: it lies where the campus height map steps up or down. Pitched roofs get no ponds or mended sheets.</dd>
+  <dt>Performance</dt><dd>A view full of roofs takes 33.3 ms instead of 32.5 with the whole branch, on Intel graphics at 1600 by 900. The roofs were not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/campus/exteriors/wear.ts</code></dd>
+</dl>
+<h2 id="walls">Added: photographed walls and rain stains</h2>
+<figure class="pair">
+  <div><span>Main</span><img src="wall-before.jpg" alt="A white wall with rain stains, main" loading="lazy"></div>
+  <div><span>Now</span><img src="wall-after.jpg" alt="A white wall with rain stains, this branch" loading="lazy"></div>
+  <figcaption>Rain runs start at the real top edge of the wall.</figcaption>
+</figure><figure class="pair">
+  <div><span>Main</span><img src="rain-before.jpg" alt="A concrete wall, main" loading="lazy"></div>
+  <div><span>Now</span><img src="rain-after.jpg" alt="A concrete wall, this branch" loading="lazy"></div>
+  <figcaption>A concrete wall in the shade.</figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Every wall used a small drawn texture with no photo in it. That is the main reason buildings looked like meshes. High now lays free scans of concrete, pebbles and gravel under each building's own colour.</dd>
+  <dt>Tradeoff</dt><dd>High downloads 0.9 MB more, once. Which stretch of a wall is stained is made up. The pictures are 16 MB on the graphics card, 21 MB with their smaller copies.</dd>
+  <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
+  <dt>Where</dt><dd><code>viewer/src/campus/exteriors/scans.ts</code>, <code>wear.ts</code>, <code>viewer/src/lighting/around.ts</code>, <code>models/_shared/scans.py</code></dd>
+</dl>
+<h2 id="hedges">Changed: hedges grow leaves</h2>
+<figure class="pair">
+  <div><span>Main</span><img src="hedge-before.jpg" alt="The hedge between the parked cars, main" loading="lazy"></div>
+  <div><span>Now</span><img src="hedge-after.jpg" alt="The hedge between the parked cars, this branch" loading="lazy"></div>
+  <figcaption>The hedge in the car park, bottom middle.</figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>The 16 mapped hedges were faceted strips of bright green. On High bushes now grow along them; the strip stays as the dark inside. Medium and Low keep the strip in a duller green.</dd>
+  <dt>Tradeoff</dt><dd>About 1,200 more shrubs on High. In winter they are bare, so the strip shows again.</dd>
+  <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
+  <dt>Where</dt><dd><code>viewer/src/map/ground/planting.ts</code>, <code>osmGround.ts</code>, <code>barriers/lines.ts</code></dd>
+</dl>
+<h2 id="roads">Changed: asphalt is pale and fine</h2>
+<figure class="pair">
+  <div><span>Main</span><img src="road-before.jpg" alt="A road at eye level, main" loading="lazy"></div>
+  <div><span>Now</span><img src="road-after.jpg" alt="A road at eye level, this branch" loading="lazy"></div>
+  <figcaption>The same road at eye level.</figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Asphalt was dark, a little purple, and its grain read as pebbles from a few metres away. On the city's 2026 aerial the road is <code>#948c7f</code>.</dd>
+  <dt>Tradeoff</dt><dd>Close to the eye the road has less contrast. That is how old asphalt looks, and some may find it plainer.</dd>
+  <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/nature/grass.ts</code>, <code>ground/asphalt.ts</code></dd>
+</dl>
+<h2 id="light">Changed: sun against shade, and haze</h2>
+<figure class="pair">
+  <div><span>Main</span><img src="far-before.jpg" alt="The campus from 900 m, main" loading="lazy"></div>
+  <div><span>Now</span><img src="far-after.jpg" alt="The campus from 900 m, this branch" loading="lazy"></div>
+  <figcaption>The whole campus.</figcaption>
+</figure><figure class="pair">
+  <div><span>Main</span><img src="path-before.jpg" alt="Lawns and paths, main" loading="lazy"></div>
+  <div><span>Now</span><img src="path-after.jpg" alt="Lawns and paths, this branch" loading="lazy"></div>
+  <figcaption>Lawns at eye level: less lime. Leaf colours are not changed.</figcaption>
+</figure><figure class="pair">
+  <div><span>Main</span><img src="dusk-before.jpg" alt="The same view at dusk, main" loading="lazy"></div>
+  <div><span>Now</span><img src="dusk-after.jpg" alt="The same view at dusk, this branch" loading="lazy"></div>
+  <figcaption>July, 20:45.</figcaption>
+</figure><figure class="pair">
+  <div><span>Main</span><img src="fall-before.jpg" alt="The same view in October, main" loading="lazy"></div>
+  <div><span>Now</span><img src="fall-after.jpg" alt="The same view in October, this branch" loading="lazy"></div>
+  <figcaption>October, 14:00.</figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>A filter drew an outline round every edge, which is what makes a picture look like a scale model. The filter is now half as strong and the sharpening 40 % weaker. In its place the high sun stands out more from its shade, and far things fade a little more. Lawns take the ratio of red to green measured on real grass.</dd>
+  <dt>Tradeoff</dt><dd>Pictures are a little darker around noon and softer at the edges.</dd>
+  <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/light/sunSky.ts</code>, <code>grade.ts</code>, <code>viewer/src/frame/contrast.ts</code>, <code>passes.ts</code>, <code>viewer/src/life/nature/ground/turf.ts</code></dd>
+</dl>
+<h2 id="snow">Fixed: spruces are less white under snow</h2>
+<figure class="pair">
+  <div><span>Main</span><img src="snow-before.jpg" alt="Spruces in January, main" loading="lazy"></div>
+  <div><span>Now</span><img src="snow-after.jpg" alt="Spruces in January, this branch" loading="lazy"></div>
+  <figcaption>January, 12:00, with snow on the ground.</figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>In winter a whole spruce went white. Needles that hold no snow now stay dark. It shows on the trees further off; the nearest ones change little.</dd>
+  <dt>Tradeoff</dt><dd>The nearest spruces are still whiter than real ones.</dd>
+  <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/nature/trees.ts</code></dd>
+</dl>
+<h2 id="others">Other graphics levels</h2>
+<figure class="pair">
+  <div><span>Main</span><img src="medium-before.jpg" alt="Medium from the air, main" loading="lazy"></div>
+  <div><span>Now</span><img src="medium-after.jpg" alt="Medium from the air, this branch" loading="lazy"></div>
+  <figcaption>Medium.</figcaption>
+</figure><figure class="pair">
+  <div><span>Main</span><img src="low-before.jpg" alt="Low at eye level, main" loading="lazy"></div>
+  <div><span>Now</span><img src="low-after.jpg" alt="Low at eye level, this branch" loading="lazy"></div>
+  <figcaption>Low.</figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Medium and Low share the light and the lawn colour, so they change a little.</dd>
+  <dt>Tradeoff</dt><dd>Same as for the light.</dd>
+  <dt>Performance</dt><dd>See <a href="#speed">Speed</a> for Medium. Low was not timed.</dd>
+  <dt>Where</dt><dd>The same files.</dd>
+</dl>
+
+<h2 id="speed">Speed</h2>
+<p>Intel Iris Xe, 1600 by 900, the camera turning, each view the median of 5 rounds (Medium 3), the two builds in turns (<code>viewer/scripts/frame-time.mjs</code>). In the later High rounds single samples rose to 78 ms, most likely as other programs ran; the medians hold.</p>
+<table>
+<thead><tr><th>View, ms a frame</th><th>High, main</th><th>High, now</th><th>Medium, main</th><th>Medium, now</th></tr></thead>
+<tbody>
+<tr><td>Plaza</td><td>40.2</td><td>39.9</td><td>17.0</td><td>17.9</td></tr>
+<tr><td>Path</td><td>39.6</td><td>39.5</td><td>15.7</td><td>17.1</td></tr>
+<tr><td>Road</td><td>35.0</td><td>34.0</td><td>15.9</td><td>17.1</td></tr>
+<tr><td>Crossing</td><td>42.7</td><td>43.2</td><td>18.4</td><td>17.4</td></tr>
+<tr><td>Lawn</td><td>34.1</td><td>34.6</td><td>17.2</td><td>17.1</td></tr>
+<tr><td>Glass</td><td>31.8</td><td>32.3</td><td>14.7</td><td>16.2</td></tr>
+<tr><td>Tree</td><td>40.1</td><td>40.5</td><td>17.5</td><td>18.4</td></tr>
+<tr><td>Kerb corner</td><td>31.4</td><td>31.6</td><td>15.2</td><td>15.2</td></tr>
+<tr><td>Kerb low</td><td>36.3</td><td>37.1</td><td>16.4</td><td>17.8</td></tr>
+<tr><td>Kerb red</td><td>36.5</td><td>36.9</td><td>16.5</td><td>18.4</td></tr>
+<tr><td>Kerb bus</td><td>38.3</td><td>38.9</td><td>15.3</td><td>16.1</td></tr>
+<tr><td>Kerb lamp</td><td>39.7</td><td>40.7</td><td>15.3</td><td>15.2</td></tr>
+<tr><td>Kerb sign</td><td>40.5</td><td>41.2</td><td>16.9</td><td>18.2</td></tr>
+<tr><td>Kerb tree</td><td>42.0</td><td>42.8</td><td>16.4</td><td>17.7</td></tr>
+<tr><td>Fork</td><td>40.9</td><td>41.5</td><td>16.6</td><td>16.7</td></tr>
+<tr><td>Cross</td><td>39.6</td><td>41.2</td><td>17.2</td><td>18.1</td></tr>
+<tr><td>Court</td><td>32.9</td><td>34.2</td><td>15.5</td><td>16.3</td></tr>
+<tr><td>Lot</td><td>38.0</td><td>38.4</td><td>14.6</td><td>14.4</td></tr>
+<tr><td><b>Mean</b></td><td>37.8</td><td>38.2</td><td>16.2</td><td>17.0</td></tr>
+</tbody></table>
+
+<h2 id="tried">Tried and left out</h2>
+<ul>
+  <li><b>Olive leaves.</b> The aerial has them, but that is its camera's tint. Earlier work set the leaves to measured colours, so they stay.</li>
+  <li><b>Scanned asphalt and paving.</b> At a size that is cheap to load, the scans show less than the ground already has.</li>
+</ul>
+
+<h2 id="checks">Checks</h2>
+CHECKS
+</main>
+</body>
+</html>
