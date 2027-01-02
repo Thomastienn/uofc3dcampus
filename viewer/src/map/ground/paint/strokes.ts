@@ -84,7 +84,7 @@ export const UNPAINTED: Point[] = [
 /** Words on the asphalt, the way their letters' tops point (degrees). */
 export const WORDS: { at: Point; toward: number; text: string }[] = [
   { at: [-400.2, -251.2], toward: 180, text: "NO STOPPING" },
-  { at: [-570.4, -123.45], toward: 0, text: "NO STOPPING" }, { at: [-661.3, -123.5], toward: 0, text: "NO STOPPING" }, { at: [-394.1, -113.4], toward: 74, text: "NO STOPPING" }, // in hatched boxes before pay shelters
+  { at: [-571.2, -123.45], toward: 0, text: "NO STOPPING" }, { at: [-661.3, -123.5], toward: 0, text: "NO STOPPING" }, { at: [-394.1, -113.4], toward: 74, text: "NO STOPPING" }, // in hatched boxes before pay shelters
 ];
 
 /** Soccer fields: middle, bearing of the long side (degrees), length, width, width of the penalty areas (m), whether the halfway circle is painted. */
