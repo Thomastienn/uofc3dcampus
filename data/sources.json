@@ -2427,7 +2427,7 @@
    ],
    "script": "scripts/fetch_terrain.py",
    "licence": "Open Government Licence - Canada",
-   "fetched": "2027-01-01"
+   "fetched": "2027-01-02"
   },
   {
    "name": "Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",

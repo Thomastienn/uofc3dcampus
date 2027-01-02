@@ -45,6 +45,16 @@ def test_squares_lie_over_the_dig_and_keep_higher_ground():
     assert out[0].tolist() == [-4.0, 1.5, 3.0, -4.0]
 
 
+def test_level_paving_where_two_walls_meet_blends_into_the_ground_round_it():
+    out, old = np.full((1, 6), 1.0), ft.MEETS
+    ft.MEETS = {"square": ([(-1, -1), (3, -1), (3, 1), (-1, 1)], 0.0)}
+    try:
+        ft.meets(out, 0, 0)
+    finally:
+        ft.MEETS = old
+    assert np.allclose(out, [[0, 0, 1 / 6, 0.5, 5 / 6, 1]])
+
+
 def test_a_way_down_has_its_grade_between_the_walls_and_the_ground_stays_outside():
     out, old = np.full((3, 4), 4.0), ft.DOWN
     ft.DOWN = [((1, 1, 5, 3), [(0, 3.0), (4, 1.0)])]

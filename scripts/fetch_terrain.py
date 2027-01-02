@@ -58,6 +58,13 @@ SQUARES = {
     # the lawn behind the wall the way down under MacEwan Student Centre goes through: level in the LiDAR from 1 m behind it, which the lattice makes a slope
     "MSC": ([(-162, -105), (-156, -105), (-156, -89), (-162, -89)], 3.9),
 }
+# level paving where the levelling round two walls meets, which leaves a step or a spike in it: world outline -> the LiDAR's grade in m above datumM,
+# blended over SEAM m into the ground round it
+MEETS = {
+    "TFDL west door": ([(-24, 66), (-17, 64), (-9, 72), (-14.9, 76.3), (-22.3, 80)], -0.1),  # the box of Craigie Hall G, which has no outline, lies over the square
+    "TFDL south wall": ([(13, 118.5), (18, 118.5), (18, 125), (13, 125)], -0.95),
+}
+SEAM = 6.0
 # ways down between two walls, which the lattice makes a gutter with banks: world box (x0, z0, x1, z1) between the walls, and the LiDAR's grade
 # along x in m above datumM, [x, y] at its bends
 DOWN = [((-208, -103, -162, -93), [(-208, 2.7), (-200, 2.3), (-164, 0.4)])]
@@ -123,6 +130,13 @@ def squares(out, gx, gz):
     for ring, y in SQUARES.values():
         at = shapely.contains_xy(Polygon(ring), X, Z)
         out[at] = np.maximum(out[at], y)
+
+
+def meets(out, gx, gz):
+    """Lay MEETS. Changes `out`."""
+    X, Z = np.meshgrid(gx + np.arange(out.shape[1]) * LAT, gz + np.arange(out.shape[0]) * LAT)
+    for ring, y in MEETS.values():
+        out += np.clip(1 - shapely.distance(Polygon(ring), shapely.points(X, Z)) / SEAM, 0, 1) * (y - out)
 
 
 def ways_down(out, gx, gz):
@@ -243,6 +257,7 @@ def build(h, x0, z0, nx, nz, near, layout):
     ground = pads(lat, gx, gz, near, bases | {k: s["floor"] for k, s in sites.items()}, measured)
     sills(ground, lat, gx, gz, near, doors)
     squares(ground, gx, gz)
+    meets(ground, gx, gz)
     ways_down(ground, gx, gz)
     rails = tracks()
     trench(ground, gx, gz, rails)
