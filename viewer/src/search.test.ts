@@ -223,7 +223,7 @@ test("what people type lists the place they mean first", () => {
     "mac hall": "MSC", "macewan hall": "MH", math: "MS", law: "Bennett Jones Law Library", haskayne: "SH", nursing: "PF", "computer science": "ICT", "admin building": "AD",
     health: "Health and Wellness Clinic", clinic: "Health and Wellness Clinic", doctor: "Health and Wellness Clinic", wellness: "Health and Wellness Clinic",
     security: "Campus Security", registrar: "Enrolment Services", "career services": "Centre for Career and Personal Development",
-    "lost and found": "Info Centre / Lost & Found", printer: "Campus Print Shop", daycare: "University Child Care Centre", bookstore: "UCalgary Bookstore",
+    "lost and found": "Info Centre / Lost & Found", printing: "Campus Print Shop", daycare: "University Child Care Centre", bookstore: "UCalgary Bookstore",
     tims: "Tim Hortons", timmies: "Tim Hortons", timmys: "Tim Hortons", "a&w": "A&W", "a & w": "A&W", "a and w": "A&W", su: "Students' Union Office", "su office": "Students' Union Office", gsa: "ES", cpsc: "ICT",
     counselling: "Health and Wellness Clinic", pharmacist: "I.D.A. Varsity Pharmacy", advisor: "SB", "student id": "Campus Service Centre: Unicard, parking (International House)", "it help": "IT Support Centre",
     "info desk": "Info Centre / Lost & Found", "prayer room": "MSC", "campus tours": "HNSC", geology: "ES", shower: "Private shower rooms (KNA 107W, 108W)", mail: "Post box", textbooks: "UCalgary Bookstore",
@@ -380,9 +380,9 @@ test("every need of data/needs_manual.json is a search that finds its thing", ()
   u.setOsm(read("osm_facts.json"));
   u.setRooms({ "MH 1": { type: "Computer lab" }, "MH 2": { type: "LCTR" }, "MH 3": { type: "Music studio" } });
   u.setSpots([{ id: "p", name: "Help phone, Earth Sciences", kind: "helpPhone", building: "ES" }, { id: "a", name: "AED, Earth Sciences", kind: "aed", building: "ES" }] as unknown as Parameters<typeof u.setSpots>[0]);
-  u.add([place("station", "University station", "Train station", 500), place("lot", "Lot 4", "Parking", 5), place("lot", "Passenger Pickup/Drop-off Lot", "Parking", 9), place("stop", "Craigie Hall", "Bus stop 5408", 5), place("residence", "Rundle Hall", "Residence", 5), place("art", "Bear", "Public art", 5)]);
+  u.add([place("station", "University station", "Train station", 500), place("lot", "Lot 4", "Parking", 5), place("lot", "Passenger Pickup/Drop-off Lot", "Parking", 9), place("stop", "Craigie Hall", "Bus stop 5408", 5), place("residence", "Rundle Hall", "Residence", 5), place("art", "Bear", "Public art", 5), place("printer", "Printer (ES 254)", "Student printer", 5)]);
   /** What the first hit says when it is not the key's own words. */
-  const says: Record<string, RegExp> = { "University of Calgary Bookstore": /UCalgary Bookstore/, "Student Wellness Services": /Health and Wellness Clinic/, coffee: /Café/, food: /Food|Café/, pub: /Den|Lounge/, microwave: /Microwaves/, "changing table": /MSC 487W/, "accessible washroom": /MSC 487W/, tampons: /MH 206W/, workshop: /clubs and teams workspace/, GSA: /Graduate Student Association/ };
+  const says: Record<string, RegExp> = { "University of Calgary Bookstore": /UCalgary Bookstore/, "Student Wellness Services": /Health and Wellness Clinic/, coffee: /Café/, food: /Food|Café/, pub: /Den|Lounge/, microwave: /Microwaves/, printers: /Printer \(/, "changing table": /MSC 487W/, "accessible washroom": /MSC 487W/, tampons: /MH 206W/, workshop: /clubs and teams workspace/, GSA: /Graduate Student Association/ };
   assert.deepEqual(Object.keys(read("needs_manual.json").needs as Needs).flatMap((key) => {
     const [h] = u.search(key, false, true), row = h && `${"name" in h ? h.name : name(h)} ${"sub" in h ? h.sub : ""} ${"note" in h ? h.note : ""}`;
     return h && (says[key]?.test(row) ?? words(key).every((w) => words(row).includes(w))) ? [] : [`${key}: ${row}`];
@@ -538,4 +538,18 @@ test("what the Students' Union does for students is found by name and by need", 
   for (const [q, want] of [["food bank", "Campus Food Bank"], ["i can't afford food", "Campus Food Bank"], ["broke this month", "Campus Food Bank"], ["good food box", "Good Food Box"], ["peer support", "Student Support Program"],
     ["tutor registry", "Students' Union Office"], ["find a tutor", "Students' Union Office"], ["apartment near campus", "Students' Union Office"], ["someone to talk to", "Health and Wellness Clinic"]])
     assert.ok(firsts(q).includes(want), `${q}: ${firsts(q).join(", ")}`);
+});
+
+test("the student printers are found by the word, by what people do there and by building", () => {
+  const { places } = JSON.parse(readFileSync(new URL("places.json", DATA), "utf8")) as Places, u = real(), printers = places.filter((p) => p.kind === "printer").map((p) => p.name).sort();
+  u.add(places.filter((p) => p.kind === "printer").map(placeRef)); // the frozen data of real() is older than they are
+  const found = (q: string) => u.search(q, true, true).map(name);
+  assert.ok(printers.length >= 9);
+  for (const q of ["printer", "printers", "photocopier"]) assert.deepEqual(found(q).slice(0, printers.length).sort(), printers, q);
+  for (const q of ["print", "printing"]) assert.deepEqual(found(q).slice(0, printers.length + 1).sort(), ["Campus Print Shop", ...printers], `${q}: the shop is one of them, the nearest first`);
+  assert.equal(found("print shop")[0], "Campus Print Shop");
+  assert.ok(!found("3d printer").slice(0, 3).some((n) => n.startsWith("Printer")), found("3d printer").slice(0, 3).join(", "));
+  u.setNeeds(needFinder(read("needs_manual.json") as Phrases, null));
+  for (const q of ["print my essay", "photo copy"]) assert.ok(u.find(q).maybe.slice(0, 3).some((h) => name(h).startsWith("Printer")), `${q}: ${u.find(q).maybe.map(name).join(", ")}`);
+  for (const q of ["printer in earth sciences", "printer es"]) assert.deepEqual(found(q).slice(0, 3).sort(), ["Printer (ES 254)", "Printer (ES 411)", "Printer (ES 924)"], q);
 });

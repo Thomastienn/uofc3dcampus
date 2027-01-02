@@ -34,6 +34,7 @@ const SURFACES = {
   "room-site": ["place=ENG%20107"],
   "place-service": ["place=campus%20food%20bank"],
   "place-lockers": ["place=lockers%20(mathematical%20sciences,%20main%20floor)"],
+  "place-printer": ["place=printer%20(ab%20611)"],
   directions: ["place=ST%20140", "Directions"],
   route: ["from=MS%20211&to=ST%20140"],
   "route-options": ["from=MS%20211&to=ST%20140", "Route options"],

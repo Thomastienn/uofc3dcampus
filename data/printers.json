@@ -1,0 +1,268 @@
+{
+ "formatVersion": 1,
+ "read": "2027-01-02",
+ "credits": [
+  {
+   "what": "Student printers",
+   "source": "UCalgary Information Technologies: Student Printing",
+   "url": "https://ucalgary.service-now.com/kb_view.do?sys_kb_id=5df1bd731325b6c08246f7b2e144b00c",
+   "read": "2027-01-02"
+  },
+  {
+   "what": "Printing at the library, and guest cards",
+   "source": "UCalgary Libraries: How do I print from the library computers?",
+   "url": "https://library.ucalgary.ca/frequently-asked-questions/question/75502",
+   "read": "2027-01-02"
+  },
+  {
+   "what": "Adding money for printing",
+   "source": "UCalgary Libraries: How do I load money onto my Unicard?",
+   "url": "https://library.ucalgary.ca/frequently-asked-questions/question/76183",
+   "read": "2027-01-02"
+  },
+  {
+   "what": "Copying",
+   "source": "UCalgary Libraries: How do I photocopy at the library?",
+   "url": "https://library.ucalgary.ca/frequently-asked-questions/question/160279",
+   "read": "2027-01-02"
+  }
+ ],
+ "blackWhite": 0.08,
+ "colour": 0.2,
+ "email": "studentprinting@ucalgary.ca",
+ "setup": "https://itctspcp06.uc.ucalgary.ca:9164/setup",
+ "account": "https://ucalgary.ca/ancillary/unicard/my-account",
+ "book": "https://workrooms.ucalgary.ca/reserve/alumni-and-community",
+ "send": [
+  "Email: attach the file, from your @ucalgary address. Prints black and white, on both sides.",
+  "Phone or laptop: on AirUC Wi-Fi, add the printer from its setup page. Prints in colour too.",
+  "Lab or library computer: print to “Student”."
+ ],
+ "collect": [
+  "Tap your Unicard on the reader, at the top right of the printer.",
+  "Choose Print Release, then your file.",
+  "Tap the card again to log out."
+ ],
+ "copy": [
+  "Tap your Unicard, choose Copier, put the page on the glass or in the feeder, and press Start. Log out when done."
+ ],
+ "load": [
+  "Online, by credit card, under My Account.",
+  "Cash, at the red Unicard machines: TFDL floor 1, outside the Bookstore in MacEwan Student Centre, and purEATery in HSC.",
+  "Cash or card, at the Campus Service Centre in International House."
+ ],
+ "guest": [
+  "Only in TFDL. Book a library computer first.",
+  "Buy a guest card for $1, cash only and no change, at the red machine on floor 1, and add money to it.",
+  "Get a guest login at the service desk."
+ ],
+ "spots": [
+  {
+   "id": "printer-ab-611",
+   "name": "AB 611 (outside the Integrated Arts Media Lab)",
+   "title": "Printer (AB 611)",
+   "b": "AB",
+   "floorId": "AB/F06",
+   "room": "611",
+   "near": "Outside the Integrated Arts Media Lab",
+   "x": -2.2,
+   "z": 266.3,
+   "precision": "room"
+  },
+  {
+   "id": "printer-crowsnest-hall",
+   "name": "Crowsnest Hall Lobby",
+   "title": "Printer (Crowsnest Hall)",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "near": "Lobby",
+   "x": -350.6,
+   "z": -129.2,
+   "precision": "building"
+  },
+  {
+   "id": "printer-dc-basement",
+   "name": "Dining Centre 02",
+   "title": "Printer (DC, basement)",
+   "b": "DC",
+   "floorId": "DC/FB1",
+   "room": null,
+   "near": "Listed as “Dining Centre 02”",
+   "x": -237.6,
+   "z": 237.1,
+   "precision": "building"
+  },
+  {
+   "id": "printer-dtc-floor-2",
+   "name": "Downtown Campus - 2nd floor",
+   "title": "Printer (DTC, floor 2)",
+   "b": "DTC",
+   "floorId": "DTC/F02",
+   "room": null,
+   "x": 3358.1,
+   "z": 3518.8,
+   "precision": "building"
+  },
+  {
+   "id": "printer-enb-201",
+   "name": "ENB 201",
+   "title": "Printer (ENB 201)",
+   "b": "ENB",
+   "floorId": "ENB/F02",
+   "room": "201",
+   "x": -104.9,
+   "z": -292.0,
+   "precision": "room"
+  },
+  {
+   "id": "printer-es-254",
+   "name": "ES 254",
+   "title": "Printer (ES 254)",
+   "b": "ES",
+   "floorId": "ES/F02",
+   "room": "254",
+   "x": 80.3,
+   "z": -242.0,
+   "precision": "room"
+  },
+  {
+   "id": "printer-es-411",
+   "name": "ES 411",
+   "title": "Printer (ES 411)",
+   "b": "ES",
+   "floorId": "ES/F04",
+   "room": "411",
+   "x": 50.3,
+   "z": -257.6,
+   "precision": "room"
+  },
+  {
+   "id": "printer-es-924",
+   "name": "ES 924",
+   "title": "Printer (ES 924)",
+   "b": "ES",
+   "floorId": "ES/F09",
+   "room": "924",
+   "x": 78.5,
+   "z": -251.1,
+   "precision": "room"
+  },
+  {
+   "id": "printer-hsc-1450",
+   "name": "HSC 1450 (Health Sciences Library)",
+   "title": "Printer (HSC 1450)",
+   "b": "HSC",
+   "floorId": "HSC/F01",
+   "room": "1450",
+   "near": "Health Sciences Library",
+   "x": -306.2,
+   "z": 1320.7,
+   "precision": "room"
+  },
+  {
+   "id": "printer-ms-110-hallway",
+   "name": "MS 110 Hallway",
+   "title": "Printer (MS 110 hallway)",
+   "b": "MS",
+   "floorId": "MS/F01",
+   "room": "110Z",
+   "x": 164.5,
+   "z": -212.9,
+   "precision": "room"
+  },
+  {
+   "id": "printer-ms-571",
+   "name": "MS 571",
+   "title": "Printer (MS 571)",
+   "b": "MS",
+   "floorId": "MS/F05",
+   "room": "571",
+   "x": 123.1,
+   "z": -216.3,
+   "precision": "room"
+  },
+  {
+   "id": "printer-msc-398e",
+   "name": "MSC 398E",
+   "title": "Printer (MSC 398E)",
+   "b": "MSC",
+   "floorId": "MSC/F03",
+   "room": "398E",
+   "x": -130.3,
+   "z": -46.7,
+   "precision": "room"
+  },
+  {
+   "id": "printer-msc-456",
+   "name": "MSC 456",
+   "title": "Printer (MSC 456)",
+   "b": "MSC",
+   "floorId": "MSC/F04",
+   "room": "456",
+   "x": -100.0,
+   "z": -8.6,
+   "precision": "room"
+  },
+  {
+   "id": "printer-pf-2250",
+   "name": "PF 2250",
+   "title": "Printer (PF 2250)",
+   "b": "PF",
+   "floorId": "PF/F02",
+   "room": "2250",
+   "x": 179.3,
+   "z": 96.3,
+   "precision": "room"
+  },
+  {
+   "id": "printer-sh-floor-1",
+   "name": "SH Basement (outside computer labs)",
+   "title": "Printer (SH, floor 1)",
+   "b": "SH",
+   "floorId": "SH/F01",
+   "room": null,
+   "near": "Basement, outside computer labs",
+   "x": 364.1,
+   "z": 70.0,
+   "precision": "building"
+  },
+  {
+   "id": "printer-ss-18",
+   "name": "SS 018 (Arts Faculty Computer Lab)",
+   "title": "Printer (SS 18)",
+   "b": "SS",
+   "floorId": "SS/FB1",
+   "room": "18",
+   "near": "Arts Faculty Computer Lab",
+   "x": 211.3,
+   "z": -125.2,
+   "precision": "room"
+  },
+  {
+   "id": "printers-tfdl-every-floor",
+   "name": "TFDL (All floors, several printers per floor)",
+   "title": "Printers (TFDL, every floor)",
+   "b": "TFDL",
+   "floorId": "TFDL/F01",
+   "room": null,
+   "near": "By the Printer Station signs",
+   "x": 3.2,
+   "z": 63.7,
+   "precision": "building"
+  },
+  {
+   "id": "printers-downtown-campus-1",
+   "name": "UCDC1 (floors 5, 6, 8, 11 and 13)",
+   "title": "Printers (Downtown Campus 1)",
+   "b": null,
+   "floorId": null,
+   "room": null,
+   "near": "Floors 5, 6, 8, 11 and 13",
+   "x": 3546.6,
+   "z": 3503.5,
+   "precision": "building",
+   "address": "801 7th Avenue SW"
+  }
+ ]
+}

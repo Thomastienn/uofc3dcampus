@@ -177,7 +177,7 @@ Effort: S = a small script or a hand-written file, M = a script plus a new panel
 | Restaurant inspections (Alberta Health Services) | the list loads behind a page token; no campus outlet was looked up |
 | IT outages | the page is drawn in the browser and gave no data to a plain request |
 | Library Lab Next and room bookings | the TFDL workrooms are already in the app; the EEEL ones are not, see `reddit-problems.md`, number 1 |
-| Campus printers | would suit everyone, but only a partial list was found: every TFDL floor, PF 2167, PF 2250 and the Scurfield Hall basement |
+| Campus printers | Done 2027-01-02, so no longer left out: IT's help article KB0030401 has the whole list, `scripts/fetch_printers.py`. Not in any source found: models, the spot inside a room, live status. The Doucette Library's guide also names PF 2167, which IT's list lacks, so it is left out |
 | Transit ridership | City-wide monthly totals only, nothing for University station |
 | 311 requests | mostly questions about the Foothills pool and arena |
 | SU study space map | last updated Fall 2019 |

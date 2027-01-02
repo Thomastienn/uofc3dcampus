@@ -114,6 +114,10 @@ _Avoid_: Benefit, freebie
 The Students' Union's rental lockers on one floor of one building, one pin on its map.
 _Avoid_: Locker (for the whole bank)
 
+**Student printer**:
+A printer that takes jobs from students, paid by Unicard, at a place the university's IT lists. The library's are one place for its every floor.
+_Avoid_: Print station (the library's sign for its own), Campus Print Shop (a counter that prints for you)
+
 **Notice**:
 An announcement on one of the university's own pages that names its dates, such as a closure over a holiday. Shown as printed until its last date has passed.
 _Avoid_: Alert (an emergency alert is only linked to), news
