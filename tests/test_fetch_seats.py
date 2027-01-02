@@ -81,3 +81,17 @@ def test_subjects_that_always_fail_do_not_hold_back_the_rest(tmp_path, monkeypat
     asked = []
     fs.read_term(tmp_path / "2273", "2273", rows, (), NOW, fs.time.monotonic() + 60)
     assert fs.DOWN <= len(asked) < fs.DOWN + E.Pace.MOST
+
+
+def test_a_subject_new_in_the_class_list_is_named_and_holds_back_no_other(tmp_path, monkeypatch, capsys):
+    rows = [section(f"Z{c}", c) for c in "ABCDEFGHIJ"]
+    (tmp_path / "2271.json").write_text(json.dumps({"termName": "Winter 2027", "sections": rows}))
+    (tmp_path / "branch/2271").mkdir(parents=True)
+    for s in rows[1:]:
+        (tmp_path / f"branch/2271/{s['subject']}.json").write_text(json.dumps(E.public({"subject": s["subject"], "fetchedAt": AGO(1), "sections": [s]})))
+    monkeypatch.setattr(fs.F, "OUT", tmp_path)
+    monkeypatch.setattr(E, "OUT", tmp_path / "enrolment")
+    monkeypatch.setattr(E, "SEATS", tmp_path / "seats")
+    be.build("2271", tmp_path / "branch")
+    assert json.loads((tmp_path / "enrolment/2271.json").read_text())["subjects"] == 9
+    assert "NOTE: " in (said := capsys.readouterr().out) and "2271: ZA" in said
