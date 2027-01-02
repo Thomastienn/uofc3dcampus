@@ -332,9 +332,9 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
     if (footing(heights, x, z) <= MAP_KINDS.bed.y) trees.push(r1(x), r1(z), h, treeKinds.length);
   }
   for (const [lat, lon, h] of doc.planted ?? []) { // patches/beds.ts: none on the walks that lie over a bed, nor in a trunk or another shrub
-    const [x, z] = project([lat, lon]), y = footing(heights, x, z);
+    const [x, z] = project([lat, lon]), at = (r: number, s: number) => footing(heights, x + r * h, z + s * h), y = at(0, 0);
     if (y !== MAP_KINDS.bed.y && y !== MAP_KINDS.island.y) continue;
-    let free = true;
+    let free = [at(0.7, 0), at(-0.7, 0), at(0, 0.7), at(0, -0.7)].every((v) => v <= y); // its branches too
     for (let i = 0; free && i < trees.length; i += 4) free = Math.hypot(trees[i] - x, trees[i + 1] - z) > 1;
     if (free) trees.push(r1(x), r1(z), h, treeKinds.length);
   }
