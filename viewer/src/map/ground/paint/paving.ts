@@ -39,6 +39,13 @@ export const PAVED: Point[][] = [
   [[-639, 341.5], [-622, 341.5], [-622, 351], [-639, 351]],
 ];
 
+/** University Avenue west of Collegiate Boulevard and the way into Lot 10, kerb to kerb: three and four lanes, which OpenStreetMap does not say. Its west end is drawn in to the plain width. */
+export const WIDE: { kind: MapKind; rings: number[][][] } = { kind: "road", rings: [[
+  [-539.4, -102], [-552.2, -95.1], [-564.7, -86], [-575.8, -80.3], [-584.2, -76.2], [-592.5, -73.4], [-598, -73.6], [-602.5, -76.5], [-605.8, -80.5], [-607.3, -86], [-607.5, -111.5],
+  [-621.8, -111.5], [-621.4, -90.3], [-618, -80], [-616.6, -72], [-617.2, -66], [-619.5, -61.5], [-624, -58.6], [-637.8, -57.4], [-654.4, -55.4], [-668.3, -53.3], [-682.2, -52.8], [-686.7, -53.9], [-690, -57.8], [-691.3, -62.8],
+  [-698.9, -62], [-699.8, -57.8], [-703, -54], [-707.2, -52.6], [-716, -52.3], [-746, -47.4], [-746, -40.8], [-716, -36.2], [-690, -36.6], [-668.3, -37.4], [-654.4, -38.3], [-642, -41.6], [-630, -45.5], [-616, -50], [-595.3, -57], [-582.8, -61], [-569, -67.7], [-552.2, -77.5], [-539.7, -84.5], [-531, -91], [-539.4, -102],
+].map(([x, z]) => worldToLatLon(x, z))] };
+
 /** Hawkings Field's artificial turf out to the walk round it: OpenStreetMap has the match pitch alone. */
 export const TURF: { kind: MapKind; rings: number[][][]; tags: Record<string, string> } = { kind: "pitch", tags: { surface: "artificial_turf" },
   rings: [[[-756.3, 56.9], [-633.7, 56.9], [-633.7, 118.4], [-756.3, 118.4], [-756.3, 56.9]].map(([x, z]) => worldToLatLon(x, z))] };
