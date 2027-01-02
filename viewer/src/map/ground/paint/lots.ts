@@ -69,7 +69,8 @@ export function rowLines(row: Row): Point[][] {
   const [x0, z0, x1, z1, n, , deep = 5.3, both] = row, w = Math.hypot(x1 - x0, z1 - z0) / n, ends = new Map<number, Point[]>();
   for (const { head, u, i, v } of rowStalls(row, 0)) for (const s of [0, 1]) {
     const foot = (d: number): Point => [head[0] + (s - 0.5) * w * u[0] + d * v[0], head[1] + (s - 0.5) * w * u[1] + d * v[1]];
-    ends.set(i + s, [foot(both ? -deep : 0), foot(deep)]);
+    ends.set(i + s, [foot(0), foot(deep), ...(both ? [foot(-deep)] : [])]);
   }
-  return [...[...ends.values()].map(([a, b]) => bar(a, b, WIDE)), ...(both ? [bar([x0, z0], [x1, z1], WIDE)] : [])];
+  // two rows that meet: a line for each, as an island may lie between them
+  return [...[...ends.values()].flatMap(([a, ...feet]) => feet.map((b) => bar(a, b, WIDE))), ...(both ? [bar([x0, z0], [x1, z1], WIDE)] : [])];
 }

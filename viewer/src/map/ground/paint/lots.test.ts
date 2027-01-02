@@ -67,7 +67,9 @@ test("symbols face the way traffic goes", () => {
 
 test("the terminal's kerb is hatched on its side", () => {
   const w = { id: "way/4609305", cls: "tertiary", pts: [[180, 0], [180, 300]] as Point[], h: 4, one: true, tags: {} };
-  assert.ok(hatchedKerbs([w]).flat().every(([x]) => x > 181 && x < 184)); // a and b are east of the line
+  const at = hatchedKerbs([w]).map((r) => r[0][0]);
+  assert.ok(at.some((x) => x > 181 && x < 184)); // a and b are east of the line
+  assert.ok(at.some((x) => x > 212) && at.every((x) => x > 181 && x < 217.3)); // where the road is wider, along its own kerb and on its road's side
   assert.deepEqual(onLine(w.pts, [182, 50]), { s: 50, d: 2, right: false });
 });
 
