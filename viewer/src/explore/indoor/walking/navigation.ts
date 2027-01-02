@@ -12,8 +12,9 @@ import { walk, ways } from "./walk.ts";
 const range = (x: number, z: number, n: NavNode) => Math.hypot(n.point[0] - x, n.point[1] - z);
 
 /** Free walking on one loaded floor. Graph links supply the doorway cut directions and good viewpoints,
- *  while the actual wall lines constrain the player between graph nodes. */
-export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, number][][], through: Way[] = []) {
+ *  while the actual wall lines constrain the player between graph nodes. `missing`: where there is no floor: the one thing inside that stops a walker as an outer wall does.
+ *  `seats`: what there is to stand on at this height where the floor has no slab. */
+export function navigation(f: BuiltFloor, graph: NavGraph, rings: [number, number][][] = [], through: Way[] = [], missing: [number, number][][] = [], seats?: (x: number, z: number) => boolean) {
   const nodes = graph.nodes.filter(n => n.floorId === f.id);
   // A plan can load without its graph (partial offline cache).
   if (!nodes.length) for (const [, x, z, id] of f.rooms) nodes.push({ id, floorId: f.id, kind: "space", point: [x, z] });
@@ -28,9 +29,9 @@ export function navigation(f: BuiltFloor, graph: NavGraph, rings?: [number, numb
   }
 
   const doors = doorways(nodes, links);
-  const past = passages(f), gaps = through.flatMap(openings), { world, clear } = partitions(f, [...doors, ...gaps], rings, past);
+  const past = passages(f), gaps = through.flatMap(openings), { world, clear } = partitions(f, [...doors, ...gaps], [...rings, ...missing], past, seats);
   /** The building's outer walls alone, open at the ways to the next buildings, for walking through everything inside them. */
-  const hull = partitions({ ...f, walls: passable(joined(outerWalls(f), strays(f.areas, outerWalls(f))), through), shell: 0 }, []).world;
+  const hull = partitions({ ...f, walls: passable(joined(outerWalls(f), strays(f.areas, outerWalls(f))), through), shell: 0 }, [], missing).world;
   function door(p: Point): NavNode[] {
     let best = 2.5 ** 2, near: NavNode[] = [];
     for (const d of doors) {

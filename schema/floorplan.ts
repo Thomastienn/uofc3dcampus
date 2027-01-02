@@ -145,6 +145,8 @@ export interface Space {
   polygon: Point[];
   centroid: Point;
   areaM2?: number;
+  /** A stair in the open, with rails: its outline is no wall (data/plan_manual.json). */
+  open?: true;
 }
 
 /** Outdoor/context things around the building. */

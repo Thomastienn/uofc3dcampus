@@ -2,9 +2,11 @@
 // Marks: PLAN = data/TI.json and data/props.json, PHOTO = local/refs/ti pictures (am_ed8b, aerial-amphitheatre 1 and 2), GUESS = made up.
 import type { BoxProp } from "../../../../schema/floorplan";
 import type { Parts } from "../hall/parts.ts";
+import { inside } from "../../geometry.ts";
+import { STEP } from "../stairs/ground.ts";
 import type { P } from "./dressing.ts";
-import { balustrade, flat, glazing } from "./shapes.ts";
-import { BRONZE, MAPLE, TOP, WHITE, WOOD, bar, chair, disc, rod, table, ubox, w } from "./taylorPods.ts";
+import { balustrade, block, flat, glazing, round } from "./shapes.ts";
+import { BRONZE, MAPLE, TOP, WHITE, WOOD, bar, chair, disc, rod, table, ubox, un, w } from "./taylorPods.ts";
 
 const TEAL = 0x1fa6b8;
 
@@ -34,7 +36,7 @@ function mainStair(s: Parts, g: Parts) {
  *  map, routes and Explore climb one stair. */
 export const MAIN_SPACE = "TI/F01/s22";
 const EAST = Math.atan2(w(1, 0)[0] - w(0, 0)[0], w(1, 0)[1] - w(0, 0)[1]);
-const piece = (u0: number, u1: number) => { const [x, z] = w((u0 + u1) / 2, 18.25); return { x, z, rot: EAST, w: 1.5, d: u1 - u0 }; };
+const piece = (u0: number, u1: number, n = 18.25, rot = EAST) => { const [x, z] = w((u0 + u1) / 2, n); return { x, z, rot, w: 1.5, d: Math.abs(u1 - u0) }; };
 export const MAIN: BoxProp = { kind: "stair", x: -92.25, z: -132.18, rot: EAST, w: 2.91, d: 13.59,
   runs: [{ ...piece(3.4, 8), n: 12 }, { ...piece(9.4, 13.64), n: 12 }], pads: [{ ...piece(8, 9.4), after: 0 }] };
 
@@ -48,6 +50,13 @@ function westStair(s: Parts, g: Parts) {
   }
 }
 
+/** The same stair as a prop, up to where the plan has floor 02: the flight to the deck, then the aisle steps up the first tiers, which
+ *  the photos show along their south side. The plan has no treads here either. 16 of 22 steps end at the deck's 2.9 m. */
+export const WEST_SPACE = "TI/F01/s23";
+const AISLE = [-11.3, -14.8], up = (u0: number, u1: number) => piece(u0, u1, 9.3, EAST - Math.PI);
+export const WEST: BoxProp = { kind: "stair", ...up(-4.5, -14.8), w: 1.73,
+  runs: [{ ...up(-4.5, -9.98), n: 16 }, { ...up(AISLE[0], AISLE[1]), n: 6 }], pads: [{ ...up(-9.98, AISLE[0]), after: 0 }] };
+
 /** The deck outline (PLAN room 238 above the lobby, less the stair opening), u west of the atrium. */
 const DECK_AT = 2.9, UNDER = 2.58; // real 2.8 m scaled; brief: underside no lower than 2.6, deck about 2.9
 const DECK: P[] = [[-4.6, 10.25], [-4.6, 17.3], [-22.84, 17.3], [-22.84, 7.9], [-10.2, 7.9], [-10.2, 10.25]];
@@ -55,13 +64,26 @@ const DECK: P[] = [[-4.6, 10.25], [-4.6, 17.3], [-22.84, 17.3], [-22.84, 7.9], [
  * More than 0.3 m inside the plan's long walls (n 7.9..8.09 and 17.31), so those stay for the corridors beside it. */
 export const AMPHITHEATRE: P[] = [[-4.7, 8.4], [-4.7, 16.98], [-22.6, 16.98], [-22.6, 8.4]].map(([u, n]) => w(u, n));
 
+const TIER = 0.3, TIERS = 10, FIRST = -11.8; // m high and how many, each 1 m deep, from this u west
+const SEATS: P[] = [11.4, 12.8, 14.2, 15.6].map((n) => [-6.3, n]), TABLES: P[] = [12.1, 14.9].map((n) => [-5.4, n]);
+export const deckFurniture = () => [...SEATS.map(([u, n]) => block(...w(u, n), 0.44, 0.44, 0.542)), ...TABLES.map(([u, n]) => round(...w(u, n), 0.32))];
+/** The deck and the tiers as a walker on floor 02 meets them, metres above it. Stair 138Y comes up through the rest. */
+export function seating(x: number, z: number, y: number): number | null {
+  const [u, n] = un([x, z]);
+  if (!inside([x, z], AMPHITHEATRE) || u > -10.2 && n < 10.25) return null;
+  const h = DECK_AT - 4 + TIER * Math.min(TIERS, Math.max(0, Math.floor(FIRST - u) + 1));
+  return Math.abs(h - y) <= STEP ? h : null;
+}
+
 /** Stepped blond tiers rising west (PHOTO, 10 steps of 0.3 m is a guess), wood side walls, glass west wall, teal tub chairs and white tables. */
 function amphitheatre(s: Parts, g: Parts) {
   const ring = DECK.map(([u, n]) => w(u, n));
   flat(s, MAPLE, [ring], DECK_AT, true);
   flat(s, WHITE, [ring], UNDER, false);
   ring.forEach(([ax, az], i) => { const [bx, bz] = ring[(i + 1) % ring.length]; s.wall(WOOD, ax, az, bx, bz, UNDER, DECK_AT); });
-  for (let k = 0; k < 10; k++) ubox(s, MAPLE, -22.6, 8.4, -11.8 - k, 16.98, DECK_AT, DECK_AT + 0.3 * (k + 1));
+  for (let k = 0; k < TIERS; k++) ubox(s, MAPLE, -22.6, 8.4, FIRST - k, 16.98, DECK_AT, DECK_AT + TIER * (k + 1));
+  const [a0, a1] = AISLE, t = (a0 - a1) / 6, r = (4 - DECK_AT) / 6;
+  for (let i = 0; i < 6; i++) ubox(s, MAPLE, a1, 8.55, a0 - i * t, 10.05, DECK_AT, DECK_AT + r * (i + 1)); // the aisle's own steps (PHOTO)
   ubox(s, WOOD, -22.6, 8.15, -10.2, 8.4, DECK_AT, 6.4);
   ubox(s, WOOD, -22.6, 16.98, -4.7, 17.2, DECK_AT, 6.4);
   s.wall(WHITE, ...w(-10.2, 8.4), ...w(-4.6, 8.4), 3.2, 6.4); // south side beyond the wood, over the open stair
@@ -73,8 +95,8 @@ function amphitheatre(s: Parts, g: Parts) {
   glazing(s, g, [w(-22.84, 7.9), w(-22.84, 17.3)], DECK_AT, TOP, [4.9, 6.9], 1.7);
   balustrade(s, g, [w(-4.55, 10.25), w(-4.55, 17.3)], DECK_AT); // deck edge
   balustrade(s, g, [w(-4.55, 7.9), w(-4.55, 17.3)], 4); // bridge edge on floor 02
-  for (const n of [11.4, 12.8, 14.2, 15.6]) chair(s, -6.3, n, DECK_AT, 1, 0, TEAL);
-  for (const n of [12.1, 14.9]) table(s, -5.4, n, DECK_AT, 0.55, 0.32);
+  for (const [u, n] of SEATS) chair(s, u, n, DECK_AT, 1, 0, TEAL);
+  for (const [u, n] of TABLES) table(s, u, n, DECK_AT, 0.55, 0.32);
   for (let u = -17; u < -6; u += 2.8) for (let n = 10; n < 17; n += 2.4) disc(s, u, n, UNDER - 0.01);
 }
 

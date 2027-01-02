@@ -1973,6 +1973,215 @@
    "note": "Read by eye: data/plan_manual.json."
   },
   {
+   "name": "Haskayne School of Business, Mathison Hall: The Case for Support (floor plans)",
+   "url": "https://haskayne.ucalgary.ca/sites/default/files/Development/21-HSB-136750-Mathison_Hall-Case_for_Support-Publication_LR3.pdf",
+   "gives": [
+    "MTH floor 2: Openings in floor 02 over floor 01"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Diamond Schmitt Architects, photos of Mathison Hall",
+   "url": "https://dsai.ca/projects/mathison-hall-haskayne-school-of-business",
+   "gives": [
+    "MTH floor 2: Rails round the openings of the atrium"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Haskayne School of Business, Mathison Hall: The Case for Support (floor plans)",
+   "url": "https://haskayne.ucalgary.ca/sites/default/files/Development/21-HSB-136750-Mathison_Hall-Case_for_Support-Publication_LR3.pdf",
+   "gives": [
+    "MTH floor 3: Openings in floor 03 over floor 02 and lecture theatre 212"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Haskayne School of Business, Mathison Hall: The Case for Support (floor plans)",
+   "url": "https://haskayne.ucalgary.ca/sites/default/files/Development/21-HSB-136750-Mathison_Hall-Case_for_Support-Publication_LR3.pdf",
+   "gives": [
+    "MTH floor 4: Openings in floor 04 over floor 03, event rooms 306A and 306B and walkway 323"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Diamond Schmitt Architects, photos of Mathison Hall",
+   "url": "https://dsai.ca/projects/mathison-hall-haskayne-school-of-business",
+   "gives": [
+    "MTH floor 4: How high the openings run over the top floor"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "gives": [
+    "HNSC floor 2: Openings beside the bridge on floor 02"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "gives": [
+    "HNSC floor 2: Which edges of the openings on floor 02 have a rail"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "gives": [
+    "HNSC floor 3: Openings beside the bridges on floor 03"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "gives": [
+    "HNSC floor 3: Which edges of the openings on floor 03 have a rail"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "gives": [
+    "HNSC floor 4: Openings beside the bridge on floor 04"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "gives": [
+    "HNSC floor 4: How high the openings run over the top floor"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "University of Calgary, floor plans (ArcGIS)",
+   "url": "https://ucalgary-gs.maps.arcgis.com",
+   "gives": [
+    "HNSC floor 4: Which edges of the openings on floor 04 have a rail"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Diamond Schmitt Architects and Gibbs Gage Architects, drawings on ArchDaily",
+   "url": "https://www.archdaily.com/874908",
+   "gives": [
+    "ENG floor 01: Opening along the east stairs on floor 01"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Diamond Schmitt Architects and Gibbs Gage Architects, drawings on ArchDaily",
+   "url": "https://www.archdaily.com/874908",
+   "gives": [
+    "ENG floor 01: How high the openings run over the top floor"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily",
+   "url": "https://www.archdaily.com/874908/schulich-school-of-engineering-redevelopment-and-expansion-diamond-schmitt-architects-plus-gibbs-gage-architects",
+   "gives": [
+    "ENG floor 03: Open stair from floor 03 up to 04"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily",
+   "url": "https://www.archdaily.com/874908/schulich-school-of-engineering-redevelopment-and-expansion-diamond-schmitt-architects-plus-gibbs-gage-architects",
+   "gives": [
+    "ENG floor 03: Where the open stair up to floor 04 starts"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "Diamond Schmitt Architects, section and photos of the Taylor Institute",
+   "url": "https://dsai.ca/wp-content/uploads/Taylor-Institute-section-1-1.jpg",
+   "gives": [
+    "TI floor 02: West stair from floor 01 up to the amphitheatre, room 238"
+   ],
+   "script": "scripts/parse_floorplans.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/plan_manual.json."
+  },
+  {
+   "name": "DIALOG and Perkins&Will, drawings on ArchDaily",
+   "url": "https://www.archdaily.com/356805/energy-environment-experiential-learning-perkins-will",
+   "gives": [
+    "EEEL floor 01: Height of lecture theatre 161"
+   ],
+   "script": "scripts/build_tall_spaces.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/tall_manual.json."
+  },
+  {
+   "name": "Diamond Schmitt and Gibbs Gage, drawings on ArchDaily",
+   "url": "https://www.archdaily.com/874908/",
+   "gives": [
+    "ENA floor 02: Height of lecture theatre 201"
+   ],
+   "script": "scripts/build_tall_spaces.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-01",
+   "note": "Read by eye: data/tall_manual.json."
+  },
+  {
    "name": "University of Calgary Campus Security, UofC Building Hours",
    "url": "https://www.ucalgary.ca/risk/sites/default/files/teams/8/UofC-Building-Hours.pdf",
    "gives": [

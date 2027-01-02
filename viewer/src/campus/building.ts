@@ -113,12 +113,14 @@ function holes(floor: Floor, mpp: number) {
   }));
 }
 
-/** Walls of a floor's spaces, page pt, each with the index of its space. An elevator shaft is closed even where its door is drawn open. */
+/** Walls of a floor's spaces, page pt, each with the index of its space. An elevator shaft is closed even where its door is drawn open,
+ * and a stair in the open has none, nor has the space beside it where it opens onto it. */
 export function planWalls(floor: Floor, mpp: number): { space: number; run: Point[]; ring: Point[] }[] {
   const cut = holes(floor, mpp);
   const all = floor.spaces.flatMap((s, space) => s.polygon.length > 2 ? [s.polygon, ...cut[space]].map((ring) => ({ space, ring })) : []);
   return wallRuns(all.map((a) => a.ring), mpp).flatMap((runs, i) => {
     const { space, ring } = all[i];
+    if (floor.spaces[space].open) return [];
     return (floor.spaces[space].kind === "elevator" ? [[...ring, ring[0]]] : runs).map((run) => ({ space, run, ring }));
   });
 }

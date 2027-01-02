@@ -1,0 +1,80 @@
+// The small things one only notices up close: lids, wall lights, parked bikes, roof vents (models/_details/<kind>.glb).
+// Each kind says the lowest graphics level that draws it, so Low has the few that read from afar, Medium more, High all; Very low none.
+import type { Level } from "../../../quality";
+
+export interface Detail {
+  /** The lowest level that draws it. */
+  from: Exclude<Level, "verylow">;
+  /** m from the camera out to which it draws: about where it is two pixels wide. */
+  until: number;
+  /** Out in the warm months only. */
+  summer?: true;
+}
+/** A detail on the map: [x east, z south] world metres, the compass bearing its front faces, m over the surface under it (none: on it). */
+export interface Spot { kind: DetailKind; at: [number, number]; dir: number; up?: number }
+
+export const DETAILS = {
+  // fixed to the ground (models/_details/details_fixed.py)
+  lid_square: { from: "medium", until: 110 },
+  valve_cap: { from: "high", until: 50 },
+  trench_drain: { from: "medium", until: 110 },
+  irrigation_box: { from: "high", until: 70 },
+  tree_grate: { from: "medium", until: 110 },
+  mat_grille: { from: "medium", until: 110 },
+  // on walls: the back at y = 0 touches the wall, the front faces -Y; `up` is the height of its lowest point
+  wall_light: { from: "medium", until: 110 },
+  hose_connection: { from: "high", until: 80 },
+  hose_bib: { from: "high", until: 50 },
+  wall_vent: { from: "medium", until: 120 },
+  downspout: { from: "medium", until: 150 },
+  meter_box: { from: "high", until: 90 },
+  gas_meter: { from: "medium", until: 120 },
+  // on roofs
+  roof_vent: { from: "medium", until: 200 },
+  roof_gooseneck: { from: "medium", until: 250 },
+  roof_fan: { from: "low", until: 350 },
+  roof_hatch: { from: "low", until: 350 },
+  roof_dish: { from: "medium", until: 250 },
+  roof_pipes: { from: "high", until: 200 },
+  // left by people (models/_details/details_life.py)
+  bike_upright: { from: "low", until: 180 },
+  bike_drop: { from: "low", until: 180 },
+  longboard: { from: "high", until: 60 },
+  picnic_blanket: { from: "medium", until: 130, summer: true },
+  hammock: { from: "medium", until: 150, summer: true },
+  ball_soccer: { from: "high", until: 60, summer: true },
+  disc: { from: "high", until: 50, summer: true },
+  coffee_cup: { from: "high", until: 35 },
+  books: { from: "high", until: 40, summer: true },
+  umbrella_table: { from: "low", until: 300, summer: true },
+  aframe_blank: { from: "medium", until: 110 },
+  // work yards and beds
+  traffic_cone: { from: "medium", until: 120 },
+  wheel_stop: { from: "medium", until: 130 },
+  planter_box: { from: "low", until: 250 },
+  pallet_stack: { from: "low", until: 200 },
+  gas_cage: { from: "medium", until: 150 },
+  cart_blue: { from: "low", until: 180 },
+  ladder: { from: "high", until: 100 },
+  wheelbarrow: { from: "high", until: 80, summer: true },
+  hose_reel: { from: "high", until: 60 },
+  birdhouse: { from: "high", until: 60 },
+  gopher_mound: { from: "high", until: 60, summer: true },
+  // north (models/_details/details_north.py)
+  tank_silver: { from: "low", until: 350 },
+  chiller: { from: "low", until: 350 },
+  air_shaft: { from: "medium", until: 180 },
+  // centre
+  table_terrace: { from: "low", until: 250 },
+  cafe_set: { from: "low", until: 250, summer: true },
+  seat_flag: { from: "low", until: 350 },
+  // west (models/_details/details_west.py)
+  play_roof: { from: "low", until: 400 },
+  play_tower: { from: "low", until: 300 },
+  log_pile: { from: "low", until: 250 },
+  // south (models/_details/details_south.py)
+  news_box: { from: "medium", until: 130 },
+  bollard_light: { from: "medium", until: 110 },
+  stone_bed: { from: "low", until: 250 },
+} satisfies Record<string, Detail>;
+export type DetailKind = keyof typeof DETAILS;

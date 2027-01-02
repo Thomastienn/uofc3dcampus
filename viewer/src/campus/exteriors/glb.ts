@@ -44,12 +44,12 @@ export function doneLoading() {
   loader.setDRACOLoader((draco = newDraco()));
 }
 
-/** Load a .glb with the Draco decoder; its glass and metal reflect the sky (after load, as GLTFLoader may clone materials). */
-export async function load(url: string) {
+/** Load a .glb (or `bytes`, one cut out of a pack) with the Draco decoder; its glass and metal reflect the sky (after load, as GLTFLoader may clone materials). */
+export async function load(url: string, bytes?: ArrayBuffer) {
   await buildingsIn;
   inflight++;
   try {
-    const { scene } = await loader.loadAsync(url);
+    const { scene } = await (bytes ? loader.parseAsync(bytes, THREE.LoaderUtils.extractUrlBase(url)) : loader.loadAsync(url));
     scene.traverse((o) => (o as THREE.Mesh).isMesh && prep((o as THREE.Mesh).material as THREE.Material));
     return scene;
   } finally {
