@@ -114,7 +114,7 @@
   <dt>Why</dt><dd>The 16 mapped hedges were faceted strips of bright green. On High bushes now grow along them; the strip stays as the dark inside. Medium and Low keep the strip, now a duller green and about 15 % lower and narrower.</dd>
   <dt>Tradeoff</dt><dd>About 1,200 more shrubs on High. In winter they are bare, and the strip turns to brown twigs one can see through; on Medium and Low it turns brown.</dd>
   <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
-  <dt>Where</dt><dd><code>viewer/src/map/ground/planting.ts</code>, <code>osmGround.ts</code>, <code>barriers/lines.ts</code>, <code>dressing.ts</code></dd>
+  <dt>Where</dt><dd><code>viewer/src/map/ground/planting.ts</code>, <code>osmGround.ts</code>, <code>barriers/lines.ts</code>, <code>dressing.ts</code>, <code>instancing/potted.ts</code></dd>
 </dl>
 <h2 id="roads">Changed: asphalt is pale and fine</h2>
 <figure class="pair">
@@ -227,8 +227,8 @@
 <ul>
   <li><b>Checked:</b> all 214 desktop views of <code>visual-cases.txt</code> on High, Medium and Low (the light was lifted a little after that, and five views looked at again). Every High shader keeps to 16 textures on the Intel chip. A reviewer read the code; its findings are fixed, but for the one below.</li>
   <li><b>CI:</b> builds, tests and the locked-door check run on every push of the branch; see its latest run on GitHub.</li>
-  <li><b>Left:</b> hedge bushes do not know of gates in a hedge. No mapped hedge has one today. In winter the potted shrubs still show a faceted ball inside their twigs, and on Medium and Low they are that ball all year.</li>
-  <li><b>Not checked:</b> phones, and speed on Low or Very low.</li>
+  <li><b>Left:</b> hedge bushes do not know of gates in a hedge. No mapped hedge has one today. On Medium and Low the potted shrubs are still faceted, in a duller green.</li>
+  <li><b>Not checked:</b> a real phone (only its layout, in a desktop browser), and speed on Low or Very low.</li>
   <li><b>Risk:</b> looks only. No route, plan or place changes.</li>
   <li><b>Undo:</b> each change is its own commit. Hedges also need <code>node bake/ground.ts</code> in <code>viewer/</code>.</li>
 </ul>

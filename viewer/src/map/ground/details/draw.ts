@@ -5,6 +5,7 @@ import { loadGlb } from "../../../campus/exterior";
 import { lookDate, onClock } from "../../../life/hooks";
 import type { Level } from "../../../quality";
 import type { Stage } from "../../../stage";
+import { potted, POTS } from "../instancing/potted";
 import { ladder, tierBatch, type Copy } from "../instancing/tierBatch";
 import { hash } from "../instancing/variants";
 import { DETAILS, type DetailKind } from "./kinds";
@@ -39,7 +40,8 @@ export function drawDetails({ level, graphics, part, y: land, renderer, redraw }
       const [from, size] = head.at[kind], root = await loadGlb(url, buf.slice(body + from, body + from + size));
       root.updateMatrixWorld();
       const mesh = root.getObjectByProperty("isMesh", true) as THREE.Mesh;
-      return { geo: mesh.geometry.applyMatrix4(mesh.matrixWorld), mat: mesh.material as THREE.Material };
+      const geo = mesh.geometry.applyMatrix4(mesh.matrixWorld);
+      return { geo: POTS[kind] ? potted(geo, level() === "high") : geo, mat: mesh.material as THREE.Material };
     };
     const got = (await Promise.all(kinds.map(async (kind) => {
       const { until } = DETAILS[kind];

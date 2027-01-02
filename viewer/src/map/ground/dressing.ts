@@ -22,6 +22,7 @@ import { SHRUB } from "./planting";
 import { STOP_MODELS } from "./outdoor";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
 import { foliage, leafShadow, type CrownTier } from "./instancing/foliage";
+import { POTS, potted } from "./instancing/potted";
 import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
 import { glossy, paintOnly } from "../../life/movers/cars/paint";
 import { parkedShade, type Parked } from "../../life/movers/cars/parked";
@@ -56,9 +57,6 @@ const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 const BLOOM = ["crabapple", "schubert_chokecherry"];
 /** The tree kind whose crowns stand in for shrubs (many stems: one trunk is a stub in the winter snow), and the share of its height that is crown. */
 const BUSHY = "amur_maple", CROWN = 0.7;
-/** Pots whose plants are modelled as a few flat faces: how tall a shrub grows over those on High, and how high over the floor, m. Its stub of a trunk ends inside the pot. */
-const POTS: Record<string, [number, number]> = { tub_concrete: [0.6, 0.53], planter_round: [0.8, 0.8] };
-
 const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
 
 /** What stands and moves on the map (fills/load.ts): its trees, parked cars, bus stops, trains and street furniture, instanced per map
@@ -147,7 +145,8 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     const one = root.getObjectByProperty("isMesh", true) as THREE.Mesh;
     root.updateMatrixWorld();
     const mat = ownMat ? surface(reflectSky((one.material as THREE.Material).clone())) : (one.material as THREE.Material);
-    return { geo: one.geometry.applyMatrix4(one.matrixWorld), mat };
+    const geo = one.geometry.applyMatrix4(one.matrixWorld);
+    return { geo: /planter_round/.test(url) ? potted(geo, level() === "high") : geo, mat };
   };
   /** The parked trains are drawn at any distance, so at most at the medium tier. */
   const copyTier = (url: string) => (level() === "high" && url.startsWith("/models/_transit/") ? "medium" : level());
