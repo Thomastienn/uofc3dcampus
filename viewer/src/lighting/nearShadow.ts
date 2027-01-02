@@ -66,15 +66,30 @@ ShaderChunk.shadowmap_pars_fragment = `${chunk.replace(own, `#ifdef USE_LIGHT_PR
       if ( lit > 4.99 ) return 1.0;
       return ( lit + ${taps(FAR.slice(1, 8), (o) => `cfFarTap( ${o} )`)} ) / 12.0;
     }
+    /** m a level roof is held off its own shadow besides: under a low sun its depth changes by more than the bias from texel to texel, and it
+     *  lay in stripes. The ground throws none, so it keeps the shadows of what is small. c: in the big square, perM: its texture units per m, reach: what the taps and a texel span, m. */
+    float cfLevel( vec3 c, vec2 perM, float reach ) {
+      #ifdef GROUND
+      return 0.0;
+      #else
+      vec3 dx = dFdx( c ), dy = dFdy( c );
+      float det = dx.x * dy.y - dx.y * dy.x;
+      vec2 tilt = abs( vec2( dy.y * dx.z - dx.y * dy.z, dx.x * dy.z - dy.x * dx.z ) * perM / ( abs( det ) > 1e-14 ? det : 1e-14 ) / cfNear[2].y );
+      return tilt.x < 0.1 ? min( tilt.y, 5.0 ) * reach * cfNear[2].y : 0.0;
+      #endif
+    }
     float cfSunLit( sampler2DShadow map, float size, float bias, float radius, vec3 c ) {
       vec2 n = c.xy * cfNear[0].xy + cfNear[0].zw, off = abs( n - cfNear[1].xy ) * cfNear[1].zw;
       float near = cfNear[3].z * ( 1.0 - smoothstep( 0.72, 1.0, max( off.x, off.y ) ) ), top = cfNear[3].y, lit = 1.0;
+      vec2 perM = cfNear[2].zw / vec2( 1.0, 1.0 - top ) / cfNear[0].xy;
       // no edge is finer than a pixel, or than 1.3 texels, under which a wire turns into dashes
       vec2 px = fwidth( n ) * vec2( ${(2 * HALF.u).toFixed(1)}, ${(2 * HALF.v).toFixed(1)} );
       if ( near < 1.0 && all( greaterThanEqual( c.xy, vec2( 0.0 ) ) ) && all( lessThanEqual( c, vec3( 1.0 ) ) ) )
-        lit = cfFarSun( map, vec3( c.x, c.y * top, c.z + bias ), radius / size * vec2( 1.0, top ), top - 0.5 * top / size );
-      else if ( cfNear[3].w > 0.0 && all( greaterThan( n, vec2( 0.005 ) ) ) && all( lessThan( n, vec2( 0.995 ) ) ) )
-        lit = ( ${taps(["vec2(0.9, 0.3)", "vec2(-0.3, 0.9)", "vec2(-0.9, -0.3)", "vec2(0.3, -0.9)"], (o) => `texture( map, vec3( vec2( n.x, top + n.y * ( 1.0 - top ) ) + ${o} / size * vec2( 1.0, top ), c.z + cfNear[2].x ) )`)} ) * 0.25; // a texel is a metre or so: no more taps show
+        lit = cfFarSun( map, vec3( c.x, c.y * top, c.z + bias + cfLevel( c, perM, ( radius + 1.0 ) / ( size * perM.x ) ) ), radius / size * vec2( 1.0, top ), top - 0.5 * top / size );
+      else if ( cfNear[3].w > 0.0 && all( greaterThan( n, vec2( 0.005 ) ) ) && all( lessThan( n, vec2( 0.995 ) ) ) ) {
+        float level = cfLevel( c, perM, 2.0 / ( size * cfNear[2].z ) );
+        lit = ( ${taps(["vec2(0.9, 0.3)", "vec2(-0.3, 0.9)", "vec2(-0.9, -0.3)", "vec2(0.3, -0.9)"], (o) => `texture( map, vec3( vec2( n.x, top + n.y * ( 1.0 - top ) ) + ${o} / size * vec2( 1.0, top ), c.z + cfNear[2].x + level ) )`)} ) * 0.25; // a texel is a metre or so: no more taps show
+      }
       if ( near > 0.0 ) lit = mix( lit, cfNearSun( map, vec3( n.x, top + n.y * ( 1.0 - top ), c.z + cfNear[2].x ), max( min( 0.6 * max( px.x, px.y ), 0.06 ), ${(2.6 * HALF.u).toFixed(1)} / size ) ), near );
       return lit;
     }
@@ -194,7 +209,7 @@ export function places(f: Fit, mid: THREE.Vector3, focus: THREE.Vector3, u: THRE
   return [
     x, y, 0.5 - 0.5 * x + from.dot(u) / (2 * half.u), 0.5 - 0.5 * y + from.dot(v) / (2 * half.v),
     0.5 + at.dot(u) / (2 * HALF.u), 0.5 + at.dot(v) / (2 * HALF.v), (2 * HALF.u) / (HALF.u - 1.5 * KEEP.u), (2 * HALF.v) / (HALF.v - 1.5 * KEEP.v),
-    (from.dot(dir) + (wide ? WIDE_BIAS : BIAS)) * up, up, 1 / (2 * HALF.u), HIGH / ALL / (2 * HALF.v),
+    (from.dot(dir) + (wide ? WIDE_BIAS : BIAS)) * up, up, 1 / (2 * half.u), HIGH / ALL / (2 * half.v),
     1, 1 / ALL, 0, +wide,
   ];
 }

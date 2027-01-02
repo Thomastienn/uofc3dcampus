@@ -272,3 +272,4 @@ grove-low ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=300,
 houses-near ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-360,680,45,22,60 houses were flat coloured boxes under smeared photo roofs: siding, shingles and a concrete foot show
 tower-shade ?shot&quality=high&off=labels&time=17:30&date=07-15&weather=20#cam=-150,850,300,60,0 the photo had its own tower shadow on the field, and the cloud over this quarter took all of the sun: one shadow, where the sun puts it
 house-drives ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-430,600,40,-25,38 off campus every driveway, back lane and forecourt was lawn: they are concrete, gravel and asphalt where the aerial shows them
+roof-stripes ?shot&quality=high&off=labels&time=19:00&date=07-15&weather=20#cam=-170,790,70,25,200 flat roofs off campus lay in stripes of their own shadow

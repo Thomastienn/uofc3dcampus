@@ -23,6 +23,7 @@ bool lifeTan(vec3 c) { return c.r > ${EARTH.red} * c.g && c.b > ${EARTH.blue} * 
 bool lifeGrey(vec3 c) { return c.r > ${PAVED.red} * c.g && c.b > ${PAVED.blue} * c.g && dot(c, vec3(0.2126, 0.7152, 0.0722)) > ${PAVED.light}; }
 vec3 lifeShown(vec2 p, vec3 land) {
   vec2 uv = (p - cfSatBounds.xy) / cfSatBounds.zw;
+  if (cfSatEdge(uv) < 1.0) return land; // the far aerial is too coarse to tell
   // its edges break up as a verge does, and hide the photo's pixels
   vec3 raw = cfSatSample(p, uv) * (1.0 + 0.1 * (lifeN(p / 1.3).r - 0.5) * vec3(1.0, -1.0, 1.0));
   if (!lifeTan(raw) && !lifeGrey(raw)) return land;
