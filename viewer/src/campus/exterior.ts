@@ -12,6 +12,7 @@ import { pool } from "./load";
 import { outlines } from "./exteriors/outlines";
 import { concrete, fill, wall } from "./exteriors/plain";
 import type { Area } from "../map/places/closedAreas";
+import type { largestFirst, seen } from "./exteriors/parts";
 import { closedNow, siteModel } from "../map/works/list";
 import { latLonToWorld, loadModels, modelPosition } from "./model";
 import { zoned } from "./modes/zoneShader";
@@ -19,13 +20,13 @@ import { CUT, cuttable, GROW, grownShadow } from "./plan/cut";
 
 const PLAIN = "plain";
 /** What a .glb exterior needs and the plain city does not, once one is asked for. */
-let glb: { load(url: string): Promise<THREE.Object3D>; done(): void; look(root: THREE.Object3D, textures: boolean): void; footing(code: string): THREE.Mesh | undefined; high(root: THREE.Object3D, on: boolean): Promise<void> } | undefined;
+let glb: { load(url: string): Promise<THREE.Object3D>; done(): void; look(root: THREE.Object3D, textures: boolean): void; footing(code: string): THREE.Mesh | undefined; high(root: THREE.Object3D, on: boolean): Promise<void>; largestFirst: typeof largestFirst; seen: typeof seen } | undefined;
 const glbs = async () => {
   if (glb) return glb;
-  const [{ load, doneLoading }, { prep, setTextures }, { sharpU }, { readFootings }, { windows }] = await Promise.all([import("./exteriors/glb"), import("./exteriors/modelLook"), import("./exteriors/wear"), import("./exteriors/footings"), import("../life/light/windows/cut")]);
+  const [{ load, doneLoading }, { prep, setTextures }, { sharpU }, { readFootings }, { windows }, parts] = await Promise.all([import("./exteriors/glb"), import("./exteriors/modelLook"), import("./exteriors/wear"), import("./exteriors/footings"), import("../life/light/windows/cut"), import("./exteriors/parts")]);
   const feet = await readFootings().catch((e) => (console.warn("no feet.bin: run npm run models", e), () => undefined));
   const footing = (code: string) => { const foot = feet(code); return foot && prep(foot.material as THREE.Material), foot; };
-  return (glb ??= { load, done: doneLoading, look: setTextures, footing, high: (o, on) => ((sharpU.value = +on), windows(o, on)) });
+  return (glb ??= { load, done: doneLoading, look: setTextures, footing, high: (o, on) => ((sharpU.value = +on), windows(o, on)), largestFirst: parts.largestFirst, seen: parts.seen });
 };
 
 /** Load a .glb that is not a building (the train, interior props). */
@@ -63,7 +64,7 @@ function batch(mat: THREE.Material, shapes: number, corners: number, indices: nu
 
 /** Exterior models by building code; buildings without one show only their floors and shells.
  * `textures()`: the textures layer is on; `shown()`: called as each model comes in, to set its visibility. */
-export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExterior, warm, redraw }: Stage, textures: () => boolean, shown: () => void) {
+export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExterior, warm, redraw, renderer }: Stage, textures: () => boolean, shown: () => void) {
   // the plain city's shader, built while its shapes are on their way
   const sample = batch(wall, 1, 3, 3);
   sample.setColorAt(sample.addInstance(sample.addGeometry(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)).setIndex([0, 1, 2]))), new THREE.Vector4(1, 1, 1, 1));
@@ -166,12 +167,16 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
           maxV += mesh.geometry.attributes.position.count;
           maxI += mesh.geometry.index?.count ?? 0;
         }
-        const b = batch(mat, list.length, maxV, maxI), codes = new Set<string>();
-        for (const { code, mesh } of list) stand(b, b.addGeometry(mesh.geometry), all.get(code)!, mesh.matrixWorld), codes.add(code);
+        const b = batch(mat, list.length, maxV, maxI), codes = new Set<string>(), left: (Uint32Array | undefined)[] = [];
+        for (const { code, mesh } of list) {
+          const g = b.addGeometry(mesh.geometry);
+          left[g] = mesh.geometry.userData.left;
+          stand(b, g, all.get(code)!, mesh.matrixWorld), codes.add(code);
+        }
         b.computeBoundingBox();
         b.computeBoundingSphere();
         for (const [k, a] of Object.entries(b.geometry.attributes)) if (k !== "position" && a instanceof THREE.BufferAttribute) a.onUpload(releaseAttr);
-        cullOnChange(b);
+        cullOnChange(b, undefined, (g, all, away, slope) => (left[g] ? glb!.seen(left[g], all, (2 * away) / (slope * renderer.domElement.height)) : all));
         scene.add(b);
         batchLive.set(b, codes.size);
       }
@@ -187,6 +192,7 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
         c.castShadow = c.receiveShadow = true;
         const mesh = c as THREE.Mesh;
         if (mesh.isMesh && !Array.isArray(mesh.material) && !mesh.material.transparent) mesh.renderOrder = -2;
+        if (mesh.geometry?.index) mesh.geometry.userData.left = glb!.largestFirst(mesh.geometry); // here, not in pack(): a few ms a model, not all at once
       });
       // placed for good: compose each matrix once, not on every frame
       o.traverse((c) => (c.updateMatrix(), (c.matrixAutoUpdate = false)));

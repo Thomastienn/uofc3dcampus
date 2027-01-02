@@ -28,9 +28,10 @@ export const treeChanges = () => changes;
 
 /** BatchedMesh culls and sorts every instance on each render. Do it only
  *  when the view or an instance changed; the draw lists it built last time stay valid until then.
- *  `tops`: per geometry, how many of its first indices are all that shows from straight above: on the flat 2D map (camera/flat.ts) only those are drawn. */
-export function cullOnChange(b: THREE.BatchedMesh, tops?: Uint32Array) {
-  cullFlat(b, tops);
+ *  `tops`: per geometry, how many of its first indices are all that shows from straight above: on the flat 2D map (camera/flat.ts) only those are drawn.
+ *  `near`: how many of a geometry's `all` indices to draw in perspective from `away` m, `slope` being the camera's 1 / tan(half its angle of view). */
+export function cullOnChange(b: THREE.BatchedMesh, tops?: Uint32Array, near?: Near) {
+  cullFlat(b, tops, near);
   const seen = new THREE.Matrix4(), vp = new THREE.Matrix4();
   let was: boolean | undefined, wasFlat = false;
   const update = b.onBeforeRender, shadow = b.onBeforeShadow, setMatrixAt = b.setMatrixAt;
@@ -54,6 +55,7 @@ export function cullOnChange(b: THREE.BatchedMesh, tops?: Uint32Array) {
   };
 }
 
+type Near = (geometry: number, all: number, away: number, slope: number) => number;
 /** What cullFlat takes over from BatchedMesh (recheck on a three upgrade). */
 interface Internals {
   _instanceInfo: { visible: boolean; active: boolean; geometryIndex: number }[];
@@ -63,12 +65,12 @@ interface Internals {
   _visibilityChanged: boolean;
   _updateDrawParameters(camera: THREE.Camera & { reversedDepth: boolean }, geometry: THREE.BufferGeometry, material: THREE.Material): void;
 }
-const frustum = new THREE.Frustum(), mat = new THREE.Matrix4(), ball = new THREE.Sphere(), forward = new THREE.Vector3(), planes = new Float64Array(24);
+const frustum = new THREE.Frustum(), mat = new THREE.Matrix4(), ball = new THREE.Sphere(), forward = new THREE.Vector3(), spot = new THREE.Vector3(), planes = new Float64Array(24);
 
 /** BatchedMesh works out every instance's bounds in its frame again on each cull, three matrix and object reads apiece. Keep them in a
  *  flat array until the instance moves or takes another geometry, and send the draw list to the GPU only when it differs. The lists
  *  come out the same as three's. */
-function cullFlat(b: THREE.BatchedMesh, tops?: Uint32Array) {
+function cullFlat(b: THREE.BatchedMesh, tops?: Uint32Array, near?: Near) {
   const t = b as unknown as Internals, n = b.maxInstanceCount, { setMatrixAt, setGeometryIdAt } = b;
   const balls = new Float64Array(4 * n).fill(NaN), depth = new Float64Array(n); // x, y, z, r (NaN: work it out)
   const order: number[] = [];
@@ -95,9 +97,11 @@ function cullFlat(b: THREE.BatchedMesh, tops?: Uint32Array) {
     }
     if (sort) order.sort(material.transparent ? (p, q) => depth[q] - depth[p] : (p, q) => depth[p] - depth[q]);
     let differs = !texture.version; // the first list always goes: the GPU has none, not even the zeros the array starts with
+    const eye = near && (camera as Partial<THREE.PerspectiveCamera>).isPerspectiveCamera ? spot.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(mat.copy(b.matrixWorld).invert()) : null;
     for (let k = 0; k < order.length; k++) {
-      const i = order[k], g = geos[info[i].geometryIndex];
-      (starts[k] = g.start * bytes), (counts[k] = tops && drawnFlat.value ? tops[info[i].geometryIndex] : g.count);
+      const i = order[k], o = 4 * i, id = info[i].geometryIndex, g = geos[id];
+      (starts[k] = g.start * bytes), (counts[k] = tops && drawnFlat.value ? tops[id] : g.count);
+      if (eye) counts[k] = near!(id, g.count, Math.hypot(balls[o] - eye.x, balls[o + 1] - eye.y, balls[o + 2] - eye.z) - balls[o + 3], camera.projectionMatrix.elements[5]);
       if (list[k] !== i) (list[k] = i), (differs = true);
     }
     if (differs) texture.needsUpdate = true;

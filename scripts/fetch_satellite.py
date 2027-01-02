@@ -1,6 +1,7 @@
 """Fetch Esri World Imagery for the terrain.json window -> data/images/satellite_{hi,md}.webp,
 or with `core` for the sharper campus-core overlay -> data/images/satellite_core.webp (High)
-and satellite_core_md.webp (Low, Medium), or with `far` for the land around -> data/images/satellite_far.webp.
+and satellite_core_md.webp (Low, Medium), or with `far` for the land around -> data/images/satellite_far.webp
+(Low, Medium) and satellite_far_hi.webp (High).
 
 Usage: python3 scripts/fetch_satellite.py [core|far]
 
@@ -42,7 +43,7 @@ CORE_MD_MAX_PX = 2868  # 0.6 m/px
 CORE_RECT = (-850.0, -870.0, 1500.0, 1720.0)  # x_min, z_min, width, height
 CORE_ZOOM = 18  # ~0.38 m/px source for the ~0.42 m/px core texture
 FAR_RECT = (-6679.0, -6730.0, 13358.0, 13393.0)  # keep equal to SAT_FAR_RECT there
-FAR_PX, FAR_ZOOM = 2048, 14  # ~6.5 m/px from ~6 m/px
+FAR = (("satellite_far.webp", 2048, 14, 82), ("satellite_far_hi.webp", 4096, 15, 60))  # file, px, zoom, quality: ~6.5 and ~3.3 m/px
 
 
 def to_latlon(x: float, z: float) -> tuple[float, float]:
@@ -190,9 +191,10 @@ def main_core():
 
 def main_far():
     x_min, z_min, w_m, h_m = FAR_RECT
-    path = DATA / "images" / "satellite_far.webp"
-    resample_mosaic(x_min, z_min, x_min + w_m, z_min + h_m, FAR_PX, FAR_PX, FAR_ZOOM).save(path, "WEBP", quality=82, method=4)
-    print(f"Wrote {path.name} ({path.stat().st_size / 1e6:.2f} MB)")
+    for name, px, zoom, quality in FAR:
+        path = DATA / "images" / name
+        resample_mosaic(x_min, z_min, x_min + w_m, z_min + h_m, px, px, zoom).save(path, "WEBP", quality=quality, method=4)
+        print(f"Wrote {path.name} ({path.stat().st_size / 1e6:.2f} MB)")
 
 
 def main():

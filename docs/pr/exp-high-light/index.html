@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>High graphics: main and now</title>
+<style>
+  /* Colours and sizes from DESIGN.md */
+  :root { --accent: #c2410c; --accent-text: #a02f00; --ink: #000; --ink-2: #474747; --fill: #f1f1f1; --line: #00000024; }
+  * { box-sizing: border-box; }
+  ::selection { background: #ebcdc3; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 1rem/1.55 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+  main { max-width: 72rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+  h1, h2, h3 { line-height: 1.25; text-wrap: balance; margin: 0; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.375rem; margin-top: 4rem; }
+  p, ul, dl, table { max-width: 70ch; }
+  p { margin: .75rem 0 0; }
+  a { color: var(--accent-text); text-underline-offset: .2em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code { font-size: .875em; overflow-wrap: anywhere; }
+  .meta { color: var(--ink-2); }
+  .changes { list-style: none; padding: 0; margin: 1.5rem 0 0; border-top: 1px solid var(--line); }
+  .changes li { display: grid; grid-template-columns: 7rem 1fr; padding: .625rem 0; border-bottom: 1px solid var(--line); }
+  .changes b { font-weight: 600; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.25rem 0 0; }
+  .pair img { display: block; width: 100%; height: auto; border-radius: .75rem; background: var(--fill); }
+  .pair span { display: block; margin-bottom: .375rem; font-weight: 600; }
+  .pair figcaption { grid-column: 1 / -1; color: var(--ink-2); font-size: .875rem; }
+  dl { margin: 1.25rem 0 0; display: grid; grid-template-columns: 7rem 1fr; row-gap: .75rem; }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+  .bars { margin: 1.25rem 0 0; max-width: 44rem; }
+  .bars div { display: grid; grid-template-columns: 4rem 1fr; align-items: center; margin-top: .5rem; }
+  .bars i { display: flex; align-items: center; height: 2rem; font-style: normal; font-weight: 600; }
+  .bars i::before { content: ""; width: calc(var(--n) / var(--max) * 90%); height: 100%; margin-right: .5rem; border-radius: .375rem; background: #8a8a8a; }
+  .bars .after i::before { background: var(--accent); }
+  .bars figcaption { font-weight: 600; }
+  table { border-collapse: collapse; margin-top: 2rem; width: 100%; }
+  th, td { text-align: right; padding: .5rem 0 .5rem 1rem; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; font-weight: 400; }
+  thead th, thead th:first-child { font-weight: 600; }
+  @media (max-width: 40rem) { .pair { grid-template-columns: 1fr; } .changes li, dl { grid-template-columns: 1fr; } dl { row-gap: .25rem; } dd { margin-bottom: .75rem; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>High graphics: main and now</h1>
+<p class="meta">Branch <code>exp/high-light</code> against <code>main</code> at <code>801104dfe</code>. An experiment, not merged. Both pictures of a pair come from the same link.</p>
+<p>High looked like a toy: smooth surfaces, colours no camera would record, and rooms where chairs looked pasted on. This branch changes the light, the ground, the trees, the snow and the rooms. It also takes out the blinking, the late shadows and the blur.</p>
+
+<dl>
+  <dt>Overall tradeoff</dt><dd><b>About 15 % slower than <code>main</code> on Intel graphics at 2560 by 1440</b>: 73 ms a frame instead of 63 on average, in a test browser that adds about 12 ms of its own. This pays for a picture that is sharp and does not blink. High now draws 2.1 million pixels, where <code>main</code> draws 1.2 million and this branch drew 1.05 million before. <b>Rain is the worst case, about 28 % slower</b> (78 ms instead of 61), as the wet ground mirrors lamps, trees and walls. Medium takes about 1 to 2 ms more, which its limit of 30 frames a second hides on that laptop, and Low takes no longer. Rooms with no window in view take about half the time. High downloads about 5.7 MB more on a computer (<a href="#speed">all numbers</a>).</dd>
+</dl>
+
+<ul class="changes">
+  <li><b>Fixed</b> <a href="#blink">Nothing blinks when the camera turns, and the picture is sharp</a></li>
+  <li><b>Fixed</b> <a href="#late">Shadows keep up with the view</a></li>
+  <li><b>Fixed</b> <a href="#shrubs">Shrubs and far trees are green</a></li>
+  <li><b>Fixed</b> <a href="#cars">Moving cars leave no trail</a></li>
+  <li><b>Fixed</b> <a href="#cracks">Snow has no blue cracks</a></li>
+  <li><b>Fixed</b> <a href="#holes">Trees and cars are not black holes by night</a></li>
+  <li><b>New</b> <a href="#air">Bluer air, calmer surfaces, far trees that sit in the land</a></li>
+  <li><b>New</b> <a href="#around">Each wall is lit by what stands before it</a></li>
+  <li><b>New</b> <a href="#lawns">The ground has no photographed trees in it</a></li>
+  <li><b>Changed</b> <a href="#tiles">Brick, stone and panels do not show their repeat</a></li>
+  <li><b>New</b> <a href="#city">The city goes on to the horizon</a></li>
+  <li><b>New</b> <a href="#flecks">The sun comes through the crowns</a></li>
+  <li><b>Changed</b> <a href="#walls">Walls wear rain marks, not clouds</a></li>
+  <li><b>Changed</b> <a href="#day">Clear days look like a clear day</a></li>
+  <li><b>Changed</b> <a href="#night">Night is a city at night</a></li>
+  <li><b>Changed</b> <a href="#wet">Wet ground mirrors what stands on it</a></li>
+  <li><b>Changed</b> <a href="#road">Grey things stay grey under a low sun</a></li>
+  <li><b>Changed</b> <a href="#leaves">Fallen leaves lie under the trees, with lawn between</a></li>
+  <li><b>Changed</b> <a href="#snow">Snow has shape</a></li>
+  <li><b>Changed</b> <a href="#trees">Leaves as bright as real ones</a></li>
+  <li><b>Changed</b> <a href="#roofs">Roofs, lawns and paving keep their grain at a distance</a></li>
+  <li><b>Changed</b> <a href="#grey">A closed sky is an even grey</a></li>
+  <li><b>Changed</b> <a href="#water">Finer ripples, and leafy trees mirrored in glass</a></li>
+  <li><b>Changed</b> <a href="#rooms">Furniture stands on the floor, and lecture seats are curved</a></li>
+</ul>
+
+<h2 id="blink">Fixed: nothing blinks when the camera turns, and the picture is sharp</h2>
+<table>
+  <thead><tr><th>Blinking points in each 1000, a frame, in a slow turn</th><th>main</th><th>Now</th></tr></thead>
+  <tbody>
+    <tr><td>Campus from far</td><td>4.3</td><td>1.5</td></tr>
+    <tr><td>Campus from mid height</td><td>7.1</td><td>0.6</td></tr>
+    <tr><td>Close to a building</td><td>9.1</td><td>0.1</td></tr>
+    <tr><td>At eye height</td><td>1.2</td><td>0.01</td></tr>
+    <tr><td>Lawns</td><td>3.5</td><td>0.2</td></tr>
+    <tr><td>Night</td><td>2.6</td><td>0.8</td></tr>
+    <tr><td>Snow</td><td>9.5</td><td>0.8</td></tr>
+    <tr><td>Autumn</td><td>8.8</td><td>0.4</td></tr>
+  </tbody>
+</table>
+<dl>
+  <dt>Why</dt><dd>What is left in the views from above is cars and trains that really move. A wall with ribs one pixel apart was drawn anew each frame, lit one moment and dark the next. The frames before it were thrown away as wrong. On a 2560 by 1440 screen the scene was also drawn at half its width and height, which is why it looked like a view without glasses. Now more pixels are drawn, and a spot that stands still keeps its past. Windows also no longer restart the still picture each second.</dd>
+  <dt>Tradeoff</dt><dd>Drawing more pixels is the largest cost on this page.</dd>
+  <dt>Performance</dt><dd>About 13 ms for each million pixels more on Intel. Together with every other change: 73 ms, and 63 ms on <code>main</code>.</dd>
+  <dt>Where</dt><dd><code>viewer/src/frame/steady.ts</code>, <code>viewer/src/frame/passes.ts</code></dd>
+</dl>
+
+<h2 id="late">Fixed: shadows keep up with the view</h2>
+<dl>
+  <dt>Why</dt><dd>The shadow picture was fitted to the view only after the camera stopped, so shade came late and then jumped. It now follows while the camera moves.</dd>
+  <dt>Tradeoff</dt><dd>After a turn, shadows may be drawn a little coarser than when you arrive there directly. Side by side in three views, no difference could be seen.</dd>
+  <dt>Performance</dt><dd>Part of the totals above. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/lighting/shadows.ts</code></dd>
+</dl>
+
+<h2 id="shrubs">Fixed: shrubs and far trees are green</h2>
+<figure class="pair">
+  <div><span>main</span><img src="shrubs-far-before.jpg" width="1000" height="625" alt="Campus from above on main"></div>
+  <div><span>Now</span><img src="shrubs-far-after.jpg" width="1000" height="625" alt="Green shrubs and trees, lawns with no outlined blobs"></div>
+  <figcaption>Campus from 450 m, 15 July, 15:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=15:00&amp;date=07-15&amp;weather=20#cam=0,50,450,22,40</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>On this branch a brightness above 1 ran over in a byte and came out black, and some crowns were neon green. Lawns also showed the outline of old tree shade from the aerial photo.</dd>
+  <dt>Tradeoff</dt><dd>None found.</dd>
+  <dt>Performance</dt><dd>No extra work is drawn. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/map/ground/instancing/foliage.ts</code>, <code>viewer/src/life/nature/trees.ts</code>, <code>viewer/src/life/nature/grass.ts</code></dd>
+</dl>
+
+<h2 id="cars">Fixed: moving cars leave no trail</h2>
+<figure class="pair">
+  <div><span>main</span><img src="cars-close-before.jpg" width="1000" height="625" alt="Cars on main"></div>
+  <div><span>Now</span><img src="cars-close-after.jpg" width="1000" height="625" alt="Cars now"></div>
+  <figcaption>Parked cars, 15 July, 13:00. A still picture cannot show the trail; it was checked on frames of moving traffic. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=215.5,208.7,40,14,0</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>The blend of frames kept rings of where a car and its shade had been.</dd>
+  <dt>Tradeoff</dt><dd>The shade of a moving car is a little less smooth while the camera turns slowly.</dd>
+  <dt>Performance</dt><dd>A few more reads a pixel. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/frame/steady.ts</code>, <code>viewer/src/life/movers/shade.ts</code></dd>
+</dl>
+
+<h2 id="cracks">Fixed: snow has no blue cracks</h2>
+<figure class="pair">
+  <div><span>main</span><img src="snow-cracks-before.jpg" width="1000" height="625" alt="Snow on main"></div>
+  <div><span>Now</span><img src="snow-cracks-after.jpg" width="1000" height="625" alt="Snow with soft lumps only"></div>
+  <figcaption>A lawn in the snow, 15 January, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=01-15&amp;weather=-10,snow#cam=215.5,208.7,30,12,0</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>A wind crust drawn on this branch looked like cracks in ice.</dd>
+  <dt>Tradeoff</dt><dd>None found.</dd>
+  <dt>Performance</dt><dd>Less is computed. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/winter/snow.ts</code></dd>
+</dl>
+
+<h2 id="holes">Fixed: trees and cars are not black holes by night</h2>
+<figure class="pair">
+  <div><span>main</span><img src="night-trees-before.jpg" width="1000" height="625" alt="Night on main"></div>
+  <div><span>Now</span><img src="night-trees-after.jpg" width="1000" height="625" alt="Dim trees and cars that can be seen"></div>
+  <figcaption>A car park, 15 July, 22:30. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=22:30&amp;date=07-15&amp;weather=12#cam=215.5,208.7,30,12,0</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>What no lamp lit was darker than a screen can show, on <code>main</code> too, and lamps turned the grass acid yellow. The darkest surfaces now get a little light.</dd>
+  <dt>Tradeoff</dt><dd>The night is a little brighter than a camera would show, on Medium and Low too.</dd>
+  <dt>Performance</dt><dd>No difference expected: only numbers changed. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/light/grade.ts</code>, <code>viewer/src/life/light/daylight.ts</code>, <code>viewer/src/life/light/night.ts</code></dd>
+</dl>
+
+<h2 id="air">New: bluer air, calmer surfaces, far trees that sit in the land</h2>
+<dl>
+  <dt>Why</dt><dd>Beside pictures of Flight Simulator and Cities: Skylines II, the horizon was a grey bank, and the grain on roofs and lawns was up to twice as strong. Far trees now take the colour of the photo under them, as Flight Simulator does (Asobo, Representing the Planet, GDC 2022). The pictures in the sections below show it.</dd>
+  <dt>Tradeoff</dt><dd>Fine grain is weaker close up.</dd>
+  <dt>Performance</dt><dd>Part of the totals above. Not timed alone.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/light/skyDome.ts</code>, <code>viewer/src/life/light/grade.ts</code>, <code>viewer/src/campus/exteriors/wear.ts</code>, <code>viewer/src/life/nature/trees.ts</code></dd>
+</dl>
+
+<h2 id="around">New: each wall is lit by what stands before it</h2>
+<figure class="pair">
+  <div><span>main</span><img src="shade-before.jpg" width="1000" height="625" alt="Walls in the shade are mustard brown"></div>
+  <div><span>Now</span><img src="shade-after.jpg" width="1000" height="625" alt="Walls in the shade are neutral, paler above sunlit ground"></div>
+  <figcaption>Campus from 260 m, 15 July, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=0,0,260,16,180</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Every wall in the shade got the same brown light. A real one gets blue light from the part of the sky it can see, and the colour of the sunlit ground and walls across from it. Games do this with a picture of the scene taken from the light&rsquo;s side, called a <a href="https://www.advances.realtimerendering.com/s2021/jpatry_advances2021/index.html">reflective shadow map</a> (Ghost of Tsushima lights its open world with sky visibility and light bounced off the ground). Here the campus is drawn once from straight above, as colour and height, and each spot reads three blurred points of it. White things in the sun are also brighter, as in drone photos.</dd>
+  <dt>Tradeoff</dt><dd>It knows what lies under the open sky, not what stands under a roof or a bridge. It is rough: 2 m a point.</dd>
+  <dt>Performance</dt><dd>Intel, this change alone: 1.4 to 2.3 ms more a frame. Its reads were then made cheaper, which saved about half a millisecond, as large as the error of the measurement. The picture is drawn again only when the campus, the season, the weather or the time changes.</dd>
+  <dt>Where</dt><dd><code>viewer/src/lighting/around.ts</code>, <code>viewer/src/life/light/surroundLight.ts</code></dd>
+</dl>
+
+<h2 id="lawns">New: the ground has no photographed trees in it</h2>
+<figure class="pair">
+  <div><span>main</span><img src="bare-before.jpg" width="1000" height="625" alt="January lawns full of green blots"></div>
+  <div><span>Now</span><img src="bare-after.jpg" width="1000" height="625" alt="Straw lawns with one long shadow a tree"></div>
+  <figcaption>Campus from 330 m, 15 January without snow, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=01-15&amp;weather=-5#cam=0,0,330,28,60</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="lawns-before.jpg" width="1000" height="625" alt="Two shadows a tree, and dark blots"></div>
+  <div><span>Now</span><img src="lawns-after.jpg" width="1000" height="625" alt="Clean lawns with one set of shadows"></div>
+  <figcaption>The same, 15 July. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=0,0,330,28,60</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="streets-before.jpg" width="1000" height="625" alt="Streets are lost in dark smudges"></div>
+  <div><span>Now</span><img src="streets-after.jpg" width="1000" height="625" alt="Streets and paths run through"></div>
+  <figcaption>Campus from 1300 m, 15 July, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=0,50,1300,35,40</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>The ground is an aerial photo taken on a summer day, so it holds that day&rsquo;s trees and shade. The map then draws its own trees and shade on top. Flight simulators take the shade out of their photos first, which is called de-lighting. Here, a spot of lawn, road or path much darker than it should be gets its plain colour back. From afar, paths also keep more of their own concrete under the photo, and dead winter lawns are duller, so the paths stand out.</dd>
+  <dt>Tradeoff</dt><dd>A lawn that is dark for another reason, such as a wet hollow, is evened out too. From 900 m up this fades, and past 2200 m the photo is as it was.</dd>
+  <dt>Performance</dt><dd>No difference measured on Intel.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/nature/grass.ts</code></dd>
+</dl>
+
+<h2 id="tiles">Changed: brick, stone and panels do not show their repeat</h2>
+<figure class="pair">
+  <div><span>main</span><img src="stone-before.jpg" width="1000" height="625" alt="The same dark blots come back every 2.4 m"></div>
+  <div><span>Now</span><img src="stone-after.jpg" width="1000" height="625" alt="Even courses of stone"></div>
+  <figcaption>A stone wall, 10 November, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=11-10&amp;weather=5#cam=40,-60,60,6,200</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>A small picture of brick or stone is laid side by side over a wall. Any stain in it comes back with each copy, which is how the eye knows it is a game. The broad stains are now taken out of each copy. Courses, joints and grain stay, and the rain marks laid on top do not repeat.</dd>
+  <dt>Tradeoff</dt><dd>A single brick that is darker than the rest still repeats.</dd>
+  <dt>Performance</dt><dd>No difference measured on Intel.</dd>
+  <dt>Where</dt><dd><code>viewer/src/campus/exteriors/wear.ts</code></dd>
+</dl>
+
+<h2 id="city">New: the city goes on to the horizon</h2>
+<figure class="pair">
+  <div><span>main</span><img src="cityfar-before.jpg" width="1000" height="625" alt="Houses and trees end on a line, with a flat photo past it"></div>
+  <div><span>Now</span><img src="cityfar-after.jpg" width="1000" height="625" alt="Houses and trees run to the horizon, where Nose Hill stands"></div>
+  <figcaption>Campus from 600 m, 15 July, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=0,50,600,22,40</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="citydowntown-before.jpg" width="1000" height="625" alt="Painted towers on a bare plain"></div>
+  <div><span>Now</span><img src="citydowntown-after.jpg" width="1000" height="625" alt="Suburbs, then the real towers of Downtown"></div>
+  <figcaption>Towards Downtown, 15 July, 18:30. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=18:30&amp;date=07-15&amp;weather=20#cam=900,900,300,14,128</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="cityfall-before.jpg" width="1000" height="625" alt="An empty photo past the last houses"></div>
+  <div><span>Now</span><img src="cityfall-after.jpg" width="1000" height="625" alt="Yellow trees between houses as far as the hills"></div>
+  <figcaption>Campus from 700 m, 5 October, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=10-05&amp;weather=12#cam=0,50,700,15,300</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="skyline-before.jpg" width="1000" height="625" alt="Downtown towers float above the horizon"></div>
+  <div><span>Now</span><img src="skyline-after.jpg" width="1000" height="625" alt="Downtown stands on the ground, behind its suburbs"></div>
+  <figcaption>From 450 m, 20 November, 16:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=16:00&amp;date=11-20&amp;weather=0#cam=0,50,450,20,120</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Past the last houses there was only a flat photo, which is what a model on a table looks like. Flight simulators fill that space with simple buildings and trees from survey data. Here it is 137,579 buildings, drawn as 155,670 boxes, from the City of Calgary&rsquo;s <a href="https://data.calgary.ca/Base-Maps/3D-Buildings-Citywide/cchr-krqg">laser survey</a>, and 176,744 trees and the height of the land from Canada&rsquo;s national one. The painted Downtown goes where the real one shows.</dd>
+  <dt>Also</dt><dd>On phones and the lower levels, which do not draw this city, the painted Downtown now fades out between 50 and 120 m up instead of 80 and 200 m, as it hung in the sky from higher up.</dd>
+  <dt>Tradeoff</dt><dd>3 MB more to download, on High and not on a phone. Places, sizes and heights are measured. Wall colours and windows are made up. Which trees are conifers is a guess, right for 76% of the 7,949 trees it was checked on. Up close, past the edge of the mapped area, the houses are plain boxes with a roof.</dd>
+  <dt>Performance</dt><dd>Intel, this change alone: 0.5 to 1.4 ms more a frame, for example 34.8 to 36.0 ms from 600 m. Only things some four pixels large are drawn, and from the ground only the tall ones.</dd>
+  <dt>Where</dt><dd><code>viewer/src/map/ground/city/</code>, <code>scripts/fetch_city_buildings.py</code>, <code>scripts/fetch_city_land.py</code></dd>
+</dl>
+
+<h2 id="flecks">New: the sun comes through the crowns</h2>
+<figure class="pair">
+  <div><span>main</span><img src="flecks-before.jpg" width="1000" height="625" alt="Each tree throws one solid blob of shade"></div>
+  <div><span>Now</span><img src="flecks-after.jpg" width="1000" height="625" alt="Round spots of sun in the shade"></div>
+  <figcaption>A lawn by a path, 15 July, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=-150,0,25,10,120</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>A real crown lets some sun through its gaps, as round spots. Here the shade was one solid blob.</dd>
+  <dt>Tradeoff</dt><dd>The spots come from a pattern, not from the leaves you see. From far up they are too small to draw, and the shade is solid there.</dd>
+  <dt>Performance</dt><dd>About 0.5 ms more on Intel, which is as large as the error of the measurement. Only the shadow is drawn with them, not what you see.</dd>
+  <dt>Where</dt><dd><code>viewer/src/map/ground/grown/flecks.ts</code></dd>
+</dl>
+
+<h2 id="walls">Changed: walls wear rain marks, not clouds</h2>
+<figure class="pair">
+  <div><span>main</span><img src="walls-before.jpg" width="1000" height="625" alt="Soft clouds of noise on the concrete"></div>
+  <div><span>Now</span><img src="walls-after.jpg" width="1000" height="625" alt="Narrow rain runs and a fine grain"></div>
+  <figcaption>The wall behind the trees, 15 July, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=-150,0,40,12,120</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Walls had large soft stains that no weather makes. Rain leaves narrow runs below edges, and concrete has a fine grain.</dd>
+  <dt>Tradeoff</dt><dd>The marks are made up. They do not copy the stains of the real wall.</dd>
+  <dt>Performance</dt><dd>No difference measured on Intel.</dd>
+  <dt>Where</dt><dd><code>viewer/src/campus/exteriors/wear.ts</code></dd>
+</dl>
+
+<h2 id="day">Changed: clear days look like a clear day</h2>
+<figure class="pair">
+  <div><span>main</span><img src="noon-before.jpg" width="1000" height="625" alt="A grey-blue veil over the city"></div>
+  <div><span>Now</span><img src="noon-after.jpg" width="1000" height="625" alt="Clear air, warm stone, cloud shadows over whole districts"></div>
+  <figcaption>Campus from 1300 m, 15 July, 13:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15#cam=0,50,1300,30,0</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="morning-before.jpg" width="1000" height="625" alt="Sunlit and shaded sides are nearly the same tone"></div>
+  <div><span>Now</span><img src="morning-after.jpg" width="1000" height="625" alt="Sunlit sides stand out"></div>
+  <figcaption>Campus from 750 m, 15 July, 10:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=10:00&amp;date=07-15#cam=0,50,750,28,345</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="sky-before.jpg" width="1000" height="625" alt="A pale sky over the road"></div>
+  <div><span>Now</span><img src="sky-after.jpg" width="1000" height="625" alt="A deep blue sky with white clouds"></div>
+  <figcaption>Campus Drive, 15 July. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=-58,-394.5,12,8,255</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Sun and shade were nearly the same tone, the air between took a quarter of the colour from a city 1.5 km away, and the sky was pale as high up as the map camera sees. Cloud shadows had no shape, so nothing showed how large the land is.</dd>
+  <dt>Tradeoff</dt><dd>The campus can lie in a cloud&rsquo;s shadow for some minutes. The lower levels get the new sun, air and sky too.</dd>
+  <dt>Performance</dt><dd>Not timed alone. All changes together, July, Intel: 40.9 to 37.5 ms from 1300 m, 34.1 to 36.3 ms from 330 m, 33.4 to 35.2 ms on a path.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/light/sunSky.ts</code>, <code>viewer/src/life/light/grade.ts</code>, <code>viewer/src/life/light/skyDome.ts</code>, <code>viewer/src/life/light/cloudShadows.ts</code></dd>
+</dl>
+
+<h2 id="night">Changed: night is a city at night</h2>
+<figure class="pair">
+  <div><span>main</span><img src="night-before.jpg" width="1000" height="625" alt="A day picture tinted blue"></div>
+  <div><span>Now</span><img src="night-after.jpg" width="1000" height="625" alt="Street lights to the horizon"></div>
+  <figcaption>From 900 m, 15 October, 22:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=22:00&amp;date=10-15&amp;weather=8#cam=0,50,900,14,150</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="blue-before.jpg" width="1000" height="625" alt="A grey-brown sky"></div>
+  <div><span>Now</span><img src="blue-after.jpg" width="1000" height="625" alt="A deep blue sky over warm lamps"></div>
+  <figcaption>From 700 m, 15 October, 19:05. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=19:05&amp;date=10-15&amp;weather=8#cam=0,50,700,12,150</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Night was the day picture, darker and blue. The lights are the 105,857 street lights in the City of Calgary&rsquo;s open data. Those near the horizon are dimmed, as roofs and trees would hide them; at full strength they add up to a white bar.</dd>
+  <dt>Tradeoff</dt><dd>A 423 KB file, loaded on High only. Places between lamps are darker than on <code>main</code>. The data does not say which lamps are orange, so that is a guess.</dd>
+  <dt>Performance</dt><dd>Not timed alone. All changes together, dry night, Intel: 35.4 to 38.7 ms towards Downtown.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/light/cityLights.ts</code>, <code>viewer/src/life/light/night.ts</code></dd>
+</dl>
+
+<h2 id="wet">Changed: wet ground mirrors what stands on it</h2>
+<figure class="pair">
+  <div><span>main</span><img src="wetnight-before.jpg" width="1000" height="625" alt="A matt black road"></div>
+  <div><span>Now</span><img src="wetnight-after.jpg" width="1000" height="625" alt="Lamps and headlights in long streaks on the road"></div>
+  <figcaption>Campus Drive in the rain, 15 October, 22:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=22:00&amp;date=10-15&amp;weather=8,rain#cam=-58,-394.5,12,8,255</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="wetday-before.jpg" width="1000" height="625" alt="Slabs that mirror only a sky"></div>
+  <div><span>Now</span><img src="wetday-after.jpg" width="1000" height="625" alt="Trees and walls in the wet slabs"></div>
+  <figcaption>The plaza in the rain, 15 October, 14:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=14:00&amp;date=10-15&amp;weather=12,rain#cam=-60,60,14,8,20</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>A wet road reflected only the sky. Now it reflects the last frame, as games do.</dd>
+  <dt>Tradeoff</dt><dd>In the rain a frame takes longer on Intel graphics (see Speed). What is outside the picture cannot be mirrored.</dd>
+  <dt>Performance</dt><dd>Not timed alone. All changes together, in the rain, Intel: 33.5 to 41.5 ms on a road by night, 28.9 to 35.8 ms by day, 36.5 to 44.0 ms on the plaza. Most of it is the mirrored picture: without it a frame was 6 to 8 ms shorter. Rough wet ground now takes half the samples for it, which saved 2 to 3 ms and looks the same.</dd>
+  <dt>Where</dt><dd><code>viewer/src/frame/screenSeen.ts</code>, <code>viewer/src/frame/screenMirror.ts</code>, <code>viewer/src/life/nature/ground/wet.ts</code></dd>
+</dl>
+
+<h2 id="road">Changed: grey things stay grey under a low sun</h2>
+<figure class="pair">
+  <div><span>main</span><img src="road-before.jpg" width="1000" height="625" alt="A lilac road"></div>
+  <div><span>Now</span><img src="road-after.jpg" width="1000" height="625" alt="A grey road"></div>
+  <figcaption>Campus Drive, 13 January, 16:00. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=16:00&amp;date=01-13#cam=-58,-394.5,12,8,255</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="lowsun-before.jpg" width="1000" height="625" alt="Paving with a pink cast"></div>
+  <div><span>Now</span><img src="lowsun-after.jpg" width="1000" height="625" alt="Paving in neutral grey under a gold sky"></div>
+  <figcaption>Campus from the south-east, 15 July, 20:45. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=20:45&amp;date=07-15&amp;weather=20#cam=0,50,450,14,300</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>The gold sun and the blue sky added up to a pink that daylight never has: 12% less green than the <a href="https://en.wikipedia.org/wiki/Standard_illuminant">measured daylight curve</a> with the sun under 10 degrees. Roads turned lilac on winter afternoons and paving at every sunset.</dd>
+  <dt>Tradeoff</dt><dd>None measured: the colour is worked out once when the time changes, not every frame. It applies to every level but very low.</dd>
+  <dt>Performance</dt><dd>Not timed. The colour is worked out once when the time changes, not every frame.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/light/sunSky.ts</code></dd>
+</dl>
+
+<h2 id="leaves">Changed: fallen leaves lie under the trees, with lawn between</h2>
+<figure class="pair">
+  <div><span>main</span><img src="leaves-before.jpg" width="1000" height="625" alt="Lawns are flat orange from wall to wall"></div>
+  <div><span>Now</span><img src="leaves-after.jpg" width="1000" height="625" alt="Brown and yellow leaves under the trees, green lawn between"></div>
+  <figcaption>Mid-October, from 120 m. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=10-15&amp;weather=8#cam=0,150,120,20,330</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="piles-before.jpg" width="1000" height="625" alt="Leaf piles are pale lumps"></div>
+  <div><span>Now</span><img src="piles-after.jpg" width="1000" height="625" alt="Leaf piles are heaps of leaves in shade"></div>
+  <figcaption>The same lawn, 12 m away. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=10-15&amp;weather=8#cam=0,150,12,18,330</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Lawns in mid-October were one flat orange. Leaves are now as bright as such leaves measure, and half of them are dry and brown.</dd>
+  <dt>Tradeoff</dt><dd>The lawn is darker than before. Leaf piles take shadows on every level; the new colours are on High only.</dd>
+  <dt>Performance</dt><dd>Not timed.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/nature/litter.ts</code>, <code>viewer/src/life/nature/leaves.ts</code></dd>
+</dl>
+
+<h2 id="snow">Changed: snow has shape</h2>
+<figure class="pair">
+  <div><span>main</span><img src="snowclose-before.jpg" width="1000" height="625" alt="Snow is one blank white sheet"></div>
+  <div><span>Now</span><img src="snowclose-after.jpg" width="1000" height="625" alt="Snow with lumps and wind marks"></div>
+  <figcaption>A lawn near MacKimmie Library, 15 January. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=01-15&amp;weather=-10,snow#cam=-90,90,14,30,60</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="snow-before.jpg" width="1000" height="625" alt="White lawns and pale paths"></div>
+  <div><span>Now</span><img src="snow-after.jpg" width="1000" height="625" alt="Snow with soft relief, darker trodden paths and patchy ice"></div>
+  <figcaption>The same area from above. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=01-15#cam=-50,30,140,30,60</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Snow was one white with nothing in it, so lawns had no depth.</dd>
+  <dt>Tradeoff</dt><dd>Snow is a little darker, or its shape would be lost in white.</dd>
+  <dt>Performance</dt><dd>Intel: 25.3 to 26.3 ms close up, 29.4 to 30.6 ms from above. Two later fixes to snow were not timed.</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/winter/snow.ts</code></dd>
+</dl>
+
+<h2 id="trees">Changed: leaves as bright as real ones</h2>
+<figure class="pair">
+  <div><span>main</span><img src="trees-before.jpg" width="1000" height="625" alt="Pale, frosted spruces"></div>
+  <div><span>Now</span><img src="trees-after.jpg" width="1000" height="625" alt="Dark blue-green spruces"></div>
+  <figcaption>Campus centre, 15 July. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=-90,60,130,35,60</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="gold-before.jpg" width="1000" height="625" alt="Pale lemon trees"></div>
+  <div><span>Now</span><img src="gold-after.jpg" width="1000" height="625" alt="Deep gold trees"></div>
+  <figcaption>The same view, 1 October. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=10-01&amp;weather=20#cam=-90,60,130,35,60</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Lawn colours in the aerial photo tinted trees and shrubs yellow. Blue spruces sent back 26% of the light. Real ones measure about 10% in the <a href="https://pubs.usgs.gov/of/2003/ofr-03-395/datatable.html">USGS spectral library</a>. They looked frosted in July, and fall trees were pale lemon.</dd>
+  <dt>Tradeoff</dt><dd>Trees differ less from each other in brightness, because the aerial photo now counts for less.</dd>
+  <dt>Performance</dt><dd>Intel: 31.8 to 33.2 ms from 330 m, no difference on a path. Timed together with the leafy trees in glass and the lawn colour.</dd>
+  <dt>Where</dt><dd><code>viewer/src/map/ground/grown/leafLook.ts</code>, <code>viewer/src/life/nature/trees.ts</code></dd>
+</dl>
+
+<h2 id="roofs">Changed: roofs, lawns and paving keep their grain at a distance</h2>
+<figure class="pair">
+  <div><span>main</span><img src="roofs-before.jpg" width="1000" height="625" alt="Smooth roofs and roads"></div>
+  <div><span>Now</span><img src="roofs-after.jpg" width="1000" height="625" alt="Roofs with gravel, roads with tyre wear and cracks"></div>
+  <figcaption>Campus centre from 160 m, 15 July. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=60,120,160,30,20</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="far-before.jpg" width="1000" height="625" alt="Far streets are smears"></div>
+  <div><span>Now</span><img src="far-after.jpg" width="1000" height="625" alt="Sharper far streets and houses"></div>
+  <figcaption>Campus from 450 m, 15 July. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=0,50,450,14,300</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Past about 100 m every surface went smooth, which is what made the map look like a toy.</dd>
+  <dt>Tradeoff</dt><dd>A sharper aerial of the land around campus: 3.7 MB instead of 1.4 MB, on High only and not on phones.</dd>
+  <dt>Performance</dt><dd>Intel: no difference from far or on a path, 30.8 to 32.3 ms from 330 m. Simpler trees past 800 m, made to pay for it, save 3.2 ms from far and 1.1 ms from 330 m. Leaving out building parts too small to see saves another 1.1 ms from far.</dd>
+  <dt>Where</dt><dd><code>viewer/src/map/ground/satellite.ts</code>, <code>viewer/src/campus/exteriors/wear.ts</code>, <code>viewer/src/life/nature/ground/turf.ts</code></dd>
+</dl>
+
+<h2 id="grey">Changed: a closed sky is an even grey</h2>
+<figure class="pair">
+  <div><span>main</span><img src="grey-before.jpg" width="1000" height="625" alt="Light curtains and fair-weather clouds"></div>
+  <div><span>Now</span><img src="grey-after.jpg" width="1000" height="625" alt="An even grey ceiling"></div>
+  <figcaption>15 July, overcast. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=12,overcast#cam=-60,60,25,1,200</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Under full cloud the sky still had bright stripes round the horizon and fair-weather clouds.</dd>
+  <dt>Tradeoff</dt><dd>None found.</dd>
+  <dt>Performance</dt><dd>No difference measured (28.9 and 28.7 ms, Intel).</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/light/skyDome.ts</code>, <code>viewer/src/lighting/clouds.ts</code></dd>
+</dl>
+
+<h2 id="water">Changed: finer ripples, and leafy trees mirrored in glass</h2>
+<figure class="pair">
+  <div><span>main</span><img src="pool-before.jpg" width="1000" height="625" alt="Large soft waves"></div>
+  <div><span>Now</span><img src="pool-after.jpg" width="1000" height="625" alt="Fine ripples"></div>
+  <figcaption>The campus pool, 15 July. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=-61,73,16,8,200</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="glass-before.jpg" width="1000" height="625" alt="Mirrored trees are blobs with holes"></div>
+  <div><span>Now</span><img src="glass-after.jpg" width="1000" height="625" alt="Mirrored trees have leafy edges"></div>
+  <figcaption>A glass wall, 15 July. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=13:00&amp;date=07-15&amp;weather=20#cam=348,168.9,12,8,45</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>The mirrored trees had holes 1 to 3 m wide, and the ripples were too large for a small pool.</dd>
+  <dt>Tradeoff</dt><dd>None found.</dd>
+  <dt>Performance</dt><dd>Intel: 32.6 to 33.5 ms at the pool, timed together with the snow. No difference measured at the glass wall (26.3 and 26.5 ms).</dd>
+  <dt>Where</dt><dd><code>viewer/src/life/nature/water.ts</code>, <code>viewer/src/life/light/windows/mirror.ts</code></dd>
+</dl>
+
+<h2 id="rooms">Changed: furniture stands on the floor, and lecture seats are curved</h2>
+<figure class="pair">
+  <div><span>main</span><img src="room-before.jpg" width="1000" height="625" alt="Flat seats that look pasted on"></div>
+  <div><span>Now</span><img src="room-after.jpg" width="1000" height="625" alt="Curved seats with soft shade under them"></div>
+  <figcaption>Science B 146. View: <code>?explore&amp;place=SB+146&amp;quality=high&amp;time=13:00&amp;date=07-15&amp;weather=20</code></figcaption>
+</figure>
+<figure class="pair">
+  <div><span>main</span><img src="room2-before.jpg" width="1000" height="625" alt="No shade under chairs"></div>
+  <div><span>Now</span><img src="room2-after.jpg" width="1000" height="625" alt="Soft shade under chairs and the lectern"></div>
+  <figcaption>Mathematical Sciences 205. View: <code>?explore&amp;place=MS+205&amp;quality=high&amp;time=13:00&amp;date=07-15&amp;weather=20</code></figcaption>
+</figure>
+<dl>
+  <dt>Why</dt><dd>Nothing under the furniture was in shade, and every side of it had the same brightness.</dd>
+  <dt>Tradeoff</dt><dd>One more soft patch is drawn for each piece. This is on every level.</dd>
+  <dt>Performance</dt><dd>The soft shade was not timed alone. Together with leaving out the campus when no window shows it, Intel: 25 to 27 ms down to 14 ms in Science B 146, 23 to 24 ms down to 20 ms in Mathematical Sciences 205.</dd>
+  <dt>Where</dt><dd><code>viewer/src/interior/contact.ts</code>, <code>viewer/src/interior/propMeshes.ts</code></dd>
+</dl>
+
+<h2 id="speed">Speed</h2>
+<table>
+  <thead><tr><th>Time to draw a frame on High</th><th>main</th><th>Now</th></tr></thead>
+  <tbody>
+    <tr><td><b>Campus from 450 m, 2560 by 1440, Intel, as it is now</b></td><td>64 to 73 ms</td><td>72 to 75 ms</td></tr>
+    <tr><td><b>Close to a building, 2560 by 1440, Intel, as it is now</b></td><td>54 to 63 ms</td><td>72 to 74 ms</td></tr>
+    <tr><td><b>Campus from 450 m in the rain, 2560 by 1440, Intel, as it is now</b></td><td>60 to 68 ms</td><td>77 to 85 ms</td></tr>
+    <tr><td><b>Close to a building in the rain, 2560 by 1440, Intel, as it is now</b></td><td>55 to 59 ms</td><td>71 to 74 ms</td></tr>
+    <tr><td><b>The same two dry views on Low</b></td><td>20 to 26 ms</td><td>19 to 26 ms</td></tr>
+    <tr><td>Campus from 1300 m, July, Intel</td><td>42.1 ms</td><td>38.4 ms</td></tr>
+    <tr><td>Campus from 600 m, July, Intel</td><td>35.6 ms</td><td>37.4 ms</td></tr>
+    <tr><td>Campus from 330 m, July, Intel</td><td>34.5 ms</td><td>37.0 ms</td></tr>
+    <tr><td>On a path, July, Intel</td><td>34.0 ms</td><td>34.8 ms</td></tr>
+    <tr><td>Towards Downtown, July, Intel</td><td>30.5 ms</td><td>33.1 ms</td></tr>
+    <tr><td>Towards Downtown by night, Intel</td><td>35.0 ms</td><td>37.8 ms</td></tr>
+    <tr><td>A road in the rain by night, Intel</td><td>34.1 ms</td><td>39.8 ms</td></tr>
+    <tr><td>A road in the rain by day, Intel</td><td>29.1 ms</td><td>35.5 ms</td></tr>
+    <tr><td>The plaza in the rain by day, Intel</td><td>37.1 ms</td><td>42.5 ms</td></tr>
+    <tr><td>Campus from far, July, NVIDIA, before the city was added</td><td>11.7 ms</td><td>11.4 ms</td></tr>
+    <tr><td>On a path, July, NVIDIA, before the city was added</td><td>9.7 ms</td><td>9.9 ms</td></tr>
+    <tr><td>The city by night, NVIDIA, before the city was added</td><td>12.5 ms</td><td>12.4 ms</td></tr>
+    <tr><td>A road in the rain by night, NVIDIA, before the city was added</td><td>9.5 ms</td><td>10.1 ms</td></tr>
+    <tr><td>Science B 146, no window in view, Intel</td><td>25 to 27 ms</td><td>14 ms</td></tr>
+    <tr><td>MacEwan Hall corridor, no window in view, Intel</td><td>26 ms</td><td>12 ms</td></tr>
+    <tr><td>Mathematical Sciences 205, facing the windows, Intel</td><td>23 to 24 ms</td><td>20 ms</td></tr>
+  </tbody>
+</table>
+<p class="meta"><b>Only the bold rows are the branch as it is now</b>: two or three runs each, in turn with <code>main</code>. The rows below them were taken while High drew 1.05 million pixels. At 1600 by 900 it now draws all 1.44 million, so expect about 5 ms more outdoors than they say (estimated, not measured).</p>
+<p class="meta">Outdoors on Intel: the median of 40 frames with the camera turning, 1600 by 900, 5 rounds, run twice with main first and then second, and the two averaged, as the page opened second reads about 1 ms slower. The last change to the colour of paths and lawns came after these runs. What is left of the error is about 0.5 ms, up to 1.5 ms in some views. The Performance lines with a cost of one change compare the commits before and after it the same way. NVIDIA and the rooms are older, with 3 rounds.</p>
+<p>High draws the scene at 2.1 million pixels at most, where <code>main</code> takes 1.2 million, and blends the frames before into the full picture. Games call this <a href="https://gpuopen.com/fidelityfx-superresolution-2/">temporal upscaling</a>. While the camera moves on a slow computer it draws 0.7 times the width and height.</p>
+<p>The first load took about 21.8 s instead of 20.9 s on the development server. It has not been measured again since the last speed changes.</p>
+
+<h2>Checks, risk and undo</h2>
+<dl>
+  <dt>Checked</dt><dd>All 212 test views were drawn and read after the fixes. Reading them showed one more fault, a white bar of far street lights on the evening horizon; after that fix the evening and night views were drawn and read again. Blinking was measured in nine views, and smears were looked for behind moving cars. Medium and Low were compared with <code>main</code> in eight views. No shader of High reads more than 16 textures, the most Windows, Mac and iPhone browsers allow, and GitHub checks that on every push.</dd>
+  <dt>Not checked</dt><dd>A real phone, Windows or Mac. A lost graphics context leaves the map broken until a reload, as on <code>main</code>.</dd>
+  <dt>Risk</dt><dd>Medium. On a slow turn in a room, a thin strip at the edge of a window could miss the outdoors for a frame or two. It has not been seen.</dd>
+  <dt>Undo</dt><dd>Each change is its own commit, so one can be reverted alone.</dd>
+</dl>
+
+</main>
+</body>
+</html>

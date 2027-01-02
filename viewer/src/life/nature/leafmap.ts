@@ -74,6 +74,20 @@ export const rand = (x: number, z: number, k: number) => {
 /** A plan grid, row by row from (x0, z0), cell m a texel; shelter.ts: data 1 under a building, drift 0..255 how deep the wind
  *  drifts the leaves there. */
 export type Shelter = { x0: number; z0: number; cell: number; w: number; h: number; data: Uint8Array; drift: Uint8Array };
+/** Maps of a byte a texel laid one under another in one, as the ground's shader has no texture to spare: where each is in it (x, y, width,
+ *  height, 0..1). Empty rows between keep their mips apart. */
+export function stacked(maps: ({ w: number; h: number; data: Uint8Array } | undefined)[], gap = 16) {
+  const w = Math.max(1, ...maps.map((m) => m?.w ?? 0)), h = maps.reduce((n, m) => n + (m ? m.h + gap : 0), 0) || 1, data = new Uint8Array(w * h);
+  let y = 0;
+  const places = maps.map((m): [number, number, number, number] => {
+    if (!m) return [0, 0, 0, 0];
+    for (let j = 0; j < m.h; j++) data.set(m.data.subarray(j * m.w, (j + 1) * m.w), (y + j) * w);
+    const place: [number, number, number, number] = [0, y / h, m.w / w, m.h / h];
+    y += m.h + gap;
+    return place;
+  });
+  return { w, h, data, places };
+}
 const at = (g: { x0: number; z0: number; cell: number; w: number; h: number }, x: number, z: number) => {
   const i = Math.floor((x - g.x0) / g.cell), j = Math.floor((z - g.z0) / g.cell);
   return i >= 0 && j >= 0 && i < g.w && j < g.h ? j * g.w + i : -1;

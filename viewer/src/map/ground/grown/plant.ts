@@ -6,6 +6,7 @@ import type { Copy } from "../instancing/tierBatch.ts";
 import type { Variant } from "../instancing/variants.ts";
 import { barkTexture, woodMaterial, woodShadow } from "./bark.ts";
 import { leafMaterial, leafShadows } from "./leafLook.ts";
+import { grownU } from "./band.ts";
 import { grow, type Grown } from "./grow.ts";
 import { nearTrees } from "./near.ts";
 import { drawSheet } from "./sheet.ts";
@@ -32,12 +33,10 @@ export async function plantNear(st: Stage, kinds: Kind[], copies: Copy[], far: T
     if (!look) st.animate(() => look?.(st.camera));
     look = near.look;
     look(st.camera);
-    // the far crowns fade where the grown trees take over (life/nature/trees.ts)
-    const crown = far.material as THREE.Material;
-    (crown.defines ??= {}).TREE_GROWN = "";
-    crown.needsUpdate = true;
+    grownU.grownIn.value = 1; // the far crowns fade where the grown trees take over (life/nature/trees.ts)
     st.part("trees").add(near.wood, near.leaves);
     return () => {
+      grownU.grownIn.value = 0;
       for (const b of [near.wood, near.leaves]) b.removeFromParent(), b.dispose();
       if (look === near.look) look = undefined;
     };

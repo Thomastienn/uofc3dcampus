@@ -9,7 +9,7 @@ import { fragDecl, noiseAt, world } from "../glsl";
 import { liveWeather, onClock, onSurface, patch } from "../hooks";
 
 const DARK = 0.15, COVER = 0.25, SPEED = 4.3;
-const DEEP = 0.62; // High's, under a clear sky: the more of it is cloud, the less the sun it takes from is there
+const DEEP = 1; // High's, under a clear sky: the more of it is cloud, the less the sun it takes from is there
 const TILE = 800, WIDE = 2600; // m the noise repeats at, and on High: patches as wide as a cloud, not as a lawn
 /** Toward the east-north-east: from the west, as Calgary's winds mostly come (the drift's direction stays put, only its speed is the weather's). */
 export const FROM_W = new THREE.Vector2(-4, -1.5).normalize();
@@ -21,7 +21,7 @@ export function cloudShadows(st: Stage) {
   let speed = SPEED, went = 0;
   const set = () => {
     const w = liveWeather(), c = w ? Math.min(0.9, Math.round(w.cloud * 20) / 20) : COVER; // steps of 5%: noiseAt caches each
-    const { sky, lighting } = st.graphics(), soft = lighting ? 0.09 : 0.03;
+    const { sky, lighting } = st.graphics(), soft = lighting ? 0.045 : 0.03;
     darkU.value = !sky || c <= 0 ? 0 : lighting ? DARK + (DEEP - DARK) * (1 - c / 0.9) : DARK;
     edgeU.value.set(+noiseAt(Math.max(0, 1 - c - soft)), +noiseAt(Math.min(1, 1 - c + soft)));
     tileU.value = lighting ? WIDE : TILE;
@@ -42,6 +42,7 @@ export function cloudShadows(st: Stage) {
         // the weather's cover (25% without it)
         float lifeCloudAt(vec3 p, vec3 s) {
           vec2 q = p.xz - s.xz * p.y / max(s.y, 0.2) + lifeCloudOff;
+          if (lifeCloudTile > 1000.0) q += 240.0 * (lifeN(q / 530.0).gr - 0.5); // High: ragged as a cloud's edge is, not a blur; it moves the patches, so as much is covered
           return lifeCloud * smoothstep(lifeCloudEdge.x, lifeCloudEdge.y, lifeN(q / lifeCloudTile).r);
         }
         // every directional light passes through the clouds: wraps three's getter, so it chains with any other material edit

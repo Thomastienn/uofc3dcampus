@@ -48,6 +48,9 @@ jobs:
           timeout 60 sh -c 'until curl -sfo /dev/null http://localhost:4173/; do sleep 1; done'
           node ../city/web/smoke.mjs http://localhost:4173 "$RUNNER_TEMP/smoke.png"
         working-directory: viewer
+      - name: No shader reads more textures than Windows, Mac and iPhone allow
+        run: node scripts/textures.mjs http://localhost:4173
+        working-directory: viewer
       - name: Words on the screens people see most
         if: ${{ !inputs.ref }} # new data is not held back for the length of its names
         env:

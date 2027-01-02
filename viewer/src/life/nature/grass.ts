@@ -135,11 +135,18 @@ export function grass(st: Stage) {
           float lawn = 1.0 - max(lifeNoLawn(cfSatRaw), lifeNoLawn(soft)), light = dot(soft, vec3(0.2126, 0.7152, 0.0722));
           c *= mix(1.0, clamp(light / 0.12, 0.7, 1.3), 0.6 * lawn);
           satK *= mix(1.0, lawn * mix(1.0, 0.1, 1.0 - smoothstep(50.0, 200.0, lifeFar)), near);
-          satC = mix(satC, cfSatSeason(soft, lifeGreen), 1.0 - smoothstep(50.0, 200.0, lifeFar));
+          satC = mix(satC, cfSatSeason(soft, lifeGreen), 1.0 - 0.6 * smoothstep(50.0, 200.0, lifeFar) - 0.4 * smoothstep(900.0, 2200.0, lifeFar));
+          // the trees in the photo and their shade of that hour are dark blots on the lawn, green in January too, beside the trees and the shade
+          // drawn here: where it, or what is round it, is much darker than a lawn, a lawn it is. By its own darkness alone the light gaps in that shade are left as blobs
+          const vec3 k = vec3(0.2126, 0.7152, 0.0722);
+          satC = mix(satC, c, (1.0 - smoothstep(0.45, 0.85, min(dot(satC, k), light) / max(dot(c, k), 0.02))) * (1.0 - smoothstep(900.0, 2200.0, lifeFar)));
         }
         #endif
         c = mix(c, satC, satK);
       }
+      #ifdef LIT
+      c *= 1.0 - 0.3 * (1.0 - lifeGreen) * smoothstep(60.0, 250.0, lifeFar); // dead blades shade each other: drawn near the eye, and from afar only darker. Paths show on it
+      #endif
       if (!snowFull && near > 0.0) {
         #ifdef LIT
         if (lifeFar < 240.0) lifeTurf(p, lifePx, 1.0 - smoothstep(100.0, 240.0, lifeFar), c, lifeSlope);
@@ -159,7 +166,7 @@ export function grass(st: Stage) {
       c *= 1.0 - 0.22 * lifeSoaked;
       #endif
       #ifdef LIT
-      c *= lifeDetail(p, lifeFar, 1.9, 12.0);
+      c *= lifeDetail(p, lifeFar, 0.6, 12.0) * (1.0 + 0.15 * smoothstep(90.0, 220.0, lifeFar) * lifeSpeck(p, lifePx)); // where lifeTurf ends
       #endif
       diffuseColor.rgb = cfSatLit(mix(diffuseColor.rgb, c, lifeGrass));
     } else if (lifeGrass > 0.0 && lifeIsWater(lifeBase) < 0.5) {
@@ -170,7 +177,7 @@ export function grass(st: Stage) {
       // the map's pale fills as asphalt and weathered concrete
       float asphalt = lifeAsphalt(lifeBase);
       #ifdef LIT
-      float close = 1.0 - smoothstep(60.0, 160.0, lifeFar), slab = lifeIsSlab(lifeBase);
+      float close = 1.0 - smoothstep(150.0, 380.0, lifeFar), slab = lifeIsSlab(lifeBase);
       float laidTone = 1.0, slabLow = 0.0; // worked out here, as a claim held through the aerial below is slow
       LifeClaim claim;
       bool small;
@@ -199,12 +206,14 @@ export function grass(st: Stage) {
           #ifdef LIT
           // its broad colour alone: up close its smears are no part of the paving
           if (close > 0.0) satC = mix(satC, cfSatSoft(p, satC), 0.85 * close), satK *= 1.0 - 0.45 * (1.0 - tar) * close;
+          // a path is a few pixels of the photo, mixed with the lawn beside it, and is lost on straw: from afar it keeps its own concrete
+          satK *= 1.0 - 0.65 * (1.0 - asphalt) * (1.0 - close) * (1.0 - smoothstep(900.0, 2200.0, lifeFar));
           #endif
           satC = cfSatSeason(satC, lifeGreen);
           #ifdef LIT
           // the shadows of the hour it was taken lie in the photo as soft stains, under those of the hour shown: its brightness goes to that of
           // the paving round it, or to the fill's where all of that is in shade
-          float even = 1.0 - smoothstep(300.0, 1100.0, lifeFar);
+          float even = 1.0 - smoothstep(900.0, 2200.0, lifeFar);
           if (even > 0.0) {
             const vec3 k = vec3(0.2126, 0.7152, 0.0722);
             vec3 round = cfSatSoft(p, satC), fill = 0.85 * diffuseColor.rgb;
@@ -242,17 +251,17 @@ export function grass(st: Stage) {
         if (lifeFar < 80.0) { // grain by grain near the eye
           vec4 grain = lifeStones(p.yx * 1.1);
           sand *= mix(1.0, 1.7 * smoothstep(0.46, 0.62, 0.5 * (grain.a + grain.b)), 1.0 - smoothstep(45.0, 80.0, lifeFar));
-        }
+        } else sand *= 1.0 - 0.6 * smoothstep(80.0, 300.0, lifeFar); // the grains near the eye cover less than the patches they lie in
         #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.3, 0.21), sand);
       }
       #ifdef LIT
-      if (paint < 0.5) diffuseColor.rgb *= lifeDetail(p, lifeFar, 0.7, 40.0);
+      if (paint < 0.5) diffuseColor.rgb *= lifeDetail(p, lifeFar, 0.7, 40.0) * (1.0 + 0.08 * smoothstep(25.0, 70.0, lifeFar) * lifeSpeck(p, lifePx));
       #endif
       diffuseColor.rgb = cfSatLit(diffuseColor.rgb);
       #ifdef LIT
       if (lifeSoaked > 0.0) {
-        lifeMirrored = lifeWetted(p, normalize(vLifeW - cameraPosition), slab > 0.5 ? 0.85 : asphalt > 0.5 ? 1.0 : paint > 0.5 ? 0.9 : 0.3, slabLow, lifeFar, lifePx, diffuseColor.rgb, lifeSlope);
+        lifeMirrored = lifeWetted(p, vLifeW, normalize(vLifeW - cameraPosition), slab > 0.5 ? 0.85 : asphalt > 0.5 ? 1.0 : paint > 0.5 ? 0.9 : 0.3, slabLow, lifeFar, lifePx, diffuseColor.rgb, lifeSlope);
       }
       #ifdef LIFE_SNOW
       lifeMirrored *= 1.0 - lifeSnowK, lifeSlope *= 1.0 - lifeSnowK;

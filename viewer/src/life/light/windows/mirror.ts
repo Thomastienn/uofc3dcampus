@@ -45,14 +45,15 @@ uniform samplerCube cfSkyCube;
 uniform float cfPaneBare;
 uniform vec3 cfPaneSun, cfPaneSky; // light a white thing sends back in full sun, and in shade
 /** The sky's colours are the screen's: as light that the film curve (film.ts) turns into them. */
-vec3 cfSkyAt(vec3 r) { vec3 c = textureLod(cfSkyCube, r, 0.0).rgb; return c * (0.9 + 1.4 * c * c); }
+vec3 cfSkyAt(vec3 r) { vec3 c = textureLod(cfSkyCube, r, 0.0).rgb; c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 0.8); return c * (0.9 + 1.4 * c * c); } // a little greyed: glass is no perfect mirror
 /** A row of trees at s along it and height y: colour, and how much of it is there. w: a pixel there, m. */
 vec4 cfTrees(float s, float y, float seed, float w, float lit) {
   float gap = 7.5, k = floor(s / gap), best = 0.0, shade = 1.0, fir = 0.0;
   // turned against each other, as the noise repeats every 1 / scale metres
   mat2 turn = mat2(0.8, 0.6, -0.6, 0.8);
-  vec2 q = vec2(s, y) + seed * 3.7, n = lifeN(q * 0.083).rg - 0.5, mid = lifeN(turn * q * 0.19).rg - 0.5, fine = lifeN(turn * turn * q * 0.47).rg - 0.5;
-  float leafy = 1.6 * n.x + 1.9 * mid.x + 1.1 * fine.x, holes = 1.0 - 0.8 * smoothstep(0.17, 0.24, 0.7 * mid.y + 0.8 * fine.y);
+  vec2 q = vec2(s, y) + seed * 3.7, n = lifeN(q * 0.083).rg - 0.5, mid = lifeN(turn * q * 0.19).rg - 0.5, fine = lifeN(turn * turn * q * 0.47).rg - 0.5, tiny = lifeN(turn * q.yx * 1.3).rg - 0.5;
+  // boughs swell the outline by a metre, sprays of leaves fringe it
+  float leafy = 3.2 * n.x + 2.4 * mid.x + 1.8 * fine.x + 1.5 * tiny.x;
   for (int i = -1; i <= 1; i++) {
     float c = k + float(i), a = cfH(vec2(c, seed)), b = cfH(vec2(seed, c + 9.0));
     if (a < 0.28) continue;
@@ -60,13 +61,15 @@ vec4 cfTrees(float s, float y, float seed, float w, float lit) {
     bool cone = b > 0.62;
     if (cone) d = 0.2 * high * (1.0 - y / high) * (0.8 + 0.2 * abs(fract(y * 0.9 + b) - 0.5) * 2.0) - abs(x);
     else d = (1.0 - length(vec2(x / (0.36 * high), (y - 0.62 * high) / (0.4 * high)))) * 0.36 * high;
-    float there = smoothstep(-0.08 - w, 0.08 + w, d + (cone ? 0.45 : 1.0) * leafy);
+    float there = smoothstep(-0.08 - w, 0.08 + w, d + (cone ? 0.6 * sqrt(max(0.0, 1.0 - y / high)) : 1.0) * leafy);
     if (!cone) {
       // bare, its branches fan out from the trunk under a haze of twigs
       vec2 o = vec2(x, y - 0.24 * high);
       float turned = atan(o.x, o.y) + 0.5 * mid.x + 0.25 * fine.x, len = length(o);
       vec2 line = abs(fract(turned * vec2(1.9, 5.3) + a) - 0.5) / vec2(1.9, 5.3) * len, wide = vec2(0.09, 0.035) * (1.2 - len / high);
       vec2 on = clamp((wide - line) / w + 0.5, 0.0, 1.0) * min(vec2(1.0), 2.0 * wide / w + 0.1);
+      // sky shows between the leaves in small gaps, more of them towards the rim
+      float holes = 1.0 - 0.85 * smoothstep(0.0, 0.1, 0.9 * tiny.y + 0.6 * fine.y - 0.09 - 0.05 * max(d, 0.0));
       there *= mix(mix(holes, 0.9, smoothstep(0.08, 0.35, w)), max(max(on.x, on.y), 0.26 + 0.5 * fine.y), cfPaneBare);
     }
     there = max(there, cfAA(0.03 * high * (1.0 - 0.8 * y / high) - abs(x + 0.4 * n.y * y * 0.2), w) * step(y, 0.75 * high));

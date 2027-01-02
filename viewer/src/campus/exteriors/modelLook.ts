@@ -82,7 +82,7 @@ function readyMaps(m: THREE.Material) {
 const needsSky = (m: THREE.Material) => !(m instanceof THREE.MeshStandardMaterial) || !!m.metalnessMap || !!m.roughnessMap || m.metalness > 0.05 || m.roughness < 0.75;
 /** Materials given reflectSky, noTile and the life/ surface edits: once each, as reflectSky replaces onBeforeCompile and the materials are shared. */
 const ready = new WeakSet<THREE.Material>();
-export const prep = (m: THREE.Material) => ready.has(m) || (ready.add(m), surface(wear(noTile(readyMaps(needsSky(m) ? reflectSky(m) : m)))));
+export const prep = (m: THREE.Material) => ready.has(m) || (ready.add(m), surface(wear(noTile(readyMaps(needsSky(m) ? reflectSky(m) : m)), m.name.startsWith("cf_") && !NOISY.test(m.name))));
 
 /** Each material's own map and vertex colours, for setTextures to bring back. Not in userData: Material.clone() serialises
  *  that, which PNG-encodes the whole trim sheet on every clone of a shared material (seconds each on a phone). */

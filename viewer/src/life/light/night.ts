@@ -7,11 +7,13 @@ import { daylight, sunAt } from "../clock";
 import { fragDecl, INSTANCE, world } from "../glsl";
 import { lookDate, onClock, onDressed, onSurface, patch } from "../hooks";
 import { WHOLE } from "./grade";
+import { cityLights, FAR_LAMP, farLampU } from "./cityLights";
 import { lampLight, lampU } from "./lampLight";
 import { SWITCH } from "./windows/rooms";
 
-/** How bright a lit room and the ground right under a lamp are, in the scene's light. */
-const WINDOW = "1.9", LAMP = "1.4";
+/** How bright a lit room and the ground right under a lamp are, in the scene's light; on High the moon gives less (grade.ts) and they give more. */
+const WINDOW = "mix(1.9, 3.8, cfNightHigh)", LAMP = "mix(1.4, 3.8, cfNightHigh)";
+const highU = { value: 0 };
 
 /** 0 by day (and always with Sky and seasons off), 1 at night; every edit here reads it. */
 export const dark = { value: 0 };
@@ -40,9 +42,9 @@ function lit(m: THREE.Material) {
   patch(m, pane ? "night" + pane : "night", (s) => {
     world(s);
     s.uniforms.cfNight = dark;
-    Object.assign(s.uniforms, lampU);
+    Object.assign(s.uniforms, lampU, farLampU, { cfNightHigh: highU });
     s.fragmentShader = decl(s.fragmentShader);
-    fragDecl(s, `uniform sampler2D cfLampMap;${LAMPLIGHT}`);
+    fragDecl(s, `uniform float cfNightHigh; uniform sampler2D cfLampMap;${LAMPLIGHT}${FAR_LAMP}`);
     if (pane) {
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 cfRoomP;\nflat varying float cfSeed;")
         .replace("#include <project_vertex>", "#include <project_vertex>\n#ifndef CF_PANES\n" + roomVert + "\n#endif");
@@ -57,11 +59,11 @@ function lit(m: THREE.Material) {
         vec2 cfQ = vec2(abs(cfN.z) > abs(cfN.x) * 1.07 ? cfRoomP.x : cfRoomP.y + 500.0, cfRoomP.z) / vec2(5.0, 4.0), cfPx = fwidth(cfQ);
         float cfFew = abs(cfN.y) > 0.75 ? 1.0 : smoothstep(0.25, 0.9, max(cfPx.x, cfPx.y)); // a skylight is over many rooms, and from afar only their mean shows
         float cfOn = mix(cfSwitched(roomHash(vec3(floor(cfQ), cfSeed + 57.0)), cfNight), cfAwake(cfNight), cfFew);
-        totalEmissiveRadiance += cfOn * cfWin * cfRoom * ${WINDOW};
+        totalEmissiveRadiance += cfOn * cfWin * cfRoom * ${WINDOW} * mix(vec3(1.0), vec3(1.15, 0.86, 0.5), cfNightHigh);
       }
       #endif`);
     }
-    s.fragmentShader = s.fragmentShader.replace(WHOLE, (at) => `if (cfNight > 0.0) outgoingLight += cfNight * ${LAMP} * diffuseColor.rgb * lampAt(cfLampMap, vLifeW, inverseTransformDirection(normal, viewMatrix).y);\n${at}`);
+    s.fragmentShader = s.fragmentShader.replace(WHOLE, (at) => `if (cfNight > 0.0) outgoingLight += cfNight * ${LAMP} * mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), 0.55 * cfNightHigh * smoothstep(0.0, 0.3, 1.0 - max(diffuseColor.r, diffuseColor.b) / max(diffuseColor.g, 1e-3))) * (lampAt(cfLampMap, vLifeW, inverseTransformDirection(normal, viewMatrix).y) + cfNightHigh * farLampAt(vLifeW));\n${at}`);
   });
 }
 
@@ -75,7 +77,7 @@ const LAMPS = /\/(road_)?lamp\.glb$/;
 export function night(st: Stage) {
   onSurface(lit);
   const done = new WeakSet<THREE.Material>();
-  const shine = lampLight(st);
+  const city = cityLights(st, dark), shine = lampLight(st, city.heads);
   onDressed((url, ims) => {
     if (!LAMPS.test(url)) return;
     shine(url, ims);
@@ -90,6 +92,8 @@ export function night(st: Stage) {
   });
   const update = () => {
     dark.value = 1 - daylight(sunAt(lookDate()).elevation);
+    highU.value = +(st.graphics().lighting && !st.graphics().ultra);
+    city.update();
     st.redraw();
   };
   update();

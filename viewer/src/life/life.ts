@@ -2,6 +2,7 @@
 import type { Stage } from "../stage";
 import { timeOfDay } from "./light/daylight";
 import { grade } from "./light/grade";
+import { surroundLight } from "./light/surroundLight";
 import { night } from "./light/night";
 import { signals } from "./light/signals";
 import { grass } from "./nature/grass";
@@ -53,6 +54,7 @@ export function life(st: Stage) {
   const plow = plows(st);
   precip(st);
   grade(); // after every other edit of the lit surfaces
+  surroundLight(st);
   void buildingsIn.then(() => seasonal(st)); // it stands on the ground heights, which are in by then
   return { bus, animal, plow };
 }

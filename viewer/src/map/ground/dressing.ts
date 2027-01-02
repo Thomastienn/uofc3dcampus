@@ -21,7 +21,7 @@ import { MAP_KINDS, type Marks } from "./osmGround";
 import { SHRUB } from "./planting";
 import { STOP_MODELS } from "./outdoor";
 import { ladder, tierBatch, type Copy } from "./instancing/tierBatch";
-import { foliage, leafShadow } from "./instancing/foliage";
+import { foliage, leafShadow, type CrownTier } from "./instancing/foliage";
 import { isFruit, isLeaf, overTrim } from "../../life/nature/kinds";
 import { glossy, paintOnly } from "../../life/movers/cars/paint";
 import { parkedShade, type Parked } from "../../life/movers/cars/parked";
@@ -37,8 +37,9 @@ import type { Railway } from "./rail/line";
 import { hash, pickTree, wider, type Variant } from "./instancing/variants";
 import { plantNear } from "./grown/plant";
 
-/** Trees step down once more, to very low's crown (foliage.ts CROWN): a hull and a few cards read as a tree from there. */
-const TREE_UNTIL: Record<Level, number> = { high: 100, medium: 260, low: 420, verylow: Infinity };
+/** Trees step down once more, to very low's crown (foliage.ts CROWN): a hull and a few cards read as a tree from there. On High, once
+ *  again where a tree is some ten pixels high. */
+const TREE_UNTIL: Record<CrownTier, number> = { high: 100, medium: 260, low: 420, verylow: 800, speck: Infinity };
 const CAR_UNTIL: Record<Level, number> = { high: 90, medium: 280, low: Infinity, verylow: Infinity };
 const PROP_UNTIL: Record<Level, number> = { high: 80, medium: 220, low: Infinity, verylow: Infinity };
 /** Props whose material or matrices life/ mutates per URL (flags, traffic signals, street lamps). */
@@ -230,10 +231,11 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     if (!graphics().scenery || !graphics().trees) return void (forest?.removeFromParent(), forest?.dispose(), (forest = undefined), redraw());
     if (!treePts.length) return;
     const kinds: Variant[] = await (await fetch("/models/_trees/variants.json")).json();
-    const steps: Level[] = [...ladder(level()), "verylow"];
+    const steps: CrownTier[] = [...ladder(level()), "verylow"];
+    if (level() === "high") steps.push("speck"); // the others light a hull as the inside of a crown: black dots
     const shown = treePts.filter((t) => thin(t) < graphics().trees && (t.want !== SHRUB || level() === "high"));
     const got = await Promise.all(kinds.map((v, k) => Promise.all(steps.map(async (l) => {
-      const { geo, mat } = await model(`/models/_trees/${v.kind}.glb`, l, false);
+      const { geo, mat } = await model(`/models/_trees/${v.kind}.glb`, l === "speck" ? "verylow" : l, false);
       const leafy = foliage(geo, l, v.group === "c", k + 1, (tint) => { const c = overTrim(tint); return isLeaf(c) ? 1 : isFruit(c) ? 0.5 : 0; });
       geo.dispose();
       return { geo: leafy, mat, model: geo };
@@ -254,6 +256,7 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     // trees are matte foliage and bark: Lambert skips PBR + 16-tap PMREM IBL + facade_trim roof/window shaders
     const src = got[0][0].mat as THREE.MeshStandardMaterial;
     const treeMat = surface(new THREE.MeshLambertMaterial({ color: src.color, map: src.map, vertexColors: src.vertexColors, side: THREE.DoubleSide }));
+    if (level() === "high" && !graphics().ultra) treeMat.defines = { ...treeMat.defines, TREE_GROWN: "" }; // High's crowns look the same before and after the grown trees stand
     const copies = shown.map(({ x, z, h, want }): Copy => {
       if (want === SHRUB) { // a dense crown whose trunk and round underside are in the ground
         const kind = kinds.findIndex((v) => v.kind === BUSHY[+(hash(x, z) < 0.5)]), size = (1.3 * h) / (CROWN * kinds[kind].h!);

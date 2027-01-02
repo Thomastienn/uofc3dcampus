@@ -1,11 +1,14 @@
 """The ways the nav graph adds between what the plans and OpenStreetMap draw: doors from other sources or read by eye, straight walks
 over open floor and plazas, stairs drawn apart or shared by two buildings, rooms behind thick walls."""
 
+import itertools
+import json
 import math
 import sys
 from pathlib import Path
 
 import pytest
+import shapely
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon
 from test_build_graph import box, components, entry, space, two_buildings
@@ -280,3 +283,34 @@ def test_a_link_ends_at_a_hall_it_leads_into_not_behind_the_wall_beside_it():
     walk, joint = (halls, Polygon(), Polygon()), Polygon(box(8, -1, 9.5, 1))
     assert nav_links.reach([beside, along], walk, Point(9, 0), joint) is along
     assert nav_links.reach([beside], walk, Point(9, 0), joint) is beside
+
+
+def test_every_line_the_university_maps_from_one_building_into_the_next_has_a_way_there():
+    """A hall its plan numbers as a stair (PF 124Y) joined nothing, and the walker met a wall."""
+    data = Path(__file__).resolve().parent.parent / "data"
+
+    def read(name):
+        return json.loads((data / name).read_text())
+    layout, floors, levels = read("layout.json")["buildings"], {}, {}
+    for b in (b for b in read("campus.json")["buildings"] if layout.get(b["id"], {}).get("status") == "placed"):
+        xf = layout[b["id"]]["floors"]
+        for f in (f for f in nav_building.by_hand(read(b["file"]), xf)["floors"] if f["id"] in xf):
+            floors[f["id"]] = walk = bg.areas(f, xf[f["id"]])
+            levels.setdefault(f["level"], []).append((f["id"], shapely.union_all(walk)))
+    other = {frozenset(f.split("/")[0] for f in p) for p in nav_links.UNEVEN}  # the line goes on at another floor of the next one
+    crossed, missing = 0, set()
+    for r in read("ref/indoor_routes.json")["routes"]:
+        line = LineString(r["line"])
+        # each floor the line runs in for 2 m or more: a line along the wall between two buildings is drawn up to 1 m off
+        runs = [(f, line.project(Point(g.coords[0])), line.project(Point(g.coords[-1]))) for f, whole in levels.get(r["floor"], ()) if whole.intersects(line)
+                for g in getattr(line.intersection(whole), "geoms", [line.intersection(whole)]) if g.length >= 2]
+        for (a, _, end), (b, start, _) in itertools.permutations(runs, 2):
+            pair = frozenset((a.split("/")[0], b.split("/")[0]))
+            if len(pair) < 2 or abs(start - end) > nav_links.JOINT or pair in other:
+                continue
+            crossed += 1
+            at = line.interpolate((start + end) / 2)
+            by_eye = any({t["space"].rsplit("/", 1)[0], t["to"]} == {a, b} and LineString([*t["way"], t["way"][0]]).distance(at) < 4 for t in nav_building.MANUAL["links"])
+            if not by_eye and not any(q.distance(at) < 4 for _, q in nav_links.joints(floors[a], floors[b], nav_links.GAPS.get(frozenset((a, b)), nav_links.JOINT))):
+                missing.add((a, b, round(at.x), round(at.y)))
+    assert crossed > 20 and not missing, missing

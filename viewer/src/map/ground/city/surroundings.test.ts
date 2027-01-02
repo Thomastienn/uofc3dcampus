@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import type { Level } from "../../quality.ts";
+import type { Level } from "../../../quality.ts";
+import { painted } from "../../../life/light/horizon.ts";
+import { hills } from "./land.ts";
 import { shouldShowSurroundings, surroundings, SURROUNDINGS_URL } from "./surroundings.ts";
 
 test("shouldShowSurroundings is true only on high when enabled", () => {
@@ -21,6 +23,8 @@ test("surroundings lazy-loads once on high, casts and takes shadows, and hides o
     level: () => cur,
     onLevel: (fn: () => void) => { onLvl = fn; },
     part: () => group,
+    y: () => 0,
+    hillsMat: new THREE.Material(),
     redraw: () => { redraws++; },
     renderer: { shadowMap: { needsUpdate: false } },
   };
@@ -69,4 +73,34 @@ test("surroundings lazy-loads once on high, casts and takes shadows, and hides o
   assert.equal(group.visible, true);
   assert.equal(fetches.length, 1);
   assert.ok(redraws >= 4);
+});
+
+test("the city past campus is asked for again after a failure, hides its trees with the trees, and leaves the graphics card off high", async () => {
+  let cur: Level = "high", onLvl = () => {}, fail = true, asked = 0, freed = 0;
+  const parts = { surroundings: new THREE.Group(), trees: new THREE.Group() }, house = new THREE.Mesh(), tree = new THREE.Mesh();
+  for (const m of [house, tree]) m.geometry.addEventListener("dispose", () => freed++);
+  const settle = () => new Promise((f) => setTimeout(f));
+  const host = { level: () => cur, onLevel: (fn: () => void) => { onLvl = fn; }, part: (k: "surroundings" | "trees") => parts[k], y: () => 0, hillsMat: new THREE.Material(), redraw() {}, renderer: { shadowMap: { needsUpdate: false } } };
+  surroundings(host, async () => new THREE.Group(), async () => {
+    asked++;
+    if (fail) throw new Error("offline");
+    return { built: [house], trees: [tree] };
+  });
+  onLvl();
+  await settle();
+  assert.deepEqual([asked, hills.value, painted.value], [1, 0, 1]);
+
+  fail = false;
+  onLvl();
+  await settle();
+  assert.deepEqual([asked, hills.value, painted.value], [2, 1, 0], "the real Downtown stands for the painted one");
+  assert.ok(parts.trees.children[0].visible && tree.parent === parts.trees.children[0]);
+
+  cur = "medium";
+  onLvl();
+  assert.deepEqual([parts.trees.children[0].visible, freed, hills.value, painted.value], [false, 2, 0, 1]);
+  cur = "high";
+  onLvl();
+  await settle();
+  assert.deepEqual([asked, parts.trees.children[0].visible], [2, true]);
 });

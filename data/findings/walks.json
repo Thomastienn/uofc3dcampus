@@ -71,7 +71,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 8.3,
+    "value": 8.2,
     "mark": "guess",
     "sources": [
      "plans",
@@ -125,7 +125,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 4.7,
+    "value": 4.6,
     "mark": "guess",
     "sources": [
      "plans",
@@ -861,7 +861,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 6.4,
+    "value": 6.3,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1161,7 +1161,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 4.6,
+    "value": 4.5,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1875,7 +1875,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 6.5,
+    "value": 6.4,
     "mark": "guess",
     "sources": [
      "plans",
@@ -1931,7 +1931,7 @@
    {
     "key": "walk-mean",
     "label": "Average walk to classrooms elsewhere",
-    "value": 5.3,
+    "value": 5.2,
     "mark": "guess",
     "sources": [
      "plans",
@@ -2261,7 +2261,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 17.9,
+     "value": 18.0,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2373,7 +2373,7 @@
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 13.3,
+     "value": 14.4,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2392,15 +2392,15 @@
    "id": "busy-08",
    "kind": "busy-spot",
    "at": [
-    51.077491,
-    -114.126997
+    51.077764,
+    -114.127231
    ],
-   "name": "Professional Faculties, floor 02",
+   "name": "Outside, between Administration and Professional Faculties",
    "findings": [
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 13.1,
+     "value": 13.2,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2413,23 +2413,21 @@
      "method": "busy",
      "note": "From class times and sizes. Nobody counts people here."
     }
-   ],
-   "building": "PF",
-   "floor": "PF/F02"
+   ]
   },
   {
    "id": "busy-09",
    "kind": "busy-spot",
    "at": [
-    51.078014,
-    -114.127461
+    51.078647,
+    -114.128408
    ],
-   "name": "Outside, between Administration and Professional Faculties",
+   "name": "Outside, between Science A and Hunter Student Commons",
    "findings": [
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 13.1,
+     "value": 11.6,
      "mark": "guess",
      "sources": [
       "plans",
@@ -2448,15 +2446,15 @@
    "id": "busy-10",
    "kind": "busy-spot",
    "at": [
-    51.078647,
-    -114.128408
+    51.078265,
+    -114.127794
    ],
-   "name": "Outside, between Science A and Hunter Student Commons",
+   "name": "Outside, between Administration and Hunter Student Commons",
    "findings": [
     {
      "key": "walks-share",
      "label": "Walks between classes that pass here",
-     "value": 11.6,
+     "value": 10.9,
      "mark": "guess",
      "sources": [
       "plans",

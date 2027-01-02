@@ -9,7 +9,7 @@ PRs that only touch docs, tests or tooling need no report. Give the reason and t
 ## Make the report
 
 1. Copy `docs/pr/example/index.html` (not its pictures) to `docs/pr/<branch>/index.html`, with `/` in the branch name written as `-`.
-2. Replace every fact in it. Keep the order: what the problem was, the list of changes, one section per change, numbers, checks.
+2. Replace every fact in it. Keep the order: what the problem was, the overall tradeoff, the list of changes, one section per change, numbers, checks.
 3. Commit the page and its pictures with the PR. Keep it to plain HTML and CSS: no scripts, and nothing loaded from the web.
 
 ## What each change needs
@@ -19,7 +19,10 @@ Mark each change **Added**, **Removed** or **Changed**, and name it by what the 
 - **Before and after**: two pictures of the same view. If a picture cannot show the change, use the output or the test that failed before and passes now.
 - **Why**: the problem it solves and how you know it is a problem (bug report, measurement, source).
 - **Tradeoff**: what gets worse, what it costs, or which other option you turned down. If you find none, say what you looked at.
+- **Performance**: what this change alone costs or saves, measured on the commit before it and on the commit after it, in a view that shows it. Write the numbers before and after, the machine and the view. Write "no difference measured" when it is smaller than the noise between two runs of the same code. If you did not measure it, say so and why.
 - **Where**: the main files.
+
+Put the **overall tradeoff** at the top of the page, above the list of changes: what gets better, what it costs in speed and in download for the whole PR, and the worst case.
 
 Finish with what you checked, what you did **not** check, the risk, and how to undo it.
 

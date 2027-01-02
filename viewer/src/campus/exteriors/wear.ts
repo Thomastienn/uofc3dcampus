@@ -17,18 +17,29 @@ if (cfSharp > 0.5) {
   vec2 p = abs(cfFace.y) > 0.7 ? vLifeW.xz : vec2(abs(cfFace.x) > abs(cfFace.z) ? vLifeW.z : vLifeW.x, vLifeW.y);
   // the noise repeats: the finer reads lose what is broad in them, as that is what shows the repeat
   vec2 wide = lifeN(p / 71.0).rg - 0.5, mid = lifeN(p.yx / 23.0 + 0.37).rg - 0.5, fine = lifeN(p / 5.3).rg - textureLod(lifeNoise, p / 5.3, 5.0).rg;
-  float tone;
+  float tone, px = sqrt(length(dFdx(p)) * length(dFdy(p))); // m a pixel
   if (roof) { // ponding leaves a dark patch with a paler rim, and gravel and dust drift
     float pond = lifeN(p / 31.0 + 0.61).g;
-    tone = 1.04 + 0.28 * wide.r + 0.26 * mid.r + 0.4 * fine.r - 0.09 * smoothstep(0.5, 0.68, pond) + 0.04 * smoothstep(0.09, 0.0, abs(pond - 0.5));
-  } else { // rain runs down a wall in streaks
-    float run = lifeN(vec2(p.x / 6.0, p.y / 140.0)).g - 0.5;
-    tone = 1.02 + 0.22 * wide.r + 0.22 * mid.r + 0.28 * fine.r + 0.28 * run;
+    tone = 1.04 + 0.08 * lifeSpeck(p, px) + 0.16 * wide.r + 0.07 * mid.r + 0.1 * fine.r - 0.09 * smoothstep(0.5, 0.68, pond) + 0.04 * smoothstep(0.09, 0.0, abs(pond - 0.5));
+    cfSlope = 0.2 * fine + 0.1 * mid;
+  } else { // rain runs down a wall in narrow streaks, some parts more than others, and its grain shows up close. Soft clouds look like no real wall
+    float run = lifeN(vec2(p.x / 3.7, p.y / 120.0)).g - 0.5, thin = lifeN(vec2(p.x / 0.83 + 0.3, p.y / 31.0)).r - 0.5;
+    vec2 grain = lifeN(p / 0.61 + 0.17).rg - textureLod(lifeNoise, p / 0.61 + 0.17, 4.0).rg;
+    tone = 1.0 + 0.08 * wide.r + 0.03 * mid.r + 0.16 * run + 0.16 * thin * smoothstep(-0.2, 0.15, mid.g) + 0.1 * grain.r + 0.05 * lifeSpeck(p, px);
+    cfSlope = 0.03 * mid + 0.25 * grain;
   }
   diffuseColor.rgb *= clamp(tone, 0.55, 1.3);
   roughnessFactor = clamp(roughnessFactor - 0.5 * mid.g, 0.05, 1.0);
-  cfSlope = 0.5 * fine + 0.25 * mid;
 }`;
+/** A tile's own broad stains come back with every copy of it, and a wall shows them as a pattern: they are taken out, and the courses,
+ *  joints and grain stay. WEAR lays its own, which do not repeat, over that. */
+const EVEN = `
+#ifdef USE_MAP
+if (cfSharp > 0.5) {
+  float cfTop = log2(float(textureSize(map, 0).x));
+  diffuseColor.rgb *= clamp(textureLod(map, vMapUv, cfTop).rgb / max(textureLod(map, vMapUv, cfTop - 3.0).rgb, 0.01), 0.5, 2.0);
+}
+#endif`;
 const BEND = `
 if (cfSharp > 0.5) {
   vec3 a = abs(cfFace.y) > 0.7 ? vec3(1.0, 0.0, 0.0) : abs(cfFace.x) > abs(cfFace.z) ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
@@ -48,16 +59,16 @@ if (cfSharp > 0.5) {
 }
 #endif`;
 
-/** Wear m, unless it is glass. */
-export function wear(m: THREE.Material) {
+/** Wear m, unless it is glass. tiled: its texture is read as it is, one copy beside the other. */
+export function wear(m: THREE.Material, tiled = false) {
   if (!(m instanceof THREE.MeshStandardMaterial) || m.transparent || GLASS.test(m.name)) return m;
   const trim = m.name === "facade_trim";
-  patch(m, trim ? "wearTrim" : "wear", (s) => {
+  patch(m, trim ? "wearTrim" : tiled ? "wearTiled" : "wear", (s) => {
     world(s), needNoise();
     s.uniforms.cfSharp = sharpU;
     if (!s.fragmentShader.includes("uniform float cfSharp")) s.fragmentShader = `uniform float cfSharp;\n${s.fragmentShader}`;
     afterNormal(s, trim ? BEND + TRIM_BEND : BEND);
-    s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_maps>", `${WEAR}\n#include <normal_fragment_maps>`);
+    s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_maps>", `${tiled ? EVEN : ""}${WEAR}\n#include <normal_fragment_maps>`);
   });
   return m;
 }

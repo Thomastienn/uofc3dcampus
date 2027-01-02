@@ -37,15 +37,17 @@ test("the wall beside it reaches from the lower floor to the higher ceiling, wha
   assert.deepEqual([Math.min(...end), Math.max(...end)], [0, 4.2]);
 });
 
-test("each surveyed slope starts and ends where OpenStreetMap has it, and is no steeper than a ramp may be", () => {
+test("each slope OpenStreetMap surveyed starts and ends where it has it, and every one is no steeper than a ramp may be", () => {
   const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../../data/${f}`, import.meta.url), "utf8"));
   const ways = new Map<string, { line: [number, number][]; tags: Record<string, string> }>(read("osm_all.json").elements.map((e: { osm: string }) => [e.osm, e]));
   const base = read("terrain.json").buildings, graded = read("links_manual.json").links.filter((l: { grade?: object }) => l.grade);
   assert.ok(graded.length);
   for (const { floors, grade: { osm, from, to } } of graded) {
-    const { line, tags } = ways.get(osm)!, ends = [line[0], line.at(-1)!].map(([lat, lon]) => latLonToWorld(lat, lon));
-    assert.ok(tags.incline && tags.indoor === "yes" && tags.highway === "footway", osm);
-    for (const p of [from, to]) assert.ok(Math.min(...ends.map(([x, z]) => Math.hypot(x - p[0], z - p[1]))) < 1.7, `${osm} ends off ${p}`);
+    if (osm) { // the other is read off the LiDAR ground beside it
+      const { line, tags } = ways.get(osm)!, ends = [line[0], line.at(-1)!].map(([lat, lon]) => latLonToWorld(lat, lon));
+      assert.ok(tags.incline && tags.indoor === "yes" && tags.highway === "footway", osm);
+      for (const p of [from, to]) assert.ok(Math.min(...ends.map(([x, z]) => Math.hypot(x - p[0], z - p[1]))) < 1.7, `${osm} ends off ${p}`);
+    }
     const [a, b] = floors.map((f: string) => base[f.split("/")[0]]);
     assert.ok(Math.abs(a - b) / Math.hypot(to[0] - from[0], to[1] - from[1]) < 1 / 9.9, `${floors} is too steep`);
   }

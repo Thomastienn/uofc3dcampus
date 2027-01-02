@@ -5,8 +5,13 @@ import * as THREE from "three";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { grownU } from "../map/ground/grown/band.ts";
+import { closedRoom } from "./closedRoom.ts";
+import { u as grade } from "../life/light/grade.ts";
+import { wetU } from "../life/nature/ground/wet.ts";
+import { frozenU } from "../life/winter/snow.ts";
 import { CONTRAST, POWER } from "./contrast.ts";
 import { moves, overlays } from "./over.ts";
+import { screenMirror } from "./screenMirror.ts";
 import { SETTLED, shareOf, STEADY, steady } from "./steady.ts";
 
 import { sunTrace } from "./sunTrace.ts";
@@ -59,11 +64,11 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
 
   /** A quad of map times the AO, faded by shade; weight: blends it into its target at that weight. */
   const layer = (blend: boolean) => {
-    const u = { map: { value: full.shot.texture }, ao: { value: ao.gtaoMap }, around: { value: full.shot.texture }, shade: { value: 0 }, weight: { value: 1 }, contrast: { value: 0 } };
+    const u = { map: { value: full.shot.texture }, ao: { value: ao.gtaoMap }, around: { value: full.shot.texture }, shade: { value: 0 }, weight: { value: 1 }, contrast: { value: 0 }, dark: grade.cfDark }; // dark: 1 by night
     const quad = new FullScreenQuad(new THREE.ShaderMaterial({
       uniforms: u,
       vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: `uniform sampler2D map, ao, around; uniform float shade, weight, contrast; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D map, ao, around; uniform float shade, weight, contrast, dark; varying vec2 vUv;
         ${CONTRAST}
         void main() {
           vec3 c = textureLod(map, vUv, 0.0).rgb;
@@ -80,12 +85,12 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
             // glow: the bright parts of the picture's small copies, which are there already
             float top = log2(float(textureSize(around, 0).y));
             vec3 glow = vec3(0.0);
-            for (int i = 0; i < 4; i++) { vec3 g = textureLod(around, vUv, top - 7.5 + float(i) * 1.1).rgb; glow += g * smoothstep(0.55, 0.95, dot(g, vec3(0.2126, 0.7152, 0.0722))); }
-            c = 1.0 - (1.0 - c) * (1.0 - 0.09 * glow * vec3(1.1, 1.0, 0.85));
+            for (int i = 0; i < 4; i++) { vec3 g = textureLod(around, vUv, top - 7.5 + float(i) * 1.1).rgb; glow += g * smoothstep(mix(0.55, 0.3, dark), 0.95, dot(g, vec3(0.2126, 0.7152, 0.0722))); }
+            c = 1.0 - (1.0 - c) * (1.0 - mix(0.09, 0.3, dark) * glow * vec3(1.1, 1.0, 0.85));
             // film: a deeper toe, shade a little cool and light a little warm, darker corners
             c = 1.0 - (1.0 - c) * (1.0 - vec3(0.85, 0.66, 0.42) * (1.0 - texture2D(ao, vUv).b)); // sunTrace.ts's shafts
             float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-            c *= mix(1.0, l * (3.0 - 2.0 * l), 0.27 * (1.0 - warm)); // on the brightness alone: channel by channel it turned lawns to lime
+            c *= mix(1.0, l * (3.0 - 2.0 * l), 0.2 * (1.0 - warm)); // on the brightness alone: channel by channel it turned lawns to lime
             c *= mix(vec3(0.97, 1.0, 1.05), vec3(1.01, 1.0, 0.98), max(warm, smoothstep(0.05, 0.35, l)));
             vec2 q = vUv - 0.5;
             c *= 1.0 - 0.1 * smoothstep(0.25, 0.9, dot(q, q) * 1.7);
@@ -120,7 +125,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   const late = (o: THREE.Object3D, m: THREE.Material) =>
     !(o.layers.mask & 1) || o.userData.cutout || "isLine" in o || "isPoints" in o || !m.depthTest || !m.depthWrite ? 2 : 0;
   type Item = { object: THREE.Object3D; material: THREE.Material; groupOrder: number; renderOrder: number; z: number; id: number };
-  const rank = (i: Item) => (i.object === mark ? 1 : i.object === markRest ? 3 : moves(i.object) ? 4 : late(i.object, i.material));
+  const rank = (i: Item) => (room.asks(i.object) ? 0.1 : i.object === mark ? 1 : i.object === markRest ? 3 : moves(i.object) ? 4 : late(i.object, i.material) || (room.behind(i.object) ? 0.2 : 0));
   /** three's own order of opaque things (WebGLRenderLists painterSortStable), split by the marks. */
   const split = (a: Item, b: Item) =>
     rank(a) - rank(b) || a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.material.id - b.material.id || a.z - b.z || a.id - b.id;
@@ -145,15 +150,17 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, from);
   };
   const mark = marker("aoDepth", "depthRT"), markRest = marker("restDepth", "restRT");
-  const over = overlays(scene);
+  const over = overlays(scene), room = closedRoom(renderer, scene, camera);
 
   // GTAO reads depth as a perspective camera's: none on the flat 2D map (camera/flat.ts)
   const shaded = () => able && camera.projectionMatrix.elements[11] === -1;
 
+  /** Something there may mirror the scene. */
+  const waters = () => wetU.lifeSoaked.value > 0 || frozenU.value < 1;
   let drawn = full; // the one the scene last went into
   /** The small copies of a picture are needed. */
   const spotted = () => shaded() && !exact();
-  const steadied = steady(renderer), NONE = new THREE.Vector2();
+  const steadied = steady(renderer), mirror = screenMirror(renderer), NONE = new THREE.Vector2();
   /** The scene into f's shot (apart: but for what is drawn over it), and its AO unless off or it still holds (also between f and the other one, so no switch shows in it),
    *  by a camera shifted by so many of its pixels. */
   function draw(f: typeof full, withAo: boolean, apart = withAo, shift = NONE) {
@@ -183,8 +190,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     shot.texture.mipmapsAutoUpdate = apart && spotted();
     renderer.setOpaqueSort(split);
     renderer.setRenderTarget(shot);
-    if (apart) over.without(() => renderer.render(scene, camera));
-    else renderer.render(scene, camera);
+    room.draw(() => (apart ? over.without(() => renderer.render(scene, camera)) : renderer.render(scene, camera)));
     renderer.setOpaqueSort(null!); // three's own again, for Ultra
     mark.visible = markRest.visible = false;
     if (stale && !inside) {
@@ -207,7 +213,10 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     const f = fewer ? plainSoft : plain, shift = steadied.next();
     grownU.grownTurn.value = (grownU.grownTurn.value + 0.618034) % 1;
     draw(f, true, true, shift);
-    lay(steadied.add(f.shot, f.depthRT.depthTexture!, f.restRT.depthTexture!, shift, camera, ao.gtaoMap, shade(), news), 0, true, f.shot.texture);
+    const picture = steadied.add(f.shot, f.depthRT.depthTexture!, f.restRT.depthTexture!, shift, camera, ao.gtaoMap, shade(), news);
+    if (inside || !waters()) mirror.forget();
+    else mirror.keep(picture, f.shot.depthTexture!, f.shot.width, f.shot.height, camera);
+    lay(picture, 0, true, f.shot.texture);
   }
   /** map to the canvas, under the AO by shade; apart: with more contrast (against around), and what was drawn apart over it. */
   function lay(map: THREE.Texture, shade: number, apart: boolean, around = map) {
@@ -226,21 +235,27 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
       const withAo = on && shaded(), f = fewer ? soft : full;
       if (STEADY && withAo) return step(fewer, news);
       steadied.reset(false);
+      mirror.forget();
       if (withAo || fewer) return draw(f, withAo), lay(f.shot.texture, withAo ? shade() : 0, withAo);
       if (renderer.shadowMap.needsUpdate) aoDirty = true;
       renderer.setRenderTarget(null);
-      renderer.render(scene, camera);
+      if (inside) renderer.setOpaqueSort(split);
+      room.draw(() => renderer.render(scene, camera));
+      renderer.setOpaqueSort(null!);
     },
+    /** What a room hid is in view: draw again. */
+    opened: () => inside && room.opened(),
     /** Whether the frames to come look round a room or outdoors. */
     indoors(on: boolean) {
       if (on === inside) return;
       inside = on;
+      room.indoors(on);
       ao.updateGtaoMaterial({ radius: on ? REACH_IN : REACH, thickness: on ? REACH_IN : REACH });
       aoDirty = true;
     },
     /** Free the targets the settings do not draw into (tens of MB each): those of AO, those of fewer pixels. Drawing makes them again. */
     keep(lit: boolean, slowable: boolean) {
-      if (!lit) steadied.reset(true);
+      if (!lit) steadied.reset(true), mirror.free();
       if (!lit) for (const t of [full.shot, full.depthRT, plain.shot, plain.depthRT, plain.restRT, sum]) t.setSize(1, 1);
       if (!slowable) for (const t of [soft.shot, soft.depthRT, plainSoft.shot, plainSoft.depthRT, plainSoft.restRT]) t.setSize(1, 1);
     },

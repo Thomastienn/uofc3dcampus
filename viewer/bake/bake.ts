@@ -133,11 +133,14 @@ let total = 0;
 /** Stairs a hall draws by hand, by the space they climb from: in the place of the plan's own reading, so the map, routes and Explore show one stair. */
 const HAND_DRAWN = [[STAIR_SPACE, STAIR], [MAIN_SPACE, MAIN], [WEST_SPACE, WEST]] as const;
 const allProps: Record<string, Prop[]> = {};
+/** Ramps their plan numbers as stairs: drawn and named as the halls the graph takes them for. */
+const ramps = new Set((read("graph_manual.json").kinds as { space: string; kind: string }[]).flatMap((k) => (k.kind === "corridor" ? [k.space] : [])));
 /** Rooms as photos show them, by floor id and label (data/looks.json), for the floors walked in Explore. */
 const allLooks: Record<string, Record<string, RoomLook>> = {};
 if (only.length) Object.assign(allProps, read("props.json")), existsSync(DATA + "looks.json") && Object.assign(allLooks, read("looks.json"));
 for (const b of only.length ? entries.filter((e) => only.includes(e.id)) : entries) {
   const d: BuildingFile = read(b.file);
+  for (const s of d.floors.flatMap((f) => f.spaces)) if (s.kind === "stair" && ramps.has(s.id)) s.kind = "corridor";
   const { blocks, floors } = bakeBuilding(d, layout.buildings[b.id], campus);
   // doors and stairs come from the graph (rebuilt above when stale)
   const graph: NavGraph | null = existsSync(DATA + `graph/${b.id}.json`) ? drawn(read(`graph/${b.id}.json`)) : null;
