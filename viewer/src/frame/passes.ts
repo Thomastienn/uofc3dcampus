@@ -9,7 +9,7 @@ import { closedRoom } from "./closedRoom.ts";
 import { u as grade } from "../life/light/grade.ts";
 import { wetU } from "../life/nature/ground/wet.ts";
 import { frozenU } from "../life/winter/snow.ts";
-import { CONTRAST, POWER } from "./contrast.ts";
+import { CONTRAST, POWER, surround } from "./contrast.ts";
 import { moves, overlays } from "./over.ts";
 import { screenMirror } from "./screenMirror.ts";
 import { SETTLED, shareOf, STEADY, steady } from "./steady.ts";
@@ -24,12 +24,11 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   // the scene as for the canvas: flagged as an XR target, the one way three tone maps and encodes into a target, with the canvas's MSAA.
   // RGBA8, not the sRGB format three picks: its multisampled buffer would be RGBA8 anyway, and the two must match to resolve
   // shortcut: isXRRenderTarget is three-internal (WebGLPrograms, WebGLTextures); recheck on a three upgrade
-  const MIPS = { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }; // small copies of the picture, for the contrast (SPOTS)
   const depthTarget = () => new THREE.WebGLRenderTarget(1, 1, { format: THREE.RedFormat, depthTexture: new THREE.DepthTexture(1, 1) });
   // plain: for steady.ts, which smooths edges itself and reads the depth of the whole scene
   const frame = (plain = false) => ({
     shot: Object.assign(new THREE.WebGLRenderTarget(1, 1, {
-      samples: !plain && renderer.getContextAttributes()?.antialias ? 4 : 0, resolveDepthBuffer: false, depthTexture: plain ? new THREE.DepthTexture(1, 1) : null, internalFormat: "RGBA8", colorSpace: THREE.SRGBColorSpace, ...MIPS,
+      samples: !plain && renderer.getContextAttributes()?.antialias ? 4 : 0, resolveDepthBuffer: false, depthTexture: plain ? new THREE.DepthTexture(1, 1) : null, internalFormat: "RGBA8", colorSpace: THREE.SRGBColorSpace,
     }), { isXRRenderTarget: true }),
     // shot's depth, copied while the scene draws (mark below); the same size and format, as a multisampled copy needs. The colour is a dummy
     depthRT: depthTarget(),
@@ -62,13 +61,14 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   };
   fit();
 
+  const spots = surround(renderer, grade.cfDark);
   /** A quad of map times the AO, faded by shade; weight: blends it into its target at that weight. */
   const layer = (blend: boolean) => {
-    const u = { map: { value: full.shot.texture }, ao: { value: ao.gtaoMap }, around: { value: full.shot.texture }, shade: { value: 0 }, weight: { value: 1 }, contrast: { value: 0 }, dark: grade.cfDark }; // dark: 1 by night
+    const u = { map: { value: full.shot.texture }, ao: { value: ao.gtaoMap }, grid: { value: spots.grid }, glowMap: { value: spots.glow }, shade: { value: 0 }, weight: { value: 1 }, contrast: { value: 0 }, dark: grade.cfDark }; // dark: 1 by night
     const quad = new FullScreenQuad(new THREE.ShaderMaterial({
       uniforms: u,
       vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: `uniform sampler2D map, ao, around; uniform float shade, weight, contrast, dark; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D map, ao, grid, glowMap; uniform float shade, weight, contrast, dark; varying vec2 vUv;
         ${CONTRAST}
         void main() {
           vec3 c = textureLod(map, vUv, 0.0).rgb;
@@ -81,11 +81,8 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
             vec3 lo = min(c, min(min(n, s), min(e, w))), hi = max(c, max(max(n, s), max(e, w)));
             float k = -0.15 * sqrt(clamp(min(lo.g, 1.0 - hi.g) / max(hi.g, 1e-3), 0.0, 1.0));
             c = clamp((c + (n + s + e + w) * k) / (1.0 + 4.0 * k), 0.0, 1.0);
-            c = spotContrast(c, around, vUv, contrast);
-            // glow: the bright parts of the picture's small copies, which are there already
-            float top = log2(float(textureSize(around, 0).y));
-            vec3 glow = vec3(0.0);
-            for (int i = 0; i < 4; i++) { vec3 g = textureLod(around, vUv, top - 7.5 + float(i) * 1.1).rgb; glow += g * smoothstep(mix(0.55, 0.3, dark), 0.95, dot(g, vec3(0.2126, 0.7152, 0.0722))); }
+            c = spotContrast(c, grid, vUv, contrast);
+            vec3 glow = textureLod(glowMap, vUv, 0.0).rgb; // the bright parts of the picture's small copies
             c = 1.0 - (1.0 - c) * (1.0 - mix(0.09, 0.3, dark) * glow * vec3(1.1, 1.0, 0.85));
             // film: a deeper toe, shade a little cool and light a little warm, darker corners
             c = 1.0 - (1.0 - c) * (1.0 - vec3(0.85, 0.66, 0.42) * (1.0 - texture2D(ao, vUv).b)); // sunTrace.ts's shafts
@@ -106,7 +103,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
 
   // Idle supersampling on high: once the view stops changing, frames with the projection jittered under a pixel are averaged
   // into the still frame, smoothing edges, thin lines and shadow and AO edges: each is blended into sum at 1/(n+1), a running mean
-  const sum = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false, ...MIPS });
+  const sum = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
   // sub-pixel offsets, sixteenths of a pixel (SSAARenderPass's 8, after the unjittered frame)
   const JITTER = [[0, 0], [1, -3], [-1, 3], [5, 1], [-3, -5], [-5, 5], [-7, -1], [3, 7], [7, -7]].map(([x, y]) => new THREE.Vector2(x / 16, y / 16));
   let n = 0; // samples averaged since the view last changed
@@ -158,7 +155,7 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   /** Something there may mirror the scene. */
   const waters = () => wetU.lifeSoaked.value > 0 || frozenU.value < 1;
   let drawn = full; // the one the scene last went into
-  /** The small copies of a picture are needed. */
+  /** The picture gets its contrast. */
   const spotted = () => shaded() && !exact();
   const steadied = steady(renderer), mirror = screenMirror(renderer), NONE = new THREE.Vector2();
   /** The scene into f's shot (apart: but for what is drawn over it), and its AO unless off or it still holds (also between f and the other one, so no switch shows in it),
@@ -187,7 +184,6 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
     e[9] += shift.y * (2 / size.y);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.userData.unshifted = proj;
-    shot.texture.mipmapsAutoUpdate = apart && spotted();
     renderer.setOpaqueSort(split);
     renderer.setRenderTarget(shot);
     room.draw(() => (apart ? over.without(() => renderer.render(scene, camera)) : renderer.render(scene, camera)));
@@ -220,9 +216,10 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   }
   /** map to the canvas, under the AO by shade; apart: with more contrast (against around), and what was drawn apart over it. */
   function lay(map: THREE.Texture, shade: number, apart: boolean, around = map) {
+    const contrast = apart && spotted();
+    if (contrast) spots.of(around, drawn.shot.width, drawn.shot.height);
     show.u.map.value = map;
-    show.u.around.value = around;
-    show.u.contrast.value = apart && spotted() ? POWER : 0;
+    show.u.contrast.value = contrast ? POWER : 0;
     show.u.shade.value = shade;
     renderer.setRenderTarget(null);
     show.quad.render(renderer);
@@ -274,7 +271,6 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
       draw(full, false, shaded(), JITTER[n]);
       add.u.shade.value = shaded() ? shade() : 0;
       add.u.weight.value = 1 / ++n;
-      sum.texture.mipmapsAutoUpdate = spotted();
       renderer.setRenderTarget(sum);
       renderer.autoClear = false;
       add.quad.render(renderer);
