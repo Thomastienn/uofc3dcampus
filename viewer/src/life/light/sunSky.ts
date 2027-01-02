@@ -14,6 +14,9 @@ const SNOW = 0.4;
 /** How much more of the sun a camera shows than the city's bake: what it lights must stand out from the shade, or a clear day looks grey.
  *  All of it from a mid-morning sun; less by a high one, which pale paving takes flat on, and on snow; none on the evening, which is gold already. */
 const KEY = 0.65;
+/** Shade under a clear high sun: the sky gives open ground a fifth of the sun's light, not the third the bake has, and a camera set for the sun
+ *  shows that shade dark (the city's aerial of campus, September 2026: shade at L* 5, lawns at 41). */
+const FILL = 0.76, STOP = 0.86;
 const rise = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** What `cool` adds to the sky's light: under a low sun only the sunlit side goes gold, the shade is lit by the blue overhead. */
@@ -33,6 +36,7 @@ export function sunSky(l: { sunE: number[]; skyE: number[] }, e: number, y: numb
   const sun0 = clear.map((v) => v * (1 - 0.93 * o.grey)), whole = bright(clear) * y + bright(blue), sky0 = greyed(blue, o, (o.light * whole) / bright(blue));
   // a camera opens up as the day darkens, half way: the evening stays an evening, and what stands in it can be seen. Not by night, which the lit windows need dark
   const open = Math.min(EV_MAX, Math.max(1, Math.sqrt(NOON / (bright(sun0) * y + bright(sky0))))), day = Math.min(1, Math.max(0, (e + 2) / 8)), ev = (1 + (open - 1) * day) * (1 - SNOW * snow * day * (1 - 0.5 * o.grey));
-  const key = 1 + KEY * rise(8, 25, e) * (1 - 0.9 * rise(35, 58, e)) * (1 - 0.8 * snow) * (1 - o.grey);
-  return { sunE: sun0.map((v) => v * ev * key), skyE: sky0.map((v) => v * ev), ev, low };
+  const key = 1 + KEY * rise(8, 25, e) * (1 - 0.6 * rise(35, 58, e)) * (1 - 0.8 * snow) * (1 - o.grey);
+  const noon = rise(30, 50, e) * (1 - o.grey) * (1 - 0.7 * snow), fill = 1 + (FILL - 1) * noon, stop = 1 + (STOP - 1) * noon;
+  return { sunE: sun0.map((v) => v * ev * key * stop), skyE: sky0.map((v) => v * ev * fill * stop), ev, low };
 }

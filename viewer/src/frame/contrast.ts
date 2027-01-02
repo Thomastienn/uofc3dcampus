@@ -2,7 +2,7 @@
 // pale paving, water and clouds do not burn out, as a curve over the whole picture would do.
 
 /** How strong. */
-export const POWER = 0.26;
+export const POWER = 0.14;
 
 /** vec3 spotContrast(c, map, uv, power): c, the colour at uv, set off from map around it, whose mip levels must be there. */
 export const CONTRAST = `
