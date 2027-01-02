@@ -88,9 +88,10 @@ export const SOURCES: Source[] = [
     reads: (d, today) => terms(d, today).map((t) => ({ of: t.name, read: t.read, days: between(today, t.start, 21, 21) ? 1 : undefined })),
     mayGo: (file, d) => stem(file) in d.read("offered.json").terms, // a term that is over
     mayShrink: ["people"] }, // instructor_staff.json: that term's teachers go with it
-  { id: "enrolment", group: "daily", files: ["enrolment/*.json", "seats/*.json"], days: 14, minutes: 150, needs: ["sections"], mayEmpty: ["gone"],
-    reads: (d, today) => terms(d, today).map((t) => ({ of: t.name, id: t.id, read: d.has(`enrolment/${t.id}.json`) ? d.read(`enrolment/${t.id}.json`).from.slice(0, 10) : undefined, days: between(today, t.start, 7, 14) ? 1 : undefined })),
-    run: (due, today) => due.map((t) => `python3 scripts/fetch_enrolment.py ${t.id} --before ${today}`) },
+  // .github/workflows/seats.yml reads the class search all day long, and the app's server the seats from it: this copies them into the build
+  { id: "enrolment", group: "daily", files: ["enrolment/*.json", "seats/*.json"], days: 1, minutes: 5, mayEmpty: ["gone"],
+    reads: (d, today) => terms(d, today).map((t) => ({ of: t.name, id: t.id, read: d.has(`enrolment/${t.id}.json`) ? d.read(`enrolment/${t.id}.json`).from.slice(0, 10) : undefined })),
+    run: (due) => due.map((t) => `python3 scripts/build_enrolment.py ${t.id}`) },
 
   // after the terms they are made from; .github/actions/private brings what they read from local/
   { id: "class_buildings", group: "daily", files: ["class_buildings.json"], days: 0, run: ["python3 scripts/build_class_buildings.py"], minutes: 15, own: true },
@@ -135,7 +136,8 @@ export const SOURCES: Source[] = [
   { id: "landsat", group: "map", files: ["records/landsat_greenness.json"], days: 365, run: ["python3 scripts/fetch_landsat.py"], minutes: 100 },
 
   { id: "facilities", group: "slow", files: ["facilities.json"], days: 90, run: ["python3 scripts/fetch_facilities.py"], minutes: 15 },
-  { id: "student_awards", group: "slow", files: ["student_awards.json"], days: 90, run: ["python3 scripts/fetch_student_awards.py"], minutes: 120 },
+  // their deadlines close through the year
+  { id: "student_awards", group: "slow", files: ["student_awards.json"], days: 30, run: ["python3 scripts/fetch_student_awards.py"], minutes: 120 },
   { id: "instructor_offices", group: "slow", files: ["instructor_offices.json"], days: 90, run: (_, today) => [`python3 scripts/fetch_instructor_offices.py ${people(today)}`], minutes: 90,
     reads: (d) => [{ read: Object.values<{ read: string }>(d.read("instructor_offices.json")).map((o) => o.read).sort()[0] }] },
   { id: "staff", group: "slow", files: ["staff.json"], days: 90, run: (_, today) => [`python3 scripts/fetch_staff.py ${people(today)}`], minutes: 270,
@@ -162,8 +164,11 @@ export const DERIVED: Derived[] = [
 
 export const inFiles = (file: string, files: string[]) => files.some((f) => matchesGlob(file, f));
 
+/** The age, in days, past which a source is late. What is read daily is wrong within days, so it gets 3; the rest twice its limit or 10 days past it, whichever is longer. */
+const lateAfter = (days: number) => (days === 1 ? 3 : Math.max(2 * days, days + 10));
+
 /** A source on a day. why: what makes it due, missing when it is not; due: the readings to renew, all when none is due (a run by name,
- *  or for a source that needs it); read, age, days: of the part that is the most overdue; late: a part is over twice its limit, or 10 days past it, whichever is longer. */
+ *  or for a source that needs it); read, age, days: of the part that is the most overdue; late: a part is older than lateAfter. */
 export interface State { source: Source; why?: string; due: Reading[]; read?: string; age?: number; days: number; late: boolean }
 
 function state(source: Source, d: Data, today: string): State {
@@ -176,7 +181,7 @@ function state(source: Source, d: Data, today: string): State {
   const due = parts.filter((r) => over(r) >= 0), worst = [...parts].sort((a, b) => over(b) - over(a))[0];
   const say = (r: (typeof parts)[number]) => `${r.of ? `${r.of}: ` : ""}${r.age === undefined ? "never read" : `read ${r.age} days ago, limit ${r.days}`}`;
   return { source, due: due.length ? due : parts, why: parts.length ? due.map(say).join("; ") || undefined : "never read", read: worst?.read, age: worst?.age, days: worst?.days ?? source.days,
-    late: parts.some((r) => r.age !== undefined && r.age > Math.max(2 * r.days, r.days + 10)) };
+    late: parts.some((r) => r.age !== undefined && r.age > lateAfter(r.days)) };
 }
 
 /** Every source of the table on a day, in its order. One that a due source needs is due with it. */

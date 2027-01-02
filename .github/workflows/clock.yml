@@ -1,0 +1,34 @@
+name: Clock ahead
+# The tests as they will run in 100 days: one that fails only then would stop every data refresh from that day on. docs/auto-refresh.md
+on:
+  schedule:
+    - cron: "37 7 5 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ahead:
+    name: Tests in 100 days
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      FAKETIME_DONT_FAKE_MONOTONIC: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/ultra/**
+            /data/ultra/**/*.json
+      - uses: ./.github/actions/setup
+      - run: npm ci
+        working-directory: viewer
+      - run: sudo apt-get update -q && sudo apt-get install -y -q faketime
+      - name: Bake what the tests read
+        run: faketime -f "+100d" sh -c 'npm run bake && npm run models'
+        working-directory: viewer
+      - run: faketime -f "+100d" npm test
+        working-directory: viewer
+      - if: ${{ !cancelled() }}
+        run: faketime -f "+100d" python3 -m pytest -q tests
