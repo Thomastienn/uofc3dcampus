@@ -66,7 +66,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
       {/* the way back from a day whose term did not load */ days && <HStack gap={2} vAlign="center" wrap="wrap">{days}</HStack>}
     </VStack>;
 
-  const { dates, next } = near, { top } = there, isToday = date === today, why = offSay(academicDay(dates, date));
+  const { dates } = near, { top } = there, isToday = date === today, why = offSay(academicDay(dates, date));
   const slots = daySlots(file.sections, dates, date), peak = Math.max(0, ...slots.map((s) => s.students));
   const half = Math.floor(campusClock(at).min / 30), now = isToday ? slots.find((x) => x.slot === half) : undefined;
   const s = slots.find((x) => x.slot === picked) ?? now ?? slots.find((x) => x.students === peak)!;
