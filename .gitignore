@@ -69,3 +69,4 @@ data/ref/*
 !data/ref/indoor_routes.json
 # vite's cache
 viewer/.vite
+docs/pr/*/phone.html
