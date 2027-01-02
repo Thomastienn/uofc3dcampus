@@ -293,7 +293,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
     signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
   const heights = bakeFooting([fills, mouths]); // before the paint, a coat no one stands higher on
   const surface = ([x, z]: Point) => { const y = footing(heights, x, z); return (["road", "parking", "pitch"] as const).find((k) => MAP_KINDS[k].y === y) ?? null; };
-  const walks = WALKS.flatMap((w) => seenWalk(w, lanes)).filter((q) => surface(middle(q)) === "road");
+  const walks = WALKS.flatMap((w) => seenWalk(w, lanes)).filter((q) => [MAP_KINDS.road.y, MAP_KINDS.path.y].includes(footing(heights, ...middle(q)) as never)); // a walk mapped across the road lies on it there
   for (const q of [...road.paint, ...walks]) fills.fill([q], MAP_KINDS.road.y + 0.01, rgb(TONES.white));
   const paint = new Batch(identity); // lies on the ground already, the fills not (fills/shapes.ts lays them there)
   const near = lines.filter((l) => l.line.some(painted));

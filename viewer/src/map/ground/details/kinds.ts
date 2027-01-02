@@ -140,5 +140,8 @@ export const DETAILS = {
   cover_blue: { from: "low", until: 250 },
   sign_posts: { from: "low", until: 250 },
   lane_signal: { from: "low", until: 250 },
+  // the middle and east, checked again (models/_details/details_mid.py)
+  dock_lifts: { from: "low", until: 250 },
+  bin_orange: { from: "low", until: 200 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

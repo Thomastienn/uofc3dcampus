@@ -43,8 +43,6 @@ export const QUAD_FURNITURE: Item[] = [
 
 /** Kinds of models/_details, world metres. */
 export const QUAD: Spot[] = [
-  // the plants in the round raised bed before the Student Centre's north door, low ones; patches/beds.ts has the tall
-  ...spots("bed_green", [-154.3, -65.2, 20, 0.5]),
   // on the ground
   ...spots("board_slate", [57.4, 200, 59]),   // lawn by the residences' drop-off, lengthwise along 150 degrees
   ...spots("bench_curved", [-116, -78, 95]),   // white arc on the lawn north of the Student Centre

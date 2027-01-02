@@ -105,7 +105,6 @@ const BARE: Point[][] = [
 ];
 const ISLANDS: { kind: MapKind; rings: number[][][]; tags?: Record<string, string> }[] = [[...GRASS, ...CIRCLES], [...BARE, ...STONES]].flatMap((l, bare) =>
   l.map((r) => ({ kind: "island", rings: [[...r, r[0]].map(([x, z]) => worldToLatLon(x, z))], ...(!bare && { tags: { surface: "grass" } }) })));
-export const WEST = [WIDE, ...BOULEVARD, TURF, ...ISLANDS];
 /** A spruce of 2020 that would stand in a lane now. */
 export const WEST_FELLED: Point[] = [[-362, -83], [-359.5, -83], [-359.5, -80.5], [-362, -80.5]];
-export const WEST = [WIDE, ...ASPHALT.map((r) => ({ kind: "road" as const, rings: [[...r, r[0]].map(([x, z]) => worldToLatLon(x, z))] })), TURF, ...ISLANDS];
+export const WEST = [WIDE, ...BOULEVARD, ...ASPHALT.map((r) => ({ kind: "road" as const, rings: [[...r, r[0]].map(([x, z]) => worldToLatLon(x, z))] })), TURF, ...ISLANDS];
