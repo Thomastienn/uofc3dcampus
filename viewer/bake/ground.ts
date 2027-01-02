@@ -60,8 +60,8 @@ if (existsSync(DATA + "osm_ground.json")) {
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
     shrubs: existsSync(DATA + "shrubs.json") ? read("shrubs.json").shrubs : [], planted: BED_SHRUBS,
     spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) }, [...sites, FELLED]);
-  // no car parks where a container or trailer stands
-  doc.cleared!.push(...SEEN.filter((s) => /^(container|trailer)/.test(s.kind)).map(({ at: [x, z] }) => [[-3.4, -3.4], [3.4, -3.4], [3.4, 3.4], [-3.4, 3.4]].map(([a, b]) => worldToLatLon(x + a, z + b))));
+  // no car parks where a container, a trailer or a covered heap stands
+  doc.cleared!.push(...SEEN.filter((s) => /^(container|trailer|cover_(green|red))/.test(s.kind)).map(({ at: [x, z] }) => [[-3.4, -3.4], [3.4, -3.4], [3.4, 3.4], [-3.4, 3.4]].map(([a, b]) => worldToLatLon(x + a, z + b))));
   const map = bakeOsmGround(doc, land, splitter(paved(doc))), { fills, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = map;
   const far = (s: { x: number; z: number }) => Math.hypot(s.x, s.z);
   const sq = [...squares(fills, land).values()].sort((a, b) => far(a) - far(b));

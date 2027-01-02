@@ -225,6 +225,9 @@ export const DROPPED = new Set([
   "51.075136,-114.1310526", "51.0751654,-114.1310774", // two bumps into the Art Parkade: one bar right across (paint/strokes.ts bump)
   "51.0795732,-114.1244142", // no lamp but the board by Campus Drive (details/seen/northeast.ts)
   "51.078166,-114.1311025", "51.078149,-114.1310887", // MSC picnic tables: indoor food-court seating (Street View 2018)
+  // the hedges of Lots 11 and 12: beds of shrubs between two kerbs (patches/beds.ts)
+  "51.0809295,-114.1353111", "51.080735,-114.1352966", "51.0805436,-114.1353095", "51.0803472,-114.1353047", "51.0801563,-114.1353096", "51.0799659,-114.1353064", "51.0797663,-114.1353177",
+  "51.0807401,-114.1369305", "51.0805406,-114.1369305", "51.0803499,-114.1369492", "51.0801504,-114.1369538", "51.0799568,-114.1369585", "51.0797602,-114.1369585", "51.0795607,-114.1369538",
   "51.0767708,-114.1315113", "51.0767464,-114.131518", // the Dining Centre flagpoles, marked as lamps on the aerial
   "51.0778097,-114.1282591", "51.0779555,-114.1283932", // Swann Mall banner lamps (furniture.ts)
   // University station: railings, gates and the light pole models/STN_UNIVERSITY draws
@@ -255,11 +258,11 @@ export const DROPPED = new Set([
 export const STEEL_BOLLARDS = [51.0807, 51.08075, -114.1302, -114.1296];
 
 const SETTS = 0xe4d8c6, TAR = 0xd9d8d6, EARTH = 0xd8c7a6, GRAVEL = 0xd9d3c4; // paths: paving stones, asphalt, dirt, gravel
-const LOOSE = 0xcdc6b5, BARE = 0xcbb994; // roads and lots: gravel, dirt
+const LOOSE = 0xcdc6b5, PACKED = 0x9a9484, BARE = 0xcbb994; // roads and lots: gravel, gravel driven hard and dark (Lot 11, our own tag), dirt
 /** Fill by kind and OSM surface tag, where that is not what the kind's own colour already stands for (asphalt roads, pale concrete
  *  paths and plazas, grass fields). Snow and leaves tell a surface by these colours (life/nature/kinds.ts, litter.ts). */
 export const SURFACES: Partial<Record<MapKind, Record<string, number>>> = {
-  road: { concrete: 0xcfcec9, paving_stones: 0xd0c6b8, gravel: LOOSE, fine_gravel: LOOSE, compacted: LOOSE, pebblestone: LOOSE, dirt: BARE, unpaved: BARE },
+  road: { concrete: 0xcfcec9, paving_stones: 0xd0c6b8, gravel: LOOSE, packed: PACKED, fine_gravel: LOOSE, compacted: LOOSE, pebblestone: LOOSE, dirt: BARE, unpaved: BARE },
   parking: { gravel: LOOSE, compacted: LOOSE },
   path: { asphalt: TAR, "asphalt,flagstones": TAR, paving_stones: SETTS, gravel: GRAVEL, fine_gravel: GRAVEL, compacted: GRAVEL,
     dirt: EARTH, ground: EARTH, unpaved: EARTH, grass: 0xcfd9b8 },
@@ -269,7 +272,7 @@ export const SURFACES: Partial<Record<MapKind, Record<string, number>>> = {
   bed: { gravel: LOOSE },
 };
 
-/** OSM plaza areas paved buff: a plain fill (bands were guessed, not seen, and read as crosswalks from above). */
+/** OSM plaza areas paved buff: a plain fill, and the ground's shader lays the bands on it (life/nature/ground/bands.ts). */
 export const PAVING: Record<string, number> = {
   "relation/18376160": 0xe3d6bb, // EEEL
   "relation/18157389": 0xe3d6bb, // Engineering courtyard and south walk

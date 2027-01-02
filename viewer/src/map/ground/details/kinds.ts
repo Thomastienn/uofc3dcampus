@@ -108,6 +108,7 @@ export const DETAILS = {
   // northeast (models/_details/details_northeast.py)
   roof_cooler: { from: "low", until: 400 },
   roof_box: { from: "medium", until: 250 },
+  cooler_slat: { from: "low", until: 300 }, block_white: { from: "low", until: 120 },
   // quad (models/_details/details_quad.py)
   curb_yellow: { from: "medium", until: 180 },
   sign_blank: { from: "medium", until: 130 },
@@ -143,5 +144,10 @@ export const DETAILS = {
   // the middle and east, checked again (models/_details/details_mid.py)
   dock_lifts: { from: "low", until: 250 },
   bin_orange: { from: "low", until: 200 },
+  // things whose use is not known (models/_details/details_plain.py)
+  box_plain: { from: "medium", until: 200 },
+  cover_green: { from: "low", until: 250 },
+  cover_red: { from: "low", until: 250 },
+  marker_white: { from: "medium", until: 130 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

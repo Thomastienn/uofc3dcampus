@@ -30,6 +30,15 @@ const PATCHES: (Pick<OsmGround["areas"][number], "kind" | "tags"> & { ring: Poin
   // gravel over the whole of Collegiate Boulevard's median by the Oval
   { kind: "island", tags: { surface: "gravel" }, ring: [[-499.7, -91], [-492.2, -83.4], [-479, -75], [-468.3, -69.5], [-459.3, -65.5], [-446.5, -62.1], [-444.5, -59], [-444.7, -57.3], [-460.7, -61.2], [-470.2, -65.5],
     [-481, -71.1], [-494.5, -79.6], [-501.4, -89.3]] },
+  // the carriageway beside it, as wide as the gravel leaves it
+  { kind: "road", ring: [[-500.2, -91.5], [-492.2, -83.7], [-479, -75.3], [-468.3, -69.8], [-459.3, -65.8], [-446.5, -62.4], [-438, -61.9], [-438, -65], [-446, -66.5], [-458.2, -69.5], [-467, -73.4], [-477.4, -78.8], [-490.2, -87.2], [-497.5, -93]] },
+  // the same gravel on the island by Kinesiology's car park
+  { kind: "island", tags: { surface: "gravel" }, ring: [[-317.7, -79.2], [-317, -80.3], [-315.4, -80.9], [-307.3, -84.4], [-299, -87.6], [-297, -87.5], [-296, -86], [-297, -83.5], [-304.6, -80.8], [-314.3, -78], [-316.8, -78]] },
+  // a slab in the lawn south of Campus Drive
+  { kind: "plaza", ring: [[361.9, 214.3], [362.3, 214.1], [363, 215.5], [362.5, 215.7]] },
+  // University Drive up to the kerb of the square by Education, with the row of stalls west of it
+  { kind: "road", ring: [[118, 170], [121.6, 165.9], [122.9, 165.2], [124.2, 161.6], [141.5, 151.8], [144.9, 150], [150, 149.5], [152, 149.1], [157.4, 147.5], [162.2, 146.6], [167.4, 146.2], [172.3, 146.3], [177.2, 147.2],
+    [182.4, 148.9], [186.7, 150.9], [189.4, 152.1], [192, 156], [183, 156], [174.8, 153], [167, 152.5], [158, 154], [148, 158.5], [124, 172]] },
   // the paved corner at the foot of EEEL's west ramp, its steps and the stair beside it
   { kind: "plaza", ring: [[-282.4, -271.2], [-276.4, -271.2], [-276.4, -267.4], [-277, -267.4], [-277.2, -259.5], [-281, -259.5], [-282.4, -262]] },
   // the concrete ring round the lawn between Education and Mathison Hall, in two halves
@@ -60,11 +69,15 @@ const FLUSH = new Set(["way/1354271909", "way/1354271928"]);
 /** EEEL's west ramp: OpenStreetMap tags it as steps with a wheelchair ramp, and routes take it as one without steps. It is concrete all along, two legs joined at the
  *  north end (the LiDAR climbs evenly); the steps are beside its foot. */
 const RAMP = { osm: "way/270494998", width: 1.9, line: [[-283.4, -270.2], [-277.2, -270.2], [-277.2, -286.8], [-273.1, -286.8], [-273.1, -264.3]], steps: { width: 3.2, line: [[-278, -269.8], [-278, -267.2]] } };
+/** Lot 11's aisles: gravel between the asphalt lanes round the lot, and asphalt where they meet those; from east to west. */
+const AISLES = new Set([18, 19, 20, 21, 22, 23].map((n) => `way/2705099${n}`)), GRAVEL = [0.035, 0.945];
+const along = ([a, b]: number[][], t: number) => a.map((v, i) => v + (b[i] - v) * t);
 const at = (line: number[][]) => line.map(([x, z]) => worldToLatLon(x, z));
 export const mended = (lines: OsmGround["lines"]): OsmGround["lines"] => lines.flatMap((l) =>
   l.osm === YARD.osm ? [{ ...l, line: [...l.line.slice(0, -2), YARD.end] }]
   : l.osm === WORN.osm ? [{ ...l, width: WORN.width, tags: { ...l.tags, surface: "grass" }, line: l.line.slice(0, WORN.bare + 1) }, { ...l, width: WORN.width, line: l.line.slice(WORN.bare) }]
   : l.osm === RAMP.osm ? [{ ...l, highway: "footway", width: RAMP.width, line: at(RAMP.line) }, { ...l, width: RAMP.steps.width, line: at(RAMP.steps.line) }]
+  : AISLES.has(l.osm ?? "") && l.line.length === 2 ? [0, ...GRAVEL].map((t, i, all) => ({ ...l, tags: { ...l.tags, surface: i === 1 ? "packed" : "asphalt" }, line: [along(l.line, t), along(l.line, all[i + 1] ?? 1)] }))
   : FLUSH.has(l.osm ?? "") ? [{ ...l, kind: "path" as const, width: 5 }]
   : STRIPS.has(l.osm ?? "") ? [{ ...l, width: 2.2, tags: { ...l.tags, surface: "asphalt" } }]
   : [l]);

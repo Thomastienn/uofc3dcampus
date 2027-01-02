@@ -196,6 +196,14 @@
     "weight": 1
   },
   {
+    "kind": "cooler_slat",
+    "weight": 1
+  },
+  {
+    "kind": "block_white",
+    "weight": 1
+  },
+  {
     "kind": "banner_pair",
     "weight": 1
   },
@@ -217,6 +225,22 @@
   },
   {
     "kind": "fence_field",
+    "weight": 1
+  },
+  {
+    "kind": "box_plain",
+    "weight": 1
+  },
+  {
+    "kind": "cover_green",
+    "weight": 1
+  },
+  {
+    "kind": "cover_red",
+    "weight": 1
+  },
+  {
+    "kind": "marker_white",
     "weight": 1
   },
   {

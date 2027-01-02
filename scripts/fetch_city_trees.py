@@ -32,7 +32,8 @@ SNAP = 3.0
 SOURCE_ADD = "; species from City of Calgary Public Trees (data/city_trees.json), Open Data Terms of Use"
 NOTE = ("trees: [lat, lon, height m, kind] or [lat, lon, height m, kind, city WAM_ID]; kind: c conifer, b broadleaf, or a "
         "models/_trees kind. With a WAM_ID the kind is that data/city_trees.json record's species (or its group); "
-        "without one it is a guess from the LiDAR crown shape or the Street View survey")
+        "without one it is a guess from the LiDAR crown shape or the survey. The last rows are the survey's own trees, as many as added says, "
+        "then those between the LiDAR's tops, as many as gaps says: where they are and how high is a guess, and broadleaf all")
 # (GENUS, SPECIES, CULTIVAR) -> models/_trees kind; None matches any value, first hit wins. Only species a model was
 # built for (models/_trees/SOURCES.md), plus two genus-wide models: crabapple ("Malus hybrids") and balsam_poplar
 # ("balsam / hybrid poplar"), which also takes the City's "POPLAR SPECIES" records (no species given).
