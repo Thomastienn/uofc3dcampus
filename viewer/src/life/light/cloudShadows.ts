@@ -1,5 +1,5 @@
 // Cloud shadows: light soft patches, a couple hundred metres across over the share of the ground the weather's cloud covers (a
-// quarter without it), that take ~15% of the sun's light, on High half of it: what shows from afar how large the land is. They drift
+// quarter without it), that take ~15% of the sun's light, on High about half of it: what shows from afar how large the land is. They drift
 // with the wind where the scene moves, hold still where it does not, and very low has none.
 import * as THREE from "three";
 import { buildingsIn } from "../../campus/load";
@@ -9,7 +9,7 @@ import { fragDecl, noiseAt, world } from "../glsl";
 import { liveWeather, onClock, onSurface, patch } from "../hooks";
 
 const DARK = 0.15, COVER = 0.25, SPEED = 4.3;
-const DEEP = 1; // High's, under a clear sky: the more of it is cloud, the less the sun it takes from is there
+const DEEP = 0.55; // High's, under a clear sky: the more of it is cloud, the less the sun it takes from is there. All of it left a quarter without one shadow, flat as a model
 const TILE = 800, WIDE = 2600; // m the noise repeats at, and on High: patches as wide as a cloud, not as a lawn
 /** Toward the east-north-east: from the west, as Calgary's winds mostly come (the drift's direction stays put, only its speed is the weather's). */
 export const FROM_W = new THREE.Vector2(-4, -1.5).normalize();

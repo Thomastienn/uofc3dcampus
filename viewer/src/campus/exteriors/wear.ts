@@ -22,7 +22,7 @@ if (cfSharp > 0.5) {
   if (roof) { // ponding leaves a dark patch with a paler rim, and gravel and dust drift
     float pond = lifeN(p / 31.0 + 0.61).g + 0.22 * (lifeN(p.yx / 7.3 + 0.2).r - 0.5), level = smoothstep(0.97, 0.99, cfFace.y); // no water stands on a pitched roof
     tone = 1.04 + 0.08 * lifeSpeck(p, px) + 0.16 * wide.r + 0.07 * mid.r + 0.1 * fine.r;
-    tone *= 1.0 + level * (0.1 * smoothstep(0.035, 0.0, abs(pond - 0.545)) - 0.17 * smoothstep(0.54, 0.6, pond) - 0.07 * smoothstep(0.62, 0.65, pond)); // it dries in steps
+    tone *= 1.0 + level * (0.05 * smoothstep(0.035, 0.0, abs(pond - 0.545)) - 0.09 * smoothstep(0.54, 0.63, pond) - 0.04 * smoothstep(0.63, 0.67, pond)); // it dries in steps
     // a leak mended with a darker sheet: one in some 9 m, where a fixed seed puts it
     vec2 bay = floor(p / 9.0), h = vec2(lifeTileHash(bay + 3.1), lifeTileHash(bay.yx + 17.3)), off = abs(p - (bay + 0.3 + 0.4 * h) * 9.0) - vec2(0.4 + 1.3 * h.y, 0.4 + 1.1 * fract(h.x * 9.0));
     if (fract(h.x * 31.0) < 0.3) tone *= 1.0 - 0.16 * level * clamp(0.5 - max(off.x, off.y) / max(px, 0.02), 0.0, 1.0);

@@ -105,12 +105,13 @@ vec3 cfSatSeason(vec3 sat, float green) {
 }
 // a ground colour as it takes real light (life/light/grade.ts): near the photo city's photo() (city/web/src/light.glsl.js). The aerial is a
 // camera's picture, not a measure: WHITE takes its cast off (car parks are yellow-green in it, linear 0.366, 0.376, 0.292), and worn asphalt,
-// which sends back ~0.17 of the light, is brought down from the 0.37 it has there
+// which sends back ~0.17 of the light, is brought down from the 0.37 it has there. Above it the curve climbs gently: steeper, a pale roof
+// gets three times the contrast it has, and looks smeared
 const vec3 WHITE = vec3(1.0, 0.965, 1.05);
 vec3 cfSatLit(vec3 c) {
   if (cfSatFilm < 0.5) return c;
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  return max(mix(vec3(l), c, 1.05), 0.0) * WHITE * 0.7 * (1.0 - 0.35 * smoothstep(0.15, 0.35, l) * (1.0 - smoothstep(0.42, 0.75, l)));
+  return max(mix(vec3(l), c, 1.05), 0.0) * WHITE * 0.7 * (1.0 - 0.35 * smoothstep(0.15, 0.35, l) * (1.0 - smoothstep(0.42, 1.2, l)));
 }`;
 
 /** cfRoofSat(c): notes the core aerial at world xz vLifeW.xz for an up-facing face in cfRoofAerial (rgb, a = opacity) and
