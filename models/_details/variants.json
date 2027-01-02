@@ -390,5 +390,21 @@
   {
     "kind": "gopher_mound",
     "weight": 1
+  },
+  {
+    "kind": "log_ring",
+    "weight": 1
+  },
+  {
+    "kind": "cover_blue",
+    "weight": 1
+  },
+  {
+    "kind": "sign_posts",
+    "weight": 1
+  },
+  {
+    "kind": "lane_signal",
+    "weight": 1
   }
 ]

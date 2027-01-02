@@ -348,6 +348,6 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   /** The surface each prop stands on, per kind in the order of `props`. */
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
   const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"), settle);
-  return { fills, mouths, paint, upright, heights, trees, treeKinds, cars: clearCars(cars, [...HATCHED, ...doc.areas.filter((a) => a.kind === "island").map((a) => a.rings[0].map(project)), ...(doc.cleared ?? []).map((r) => r.map(project))]), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
+  return { fills, mouths, paint, upright, heights, trees, treeKinds, cars: clearCars(cars, [...HATCHED.map(([, box]) => box), ...doc.areas.filter((a) => a.kind === "island").map((a) => a.rings[0].map(project)), ...(doc.cleared ?? []).map((r) => r.map(project))]), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
     props: placed, propY, stalls: stalls.flat() };
 }

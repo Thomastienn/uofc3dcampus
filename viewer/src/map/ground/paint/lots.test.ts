@@ -63,7 +63,9 @@ test("accessible spaces: one symbol for each car, inside the outline; hatched bo
   assert.equal(one.length, 2);
   for (const m of one) assert.ok(m.ring.every((p) => inside(p, box)));
   assert.deepEqual(clearCars([1, 1, 0, 9, 9, 3], [box]), [9, 9, 3]);
-  assert.ok(hatch(box).length > 6);
+  const bars = hatch(box, 45).slice(box.length);
+  assert.ok(bars.length > 6);
+  for (const [a, b] of bars) assert.ok(near(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) && (a[0] - b[0]) * (a[1] - b[1]) < 0, "a bar runs south-west to north-east");
 });
 
 test("symbols face the way traffic goes", () => {
