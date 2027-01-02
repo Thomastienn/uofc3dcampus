@@ -95,7 +95,8 @@ export const SOURCES: Source[] = [
   // after the terms they are made from; .github/actions/private brings what they read from local/
   { id: "class_buildings", group: "daily", files: ["class_buildings.json"], days: 0, run: ["python3 scripts/build_class_buildings.py"], minutes: 15, own: true },
   { id: "course_patterns", group: "daily", files: ["course_patterns.json"], days: 0, run: ["python3 scripts/build_course_patterns.py"], minutes: 15, own: true },
-  { id: "busy", group: "daily", files: ["busy.json"], days: 0, run: ["python3 scripts/build_busy.py"], minutes: 20, own: true },
+  { id: "busy", group: "daily", files: ["busy/*.json"], days: 0, run: ["python3 scripts/build_busy.py"], minutes: 20, own: true,
+    mayGo: () => true }, // a term that is over, or no longer half full
   { id: "analysis", group: "daily", files: ["findings/{walks,rooms-and-seats,courses,growth,access-hours}.json"], days: 0, run: ["python3 scripts/build_analysis.py"], minutes: 30, own: true },
 
   // the pages people once copied facts out of. One that did not answer, or no longer says what we have, keeps its old day: late after 180
@@ -189,11 +190,11 @@ export function states(table: Source[], d: Data, today: string): State[] {
 /** What only a person can bring up to date, and what is not in git: each with what to do, when that is due. */
 export function reminders(d: Data, today: string): string[] {
   const old = (what: string, read: string, limit: number, todo: string) => (age(read, today) > limit ? [`${what} was read ${age(read, today)} days ago: ${todo}`] : []);
-  const [on] = terms(d, today).filter((t) => t.to >= today && d.has(`enrolment/${t.id}.json`));
-  const busy = on && d.read("busy.json");
+  // a term ahead may have none yet (build_busy.py ready)
+  const stale = terms(d, today).filter((t) => t.to >= today && d.has(`enrolment/${t.id}.json`) && (d.has(`busy/${t.id}.json`) ? d.read(`busy/${t.id}.json`).credits[0].read !== d.read(`enrolment/${t.id}.json`).from.slice(0, 10) : t.start <= today));
   return [
     // its terms forbid republishing: it is not in git, and the deploy fetches it
     ...(d.has("dining.json") ? old("data/dining.json", d.read("dining.json").fetched, 30, "run python3 scripts/fetch_dining.py") : []),
-    ...(busy && (busy.term !== on.id || busy.credits[0].read !== d.read(`enrolment/${on.id}.json`).from.slice(0, 10)) ? [`data/busy.json is not from the latest enrolment of ${on.name}: run python3 scripts/build_busy.py`] : []),
+    ...stale.map((t) => `data/busy/${t.id}.json is not from the latest enrolment of ${t.name}: run python3 scripts/build_busy.py`),
   ];
 }

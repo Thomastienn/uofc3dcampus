@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
-import { clock, daySlots, dayToShow, level, outlook, termPeak, type Enrolled } from "./pulse.ts";
+import type { Term } from "../courses.ts";
+import { clock, daySlots, dayToShow, level, outlook, termPeak, termsNear, type Enrolled } from "./pulse.ts";
 
 const s = (number: string, days: string, start: string, end: string, enrolled: number | null, from = "2027-01-11", to = "2027-04-13"): Enrolled => ({
   subject: "CPSC", number, section: "01", component: "LEC", session: "Regular", location: "Main UofC Campus", classNbr: number, enrolled, capacity: null,
@@ -68,6 +69,18 @@ test("in the night it is quiet, and the outlook says when that ends", () => {
   assert.equal(outlook(["Quiet", "Steady", "Busy"], -1), "Quiet now, busier from 8:30");
   assert.equal(outlook(["Steady", "Steady"], -5), "Quiet now, busier from 8:00");
   assert.equal(outlook(["Quiet", "Busy"], 30), "Quiet for the rest of the day");
+});
+
+test("only the terms on now and the next to start are fetched", () => {
+  const term = (id: string, from: string, to: string, enrolment = true): Term => ({ id, name: id, from, to, fetched: "2027-03-01", enrolment });
+  const terms = [term("2267", "2026-09-08", "2026-12-18"), term("2271", "2027-01-11", "2027-05-21"), term("2273", "2027-05-03", "2027-06-18"), term("2275", "2027-06-28", "2027-08-20"), term("2277", "2027-09-07", "2027-12-08")];
+  const near = (today: string, list = terms) => termsNear(list, today).map((t) => t.id);
+  assert.deepEqual(near("2027-01-01"), ["2271"]);
+  assert.deepEqual(near("2027-03-02"), ["2271", "2273"]);
+  assert.deepEqual(near("2027-05-04"), ["2271", "2273", "2275"], "winter's last few classes");
+  assert.deepEqual(near("2027-10-01"), ["2277"]);
+  assert.deepEqual(near("2027-03-02", [terms[1], term("2273", "2027-05-03", "2027-06-18", false), terms[3]]), ["2271", "2275"], "one with no numbers yet is passed over");
+  assert.deepEqual(near("2028-03-02"), []);
 });
 
 test("the outlook names the next change that holds for an hour", () => {

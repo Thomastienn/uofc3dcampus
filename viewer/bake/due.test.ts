@@ -84,6 +84,16 @@ test("the dining list is a reminder", () => {
   assert.deepEqual(reminders(data({ "dining.json": { fetched: "2026-11-01" } }), "2026-12-28").map((r) => r.split(" was ")[0]), ["data/dining.json"]);
 });
 
+test("a guess of how busy campus is must be from its term's latest enrolment, and only a term ahead may have none", () => {
+  const SPRING = term("2273", "Spring 2027", "2027-05-03", "2027-06-15", "2027-03-01"), read = (day: string) => ({ from: `${day}T00:00` }), guess = (day: string) => ({ credits: [{ read: day }] });
+  const on = (today: string, more = {}) => reminders(data({ ...FALL, ...WINTER, ...SPRING, "enrolment/2271.json": read("2027-02-01"), "enrolment/2273.json": read("2027-03-01"), ...more }), today).map((r) => r.slice(0, 20));
+  const winter = { "busy/2271.json": guess("2027-02-01") };
+  assert.deepEqual(on("2027-03-02", winter), []);
+  assert.deepEqual(on("2027-03-02"), ["data/busy/2271.json "]);
+  assert.deepEqual(on("2027-03-02", { ...winter, "busy/2273.json": guess("2027-02-20") }), ["data/busy/2273.json "], "an older enrolment");
+  assert.deepEqual(on("2027-05-03", winter), ["data/busy/2273.json "], "it has started");
+});
+
 test("every public record is read again, or docs/auto-refresh.md says why not", () => {
   const root = new URL("../../", import.meta.url), doc = readFileSync(new URL("docs/auto-refresh.md", root), "utf8");
   const records = readdirSync(new URL("data/records", root)).filter((f) => !f.endsWith("_manual.json"));
