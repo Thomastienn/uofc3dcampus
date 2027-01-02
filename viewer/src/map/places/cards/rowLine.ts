@@ -34,7 +34,7 @@ function bits(r: Spot): { what?: string; where?: string; room?: string; seats?: 
   }
   const [kind, ...rest] = cutAway(r.sub).sub.split(" · "), icon = iconSays(r), type = icon ? undefined : kind;
   // the name of these has the building already: how many there are, or where in it, as the source puts it ("Main floor, beside elevator")
-  if (r.kind === "locker") return { what: rest[0], icon };
+  if (r.kind === "locker" || r.kind === "printer") return { what: rest[0], icon };
   if (r.kind === "emergency" && r.spotId) return { what: rest.find((p) => !/^[A-Z]{2,5}( floor \S+)?( room \S+)?$|^(the pin|exact|floor and exact) /.test(p)) ?? rest[0], icon };
   if (!r.placeId && r.kind !== "water") {
     const [what, where] = type ? [type, rest[0]] : rest;

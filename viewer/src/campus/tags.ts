@@ -13,6 +13,7 @@ import { pointRef, waterRef, type Amenities } from "../map/places/amenities.ts";
 import { closedAreas, closedRef } from "../map/places/closedAreas.ts";
 import { groundAt } from "../dev/groundAt.ts";
 import type { Marks } from "../map/ground/osmGround.ts";
+import { whatWhere } from "../map/places/places.ts";
 import { lotRef, stationRef, stopRef, type ModelPlace } from "../map/places/poi.ts";
 import type { PoiRef } from "../ui/store";
 import { came, gone, undated } from "./years/past.ts";
@@ -120,8 +121,8 @@ export function campusTags(st: Stage, campus: CampusScene, under: ReturnType<typ
     return o;
   }
 
-  /** A locker bank's name is its building and floor, which the map shows already and a tag would cut off. */
-  const indoorText = (p: PoiRef) => (p.kind === "locker" ? "Lockers" : p.name);
+  /** A locker bank's name is its building and floor, a printer's its room, which the map shows already and a tag would cut off. */
+  const indoorText = (p: PoiRef) => whatWhere(p)?.[0] ?? p.name;
 
   /** An indoor place's tag while its floor is not the open one, so a closed building still says what is in it. Not in
    *  placeTag: a pick opens the floor and marks floorTag's. */

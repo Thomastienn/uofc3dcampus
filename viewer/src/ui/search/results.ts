@@ -2,6 +2,7 @@
 import { roomText, shortName } from "../../clubs/list.ts";
 import { cutAway } from "../../map/places/cards/cutAway.ts";
 import { isWashroom, rowLine, spotSub } from "../../map/places/cards/rowLine.ts";
+import { whatWhere } from "../../map/places/places.ts";
 import { words } from "../../map/places/query/match.ts";
 import type { Meant } from "../../map/places/query/meaning.ts";
 import { SURE } from "../../map/places/query/needs.ts";
@@ -51,9 +52,10 @@ export function arrange(lists: Record<(typeof LISTS)[number], { asked: boolean; 
 }
 
 /** What a place goes by in a list of its own kind (ShownPanel.tsx), and what its line starts with: a club by its short name, a washroom by whose it is, each
- *  with its room, lockers by where they are. inside: under its building's name. */
+ *  with its room, lockers and printers by where they are. inside: under its building's name. */
 export function rowName(s: Spot, inside = false): { label?: string; first?: string } {
-  if ("kind" in s && s.kind === "locker") return { label: s.name.replace(/^Lockers \((.+)\)$/, "$1") };
+  const at = "kind" in s && whatWhere(s);
+  if (at) return { label: at[1] };
   if ("kind" in s) return s.kind === "club" ? { label: shortName(s.name), first: roomText(s) || undefined } : {};
   return isWashroom(s) ? { label: cutAway(s.note!).sub.replaceAll(" · ", ", "), first: inside ? `Room ${s.room}` : `${s.b} ${s.room}` } : {};
 }

@@ -24,6 +24,7 @@
  "room-site": 90,
  "place-service": 60,
  "place-lockers": 60,
+ "place-printer": 60,
  "directions": 50,
  "route": 60,
  "route-options": 60,

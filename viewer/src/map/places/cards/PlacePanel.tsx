@@ -4,7 +4,7 @@ import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft, Box, Camera, ExternalLink, MapPinCheck, Navigation, Plus, Printer, SquareParking, Waypoints } from "lucide-react";
+import { ArrowLeft, Box, Camera, ExternalLink, Mail, MapPinCheck, Navigation, Plus, Printer, SquareParking, Waypoints } from "lucide-react";
 import { BookSection } from "../../../booking/BookSection";
 import { placeQuery } from "../../../camera/link";
 import { OsmLines, PlaceMore } from "../../../campus/facts/OsmDetails";
@@ -21,10 +21,11 @@ import { Header, size } from "../../../ui/Header";
 import { actions, spotKey, spotName, ui, type Spot, type UIState } from "../../../ui/store";
 import { lotOf } from "../parking/parking";
 import { LotLines, LotState } from "../parking/ParkingPanel";
-import { heardLongAgo } from "../places";
+import { heardLongAgo, whatWhere } from "../places";
 import { exactSpot } from "../poi";
 import { cutAway } from "./cutAway";
 import { LockerLines, useRent } from "./LockerFacts";
+import { PrinterLines, usePrinters } from "./PrinterFacts";
 import { spotSub } from "./SpotItem";
 
 /** Where the Students' Union rents its lockers. */
@@ -41,15 +42,16 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
   const photos = useFacts("kind" in place ? null : place)?.classroom?.url;
   // how far it is only from the user's own position: search often measures from the map's middle. A loop's is its own length
   const { sub: said, away, from } = cutAway(spotSub(place)), line = kind === "loop" ? spotSub(place) : [said, gps.fixed && !from && away].filter(Boolean).join(" · ");
-  // a locker bank is named by where it is: "Lockers (Mathematical Sciences, main floor)"
-  const [title, sub = lot?.kinds.length ? "Parking" : line] = (kind === "locker" && /^(.+?) \((.+)\)$/.exec(spotName(place))?.slice(1)) || [spotName(place)];
-  const service = "kind" in place ? place.service : undefined, rent = useRent(place), asked = useAsked(place), density = size === "lg" ? "spacious" : "balanced";
+  // a locker bank and a printer are named by where they are: "Lockers (Mathematical Sciences, main floor)"
+  const [title, sub = lot?.kinds.length ? "Parking" : line] = ("kind" in place && whatWhere(place)) || [spotName(place)];
+  const service = "kind" in place ? place.service : undefined, rent = useRent(place), printers = usePrinters(place), asked = useAsked(place), density = size === "lg" ? "spacious" : "balanced";
   const acts = [
     { label: onBack ? "Go here" : "Directions", hint: onBack ? "Route here instead" : undefined, icon: Navigation, onClick: onDirections },
     onAdd && { label: "Add stop", icon: Plus, onClick: onAdd },
     !onBack && canExplore && !drone && campus === MAIN && { label: "3D view", hint: "Walk here in 3D", icon: Box, onClick: () => actions.setExplore(true) },
     !onBack && !!photos && { label: "Photos", hint: "Photos of this room on ucalgary.ca", icon: Camera, href: photos },
     !onBack && rent && { label: "Rent", hint: "Rent one on my.ucalgary.ca", icon: ExternalLink, href: RENT },
+    !onBack && !!printers && { label: "Email file", hint: "Email a file to print", icon: Mail, href: `mailto:${printers.email}` },
     !!onPark && !!parking && kind !== "lot" && { label: "Parking", hint: "Find parking", icon: SquareParking, onClick: onPark },
     exactSpot(place) && { label: "I'm here", hint: "Set your position to this place", icon: MapPinCheck, onClick: () => actions.imHere(place) },
     onBack && !onReturn && { label: "Back", hint: "Back to route", icon: ArrowLeft, onClick: onBack },
@@ -88,6 +90,7 @@ export function PlacePanel({ place, parking, onDirections, onPark, onSheet, onAd
         <OsmLines place={place} />
         <Recreation place={place} />
         <LockerLines place={place} />
+        <PrinterLines place={place} />
         {lot && <LotLines lot={lot} p={parking!} />}
         {!("kind" in place) && <RoomDetails room={place} />}
         {!asked && <NotesFold of={place} />}
