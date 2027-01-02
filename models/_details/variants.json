@@ -96,6 +96,18 @@
     "weight": 1
   },
   {
+    "kind": "light_well",
+    "weight": 1
+  },
+  {
+    "kind": "trailer_flat",
+    "weight": 1
+  },
+  {
+    "kind": "slab_upright",
+    "weight": 1
+  },
+  {
     "kind": "bike_upright",
     "weight": 1
   },

@@ -14,7 +14,7 @@ import { groundPaint, painted, TONES } from "./paint/paint.ts";
 import { ROWS, type Row } from "./paint/rows.ts";
 import { HATCHED } from "./paint/seen.ts";
 import { UNPAINTED, WALKS } from "./paint/strokes.ts";
-import { SEEN_FURNITURE } from "./details/seen.ts";
+import { SEEN, SEEN_FURNITURE } from "./details/seen.ts";
 import { roadDetails, seenWalk, type Lane } from "./roads.ts";
 import { terrain, type Terrain } from "./terrain.ts";
 import { bakeFooting, footing } from "../../explore/footing.ts";
@@ -342,8 +342,8 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   treeKinds.push(SHRUB);
   const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE, ...SIGNALS, ...SEEN_FURNITURE], [...segsOf("road"), ...segsOf("path")], project, settle),
     ...Object.fromEntries(Object.entries(road.props).map(([k, v]) => [k, settleAll(k, v, settle)])), plug_post: plugs };
-  const bins = ["dumpster", "dumpster_grey", "rolloff"].flatMap((k) => placed[k] ?? []);
-  for (let i = cars.length - 3; i >= 0; i -= 3) if (bins.some((x, j) => j % 3 === 0 && Math.hypot(x - cars[i], bins[j + 1] - cars[i + 1]) < 3.8)) cars.splice(i, 3); // no car on a waste bin
+  const bins = ["dumpster", "dumpster_grey", "rolloff"].flatMap((k) => placed[k] ?? []).concat(SEEN.filter((s) => /^(container|trailer)/.test(s.kind)).flatMap((s) => [...s.at, 0]));
+  for (let i = cars.length - 3; i >= 0; i -= 3) if (bins.some((x, j) => j % 3 === 0 && Math.hypot(x - cars[i], bins[j + 1] - cars[i + 1]) < 3.8)) cars.splice(i, 3); // no car on a waste bin, a container or a trailer
   /** The surface each prop stands on, per kind in the order of `props`. */
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
   const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"), settle);

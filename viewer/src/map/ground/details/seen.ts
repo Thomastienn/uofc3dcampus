@@ -2,6 +2,7 @@
 import type { Item } from "../furniture.ts";
 import type { Spot } from "./kinds.ts";
 import { CENTRE, CENTRE_FURNITURE } from "./seen/centre.ts";
+import { CHECKED, CHECKED_FURNITURE } from "./seen/checked.ts";
 import { EAST, EAST_FURNITURE } from "./seen/east.ts";
 import { ENGINEERING, ENGINEERING_FURNITURE } from "./seen/engineering.ts";
 import { NORTH, NORTH_FURNITURE } from "./seen/north.ts";
@@ -15,8 +16,8 @@ import { SOUTHWEST, SOUTHWEST_FURNITURE } from "./seen/southwest.ts";
 import { WEST, WEST_FURNITURE } from "./seen/west.ts";
 
 /** Kinds of models/_details. */
-export const SEEN: Spot[] = [...NORTH, ...CENTRE, ...SOUTH, ...WEST, ...NORTHWEST, ...ENGINEERING, ...NORTHEAST, ...OVAL, ...QUAD, ...EAST, ...SOUTHWEST, ...SOUTHEAST];
+export const SEEN: Spot[] = [...NORTH, ...CENTRE, ...SOUTH, ...WEST, ...NORTHWEST, ...ENGINEERING, ...NORTHEAST, ...OVAL, ...QUAD, ...EAST, ...SOUTHWEST, ...SOUTHEAST, ...CHECKED];
 /** Kinds of models/_props. */
 export const SEEN_FURNITURE: Item[] = [
-  ...NORTH_FURNITURE, ...CENTRE_FURNITURE, ...SOUTH_FURNITURE, ...WEST_FURNITURE, ...NORTHWEST_FURNITURE, ...ENGINEERING_FURNITURE, ...NORTHEAST_FURNITURE, ...OVAL_FURNITURE, ...QUAD_FURNITURE, ...EAST_FURNITURE, ...SOUTHWEST_FURNITURE, ...SOUTHEAST_FURNITURE,
+  ...NORTH_FURNITURE, ...CENTRE_FURNITURE, ...SOUTH_FURNITURE, ...WEST_FURNITURE, ...NORTHWEST_FURNITURE, ...ENGINEERING_FURNITURE, ...NORTHEAST_FURNITURE, ...OVAL_FURNITURE, ...QUAD_FURNITURE, ...EAST_FURNITURE, ...SOUTHWEST_FURNITURE, ...SOUTHEAST_FURNITURE, ...CHECKED_FURNITURE,
 ];

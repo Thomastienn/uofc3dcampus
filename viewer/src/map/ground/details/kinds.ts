@@ -130,5 +130,9 @@ export const DETAILS = {
   sign_wall: { from: "low", until: 300 },
   sign_solar: { from: "low", until: 300 },
   lot_gantry: { from: "low", until: 350 },
+  // the last check (models/_details/details_last.py)
+  light_well: { from: "low", until: 300 },
+  trailer_flat: { from: "low", until: 300 },
+  slab_upright: { from: "medium", until: 200 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;
