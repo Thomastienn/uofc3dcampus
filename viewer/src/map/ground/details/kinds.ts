@@ -111,6 +111,7 @@ export const DETAILS = {
   roof_box: { from: "medium", until: 250 },
   // quad (models/_details/details_quad.py)
   curb_yellow: { from: "medium", until: 180 },
+  sign_blank: { from: "medium", until: 130 },
   // east (models/_details/details_east.py)
   gazebo_grey: { from: "low", until: 350 },
   play_house: { from: "medium", until: 180 },

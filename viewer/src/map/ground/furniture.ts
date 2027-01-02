@@ -41,6 +41,7 @@ export const RESTYLE: Record<string, string> = {
 /** OSM props, bus stops and surveyed lamps mapped metres off, by "lat,lon" of data/osm_ground.json and lamps.json: where an aerial shows their foot. */
 export const MOVED: Record<string, number[]> = {
   "51.0767512,-114.1315686": [51.0767464, -114.131518], // Alberta flag by Dining Centre: 3.6 m E, off the walk
+  "51.0810198,-114.132493": [51.0810271, -114.1325709], // engineering yard's double light: on the island's tip, 5 m W
   // two of the three picnic tables on the Oval's terrace (City aerial, Sep 2026)
   "51.0774479,-114.1352775": [51.077447, -114.1353], "51.0773586,-114.1351921": [51.0774352, -114.1352632],
   "51.0754429,-114.1317661": [51.0754594, -114.1318165], // Lot 3 south walk light: 3.9 m W (City aerial 2026)

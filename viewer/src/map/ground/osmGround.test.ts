@@ -112,6 +112,7 @@ test("line width: tagged width, else lanes x 3.5 m + 1 m; one-way carriageways n
   assert.equal(lineWidth(road("tertiary", { lanes: 2 })), 9); // the lanes tag leaves out parking lanes
   assert.equal(lineWidth({ kind: "path", highway: "footway", lanes: 4 }), 2.5); // paths keep theirs
   assert.equal(lineWidth({ kind: "path", highway: "steps" }), 2);
+  assert.equal(lineWidth({ kind: "path", highway: "path", tags: { path: "desire" } }), 1);
 });
 
 test("surface and width tags show: a dirt path in its own colour, as wide as tagged", () => {

@@ -27,13 +27,13 @@ export type Frames = { x0: number; z0: number; cols: number; rows: number; high:
 interface Claim { nums: number[]; flags: number; c: number; lanes: number; run: number; quad?: P[]; sd?: Field }
 interface Field { x0: number; z0: number; w: number; h: number; sd: Float32Array }
 
-/** The distance to the area's edge, `grow` m out, at each whole metre round it, up to FAR; over 0 inside. */
+/** The distance to the area's edge, `grow` m out, at each whole metre round it, more than FAR where it is further; over 0 inside. */
 function field(rings: number[][], [ax, az, bx, bz]: number[], grow: number): Field | undefined {
   let lx = Infinity, lz = Infinity, hx = -Infinity, hz = -Infinity;
   for (const r of rings) for (let i = 0; i < r.length; i += 2) (lx = Math.min(lx, r[i])), (hx = Math.max(hx, r[i])), (lz = Math.min(lz, r[i + 1])), (hz = Math.max(hz, r[i + 1]));
   const x0 = Math.max(ax, Math.floor(lx) - 3), z0 = Math.max(az, Math.floor(lz) - 3), w = Math.min(bx, Math.ceil(hx) + 3) - x0 + 1, h = Math.min(bz, Math.ceil(hz) + 3) - z0 + 1;
   if (w < 2 || h < 2) return undefined;
-  const near = new Float32Array(w * h).fill(FAR), odd = new Uint8Array(w * h);
+  const near = new Float32Array(w * h).fill(2 * FAR), odd = new Uint8Array(w * h);
   for (const r of rings)
     for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
       const px = r[j], pz = r[j + 1], ex = r[i] - px, ez = r[i + 1] - pz, l2 = ex * ex + ez * ez;

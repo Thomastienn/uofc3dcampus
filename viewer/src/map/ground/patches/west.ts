@@ -1,4 +1,4 @@
-// The campus squares as the City aerial of Sep 2026 shows them: paving and parking islands OpenStreetMap lacks. World metres. Pure: bake/ground.ts lays it.
+// What the City aerial of Sep 2026 shows of the ground in the west of the campus and OpenStreetMap lacks. World metres. Pure: patch.ts adds it.
 import type { Point } from "../../../../../schema/floorplan";
 import { worldToLatLon } from "../../../campus/model.ts";
 import type { MapKind } from "../osmGround.ts";
@@ -12,18 +12,7 @@ const capsule = ([x, z]: Point, [p, q]: Point, r: number): Point[] => {
 const hoop = (x: number, z: number, r: number): Point[] => [r, r - 0.5].flatMap((k, j) => Array.from({ length: 17 }, (_, i): Point => { const t = ((j ? 16 - i : i) * Math.PI) / 8; return [x + k * Math.cos(t), z + k * Math.sin(t)]; }));
 
 /** Paving the map had as lawn. It runs on under the roads and walks, which lie over it. */
-export const PAVED: Point[][] = [
-  // from the Science Theatres walk round the MacEwan Hall loop to the square by the library block
-  [[-143, -151], [-122, -152.5], [-126, -148], [-129.5, -144], [-130.5, -138], [-129.5, -132], [-127, -124], [-124.8, -118], [-120, -108], [-113, -111.5], [-108.3, -101.5], [-114.5, -99],
-    [-115, -86], [-132, -86], [-131, -92], [-130, -100], [-134, -110], [-141, -117], [-150, -121.5], [-160, -124], [-160, -127], [-152, -127.7], [-147, -131], [-145.5, -136], [-143.7, -144]],
-  // MacEwan Student Centre, north door
-  [[-168, -65.5], [-150, -75.3], [-144, -74], [-142, -70], [-145, -64], [-143, -60], [-150, -52], [-160, -50], [-161, -61], [-166, -62.5]],
-  // the court behind MacEwan Hall, east of the library block
-  [[-46, -112], [-49.2, -111], [-49.6, -106], [-52, -102.7], [-57.5, -100.6], [-59.8, -98.5], [-59.7, -97], [-56.5, -97], [-55, -95], [-54.8, -82], [-47.5, -82], [-47.5, -99], [-48.5, -99.5], [-47.8, -104]],
-  [[-196, -240], [-190.5, -240], [-190, -229], [-194, -226], [-199, -234.5]], // under picnic tables
-  // the wide walk from 32 Avenue
-  [[-60.5, -369], [-54.5, -367], [-62, -350], [-69, -331.5], [-73.5, -326], [-81, -325], [-76, -335], [-73.6, -340], [-74, -343], [-72.5, -345.5], [-66, -349], [-64, -355]],
-  [[88.8, 337.2], [91.6, 336.7], [91.7, 337.3], [88.9, 337.9]], // a bare slab between two lots
+export const WEST_PAVED: Point[][] = [
   // Hawkings Field: the walk round the turf and the slab before the store
   [[-758, 54.8], [-632, 54.8], [-632, 118.4], [-633.7, 118.4], [-633.7, 56.9], [-756.3, 56.9], [-756.3, 118.4], [-758, 118.4]],
   [[-670, 47.8], [-664.2, 47.8], [-664.2, 54.8], [-670, 54.8]],
@@ -40,14 +29,14 @@ export const PAVED: Point[][] = [
 ];
 
 /** University Avenue west of Collegiate Boulevard and the way into Lot 10, kerb to kerb: three and four lanes, which OpenStreetMap does not say. Its west end is drawn in to the plain width. */
-export const WIDE: { kind: MapKind; rings: number[][][] } = { kind: "road", rings: [[
+const WIDE: { kind: MapKind; rings: number[][][] } = { kind: "road", rings: [[
   [-539.4, -102], [-552.2, -95.1], [-564.7, -86], [-575.8, -80.3], [-584.2, -76.2], [-592.5, -73.4], [-598, -73.6], [-602.5, -76.5], [-605.8, -80.5], [-607.3, -86], [-607.5, -111.5],
   [-621.8, -111.5], [-621.4, -90.3], [-618, -80], [-616.6, -72], [-617.2, -66], [-619.5, -61.5], [-624, -58.6], [-637.8, -57.4], [-654.4, -55.4], [-668.3, -53.3], [-682.2, -52.8], [-686.7, -53.9], [-690, -57.8], [-691.3, -62.8],
   [-698.9, -62], [-699.8, -57.8], [-703, -54], [-707.2, -52.6], [-716, -52.3], [-746, -47.4], [-746, -40.8], [-716, -36.2], [-690, -36.6], [-668.3, -37.4], [-654.4, -38.3], [-642, -41.6], [-630, -45.5], [-616, -50], [-595.3, -57], [-582.8, -61], [-569, -67.7], [-552.2, -77.5], [-539.7, -84.5], [-531, -91], [-539.4, -102],
 ].map(([x, z]) => worldToLatLon(x, z))] };
 
 /** Hawkings Field's artificial turf out to the walk round it: OpenStreetMap has the match pitch alone. */
-export const TURF: { kind: MapKind; rings: number[][][]; tags: Record<string, string> } = { kind: "pitch", tags: { surface: "artificial_turf" },
+const TURF: { kind: MapKind; rings: number[][][]; tags: Record<string, string> } = { kind: "pitch", tags: { surface: "artificial_turf" },
   rings: [[[-756.3, 56.9], [-633.7, 56.9], [-633.7, 118.4], [-756.3, 118.4], [-756.3, 56.9]].map(([x, z]) => worldToLatLon(x, z))] };
 
 /** Kerbed islands in car parks, OpenStreetMap has none: grass ones with a tree, strips between two rows, paved ones. */
@@ -70,5 +59,6 @@ const BARE: Point[][] = [
   [[-488.7, -31], [-485, -31.5], [-481.5, -30], [-482.3, -27], [-474, -20.5], [-467, -18.5], [-465.5, -21.5], [-462.5, -20.5], [-462.5, -18.5], [-465, -16], [-472.5, -13.9], [-472.7, -15.6],
     [-472, -17.5], [-479.5, -21.5], [-482.8, -22.8], [-484.5, -18.7], [-486, -18.6], [-489.7, -27]],
 ];
-export const ISLANDS: { kind: MapKind; rings: number[][][]; tags?: Record<string, string> }[] = [GRASS, BARE].flatMap((l, bare) =>
+const ISLANDS: { kind: MapKind; rings: number[][][]; tags?: Record<string, string> }[] = [GRASS, BARE].flatMap((l, bare) =>
   l.map((r) => ({ kind: "island", rings: [[...r, r[0]].map(([x, z]) => worldToLatLon(x, z))], ...(!bare && { tags: { surface: "grass" } }) })));
+export const WEST = [WIDE, TURF, ...ISLANDS];

@@ -23,6 +23,9 @@ export const QUAD_FURNITURE: Item[] = [
   ...put("stone_block", [-53.1, -89.6, 90], [-50.8, -90.3, 90]),
   // the second barrier at the builders' yard
   ...put("jersey_barrier", [-225.6, -108.3, 342]),
+  // patio at the Student Centre's southwest corner: a lamp and a round rock
+  ...put("lamp", [-155.5, 24.7, 0]),
+  ...put("boulder", [-156.5, 21.5, 0]),
   // a second red chair on the lawn east of the Dining Centre
   ...put("chair_adirondack", [-32.5, 190, 205]),
 ];
@@ -32,7 +35,8 @@ export const QUAD: Spot[] = [
   // on the ground
   ...spots("board_slate", [57.4, 200, 59]),   // lawn by the residences' drop-off, lengthwise along 150 degrees
   ...spots("bench_curved", [-116, -78, 95]),   // white arc on the lawn north of the Student Centre
-  ...spots("curb_yellow", [-184.5, -71.4, 335], [-186.8, -72.6, 60], [-155.5, -80.3, 27], [-167.2, -76.4, 142]),   // ends of the painted islands, lot west of Mac Hall
+  ...spots("curb_yellow", [-184.3, -71.2, 31], [-186.4, -72.5, 335], [-155.5, -80.3, 328], [-167.2, -75.9, 46]),   // ends of the painted islands, lot west of Mac Hall
+  ...spots("sign_blank", [-180.9, -76.8, 130], [-171.1, -75.5, 180], [-168.9, -74.4, 180], [-166.2, -78, 180], [-186.6, -72.3, 300]),   // signs on the islands there; what they say is not known
   ...spots("table_terrace", [-39.3, -23.5, 330], [-37.4, -24.5, 330]),   // two long tables end to end in Mac Hall's south garden
   ...spots("pallet_stack", [-38.5, -30.6, 330]),   // boards by the wall there
   ...spots("tree_grate", [32.7, 146.2, 60], [34.2, 148.8, 60], [33, 151.5, 60], [36.6, 150.3, 60], [35, 155.8, 60]),   // tree squares in the paving
