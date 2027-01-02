@@ -57,11 +57,12 @@ void main() {
   at.xyz *= 1.0 - min(0.5, (1.0 + far * 0.01) / far); // toward the eye, out of its own lamp head and the crown it stands in
   gl_Position = projectionMatrix * at;
   #include <logdepthbuf_vertex>
+  float low = (abs(cameraPosition.y - position.y) + 30.0) / far; // seen at a low angle, roofs and trees hide part of them: else the horizon adds up to a white bar
   float shown = max(px, 1.6);
   gl_PointSize = 2.0 * shown;
   // which lamps are the old sodium ones is made up: the city has changed most to LED
   float h = fract(sin(dot(position.xz, vec2(12.9898, 78.233))) * 43758.5453);
-  vLight = (h < 0.16 ? vec3(1.0, 0.5, 0.17) : mix(vec3(1.0, 0.72, 0.44), vec3(1.0, 0.86, 0.7), fract(h * 7.0))) * dark * 1.5 * pow(px / shown, 0.55) * exp(-far / ${AIR.toFixed(1)});
+  vLight = (h < 0.16 ? vec3(1.0, 0.5, 0.17) : mix(vec3(1.0, 0.72, 0.44), vec3(1.0, 0.86, 0.7), fract(h * 7.0))) * dark * 1.5 * pow(px / shown, 0.55) * low * low / (low * low + 0.0012) * exp(-far / ${AIR.toFixed(1)});
 }`;
 const fragmentShader = /* glsl */ `
 #include <logdepthbuf_pars_fragment>
