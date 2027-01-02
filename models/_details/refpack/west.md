@@ -18,7 +18,6 @@ Sources, viewed only on 2027-01-01, no picture is committed:
 | Community garden south of Field 7 | 11 beds and bare plots between the plants, and the pale bed by the gate | A | seen as plots, drawn as boxes: approximate |
 | Hawkings Field, north side | two long benches at the fence, three pale bins on the grass, the yellow box by the scorer hut (drawn as a grit box) | A | benches seen, the rest approximate |
 | Gravel strip south of Hawkings Field | the heap of logs, 8 x 6.5 m (`log_pile`), a grey table in the spruces | A | seen |
-| Field 2, north-east corner | two short stands, drawn as long benches | A | approximate |
 | Olympic Oval service yard | two dark bins in walled pens, two of the pale bins at the wall of the hut, three pale stacks | A | bins seen, stacks approximate |
 | Olympic Oval east side | waste station left of the doors | S | seen |
 | | three bikes at the rack on the terrace rail | A, S | seen, positions approximate |

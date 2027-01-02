@@ -1,7 +1,8 @@
 # How busy buildings and halls are
 
 Made 2026-12-26, and again 2026-12-30, when people between classes were added. `scripts/build_busy.py` writes the guess
-(`data/busy.json`); `viewer/src/courses/pulse/` shows it.
+(`data/busy/<term>.json`, for the term on now and each one ahead that has half its seats taken); `viewer/src/courses/pulse/` shows it.
+The numbers here are of Winter 2027.
 
 **Answer.** Nobody publishes how many people are in a university building or hall, but for the Taylor Family Digital Library
 (TFDL). From the class timetable, and from where people between classes eat and sit, the app guesses a level (quiet, steady, busy) for
@@ -36,7 +37,7 @@ as always saying the same one. Run again it gave the same. What is different now
 
 ## How it is made
 
-1. *Classes:* every main campus section of the term on now or next that has a time, with its students enrolled (`data/enrolment/`).
+1. *Classes:* every main campus section of the term that has a time, with its students enrolled (`data/enrolment/`).
 2. *Where:* each class is spread over the buildings it may meet in, by its course's past (`build_class_buildings.py`), weighed with
    how well its capacity fits the rooms of each (`busy_place.py`). One capacity in five is the seat count of the class's own room;
    the rest are numbers a department picked, often round. Only the sum over all classes of a place is kept.

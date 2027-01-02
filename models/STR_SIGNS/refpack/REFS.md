@@ -5,10 +5,10 @@ addresses: local/objects/refs/signs/SOURCES.md (git-ignored). Positions come fro
 
 | Sign | What the view shows | View |
 |---|---|---|
-| main_entrance | [seen Jul 2026] black wall 7.9 x 1.45 m, arms and name left, address right, shrubs, stones, flower bowl | @51.0748219,-114.1281059 h335 |
+| main_entrance | [seen Jul 2026] black wall, arms and name left, address right, shrubs, stones, flower bowl; 10.9 x 1.45 m, facing south, a bowl at each end [City of Calgary aerial, Sep 2026 (0.09 m)] | @51.0748219,-114.1281059 h335 |
 | avenue_wall | [seen Jul 2026] black band over a set-back red plinth, no red cap, boulders, juniper | @51.0818252,-114.1273483 h172 |
 | gate_1 | [seen Jul 2026] list read except "Mathison Hall" [inferred]: only its end and length are clear | @51.0753713,-114.1228993 h282 |
-| gate_2 | [seen Jul 2026] from 76 m: shape and place; list not read (bars) | @51.0748219,-114.1281059 h85 |
+| gate_2 | [seen Jul 2026] from 76 m: shape; list not read (bars). Place: the City of Calgary aerial, Sep 2026 (0.09 m), 30 m south-west of its OpenStreetMap node | @51.0748219,-114.1281059 h85 |
 | gate_3 | [seen Jul 2026] number, street and nine names read on the W face | @51.0745197,-114.1313211 h83 |
 | gate_4 | OpenStreetMap node/5517415711 (ref 4); look [inferred] from its row | none |
 | gate_5, gate_7, gate_8 | [seen Jul 2026] all text read; red strip up the S edge; "Materials Handling" and "Physical Plant" on 8 read obliquely | @51.0745037,-114.1353671 h330; @51.0745442,-114.1382637 h315; @51.0745226,-114.1404252 h325 |

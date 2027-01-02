@@ -400,7 +400,10 @@ def build():
     tower(K)
     pavilion(K)
     north_block(K)
-    ak.prism(K, mk.ring([(58.4, 10.9), (72.3, 11.0), (72.3, 24.4), (58.4, 24.3)]), 0, 4.0, CONC, CONC)  # NE service block [plan B1 + sat]
+    # the cooling yard, NE: a pad in the open behind walls, its south side open to the drive [City aerial Sep 2026: coolers and pipes in the sun]
+    ak.prism(K, mk.ring([(58.4, 10.9), (72.3, 11.0), (72.3, 24.4), (58.4, 24.3)]), 0, 0.15, CONC, CONC)
+    for a, b, c, d in ((58.4, 10.9, 58.8, 24.3), (71.9, 10.9, 72.3, 24.3), (58.8, 23.9, 71.9, 24.3)):
+        ak.prism(K, mk.ring([(a, b), (c, b), (c, d), (a, d)]), 0, 4.0, CONC, CONC)
     roof(K)
     return K
 

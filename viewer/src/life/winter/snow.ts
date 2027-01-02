@@ -54,7 +54,7 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.8, 0.86), isW * lifeFrozen * (1.0 - lifeSnowHigh)); // on High water.ts has the ice
       float soft = lifeIsSoft(lifeBase);
       // paving: one even film (patches read as dirt), thin where plowed; new snow still lets the roads be told from the lawns
-      lifeSnowK = smoothstep(0.65, 0.85, up) * a * (1.0 - soft) * (1.0 - isW) * mix(mix(0.1, 0.4, lifeIsPlaza(lifeBase)), 0.65, lifeSnowPaved);
+      lifeSnowK = smoothstep(0.65, 0.85, up) * a * (1.0 - soft) * (1.0 - isW) * max(0.95 * lifeIsBed(lifeBase), mix(mix(0.1, 0.4, lifeIsPlaza(lifeBase)), 0.65, lifeSnowPaved));
       // on the ice it lies where the wind left it
       if (isW * lifeFrozen * lifeSnowHigh > 0.0) lifeSnowK = lifeFrozen * a * smoothstep(0.4, 0.52, 0.7 * lifeN(vLifeW.xz / 23.0).g + 0.3 * lifeN(vLifeW.zx / 5.1).r);
       a *= soft * (1.0 - isW);
@@ -129,7 +129,7 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
     vec2 hand = vec2(0.0);
     if (px < 0.08) hand = (lifeTex(lifeNoise, p.yx / 0.83).rg - 0.5) * smoothstep(0.08, 0.02, px); // near the eye: crumbs
     #ifdef GROUND
-      if (lifeIsSoft(lifeBase) + lifeIsWater(lifeBase) < 0.5) white = 0.52; // trodden
+      if (lifeIsSoft(lifeBase) + lifeIsBed(lifeBase) + lifeIsWater(lifeBase) < 0.5) white = 0.52; // trodden
     #endif
     normal = normalize(normal + mat3(viewMatrix) * vec3(lump.x + 0.7 * boot.x + hand.x, 0.0, lump.y + 0.7 * boot.y + hand.y) * 0.5 * lifeSnowy1);
     diffuseColor.rgb *= mix(1.0, white * (1.0 + 0.45 * lump.x + 0.3 * boot.y + 0.5 * hand.x + 0.14 * lifeSpeck(p, px)), lifeSnowy1);

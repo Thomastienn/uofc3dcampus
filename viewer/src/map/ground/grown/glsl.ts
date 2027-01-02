@@ -2,7 +2,7 @@
 // distance from the eye.
 import { INSTANCE } from "../../../life/glsl.ts";
 import { seasonU, SWAY } from "../../../life/nature/trees.ts";
-import { GONE, grownU } from "./band.ts";
+import { AWAY, COUNTS, GONE, grownU } from "./band.ts";
 
 /** A branch is drawn while its half thickness is over this share of the distance: under a pixel then. Nearer than NEAR m, all are
  *  (both on a tree of its model's size; one twice as large has it at twice the distance). */
@@ -17,7 +17,7 @@ uniform float lifeSway, lifeWindT;
 varying float vTreeSeed, vGone;`;
 /** After the vertex: `size` is the copy's scale, `away` m from the eye. */
 const PLACE = `${INSTANCE}
-  float size = length(lifeI[0].xyz), away = distance(grownEye, (modelMatrix * lifeI[3]).xyz + vec3(0.0, 2.0, 0.0));
+  float size = length(lifeI[0].xyz), away = ${AWAY};
   vGone = ${GONE};`;
 export const WOOD_VERTEX = `#include <begin_vertex>
 { ${PLACE}
@@ -30,7 +30,7 @@ export const WOOD_VERTEX = `#include <begin_vertex>
 export const LEAF_VERTEX = `#include <begin_vertex>
 { ${PLACE}
   // over the band to the far crown the cards go one by one
-  float share = (1.0 - vGone) * clamp(pow(${FULL.toFixed(1)} / max(away, 1.0), ${FALL}), ${LEAST}, 1.0);
+  float share = (1.0 - vGone) * clamp(pow(${FULL.toFixed(1)} / max(${COUNTS}, 1.0), ${FALL}), ${LEAST}, 1.0);
   float there = clamp((share - reach.w) / max(0.12 * share, 1e-4) + step(1.0, share), 0.0, 1.0) * pow(max(share, 0.2), -0.44);
   vec3 arm = reach.xyz * REACH * there;
   // each spray trembles on its twig

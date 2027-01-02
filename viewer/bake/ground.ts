@@ -8,17 +8,20 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { binWriter } from "../src/bin.ts";
-import { latLonToWorld } from "../src/campus/model.ts";
+import { latLonToWorld, worldToLatLon } from "../src/campus/model.ts";
 import { inside } from "../src/geometry.ts";
 import { gridOf, gridReader } from "../src/map/works/built.ts";
 import { moverLines } from "../src/life/movers/lines.ts";
 import { encode } from "../src/map/ground/fills/code.ts";
 import { GRID, laid, SIGN, squares, THIN } from "../src/map/ground/fills/shapes.ts";
 import { paved, splitter } from "../src/map/ground/kerb/paved.ts";
-import { BUS_LOOP, STOP_MODELS } from "../src/map/ground/outdoor.ts";
+import { BED_SHRUBS } from "../src/map/ground/patches/beds.ts";
+import { SEEN, SEEN_FURNITURE } from "../src/map/ground/details/seen.ts";
+import { FELLED, patched } from "../src/map/ground/patches/patch.ts";
+import { BUS_LOOP, COURT_SLAB, STOP_MODELS } from "../src/map/ground/outdoor.ts";
 import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
-import { bakeOsmGround, MAP_KINDS, project, sitesNow, withSites, type Marks, type Site } from "../src/map/ground/osmGround.ts";
+import { bakeOsmGround, MAP_KINDS, project, sitesNow, withSites, type Marks, type OsmGround, type Site } from "../src/map/ground/osmGround.ts";
 import { terrain, type Terrain } from "../src/map/ground/terrain.ts";
 import { details } from "./details.ts";
 import { glbMeshes } from "./groundFit.ts";
@@ -50,13 +53,15 @@ function plainStops(stops: Marks["stops"], land: Terrain) {
 if (existsSync(DATA + "osm_ground.json")) {
   mkdirSync(DATA + "bin", { recursive: true });
   const land = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
-  const osm = read("osm_ground.json"), all: { at?: number[]; line?: number[][]; tags?: Record<string, string> }[] = existsSync(DATA + "osm_all.json") ? read("osm_all.json").elements : [];
+  const osm = patched(read("osm_ground.json")), all: { at?: number[]; line?: number[][]; tags?: Record<string, string> }[] = existsSync(DATA + "osm_all.json") ? read("osm_all.json").elements : [];
   const sites = sitesNow(read("worksites_manual.json").sites as Site[], read("amenities.json").closed);
-  const doc = withSites({ ...osm, areas: [...osm.areas, BUS_LOOP], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
+  const doc = withSites({ ...osm, areas: [...osm.areas, COURT_SLAB, BUS_LOOP], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : []), ...SEEN_FURNITURE],
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
-    shrubs: existsSync(DATA + "shrubs.json") ? read("shrubs.json").shrubs : [],
-    spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) }, sites);
+    shrubs: existsSync(DATA + "shrubs.json") ? read("shrubs.json").shrubs : [], planted: BED_SHRUBS,
+    spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) }, [...sites, FELLED]);
+  // no car parks where a container, a trailer or a covered heap stands
+  doc.cleared!.push(...SEEN.filter((s) => /^(container|trailer|cover_(green|red))/.test(s.kind)).map(({ at: [x, z] }) => [[-3.4, -3.4], [3.4, -3.4], [3.4, 3.4], [-3.4, 3.4]].map(([a, b]) => worldToLatLon(x + a, z + b))));
   const map = bakeOsmGround(doc, land, splitter(paved(doc))), { fills, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = map;
   const far = (s: { x: number; z: number }) => Math.hypot(s.x, s.z);
   const sq = [...squares(fills, land).values()].sort((a, b) => far(a) - far(b));
@@ -71,7 +76,9 @@ if (existsSync(DATA + "osm_ground.json")) {
     return glbMeshes(`${ROOT}${c}/${c}_lo.glb`).flatMap(({ pos, tris }) => tris.flatMap((_, i) => (i % 3 ? [] : [[0, 1, 2].flatMap((k) => [x + pos[3 * tris[i + k]], z + pos[3 * tris[i + k] + 2]])])));
   });
   const works = { bare, built: gridOf(outlines, models) };
-  const small = details(doc, land, map, gridReader(works.built), [...bare, ...(read("amenities.json").closed as { ring: [number, number][] }[]).map((a) => a.ring)]);
+  // the aerial shows the yards and squares added from it with all that stands there: nothing is guessed in them
+  const seen = patched<Pick<OsmGround, "areas" | "lines">>({ areas: [], lines: [] }).areas.filter((a) => a.kind === "road" || a.kind === "plaza").map((a) => ringOf(a.rings[0].map(project)));
+  const small = details(doc, land, map, gridReader(works.built), [...bare, ...seen, ...(read("amenities.json").closed as { ring: [number, number][] }[]).map((a) => a.ring)]);
   const sizes = [
     zipped("walks", binWriter().pack({ paths: movers.paths ?? [] })),
     zipped("ground", encode(sq.filter((s) => far(s) < NEAR), GRID, false)),

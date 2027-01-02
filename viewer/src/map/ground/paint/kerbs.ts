@@ -1,7 +1,7 @@
 // Paint beside the roads and down the paths: hatched and red kerbs, the pathways' centre line. Pure.
 import type { Point } from "../../../../../schema/floorplan";
 import type { Way } from "./lanes.ts";
-import { KERBS, SEEN } from "./seen.ts";
+import { KERBS, RED_KERBS, SEEN } from "./seen.ts";
 import { along, arcs, runs, shift, strip } from "./stripe.ts";
 import { put, word } from "./symbols.ts";
 
@@ -24,10 +24,10 @@ export function onLine(pts: Point[], p: Point) {
 
 /** The hatched kerbs (KERBS): a line off the kerb, bars to the kerb between, a gap for each word, which reads from the road. */
 export function hatchedKerbs(ways: Way[]): Point[][] {
-  return KERBS.flatMap(({ way, a, b, wide, words }) => {
-    const w = ways.find((w) => w.id === way);
+  return KERBS.flatMap(({ way, a, b, wide, words, kerb }) => {
+    const on = ways.find((w) => w.id === way), w = on && kerb ? { ...on, pts: kerb, h: 0 } : on;
     if (!w) return [];
-    const na = onLine(w.pts, a), side = na.right ? 1 : -1, [from, to] = [na.s, onLine(w.pts, b).s].sort((x, y) => x - y);
+    const na = onLine(w.pts, a), side = kerb || na.right ? 1 : -1, [from, to] = [na.s, onLine(w.pts, b).s].sort((x, y) => x - y);
     const inner = shift(w.pts, side * (w.h - 0.2 - wide)), outer = shift(w.pts, side * (w.h - 0.2)), text = words.map((t) => ({ ...t, s: onLine(w.pts, t.at).s })), out: Point[][] = [];
     const k = arcs(inner).at(-1)! / arcs(w.pts).at(-1)!, m = arcs(outer).at(-1)! / arcs(w.pts).at(-1)!; // the sides are longer or shorter than the middle in a bend
     out.push(...strip(inner, [from * k, to * k], THIN), ...strip(outer, [from * m, to * m], THIN));
@@ -53,7 +53,7 @@ export const pathLine = (pts: Point[]) => runs(pts, () => true).flatMap(([a, b])
 
 /** The paint a kerb stone wears (../kerb/shape.ts): 1 red, 0 yellow beside a hatched kerb, 0.5 none. */
 export function kerbPaint(ways: Way[]) {
-  const red = redKerbs(ways, () => true), yellow = KERBS.flatMap(({ way, a, b }) => {
+  const red = [...redKerbs(ways, () => true), ...RED_KERBS.flatMap((l) => strip(l, [0, arcs(l).at(-1)!], EDGE))], yellow = KERBS.flatMap(({ way, a, b }) => {
     const w = ways.find((w) => w.id === way);
     if (!w) return [];
     const na = onLine(w.pts, a), [from, to] = [na.s, onLine(w.pts, b).s].sort((x, y) => x - y);

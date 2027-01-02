@@ -48,7 +48,7 @@ photos (Daderot 141, 147, 150) agree with them on every face they show, so they 
 - Ground storey north of the door: plain grey panels, two high windows, loading door under a second flat canopy [seen sv_E;
   canopy depth 3 m inferred].
 - Entrance canopy 4.6 m deep, 3.6-13.8 m from the south corner [plan 01, seen sv_E].
-- NE service block 14 x 13.5 m, 4 m high (B1 plan polygon, roof seen on sat) [plan + sat; height inferred].
+- NE cooling yard 14 x 13.5 m (B1 plan polygon): open to the sky and, on its south side, to the drive; concrete walls 4 m high [inferred], coolers and pipes on a pad [City of Calgary aerial, Sep 2026 (0.09 m)]. Taken for a closed block before.
 
 ### West (short face)
 - Same shingles [seen sv_W2 2026-07, sv_Wcanopy 2026-07]. Window patch 9.9-28.9 m from the north corner with a dark window stack

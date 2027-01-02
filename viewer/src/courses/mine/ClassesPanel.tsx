@@ -1,4 +1,4 @@
-// My classes: the next one, or the one picked in the week under it, with its room, the walk to it and what can be done; every class saved waits in a fold. Saved on the
+// My classes: the next one, or the one picked in the week under it, with its room, the walk to it and what can be done; all of its term wait in a fold, and another term's are a tap away. Saved on the
 // device alone (mine.ts), so it has no Share. A room or building comes from the user's own schedule or their pick; until then it is our guess, with no directions.
 import { Button } from "@astryxdesign/core/Button";
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
@@ -21,10 +21,11 @@ import { Header, size } from "../../ui/Header";
 import { actions, ui, type Building, type Spot } from "../../ui/store";
 import { instructors, MAIN, skipsWeeks, when, type CourseRef } from "../courses";
 import { dayName } from "../pulse/pulse";
+import { TermPick } from "../TermPick";
 import { guessOf, odds, whereSource, type Where } from "../where";
 import { AddClasses } from "./AddClasses";
 import { classesIcs, nameOf, REMIND } from "./ics";
-import { choices, join, mine, placeSay, weekWith, whenSay, without, type Row, type Slot } from "./mine";
+import { choices, join, mine, placeSay, shownTerm, weekWith, whenSay, without, type Row, type Slot } from "./mine";
 import type { Mine } from "./paste";
 import { useMine } from "./useMine";
 import { useWalks } from "./useWalks";
@@ -61,17 +62,17 @@ function save(ics: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-/** allFound: search has every room, so where one is can be told. picked: the class tapped in the week (idOf), "" for the next; the caller keeps it, for Back. onDirections: none while a route is on. */
+/** allFound: search has every room, so where one is can be told. picked: the class tapped in the week (idOf) or the term picked, by its id, "" for the next class; the caller keeps it, for Back. onDirections: none while a route is on. */
 export function ClassesPanel({ allFound, picked, onPick, onClose, onCourse, onDirections }: { allFound: boolean; picked: string; onPick: (id: string) => void; onClose: () => void; onCourse: (c: CourseRef) => void; onDirections?: (to: Spot | Building) => void }) {
-  const { list, file, rows, gone, today, min, day } = useMine(), [adding, setAdding] = useState(false), [note, setNote] = useState(""), [removed, setRemoved] = useState<Mine[]>([]), top = useRef<HTMLDivElement>(null);
-  const where = file?.where ?? null, term = file?.terms.find((t) => t.id === rows[0]?.m.term), days = day ? weekWith(day.date, rows, file!.dates) : [], walks = useWalks(days);
+  const { list, file, today, min, ...every } = useMine(), { terms, term, rows, gone, day } = shownTerm(every, file?.terms ?? [], file?.dates ?? null, today, min, picked), n = rows.length + gone.length, [adding, setAdding] = useState(false), [note, setNote] = useState(""), [removed, setRemoved] = useState<Mine[]>([]), top = useRef<HTMLDivElement>(null);
+  const where = file?.where ?? null, days = day ? weekWith(day.date, rows, file!.dates) : [], walks = useWalks(days);
   const next = day && { date: day.date, x: day.list[day.next] }, shown = days.flatMap(({ date, blocks }) => blocks.map(({ x }) => ({ date, x }))).find(({ date, x }) => idOf(date, x) === picked) ?? next;
   const x = shown?.x, id = shown && idOf(shown.date, shown.x), isNext = !!next && id === idOf(next.date, next.x), walk = id ? walks.get(id) : undefined;
   const at = x?.m.at, room = x?.m.room, to = useMemo(() => (at ? locate({ kind: "building", b: at, rooms: room ? [room] : [] }) : null), [at, room, allFound]);
   const undo = useRef<HTMLButtonElement>(null);
   useEffect(() => undo.current?.focus(), [removed]); // the Remove all button that had the focus is gone
   const add = <AddClasses today={today} onAdded={(say) => (setNote(say), setAdding(false), setRemoved([]))} />;
-  const calendar = () => (setNote(`Open my-classes.ics to add them to your calendar, with a reminder ${REMIND} minutes before each class. Google Calendar may use its own reminder time instead.`), save(classesIcs(rows, file!.dates, (p) => ({ name: [placeSay(p), building(p.at)?.name, "University of Calgary"].filter(Boolean).join(", "), ...(p.at && { url: `${location.origin}/?${new URLSearchParams({ place: placeSay(p) })}` }) }), today)));
+  const calendar = () => (setNote(`Open my-classes.ics to add them to your calendar, with a reminder ${REMIND} minutes before each class. Google Calendar may use its own reminder time instead.`), save(classesIcs(every.rows, file!.dates, (p) => ({ name: [placeSay(p), building(p.at)?.name, "University of Calgary"].filter(Boolean).join(", "), ...(p.at && { url: `${location.origin}/?${new URLSearchParams({ place: placeSay(p) })}` }) }), today)));
   const head = <Header title="My classes" sub="Saved on this device only" onClose={onClose} />;
   if (!list.length) return (
     <VStack gap={4} data-peek="open">
@@ -85,6 +86,7 @@ export function ClassesPanel({ allFound, picked, onPick, onClose, onCourse, onDi
     <VStack gap={4}>
       <VStack gap={4} data-peek="open" ref={top}>
         {head}
+        {term && <TermPick terms={terms} value={term.id} onChange={onPick} />}
         {note && <Text>{note}</Text>}
         {x && shown ? <VStack aria-live="polite"><Status tone="neutral" icon={Clock} say={nameOf(x)} when={isNext ? whenSay(x, shown.date, today, min) : `${shown.date === today ? "Today" : dayName(shown.date)}, ${x.start}–${x.end}`}
           sub={<>
@@ -96,17 +98,17 @@ export function ClassesPanel({ allFound, picked, onPick, onClose, onCourse, onDi
           : <Text>{file ? "No more classes this term." : file === null ? "Could not load the schedule. Check your connection." : "Loading…"}</Text>}
         {to?.noRoom && <Text color="secondary">{`Room ${to.noRoom} is not on our plans, so directions go to the building.`}</Text>}
         {x && !x.m.at && !x.m.room && !x.m.by && x.s.location === MAIN && <Pick r={x} where={where} />}
-        {rows.length > 0 && <ActionRow actions={[
+        {every.rows.length > 0 && <ActionRow actions={[
           to && onDirections && { label: "Directions", icon: Navigation, hint: `Directions to ${placeSay(x!.m)}`, onClick: () => onDirections(to.to) },
           to && { label: "Show on map", icon: MapPin, onClick: () => ("floors" in to.to ? actions.selectBuilding(to.to.id) : actions.pickRoom(to.to)) },
-          { label: "Reminders", icon: CalendarPlus, hint: `A calendar file of your classes, with a reminder ${REMIND} minutes before each`, onClick: calendar },
+          { label: "Reminders", icon: CalendarPlus, hint: `A calendar file of all your classes, with a reminder ${REMIND} minutes before each`, onClick: calendar },
           x && { label: "Course", icon: GraduationCap, hint: `${x.m.subject} ${x.m.number}: outlines, sections and seats`, onClick: () => onCourse({ subject: x.m.subject, number: x.m.number, title: x.s.title as string, term: x.m.term }) },
         ]} />}
       </VStack>
       {days.length > 0 && <Week days={days} today={today} min={min} picked={id ?? undefined} rushed={new Set([...walks].flatMap(([k, w]) => (w.late ? k : [])))} place={(x) => inBlock(x, where)}
         onPick={(id) => { onPick(id); top.current?.scrollIntoView({ block: "nearest" }); }} />}
       <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>
-        <Fold value="all" icon={CalendarHeart} title="All classes" hint={gone.length ? `${list.length}, ${gone.length} not in the schedule` : list.length}><VStack gap={3} paddingBlock={2}>
+        <Fold value="all" icon={CalendarHeart} title="All classes" hint={file && `${n}${gone.length ? `, ${gone.length} not in the schedule` : ""}`}><VStack gap={3} paddingBlock={2}>
           {[...rows, ...gone.map((m) => ({ m, s: null }))].map(({ m, s }) => {
             const name = s ? `${nameOf({ m, s })} ${s.section}` : `${m.subject} ${m.number}`, places = m.by ? [...new Map(m.by.map((b) => [placeSay(b), { ...m, at: b.at, room: b.room }])).values()] : [m];
             return (
@@ -123,7 +125,7 @@ export function ClassesPanel({ allFound, picked, onPick, onClose, onCourse, onDi
               </VStack>
             );
           })}
-          {adding ? add : <HStack gap={2}><Button size={size} label="Add classes" onClick={() => setAdding(true)} /><Button size={size} variant="ghost" label="Remove all" onClick={() => (setRemoved(list), mine.set([]))} /></HStack>}
+          {adding ? add : <HStack gap={2}><Button size={size} label="Add classes" onClick={() => setAdding(true)} /><Button size={size} variant="ghost" label={/* it removes those of the other terms too, and of the ones that are over, which have no row */ file && list.length > n ? `Remove all ${list.length}, of every term` : "Remove all"} onClick={() => (setRemoved(list), mine.set([]))} /></HStack>}
         </VStack></Fold>
         {term && <Sources list={[
           { what: "Days and times", kind: "fact", source: "University of Calgary Class Schedule (public class search)", url: "https://csprd.my.ucalgary.ca/psp/csprd/EMPLOYEE/SA/c/COMMUNITY_ACCESS.CLASS_SEARCH.GBL?public=yes", date: readOn(term.fetched), note: "A time can change after we read it. Your rooms and buildings are from what you added." },

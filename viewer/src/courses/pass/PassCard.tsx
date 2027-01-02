@@ -1,5 +1,6 @@
 // On a course's card, one of its folded sections: its PASS study sessions, each showing its room on the map. Outside the
-// schedule's term it says so first, with no links (pass.ts passDay). Its term is its own, not the one picked above it under Schedule.
+// schedule's term it says so first, with no links (pass.ts passDay). It is of the term picked above it under
+// Schedule; while that one has no schedule, of the term now (passOn).
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";

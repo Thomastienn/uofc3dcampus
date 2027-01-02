@@ -1,4 +1,4 @@
-// Above every subject on the Courses card (CoursesPanel.tsx): how many classes are on now, the programs, and the lists of next term's
+// Above every subject on the Courses card (CoursesPanel.tsx): how many classes are on now, the programs, and the lists of a term's
 // courses that do without something, as short buttons. What a list goes by stands over its courses (CourseHits.tsx).
 import { Button } from "@astryxdesign/core/Button";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -15,14 +15,14 @@ import { classesOn, day, loadCourses, openTerms, type CourseIndex, type Term } f
 import { PassOffer } from "../pass/PassHits";
 import { DayChart } from "../pulse/DayChart";
 import { clock, HALVES, OPENS } from "../pulse/pulse";
-import type { Only } from "./find";
+import { listTerms, type Only } from "./find";
 
-/** The lists of what next term's courses do not have (find.ts Only): the words a search asks for one by, and what is said of it. */
+/** The lists of what a term's courses do not have (find.ts Only): the words a search asks for one by, and what is said of it. */
 export const LISTS: Record<Only, { ask: string; icon: LucideIcon; name: string; courses: string; note: (ix: CourseIndex, term: Term) => string }> = {
   free: { ask: "no prerequisites", icon: DoorOpen, name: "No prerequisites", courses: "courses",
     note: (_, term) => `The calendar lists no prerequisites, and seats were open on ${day(term.fetched)}. Some may be kept for a program's students.` },
   noFinal: { ask: "no final exam", icon: FileCheck, name: "No final exam", courses: "Science courses",
-    note: ({ noFinal }) => `No final exam by their outlines: we read those of ${noFinal!.of} courses on ${day(noFinal!.read)}. Only Science courses with a posted outline are covered: others may have no final too.` },
+    note: ({ noFinal }, { id }) => `No final exam by their outlines: we read those of ${noFinal![id]!.of} courses on ${day(noFinal![id]!.read)}. Only Science courses with a posted outline are covered: others may have no final too.` },
 };
 
 /** The buttons are 44 px tall under a finger. */
@@ -61,8 +61,8 @@ export function CourseShortcuts({ onSearch, onPrograms }: { onSearch: (q: string
       <Grid gap={2} style={{ gridTemplateColumns: "repeat(auto-fit, minmax(10.5rem, 1fr))", gridAutoFlow: "dense" }}>{/* one column where "No prerequisites" would be cut off */}
         {!!ix?.terms.length && <OnNow ix={ix} dates={data[1]} />}
         <Button size={size} width="100%" style={touch} label="Programs" icon={<ScrollText size={18} />} onClick={onPrograms} />
-        {/* none in a term whose outlines are not posted yet */}
-        {(Object.keys(LISTS) as Only[]).filter((k) => Object.keys(ix?.[k]?.subjects ?? {}).length).map((k) => {
+        {/* none while no term's outlines are posted */}
+        {(Object.keys(LISTS) as Only[]).filter((k) => ix && listTerms(ix, [k]).length).map((k) => {
           const { icon: Icon, name, ask } = LISTS[k];
           return <Button key={k} size={size} width="100%" style={touch} label={name} icon={<Icon size={18} />} onClick={() => onSearch(`courses ${ask}`)} />;
         })}

@@ -120,7 +120,7 @@ eye-plaza-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam
 eye-path-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=56,-46,12,8,60 a path through a lawn: joints, a crisp edge, grass
 eye-road-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-58,-394.5,12,8,255 asphalt, kerbs and verges; cars stand on the road
 eye-crossing-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-375.1,-73.9,12,8,45 paint, a ramp and a building front
-eye-lawn-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-210.5,-295.4,11,9,220 a lawn up to the wall: grass, no blue or white patches
+eye-lawn-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-196,-295,11,9,220 a lawn up to the wall: grass, no blue or white patches
 eye-glass-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=348,168.9,12,8,45 panes that match their frames; the lawn beside them is grass
 eye-tree-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-114,103.9,12,8,60 a trunk with bark up close, branches in the crowns
 eye-kerb-corner-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-308,-121,9,14,225 no kerbs: road and lawn were flat colours that touched; a raised kerb goes round the junction's corner
@@ -135,7 +135,7 @@ eye-path-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=56,-46,12,8
 eye-road-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-58,-394.5,12,8,255 asphalt, kerbs and verges; cars stand on the road
 eye-crossing-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-375.1,-73.9,12,8,45 paint, a ramp and a building front
 eye-kerb-low-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-52,-389,5,12,240 the median's kerb in winter: snow on its top, the plowed banks meet it
-eye-lawn-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-210.5,-295.4,11,9,220 a lawn up to the wall: grass, no blue or white patches
+eye-lawn-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-196,-295,11,9,220 a lawn up to the wall: grass, no blue or white patches
 eye-glass-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=348,168.9,12,8,45 panes that match their frames; the lawn beside them is grass
 eye-tree-jan ?shot&quality=high&off=labels&time=16:00&date=01-13#cam=-114,103.9,12,8,60 a trunk with bark up close, branches in the crowns
 glass-tfdl ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-38,60,20,5,90 panes that match their frames: sky, trees and buildings mirrored a little differently in each, dark rooms behind
@@ -210,7 +210,7 @@ lawns-bare ?shot&quality=high&off=labels&time=13:00&date=01-15&weather=-5#cam=0,
 lawns-july ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,0,330,28,60 each tree had two shadows, one of them the photo's: one
 streets-far ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,50,1300,35,40 streets and paths were lost under photographed trees: they show
 walls-shade ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,0,260,16,180 walls in the shade were mustard: lit by the sky and by what the sun lights before them
-stone-near ?shot&quality=high&off=labels&time=13:00&date=11-10&weather=5#cam=40,-60,60,6,200 the stone wall had the same dark blots in each copy of its texture: even courses
+stone-near ?shot&quality=high&off=labels&time=13:00&date=11-10&weather=5#cam=15,-65,36,6,165 the stone wall had the same dark blots in each copy of its texture: even courses
 shrubs-far ?shot&quality=high&off=labels&time=15:00&date=07-15&weather=20#cam=0,50,450,22,40 shrubs and far trees were black dots and the crowns neon green (instancing/foliage.ts, a byte ran over); green shrubs, leaves as dull as real ones, no outlined blobs on the lawns
 snow-cracks ?shot&quality=high&off=labels&time=13:00&date=01-15&weather=-10,snow#cam=215.5,208.7,30,12,0 blue cracks ran over the snow; soft lumps only
 night-trees ?shot&quality=high&off=labels&time=22:30&date=07-15&weather=12#cam=215.5,208.7,30,12,0 trees and parked cars were black holes by night and the lamps' grass acid yellow; dim but there
@@ -223,6 +223,9 @@ details-roofs ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam
 details-terrace ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-82,-24,45,30,180 the same: red umbrellas stand on the MacEwan Hall terrace
 details-medium ?shot&quality=medium&off=labels&time=13:00&date=07-15&weather=20#cam=-95,90,35,18,20 fewer than on High: chairs and blankets on the lawn, no cups or balls
 details-winter ?shot&quality=high&off=labels&time=13:00&date=01-15&weather=20#cam=-95,90,35,18,20 no blankets, balls or mounds on a January lawn
+details-bed ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=70,-60,11,9,300 planting beds: shrubs on mulch beside the walk, none of them on the slabs
+details-yard ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=105,-350,45,22,90 EEEL's yard is open, its coolers stand on the ground behind walls
+details-buszone ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=205,200,40,18,300 BUS ZONE and its hatching lie along the real kerb
 stair-EEEL-2-3 ?shot&quality=low&b=EEEL&floor=2&time=13:00&date=07-15&weather=20#cam=56,-337,26,70,0 the second stair of the atrium, up to floor 3, was missing: the floor plan leaves it out, and rooms 224, 222W and 223W stood in the open; three flights with seats on the north, cut so those rooms stay in view
 void-MTH-1 ?explore&place=MTH+105&quality=low&time=13:00&date=07-15&weather=20 the commons of Mathison Hall had a flat ceiling; it is open up to the roof, with the round room over it
 void-MTH-2 ?explore&place=MTH+240&quality=low&time=13:00&date=07-15&weather=20 solid floor where the atrium drops to floor 01: a rail round each opening, floor 01 under it and the round room over it
@@ -249,3 +252,16 @@ open-stair-TI ?shot&quality=low&b=TI&floor=1&time=13:00&date=07-15&weather=20#ca
 open-stair-TI-head ?explore&place=TI%20238&quality=low&time=13:00&date=07-15&weather=20 the same from the seats it leads to: one stands on them, and no slats of the ceiling below lie on the deck
 open-stair-CDC ?shot&quality=low&b=CDC&floor=1&time=13:00&date=07-15&weather=20#cam=-944,375,26,55,200 the lobby stair was lines on the floor: it climbs, turns on a landing and climbs on, between the walls its plan draws
 open-stair-CDC-head ?shot&quality=low&b=CDC&floor=2&time=13:00&date=07-15&weather=20#cam=-944,375,26,55,200 no stair came up through the oval opening of floor 02: its head is at the rim
+boulevard-turn-lanes ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-525,-130,72,89,0 Collegiate Boulevard was two lanes in the lawn with a loose strip of pebbles: four lanes, the pebbles fill the median to its nose, one sheet of asphalt at the crossing
+eeel-west-ramp ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-276,-278,35,55,0 both legs of the ramp were drawn as stairs: smooth concrete between walls, steps only at its foot
+msc-way-down ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-172,-98,30,25,90 the way under the Student Centre looked flat and ended at lawn: it goes down between walls into a dark mouth
+hunter-roof-ducts ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=65,0,60,70,0 the ducts under the steel grid were thin white sticks: as thick as on the aerial, down to the skylights
+bands-library ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-10,15,170,89.9,0 the squares were one plain tone; pale and dark bands in 8 m columns, turned 30 degrees, none on beds, plain walks or roads
+bands-swann ?shot&quality=medium&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-130,-155,195,89.9,0 the same from east to west here, plain on the walk across and the round pads
+lot-11 ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-420,-250,150,50,0 the aisles were cream stripes and the planted strips thin hedges; one dark gravel without lines, kerbed beds of shrubs
+lot-11-low ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-420,-250,150,50,0 the same, no lighter or darker than its lot by much
+lawn-gaps ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-285,-305,60,60,0 lawn stood in the junction and the yard; asphalt from kerb to kerb, no loose piece of kerb in it
+court-MacHall ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-70,-92,25,22,60 the walk between MacEwan Hall and the Taylor Institute had a step along it and spikes in the court behind; even ground
+grove ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=300,20,110,45,0 a few trees stood where the aerial has groves; crowns touch, walks and doors stay free
+grove-medium ?shot&quality=medium&off=labels&time=13:00&date=07-15&weather=20#cam=300,20,110,45,0 fewer of them than on High, spread evenly
+grove-low ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=300,20,110,45,0 fewer still

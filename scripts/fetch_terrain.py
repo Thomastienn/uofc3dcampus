@@ -9,7 +9,7 @@ Only the campus window of the 186 GB cloud-optimised GeoTIFF is read, over HTTP 
   1 m data: small triangles where the ground bends, at most TOL m off it (tighter near the buildings)
 - buildings: y of each building's ground floor (models and floors stand on it): measured in data/floor_levels.json,
   else from the 1 m data; the ground within FLAT of a footprint is levelled to it, so the slope does not cut through
-  its ground-floor plan; the doors listed in data/floor_levels.json get the real ground back
+  its ground-floor plan, and the steps this leaves between two walls are evened out; the doors listed in data/floor_levels.json get the real ground back
 Footprints farther than NEAR from the origin (Spy Hill, downtown, the observatory) are not covered: flat at y = 0.
 """
 
@@ -42,6 +42,8 @@ FLAT, RAMP = 4.0, 8.0  # m around a footprint levelled to its base, then m back 
 # m, ground this far below a measured base keeps its height (lower doors: ENG courtyard, SS east B1, CHD);
 # 0.75 vs 1.0 at 12 m: 1 m DTM float samples +9, buried samples -422 (local/ground/padexp.py metric)
 DROP = 0.75
+WALL, EVEN = 2.9, 12  # m from a footprint the levelled ground stays as it is; rounds its steps farther off are evened out in
+KINK = (0.25, 0.15, 7.0)  # m a lattice point lies off the line between its neighbours that makes a kink, and that the real ground may there; m round it evened out
 SILL = (3.0, 8.0)  # m from a listed door (floor_levels.json) level with its floor, then where the real ground is met
 # built over since the 2020 LiDAR: world box (x0, z0, x1, z1) -> finished grade in m above datumM; the DTM there is
 # the dig. shortcut: hand-drawn boxes from the dtm1m pit outline and 2026 Street View, redo with a newer DTM
@@ -49,6 +51,25 @@ FILLS = {
     "HNSC": ((24, -8, 90, 44), -0.9),  # pit to -5.3; doors at grade -0.6..-1.0
     "MTH": ((326, 64, 406, 166), -2.3),  # pit to -4.9 (SH SE face, MTH; west edge at x 326-352 to -3.5); plaza = SH/MTH floor 01
 }
+# squares laid since the 2020 LiDAR: world outline -> finished grade in m above datumM, laid over the dig and over the levelling round the walls
+SQUARES = {
+    # east of Mathison Hall, up to its loop road: 3.8 m over floor 01 by the fitted photos (models/MTH/refpack/REFS.md E0), as is the loop road in the LiDAR (1.5)
+    # Runs under the colonnade to the glass and a step into Scurfield Hall, so the steps of the lattice lie behind walls
+    "MTH": ([(383.3, 120.4), (372, 101.5), (374.5, 98.4), (381.8, 94), (392.5, 88), (388.3, 81.8), (407.2, 70.8), (410.5, 74), (412, 84), (413, 93), (410, 99), (409, 106), (413, 120),
+             (420, 137), (424, 143), (424, 152), (419, 161), (409, 161), (405.4, 159.4), (396.3, 144.4)], 1.5),
+    # the lawn behind the wall the way down under MacEwan Student Centre goes through: level in the LiDAR from 1 m behind it, which the lattice makes a slope
+    "MSC": ([(-162, -105), (-156, -105), (-156, -89), (-162, -89)], 3.9),
+}
+# level paving where the levelling round two walls meets, which leaves a step or a spike in it: world outline -> the LiDAR's grade in m above datumM,
+# blended over SEAM m into the ground round it
+MEETS = {
+    "TFDL west door": ([(-24, 66), (-17, 64), (-9, 72), (-14.9, 76.3), (-22.3, 80)], -0.1),  # the box of Craigie Hall G, which has no outline, lies over the square
+    "TFDL south wall": ([(13, 118.5), (18, 118.5), (18, 125), (13, 125)], -0.95),
+}
+SEAM = 6.0
+# ways down between two walls, which the lattice makes a gutter with banks: world box (x0, z0, x1, z1) between the walls, and the LiDAR's grade
+# along x in m above datumM, [x, y] at its bends. Over the tunnel mouth, (-162, -97) in the routing graph, it has the grade too
+DOWN = [((-208, -103, -161, -93), [(-208, 2.7), (-200, 2.3), (-164, 0.4)])]
 # the stations' level track (viewer/src/map/ground/rail/survey.ts STATIONS): a point on the platform, m from its ground up to the rail heads,
 # the track's ends. The LiDAR smears the platform over the rails beside it.
 STATIONS = [((487.8, -232.8), -0.01, (522.9, -160.7), (473.2, -261.1)), ((-146.6, -1020.0), -0.5, (-100.5, -980.4), (-209.8, -1074.1))]
@@ -103,6 +124,51 @@ def pads(lat, gx, gz, near, bases, measured):
         out[j0:j1, i0:i1] = np.where(d < dist[j0:j1, i0:i1], real + w * (y - real), out[j0:j1, i0:i1])
         dist[j0:j1, i0:i1] = np.minimum(d, dist[j0:j1, i0:i1])
     return out
+
+
+def evened(out, lat, gx, gz, near, keep):
+    """Take the steps and spikes out of the ground between walls, which pads() leaves where two bases meet and where it stops at low ground. Within
+    KINK[2] m of a bend the real ground (lat) lacks, what pads() added to it is spread among the points round about. The ground within WALL m of a
+    footprint and where `keep` is stays. Returns a copy."""
+    from rasterio import features
+    from rasterio.transform import from_origin
+
+    def bend(a):
+        p = np.pad(a, 1, mode="edge")
+        return np.maximum(abs(a - (p[:-2, 1:-1] + p[2:, 1:-1]) / 2), abs(a - (p[1:-1, :-2] + p[1:-1, 2:]) / 2))
+
+    at = from_origin(gx - LAT / 2, gz - LAT / 2, LAT, -LAT)
+    still = (features.rasterize([r.buffer(WALL) for r in near.values()], out_shape=lat.shape, transform=at) > 0) | keep
+    kinks = (bend(out) > KINK[0]) & (bend(lat) < KINK[1])
+    still |= ndimage.distance_transform_edt(~kinks) * LAT > KINK[2]
+    still |= ndimage.maximum_filter(bend(lat), 7) > KINK[0]  # by a bank or a dig of 2020 the sum of the two would bend as the real ground does
+    add = out - lat
+    for _ in range(EVEN):
+        add = np.where(still, add, ndimage.uniform_filter(add, 3, mode="nearest"))
+    return lat + add
+
+
+def squares(out, gx, gz):
+    """Lay SQUARES: the ground in each stands no lower than its grade. Changes `out`."""
+    X, Z = np.meshgrid(gx + np.arange(out.shape[1]) * LAT, gz + np.arange(out.shape[0]) * LAT)
+    for ring, y in SQUARES.values():
+        at = shapely.contains_xy(Polygon(ring), X, Z)
+        out[at] = np.maximum(out[at], y)
+
+
+def meets(out, gx, gz):
+    """Lay MEETS. Changes `out`."""
+    X, Z = np.meshgrid(gx + np.arange(out.shape[1]) * LAT, gz + np.arange(out.shape[0]) * LAT)
+    for ring, y in MEETS.values():
+        out += np.clip(1 - shapely.distance(Polygon(ring), shapely.points(X, Z)) / SEAM, 0, 1) * (y - out)
+
+
+def ways_down(out, gx, gz):
+    """Lay DOWN: the ground between the walls at the grade of the way. Changes `out`."""
+    X, Z = np.meshgrid(gx + np.arange(out.shape[1]) * LAT, gz + np.arange(out.shape[0]) * LAT)
+    for (x0, z0, x1, z1), grade in DOWN:
+        at = (X >= x0) & (X <= x1) & (Z >= z0) & (Z <= z1)
+        out[at] = np.interp(X[at], *zip(*grade))
 
 
 def sills(out, lat, gx, gz, near, doors):
@@ -213,7 +279,12 @@ def build(h, x0, z0, nx, nz, near, layout):
     sites = {s["name"]: s for s in json.loads((DATA / "worksites_manual.json").read_text())["sites"] if "floor" in s}  # up since the LiDAR, on no plan
     near = near | {k: Polygon(build_layout.to_world(s["roofs"][0])) for k, s in sites.items()}
     ground = pads(lat, gx, gz, near, bases | {k: s["floor"] for k, s in sites.items()}, measured)
+    padded = ground.copy()
     sills(ground, lat, gx, gz, near, doors)
+    ground = evened(ground, lat, gx, gz, near, ground != padded)
+    squares(ground, gx, gz)
+    meets(ground, gx, gz)
+    ways_down(ground, gx, gz)
     rails = tracks()
     trench(ground, gx, gz, rails)
     n, v, t = tin(ground, tolerance(lat.shape, gx, gz, near, rails))

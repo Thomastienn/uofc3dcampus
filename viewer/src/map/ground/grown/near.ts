@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { Copy } from "../instancing/tierBatch.ts";
 import { cullOnChange } from "../../../unchanged.ts";
-import { BAND, grownU } from "./band.ts";
+import { BAND, grownU, SMALL } from "./band.ts";
 import { cutAt, shareAt } from "./glsl.ts";
 import type { Grown } from "./grow.ts";
 
@@ -60,7 +60,7 @@ export function nearTrees(kinds: Grown[], copies: Copy[], mats: { wood: THREE.Ma
     if (eye.distanceToSquared(last) < STEP * STEP) return;
     last.copy(eye);
     for (let i = 0; i < n; i++) {
-      const { x, y, z, kind, size } = copies[i], d = Math.hypot(x - eye.x, y + 2 - eye.y, z - eye.z), step = STEPS.findIndex((e) => d <= e), was = at[i];
+      const { x, y, z, kind, size } = copies[i], d = Math.hypot(x - eye.x, y + 2 - eye.y, z - eye.z), counts = d / Math.min(1, size / SMALL), step = STEPS.findIndex((e) => counts <= e), was = at[i];
       const { wood: a, leaves: b } = ids[kind], fine = step < 0 ? -1 : WOOD.findIndex((e) => d <= e * size);
       if (fine >= 0 && fine !== thin[i]) w.setGeometryIdAt(i, a[(thin[i] = fine)]);
       if (step === was) continue;

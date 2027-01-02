@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { MAP_KINDS } from "../../map/ground/osmGround.ts";
 import { TONES } from "../../map/ground/paint/paint.ts";
 import { PAVING, SURFACES } from "../../map/ground/outdoor.ts";
-import { autumn, frozen, groundKind, isFruit, isLeaf, isLoose, isPaint, isSlab, isTar, overTrim } from "./kinds.ts";
+import { autumn, frozen, groundKind, isFruit, isLeaf, isLoose, isPaint, isSlab, isTar, isTurf, overTrim } from "./kinds.ts";
 
 const bytes = (hex: number) => [(hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255] as const;
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -15,7 +15,7 @@ test("map fills: water, soft ground, plaza, paved", () => {
   for (const [k, { color }] of Object.entries(MAP_KINDS)) assert.equal(groundKind(linHex(color)), want[k] ?? "paved", k);
   for (const [k, color] of Object.entries(TONES)) assert.equal(groundKind(linHex(color)), "paved", `${k} paint`); // its blue is no water
   for (const color of Object.values(PAVING)) assert.equal(groundKind(linHex(color)), "plaza", color.toString(16));
-  const soft = new Set([SURFACES.path!.grass, SURFACES.island!.grass]);
+  const soft = new Set([SURFACES.path!.grass, SURFACES.island!.grass, SURFACES.pitch!.artificial_turf]);
   for (const [k, fills] of Object.entries(SURFACES))
     for (const color of Object.values(fills)) assert.equal(groundKind(linHex(color)), k === "plaza" ? "plaza" : soft.has(color) ? "soft" : "paved", `${k} ${color.toString(16)}`);
   // lighting/land.ts LAND: a material colour, so linear in the shader
@@ -28,11 +28,16 @@ test("only paint is told as paint: the aerial goes over every other fill up clos
     assert.ok(!isPaint(linHex(color)), color.toString(16));
 });
 
+test("artificial turf is told from everything that grows", () => {
+  assert.ok(isTurf(linHex(SURFACES.pitch!.artificial_turf)));
+  for (const c of [MAP_KINDS.pitch.color, MAP_KINDS.grass.color, MAP_KINDS.wood.color, SURFACES.path!.grass, SURFACES.island!.grass]) assert.ok(!isTurf(linHex(c)), c.toString(16));
+});
+
 test("a paved fill is slabs, asphalt or loose stone up close, never two of them, and paint is none", () => {
   const is = (hex: number) => [isSlab, isTar, isLoose].map((f) => f(linHex(hex))).map(Number).join("");
   for (const c of [MAP_KINDS.path.color, MAP_KINDS.plaza.color, SURFACES.path!.paving_stones, SURFACES.plaza!.paving_stones, SURFACES.road!.concrete, ...Object.values(PAVING)]) assert.equal(is(c), "100", c.toString(16));
   for (const c of [MAP_KINDS.road.color, MAP_KINDS.parking.color, SURFACES.path!.asphalt]) assert.equal(is(c), "010", c.toString(16));
-  for (const c of [SURFACES.path!.gravel, SURFACES.path!.dirt, SURFACES.road!.gravel, SURFACES.road!.dirt]) assert.equal(is(c), "001", c.toString(16));
+  for (const c of [SURFACES.path!.gravel, SURFACES.path!.dirt, SURFACES.road!.gravel, SURFACES.road!.packed, SURFACES.road!.dirt]) assert.equal(is(c), "001", c.toString(16));
   for (const c of [...Object.values(TONES), MAP_KINDS.track.color, MAP_KINDS.grass.color, MAP_KINDS.water.color]) assert.equal(is(c), "000", c.toString(16));
 });
 

@@ -37,9 +37,6 @@ export const WEST_FURNITURE: Item[] = [
   { kind: "grit_box", at: [51.077590, -114.139496], dir: 90 },
   // The gravel strip south of Hawkings Field
   { kind: "picnic_grey", at: [51.076830, -114.140215], dir: 30 },
-  // Field 2: short stands at the north-east corner (drawn as benches)
-  { kind: "bench_grey_long", at: [51.077889, -114.137794], dir: 160 },
-  { kind: "bench_grey_long", at: [51.077896, -114.137733], dir: 170 },
   // Olympic Oval service yard: two bins in the walled pens, three at the wall of the hut
   { kind: "dumpster_grey", at: [51.076815, -114.136802], dir: 150 },
   { kind: "dumpster_grey", at: [51.076793, -114.136779], dir: 150 },
@@ -71,6 +68,8 @@ export const WEST_FURNITURE: Item[] = [
   { kind: "dumpster_grey", at: [51.074813, -114.137777], dir: 0 },
   // Outdoor Centre yard: the yellow and red boats of the south end
   { kind: "boat_rack", at: [51.076841, -114.133951], dir: 75 },
+  // At the south-west corner of Kananaskis Hall: the long pack of timber beside the wall
+  { kind: "lumber_stack", at: [51.075069, -114.134699], dir: 165 },
   // Drains in the circle at the end of University Court
   { kind: "catch_basin", at: [51.076413, -114.133756], dir: 45 },
   { kind: "catch_basin", at: [51.076395, -114.133609], dir: 60 },
@@ -126,6 +125,14 @@ export const WEST: Spot[] = [
   { kind: "pallet_stack", at: [-478.2, 133.6], dir: 60 },
   { kind: "pallet_stack", at: [-477.4, 135.3], dir: 60 },
   { kind: "pallet_stack", at: [-475.9, 137.3], dir: 60 },
+  // The lawn east of the Olympic Oval: the ring of logs by the walk
+  { kind: "log_ring", at: [-318.4, 108.8], dir: 180 },
+  // Beside Glacier Hall: the pen with a blue cover in it; the kerb blocks round the hatched corner of the lot before Yamnuska Hall
+  { kind: "cover_blue", at: [-441.5, 284], dir: 187 },
+  { kind: "curb_yellow", at: [-443.8, 323.5], dir: 172 },
+  { kind: "curb_yellow", at: [-440.6, 323.15], dir: 180 },
+  { kind: "curb_yellow", at: [-445.5, 325.4], dir: 90 },
+  { kind: "curb_yellow", at: [-445.5, 328.8], dir: 90 },
   // Yamnuska Hall loading: the blue cart, the boards in the dock
   { kind: "cart_blue", at: [-555.4, 320.5], dir: 90 },
   { kind: "pallet_stack", at: [-540.9, 354.4], dir: 0 },

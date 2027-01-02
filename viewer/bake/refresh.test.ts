@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { refresh, type Line } from "../../scripts/refresh.ts";
 import { lost } from "../../scripts/refresh_check.ts";
-import type { Derived, Source } from "./due.ts";
+import { SOURCES, type Derived, type Source } from "./due.ts";
 
 // a git hook runs the tests with these set: they would point git at the real repo
 for (const k of Object.keys(process.env)) if (k.startsWith("GIT_")) delete process.env[k];
@@ -181,4 +181,13 @@ test("what a file may lose: rows of a past term that are gone altogether, lists 
   const map = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`k${i}`, { of: ["a"] }]));
   assert.equal(check(map(19), map(21)), undefined);
   assert.match(check(map(30), map(12))!, /^the file fell from 30 to 12/);
+});
+
+test("the next term's PASS schedule may come beside the one held, and that one may go", () => {
+  const of = (term: string, n: number) => ({ term, credits: [{ url: "u" }], sessions: Array.from({ length: n }, () => ({ only: "LEC 01", printed: ["a", "b", "c", "d"] })) });
+  const file = (...schedules: object[]) => ({ formatVersion: 2, schedules }), fall = of("Fall 2026", 83), winter = of("Winter 2027", 40);
+  const check = (a: unknown, b: unknown) => lost(a, b, "2026-12-19", SOURCES.find((s) => s.id === "pass"));
+  assert.equal(check(file(fall), file(fall, winter)), undefined);
+  assert.equal(check(file(fall, winter), file(winter)), undefined);
+  assert.match(check(file(fall, winter), file())!, /^schedules is empty/);
 });

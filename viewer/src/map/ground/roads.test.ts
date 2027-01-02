@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Point } from "../../../../schema/floorplan";
-import { approaches, crosswalk, onRoad, roadSign, stopBar, type Lane } from "./roads.ts";
+import { approaches, crosswalk, onRoad, roadSign, seenWalk, stopBar, type Lane } from "./roads.ts";
 
 // an east-west road 10 m wide crossed by a north-south road 8 m wide at the origin
 const ew: Lane[] = [[[-50, 0], [0, 0], 5, false], [[0, 0], [50, 0], 5, false]];
@@ -22,6 +22,12 @@ test("ladder bars run along the road and a skewed walk still stops at the kerbs"
   for (const bar of q.slice(2)) assert.ok(Math.abs(bar[0][1] - bar[1][1]) < 1e-9); // a bar's long edge keeps z: parallel to traffic
   assert.ok(Math.max(...zs(q).map(Math.abs)) <= 4.7 + 1e-9);
   assert.deepEqual(crosswalk([-20, 30], "lines", null, ew), []); // not on a road
+});
+
+test("a crosswalk read off an aerial runs from end to end, its bars along the road", () => {
+  const q = seenWalk(["zebra", 3, [-20, -6], [-20, 6]], ew);
+  assert.ok(q.length === 11 && Math.max(...zs(q)) <= 6 && Math.max(...zs(q)) > 5.5);
+  assert.ok(q.every((bar) => Math.abs(bar[0][1] - bar[1][1]) < 1e-9 && Math.abs(Math.abs(bar[0][0] - bar[1][0]) - 3) < 1e-9));
 });
 
 test("stop bar covers the approach lanes only", () => {

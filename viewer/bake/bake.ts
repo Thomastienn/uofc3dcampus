@@ -27,6 +27,8 @@ import { studyFurniture } from "../src/interior/roomUse/study.ts";
 import { roomLooks, type Look, type RoomLook } from "../src/interior/roomUse/looks.ts";
 import { roomUseProps } from "../src/interior/roomUse/roomUse.ts";
 import { terrain } from "../src/map/ground/terrain.ts";
+import { latLonToWorld } from "../src/campus/model.ts";
+import { inside as within } from "../src/geometry.ts";
 import { drawn } from "../src/route/graphs.ts";
 import { lifts } from "../src/map/places/lifts.ts";
 import { BUILDINGS, matchBookable, type Manual } from "../src/booking/match.ts";
@@ -52,6 +54,8 @@ if (!only.length) try {
   if (process.argv.includes("--strict")) throw e;
   console.warn("WARNING: baking with a nav graph built from older inputs (see above)");
 }
+const today: [number, number][][] = (read("osm_all.json").elements as { line?: number[][]; tags?: Record<string, string> }[]).flatMap((e) =>
+  (e.line && e.tags?.building ? [e.line.map(([lat, lon]) => latLonToWorld(lat, lon))] : []));
 const campus: Campus = {
   placedIds: new Set(placed.flatMap((b) => b.ids)),
   placedBoxes: placed.map((b) => {
@@ -59,6 +63,8 @@ const campus: Campus = {
     return [x - w / 2, z - h / 2, x + w / 2, z + h / 2];
   }),
   blockKeys: new Set(),
+  // a building of today's OpenStreetMap; far from the main campus, which the file need not cover, the plan is believed
+  stands: (x, z) => Math.hypot(x, z) > 900 || today.some((r) => within([x, z], r)),
 };
 
 /** A .bin writer (src/bin.ts) for one file; `parts` adds a batch's meshes, `pack` returns the file gzipped. */

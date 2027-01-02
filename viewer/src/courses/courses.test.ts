@@ -56,7 +56,7 @@ test("a class that skips weeks says so, not one that only stops for the reading 
 });
 
 test("terms not over are shown, else the last", () => {
-  const terms = [{ id: "2267", name: "Fall 2026", to: "2026-12-18", fetched: "" }, { id: "2271", name: "Winter 2027", to: "2027-05-21", fetched: "" }];
+  const terms = [{ id: "2267", name: "Fall 2026", from: "2026-09-01", to: "2026-12-18", fetched: "" }, { id: "2271", name: "Winter 2027", from: "2027-01-11", to: "2027-05-21", fetched: "" }];
   assert.deepEqual(openTerms(terms, "2026-12-10").map((t) => t.id), ["2267", "2271"]);
   assert.deepEqual(openTerms(terms, "2027-01-05").map((t) => t.id), ["2271"]);
   assert.deepEqual(openTerms(terms, "2027-09-01").map((t) => t.id), ["2271"]);

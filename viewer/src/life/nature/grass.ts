@@ -13,6 +13,7 @@ import { lookDate, onClock, onSurface, patch } from "../hooks";
 import { SAT_GLSL, satUniforms } from "../../map/ground/satellite";
 import { STANDING } from "./blades/sward";
 import { ASPHALT_GLSL } from "./ground/asphalt";
+import { BANDS_GLSL } from "./ground/bands";
 import { CLAIMS_GLSL } from "./ground/claims";
 import { closeUniforms, freeClose, loadClose, RELIEF_GLSL } from "./ground/close";
 import { PAVING_GLSL } from "./ground/paving";
@@ -85,19 +86,21 @@ export function grass(st: Stage) {
   onSurface((m) => patch(m, "grass", (s) => {
     world(s);
     Object.assign(s.uniforms, { lifeGrass: grassU, lifeGreen: greenU, lifeFlowers: flowersU, lifeGrit: gritU, ...satUniforms, ...closeUniforms, ...wetU, cfSkyCube: mirrorU.cfSkyCube, cfPaneSky: mirrorU.cfPaneSky });
-    fragDecl(s, "#define LIFE_SAT_HANDOFF", "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeFlowers, lifeGrit;", GROUND_GLSL, CLOSE_GLSL, SAT_GLSL, NEAR_GLSL); // each goes over the ones before it
+    fragDecl(s, "#define LIFE_SAT_HANDOFF", "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeFlowers, lifeGrit;", GROUND_GLSL, CLOSE_GLSL, SAT_GLSL, NEAR_GLSL, BANDS_GLSL); // each goes over the ones before it
     afterNormal(s, `#ifdef GROUND
     vec3 cfSatRaw = vec3(0.0);
     float cfSatK = 0.0, near = lifeNear(vLifeW), lifePx = sqrt(length(dFdx(vLifeW.xz)) * length(dFdy(vLifeW.xz)));
+    vec2 lifeDx = dFdx(vLifeW.xz), lifeDy = dFdy(vLifeW.xz);
     #ifdef LIT
     vec3 lifeMirrored = vec3(0.0);
-    vec2 lifeSlope = vec2(0.0), lifeDx = dFdx(vLifeW.xz), lifeDy = dFdy(vLifeW.xz);
+    vec2 lifeSlope = vec2(0.0);
     float lifeFar = distance(cameraPosition, vLifeW);
     #endif
     #ifdef LIFE_SNOW
     if (lifeSnowK < 0.999 || cfSatOn > 0.5) {
     #endif
-    if (lifeGrass > 0.0 && lifeIsSoft(lifeBase) > 0.5) {
+    if (lifeGrass > 0.0 && lifeIsTurf(lifeBase) > 0.5) diffuseColor.rgb = cfSatLit(mix(diffuseColor.rgb, vec3(0.16, 0.215, 0.105), lifeGrass)); // one even green all year
+    else if (lifeGrass > 0.0 && lifeIsSoft(lifeBase) > 0.5) {
       vec2 p = vLifeW.xz;
       vec2 satUv = (p - cfSatBounds.xy) / cfSatBounds.zw;
       float satK = cfSatOn > 0.5 ? cfSatCover(p, satUv) : 0.0;
@@ -193,6 +196,7 @@ export function grass(st: Stage) {
       #ifdef LIT
       float paint = lifeIsPaint(lifeBase), tar = slab > 0.5 ? 0.0 : lifeIsTar(lifeBase);
       if (slab > 0.5) paving = mix(paving, vec3(dot(paving, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.86, 0.86, 0.83), 0.6 * close); // poured concrete is grey
+      if (lifeIsCourt(lifeBase) > 0.5) paving = diffuseColor.rgb * vec3(0.45, 0.5, 0.62);
       if (tar > asphalt) (asphalt = 1.0, paving = diffuseColor.rgb * vec3(0.31, 0.3, 0.29)); // the paths' asphalt, a paler fill than the roads'
       #endif
       diffuseColor.rgb = mix(diffuseColor.rgb, paving, lifeGrass);
@@ -225,6 +229,7 @@ export function grass(st: Stage) {
           diffuseColor.rgb = mix(diffuseColor.rgb, satC, satK * lifeGrass);
         }
       }
+      if (lifeIsSlab(lifeBase) > 0.5) diffuseColor.rgb *= mix(1.0, lifeBands(vLifeW.xz, lifeDx, lifeDy), lifeGrass);
       #ifdef LIT
       if (slab > 0.5) {
         diffuseColor.rgb *= laidTone;

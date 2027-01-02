@@ -1,5 +1,6 @@
 // Asks the repo's own tests about files scripts/refresh.ts read again: bakes what the files feed, as CI does, then runs the tests
 // that read them or what came of them. A script reads a file when its text names it: "places.json", `enrolment/${term}.json`, "osm".
+// Run by itself it prints the viewer tests that read git-ignored data, by path from viewer/: .githooks/verify-staged asks.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -82,4 +83,9 @@ export function failing(root: string, files: string[], failed: string[] = []): s
   }
   console.log(`tests: ${tests.length} files read ${[...changed].join(", ")}; baked in ${Math.round((between - start) / 1e3)} s, tested in ${Math.round((Date.now() - between) / 1e3)} s${bad.length ? `; failed: ${bad.join("; ")}` : ""}`);
   return [...new Set(bad)];
+}
+
+if (import.meta.main) {
+  const root = join(import.meta.dirname, ".."), ignored = spawnSync("git", ["ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--", "data"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 30 }).stdout.split("\0").filter(Boolean);
+  console.log(testsOf(root, [...new Set(ignored.map((f) => nameOf(f.slice("data/".length))))]).filter((f) => f.startsWith("viewer/")).map((f) => f.slice("viewer/".length)).join("\n"));
 }

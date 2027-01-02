@@ -14,7 +14,7 @@ import { Fold } from "../ui/card/Fold";
 import { Guess } from "../ui/card/Guess";
 import { ui } from "../ui/store";
 import { day, loadCourses, mins, type CourseIndex, type CourseRef } from "./courses";
-import { loadEnrolment, type Enrolled } from "./pulse/pulse";
+import { loadEnrolment, termsNear, type Enrolled } from "./pulse/pulse";
 import { classesIn, KIND, LIKELY, loadWhere, odds, UNTRIED, whereSource, type Here, type Where } from "./where";
 
 /** Rows before the fold: a lab building has dozens a day. */
@@ -30,7 +30,7 @@ export function useClasses(id: string, at: Date): Classes | null {
     void Promise.all([loadWhere(), loadCourses(), loadAcademic()]).then(async ([where, ix, dates]) => {
       // the class list is large, so only a building with a guess fetches it
       if (!where || !ix || !Object.values(where.courses).some((c) => Object.values(c).some((g) => g.at.some((p) => p.in.includes(id))))) return;
-      const files = await Promise.all(ix.terms.filter((t) => t.enrolment && t.to >= today).map((t) => loadEnrolment(t.id)));
+      const files = await Promise.all(termsNear(ix.terms, today).map((t) => loadEnrolment(t.id)));
       if (live) setData({ where, ix, dates, sections: files.flatMap((f) => f?.sections ?? []) });
     });
     return () => void (live = false);

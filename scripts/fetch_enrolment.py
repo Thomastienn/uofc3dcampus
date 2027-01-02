@@ -224,12 +224,20 @@ def seats(x, read):
     return {**{k: x[k] for k in ("classNbr", "status", "seatsLeft", "waitListed", "waitCapacity", "reserved")}, **group, "read": read}
 
 
+def public(d):
+    """A finished subject without the fields that stay out of git: a row a section for the panel and one for the course card."""
+    return {"subject": d["subject"], "fetchedAt": d["fetchedAt"], "enrolment": [slim(x) for x in d["sections"]], "seats": [seats(x, d["fetchedAt"]) for x in d["sections"]]}
+
+
 def merge(term, want, listed):
-    """The panel's file and the course cards', from every finished subject; `gone`: sections data/sections lists that the class search no longer shows."""
-    done = [json.loads(p.read_text()) for p in sorted((RAW / term).glob("*.json"))]
-    if not done:  # every subject failed: main() says which
-        return
-    read, subjects = {x["classNbr"] for d in done for x in d["sections"]}, {d["subject"] for d in done}
+    done = [public(json.loads(p.read_text())) for p in sorted((RAW / term).glob("*.json"))]
+    if done:  # else every subject failed: main() says which
+        write(term, done, want, listed)
+
+
+def write(term, done, want, listed):
+    """The panel's file and the course cards', from every subject of public(); `gone`: sections data/sections lists that the class search no longer shows."""
+    read, subjects = {x["classNbr"] for d in done for x in d["enrolment"]}, {d["subject"] for d in done}
     gone = [" ".join(s[k] for k in ("subject", "number", "component", "section")) for s in listed
             if s["location"] == MAIN and s["subject"] in subjects and s["classNbr"] not in read]
     name = json.loads((F.OUT / f"{term}.json").read_text())["termName"]
@@ -238,10 +246,10 @@ def merge(term, want, listed):
         "formatVersion": 1, "term": term, "from": min(d["fetchedAt"] for d in done), "to": max(d["fetchedAt"] for d in done),
         "credits": [{"what": f"Students enrolled in each main campus section, {name}",
                      "source": "University of Calgary Class Schedule (public class search)", "url": F.PUBLIC}],
-        "subjects": len(done), "subjectsOf": len(want), "gone": gone, "sections": [slim(x) for d in done for x in d["sections"]]},
+        "subjects": len(done), "subjectsOf": len(want), "gone": gone, "sections": [x for d in done for x in d["enrolment"]]},
         ensure_ascii=False) + "\n")
     SEATS.mkdir(exist_ok=True)
-    (SEATS / f"{term}.json").write_text(json.dumps({"formatVersion": 1, "term": term, "sections": [seats(x, d["fetchedAt"]) for d in done for x in d["sections"]]}, ensure_ascii=False) + "\n")
+    (SEATS / f"{term}.json").write_text(json.dumps({"formatVersion": 1, "term": term, "sections": [x for d in done for x in d["seats"]]}, ensure_ascii=False) + "\n")
 
 
 def main():

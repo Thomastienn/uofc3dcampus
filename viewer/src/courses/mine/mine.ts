@@ -79,6 +79,14 @@ export function dayOf(rows: Row[], a: AcademicDates | null, today: string, min: 
   return null;
 }
 
+/** The term My classes shows, with its classes alone. terms: those to pick from, each not over and with a class saved. picked: a term's id, or what starts with it (Week.tsx idOf);
+ *  without one of those terms, the next class's. day: dayOf for its classes, so a term ahead opens on its first. */
+export function shownTerm({ rows, gone }: ReturnType<typeof rowsOf>, all: Term[], a: AcademicDates | null, today: string, min: number, picked: string) {
+  const terms = all.filter(({ id }) => rows.some(({ m }) => m.term === id) || gone.some((m) => m.term === id)), of = (id?: string) => terms.find((t) => t.id === id);
+  const next = dayOf(rows, a, today, min), term = of(picked.split(" ")[0]) ?? of(next?.list[next.next].m.term) ?? terms[0], own = rows.filter(({ m }) => m.term === term?.id);
+  return { terms, term, rows: own, gone: gone.filter((m) => m.term === term?.id), day: dayOf(own, a, today, min) };
+}
+
 /** A class in its day's column: which of the `of` places side by side it takes, more than one only where classes overlap. */
 export interface Block { x: Slot; lane: number; of: number }
 function beside(list: Slot[]): Block[] {

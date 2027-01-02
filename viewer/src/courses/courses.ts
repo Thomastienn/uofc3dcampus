@@ -17,15 +17,16 @@ export interface Course {
 export interface Meeting { days?: string; start?: string; end?: string; time?: string; from?: string; to?: string }
 /** status: "Open" (seats left), "Wait List" (full, with a queue for a seat) or "Closed" (full or not taking students), on the day fetched. */
 export interface Section { subject: string; number: string; section: string; component: string; session: string; meetings: Meeting[]; location: string; status?: string; instructors?: string[]; seats?: Seats; [field: string]: unknown }
-/** to: the day of its last meeting; fetched: the day its sections were read from the class search; enrolment: data/enrolment/<id>.json is there (pulse.ts);
- *  cleared: the day its wait lists are (seats.ts). */
-export interface Term { id: string; name: string; to: string; fetched: string; enrolment?: boolean; cleared?: string }
+/** from: termStart; to: the day of its last meeting; fetched: the day its sections were read from the class search; enrolment: data/enrolment/<id>.json is there (pulse.ts);
+ *  busy: the last day its guess of how busy campus is, data/busy/<id>.json, is for (pulse/busy.ts); cleared: the day its wait lists are (seats.ts). */
+export interface Term { id: string; name: string; from: string; to: string; fetched: string; enrolment?: boolean; busy?: string; cleared?: string }
 /** data/course_index.json: every course's [number, title, classes] by subject code. classes: how many the terms read have of it, missing for none (bake/courses.ts). load: addLoad's counts by date ("2027-01-11").
  *  fetched: the day the catalog was read. names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it.
- *  free: the undergraduate courses of the next term that list no prerequisite and had a seat left when its sections were read.
- *  noFinal: its courses whose posted outlines, read on the day `read`, all have no final exam, out of the `of` courses whose outlines could be read.
+ *  free, by the id of each term not over at the build: its undergraduate courses that list no prerequisite and had a seat left when its sections were read.
+ *  noFinal, by term too: its courses whose posted outlines, read on the day `read`, all have no final exam, out of the `of` courses whose outlines could be read.
+ *  An index cached before these were by term has one term's list in their place, which no term's id finds. next: the id of the term they open on, the next to start.
  *  since: the oldest term read, the name of the first in data/offered.json. faculties: subjectsByFaculty; missing in an index cached before it came. */
-export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string, classes?: number][]>; load: Record<string, number[]>; names: Record<string, string>; faculties?: Record<string, string[]>; free?: { term: string; subjects: CourseIndex["subjects"] }; noFinal?: { term: string; subjects: CourseIndex["subjects"]; of: number; read: string }; since?: string }
+export interface CourseIndex { credits: Credit[]; fetched: string; terms: Term[]; subjects: Record<string, [number: string, title: string, classes?: number][]>; load: Record<string, number[]>; names: Record<string, string>; faculties?: Record<string, string[]>; next?: string; free?: Record<string, { subjects: CourseIndex["subjects"] } | undefined>; noFinal?: Record<string, { subjects: CourseIndex["subjects"]; of: number; read: string } | undefined>; since?: string }
 /** A course whose prerequisites or corequisites name another one (requisites.ts namedBy). co: as a corequisite only. terms: the ids of the terms it has sections in. */
 export interface Lead extends CourseRef { co?: boolean; terms: string[] }
 /** data/subjects/<SUBJECT>.json, all by course number: the courses, their sections by term id, the courses that name them,

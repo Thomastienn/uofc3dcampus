@@ -11,10 +11,7 @@ import { gridReader } from "../../works/built.ts";
 import { lineWidth, MAP_KINDS, project, type OsmGround } from "../osmGround.ts";
 import { segDist, type Seg } from "../placing.ts";
 import { DETAILS, type DetailKind } from "./kinds.ts";
-import { CENTRE } from "./seen/centre.ts";
-import { NORTH } from "./seen/north.ts";
-import { SOUTH } from "./seen/south.ts";
-import { WEST } from "./seen/west.ts";
+import { SEEN, SEEN_FURNITURE } from "./seen.ts";
 import { baked, isOut, kindsAt, seenFirst } from "./shown.ts";
 
 const ROOT = new URL("../../../../../", import.meta.url).pathname;
@@ -23,7 +20,7 @@ const bin = gunzipSync(readFileSync(ROOT + "data/bin/scenery.bin"));
 const { details, detailY, props, works }: { details: Record<string, number[]>; detailY: Record<string, number[]>; props: Record<string, number[]>; works: { built: number[] } } =
   JSON.parse(bin.subarray(4, 4 + bin.readUInt32LE(0)).toString());
 const at = (k: string, of = details) => Array.from({ length: (of[k] ?? []).length / 3 }, (_, i) => of[k].slice(3 * i, 3 * i + 2) as Point);
-const seen = new Set([...NORTH, ...CENTRE, ...SOUTH, ...WEST].map((s) => `${s.kind},${s.at.map((v) => Math.round(v * 100) / 100)}`));
+const seen = new Set(SEEN.map((s) => `${s.kind},${s.at.map((v) => Math.round(v * 100) / 100)}`));
 /** The guessed ones only: what a photo shows stands where it stands. */
 const guessed = (kinds: string[]) => kinds.flatMap((k) => at(k).filter((p) => !seen.has(`${k},${p}`)).map((p) => ({ k, p })));
 const WALL = ["ladder", "hose_reel", "wall_light", "hose_connection", "hose_bib", "wall_vent", "downspout", "meter_box", "gas_meter"];
@@ -65,6 +62,10 @@ test("no guessed detail is on a road, in a building, a doorway or a closed area"
 
 test("fire equipment stands only where a photo shows it", () => {
   assert.deepEqual(guessed(["hose_connection"]), []);
+});
+
+test("furniture seen has its model in models/_props: a kind of the details there would load nothing", () => {
+  assert.deepEqual([...new Set(SEEN_FURNITURE.map((f) => f.kind))].filter((k) => !existsSync(`${ROOT}models/_props/${k}.glb`)), []);
 });
 
 test("bikes stand at the racks, and what is on a roof is over the ground", () => {

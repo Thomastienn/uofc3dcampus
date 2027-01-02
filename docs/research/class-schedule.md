@@ -77,8 +77,13 @@ each section's instructors.
 - It also writes `data/seats/<term>.json` for the course cards: status, seats left, wait list and reserved seats, kept
   apart because the browser fetches all of `data/enrolment/`. A combined section has its own count of people waiting, but
   its seats and wait list size are the group's, so they are null there.
-- Read it again after add/drop: Winter enrolment read in December still changes.
-  `node viewer/bake/courses.ts` warns when it is due.
+- Since 2027-01-01 nobody has to run it: `scripts/fetch_seats.py` reads each subject again every 6 or 20 hours on GitHub, to the branch
+  `data/seats`, and `scripts/build_enrolment.py` makes both files from there (docs/auto-refresh.md).
+  Each run is a commit, so the history of that branch is the only record of how seats fill up over a term, for later models: the class
+  search shows only the numbers of now. Do not delete, squash or force-push it. A term that is over leaves the branch's files, not its history.
+- Final enrolment of the nine past terms the search still offered (Fall 2024 to Fall 2026), read 2027-01-02 UTC: all 20,483 main campus
+  sections listed, in `local/peoplesoft/enrolment/<term>/`, every field but instructors. Not in git: a copy is in the private KV namespace
+  as `local/past_enrolment.tar.zst` (docs/auto-refresh.md). Nothing reads it yet.
 - Daily copies for the waitlist odds (issue #22): from January 10 (the last day to join a waitlist) to 22, 2027, `.github/workflows/waitlist.yml` saves each day's
   Winter 2027 seats and wait lists on the branch `data/waitlist`, one file a day: `seats/2271/<date>.json`. Do not delete that branch.
   `missing` in a file lists the sections that could not be read that day; the run then shows as failed, and the next one that day

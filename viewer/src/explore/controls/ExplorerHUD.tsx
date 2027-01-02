@@ -19,19 +19,22 @@ import { secondFinger } from "./secondFinger";
 import { Teleport } from "./Teleport";
 import { Nearest, Where } from "./Where";
 
+/** How far the knob goes from the middle, as a part of the dish's width: to just inside its edge. */
+const REACH = 0.27;
+
 function Joystick({ game }: { game: Explorer }) {
   const id = useRef<number | null>(null), { stick } = game;
   useEffect(() => () => stick(0, 0), []); // hidden while held: nobody is left to let go
-  function move(e: React.PointerEvent<SVGSVGElement>) {
+  function move(e: React.PointerEvent<HTMLDivElement>) {
     if (e.pointerId !== id.current) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - r.left - r.width / 2) / (r.width * 0.33);
-    const z = (e.clientY - r.top - r.height / 2) / (r.height * 0.33);
+    const r = e.currentTarget.getBoundingClientRect(), reach = r.width * REACH;
+    const x = (e.clientX - r.left - r.width / 2) / reach;
+    const z = (e.clientY - r.top - r.height / 2) / reach;
     const n = Math.max(1, Math.hypot(x, z));
     game.stick(x / n, z / n);
-    e.currentTarget.lastElementChild?.setAttribute("transform", `translate(${33*x/n} ${33*z/n})`);
+    (e.currentTarget.firstElementChild as HTMLElement).style.translate = `${reach * x / n}px ${reach * z / n}px`;
   }
-  return <svg role="img" aria-label="Move joystick, push to the edge to run" className="explore-stick" viewBox="-50 -50 100 100"
+  return <div role="img" aria-label="Move joystick, push to the edge to run" className="explore-stick"
     onPointerDown={(e) => {
       if (id.current !== null) return;
       id.current = e.pointerId;
@@ -43,13 +46,10 @@ function Joystick({ game }: { game: Explorer }) {
       if (e.pointerId !== id.current) return;
       id.current = null;
       game.stick(0, 0);
-      e.currentTarget.lastElementChild?.removeAttribute("transform");
+      (e.currentTarget.firstElementChild as HTMLElement).style.translate = "";
     }}>
-    <circle r="48" fill="var(--color-background-card)" fillOpacity=".78" stroke="var(--color-background-card)" strokeWidth="2" />
-    <path d="M-4 -35L0 -39L4 -35 M-4 35L0 39L4 35 M35 -4L39 0L35 4 M-35 -4L-39 0L-35 4"
-      fill="none" stroke="var(--color-text-primary)" strokeWidth="2" strokeLinecap="round" />
-    <circle r="17" fill="var(--color-accent)" stroke="var(--color-background-card)" strokeWidth="2" />
-  </svg>;
+    <div />
+  </div>;
 }
 
 export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean }) {

@@ -29,14 +29,15 @@ export const seenFirst = (seen: Spot[], guessed: Spot[]) =>
 const APART = 4; // m
 const family = (k: DetailKind) => k.replace(/^bike_.*/, "bike");
 
-/** Spots as scenery.bin has them, in order of place, which packs smaller. surface: m over the land of the map's fill; roof: of the building's top there, where the roof kinds stand whatever their `up`. */
+/** Spots as scenery.bin has them, in order of place, which packs smaller. surface: m over the land of the map's fill; roof: of the building's top there, where the roof kinds stand whatever their `up`; with no roof there, one with an `up` stands in an open yard. */
 export function baked(spots: Spot[], surface: (x: number, z: number) => number, roof: (x: number, z: number) => number | undefined): Details {
   const out: Details = { details: {}, detailY: {} };
   for (const { kind, at: [x, z], dir, up = 0 } of [...spots].sort((a, b) => a.kind.localeCompare(b.kind) || a.at[0] - b.at[0])) {
-    const t = (dir * Math.PI) / 180, base = kind.startsWith("roof_") ? roof(x, z) : surface(x + 0.3 * Math.sin(t), z - 0.3 * Math.cos(t));
+    const t = (dir * Math.PI) / 180, over = kind.startsWith("roof_") ? roof(x, z) : undefined, ground = !kind.startsWith("roof_") || (over === undefined && up > 0);
+    const base = ground ? surface(x + 0.3 * Math.sin(t), z - 0.3 * Math.cos(t)) : over;
     if (base === undefined) { console.warn("no roof under", kind, x, z); continue; }
     (out.details[kind] ??= []).push(r2(x), r2(z), r2(Math.PI - t));
-    (out.detailY[kind] ??= []).push(r2(kind.startsWith("roof_") ? base : base + up));
+    (out.detailY[kind] ??= []).push(r2(ground ? base + up : base));
   }
   return out;
 }

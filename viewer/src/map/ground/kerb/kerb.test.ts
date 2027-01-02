@@ -35,6 +35,13 @@ test("the kerb is whole along a lawn, faces away from the asphalt, and comes dow
   assert.equal(near(runs, [30, -4]).full, 1); // the path ends in the road, so the far side has its kerb
 });
 
+test("the bank behind a kerb is paving where a square in two parts lies, whichever part is mapped first", () => {
+  const sq = (x: number, z: number, x1: number, z1: number) => ([[x, z], [x1, z], [x1, z1], [x, z1], [x, z]] as Point[]).map(ll), small = sq(200, 200, 205, 205), big = sq(-60, 3, 60, 40);
+  const at = (rings: number[][][]) => { const d = { ...doc([cross[0]]), areas: [{ kind: "plaza", rings }] as OsmGround["areas"] }; return near(kerbLines(d, paved(d)), [0, 4]).behind.color; };
+  assert.equal(at([small, big]), at([big]));
+  assert.notEqual(at([big]), at([small]));
+});
+
 test("a kerb the map calls raised stands before the path", () => {
   const at = ll([30, 4]);
   assert.equal(near(kerb(doc([...cross, way("path", [[30, 0], [30, 40]])], [{ at, tags: { barrier: "kerb", kerb: "raised" } }])), [30, 4]).full, 1);
@@ -77,4 +84,10 @@ test("a thing on the bank stands as high as it, one on the lawn or the road is l
   const up = stands([{ x: 20.3, z: 4.4 }, { x: 20.3, z: 4.08 }, { x: 20.3, z: 9 }, { x: 20.3, z: 1 }], [stone], [bank], () => 5);
   assert.deepEqual(Object.keys(up), [standKey(20.3, 4.4), standKey(20.3, 4.08)]);
   assert.ok(up[standKey(20.3, 4.4)] > -0.12 && up[standKey(20.3, 4.4)] < 0.03, "on the slope behind the stone, by its low side");
+});
+
+test("a lot's hole is no asphalt in whatever order its rings come, and bike parking is none at all", () => {
+  const sq = (r: number) => ([[-r, -r], [r, -r], [r, r], [-r, r], [-r, -r]] as Point[]).map(ll), lot = (rings: number[][][], tags = {}) => on(paved({ ...doc([]), areas: [{ kind: "parking", rings, tags }] }));
+  for (const rings of [[sq(20), sq(5)], [sq(5), sq(20)]]) { const is = lot(rings); assert.deepEqual([is([12, 1]), is([1, 0.5])], [true, false]); }
+  assert.equal(lot([sq(20)], { amenity: "bicycle_parking" })([12, 1]), false);
 });

@@ -14,10 +14,10 @@ const FALL = term("2267", "Fall 2026", "2026-09-08", "2026-12-18", "2026-12-01T0
 /** A source of the table, with the ones in `beside`. */
 const of = (id: string, files: Record<string, unknown>, today: string, beside: string[] = []) =>
   states(SOURCES.filter((s) => s.id === id || beside.includes(s.id)), data({ "pass.json": PASS, "academic_dates.json": DATES, ...files }), today).find((s) => s.source.id === id)!;
-const PASS = { term: "Fall 2026", fetched: "2026-12-19" };
+const PASS = { schedules: [{ term: "Fall 2026", fetched: "2026-12-19" }] };
 const DATES = { terms: [{ name: "Fall 2026", classes: ["2026-09-08", "2026-12-08"], exams: ["2026-12-11", "2026-12-22"] }, { name: "Winter 2027", classes: ["2027-01-11", "2027-04-13"], exams: ["2027-04-16", "2027-04-27"] }] };
 
-test("a source is due once it is as old as its limit, and late at twice that or 10 days past it, whichever is longer", () => {
+test("a source is due once it is as old as its limit, and late at twice that or 10 days past it, whichever is longer; a daily one after 3 days", () => {
   const source = (id: string, days: number): Source => ({ id, group: "daily", files: [`${id}.json`], days, run: [], minutes: 1 });
   const on = (days: number, today: string, read = "2026-12-01") => { const s = states([source("a", days)], data({ "a.json": { fetched: read } }), today)[0]; return [!!s.why, s.age, s.late]; };
   assert.deepEqual(on(7, "2026-12-07"), [false, 6, false]);
@@ -26,6 +26,8 @@ test("a source is due once it is as old as its limit, and late at twice that or 
   assert.deepEqual(on(7, "2026-12-19"), [true, 18, true]);
   assert.deepEqual(on(30, "2027-01-30"), [true, 60, false]); // twice
   assert.deepEqual(on(30, "2027-01-31"), [true, 61, true]);
+  assert.deepEqual(on(1, "2026-12-04"), [true, 3, false]);
+  assert.deepEqual(on(1, "2026-12-05"), [true, 4, true]);
   assert.equal(states([source("b", 7)], data({}), "2026-12-01")[0].why, "never read");
 });
 
@@ -57,20 +59,18 @@ test("what new outlines say is read in the same run as their links", () => {
   assert.equal(of("outline_facts", files, "2026-12-21").days, 1);
 });
 
-test("enrolment is asked for the open terms that are due, and only after their sections", () => {
-  const files = { ...FALL, ...WINTER, "enrolment/2267.json": { from: "2026-12-01T00:00" }, "enrolment/2271.json": { from: "2026-12-15T00:00" } };
-  const run = (today: string, more = {}) => { const s = of("enrolment", { ...files, ...more }, today); return s.why ? (s.source.run as (due: typeof s.due, today: string) => string[])(s.due, today) : []; };
+test("enrolment is copied every day for each open term, whether or not its sections are due", () => {
+  const files = { ...FALL, ...WINTER, "enrolment/2267.json": { from: "2026-12-01T00:00" }, "enrolment/2271.json": { from: "2026-12-20T00:00" } };
+  const run = (today: string, more = {}) => { const s = of("enrolment", { ...files, ...more }, today, ["sections"]); return s.why ? (s.source.run as (due: typeof s.due, today: string) => string[])(s.due, today) : []; };
   assert.deepEqual(run("2026-12-20"), []); // Fall is over
-  assert.deepEqual(run("2027-01-04"), ["python3 scripts/fetch_enrolment.py 2271 --before 2027-01-04"]);
-  assert.deepEqual(run("2026-12-20", term("2273", "Spring 2027", "2027-05-03", "2027-06-15", "2026-12-20")), ["python3 scripts/fetch_enrolment.py 2273 --before 2026-12-20"]);
-  const fresh = { ...files, ...term("2271", "Winter 2027", "2027-01-11", "2027-04-13", "2027-02-05") };
-  assert.equal(of("sections", fresh, "2027-02-06", ["enrolment"]).why, "enrolment needs it");
+  assert.deepEqual(run("2026-12-21"), ["python3 scripts/build_enrolment.py 2271"]);
+  assert.deepEqual(run("2026-12-20", term("2273", "Spring 2027", "2027-05-03", "2027-06-15", "2026-12-20")), ["python3 scripts/build_enrolment.py 2273"]);
 });
 
 test("PASS is asked for daily while the next term's schedule may be out", () => {
   assert.equal(of("pass", {}, "2026-12-30").why, undefined);
   assert.equal(of("pass", {}, "2027-01-04").why, "the Winter 2027 schedule may be out: read 16 days ago, limit 1");
-  assert.equal(of("pass", { "pass.json": { term: "Winter 2027", fetched: "2027-01-04" } }, "2027-01-10").why, undefined);
+  assert.equal(of("pass", { "pass.json": { schedules: [...PASS.schedules, { term: "Winter 2027", fetched: "2027-01-04" }] } }, "2027-01-10").why, undefined); // the newest held counts
 });
 
 test("the pages facts were copied from are read weekly, and one not confirmed for half a year is late by name", () => {
@@ -82,6 +82,16 @@ test("the pages facts were copied from are read weekly, and one not confirmed fo
 
 test("the dining list is a reminder", () => {
   assert.deepEqual(reminders(data({ "dining.json": { fetched: "2026-11-01" } }), "2026-12-28").map((r) => r.split(" was ")[0]), ["data/dining.json"]);
+});
+
+test("a guess of how busy campus is must be from its term's latest enrolment, and only a term ahead may have none", () => {
+  const SPRING = term("2273", "Spring 2027", "2027-05-03", "2027-06-15", "2027-03-01"), read = (day: string) => ({ from: `${day}T00:00` }), guess = (day: string) => ({ credits: [{ read: day }] });
+  const on = (today: string, more = {}) => reminders(data({ ...FALL, ...WINTER, ...SPRING, "enrolment/2271.json": read("2027-02-01"), "enrolment/2273.json": read("2027-03-01"), ...more }), today).map((r) => r.slice(0, 20));
+  const winter = { "busy/2271.json": guess("2027-02-01") };
+  assert.deepEqual(on("2027-03-02", winter), []);
+  assert.deepEqual(on("2027-03-02"), ["data/busy/2271.json "]);
+  assert.deepEqual(on("2027-03-02", { ...winter, "busy/2273.json": guess("2027-02-20") }), ["data/busy/2273.json "], "an older enrolment");
+  assert.deepEqual(on("2027-05-03", winter), ["data/busy/2273.json "], "it has started");
 });
 
 test("every public record is read again, or docs/auto-refresh.md says why not", () => {

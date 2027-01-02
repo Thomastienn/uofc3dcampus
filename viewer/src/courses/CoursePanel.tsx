@@ -5,7 +5,6 @@
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -36,11 +35,12 @@ import { deadlineSay } from "./deadlines";
 import { LeadsTo } from "./LeadsTo";
 import { CourseOutlines, outlineSources, useGrading } from "./outline/CourseOutlines";
 import { PassCard, passSource } from "./pass/PassCard";
-import { loadPass, passDay, sessionsOf, type Pass } from "./pass/pass";
+import { loadPass, passDay, passOn, sessionsOf, type Pass } from "./pass/pass";
 import { Requirement } from "./Requirement";
 import { needsHint, splitDescription } from "./requisites";
-import { asOf, seatsRead } from "./seats";
+import { asOf, loadSeats, seatsRead, withSeats, type SeatsRow } from "./seats";
 import { guessed, KINDS, NAMES, Sections } from "./Sections";
+import { TermPick } from "./TermPick";
 import { loadWhere, named, odds, rest, usualTimes, whereSource, why, whyUsual, type Guess as Place, type Where } from "./where";
 
 /** The calendar, the class search for the term shown, and the past lists behind a guessed building.
@@ -53,7 +53,7 @@ function sourcesOf(ix: CourseIndex, term: Term | undefined, leads: boolean, wher
     ...(calendar && leads ? [{ what: "Courses that name this one", kind: "fact" as const, source: calendar.source, url: calendar.url, date: readOn(ix.fetched), note: "Found by reading the prerequisites of every course. An unusual wording can hide one, so the list may miss some." }] : []),
     ...(past ? [{ what: "Past terms", kind: "fact" as const, source: past.source, url: past.url, date: `terms since ${ix.since}` }] : []),
     ...(term && search ? [{ what: `Times${sections.every((s) => s.seats) ? "" : ", seats"} and instructors, ${term.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(term.fetched), note: `The university does not publish where classes meet.${sections.some((s) => instructors(s).length) ? ` ${NAMES}` : ""}` }] : []),
-    ...(seats && search ? [{ what: `Seats and waitlists, ${term!.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(seats), note: "They may have changed since. Classes taught together share their seats, so only how many wait for each is shown." }] : []),
+    ...(seats && search ? [{ what: `Seats and waitlists, ${term!.name}`, kind: "fact" as const, source: search.source, url: search.url, date: readOn(seats.slice(0, 10)), note: "They may have changed since. Classes taught together share their seats, so only how many wait for each is shown." }] : []),
     ...guessed(where, sections).map(({ k, g }) => whereSource(where!, `Building of the ${KINDS[k].toLowerCase()}`, `${likely(g)} ${why(g, sections[0].subject)} The university does not publish where classes meet.`)),
   ];
 }
@@ -73,13 +73,13 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
   useLooked(courseCard(course));
   const { subject, number, title, term: termId, from } = course;
   // one opened from the course it came from is the way back to it
-  const onOpen = (c: CourseRef) => open(from && c.subject === from.subject && c.number === from.number ? from : { ...c, term: termId, from: course });
+  const onOpen = (c: CourseRef) => open(from && c.subject === from.subject && c.number === from.number ? from : { ...c, term: c.term ?? termId, from: course });
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
   const [ix, setIx] = useState<CourseIndex | null>(null);
   const [where, setWhere] = useState<Where | null>(null);
   const [dates, setDates] = useState<AcademicDates | null>(null);
-  const [pass, setPass] = useState<Pass | null>(null);
+  const [passes, setPasses] = useState<Pass[] | null>(null);
   useEffect(() => {
     let live = true; // a slow subject must not land on the course opened after it
     setFile(undefined);
@@ -87,7 +87,7 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
     loadCourses().then(setIx);
     loadWhere().then(setWhere);
     // together: without the dates the schedule's term would show as unknown for a moment
-    Promise.all([loadPass(), loadAcademic()]).then(([p, d]) => (setDates(d), setPass(p)));
+    Promise.all([loadPass(), loadAcademic()]).then(([p, d]) => (setDates(d), setPasses(p)));
     return () => void (live = false);
   }, [subject]);
   const today = campusIso(sceneDate(location.search)).slice(0, 10);
@@ -101,13 +101,21 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
   const { about, reqs } = splitDescription(c?.description ?? "");
   const offered = terms.filter((t) => file?.sections[number]?.[t.id]?.length);
   const term = offered.find((t) => t.id === termId) ?? offered[0];
+  const pass = passes && passOn(passes, dates, today, term?.name);
   const sessions = useMemo(() => sessionsOf(pass, subject, number), [pass, subject, number]);
   const study = sessions.length > 0 && <PassCard pass={pass!} sessions={sessions} dates={dates} today={today} />;
   // out of its term it is no answer to anyone, so it goes under More
   const studyNow = study && !["ended", "unknown"].includes(passDay(pass!, dates, today).kind);
   const deadline = term && deadlineSay(dates, term.name, file!.sections[number]![term.id]!, today);
   const missing = terms.filter((t) => !offered.includes(t)).map((t) => t.name).join(" or ");
-  const sections = (term && file!.sections[number]![term.id]) ?? [];
+  const [live, setLive] = useState<SeatsRow[] | null>(null);
+  useEffect(() => {
+    let on = true; // as above
+    setLive(null);
+    if (term) void loadSeats(term.id, subject).then((r) => on && setLive(r));
+    return () => void (on = false);
+  }, [subject, term?.id]);
+  const sections = withSeats((term && file!.sections[number]![term.id]) ?? [], live);
   const asked = term && asOf(isOld(term.fetched, LIMIT.sections) ? term.fetched : undefined, seatsRead(sections)).trim();
   const requirement = (r: (typeof reqs)[number], hasLabel = true) => <Requirement key={r.label + r.text} {...r} hasLabel={hasLabel} self={code} ix={ix} onOpen={onOpen} />;
   const needs = reqs.filter((r) => NEEDS.test(r.label)), needTitle = needs.length > 1 ? "Pre- and corequisites" : needs[0]?.label, anti = reqs.filter((r) => r.label === "Antirequisites"), notes = reqs.filter((r) => !needs.includes(r) && !anti.includes(r));
@@ -136,11 +144,7 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
             {!term ? <VStack gap={3} data-peek="open"><Text weight="semibold">{`No sections in ${missing || "the coming terms"}.`}</Text>{runs}</VStack> : (
               <>
                 <VStack gap={2} hAlign="stretch">
-                  {offered.length > 1 && (
-                    <SegmentedControl label="Term" layout="fill" size={size} value={term.id} onChange={(term) => open({ ...course, term })}>
-                      {offered.map((t) => <SegmentedControlItem key={t.id} value={t.id} label={t.name} />)}
-                    </SegmentedControl>
-                  )}
+                  <TermPick terms={offered} value={term.id} onChange={(term) => open({ ...course, term })} />
                   {(offered.length < 2 || asked) && (
                     <HStack gap={2} vAlign="center" justify="between" wrap="wrap">
                       {offered.length < 2 && <Text type="label" color="secondary">{term.name}</Text>}
@@ -174,7 +178,7 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
               </Fold>}
               {/* keyed by term too: which section's outline is picked is that term's */}
               <CourseOutlines key={`outlines ${term?.id}`} outlines={file!.outlines?.[number]} file={grading} subject={subject} number={number} term={term?.name} />
-              {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
+              {leads && <LeadsTo leads={leads} term={terms.find((t) => term && t.id > term.id) ?? terms.at(-1)} onOpen={onOpen} />}
               {studyNow && study}
               <Fold value="more" icon={Info} title={MORE} hint={fit(MORE, [`${min === max ? min : `${min} to ${max}`} units`, ...(anti.length ? ["antirequisites"] : []), ...(term && before ? ["past terms"] : []), ...groupsOf(inHand(found), code).map((g) => lower(g.title))])}>
                 <VStack gap={3}>

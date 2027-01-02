@@ -1,0 +1,50 @@
+name: Class seats
+# Seats, wait lists and enrolment of the open terms, on the branch data/seats: the app's server reads them there, so new numbers need no build.
+# Which subjects are due, and how often: scripts/fetch_seats.py. docs/auto-refresh.md
+on:
+  schedule:
+    # every hour, as GitHub drops many: a run with nothing due ends at once, and one that stopped halfway is taken up by the next
+    - cron: "11 * * * *"
+  workflow_dispatch:
+permissions: {}
+# a run that is late waits for the one before it, never beside it
+concurrency:
+  group: seats
+jobs:
+  read:
+    name: Read the class search
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/*.py
+            /data/sections/
+            /data/courses.json
+      - name: Start the data branch the first time
+        run: |
+          there=$(git ls-remote --heads origin refs/heads/data/seats)
+          [ -z "$there" ] || exit 0
+          first=$(git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit-tree -m "Start the seats" "$(git mktree </dev/null)")
+          git push origin "$first:refs/heads/data/seats"
+      - uses: actions/checkout@v7
+        with:
+          ref: data/seats
+          path: seats
+      # fetch_seats.py stops by itself after 90 minutes
+      - name: Read what is due
+        timeout-minutes: 110
+        run: python3 scripts/fetch_seats.py seats
+      # also after a failure: each subject's file is whole
+      - name: Commit the files
+        if: ${{ !cancelled() }}
+        working-directory: seats
+        run: |
+          git add -A -- '*.json'
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Seats and wait lists, $(TZ=America/Edmonton date '+%F %H:%M')"
+          git push || (sleep 60 && git push)

@@ -13,6 +13,9 @@ export const EARTH = 0.17;
 const CELL = 4; // m: the earth follows the ground in squares of this
 const FENCE = { h: 1.8, color: 0x9aa0a6 };
 
+/** A hut that stands across the line of Lot 13's fence (details/seen/quad.ts): the fence ends at its walls. */
+const HUT = { at: [-222, -180] as [number, number], r: 3.2 };
+
 /** The part of a ring in the square of CELL m from x, z on. */
 export function clip(ring: number[][], x: number, z: number): [number, number][] {
   let out = ring.slice(0, -1);
@@ -29,7 +32,7 @@ export function clip(ring: number[][], x: number, z: number): [number, number][]
 export function siteGround(st: Pick<Stage, "y">, sites: Site[], look: THREE.Material): THREE.Mesh {
   const b = new Batch({ mpp: 1, origin: [0, 0] }), [r, g, bl] = new THREE.Color(MAP_KINDS.site.color).toArray();
   for (const { ring, known, gate } of sites) {
-    fence(b, ring, FENCE.h, FENCE.color, { y: st.y } as Terrain, [], [gate]);
+    fence(b, ring, FENCE.h, FENCE.color, { y: st.y } as Terrain, [], [gate, HUT]);
     if (known) continue;
     const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
     for (let x = Math.floor(Math.min(...xs) / CELL) * CELL; x < Math.max(...xs); x += CELL) for (let z = Math.floor(Math.min(...zs) / CELL) * CELL; z < Math.max(...zs); z += CELL) {
