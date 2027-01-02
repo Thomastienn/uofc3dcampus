@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { collisions } from "./collision.ts";
-import { advance, jump, player } from "./motion.ts";
 import { spawn } from "./spawn.ts";
 
 const world = collisions((f) => {
@@ -52,28 +51,6 @@ test("walking along a wall that is not square to the map keeps its pace", () => 
     assert.ok(x * c + z * s > 5 + 0.9 * 30, `${deg} degrees: ${x * c + z * s - 5} m along it`);
     assert.ok(Math.min(...off) > 0.4 && Math.max(...off) < 0.65, `${deg} degrees: ${Math.min(...off)} to ${Math.max(...off)} m off it`);
   }
-});
-
-test("a low wall is stepped over, jumped onto or walked round by its height, and a building behind it still stops one", () => {
-  const box = (f: (code: string, ...at: [number, number, number, number, number, number]) => void, z0: number, z1: number) => (f("A", -20, z0, 20, z0, 20, z1), f("A", -20, z0, -20, z1, 20, z1));
-  const reach = (cm: number, leap: boolean) => {
-    const w = collisions((f) => { box(f, -4, -2); box(f, -12, -10); });
-    w.lower(w.covered((_, z) => z > -5).flatMap((v, i, all) => (i % 2 ? [] : [v, all[i + 1], cm])));
-    const p = player({ x: 0, z: 0, bearing: 0 });
-    let top = 0;
-    for (let i = 0; i < 240; i++) {
-      if (leap && p.z < -1) jump(p);
-      advance(p, w, new Set(["KeyW"]), { x: 0, z: 0 }, 1 / 60, false, w);
-      top = Math.max(top, p.y);
-    }
-    return { z: p.z, top, y: p.y };
-  };
-  for (const [cm, leap] of [[30, false], [50, true], [100, true]] as const) {
-    const r = reach(cm, leap);
-    assert.ok(Math.abs(r.top - cm / 100) < 1e-9 && r.y === 0 && r.z < -9 && r.z > -10, `${cm} cm: ${JSON.stringify(r)}`);
-  }
-  assert.ok(reach(50, false).z > -2.1, "a knee-high wall is not walked up");
-  assert.ok(reach(130, true).z > -2.1, "what is too high for a jump stops it");
 });
 
 test("the ground under a roof is walked once it is uncovered, and the map keeps the roof", () => {

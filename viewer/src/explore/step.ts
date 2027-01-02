@@ -35,7 +35,7 @@ export function glide(delta: Point, instant: boolean) {
     const s = t * t * (3 - 2 * t);
     const dx = delta.x * (s - prev), dz = delta.z * (s - prev), n = on ? Math.ceil(Math.hypot(dx, dz) / 0.05) : 1;
     for (let i = 0; i < n; i++) {
-      if (on) tread(p, world, dx / n, dz / n, on);
+      if (on) tread(p, world, dx / n, dz / n, on.ground);
       else ({ x: p.x, z: p.z } = world.move(p.x, p.z, dx, dz));
     }
     prev = s;
