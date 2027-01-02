@@ -13,7 +13,7 @@ export function waterIn(pos: Int16Array, col: Uint8Array): THREE.Box3 | null {
   return box.isEmpty() ? null : box;
 }
 
-/** m from the camera past which water is a pixel or two high, or seen from too steep to mirror. */
+/** m from the camera past which water is a pixel or two high, or seen from too steep to mirror, or in the haze (the reservoir, 10 km off). */
 const FAR = 4000;
 const view = new THREE.Matrix4(), seen = new THREE.Frustum(), wide = new THREE.Matrix4(), at = new THREE.Box3(), eye = new THREE.Vector3();
 /** Some of these meshes' water may show to the camera, or will as it turns on: the view counts as half as wide again. */

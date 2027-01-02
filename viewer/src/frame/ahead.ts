@@ -33,16 +33,20 @@ export async function built({ renderer, scene, camera }: Drawing, looks: Look[],
 }
 
 const THROWN = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide };
+/** The view of a depth material for each kind, kept: three holds on to the shaders of each it has met. */
+const plain = new THREE.MeshDepthMaterial(), views = new Map<string, THREE.MeshDepthMaterial>();
 /** What throws shadows, one of each kind, with what three draws it into the shadow map with (WebGLShadowMap getDepthMaterial). */
 export function throwers(scene: THREE.Scene): Look[] {
-  const plain = new THREE.MeshDepthMaterial(), kinds = new Map<string, Look>();
+  const kinds = new Map<string, Look>();
   scene.traverse((o) => {
     if (!(o instanceof THREE.Mesh) || !o.castShadow) return;
     for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) {
       const own = o.customDepthMaterial ?? plain, side = m.shadowSide ?? THROWN[m.side], b = o as Partial<THREE.BatchedMesh & THREE.InstancedMesh> & { _colorsTexture?: unknown };
       const key = [own.uuid, side, m.map?.channel, m.alphaMap?.channel, m.alphaTest > 0, b.isBatchedMesh, !!b._colorsTexture, b.isInstancedMesh, !!b.instanceColor, ...Object.keys(o.geometry.attributes).sort()].join();
-      // a view of it, not a copy: three sets these on the one material before each draw
-      if (!kinds.has(key)) kinds.set(key, [o, Object.assign(Object.create(own) as THREE.MeshDepthMaterial, { side, map: m.map ?? null, alphaMap: m.alphaMap ?? null, alphaTest: m.alphaTest })]);
+      if (kinds.has(key)) continue;
+      const view = views.get(key) ?? (Object.create(own) as THREE.MeshDepthMaterial); // not a copy: three sets these on the one material before each draw
+      views.set(key, Object.assign(view, { side, map: m.map ?? null, alphaMap: m.alphaMap ?? null, alphaTest: m.alphaTest }));
+      kinds.set(key, [o, view]);
     }
   });
   return [...kinds.values()];

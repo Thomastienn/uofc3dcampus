@@ -47,7 +47,7 @@ export function farTier(im: THREE.InstancedMesh, far: THREE.BufferGeometry, unti
       to.instanceColor ??= new THREE.InstancedBufferAttribute(new Float32Array(3 * n), 3).setUsage(THREE.DynamicDrawUsage);
       for (let j = 0; j < 3; j++) to.instanceColor.array[3 * k + j] = c[3 * i + j];
     }
-    for (const part of parts) part.visible = part.count > 0;
+    for (const part of parts) part.visible = part.count > 0; // once a frame, before any picture is drawn: a side picture (light/surroundLight.ts) hides them after this and puts them back
     for (const part of parts) for (const a of [part.instanceMatrix, part.instanceColor]) {
       if (!a || !part.count) continue;
       a.clearUpdateRanges();
