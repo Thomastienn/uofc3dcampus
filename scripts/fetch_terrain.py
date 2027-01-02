@@ -42,6 +42,7 @@ FLAT, RAMP = 4.0, 8.0  # m around a footprint levelled to its base, then m back 
 # m, ground this far below a measured base keeps its height (lower doors: ENG courtyard, SS east B1, CHD);
 # 0.75 vs 1.0 at 12 m: 1 m DTM float samples +9, buried samples -422 (local/ground/padexp.py metric)
 DROP = 0.75
+WALL, EVEN = 2.9, 12  # m from a footprint the levelled ground stays as it is; rounds its steps farther off are evened out in
 SILL = (3.0, 8.0)  # m from a listed door (floor_levels.json) level with its floor, then where the real ground is met
 # built over since the 2020 LiDAR: world box (x0, z0, x1, z1) -> finished grade in m above datumM; the DTM there is
 # the dig. shortcut: hand-drawn boxes from the dtm1m pit outline and 2026 Street View, redo with a newer DTM
@@ -122,6 +123,19 @@ def pads(lat, gx, gz, near, bases, measured):
         out[j0:j1, i0:i1] = np.where(d < dist[j0:j1, i0:i1], real + w * (y - real), out[j0:j1, i0:i1])
         dist[j0:j1, i0:i1] = np.minimum(d, dist[j0:j1, i0:i1])
     return out
+
+
+def evened(out, lat, gx, gz, near, keep):
+    """Take the steps and spikes out of the ground between walls, which pads() leaves where two bases meet and where it stops at low ground: what it
+    added to the real ground (lat) is spread among the points round about. The ground within WALL m of a footprint and where `keep` is stays. Returns a copy."""
+    from rasterio import features
+    from rasterio.transform import from_origin
+    at = from_origin(gx - LAT / 2, gz - LAT / 2, LAT, -LAT)
+    still = (features.rasterize([r.buffer(WALL) for r in near.values()], out_shape=lat.shape, transform=at) > 0) | keep
+    add = out - lat
+    for _ in range(EVEN):
+        add = np.where(still, add, ndimage.uniform_filter(add, 3, mode="nearest"))
+    return lat + add
 
 
 def squares(out, gx, gz):
@@ -255,7 +269,9 @@ def build(h, x0, z0, nx, nz, near, layout):
     sites = {s["name"]: s for s in json.loads((DATA / "worksites_manual.json").read_text())["sites"] if "floor" in s}  # up since the LiDAR, on no plan
     near = near | {k: Polygon(build_layout.to_world(s["roofs"][0])) for k, s in sites.items()}
     ground = pads(lat, gx, gz, near, bases | {k: s["floor"] for k, s in sites.items()}, measured)
+    padded = ground.copy()
     sills(ground, lat, gx, gz, near, doors)
+    ground = evened(ground, lat, gx, gz, near, ground != padded)
     squares(ground, gx, gz)
     meets(ground, gx, gz)
     ways_down(ground, gx, gz)

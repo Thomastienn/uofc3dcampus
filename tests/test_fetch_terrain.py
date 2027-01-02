@@ -23,6 +23,20 @@ def test_pads_nearest_footprint_wins_and_low_ground_keeps():
     assert out[0].tolist() == [0, 0, 0, 1.25, 2.5, 3.75, 5, 5, 5, 5, 5] + [-3] * 10
 
 
+def test_a_step_between_two_walls_is_evened_out_and_the_ground_at_the_walls_stays():
+    # A (base 2) over x 0..4 and B (base 0) over x 24..28, flat ground at 1: the pads meet at x 14 in a step
+    lat = np.ones((15, 15))
+    near = {"A": box(0, 0, 4, 28), "B": box(24, 0, 28, 28)}
+    pads = ft.pads(lat, 0, 0, near, {"A": 2.0, "B": 0.0}, set())
+    pads[7, 7] = 3.0  # and a spike
+    out = ft.evened(pads, lat, 0, 0, near, np.zeros(lat.shape, bool))
+    assert np.abs(np.diff(out[7])).max() < 0.5 < np.abs(np.diff(pads[7])).max()
+    assert (out[:, :4] == 2).all() and (out[:, 11:] == 0).all()
+    kept = np.zeros(lat.shape, bool)
+    kept[7, 7] = True  # a door's ground
+    assert ft.evened(pads, lat, 0, 0, near, kept)[7, 7] == 3
+
+
 def test_fill_raises_only_the_pit():
     h = np.full((200, 200), 100.0)
     h[50:60, 50:60] = 95.0  # dig
