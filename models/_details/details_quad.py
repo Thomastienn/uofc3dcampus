@@ -4,6 +4,7 @@ import propshapes as ps
 from props_lamps import hexlook
 
 YELLOW, YELLOW_DK, BLACK = hexlook("DDB52E"), hexlook("A98A26"), hexlook("2A2A28")
+PLATE, POST = hexlook("B9BCBA"), hexlook("6A6E70")
 
 
 def curb_yellow(P):
@@ -18,5 +19,11 @@ def curb_yellow(P):
         ps.cyl(P.hi, x * 1.4, 0, [(0.035, 0.399), (0.035, 0.403)], YELLOW_DK, 8)
 
 
-KINDS = {"curb_yellow": curb_yellow}
+def sign_blank(P):
+    """Small road sign 2.3 m high: a plain grey plate 0.45 x 0.6 m on a post. Seen from above only, so nothing is on it."""
+    ps.box(P.lo, -0.03, 0.03, -0.03, 0.03, 0, 2.25, POST)
+    ps.box(P.lo, -0.225, 0.225, -0.05, -0.03, 1.7, 2.3, PLATE, bottom=True)
+
+
+KINDS = {"curb_yellow": curb_yellow, "sign_blank": sign_blank}
 PIVOTS = ()

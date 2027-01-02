@@ -223,6 +223,9 @@
     "kind": "curb_yellow",
     "weight": 1
   },
+    "kind": "sign_blank",
+    "weight": 1
+  },
   {
     "kind": "roof_vent",
     "weight": 1

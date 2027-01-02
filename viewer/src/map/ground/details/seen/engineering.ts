@@ -11,6 +11,8 @@ const spots = (kind: DetailKind, ...at: [number, number, number?][]): Spot[] => 
 
 /** Kinds of models/_props, [lat, lon], drawn at every level with scenery. */
 export const ENGINEERING_FURNITURE: Item[] = [
+  // two pale cabinets on the lawn north of the science block, in its shade
+  ...put("util_cabinet", [16.4, -180.7, 0], [18.7, -180.7, 0]),
   // Post-top lamps of the walks that the city's list leaves out, each at the foot of its shadow. The Engineering courts
   ...put("lamp", [-142.5, -214.4, 0], [-142.1, -189.4, 0], [-129.6, -200.8, 0], [-158.7, -202.1, 0], [-146, -142.3, 0]),
   // north of Engineering, EEEL's south side, between EEEL and Earth Sciences

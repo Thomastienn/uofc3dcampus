@@ -49,9 +49,10 @@ const ONEWAY_LANES: Record<string, number> = { motorway: 2, trunk: 2, primary: 2
 
 /** Width (m) of a road or path line: its width tag, else a road's lanes × LANE + GUTTER; a two-way road at least its class width (the
  *  lanes tag leaves out parking lanes), a one-way carriageway (one side of a divided road) only its lanes, so the medians and islands of divided roads show. */
-export function lineWidth(l: Pick<OsmGround["lines"][number], "kind" | "highway" | "oneway" | "lanes" | "width">): number {
+export function lineWidth(l: Pick<OsmGround["lines"][number], "kind" | "highway" | "oneway" | "lanes" | "width" | "tags">): number {
   const base = WIDTH[l.highway ?? ""] ?? KIND_WIDTH[l.kind];
   if (l.width) return l.width;
+  if (l.tags?.path === "desire") return 1; // m: trodden, not built
   if (l.kind !== "road") return base;
   if (!l.oneway) return l.lanes ? Math.max(base, l.lanes * LANE + GUTTER) : base;
   return (l.lanes ?? ONEWAY_LANES[l.highway ?? ""] ?? 1) * LANE + GUTTER;
