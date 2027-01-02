@@ -91,7 +91,7 @@
 </figure>
 <dl>
   <dt>Why</dt><dd>Every wall used a small drawn texture with no photo in it. That is the main reason buildings looked like meshes. High now lays free scans of concrete, pebbles and gravel under each building's own colour.</dd>
-  <dt>Tradeoff</dt><dd>High downloads 0.9 MB more, once. Which stretch of a wall is stained is made up. The pictures are 16 MB on the graphics card, 21 MB with their smaller copies.</dd>
+  <dt>Tradeoff</dt><dd>High downloads 0.9 MB more, once. Which stretch of a wall is stained is made up. The stains, and the dirt on roofs, fade when the sun is under 12° and are gone under 6.5°, as the height map they hang from holds the lamps by night. The pictures are 16 MB on the graphics card, 21 MB with their smaller copies.</dd>
   <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
   <dt>Where</dt><dd><code>viewer/src/campus/exteriors/scans.ts</code>, <code>wear.ts</code>, <code>viewer/src/lighting/around.ts</code>, <code>models/_shared/scans.py</code></dd>
 </dl>
@@ -102,7 +102,7 @@
   <figcaption>The hedge in the car park, bottom middle.</figcaption>
 </figure>
 <dl>
-  <dt>Why</dt><dd>The 16 mapped hedges were faceted strips of bright green. On High bushes now grow along them; the strip stays as the dark inside. Medium and Low keep the strip in a duller green.</dd>
+  <dt>Why</dt><dd>The 16 mapped hedges were faceted strips of bright green. On High bushes now grow along them; the strip stays as the dark inside. Medium and Low keep the strip, now a duller green and about 15 % lower and narrower.</dd>
   <dt>Tradeoff</dt><dd>About 1,200 more shrubs on High. In winter they are bare, so the strip shows again.</dd>
   <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
   <dt>Where</dt><dd><code>viewer/src/map/ground/planting.ts</code>, <code>osmGround.ts</code>, <code>barriers/lines.ts</code></dd>
@@ -166,7 +166,7 @@
   <figcaption>Low.</figcaption>
 </figure>
 <dl>
-  <dt>Why</dt><dd>Medium and Low share the light and the lawn colour, so they change a little.</dd>
+  <dt>Why</dt><dd>Medium and Low share the light, the lawn colour and the hedge strip, and Medium the paler asphalt, so they change a little.</dd>
   <dt>Tradeoff</dt><dd>Same as for the light.</dd>
   <dt>Performance</dt><dd>See <a href="#speed">Speed</a> for Medium. Low was not timed.</dd>
   <dt>Where</dt><dd>The same files.</dd>
@@ -197,6 +197,7 @@
 <tr><td>Lot</td><td>38.0</td><td>38.4</td><td>14.6</td><td>14.4</td></tr>
 <tr><td><b>Mean</b></td><td>37.8</td><td>38.2</td><td>16.2</td><td>17.0</td></tr>
 </tbody></table>
+<p>A view full of roofs (<code>eye-roofs-jul</code>, 9 rounds, High): 32.5 ms on main, 33.3 now.</p>
 
 <h2 id="tried">Tried and left out</h2>
 <ul>

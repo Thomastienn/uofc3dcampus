@@ -76,7 +76,7 @@ export function wear(m: THREE.Material, tiled = false) {
   const trim = m.name === "facade_trim";
   patch(m, trim ? "wearTrim" : tiled ? "wearTiled" : "wear", (s) => {
     world(s), needNoise();
-    Object.assign(s.uniforms, scanU, { cfSharp: sharpU, cfScanKind: { value: new THREE.Vector3(...scanOf(m.name)) } });
+    Object.assign(s.uniforms, scanU, { cfSharp: sharpU, cfScanKind: { value: new THREE.Vector4(...scanOf(m.name)) } });
     fragDecl(s, SCAN_GLSL);
     if (!s.fragmentShader.includes("uniform float cfSharp")) s.fragmentShader = `uniform float cfSharp;\n${s.fragmentShader}`;
     afterNormal(s, trim ? BEND + TRIM_BEND : BEND);

@@ -24,7 +24,7 @@ const MAP_CREDITS: Credit[] = [
   { what: "Tree species", source: "City of Calgary Open Data, Public Trees (Open Data Terms of Use)", url: "https://data.calgary.ca/d/tfs4-3wwa" },
   { what: "Tree bark", source: "Poly Haven, Charlotte Baglioni and Dimitrios Savva (CC0)", url: "https://polyhaven.com/textures/bark" },
   { what: "Concrete, pebbles and gravel on walls and roofs", source: "Poly Haven, Charlotte Baglioni, Dario Barresi, Dimitrios Savva and Jenelle van Heerden (CC0)", url: "https://polyhaven.com/textures" },
-  { what: "Rain stains on walls", source: "ambientCG, Leaking 001, 004 and 008 (CC0)", url: "https://ambientcg.com/list?q=leaking" },
+  { what: "Rain stains on walls", source: "ambientCG, Leaking 001, 004 and 008 (CC0). Where stains, dried ponds and mended spots lie on walls and roofs is made up", url: "https://ambientcg.com/list?q=leaking" },
   { what: "Clouds", source: "Poly Haven, Greg Zaal and Jarod Guest (CC0)", url: "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky" },
   { what: "Track, road paint and street furniture: places", source: "City of Calgary aerial photos, 2025 and Sep 2026; looks after Google Street View by UC Geospatial, 2026. Small things such as vents, lids and parked bikes are mostly placed by guess", url: "https://maps.calgary.ca/" },
   { what: "When the buses and CTrains on the map run", source: "City of Calgary Open Data, Calgary Transit Scheduling Data (Open Data Terms of Use)", url: "https://data.calgary.ca/d/npk7-z3bj" },

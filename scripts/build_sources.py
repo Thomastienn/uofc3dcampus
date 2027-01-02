@@ -249,7 +249,7 @@ def other():
         row("Poly Haven, Concrete Wall 008, Gravel Concrete 02, Gravel Floor 02 (Charlotte Baglioni, Dario Barresi, Dimitrios Savva, Jenelle van Heerden)", "https://polyhaven.com/textures",
             ["The grain of concrete, pebbled and gravelled walls and roofs"], "models/_shared/scans.py", "CC0", "2027-01-02"),
         row("ambientCG, Leaking 001, 004 and 008", "https://ambientcg.com/list?q=leaking", ["Rain stains on walls"], "models/_shared/scans.py", "CC0", "2027-01-02",
-            "Which stretch of a wall is stained is made up."),
+            "Which stretch of a wall is stained is made up, as are the dried ponds and mended spots on flat roofs."),
         row("City of Calgary Open Data, Calgary Transit Scheduling Data", load("transit_timetable.json")["source"],
             ["When the buses and CTrains on the map run"], "scripts/fetch_transit_timetable.py", OGL_CALGARY, day("transit_timetable.json")),
         row("Bright Star Catalogue, 5th Revised Ed. (Hoffleit & Warren, 1991; CDS V/50)", "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50",
