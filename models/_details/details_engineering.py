@@ -1,16 +1,13 @@
-"""Kinds of models/_details (build_details.py) for Engineering, ICT and Science B: intake_deck, shaft_tall, bed_green.
+"""Kinds of models/_details (build_details.py) for Engineering, ICT and Science B: intake_deck and shaft_tall.
 Sizes read from the City aerial of Sep 2026 (refpack/engineering.md). Each draw(P) as in models/_tools/PROPS.md."""
 
-import random
 
 import propshapes as ps
 from details_north import DARK, PALE, VOID
-from details_yard import LEAF
 from props_lamps import hexlook
 
 SLAB, SLAB_DK = ("concrete", (0.96, 0.95, 0.93)), ("concrete", (0.84, 0.82, 0.80))
 GRATE, GRATE_LT = hexlook("3A3E42"), hexlook("5C6166")
-GREEN = [hexlook(h) for h in ("5F7733", "516B2F", "6C8038")]
 
 
 def intake_deck(P):
@@ -47,16 +44,4 @@ def shaft_tall(P):
         ps.face(P.hi, [lo[a], lo[b], hi[b], hi[a]], ("concrete", (0.6, 0.6, 0.6)), (*mid, 0))
 
 
-def bed_green(P):
-    """Square tree bed 3 x 3 m a hand above the paving: low green plants in lumps to 0.3 m, over darker ones."""
-    ps.box(P.lo, -1.5, 1.5, -1.5, 1.5, 0, 0.1, GREEN[1])
-    rng = random.Random(7)
-    for B, n, sides in ((P.md_only, 10, 5), (P.hi, 22, 6)):
-        for k in range(n):
-            r, h = rng.uniform(0.35, 0.55), rng.uniform(0.18, 0.34)
-            ps.cyl(B, rng.uniform(r - 1.5, 1.5 - r), rng.uniform(r - 1.5, 1.5 - r), [(r, 0.09), (r * 0.5, h)], GREEN[k % 3], n=sides)
-    for k in range(5):
-        ps.cyl(P.hi, rng.uniform(-1.1, 1.1), rng.uniform(-1.1, 1.1), [(0.16, 0.2), (0.03, 0.42)], LEAF[1], n=5)
-
-
-KINDS = {"intake_deck": intake_deck, "shaft_tall": shaft_tall, "bed_green": bed_green}
+KINDS = {"intake_deck": intake_deck, "shaft_tall": shaft_tall}

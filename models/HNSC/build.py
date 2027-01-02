@@ -101,6 +101,11 @@ PODS = [([(-24.12, 4.33), (-25.30, 6.09), (-21.30, 8.39), (-20.26, 6.48)], 4.9, 
 ROOF_BOXES = [(-21.0, -1.0, -9.3, 4.4), (36.0, 49.5, -8.8, 4.0)]
 OVALS = [(6.5, 4.0, 5.0, 2.7, 0), (17.0, 3.7, 4.5, 3.0, 25), (30.4, 4.2, 4.6, 3.0, 50)]
 
+# White ducts under the trellis [seen City aerial 2026-09, moved back (3.5, -0.6) m by its lean]: world (x east, z south) along the middle.
+# Round ones 1.95 m thick, each down to a skylight, a dark band every 1.3 m; the square one is L-shaped. They lie on the roof [inferred].
+ROUND_DUCTS, DUCT_R = [[(58.2, -3.4), (60.1, 1.5), (62.2, 3.3)], [(71.4, -11.9), (71.5, -3.7)], [(77.1, -14.2), (82.2, -9.1)]], 0.97
+SQUARE_DUCT, DUCT_W = [[(50.5, 19.5), (54.5, 17.2)], [(51.2, 19.1), (53.7, 24.1)]], 1.65
+
 # Sunken well in the notch between the wing's SSE end and MT: the 2020 LiDAR ground drops to 2.4 m under base around
 # world (59, 46), a Street View shows the path dipping under the glass link there (sv_wing_from_s). The ground storey
 # is carried down into it, continuing the dark glazing of the storey above [inferred, no photo of the lower part].
@@ -493,6 +498,42 @@ def roof(K):
             ak.prism(K, urect(*r), ROOF, ROOF + 0.7, M_MET, M_MET, tag="md")
 
 
+def ducts(K):
+    """The roof's ducts: 12-sided tubes and plain boxes, their bands on the hi tier."""
+    at = lambda p: (p[0] - PIT_W[0], PIT_W[1] - p[1])
+    def tube(tag, a, b, r, ends=()):            # ends: 0 closes it at a, 1 at b
+        (ax, ay), (bx, by) = a, b
+        l = math.hypot(bx - ax, by - ay)
+        nx, ny = (ay - by) / l, (bx - ax) / l
+        ring = lambda p: [(p[0] + nx * r * math.cos(t), p[1] + ny * r * math.cos(t), ROOF + DUCT_R + r * math.sin(t)) for t in (math.pi * (i + 0.5) / 6 for i in range(12))]
+        p, q = ring(a), ring(b)
+        for i in range(12):
+            j, t = (i + 1) % 12, math.pi * (i + 1) / 6
+            if i != 8:                          # the facet on the roof
+                K.face(tag, M_MET, [p[i], q[i], q[j], p[j]], (nx * math.cos(t), ny * math.cos(t), math.sin(t)))
+        for e in ends:
+            K.face(tag, M_MET, q if e else p, ((bx - ax) * (e or -1), (by - ay) * (e or -1), 0))
+    def bands(a, b, draw):
+        l = math.hypot(b[0] - a[0], b[1] - a[1])
+        n, go = int(l / 1.3), lambda d: (a[0] + (b[0] - a[0]) * d / l, a[1] + (b[1] - a[1]) * d / l)
+        with K.tinted((0.55, 0.57, 0.6)):
+            for k in range(1, n + 1):
+                draw(go(l * k / (n + 1) - 0.08), go(l * k / (n + 1) + 0.08))
+    for line in ROUND_DUCTS:
+        pts = [at(p) for p in line]
+        for i, (a, b) in enumerate(zip(pts, pts[1:])):
+            tube("md", a, b, DUCT_R, [0] * (i == 0) + [1])
+            bands(a, b, lambda p, q: tube("hi", p, q, DUCT_R + 0.04))
+    def box(tag, a, b, w, h):
+        l = math.hypot(b[0] - a[0], b[1] - a[1])
+        nx, ny = (a[1] - b[1]) / l * w / 2, (b[0] - a[0]) / l * w / 2
+        ak.prism(K, mk.ring([(a[0] - nx, a[1] - ny), (b[0] - nx, b[1] - ny), (b[0] + nx, b[1] + ny), (a[0] + nx, a[1] + ny)]), ROOF, ROOF + h, M_MET, M_MET, tag=tag)
+    for i, line in enumerate(SQUARE_DUCT):
+        a, b = map(at, line)
+        box("md", a, b, DUCT_W, DUCT_W - 0.02 * i)
+        bands(a, b, lambda p, q: box("hi", p, q, DUCT_W + 0.08, DUCT_W + 0.04))
+
+
 def build():
     K = ak.Kit()
     K.tint[M_CON] = (0.72, 0.73, 0.74)
@@ -561,6 +602,7 @@ def build():
             t.box(K, "md", M_MET, c, t.L - 0.6, z0, z1, -0.25, 0.25, back=True)
 
     roof(K)
+    ducts(K)
     trellis(K)
     ENT_CAMS["overview_ne"] = (ak.overview(K, bearing=70), (640, 480))
     return K

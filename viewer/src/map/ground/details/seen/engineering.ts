@@ -57,8 +57,6 @@ export const ENGINEERING: Spot[] = [
   ...spots("shaft_tall", [-122.7, -142.6, 30]),
   // Decks over the air intakes of ICT and of CCIT
   ...spots("intake_deck", [-13.3, -211.8, 180], [-244.2, -254.3, 90]),
-  // Beds of the young trees in the Science B court
-  ...spots("bed_green", [40.1, -116.6, 18], [50.2, -113.9, 18], [38.9, -124.4, 18], [41.7, -123.4, 18], [51.7, -121.4, 18]),
   // Lids in the lawns: three in a row north-east of Engineering, a pale one set askew by the drop-off
   ...spots("valve_cap", [-68.2, -323.1], [-67.6, -323.1], [-67, -323.1]),
   ...spots("lid_square", [-163.2, -125.9, 45]),

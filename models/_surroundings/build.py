@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 ULTRA = ROOT / "data" / "ultra"
 OUT_DIR = Path(__file__).resolve().parent
 FOOT_X0, FOOT_Z0 = -1530, -1270  # world metres of footprints.png's north-west corner, 1 m a pixel (scripts/fetch_surroundings.py)
+GONE = [(365, 335, 480, 425)]  # world metres: the sports dome on Foothills Athletic Park, taken down by 2024 (City aerials)
 KX, KY, SHIFT_Y = 1.0031533, 1.0004918, -33.289  # Ultra's metres to world metres: city/web/src/orbit.js's fit
 TILE_M = 650.0
 SINK_M = 1.0  # walls go this much deeper: High's ground is up to 0.6 m lower than Ultra's under a few of them
@@ -41,7 +42,10 @@ def footprints():
     px = np.empty(w * h * 4, np.float32)
     im.pixels.foreach_get(px)
     bpy.data.images.remove(im)
-    return px.reshape(h, w, 4)[::-1, :, 0] > 0.5  # Blender's first row is the bottom one
+    foot = px.reshape(h, w, 4)[::-1, :, 0] > 0.5  # Blender's first row is the bottom one
+    for x0, z0, x1, z1 in GONE:
+        foot[z0 - FOOT_Z0:z1 - FOOT_Z0, x0 - FOOT_X0:x1 - FOOT_X0] = False
+    return foot
 
 
 def shown_faces(tri, pos, nrm):

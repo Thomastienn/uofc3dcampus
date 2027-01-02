@@ -4,6 +4,7 @@ import type { Color, Point } from "../../../../schema/floorplan";
 import { Batch, inside } from "../../geometry.ts";
 import { barriers } from "./barriers/build.ts";
 import { eastBarriers } from "./barriers/east.ts";
+import { rampBarriers } from "./barriers/ramps.ts";
 import { bleachers, DROPPED, PAVING, PLACED, POSTS, SURFACES, treads } from "./outdoor.ts";
 import { FURNITURE, MOVED, SIGNALS } from "./furniture.ts";
 import { kerb, nearest, props, segDist, settleAll, settler, type Seg, type Settle } from "./placing.ts";
@@ -292,7 +293,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
     signals: (doc.signals ?? []).map((s) => ({ ...s, at: project(s.at) })), signs: (doc.signs ?? []).map((s) => ({ ...s, at: project(s.at) })) }, lanes);
   const heights = bakeFooting([fills, mouths]); // before the paint, a coat no one stands higher on
   const surface = ([x, z]: Point) => { const y = footing(heights, x, z); return (["road", "parking", "pitch"] as const).find((k) => MAP_KINDS[k].y === y) ?? null; };
-  const walks = WALKS.flatMap((w) => seenWalk(w, lanes)).filter((q) => surface(middle(q)) === "road");
+  const walks = WALKS.flatMap((w) => seenWalk(w, lanes)).filter((q) => [MAP_KINDS.road.y, MAP_KINDS.path.y].includes(footing(heights, ...middle(q)) as never)); // a walk mapped across the road lies on it there
   for (const q of [...road.paint, ...walks]) fills.fill([q], MAP_KINDS.road.y + 0.01, rgb(TONES.white));
   const paint = new Batch(identity); // lies on the ground already, the fills not (fills/shapes.ts lays them there)
   const near = lines.filter((l) => l.line.some(painted));
@@ -307,6 +308,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   const upright = barriers((doc.barriers ?? []).filter((b) => main(b.line[0]) && !DROPPED.has(b.line[0].join())).map((b) => ({ ...b, line: b.line.map(project) })),
     (doc.points ?? []).filter((p) => main(p.at) && !DROPPED.has(p.at.join())).map((p) => ({ at: project(p.at), tags: p.tags })), segs, ground, project);
   eastBarriers(upright, ground);
+  rampBarriers(upright, ground);
   const fields = doc.areas.filter((a) => a.kind === "pitch" || a.kind === "track").map((a) => a.rings[0].map(project));
   for (const { rings } of doc.stands ?? []) {
     const ring = rings[0].map(project), m = middle(ring);
@@ -346,6 +348,6 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   /** The surface each prop stands on, per kind in the order of `props`. */
   const propY = Object.fromEntries(Object.entries(placed).map(([k, v]) => [k, Array.from({ length: v.length / 3 }, (_, i) => footing(heights, v[3 * i], v[3 * i + 1]))]));
   const { stops, ...rest } = marks(doc, segsOf("road"), segsOf("rail"), settle);
-  return { fills, mouths, paint, upright, heights, trees, treeKinds, cars: clearCars(cars, [...HATCHED, ...doc.areas.filter((a) => a.kind === "island").map((a) => a.rings[0].map(project)), ...(doc.cleared ?? []).map((r) => r.map(project))]), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
+  return { fills, mouths, paint, upright, heights, trees, treeKinds, cars: clearCars(cars, [...HATCHED.map(([, box]) => box), ...doc.areas.filter((a) => a.kind === "island").map((a) => a.rings[0].map(project)), ...(doc.cleared ?? []).map((r) => r.map(project))]), marks: { ...rest, stops: stops.map((s) => ({ ...s, y: s.y ?? footing(heights, s.x, s.z) })) },
     props: placed, propY, stalls: stalls.flat() };
 }

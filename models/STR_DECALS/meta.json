@@ -1,13 +1,13 @@
 {
   "building": "STR_DECALS",
   "centroid_latlon": [
-    51.0778514,
-    -114.1311652
+    51.0778503,
+    -114.131168
   ],
-  "height_m": 9.0,
+  "height_m": 8.97,
   "triangles": 18573,
-  "bytes": 219400,
-  "bytes_with_texture": 230046,
+  "bytes": 220104,
+  "bytes_with_texture": 230750,
   "draw_calls": 2,
   "materials": [
     "cf_concrete_grey",
@@ -17,8 +17,8 @@
     "md": {
       "file": "STR_DECALS_md.glb",
       "triangles": 1868,
-      "bytes": 23920,
-      "bytes_with_texture": 34566,
+      "bytes": 23932,
+      "bytes_with_texture": 34578,
       "draw_calls": 2,
       "materials": [
         "cf_concrete_grey",
@@ -28,8 +28,8 @@
     "lo": {
       "file": "STR_DECALS_lo.glb",
       "triangles": 434,
-      "bytes": 9048,
-      "bytes_with_texture": 19694,
+      "bytes": 9052,
+      "bytes_with_texture": 19698,
       "draw_calls": 2,
       "materials": [
         "cf_concrete_grey",
@@ -110,8 +110,8 @@
       -114.124754
     ],
     "tfdl": [
-      51.0775,
-      -114.130288
+      51.0774748,
+      -114.1303536
     ],
     "administration": [
       51.078386,

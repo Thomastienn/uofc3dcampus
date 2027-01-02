@@ -1,7 +1,7 @@
 // Paint beside the roads and down the paths: hatched and red kerbs, the pathways' centre line. Pure.
 import type { Point } from "../../../../../schema/floorplan";
 import type { Way } from "./lanes.ts";
-import { KERBS, SEEN } from "./seen.ts";
+import { KERBS, RED_KERBS, SEEN } from "./seen.ts";
 import { along, arcs, runs, shift, strip } from "./stripe.ts";
 import { put, word } from "./symbols.ts";
 
@@ -53,7 +53,7 @@ export const pathLine = (pts: Point[]) => runs(pts, () => true).flatMap(([a, b])
 
 /** The paint a kerb stone wears (../kerb/shape.ts): 1 red, 0 yellow beside a hatched kerb, 0.5 none. */
 export function kerbPaint(ways: Way[]) {
-  const red = redKerbs(ways, () => true), yellow = KERBS.flatMap(({ way, a, b }) => {
+  const red = [...redKerbs(ways, () => true), ...RED_KERBS.flatMap((l) => strip(l, [0, arcs(l).at(-1)!], EDGE))], yellow = KERBS.flatMap(({ way, a, b }) => {
     const w = ways.find((w) => w.id === way);
     if (!w) return [];
     const na = onLine(w.pts, a), [from, to] = [na.s, onLine(w.pts, b).s].sort((x, y) => x - y);

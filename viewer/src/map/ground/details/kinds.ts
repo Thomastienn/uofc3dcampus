@@ -105,7 +105,6 @@ export const DETAILS = {
   // engineering (models/_details/details_engineering.py)
   intake_deck: { from: "low", until: 350 },
   shaft_tall: { from: "low", until: 300 },
-  bed_green: { from: "low", until: 200 },
   // northeast (models/_details/details_northeast.py)
   roof_cooler: { from: "low", until: 400 },
   roof_box: { from: "medium", until: 250 },
@@ -134,5 +133,15 @@ export const DETAILS = {
   light_well: { from: "low", until: 300 },
   trailer_flat: { from: "low", until: 300 },
   slab_upright: { from: "medium", until: 200 },
+  // quad, second check
+  box_red: { from: "low", until: 300 },
+  // west, checked again (models/_details/details_lawn.py)
+  log_ring: { from: "low", until: 250 },
+  cover_blue: { from: "low", until: 250 },
+  sign_posts: { from: "low", until: 250 },
+  lane_signal: { from: "low", until: 250 },
+  // the middle and east, checked again (models/_details/details_mid.py)
+  dock_lifts: { from: "low", until: 250 },
+  bin_orange: { from: "low", until: 200 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

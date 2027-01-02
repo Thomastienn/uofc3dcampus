@@ -30,11 +30,6 @@ export const ROOFS: Spot[] = [
   // Taylor Family Kinesiology Building: fan on the west part, the three tall vents its model leaves out of the row
   ...spots("roof_fan", 0, [-268.1, -149.9]),
   ...spots("roof_vent", 0, [-260.5, -147.6], [-256.8, -147.5], [-251.9, -147.5]),
-  // Hunter Student Commons: white ducts under the steel grid, three of them down to the oval skylights
-  ...spots("roof_duct", 240, [58.8, -0.9]),
-  ...spots("roof_duct", 155, [53.5, 19]),
-  ...spots("roof_duct", 267, [71.2, -9]),
-  ...spots("roof_duct", 223, [79, -12]),
   // Craigie Hall C: boxes in the trough between its two roofs
   ...spots("roof_box", 150, [57.4, 142.7], [64.5, 143.3]),
   // EEEL: the low roof between the penthouses
