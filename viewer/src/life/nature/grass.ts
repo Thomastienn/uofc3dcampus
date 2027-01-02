@@ -13,6 +13,7 @@ import { lookDate, onClock, onSurface, patch } from "../hooks";
 import { SAT_GLSL, satUniforms } from "../../map/ground/satellite";
 import { STANDING } from "./blades/sward";
 import { ASPHALT_GLSL } from "./ground/asphalt";
+import { BANDS_GLSL } from "./ground/bands";
 import { CLAIMS_GLSL } from "./ground/claims";
 import { closeUniforms, freeClose, loadClose, RELIEF_GLSL } from "./ground/close";
 import { PAVING_GLSL } from "./ground/paving";
@@ -85,13 +86,14 @@ export function grass(st: Stage) {
   onSurface((m) => patch(m, "grass", (s) => {
     world(s);
     Object.assign(s.uniforms, { lifeGrass: grassU, lifeGreen: greenU, lifeFlowers: flowersU, lifeGrit: gritU, ...satUniforms, ...closeUniforms, ...wetU, cfSkyCube: mirrorU.cfSkyCube, cfPaneSky: mirrorU.cfPaneSky });
-    fragDecl(s, "#define LIFE_SAT_HANDOFF", "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeFlowers, lifeGrit;", GROUND_GLSL, CLOSE_GLSL, SAT_GLSL, NEAR_GLSL); // each goes over the ones before it
+    fragDecl(s, "#define LIFE_SAT_HANDOFF", "uniform float lifeGrass;", "uniform float lifeGreen;", "uniform float lifeFlowers, lifeGrit;", GROUND_GLSL, CLOSE_GLSL, SAT_GLSL, NEAR_GLSL, BANDS_GLSL); // each goes over the ones before it
     afterNormal(s, `#ifdef GROUND
     vec3 cfSatRaw = vec3(0.0);
     float cfSatK = 0.0, near = lifeNear(vLifeW), lifePx = sqrt(length(dFdx(vLifeW.xz)) * length(dFdy(vLifeW.xz)));
+    vec2 lifeDx = dFdx(vLifeW.xz), lifeDy = dFdy(vLifeW.xz);
     #ifdef LIT
     vec3 lifeMirrored = vec3(0.0);
-    vec2 lifeSlope = vec2(0.0), lifeDx = dFdx(vLifeW.xz), lifeDy = dFdy(vLifeW.xz);
+    vec2 lifeSlope = vec2(0.0);
     float lifeFar = distance(cameraPosition, vLifeW);
     #endif
     #ifdef LIFE_SNOW
@@ -227,6 +229,7 @@ export function grass(st: Stage) {
           diffuseColor.rgb = mix(diffuseColor.rgb, satC, satK * lifeGrass);
         }
       }
+      if (asphalt < 0.5 && lifeIsPaint(lifeBase) + lifeIsBed(lifeBase) < 0.5) diffuseColor.rgb *= mix(1.0, lifeBands(vLifeW.xz, lifeDx, lifeDy), lifeGrass);
       #ifdef LIT
       if (slab > 0.5) {
         diffuseColor.rgb *= laidTone;

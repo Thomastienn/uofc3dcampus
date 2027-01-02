@@ -269,7 +269,7 @@ export const SURFACES: Partial<Record<MapKind, Record<string, number>>> = {
   bed: { gravel: LOOSE },
 };
 
-/** OSM plaza areas paved buff: a plain fill (bands were guessed, not seen, and read as crosswalks from above). */
+/** OSM plaza areas paved buff: a plain fill, and the ground's shader lays the bands on it (life/nature/ground/bands.ts). */
 export const PAVING: Record<string, number> = {
   "relation/18376160": 0xe3d6bb, // EEEL
   "relation/18157389": 0xe3d6bb, // Engineering courtyard and south walk

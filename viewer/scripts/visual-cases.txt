@@ -256,3 +256,5 @@ boulevard-turn-lanes ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07
 eeel-west-ramp ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-276,-278,35,55,0 both legs of the ramp were drawn as stairs: smooth concrete between walls, steps only at its foot
 msc-way-down ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-172,-98,30,25,90 the way under the Student Centre looked flat and ended at lawn: it goes down between walls into a dark mouth
 hunter-roof-ducts ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=65,0,60,70,0 the ducts under the steel grid were thin white sticks: as thick as on the aerial, down to the skylights
+bands-library ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-10,15,170,89.9,0 the squares were one plain tone; pale and dark bands in 8 m columns, turned 30 degrees, none on beds, plain walks or roads
+bands-swann ?shot&quality=medium&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-130,-155,195,89.9,0 the same from east to west here, plain on the walk across and the round pads
