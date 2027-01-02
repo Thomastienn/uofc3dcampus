@@ -56,7 +56,7 @@ export const ARROWS: [x: number, z: number, bearing: number, turn: string, color
   // Campus Drive south of the bus terminal, and the car park beside it
   [162.8, 262.7, 150, "through", "white"], [165.8, 259.3, 335, "right", "white"], [175.4, 276.2, 335, "right", "white"], [157.5, 232.7, 340, "through", "yellow"], [146.5, 214, 340, "through", "yellow"],
   // the rest of the campus, off the city's aerial of September 2026
-  [-513.8, -323, 0, "right", "white"], [-536.6, -155, 177, "right", "white"], [-532.6, -131.5, 165, "right", "white"], [-526.3, -155.5, 175, "left", "white"], [-522.3, -133.5, 160, "left", "white"],
+  [-513.8, -323, 0, "right", "white"], [-513.8, -295.5, 0, "right", "white"], [-536.6, -155, 177, "right", "white"], [-532.6, -131.5, 165, "right", "white"], [-526.3, -155.5, 175, "left", "white"], [-522.3, -133.5, 160, "left", "white"],
   [-555.2, -180.4, 70, "through", "yellow"], [-562.6, -173.8, 0, "through", "yellow"], [-589.2, -140.7, 270, "through", "yellow"], [-563, -120, 45, "through", "yellow"], [-668.86, -146.71, 180, "through", "yellow"],
   [-644, -141.43, 270, "through", "yellow"], [-645.14, -118.43, 90, "through", "yellow"], [-606.43, -118.71, 70, "through", "yellow"], [-619.57, -110.43, 180, "through", "yellow"], [-614.29, -110.43, 180, "through", "yellow"],
   [-609.14, -110.71, 0, "through", "yellow"], [-489.69, -251.08, 180, "through", "yellow"], [-489.85, -207.38, 180, "through", "yellow"], [-490.77, -179.08, 180, "through", "yellow"], [-467.69, -184.92, 270, "through", "yellow"],

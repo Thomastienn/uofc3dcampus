@@ -28,6 +28,8 @@ const PATCHES: (Pick<OsmGround["areas"][number], "kind" | "tags"> & { ring: Poin
   // gravel over the whole of Collegiate Boulevard's median by the Oval
   { kind: "island", tags: { surface: "gravel" }, ring: [[-499.7, -91], [-492.2, -83.4], [-479, -75], [-468.3, -69.5], [-459.3, -65.5], [-446.5, -62.1], [-444.5, -59], [-444.7, -57.3], [-460.7, -61.2], [-470.2, -65.5],
     [-481, -71.1], [-494.5, -79.6], [-501.4, -89.3]] },
+  // the paved corner at the foot of EEEL's west ramp, its steps and the stair beside it
+  { kind: "plaza", ring: [[-282.4, -271.2], [-276.4, -271.2], [-276.4, -267.4], [-277, -267.4], [-277.2, -259.5], [-281, -259.5], [-282.4, -262]] },
 ];
 export const CHECKED: OsmGround["areas"] = PATCHES.map(({ ring, ...a }) => ({ ...a, rings: [[...ring, ring[0]].map(([x, z]) => worldToLatLon(x, z))] }));
 
@@ -39,9 +41,14 @@ const WORN = { osm: "way/973351900", bare: 6, width: 0.9 };
 const STRIPS = new Set([...[783, 784, 785, 786, 787, 788, 789, 790, 791, 793].map((n) => `way/608719${n}`), ...[84, 85, 86, 87, 88, 89, 90, 91].map((n) => `way/13193610${n}`)]);
 /** The drive over the square west of the Taylor Institute: one paving with it, no kerbs. */
 const FLUSH = new Set(["way/1354271909", "way/1354271928"]);
+/** EEEL's west ramp: OpenStreetMap tags it as steps with a wheelchair ramp, and routes take it as one without steps. It is concrete all along, two legs joined at the
+ *  north end (the LiDAR climbs evenly); the steps are beside its foot. */
+const RAMP = { osm: "way/270494998", width: 1.9, line: [[-283.4, -270.2], [-277.2, -270.2], [-277.2, -286.8], [-273.1, -286.8], [-273.1, -264.3]], steps: { width: 3.2, line: [[-278, -269.8], [-278, -267.2]] } };
+const at = (line: number[][]) => line.map(([x, z]) => worldToLatLon(x, z));
 export const mended = (lines: OsmGround["lines"]): OsmGround["lines"] => lines.flatMap((l) =>
   l.osm === YARD.osm ? [{ ...l, line: [...l.line.slice(0, -2), YARD.end] }]
   : l.osm === WORN.osm ? [{ ...l, width: WORN.width, tags: { ...l.tags, surface: "grass" }, line: l.line.slice(0, WORN.bare + 1) }, { ...l, width: WORN.width, line: l.line.slice(WORN.bare) }]
+  : l.osm === RAMP.osm ? [{ ...l, highway: "footway", width: RAMP.width, line: at(RAMP.line) }, { ...l, width: RAMP.steps.width, line: at(RAMP.steps.line) }]
   : FLUSH.has(l.osm ?? "") ? [{ ...l, kind: "path" as const, width: 5 }]
   : STRIPS.has(l.osm ?? "") ? [{ ...l, width: 2.2, tags: { ...l.tags, surface: "asphalt" } }]
   : [l]);

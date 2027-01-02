@@ -4,6 +4,7 @@ import type { Color, Point } from "../../../../schema/floorplan";
 import { Batch, inside } from "../../geometry.ts";
 import { barriers } from "./barriers/build.ts";
 import { eastBarriers } from "./barriers/east.ts";
+import { rampBarriers } from "./barriers/ramps.ts";
 import { bleachers, DROPPED, PAVING, PLACED, POSTS, SURFACES, treads } from "./outdoor.ts";
 import { FURNITURE, MOVED, SIGNALS } from "./furniture.ts";
 import { kerb, nearest, props, segDist, settleAll, settler, type Seg, type Settle } from "./placing.ts";
@@ -307,6 +308,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   const upright = barriers((doc.barriers ?? []).filter((b) => main(b.line[0]) && !DROPPED.has(b.line[0].join())).map((b) => ({ ...b, line: b.line.map(project) })),
     (doc.points ?? []).filter((p) => main(p.at) && !DROPPED.has(p.at.join())).map((p) => ({ at: project(p.at), tags: p.tags })), segs, ground, project);
   eastBarriers(upright, ground);
+  rampBarriers(upright, ground);
   const fields = doc.areas.filter((a) => a.kind === "pitch" || a.kind === "track").map((a) => a.rings[0].map(project));
   for (const { rings } of doc.stands ?? []) {
     const ring = rings[0].map(project), m = middle(ring);

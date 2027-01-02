@@ -55,7 +55,12 @@ SQUARES = {
     # Runs under the colonnade to the glass and a step into Scurfield Hall, so the steps of the lattice lie behind walls
     "MTH": ([(383.3, 120.4), (372, 101.5), (374.5, 98.4), (381.8, 94), (392.5, 88), (388.3, 81.8), (407.2, 70.8), (410.5, 74), (412, 84), (413, 93), (410, 99), (409, 106), (413, 120),
              (420, 137), (424, 143), (424, 152), (419, 161), (409, 161), (405.4, 159.4), (396.3, 144.4)], 1.5),
+    # the lawn behind the wall the way down under MacEwan Student Centre goes through: level in the LiDAR from 1 m behind it, which the lattice makes a slope
+    "MSC": ([(-162, -105), (-156, -105), (-156, -89), (-162, -89)], 3.9),
 }
+# ways down between two walls, which the lattice makes a gutter with banks: world box (x0, z0, x1, z1) between the walls, and the LiDAR's grade
+# along x in m above datumM, [x, y] at its bends
+DOWN = [((-208, -103, -162, -93), [(-208, 2.7), (-200, 2.3), (-164, 0.4)])]
 # the stations' level track (viewer/src/map/ground/rail/survey.ts STATIONS): a point on the platform, m from its ground up to the rail heads,
 # the track's ends. The LiDAR smears the platform over the rails beside it.
 STATIONS = [((487.8, -232.8), -0.01, (522.9, -160.7), (473.2, -261.1)), ((-146.6, -1020.0), -0.5, (-100.5, -980.4), (-209.8, -1074.1))]
@@ -118,6 +123,14 @@ def squares(out, gx, gz):
     for ring, y in SQUARES.values():
         at = shapely.contains_xy(Polygon(ring), X, Z)
         out[at] = np.maximum(out[at], y)
+
+
+def ways_down(out, gx, gz):
+    """Lay DOWN: the ground between the walls at the grade of the way. Changes `out`."""
+    X, Z = np.meshgrid(gx + np.arange(out.shape[1]) * LAT, gz + np.arange(out.shape[0]) * LAT)
+    for (x0, z0, x1, z1), grade in DOWN:
+        at = (X >= x0) & (X <= x1) & (Z >= z0) & (Z <= z1)
+        out[at] = np.interp(X[at], *zip(*grade))
 
 
 def sills(out, lat, gx, gz, near, doors):
@@ -230,6 +243,7 @@ def build(h, x0, z0, nx, nz, near, layout):
     ground = pads(lat, gx, gz, near, bases | {k: s["floor"] for k, s in sites.items()}, measured)
     sills(ground, lat, gx, gz, near, doors)
     squares(ground, gx, gz)
+    ways_down(ground, gx, gz)
     rails = tracks()
     trench(ground, gx, gz, rails)
     n, v, t = tin(ground, tolerance(lat.shape, gx, gz, near, rails))
