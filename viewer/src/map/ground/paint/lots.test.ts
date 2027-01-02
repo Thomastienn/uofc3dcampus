@@ -5,7 +5,7 @@ import { inside } from "../../../geometry.ts";
 import { park } from "../osmGround.ts";
 import { accessible, clearCars, hatch, rowLines, rowStalls, stallLines, type Stall } from "./lots.ts";
 import { hatchedKerbs, onLine } from "./kerbs.ts";
-import { soccer } from "./fields.ts";
+import { hockey, hoop, soccer, tennis } from "./fields.ts";
 import { ROWS } from "./rows.ts";
 import { WORDS } from "./strokes.ts";
 import { arrow, put, word } from "./symbols.ts";
@@ -39,6 +39,16 @@ test("a row read off the aerial: stalls right of its head line, or on both sides
   assert.equal(stalls.length, 10);
   assert.ok(cars.length > 0 && cars.every((v, i) => i % 3 !== 1 || near(v, 2.65) || near(v, 2.7)));
   for (const r of ROWS) assert.ok(r[4] > 1 && Math.abs(Math.hypot(r[2] - r[0], r[3] - r[1]) / r[4] - ((r[6] ?? 5.3) < 4 ? 6.4 : 2.6)) < 1, r.join());
+});
+
+test("hockey, tennis and basketball lines stay in their outlines", () => {
+  const box = (rings: Point[][]) => [0, 1].flatMap((i) => [Math.min(...rings.flat().map((p) => p[i])), Math.max(...rings.flat().map((p) => p[i]))]);
+  const within = (rings: Point[][], want: number[]) => box(rings).forEach((v, i) => assert.ok(Math.abs(v - want[i]) < 0.11, `${box(rings)}`));
+  within(hockey(), [-752.3, -634.2, 60.2, 115.2]);
+  const [x0, x1, z0, z1] = box(tennis([0, 0]));
+  assert.ok(Math.abs(Math.hypot(x1 - x0, z1 - z0) - Math.hypot(23.78, 10.98)) < 6 && Math.abs(x0 + x1) < 0.1 && Math.abs(z0 + z1) < 0.1);
+  const key = hoop([0, 0], 0).flat(); // it reaches 6.85 m from its baseline, and not behind it
+  assert.ok(Math.max(...key.map((p) => Math.hypot(...p))) < 7.7 && Math.min(...key.map((p) => -p[1])) > -0.1);
 });
 
 test("a soccer field's lines stay in its outline; every word has letters", () => {
