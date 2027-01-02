@@ -23,7 +23,7 @@ export const kept = (path: string) => ROOT.includes(path) || DIRS.test(path);
 export const pageFile = (path: string) => (path === "/" ? "/index.html" : path);
 
 /** What only an opened building, a Graphics level above Very low, Explore or a search asks for. */
-const ASKED = /^\/((props|course_topics|course_ids|needs_manual|student_awards|page_facts)\.json|word_vectors\.bin|bin\/(.+\.floors|feet|footing|scenery|under)\.bin|assets\/draco_.+)$/;
+const ASKED = /^\/((props|course_topics|course_ids|needs_manual|student_awards|page_facts)\.json|word_vectors\.bin|bin\/(.+\.floors|feet|footing|low|scenery|under)\.bin|assets\/draco_.+)$/;
 /** High's own (map/ground/kerb/ and grown/), megabytes: like the models, saved only once it is fetched. */
 const HIGH = /^\/(bin\/(kerbs|stands)\.bin|assets\/bark-.+)$/;
 const campus = (m: Manifest) => Object.keys(m.files).filter((p) => (ROOT.includes(p) || /^\/(assets|bin|busy)\//.test(p)) && !HIGH.test(p));

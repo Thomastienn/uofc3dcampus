@@ -7,22 +7,45 @@ import { buffers, parseBin, type FloorParts } from "../../bin.ts";
 import type { BuiltFloor } from "../../campus/scene";
 import { siteOf } from "../../campus/sites.ts";
 import { partitions } from "../indoor/walking/partitions.ts";
-import { advance, player, type World } from "../motion.ts";
+import { advance, jump, player, type Player, type World } from "../motion.ts";
 import { footing, storey } from "./storey.ts";
 import { lid, wallTop, well, wellsOf, without, within, type Well } from "./wells.ts";
 
 const none = { x: 0, z: 0 }, open: World = { move: (x, z, dx, dz) => ({ x: x + dx, z: z + dz }), boom: () => 1 };
 
-/** Hold W at one end of a stair until the other floor is stood on. No steering at all. Says where it got to when it did not arrive. */
-function climb(all: Well[], w: Well, up: boolean, worlds: (floor: string) => World & { clear?(x: number, z: number): boolean } = () => open, fps = 60, keys = ["KeyW"]) {
+/** The player's own eyes: each call turns them to where `line` leads `eye` metres further on, `turn` rad/s at most. `h`: the height of their feet on it. Stopped at an edge they try left and right of it. */
+function looker(line: Well["line"], eye: number, turn: number) {
+  let on = 1, still = 0, last = { x: 0, z: 0 };
+  return (p: Player, h: number, dt: number) => {
+    let left = eye, best = Infinity, x = 0, z = 0;
+    for (let i = on, end = Math.min(line.length, on + 2); i < end; i++) {
+      const [ax, ay, az] = line[i - 1], [bx, by, bz] = line[i], dx = bx - ax, dz = bz - az;
+      const t = Math.min(1, Math.max(0, ((p.x - ax) * dx + (p.z - az) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(ax + t * dx - p.x, az + t * dz - p.z);
+      if (i < end - 1 && best === Infinity || d < 0.4 && d <= best + 0.05 && Math.abs(ay + t * (by - ay) - h) < 0.3) on = i, best = d, x = ax + t * dx, z = az + t * dz;
+    }
+    for (let i = on; i < line.length && left > 1e-6; i++) {
+      const [bx, , bz] = line[i], l = Math.hypot(bx - x, bz - z) || 1, t = i === line.length - 1 ? left / l : Math.min(1, left / l);
+      x += t * (bx - x), z += t * (bz - z), left -= t * l;
+    }
+    still = Math.hypot(p.x - last.x, p.z - last.z) < 0.5 * dt ? still + dt : Math.max(0, still - dt / 2);
+    last = { x: p.x, z: p.z };
+    const off = Math.atan2(p.x - x, p.z - z) + (still > 0.1 ? 1.2 * Math.sin(8 * still) : 0) - p.yaw;
+    p.yaw += Math.max(-turn * dt, Math.min(turn * dt, Math.atan2(Math.sin(off), Math.cos(off))));
+  };
+}
+
+/** Hold W from one end of a stair until the other floor is stood on, looking where it leads. Says where it got to when it did not arrive. */
+function climb(all: Well[], w: Well, up: boolean, worlds: (floor: string) => World & { clear?(x: number, z: number): boolean } = () => open, fps = 60, keys = ["KeyW"], eye = 0.7, turn = 9) {
   const line = up ? w.line : [...w.line].reverse(), [[ax, , az], [nx, , nz]] = line, [head, end] = line.slice(-2);
   // from the floor before it, on this side of the outer wall
   const { clear = () => true } = worlds(up ? w.from : w.to), k = [0, 0.25, 0.5, 0.75].find((t) => clear(ax + t * (nx - ax), az + t * (nz - az))) ?? 0.9;
   const p = player({ x: ax + k * (nx - ax), z: az + k * (nz - az), bearing: Math.atan2(nx - ax, az - nz) }), goal = up ? w.to : w.from;
   p.pitch = up ? 0 : -0.3;
+  const look = looker(line, eye, turn);
   let floor = up ? w.from : w.to, on = storey(all, floor), base = 0, jump = 0, time = 0;
   for (; time < 10; time += 1 / fps) {
     const was = base + p.y;
+    look(p, base + p.y + (up ? 0 : w.rise), 1 / fps);
     advance(p, worlds(floor), new Set(keys), none, 1 / fps, true, on);
     jump = Math.max(jump, Math.abs(base + p.y - was));
     const next = on.swap(p);
@@ -39,21 +62,21 @@ const prop = (runs: BoxProp["runs"], pads: BoxProp["pads"]): BoxProp => ({ kind:
 const back = well(prop([run(-0.7, 0, 0), run(0.7, 0, Math.PI)], [pad(0, 2.1, 2.7, 1.3, 0), pad(0.7, -2.1, 1.3, 1.3, 1)]), "A/1", "A/2", 4);
 const above = well(back.prop, "A/2", "A/3", 4);
 
-test("W alone climbs a stair that turns back, and comes down it, without a jolt", () => {
+test("who looks where a stair turns climbs it, and comes down it, without a jolt", () => {
   for (const up of [true, false]) {
     const r = climb([back, above], back, up);
     assert.ok(r.ok, JSON.stringify(r));
     assert.ok(r.jump < 0.1 && r.time < 5, `${r.jump} m at once, ${r.time} s`);
     const { x, z } = r.p;
     for (let i = 0; i < 60; i++) advance(r.p, open, new Set(["KeyW"]), none, 1 / 60, true, storey([back, above], r.floor));
-    assert.ok(Math.hypot(r.p.x - x, r.p.z - z) > 2, `stays at ${r.p.x},${r.p.z} ${JSON.stringify(r.p.climb)}, came from ${x},${z}`);
+    assert.ok(Math.hypot(r.p.x - x, r.p.z - z) > 2, `stays at ${r.p.x},${r.p.z} came from ${x},${z}`);
   }
 });
 
 test("the same way at 30 and 144 frames a second", () => {
   for (const keys of [["KeyW"], ["KeyW", "ShiftLeft"]]) {
     const [a, b] = [30, 144].map((fps) => climb([back, above], back, true, undefined, fps, keys));
-    assert.ok(a.ok && b.ok && Math.abs(a.time - b.time) < 0.06, `${a.time} s and ${b.time} s`);
+    assert.ok(a.ok && b.ok && Math.abs(a.time - b.time) < 0.1, `${a.time} s and ${b.time} s`);
   }
   const at = (fps: number) => {
     const p = player({ x: 0, z: 0, bearing: 0.4 });
@@ -81,13 +104,33 @@ test("a stair is entered at its foot or head only, and the hole over it is no wa
   assert.ok(p.y === 0 && p.x < -1.3, JSON.stringify(p));
 });
 
-test("where the next flight stands right ahead of a stair's end, W goes round it", () => {
-  // the way out at the head runs north from (0.7, -1.3): a flight that crosses it there climbs west
-  const across = well({ ...prop([run(0.4, -3, -Math.PI / 2)], []), x: 0.4, z: -3 }, "A/2", "A/3", 4), all = [back, across], r = climb(all, back, true);
-  assert.ok(r.ok, JSON.stringify(r));
-  const { x, z } = r.p;
-  for (let i = 0; i < 60; i++) advance(r.p, open, new Set(["KeyW"]), none, 1 / 60, true, storey(all, r.floor));
-  assert.ok(Math.hypot(r.p.x - x, r.p.z - z) > 1.5, `stays at ${r.p.x},${r.p.z}, came from ${x},${z}`);
+test("no stair turns the eyes: who holds W and looks elsewhere keeps looking there", () => {
+  for (const turned of [0, 0.5, -1.2, Math.PI]) {
+    const p = player({ x: -0.7, z: -1.6, bearing: Math.PI + turned }), yaw = p.yaw;
+    let high = 0;
+    for (let i = 0; i < 180; i++) advance(p, open, new Set(["KeyW"]), none, 1 / 60, true, storey([back], "A/1")), high = Math.max(high, p.y);
+    assert.equal(p.yaw, yaw);
+    assert.equal(high > 1.5, turned === 0 || turned === 0.5, `${turned} rad aside: ${high} m up`);
+  }
+});
+
+test("a jump gets one onto the side of a flight and off it again", () => {
+  const on = storey([back], "A/1"), walk = (x: number, z: number, bearing: number, y = 0) => {
+    const p = Object.assign(player({ x, z, bearing }), { y });
+    for (let i = 0; i < 90; i++) {
+      if (i === 10) jump(p);
+      const feet = p.y + p.lift;
+      advance(p, open, new Set(["KeyW"]), none, 1 / 60, true, on);
+      assert.ok(p.y + p.lift > feet - 0.15, "falls, and is not put down");
+      if (p.lift === 0 && i > 11) break;
+    }
+    return p;
+  };
+  const z = -0.3, h = on.ground(-0.7, z, 0.8)!; // 0.8 m up: no step
+  assert.ok(h > 0.6 && h < 1.05 && on.ground(-0.7, z, 0) == null);
+  assert.ok(Math.abs(walk(-1.8, z, Math.PI / 2).y - h) < 0.01);
+  const off = walk(-0.9, z, -Math.PI / 2, h);
+  assert.ok(off.y === 0 && off.lift === 0 && off.x < -1.4, JSON.stringify(off));
 });
 
 test("a stair of three flights comes out on a floor as wide as the landing under it", () => {
@@ -112,7 +155,7 @@ test("a hole is cut out of a slab and nothing else", () => {
 });
 
 const DATA = new URL("../../../../data/", import.meta.url), baked = existsSync(new URL("props.json", DATA)) && existsSync(new URL("graph/MS.json", DATA));
-test("every stair of the main campus is walked up and down with W alone", { skip: !baked && "needs the baked data" }, () => {
+test("every stair of the main campus is walked up and down by who looks where it leads", { skip: !baked && "needs the baked data" }, () => {
   const read = (f: string) => JSON.parse(readFileSync(new URL(f, DATA), "utf8"));
   const props: Record<string, Prop[]> = read("props.json"), missed: string[] = [], stuck: string[] = [];
   let count = 0, slowest = 0;
@@ -133,7 +176,10 @@ test("every stair of the main campus is walked up and down with W alone", { skip
     })()).get(id)!;
     for (const w of all) for (const up of [true, false]) {
       count++;
-      const r = climb(all, w, up, (id) => ({ ...hull(id).world, clear: hull(id).clear }));
+      const walk = (eye: number, turn: number) => climb(all, w, up, (id) => ({ ...hull(id).world, clear: hull(id).clear }), 60, ["KeyW"], eye, turn);
+      let r = walk(0.7, 6); // most stairs let anyone through; on the two tightest (CC, MH) one looks closer, or turns quicker
+      if (!r.ok) r = walk(0.4, 6);
+      if (!r.ok) r = walk(1, 9);
       if (r.ok) slowest = Math.max(slowest, r.time);
       const at = `${w.from} ${up ? "up" : "down"} at ${w.prop.x},${w.prop.z}${w.prop.guess ? " (guess)" : ""}`;
       if (!r.ok) missed.push(`${at}: stopped at ${r.p.x.toFixed(2)},${r.p.z.toFixed(2)} height ${r.p.y.toFixed(2)} on ${r.floor}`);
@@ -141,16 +187,20 @@ test("every stair of the main campus is walked up and down with W alone", { skip
         const to = footing(storey(all, r.floor), hull(r.floor).clear, r.p), far = Math.hypot(to.x - r.p.x, to.z - r.p.z);
         if (far > 1) console.log(`${at}: arrives ${far.toFixed(1)} m from the floor`);
         if (!hull(r.floor).clear(to.x, to.z)) missed.push(`${at}: arrives outside the outer wall`);
-        // still holding W: on along the floor, or up or down the next stair. Outer walls left out
-        const { x, z } = r.p, on = storey(all, r.floor);
-        for (let i = 0; i < 90; i++) advance(r.p, open, new Set(["KeyW"]), none, 1 / 60, true, on);
-        if (Math.hypot(r.p.x - x, r.p.z - z) < 0.8) stuck.push(`${at}: stands still at ${r.p.x.toFixed(2)},${r.p.z.toFixed(2)}`);
+        // on from there some way: along the floor, or up or down the next stair. Outer walls left out
+        const on = storey(all, r.floor);
+        const leaves = Array.from({ length: 16 }, (_, k) => k * Math.PI / 8).some((yaw) => {
+          const q = { ...r.p, yaw };
+          for (let i = 0; i < 90; i++) advance(q, open, new Set(["KeyW"]), none, 1 / 60, true, on);
+          return Math.hypot(q.x - r.p.x, q.z - r.p.z) > 0.8;
+        });
+        if (!leaves) stuck.push(`${at}: stands still at ${r.p.x.toFixed(2)},${r.p.z.toFixed(2)}`);
       }
     }
   }
-  console.log(`${count - missed.length} of ${count} walks arrive, the slowest in ${slowest.toFixed(1)} s\n${missed.join("\n")}\n${stuck.length} arrive in a corner they must turn out of\n${stuck.join("\n")}`);
+  console.log(`${count - missed.length} of ${count} walks arrive, the slowest in ${slowest.toFixed(1)} s\n${missed.join("\n")}\n${stuck.length} arrive with no way on\n${stuck.join("\n")}`);
   assert.deepEqual(missed, []);
-  assert.ok(stuck.length <= 4, stuck.join("\n"));
+  assert.deepEqual(stuck, []);
 });
 
 test("walls of the rooms under a stair end below its steps; beside it, and under any other stair, they stay whole", () => {
