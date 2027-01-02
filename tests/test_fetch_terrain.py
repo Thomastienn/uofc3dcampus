@@ -45,6 +45,16 @@ def test_squares_lie_over_the_dig_and_keep_higher_ground():
     assert out[0].tolist() == [-4.0, 1.5, 3.0, -4.0]
 
 
+def test_a_way_down_has_its_grade_between_the_walls_and_the_ground_stays_outside():
+    out, old = np.full((3, 4), 4.0), ft.DOWN
+    ft.DOWN = [((1, 1, 5, 3), [(0, 3.0), (4, 1.0)])]
+    try:
+        ft.ways_down(out, 0, 0)
+    finally:
+        ft.DOWN = old
+    assert out.tolist() == [[4.0] * 4, [4.0, 2.0, 1.0, 4.0], [4.0] * 4]
+
+
 def test_sills_bring_the_ground_back_to_a_door():
     # building over x 0..10 (base 0, levelled); the real ground is 3 up everywhere, the door on its west wall at x 0 on a floor at 3.2
     lat, out, near = np.full((1, 31), 3.0), np.zeros((1, 31)), {"A": box(0, -1, 10, 1)}
