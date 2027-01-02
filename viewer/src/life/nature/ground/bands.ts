@@ -27,25 +27,28 @@ const nums = (v: readonly number[]) => v.map(num).join(", ");
 const around = (c: Court) => [0, 1, 2, 3].map((i) => (i % 2 ? Math.max : Math.min)(...c.areas.map((a) => a.box[i])));
 const turned = (t: number) => [Math.cos(t * Math.PI / 180), Math.sin(t * Math.PI / 180)];
 let texel = 0; // where the next area's rows begin
-const area = (a: Court["areas"][number], deep: string) => {
+const area = (a: Court["areas"][number]) => {
   const from = texel, each = a.rows + 1;
   texel += each * a.columns.length;
-  return `if (lifeInBox(q, vec4(${nums(a.box)}))) return lifeBanded(${[num(from), ...a.seams.map((s) => `step(${num(s)}, q.x) * ${num(each)}`)].join(" + ")}, (q.y - ${num(a.start)}) / ${num(ROW)}, ${num(a.rows)}, (${deep}) / ${num(ROW)});`;
+  return `if (lifeInBox(q, vec4(${nums(a.box)}))) at = vec3(${[num(from), ...a.seams.map((s) => `step(${num(s)}, q.x) * ${num(each)}`)].join(" + ")}, q.y - ${num(a.start)}, ${num(a.rows)});`;
 };
 const court = (c: Court) => {
-  const [cos, sin] = turned(c.turn), deep = c.turn ? `abs(dot(dx, vec2(${nums([sin, cos])}))) + abs(dot(dy, vec2(${nums([sin, cos])})))` : "abs(dx.y) + abs(dy.y)";
+  const [cos, sin] = turned(c.turn);
   return `q = ${c.turn ? `mat2(${nums([cos, sin, -sin, cos])}) * p` : "p"};
-  if (lifeInBox(q, vec4(${nums(around(c))}))${c.off.map((o) => ` && lifeOffWalk(q, vec4(${nums(o.slice(0, 4))}), ${num(o[4])})`).join("")}) {
-    ${c.areas.map((a) => area(a, deep)).join("\n    ")}
+  if (at.x < 0.0 && lifeInBox(q, vec4(${nums(around(c))}))${c.off.map((o) => ` && lifeOffWalk(q, vec4(${nums(o.slice(0, 4))}), ${num(o[4])})`).join("")}) {
+    ${c.areas.map(area).join("\n    else ")}
+    across = vec2(${nums([sin, cos])});
   }`;
 };
 
-/** lifeBands: what the bands multiply the paving's tone by at world xz p; dx, dy: p's step to the next pixel. */
+/** lifeBands: what the bands multiply the paving's tone by at world xz p; dx, dy: p's step to the next pixel. It looks for the area first and draws
+ *  the bands once, for all: with a copy in each area an Intel GPU took 3.5 ms more a frame. */
 export const BANDS_GLSL = `
 bool lifeInBox(vec2 q, vec4 b) { return q.x > b.x && q.x < b.y && q.y > b.z && q.y < b.w; }
 bool lifeOffWalk(vec2 q, vec4 s, float r) {
   vec2 d = s.zw - s.xy, e = q - s.xy;
-  return length(e - d * clamp(dot(e, d) / max(dot(d, d), 0.0001), 0.0, 1.0)) > r;
+  e -= d * clamp(dot(e, d) / max(dot(d, d), 0.0001), 0.0, 1.0);
+  return dot(e, e) > r * r;
 }
 // dark rows of the column at texel from, up to row v
 float lifeDarkTo(float from, float v) {
@@ -61,7 +64,8 @@ float lifeBanded(float from, float v, float rows, float px) {
   return mix(1.1, 0.7, clamp(dark / px, 0.0, 1.0));
 }
 float lifeBands(vec2 p, vec2 dx, vec2 dy) {
-  vec2 q;
+  vec2 q, across;
+  vec3 at = vec3(-1.0); // the texel its column begins at, m from its first row, its rows
   ${COURTS.map(court).join("\n  ")}
-  return 1.0;
+  return at.x < 0.0 ? 1.0 : lifeBanded(at.x, at.y / ${num(ROW)}, at.z, (abs(dot(dx, across)) + abs(dot(dy, across))) / ${num(ROW)});
 }`;
