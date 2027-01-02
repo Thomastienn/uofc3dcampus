@@ -9,6 +9,7 @@ import type { CampusScene } from "../../campus/scene";
 import type { Stage } from "../../stage";
 import { spotKey, spotName, ui, type Spot } from "../../ui/store.ts";
 import { isWashroom } from "./cards/rowLine.ts";
+import { whatWhere } from "./places.ts";
 
 /** Spots closer than this (m, across) share a pin. */
 const NEAR_M = 6;
@@ -27,8 +28,8 @@ const MANY = 60, NAMED = 8, CHIPS = 3, CLOSE_M = 140;
 /** Whether pin i of n, with this many places, m from the camera and its column up m high, may show its names. */
 export const isNamed = (i: number, n: number, places: number, m: number, up: number) => up <= TALL_M && (m <= CLOSE_M || (n <= MANY && i < NAMED && places <= CHIPS));
 
-/** A chip's text: a room's name and its floor, a locker bank's building and floor, or a place's name, a club's short one: "Physics and Astronomy Students' Association (PASA)" is PASA. */
-export const chipText = (s: Spot) => ("kind" in s && s.kind === "locker" && s.floorId ? s.floorId.replace("/F", "/").split("/") : "kind" in s ? [(s.kind === "club" && /\(([A-Z]+)\)/.exec(s.name)?.[1]) || s.name] : [spotName(s), s.level]);
+/** A chip's text: a room's name and its floor, a locker bank's building and floor, where a printer is, or a place's name, a club's short one: "Physics and Astronomy Students' Association (PASA)" is PASA. */
+export const chipText = (s: Spot) => ("kind" in s && s.kind === "locker" && s.floorId ? s.floorId.replace("/F", "/").split("/") : "kind" in s ? [(s.kind === "printer" && whatWhere(s)?.[1]) || (s.kind === "club" && /\(([A-Z]+)\)/.exec(s.name)?.[1]) || s.name] : [spotName(s), s.level]);
 
 /** A pin on screen: its spot, its chips' size (w across from the spot, h up from it), and whether they may show. asked: the count tapped last: its
  *  names go first, and show even where the screen's edge or another pin is in their way. */

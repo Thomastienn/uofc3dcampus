@@ -71,7 +71,7 @@ export function train(st: Stage) {
         len = ks[0].geo.boundingBox!.max.x - ks[0].geo.boundingBox!.min.x;
         runs = lines.rail.map(run);
         const most = Math.ceil(Math.max(...runs.map((r) => r.time)) / EVERY) + 1;
-        cars = ks.map(({ geo, mat }, k) => farTier(fleet(geo, mat, 3 * most * runs.length), far[k].geo, FAR));
+        cars = ks.map(({ geo, mat }, k) => farTier(fleet(geo, mat, 3 * most * runs.length), far[k].geo, FAR, st.camera));
         shapes = ks.map(({ geo }) => shapeOf(geo, "x")).map((s) => ({ ...s, low: ROOF, high: ROOF, c0: s.z0, c1: s.z1 })); // without the pantograph
         shade = shades(st, 6 * most * runs.length, (x, z) => height(x, z) + 0.02);
         g.add(...cars, shade.mesh);

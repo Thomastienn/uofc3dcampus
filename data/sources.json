@@ -203,6 +203,46 @@
    "fetched": "2026-12-30"
   },
   {
+   "name": "UCalgary Information Technologies: Student Printing",
+   "url": "https://ucalgary.service-now.com/kb_view.do?sys_kb_id=5df1bd731325b6c08246f7b2e144b00c",
+   "gives": [
+    "Student printers"
+   ],
+   "script": "scripts/fetch_printers.py",
+   "licence": null,
+   "fetched": "2027-01-02"
+  },
+  {
+   "name": "UCalgary Libraries: How do I print from the library computers?",
+   "url": "https://library.ucalgary.ca/frequently-asked-questions/question/75502",
+   "gives": [
+    "Printing at the library, and guest cards"
+   ],
+   "script": "scripts/fetch_printers.py",
+   "licence": null,
+   "fetched": "2027-01-02"
+  },
+  {
+   "name": "UCalgary Libraries: How do I load money onto my Unicard?",
+   "url": "https://library.ucalgary.ca/frequently-asked-questions/question/76183",
+   "gives": [
+    "Adding money for printing"
+   ],
+   "script": "scripts/fetch_printers.py",
+   "licence": null,
+   "fetched": "2027-01-02"
+  },
+  {
+   "name": "UCalgary Libraries: How do I photocopy at the library?",
+   "url": "https://library.ucalgary.ca/frequently-asked-questions/question/160279",
+   "gives": [
+    "Copying"
+   ],
+   "script": "scripts/fetch_printers.py",
+   "licence": null,
+   "fetched": "2027-01-02"
+  },
+  {
    "name": "MacEwan Conference & Event Centre, room capacity chart of June 2020",
    "url": "https://macewancentre.com/wp-content/uploads/2020/09/Capacity-Chart-JUN-2020.pdf",
    "gives": [
@@ -220,7 +260,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2027-01-01"
+   "fetched": "2027-01-02"
   },
   {
    "name": "OpenStreetMap contributors",
@@ -230,7 +270,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": "ODbL 1.0",
-   "fetched": "2027-01-01"
+   "fetched": "2027-01-02"
   },
   {
    "name": "University of Calgary Food Services",
@@ -321,7 +361,7 @@
    ],
    "script": "scripts/fetch_places.py",
    "licence": null,
-   "fetched": "2027-01-01"
+   "fetched": "2027-01-02"
   },
   {
    "name": "UCalgary Libraries: Hours",
@@ -2501,6 +2541,28 @@
    "licence": "Free to view, not to redistribute",
    "fetched": null,
    "note": "Drawn off by eye: data/worksites_manual.json."
+  },
+  {
+   "name": "The City of Calgary, EagleView (Pictometry)",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Pictometry_Calgary_Web_2026/MapServer",
+   "gives": [
+    "The pale and dark slabs of campus's squares"
+   ],
+   "script": "scripts/trace_bands.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-02",
+   "note": "Rows of slabs under a tree or a roof are a guess."
+  },
+  {
+   "name": "The City of Calgary, EagleView (Pictometry)",
+   "url": "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Pictometry_Calgary_Web_2026/MapServer",
+   "gives": [
+    "Which trees are conifers, where no record says"
+   ],
+   "script": "scripts/trace_tree_kinds.py",
+   "licence": "Free to view, not to redistribute",
+   "fetched": "2027-01-02",
+   "note": "A guess from the colour and shape of their crowns, on the main campus."
   },
   {
    "name": "City of Calgary Open Data, Streetlight Poles",

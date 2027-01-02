@@ -1,6 +1,7 @@
 // Grass blades on the lawns near the eye on High: thousands of small solid leaves in two draws, dense at one's feet and thinning out into
 // the shader lawn by some 45 m, longer along paths, walls and trunks. The other levels have the plain tufts of life/blades.ts.
 import * as THREE from "three";
+import { beforehand, built } from "../../../frame/ahead";
 import { NO_AO } from "../../../post";
 import type { Stage } from "../../../stage";
 import { satUniforms } from "../../../map/ground/satellite";
@@ -67,6 +68,8 @@ export function nearBlades(st: Stage) {
   season();
   onClock(season);
   st.onLevel(season);
+
+  beforehand(async () => void (await Promise.all([map.ahead(), built(st, [[draws[0].mesh, mat]])])));
 
   const frustum = new THREE.Frustum(), m = new THREE.Matrix4(), ball = new THREE.Sphere();
   st.animate((t) => {

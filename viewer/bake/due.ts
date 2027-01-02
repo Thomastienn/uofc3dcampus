@@ -107,6 +107,9 @@ export const SOURCES: Source[] = [
   // before places, which are made with its banks: no `needs`, so that places are still read when the Students' Union does not answer
   { id: "lockers", group: "map", files: ["lockers.json"], days: 7, run: ["python3 scripts/fetch_lockers.py"], minutes: 5,
     reads: (d) => [{ read: d.read("lockers.json").read }] }, // the offer and the prices change by term
+  // before places too, for the same reason
+  { id: "printers", group: "map", files: ["printers.json"], days: 7, run: ["python3 scripts/fetch_printers.py"], minutes: 5,
+    reads: (d) => [{ read: d.read("printers.json").read }] },
   { id: "event_rooms", group: "map", files: ["event_rooms.json"], days: 90, run: ["python3 scripts/fetch_event_rooms.py"], minutes: 5 },
   { id: "places", group: "map", files: ["osm_pois.json", "places.json"], days: 7, run: ["python3 scripts/osm_places.py", "python3 scripts/fetch_places.py"], minutes: 15,
     reads: (d) => [{ read: credited(d, "places.json").at(-1) }] }, // the newest: the other days are of the pages in page_facts.json, whose new values it takes

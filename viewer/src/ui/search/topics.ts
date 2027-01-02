@@ -1,6 +1,6 @@
 // What search offers before anything is typed: the topics of the strip on the map and of the grid under the field (Shortcuts.tsx),
 // and what fewer people look for, under More. A topic's hue is the same everywhere it shows.
-import { Accessibility, Armchair, Award, Banknote, Bike, BriefcaseBusiness, Bus, CalendarClock, CalendarDays, CalendarHeart, Coffee, Droplet, Dumbbell, GraduationCap, House, Info, KeyRound, LampDesk, LockKeyhole, MapPin, Megaphone, Microwave, Palette, ScrollText, ShoppingBag, Siren, SquareParking, StickyNote, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Users, Utensils, Waves, type LucideIcon } from "lucide-react";
+import { Accessibility, Armchair, Award, Banknote, Bike, BriefcaseBusiness, Bus, CalendarClock, CalendarDays, CalendarHeart, Coffee, Droplet, Dumbbell, GraduationCap, House, Info, KeyRound, LampDesk, LockKeyhole, MapPin, Megaphone, Microwave, Palette, Printer, ScrollText, ShoppingBag, Siren, SquareParking, StickyNote, Theater, Toilet, TrainFront, Trees, Trophy, UserRound, Users, Utensils, Waves, type LucideIcon } from "lucide-react";
 import type { Hue } from "../card/Disc";
 
 /** pins: places, each match on the map at once (ShownPanel); open: a panel, with everything of its kind. title: the list's, when not the label. */
@@ -45,7 +45,7 @@ export const MORE: [title: string, Topic[]][] = [
   ]],
   ["Useful nearby", [
     { label: "Help phones and first aid", pins: "emergency", icon: Siren, hue: "red" }, { label: "Water", pins: "water", icon: Droplet, hue: "cyan" },
-    { label: "Lockers", pins: "lockers", icon: LockKeyhole, hue: "teal" }, { label: "Microwaves", pins: "microwave", icon: Microwave, hue: "orange" },
+    { label: "Printers", pins: "printer", icon: Printer, hue: "blue" }, { label: "Lockers", pins: "lockers", icon: LockKeyhole, hue: "teal" }, { label: "Microwaves", pins: "microwave", icon: Microwave, hue: "orange" },
     { label: "ATMs", pins: "atm", icon: Banknote, hue: "green" }, { label: "Benches", pins: "bench", icon: Armchair, hue: "green" },
     { label: "Automatic doors", pins: "automatic door", icon: Accessibility, hue: "gray" },
   ]],

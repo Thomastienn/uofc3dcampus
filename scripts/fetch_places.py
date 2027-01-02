@@ -18,7 +18,8 @@ x, z are world metres in the viewer's frame. precision, best first:
 A place with none of the three is dropped.
 Then come the rooms for events (data/event_rooms.json, refresh that first): kind "venue", "type" Event room. "holds": how many people each set-up
 takes, and the month of the chart that says so; a room listed as a place already (The Den) gets only that.
-Last come the Students' Union's locker banks (kind "locker"), from data/lockers.json: refresh that first (fetch_lockers.py).
+Last come the Students' Union's locker banks (kind "locker"), from data/lockers.json, and the printers (kind "printer"), from data/printers.json:
+refresh those first (fetch_lockers.py, fetch_printers.py).
 credits: each source with the day it was read; a place's "source" is the "what" of its credit.
 """
 
@@ -37,6 +38,7 @@ from build_layout import to_world  # noqa: E402  lat/lon -> world metres
 from fetch_amenities import CAMPUS, arcgis, building_at, footprints, match_room  # noqa: E402
 from fetch_lockers import places as locker_places  # noqa: E402
 from fetch_osm import overpass  # noqa: E402
+from fetch_printers import places as printer_places  # noqa: E402
 from osm_places import osm_entries  # noqa: E402
 import page_facts  # noqa: E402
 from places_list import LIVE, PAGES_READ, PLACES, READ_LATER, SOURCES, STUDY, STUDY_NAMES, study_places  # noqa: E402
@@ -254,9 +256,9 @@ def main():
         if does := service(p["id"], lambda key, c: page_facts.now(facts, SU_SOURCES[key][2], c)):
             p["service"] = does
     notes += [f"tip with no place: {pid}" for pid in TIPS.keys() - {p["id"] for p in places}] + [f"service with no place: {pid}" for pid in SERVICES.keys() - {p["id"] for p in places}]
-    lockers, credit = locker_places()  # with their own ids
-    places += lockers
-    credits.append(credit)
+    for more, credit in (locker_places(), printer_places(campus)):  # with their own ids
+        places += more
+        credits.append(credit)
     keys = ("id", "name", "kind", "b", "floorId", "room", "x", "z", "precision", "source")
     doc = {"formatVersion": 1, "credits": credits, "places": [{k: p[k] for k in (*keys, "type", "note", "holds", "tip", "service", "osm", "picked", "attrs") if k in p} for p in places]}
     (DATA / "places.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")

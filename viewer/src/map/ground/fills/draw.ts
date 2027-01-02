@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { Fills } from "../../../first/unpack";
 import { mats, release } from "../../../mesh";
 import { RISE } from "./code";
+import { waterIn } from "./water";
 
 /** One file's meshes. */
 export const meshes = ({ squares, grid, upright }: Fills) => squares.map(({ x, y, z, pos, col, index, ball: [cx, cy, cz, r] }) => {
@@ -12,6 +13,7 @@ export const meshes = ({ squares, grid, upright }: Fills) => squares.map(({ x, y
   for (const a of [g.attributes.position, g.attributes.color, g.index!]) (a as THREE.BufferAttribute).onUpload(release);
   const o = new THREE.Mesh(g, upright ? mats.upright : mats.ground);
   o.name = upright ? "upright" : "fill";
+  if (!upright) o.userData.water = waterIn(pos, col);
   o.castShadow = upright;
   o.receiveShadow = true;
   o.position.set(x, y, z);

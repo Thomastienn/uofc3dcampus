@@ -12,10 +12,10 @@ Canada; building outlines (masked out) from OpenStreetMap, (c) OpenStreetMap con
 - tops: local maxima of the smoothed canopy, one per crown radius (~0.15 x height)
 - not a tree: a top whose canopy drops away within 2.5 m (shoulder under NOT_TREE) is a pole or wall edge, dropped
 - kind: "c" conifer when the canopy drops more than CONIFER m within 1 m of its top, as a spruce is a point and an ash a dome,
-  else "b" broadleaf; data/tree_survey.json (Street View, 2026) overrides that per tree, drops false hits and adds trees
+  else "b" broadleaf; data/tree_kinds.json (the City's aerial, 2026) overrides that in the campus core, and data/tree_survey.json (Street View, 2026) overrides that per tree, drops false hits and adds trees
   planted since 2020
 - gaps: trees that grow into one canopy show one top between them, so where the crowns of the tops leave canopy bare there is another tree;
-  in the campus core only, where the aerial shows leaves and no building stands. They are the last rows, as many as "gaps" says,
+  in the campus core only, where the aerial shows leaves and no building stands, conifers only where data/tree_kinds.json says so. They are the last rows, as many as "gaps" says,
   after the trees of the survey, as many as "added" says
 - species: scripts/fetch_city_trees.py names the tops that a City of Calgary tree record stands on (5th item: its WAM_ID)
 The window is data/terrain.json's (main campus, Foothills and the Oval with their 450 m margin).
@@ -194,10 +194,28 @@ def fill(trees):
 
 def planted(tops):
     """The fields "added", "gaps" and "trees" of data/trees.json from the LiDAR's tops alone."""
-    city, added = fetch_city_trees.read(), len(json.loads((DATA / "tree_survey.json").read_text())["add"])
+    city, survey_doc = fetch_city_trees.read(), json.loads((DATA / "tree_survey.json").read_text())
     trees = fetch_city_trees.apply(survey(tops), city)
     new = fill(trees)
-    return {"added": added, "gaps": len(new), "trees": fetch_city_trees.apply(trees + new, city)}
+    return {"added": len(survey_doc["add"]), "gaps": len(new), "trees": fetch_city_trees.apply(seen(trees + new, known(trees + new, survey_doc, city)), city)}
+
+
+def seen(trees, said):
+    """Gives the trees that data/tree_kinds.json lists their kind (changed in place), but for the rows in said, whose kind a source states. After fill(): the crowns that leave gaps go by the rule."""
+    doc, xz = json.loads((DATA / "tree_kinds.json").read_text()), build_layout.to_world([r[:2] for r in trees])
+    for kind in "cb":
+        for at in build_layout.to_world(doc[kind]) if doc[kind] else ():
+            d = np.hypot(*(xz - at).T)
+            if d.min() < 0.3 and int(d.argmin()) not in said:
+                trees[d.argmin()][3] = kind
+    return trees
+
+
+def rule(trees):
+    """The kind of each top by its shape alone."""
+    t = json.loads((DATA / "terrain.json").read_text())
+    i, j = np.floor(build_layout.to_world([r[:2] for r in trees]) - (t["x0"], t["z0"])).astype(int).T
+    return ["c" if d > CONIFER else "b" for d in drop(np.load(CANOPY), j, i)]
 
 
 def survey(trees):
@@ -276,18 +294,15 @@ def kinds():
         gain, low, high = predict.better(old[m] != conifer[m], new[m] != conifer[m], blocks[m])
         print(f"  {what} ({m.sum()} trees, {len(set(blocks[m]))} blocks): right {np.mean(new[m] == conifer[m]):.1%}, the old rule "
               f"{np.mean(old[m] == conifer[m]):.1%}, gain {gain:+.1%} ({low:+.1%} to {high:+.1%})")
-    last = len(trees) - doc.get("gaps", 0)  # those in the gaps are no tops, so their shape says nothing
-    out = [r if k in said or k >= last else [*r[:3], "c" if d > CONIFER else "b"] for k, (r, d) in enumerate(zip(trees, drops))]
-    (DATA / "trees.json").write_text(json.dumps({**doc, "trees": out}, separators=(",", ":")))
-    count = lambda rows: sum(r[3] == "c" for r in rows)
-    print(f"{sum(a != b for a, b in zip(trees, out))} of {len(trees)} trees change kind; conifers {count(trees)} before, {count(out)} now")
+    refill()
 
 
 def refill():
-    """The survey applied again and the trees in the gaps with it, the other tops as they are."""
+    """The tops of the file as the LiDAR gave them, then the survey, the trees in the gaps and the kinds again."""
     doc = json.loads((DATA / "trees.json").read_text())
+    tops = doc["trees"][:len(doc["trees"]) - doc.get("gaps", 0) - doc.get("added", 0)]
     doc = {**doc, "source": SOURCE + fetch_city_trees.SOURCE_ADD, "note": fetch_city_trees.NOTE,
-           **planted(doc["trees"][:len(doc["trees"]) - doc.get("gaps", 0) - doc.get("added", 0)])}
+           **planted([[*r[:3], kind] for r, kind in zip(tops, rule(tops))])}
     (DATA / "trees.json").write_text(json.dumps(doc, separators=(",", ":")))
     print(f"{len(doc['trees'])} trees, {doc['gaps']} of them in the gaps between the tops, height median "
           f"{np.median([t[2] for t in doc['trees'][-doc['gaps']:]]):.1f} m")
