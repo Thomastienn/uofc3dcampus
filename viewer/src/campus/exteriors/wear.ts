@@ -20,8 +20,17 @@ if (cfSharp > 0.5) {
   vec2 wide = lifeN(p / 71.0).rg - 0.5, mid = lifeN(p.yx / 23.0 + 0.37).rg - 0.5, fine = lifeN(p / 5.3).rg - textureLod(lifeNoise, p / 5.3, 5.0).rg;
   float tone, px = sqrt(length(dFdx(p)) * length(dFdy(p))); // m a pixel
   if (roof) { // ponding leaves a dark patch with a paler rim, and gravel and dust drift
-    float pond = lifeN(p / 31.0 + 0.61).g;
-    tone = 1.04 + 0.08 * lifeSpeck(p, px) + 0.16 * wide.r + 0.07 * mid.r + 0.1 * fine.r - 0.09 * smoothstep(0.5, 0.68, pond) + 0.04 * smoothstep(0.09, 0.0, abs(pond - 0.5));
+    float pond = lifeN(p / 31.0 + 0.61).g + 0.22 * (lifeN(p.yx / 7.3 + 0.2).r - 0.5), level = smoothstep(0.97, 0.99, cfFace.y); // no water stands on a pitched roof
+    tone = 1.04 + 0.08 * lifeSpeck(p, px) + 0.16 * wide.r + 0.07 * mid.r + 0.1 * fine.r;
+    tone *= 1.0 + level * (0.1 * smoothstep(0.035, 0.0, abs(pond - 0.545)) - 0.17 * smoothstep(0.54, 0.6, pond) - 0.07 * smoothstep(0.62, 0.65, pond)); // it dries in steps
+    // a leak mended with a darker sheet: one in some 9 m, where a fixed seed puts it
+    vec2 bay = floor(p / 9.0), h = vec2(lifeTileHash(bay + 3.1), lifeTileHash(bay.yx + 17.3)), off = abs(p - (bay + 0.3 + 0.4 * h) * 9.0) - vec2(0.4 + 1.3 * h.y, 0.4 + 1.1 * fract(h.x * 9.0));
+    if (fract(h.x * 31.0) < 0.3) tone *= 1.0 - 0.16 * level * clamp(0.5 - max(off.x, off.y) / max(px, 0.02), 0.0, 1.0);
+    // dirt gathers along the parapet and round what stands on the roof: where the campus seen from above steps up or down nearby
+    if (cfFront > 0.0 && px < 0.6) {
+      vec4 by = abs(vec4(cfTall(p + vec2(1.3, 0.0)), cfTall(p - vec2(1.3, 0.0)), cfTall(p + vec2(0.0, 1.3)), cfTall(p - vec2(0.0, 1.3))) - vLifeW.y);
+      tone *= 1.0 - 0.3 * cfFront * min(1.0, dot(smoothstep(0.5, 1.5, by), vec4(0.5))) * smoothstep(0.25, 0.7, 0.5 + fine.g + mid.g);
+    }
     cfSlope = 0.2 * fine + 0.1 * mid;
   } else { // rain runs down a wall in narrow streaks, some parts more than others, and its grain shows up close. Soft clouds look like no real wall
     float run = lifeN(vec2(p.x / 3.7, p.y / 120.0)).g - 0.5, thin = lifeN(vec2(p.x / 0.83 + 0.3, p.y / 31.0)).r - 0.5;
