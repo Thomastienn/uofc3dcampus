@@ -55,6 +55,7 @@ export function bareLand(renderer: THREE.WebGLRenderer, scene: THREE.Scene, inva
   const LAND = 0xd9dfcc;
   const farLand = !renderer.capabilities.logarithmicDepthBuffer;
   const landMat = litGround({ color: LAND, depthWrite: farLand }), hillsMat = litGround({ color: LAND });
+  hillsMat.defines!.UNMAPPED = ""; // the aerial says what it is made of (life/nature/ground/shown.ts)
   if (farLand) {
     patch(landMat, "landFar", (s) => {
       s.vertexShader = s.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>

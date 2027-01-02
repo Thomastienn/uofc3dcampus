@@ -8,7 +8,7 @@ const N = 256;
 let red: Float32Array | undefined;
 const values = () => (red ??= fbm(N, 11));
 /** Tiling 2-channel fractal noise (noise.ts) in R and G; shaders read it as lifeNoise via lifeN(). One uniform for all of them. */
-const noiseU = { value: null as THREE.DataTexture | null };
+export const noiseU = { value: null as THREE.DataTexture | null };
 /** Make the noise: called by whatever draws with lifeN() or lifeTex(), as it takes a phone 0.1 s and the bare map reads none. */
 export function needNoise() {
   if (noiseU.value) return;

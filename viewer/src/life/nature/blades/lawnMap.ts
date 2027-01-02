@@ -6,6 +6,9 @@ import { onYear } from "../../../campus/years/past";
 import { mats } from "../../../mesh";
 import type { Stage } from "../../../stage";
 import { onBuilt, onDressed } from "../../hooks";
+import { noiseU } from "../../glsl";
+import { SAT_GLSL, satUniforms } from "../../../map/ground/satellite";
+import { SHOWN_GLSL } from "../ground/shown";
 import { GROUND_GLSL, toLinear } from "../kinds";
 
 /** Half the picture's side, m; its texels a side; m between the spots it is drawn round, whole texels so that no edge shifts by part of one. */
@@ -17,15 +20,17 @@ const TRUNK = 1.1; // m across, the roots with it
 const lin = (hex: number) => [hex >> 16, (hex >> 8) & 255, hex & 255].map((v) => toLinear(v / 255).toFixed(4)).join(", ");
 
 /** r 1 on a lawn, g its height over the box's, b its tone beside plain grass. A pitch has the colour of one whether its turf is real, so
- *  none grows there. The hills have no vertex colours, so black there: grass too. */
+ *  none grows there. The hills have no vertex colours, so black there: grass too, but for where the aerial shows paving. */
 const fills = new THREE.ShaderMaterial({
-  side: THREE.DoubleSide, vertexColors: true, toneMapped: false, uniforms: { from: { value: 0 } },
-  vertexShader: `varying vec3 vC; varying float vY; uniform float from;
-    void main() { vC = color; vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y - from; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader: `varying vec3 vC; varying float vY; ${GROUND_GLSL}
+  side: THREE.DoubleSide, vertexColors: true, toneMapped: false, uniforms: { from: { value: 0 }, lifeNoise: noiseU, ...satUniforms },
+  vertexShader: `varying vec3 vC; varying float vY; varying vec2 vP; uniform float from;
+    void main() { vC = color; vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y - from; vP = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `varying vec3 vC; varying float vY; varying vec2 vP; uniform sampler2D lifeNoise; vec4 lifeN(vec2 uv) { return texture2D(lifeNoise, uv); }
+    ${GROUND_GLSL}${SAT_GLSL}${SHOWN_GLSL}
     void main() {
       float bare = step(dot(vC, vec3(1.0)), 0.001);
-      gl_FragColor = vec4(max(bare, lifeIsSoft(vC) * (1.0 - lifeIsTurf(vC)) * step(0.01, distance(vC, vec3(${lin(MAP_KINDS.pitch.color)})))), vY, mix(vC.g / 0.69, 1.0, bare), 0.0);
+      float grown = bare * (cfSatOn > 0.5 ? step(lifeShown(vP, vec3(0.0)).r, 0.001) : 1.0);
+      gl_FragColor = vec4(max(grown, lifeIsSoft(vC) * (1.0 - lifeIsTurf(vC)) * step(0.01, distance(vC, vec3(${lin(MAP_KINDS.pitch.color)})))), vY, mix(vC.g / 0.69, 1.0, bare), 0.0);
     }`,
 });
 fills.defaultAttributeValues.color = [0, 0, 0];
@@ -68,7 +73,7 @@ export function lawnMap(st: Stage) {
   const trunks = new THREE.Points(new THREE.BufferGeometry(), trunkDots), alone = new THREE.Scene().add(trunks);
   trunks.frustumCulled = false;
   trunks.layers.set(OVER);
-  let stale = true, parts = 0;
+  let stale = true, parts = 0, aerial: THREE.Texture | undefined;
   const changed = () => void (stale = true);
   onBuilt(changed);
   onYear(changed);
@@ -116,8 +121,8 @@ export function lawnMap(st: Stage) {
     /** Have the picture cover the ground round x, z, y its height there. */
     follow(x: number, y: number, z: number) {
       const mx = Math.round(x / STEP) * STEP, mz = Math.round(z / STEP) * STEP, n = st.ground.children.length; // buildings bring their ground as they load
-      if (!stale && parts === n && box.x === mx && box.y === mz) return;
-      (stale = false), (parts = n);
+      if (!stale && parts === n && aerial === satUniforms.cfSatMap.value && box.x === mx && box.y === mz) return;
+      (stale = false), (parts = n), (aerial = satUniforms.cfSatMap.value);
       draw(mx, Math.round(y), mz);
     },
   };
