@@ -119,5 +119,8 @@ export const DETAILS = {
   gazebo_grey: { from: "low", until: 350 },
   play_house: { from: "medium", until: 180 },
   tire: { from: "medium", until: 120 },
+  // southwest (models/_details/details_southwest.py)
+  vent_vault: { from: "low", until: 350 },
+  plant_box: { from: "low", until: 350 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

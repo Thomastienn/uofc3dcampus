@@ -38,6 +38,8 @@ export const MOVED: Record<string, number[]> = {
   "51.0767512,-114.1315686": [51.0767464, -114.131518], // Alberta flag by Dining Centre: 3.6 m E, off the walk
   // two of the three picnic tables on the Oval's terrace (City aerial, Sep 2026)
   "51.0774479,-114.1352775": [51.077447, -114.1353], "51.0773586,-114.1351921": [51.0774352, -114.1352632],
+  "51.0754429,-114.1317661": [51.0754594, -114.1318165], // Lot 3 south walk light: 3.9 m W (City aerial 2026)
+  "51.0745446,-114.1331112": [51.074543, -114.1331349], // Rundle drive light: 1.7 m W (City aerial 2026)
 };
 
 export const FURNITURE: Item[] = [
