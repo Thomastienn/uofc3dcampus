@@ -25,6 +25,8 @@ def test_every_credit_in_the_data_has_a_row():
     files = subprocess.check_output(["git", "ls-files", "data/*.json"], cwd=bs.ROOT, text=True).split()
     urls = {r["url"] for r in ROWS}
     for f in files:
+        if not (bs.ROOT / f).exists():  # a refresh deletes the files of a term that is over, and asks before it stages that
+            continue
         doc = json.loads((bs.ROOT / f).read_text())
         for c in doc.get("credits", []) if isinstance(doc, dict) else []:
             assert not isinstance(c, dict) or c["url"].split(" ")[0] in urls, (f, c)
