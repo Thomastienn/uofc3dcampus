@@ -5,6 +5,8 @@
 import type * as THREE from "three";
 import { fragDecl, needNoise, world } from "../../../life/glsl.ts";
 import { patch } from "../../../life/hooks.ts";
+import { satUniforms } from "../satellite.ts";
+import { SAT_GLSL } from "../satelliteGlsl.ts";
 
 /** city/web/build/w1_mesh.py MAT, as build.py passes it on. */
 const KIND = { concrete: 1, brick: 2, stucco: 3, metal: 4, house: 8 };
@@ -67,3 +69,34 @@ export const SHINGLES = `
     vec2 down = up.xz / slant * sign(up.y);
     diffuseColor.rgb *= cladShingles(dot(vLifeW.xz, down) / abs(up.y), dot(vLifeW.xz, vec2(-down.y, down.x)), sheet);
   }`;
+
+/** Roofs take their colour from the aerial at their baked place on it (uv: world km), as the photo leans; their own until it is in. On a
+ *  pitched one the photo's tree shade reads as stains up close: there only its colour over ~6 m shows, greyed where trees tint it, half and half with the roof's own.
+ *  A flat one keeps the photo's light and dark up close no more than a roof has by itself: at 0.8 m a pixel it is a smear there. */
+export const aerialRoof = (m: THREE.Material) => patch(m, "aerialRoof", (s) => {
+  world(s), needNoise();
+  Object.assign(s.uniforms, satUniforms);
+  fragDecl(s, SAT_GLSL);
+  fragDecl(s, CLAD_GLSL);
+  s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vAerial;")
+    .replace("#include <project_vertex>", "#include <project_vertex>\nvAerial = uv * 1000.0;");
+  const base = "vec3 lifeBase = diffuseColor.rgb;"; // world(): after it, so a green roof is not read as lawn
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vAerial;")
+    .replace(base, `${base}\nvec3 up = normalize(cross(dFdx(vLifeW), dFdy(vLifeW)));\nif (cfSatOn > 0.5) {
+  vec2 at = (vAerial - cfSatBounds.xy) / cfSatBounds.zw;
+  vec3 photo = cfSatLit(texture2D(cfSatMap, at).rgb);
+  float stain = (1.0 - smoothstep(0.96, 0.99, abs(up.y))) * (1.0 - smoothstep(500.0, 1800.0, distance(cameraPosition, vLifeW)));
+  if (stain > 0.0) {
+    vec3 soft = textureLod(cfSatMap, at, 3.0).rgb;
+    soft = cfSatLit(mix(soft, vec3(dot(soft, vec3(0.2126, 0.7152, 0.0722))), smoothstep(0.0, 0.02, soft.g - max(soft.r, soft.b))));
+    photo = mix(photo, mix(diffuseColor.rgb, soft, 0.5), stain);
+  }
+  float close = (1.0 - smoothstep(150.0, 450.0, distance(cameraPosition, vLifeW))) * smoothstep(0.96, 0.99, abs(up.y));
+  if (close > 0.0) {
+    vec3 wide = cfSatLit(textureLod(cfSatMap, at, 4.0).rgb), grey = vec3(dot(wide, vec3(0.2126, 0.7152, 0.0722)));
+    wide = mix(wide, grey, smoothstep(0.0, 0.02, wide.g - max(wide.r, wide.b)));
+    photo = mix(photo, wide * clamp(dot(photo, vec3(0.333)) / max(dot(wide, vec3(0.333)), 0.02), 0.86, 1.16), close);
+  }
+  diffuseColor.rgb = photo;
+}${SHINGLES}`);
+});

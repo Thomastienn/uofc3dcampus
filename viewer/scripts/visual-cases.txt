@@ -276,3 +276,5 @@ tower-shade ?shot&quality=high&off=labels&time=17:30&date=07-15&weather=20#cam=-
 house-drives ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-430,600,40,-25,38 off campus every driveway, back lane and forecourt was lawn: they are concrete, gravel and asphalt where the aerial shows them
 roof-stripes ?shot&quality=high&off=labels&time=19:00&date=07-15&weather=20#cam=-170,790,70,25,200 flat roofs off campus lay in stripes of their own shadow
 roofs-scanned ?shot&quality=high&off=labels&time=16:30&date=07-15&weather=20#cam=-90,890,220,20,200 roofs laid from laser points looked like crumpled paper
+eye-houses-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-400,640,120,20,35 timed by frame-time.mjs: the streets south of campus
+eye-tower-jul ?shot&quality=high&off=labels&time=16:30&date=07-15&weather=20#cam=-90,890,220,20,200 timed too: lots and roofs off campus

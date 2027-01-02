@@ -4,7 +4,8 @@ import { ShaderChunk } from "three";
 import { reflectSky } from "../../lighting/sky";
 import { patch, surface } from "../../life/hooks";
 import { fragDecl, needNoise, world } from "../../life/glsl";
-import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL, satUniforms } from "../../map/ground/satellite";
+import { satUniforms } from "../../map/ground/satellite";
+import { ROOF_SAT_GLSL, ROOF_SAT_MIX, SAT_GLSL } from "../../map/ground/satelliteGlsl";
 import { sharpU, wear } from "./wear";
 
 /** Library materials whose texture has no grid of its own (models/_shared/materials/make_materials.py): read through lifeTex, so

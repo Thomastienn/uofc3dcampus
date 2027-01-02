@@ -2,7 +2,7 @@
 // (tiles.ts) and the lawn map (lawnMap.ts). It takes the colour of the shader lawn under it (ground/turf.ts), so the two never part.
 import { RELIEF_GLSL } from "../ground/close";
 import { TURF_GLSL } from "../ground/turf";
-import { SAT_GLSL } from "../../../map/ground/satellite";
+import { SAT_GLSL } from "../../../map/ground/satelliteGlsl";
 import { HALF } from "./lawnMap";
 import { FLOWER, LAYERS, MIDDLE } from "./tiles";
 

@@ -54,7 +54,8 @@ test("surroundings lazy-loads once on high, casts and takes shadows, and hides o
 
   // Enable on high: fetches once, and the shadows are drawn again with its houses
   ctl.setEnabled(true);
-  await Promise.resolve();
+  await import("./cladding.ts"); // its shaders come with the model
+  await new Promise((f) => setTimeout(f));
   assert.deepEqual(fetches, [SURROUNDINGS_URL]);
   assert.equal(group.visible, true);
   assert.equal(group.children.length, 1);

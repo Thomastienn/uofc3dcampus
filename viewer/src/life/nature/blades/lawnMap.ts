@@ -8,7 +8,8 @@ import { mats } from "../../../mesh";
 import type { Stage } from "../../../stage";
 import { onBuilt, onDressed } from "../../hooks";
 import { noiseU } from "../../glsl";
-import { SAT_GLSL, satUniforms } from "../../../map/ground/satellite";
+import { satUniforms } from "../../../map/ground/satellite";
+import { SAT_GLSL } from "../../../map/ground/satelliteGlsl";
 import { SHOWN_GLSL } from "../ground/shown";
 import { GROUND_GLSL, toLinear } from "../kinds";
 

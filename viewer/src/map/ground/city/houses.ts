@@ -5,7 +5,8 @@ import * as THREE from "three";
 import { fragDecl, world } from "../../../life/glsl.ts";
 import { patch, surface } from "../../../life/hooks.ts";
 import { u as grade } from "../../../life/light/grade.ts";
-import { SAT_GLSL, satUniforms } from "../satellite.ts";
+import { satUniforms } from "../satellite.ts";
+import { SAT_GLSL } from "../satelliteGlsl.ts";
 import { blockMeshes, readBlocks } from "./blocks.ts";
 
 /** A house: x and z of half its sides, y: 0 the ground, 1 the eaves, 2 the ridge. Roof faces have y 1 in their normal. */

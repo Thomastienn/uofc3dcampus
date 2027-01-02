@@ -3,7 +3,8 @@
 // High knows the real panes (windows/cut.ts, define CF_PANES): each has its own tilt, a room behind it and, where the model has none, a frame.
 import * as THREE from "three";
 import { fragDecl, INSTANCE, world } from "../glsl.ts";
-import { SAT_GLSL, satUniforms } from "../../map/ground/satellite.ts";
+import { satUniforms } from "../../map/ground/satellite.ts";
+import { SAT_GLSL } from "../../map/ground/satelliteGlsl.ts";
 import { snowU } from "../winter/snow.ts";
 import { GLASS } from "./windows/panes.ts";
 import { MIRROR, mirrorU } from "./windows/mirror.ts";
