@@ -122,5 +122,9 @@ export const DETAILS = {
   // southwest (models/_details/details_southwest.py)
   vent_vault: { from: "low", until: 350 },
   plant_box: { from: "low", until: 350 },
+  // southeast
+  roof_pipe_bank: { from: "low", until: 400 },
+  post_low: { from: "medium", until: 150 },
+  sign_tall: { from: "low", until: 400 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;
