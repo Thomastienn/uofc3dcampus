@@ -42,16 +42,17 @@ const BACK = 1.5, LOW = 0.4; // m: how far either side of a retaining wall its g
 
 /** 0..1, from where a bush stands, so a rebake grows the same hedge. */
 const noise = (x: number, z: number, k: number) => { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
-const BUSH = 0.9, GREEN = [0x43592f, 0x4d6436, 0x3b5029]; // m between a hedge's uneven bushes; its greens
+const BUSH = 0.9, GREEN = [0x3c4c2d, 0x445434, 0x344328]; // m between a hedge's uneven bushes; its greens
 
-/** Hedge about h m tall and w m wide: every bush its own height, width, lean and green, so no stretch repeats. */
+/** Hedge about h m tall and w m wide: every bush its own height, width, lean and green, so no stretch repeats. On High it is the
+ *  dark inside of the bushes that grow round it (planting.ts hedgerow), so it stays a little smaller than they are. */
 export function hedge(b: Batch, line: Point[], h: number, w: number, ground: Terrain, ways: Way[], gaps?: Gap[]) {
   const greens = GREEN.map(linear), bushes = stretches(line, BUSH, ways, gaps);
   for (const [i, [p, q]] of bushes.entries()) {
     const l = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = -(q[1] - p[1]) / l, nz = (q[0] - p[0]) / l;
     // foot, shoulder, crown, shoulder, foot across the hedge; both pieces at a joint read the same noise there
     const cut = ([x, z]: Point) => {
-      const n = (k: number) => noise(Math.round(x * 50), Math.round(z * 50), k), y = floor(ground, [x, z]), half = (w / 2) * (0.65 + 0.7 * n(0)), top = h * (0.7 + 0.55 * n(1)), lean = (n(2) - 0.5) * 0.35 * w;
+      const n = (k: number) => noise(Math.round(x * 50), Math.round(z * 50), k), y = floor(ground, [x, z]), half = (w / 2) * (0.6 + 0.5 * n(0)), top = h * (0.65 + 0.4 * n(1)), lean = (n(2) - 0.5) * 0.35 * w;
       return [[-half, 0], [-half * 0.85 + lean, top * (0.55 + 0.25 * n(3))], [lean, top], [half * 0.85 + lean, top * (0.55 + 0.25 * n(4))], [half, 0]]
         .map(([s, v]): [number, number, number] => [x + nx * s, y + v, z + nz * s]);
     };

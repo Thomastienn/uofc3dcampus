@@ -8,7 +8,7 @@ import { rampBarriers } from "./barriers/ramps.ts";
 import { bleachers, DROPPED, PAVING, PLACED, POSTS, SURFACES, treads } from "./outdoor.ts";
 import { FURNITURE, MOVED, SIGNALS } from "./furniture.ts";
 import { kerb, nearest, props, segDist, settleAll, settler, type Seg, type Settle } from "./placing.ts";
-import { away, hash, leafOf, mergeTrees, plantRow, scatter, SHRUB, type Plant, type Top } from "./planting.ts";
+import { away, hash, hedgerow, leafOf, mergeTrees, plantRow, scatter, SHRUB, type Plant, type Top } from "./planting.ts";
 import { clearCars, rowStalls, type Stall } from "./paint/lots.ts";
 import { coat } from "./paint/coat.ts";
 import { groundPaint, painted, TONES } from "./paint/paint.ts";
@@ -340,6 +340,10 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
     for (let i = 0; free && i < trees.length; i += 4) free = Math.hypot(trees[i] - x, trees[i + 1] - z) > Math.max(1, 1.6 * h);
     if (free) trees.push(r1(x), r1(z), h, treeKinds.length);
   }
+  // High grows leaves round the plain shapes the other levels have for hedges (barriers/lines.ts); none over a walk or a road
+  for (const b of doc.barriers ?? []) if (b.barrier === "hedge" && main(b.line[0]) && !DROPPED.has(b.line[0].join()))
+    for (const [x, z, h] of hedgerow(b.line.map(project), Number.parseFloat(b.tags?.height ?? "") || 1.1))
+      if (![MAP_KINDS.road.y, MAP_KINDS.path.y].includes(footing(heights, x, z) as never)) trees.push(r1(x), r1(z), r1(h), treeKinds.length);
   treeKinds.push(SHRUB);
   const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE, ...SIGNALS], [...segsOf("road"), ...segsOf("path")], project, settle),
     ...Object.fromEntries(Object.entries(road.props).map(([k, v]) => [k, settleAll(k, v, settle)])), plug_post: plugs };

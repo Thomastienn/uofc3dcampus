@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { leafOf, mergeTrees, plantRow, scatter, type Top } from "./planting.ts";
+import { hedgerow, leafOf, mergeTrees, plantRow, scatter, type Top } from "./planting.ts";
 
 const rows = ({ trees }: { trees: number[] }) => Array.from({ length: trees.length / 4 }, (_, i) => trees.slice(4 * i, 4 * i + 4));
 
@@ -34,4 +34,11 @@ test("a planted row follows its line without an even beat", () => {
   const gaps = row.slice(1).map(([x, z], i) => Math.hypot(x - row[i][0], z - row[i][1]));
   assert.ok(Math.max(...gaps) - Math.min(...gaps) > 3);
   assert.deepEqual(plantRow(line, "b"), row);
+});
+
+test("a hedge's bushes follow its line, close enough to touch, past its corners too", () => {
+  const bushes = hedgerow([[0, 0], [10, 0], [10, 10]], 1.1);
+  assert.ok(bushes.length > 20 && bushes.length < 34, `${bushes.length}`);
+  assert.ok(bushes.every(([x, z, h]) => Math.min(Math.abs(z), Math.abs(x - 10)) < 0.2 && h > 1 && h < 1.5));
+  for (let i = 1; i < bushes.length; i++) assert.ok(Math.hypot(bushes[i][0] - bushes[i - 1][0], bushes[i][1] - bushes[i - 1][1]) < 1.3);
 });

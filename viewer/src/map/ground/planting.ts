@@ -49,6 +49,23 @@ export function plantRow(line: Point[], kind: string): Plant[] {
   return out;
 }
 
+const BUSH_STEP = 0.75; // m between the bushes of a hedge
+
+/** The bushes of a hedge about h m tall, [x, z, h]: close enough to grow into each other, no two alike. */
+export function hedgerow(line: Point[], h: number): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  let next = BUSH_STEP / 2; // distance into the current segment
+  for (let i = 1; i < line.length; i++) {
+    const [ax, az] = line[i - 1], [bx, bz] = line[i], l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l;
+    for (; next < l; next += BUSH_STEP * (0.8 + 0.4 * hash(ax + next, az))) {
+      const off = 0.3 * (hash(az + next, ax) - 0.5);
+      out.push([ax + ux * next - uz * off, az + uz * next + ux * off, h * (0.95 + 0.35 * hash(ax - next, az + next))]);
+    }
+    next -= l;
+  }
+  return out;
+}
+
 /** Distance from p to a polyline. */
 export function away([x, z]: Point, line: Point[]) {
   return Math.min(...line.slice(1).map(([bx, bz], i) => {
