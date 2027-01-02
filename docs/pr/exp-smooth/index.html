@@ -51,7 +51,7 @@
 <p>The map should run smoother and look the same. Four ideas from games passed that test. The picture, moving and still, stays as it was.</p>
 
 <dl>
-  <dt>Overall tradeoff</dt><dd><b>The first zoom to the street no longer freezes for half a second on Intel graphics</b>: the longest stop fell from between 350 and 650 ms to between 67 and 250 ms. <b>The rest is a small gain</b>: each moving frame takes 4 % less graphics time on Intel (1.7 ms of about 42) and frame rates are 3 to 4 % higher on NVIDIA. Intel still runs High at about 21 to 24 frames a second at 2560 by 1440, so this does not make it fluid there. The price is some work in the quiet seconds after the map opens, and about 200 more lines of code. No change in the picture was found (<a href="#looks">how that was checked</a>).</dd>
+  <dt>Overall tradeoff</dt><dd><b>The first zoom to the street no longer freezes for half a second on Intel graphics</b>: the longest stop fell from between 350 and 650 ms to between 67 and 250 ms. <b>The rest is a small gain</b>: each moving frame takes 4 % less graphics time on Intel (1.7 ms of about 42) and frame rates are 3 to 4 % higher on NVIDIA. Intel still runs High at about 21 to 24 frames a second at 2560 by 1440, so this does not make it fluid there. The price is some work in the quiet seconds after the map opens, and about 200 more lines of code. The only change found in the picture is one faint error less (<a href="#looks">how that was checked</a>).</dd>
 </dl>
 
 <ul class="changes">
@@ -74,7 +74,7 @@
 <h2 id="contrast">Changed: contrast and glow come from a small grid</h2>
 <dl>
   <dt>Why</dt><dd>To set local contrast, every pixel read 13 blurred copies of the picture. Ghost of Tsushima reads a small grid of brightness instead, as local contrast has no fine detail. The map now does the same.</dd>
-  <dt>Tradeoff</dt><dd>This is most of the 1.7 ms a frame on Intel. Nothing in exchange: the grid gives the same light to within a rounding step.</dd>
+  <dt>Tradeoff</dt><dd>Part of the 1.7 ms saved in each frame on Intel; it was not timed by itself in the final version. Nothing in exchange: the grid gives the same light to within a rounding step.</dd>
 </dl>
 <figure class="pair">
   <div><span>Before</span><img src="night-before.jpg" alt="Plaza by lamplight in autumn, before" loading="lazy" width="1280" height="720"></div>
