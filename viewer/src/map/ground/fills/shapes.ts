@@ -112,7 +112,7 @@ export function laid({ fillPos: p, fillCol: c }: Soup, ground: Terrain, upright:
     const run: number[][][] = [];
     for (; k >= 0 && color.every((v, a) => v === c[k + a]) && Math.floor(p[k] / SQUARE) === i && Math.floor(p[k + 2] / SQUARE) === j; k -= 9)
       run.push([k, k + 3, k + 6].map((v) => { const x = snap(p[v], x0), z = snap(p[v + 2], z0); return [x, z, Math.round((p[v + 1] - (upright ? ground.y(x, z) : ground.y(p[v], p[v + 2]))) / RISE) * RISE]; }));
-    for (const ring of upright ? run : join(run, grid)) s.pieces.push(ring.map(([x, z, h]) => {
+    for (const ring of upright ? run : join(run, grid, true)) s.pieces.push(ring.map(([x, z, h]) => {
       const name = `${x},${z},${h},${color}`, was = id.get(name);
       if (was !== undefined) return was;
       id.set(name, s.over.length), s.xz.push(x, z), s.col.push(...color.map(byte));
@@ -123,24 +123,26 @@ export function laid({ fillPos: p, fillCol: c }: Soup, ground: Terrain, upright:
 }
 const byte = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 255);
 
-/** Triangles as fewer convex rings: each goes to the one before it where they share a side and stay convex. Those without an area are left out. */
-function join(tris: number[][][], grid = 1): number[][][] {
+/** Triangles as fewer convex rings: each goes to the one before it where they share a side and stay convex. Those without an area are left out.
+ *  bends: none goes on straight, for a line of paint is cut where the ground bends (paint/coat.ts) and a fan over two parts of it lies under the ground. */
+function join(tris: number[][][], grid = 1, bends = false): number[][][] {
   const out: number[][][] = [], same = (a: number[], b: number[]) => a.every((v, i) => v === b[i]);
   for (const t of tris) {
     if (Math.abs(size(t.map(([x, y]) => ({ x, y })))) < 0.9 * grid * grid) continue;
     const r = out.at(-1), i = r ? r.findIndex((a, i) => t.some((b) => same(a, b)) && t.some((b) => same(r[(i + 1) % r.length], b))) : -1;
     const tip = r && t.filter((b) => !r.some((a) => same(a, b))), more = tip?.length === 1 && i >= 0 ? [...r!.slice(0, i + 1), tip[0], ...r!.slice(i + 1)] : null;
-    if (more && convex(more)) out[out.length - 1] = more;
+    if (more && convex(more, bends)) out[out.length - 1] = more;
     else out.push(t);
   }
   return out;
 }
 
-/** Turns the same way at every corner: a fan from any of them fills it. */
-const convex = (r: number[][]) => {
+/** Turns the same way at every corner: a fan from any of them fills it. bends: and goes straight on at none. */
+const convex = (r: number[][], bends = false) => {
   if (r.length < 4) return true;
   const turns = r.map((a, i) => { const b = r[(i + 1) % r.length], c = r[(i + 2) % r.length]; return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); });
-  return r.length < 256 && (turns.every((t) => t > -1e-9) || turns.every((t) => t < 1e-9));
+  const e = bends ? -1e-9 : 1e-9;
+  return r.length < 256 && (turns.every((t) => t > -e) || turns.every((t) => t < e));
 };
 
 /** (x, y) lies in the ring or on it. */

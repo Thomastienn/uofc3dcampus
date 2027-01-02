@@ -15,7 +15,7 @@ import { moverLines } from "../src/life/movers/lines.ts";
 import { encode } from "../src/map/ground/fills/code.ts";
 import { GRID, laid, SIGN, squares, THIN } from "../src/map/ground/fills/shapes.ts";
 import { paved, splitter } from "../src/map/ground/kerb/paved.ts";
-import { ISLANDS, PAVED } from "../src/map/ground/paint/paving.ts";
+import { ISLANDS, PAVED, TURF } from "../src/map/ground/paint/paving.ts";
 import { BUS_LOOP, COURT_SLAB, STOP_MODELS } from "../src/map/ground/outdoor.ts";
 import { railway } from "../src/map/ground/rail/line.ts";
 import { snowBanks } from "../src/map/ground/snowbanks.ts";
@@ -53,7 +53,7 @@ if (existsSync(DATA + "osm_ground.json")) {
   const land = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
   const osm = read("osm_ground.json"), all: { at?: number[]; line?: number[][]; tags?: Record<string, string> }[] = existsSync(DATA + "osm_all.json") ? read("osm_all.json").elements : [];
   const sites = sitesNow(read("worksites_manual.json").sites as Site[], read("amenities.json").closed);
-  const doc = withSites({ ...osm, areas: [...osm.areas, COURT_SLAB, BUS_LOOP, ...ISLANDS, ...PAVED.map((r) => ({ kind: "plaza" as const, rings: [[...r, r[0]].map(([x, z]) => worldToLatLon(x, z))] }))], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
+  const doc = withSites({ ...osm, areas: [...osm.areas, COURT_SLAB, BUS_LOOP, TURF, ...ISLANDS, ...PAVED.map((r) => ({ kind: "plaza" as const, rings: [[...r, r[0]].map(([x, z]) => worldToLatLon(x, z))] }))], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
     shrubs: existsSync(DATA + "shrubs.json") ? read("shrubs.json").shrubs : [],

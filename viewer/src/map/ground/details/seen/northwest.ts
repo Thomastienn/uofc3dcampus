@@ -62,7 +62,7 @@ export const NORTHWEST: Spot[] = [
   // the university's name wall at 32 Avenue
   ...spots("sign_gate", [-597.7, -360.9, 313]),
   // North of CCIT: the long container in the fenced yard; west of Crowsnest Hall: the pale hut of a container's size beside the path
-  ...spots("container_grey", [-295.7, -324.2, 90], [-390.5, -154, 180]),
+  ...spots("container_grey", [-295.7, -324.2, 180], [-390.5, -154, 90]),
   // the grating of a shaft by the path north of CCIT
   ...spots("air_shaft", [-273.5, -352.5, 15]),
   // Lot 12: the concrete tub at the end of the planted strip

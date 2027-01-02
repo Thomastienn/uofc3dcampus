@@ -73,6 +73,8 @@ export const OVAL: Spot[] = [
   ...spots("lid_square", [-548.7, 90.4, 65], [-547.6, 89.9, 65]),
   // the long white container east of the storage hut (two of 6 m)
   ...spots("container_grey", [-564.7, 120.4, 180], [-564.7, 126.4, 0]),
+  // Hawkings Field: two garden sheds beside the store
+  ...spots("garden_shed", [-669.7, 44, 180], [-669.7, 46.5, 180]),
   // gravel on the islands of Collegiate Boulevard, two beds wide but at the tip
   ...along("gravel_bed", 4, [-500.5, -90], [-493.3, -81.3]),
   ...along("gravel_bed", 4, [-492.7, -82.1], [-479.5, -73.9], [-468.7, -68.4], [-459.6, -64.3], [-447, -60.9]),

@@ -4,10 +4,10 @@
     51.0761082,
     -114.134518
   ],
-  "height_m": 2.86,
+  "height_m": 3.0,
   "triangles": 480,
-  "bytes": 11944,
-  "bytes_with_texture": 30268,
+  "bytes": 11948,
+  "bytes_with_texture": 30272,
   "draw_calls": 4,
   "materials": [
     "cf_concrete_grey",
@@ -19,8 +19,8 @@
     "md": {
       "file": "SPT_FITNESS_DC_md.glb",
       "triangles": 392,
-      "bytes": 11020,
-      "bytes_with_texture": 29344,
+      "bytes": 11032,
+      "bytes_with_texture": 29356,
       "draw_calls": 4,
       "materials": [
         "cf_concrete_grey",

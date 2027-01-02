@@ -102,7 +102,7 @@ export const SOUTHWEST: Spot[] = [
   // Heating plant, west yard: the generator in its long cream house and a smaller one beside it; its south-west corner: two pairs of coolers
   { kind: "generator_box", at: [-627.9, 348.2], dir: 270 },
   { kind: "plant_box", at: [-634.7, 348.2], dir: 270 },
-  { kind: "container_grey", at: [-628.6, 344.1], dir: 180 },
+  { kind: "container_grey", at: [-628.6, 344.1], dir: 90 },
   { kind: "chiller", at: [-624.2, 370.2], dir: 270 },
   { kind: "chiller", at: [-617.7, 372.9], dir: 180 },
   // Dining Centre yard: the container in its pen; stacks along the wall of the dock

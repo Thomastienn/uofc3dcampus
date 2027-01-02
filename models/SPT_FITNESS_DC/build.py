@@ -48,7 +48,7 @@ def build():
     U, V = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
     xy = lambda u, v: np.array(C) + U * u + V * v
     um = sum(STEPS) / 2
-    top = S.gz(*xy(um, -L / 2 - 0.6)) + 3 * RISE                             # pad surface
+    top = max([S.gz(*xy(um, -L / 2 - 0.6)) + 3 * RISE] + [S.gz(*xy(u, v)) + 0.15 for u in (-W / 2, W / 2) for v in (-L / 2, L / 2)])   # pad surface
     zb = min(S.foot(*xy(u, v)) for u in (-W / 2, W / 2) for v in (-L / 2 - 0.6, L / 2))
     P = lambda u, v, z: (*xy(u, v), top + z)
     y, r = sk.YELLOW, sk.RED
