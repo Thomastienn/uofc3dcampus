@@ -10,6 +10,7 @@ import { away, hash, leafOf, mergeTrees, plantRow, scatter, SHRUB, type Plant, t
 import { clearCars, rowStalls, type Stall } from "./paint/lots.ts";
 import { coat } from "./paint/coat.ts";
 import { groundPaint, painted, TONES } from "./paint/paint.ts";
+import { bands } from "./paint/paving.ts";
 import { ROWS, type Row } from "./paint/rows.ts";
 import { HATCHED } from "./paint/seen.ts";
 import { UNPAINTED, WALKS } from "./paint/strokes.ts";
@@ -297,6 +298,8 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
     paths: near.filter((l) => l.kind === "path" && l.tags?.cycle_network && !l.crossing).map((l) => l.pts),
     crossings: (doc.crossings ?? []).map((c) => ({ ...c, at: project(c.at) })),
     spaces: (doc.spaces ?? []).map((s) => ({ n: s.n, ring: s.ring.map(project) })) })) coat(paint, ring, MAP_KINDS[on].y + 0.01, rgb(TONES[color]), ground);
+  const stone = ([x, z]: Point) => { const y = footing(heights, x, z) ?? NaN; return y >= MAP_KINDS.plaza.y && y < MAP_KINDS.platform.y || y === MAP_KINDS.path.y; }; // PAVING's too
+  for (const q of bands(stone)) coat(paint, q, footing(heights, ...middle(q))! + 0.01, rgb(TONES.band), ground);
   const segsOf = (kind: string) => lines.filter((l) => l.kind === kind).flatMap(({ pts, w }) => pts.slice(1).map((b, i): Seg => [pts[i], b, w / 2]));
   // every barrier in one batch of its own (upright, so not draped): one draw call
   const main = ([lat, lon]: number[]) => lat > BARRIER_BOX[0] && lat < BARRIER_BOX[1] && lon > BARRIER_BOX[2] && lon < BARRIER_BOX[3];
