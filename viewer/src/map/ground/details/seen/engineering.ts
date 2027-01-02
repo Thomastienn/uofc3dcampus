@@ -108,8 +108,8 @@ export const ENGINEERING: Spot[] = [
   // the two skylights of Science B's north hall
   ...spots("roof_skylight", [48.4, -193.1], [51.9, -193.1]),
   // EEEL
-  ...spots("roof_gooseneck", [-13.3, -321.7], [12.1, -321.9], [32, -321.4], [37.9, -321.9], [38.2, -351.3]),
-  ...spots("roof_hatch", [25.2, -326.7], [54.9, -326.6], [47.6, -342.6]),
+  ...spots("roof_gooseneck", [-13.3, -321.7], [12.1, -321.9], [32, -321.4], [37.9, -321.9], [36.8, -354.2]),
+  ...spots("roof_hatch", [25.2, -326.7], [54.9, -326.6]),
   // Taylor Institute
   ...spots("roof_fan", [-101.8, -122.1], [-81.4, -133.6], [-75.5, -100.8]),
   ...spots("roof_gooseneck", [-57.1, -111.5], [-89.9, -105.2]),

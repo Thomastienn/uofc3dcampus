@@ -27,7 +27,7 @@ Street View has no photosphere for most of these courts, so what an item looks l
 | Silver tanks between Earth Sciences and Science B | tank_silver 2 | AER | silver domes 2.9 m across | height, foot, pipe, ladder |
 | Cooling yard south of Mathematical Sciences | chiller 3 | AER | two rows of fans on a deck 2.3 by 6.2 m | height |
 | Air shafts in the lawns | air_shaft 3 | AER | pale square frame 1.6 m wide, open and dark | height, side louvres; a fence round each is not drawn |
-| Roofs of CCIT, ICT, Social Sciences, Engineering C, Mathematical Sciences | roof_fan 11, roof_vent 20, roof_hatch 1, roof_gooseneck 3 | AER | the unit and its size class | the kind; spot within about 1.5 m, as the picture leans and was moved back by the roof's own offset |
+| Roofs of CCIT, ICT, Social Sciences, Engineering C, Mathematical Sciences | roof_fan 11, roof_vent 20, roof_hatch 1, roof_gooseneck 3 | AER | the unit and its size class | the kind; spot within about 1.5 m, as the picture leans and was moved back by the roof's own offset. On Mathematical Sciences two fans and a hatch were read, and taken out of `north.ts` again: the building's own model draws them |
 
 ## Seen, not added
 

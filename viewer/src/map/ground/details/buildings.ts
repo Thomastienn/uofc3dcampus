@@ -73,7 +73,7 @@ export function onWalls(g: Space, walls: Wall[], fits: Fits): Spot[] {
 }
 
 /** x0, x1, z0, z1 of the campus whose roofs were read off the City aerial of Sep 2026 (seen/): what is not there is not on them. */
-const READ = [-600, 420, -400, 400];
+const READ = [-660, 420, -400, 400];
 const GRID = 13; // m between the middles the roofs' groups are thrown round
 /** Groups of vents, fans, hatches and pipes on the flat roofs, square to the building. */
 export function onRoofs(g: Space, walls: Wall[]): Spot[] {
