@@ -29,7 +29,7 @@ if (cfSharp > 0.5) {
     // dirt gathers along the parapet and round what stands on the roof: where the campus seen from above steps up or down nearby
     if (cfFront > 0.0 && px < 0.6) {
       vec4 by = abs(vec4(cfTall(p + vec2(1.3, 0.0)), cfTall(p - vec2(1.3, 0.0)), cfTall(p + vec2(0.0, 1.3)), cfTall(p - vec2(0.0, 1.3))) - vLifeW.y);
-      tone *= 1.0 - 0.3 * cfFront * min(1.0, dot(smoothstep(0.5, 1.5, by), vec4(0.5))) * smoothstep(0.25, 0.7, 0.5 + fine.g + mid.g);
+      tone *= 1.0 - 0.3 * min(1.0, 6.0 * cfFront) * min(1.0, dot(smoothstep(0.5, 1.5, by), vec4(0.5))) * smoothstep(0.25, 0.7, 0.5 + fine.g + mid.g);
     }
     cfSlope = 0.2 * fine + 0.1 * mid;
   } else { // rain runs down a wall in narrow streaks, some parts more than others, and its grain shows up close. Soft clouds look like no real wall

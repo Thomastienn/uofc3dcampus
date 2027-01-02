@@ -56,6 +56,10 @@ const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 const BLOOM = ["crabapple", "schubert_chokecherry"];
 /** The tree kind whose crowns stand in for shrubs (many stems: one trunk is a stub in the winter snow), and the share of its height that is crown. */
 const BUSHY = "amur_maple", CROWN = 0.7;
+/** Pots whose plants are modelled as a few flat faces: how tall a shrub grows over those on High, and how high over the floor, m. Its stub of a trunk ends inside the pot. */
+const POTS: Record<string, [number, number]> = { tub_concrete: [0.6, 0.53], planter_round: [0.8, 0.8] };
+
+const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
 
 /** What stands and moves on the map (fills/load.ts): its trees, parked cars, bus stops, trains and street furniture, instanced per map
  *  square, and the lines life/ moves along. Loaded once, when Scenery is first on. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts).
@@ -64,7 +68,7 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
   const { renderer, redraw, level, graphics, onLevel, part } = st;
   const tiers = await loadModels().then((m) => new Set(m.tiers), () => new Set<string>());
   // read scenery.bin in a block so long-lived onLevel/plant/park closures never pin the bank and mover JSON
-  let treePts!: { x: number; z: number; h: number; want: string }[];
+  let treePts!: { x: number; z: number; h: number; want: string; up?: number }[];
   let carCoords!: number[];
   let propData!: Record<string, number[]>, propY!: Record<string, number[]>, small!: Details;
   let stops!: Marks["stops"];
@@ -93,6 +97,8 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
         if (y[k]) y[k] = left(y[k], cleared, 1, all);
       }
     }
+    for (const [at, y] of [[propData, propY], [small.details, small.detailY]]) for (const [k, [h, up]] of Object.entries(POTS))
+      xz(at[k] ?? [], 3).forEach((p, i) => treePts.push({ x: p.x, z: p.z, h, want: SHRUB, up: up + (y[k]?.[i] ?? MAP_KINDS.path.y) - MAP_KINDS.grass.y }));
     // life/movers/train.ts and cars/traffic.ts drive on these, no car or bus through a site
     const { roads, drives = [], bus = [] } = head.movers;
     gotLines({ ...head.movers, roads: around(roads, sites), drives: around(drives, sites), bus: keepOff(bus, sites), parked: carCoords, signs: { stop: propData.stop_sign ?? [], yield: propData.yield_sign ?? [] } });
@@ -257,10 +263,10 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     const src = got[0][0].mat as THREE.MeshStandardMaterial;
     const treeMat = surface(new THREE.MeshLambertMaterial({ color: src.color, map: src.map, vertexColors: src.vertexColors, side: THREE.DoubleSide }));
     if (level() === "high" && !graphics().ultra) treeMat.defines = { ...treeMat.defines, TREE_GROWN: "" }; // High's crowns look the same before and after the grown trees stand
-    const copies = shown.map(({ x, z, h, want }): Copy => {
+    const copies = shown.map(({ x, z, h, want, up = 0 }): Copy => {
       if (want === SHRUB) { // a dense crown whose trunk and round underside are in the ground
         const kind = kinds.findIndex((v) => v.kind === BUSHY), size = (1.3 * h) / (CROWN * kinds[kind].h!);
-        return { kind, off: 4, wide: 0.95 + 0.35 * hash(x, z, 4), x, y: st.y(x, z) + over(x, z, MAP_KINDS.grass.y) - (kinds[kind].h! * size - h), z, turn: hash(x, z, 1) * 6.28, size };
+        return { kind, off: 4, wide: 0.95 + 0.35 * hash(x, z, 4), x, y: st.y(x, z) + over(x, z, MAP_KINDS.grass.y) + up - (kinds[kind].h! * size - h), z, turn: hash(x, z, 1) * 6.28, size };
       }
       const v = pickTree(kinds, x, z, want);
       const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;
@@ -289,7 +295,6 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
       }, (e) => console.warn("no trees near the eye", e));
     if (/[?&]shot\b/.test(location.search)) await grown; // a test page is ready once they stand; nobody else waits for them
   };
-  const xz = (a: number[], n: number) => Array.from({ length: a.length / n }, (_, i) => ({ x: a[n * i], z: a[n * i + 1], turn: n > 2 ? a[n * i + 2] : 0 }));
   let parks = 0;
   /** Parked cars like the trees: each kind at every tier of the level's ladder in one BatchedMesh, rebuilt on a level change. */
   const park = async () => {

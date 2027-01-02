@@ -51,13 +51,13 @@
 <p>Buildings and roofs on High still looked like meshes, and the picture like a scale model. The goal is the look of Microsoft Flight Simulator from the air, and of real photos up close.</p>
 
 <dl>
-  <dt>Overall tradeoff</dt><dd><b>High takes about 0.5 ms more a frame and Medium about 0.7 ms more</b> on Intel graphics (means 37.8 to 38.2 ms and 16.2 to 17.0 ms). The worst view is 1.6 ms slower on High and 1.9 ms on Medium. High downloads 0.9 MB more. Noon pictures are a little darker.</dd>
+  <dt>Overall tradeoff</dt><dd><b>High takes about 0.6 ms more a frame in July and 0.9 in January, Medium about 0.7</b> on Intel graphics, where a High frame takes about 37 ms. The worst view is 2.4 ms slower on High and 1.9 on Medium. High downloads 0.9 MB more. Noon pictures are a little darker.</dd>
 </dl>
 
 <ul class="changes">
   <li><b>Added</b> <a href="#roofs">Flat roofs look used</a></li>
   <li><b>Added</b> <a href="#walls">Photographed walls and rain stains</a></li>
-  <li><b>Changed</b> <a href="#hedges">Hedges grow leaves</a></li>
+  <li><b>Changed</b> <a href="#hedges">Hedges and potted shrubs grow leaves</a></li>
   <li><b>Changed</b> <a href="#roads">Asphalt is pale and fine</a></li>
   <li><b>Changed</b> <a href="#light">Sun against shade, and haze</a></li>
   <li><b>Fixed</b> <a href="#snow">Spruces are green under their snow</a></li>
@@ -76,7 +76,7 @@
 <dl>
   <dt>Why</dt><dd>From the map's usual height, roofs fill most of the picture, and each was one clean grey plane. Real flat roofs have marks where ponds dried, darker sheets where a leak was mended, and dirt along the parapet and round the machines.</dd>
   <dt>Tradeoff</dt><dd>Which roof has which mark is made up. The dirt is not: it lies where the campus height map steps up or down. Pitched roofs get no ponds or mended sheets.</dd>
-  <dt>Performance</dt><dd>A view full of roofs takes 33.3 ms instead of 32.5 with the whole branch, on Intel graphics at 1600 by 900. The roofs were not timed alone.</dd>
+  <dt>Performance</dt><dd>A view full of roofs takes 33.4 ms instead of 32.5 with the whole branch, on Intel graphics at 1600 by 900. The roofs were not timed alone.</dd>
   <dt>Where</dt><dd><code>viewer/src/campus/exteriors/wear.ts</code></dd>
 </dl>
 <h2 id="walls">Added: photographed walls and rain stains</h2>
@@ -91,21 +91,30 @@
 </figure>
 <dl>
   <dt>Why</dt><dd>Every wall used a small drawn texture with no photo in it. That is the main reason buildings looked like meshes. High now lays free scans of concrete, pebbles and gravel under each building's own colour.</dd>
-  <dt>Tradeoff</dt><dd>High downloads 0.9 MB more, once. Which stretch of a wall is stained is made up. The stains, and the dirt on roofs, fade when the sun is under 12° and are gone under 6.5°, as the height map they hang from holds the lamps by night. The pictures are 16 MB on the graphics card, 21 MB with their smaller copies.</dd>
+  <dt>Tradeoff</dt><dd>High downloads 0.9 MB more, once. Which stretch of a wall is stained is made up. The stains, and the dirt on roofs, go when the sun sinks under about 7°, as the height map they hang from then holds the lamps. The pictures are 16 MB on the graphics card, 21 MB with their smaller copies.</dd>
   <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
   <dt>Where</dt><dd><code>viewer/src/campus/exteriors/scans.ts</code>, <code>wear.ts</code>, <code>viewer/src/lighting/around.ts</code>, <code>models/_shared/scans.py</code></dd>
 </dl>
-<h2 id="hedges">Changed: hedges grow leaves</h2>
+<h2 id="hedges">Changed: hedges and potted shrubs grow leaves</h2>
 <figure class="pair">
   <div><span>Main</span><img src="hedge-before.jpg" alt="The hedge between the parked cars, main" loading="lazy"></div>
   <div><span>Now</span><img src="hedge-after.jpg" alt="The hedge between the parked cars, this branch" loading="lazy"></div>
   <figcaption>The hedge in the car park, bottom middle.</figcaption>
 </figure>
+<figure class="pair">
+  <div><span>Main</span><img src="twigs-before.jpg" alt="The hedge and a spruce in January, main" loading="lazy"></div>
+  <div><span>Now</span><img src="twigs-after.jpg" alt="The hedge and a spruce in January, this branch" loading="lazy"></div>
+  <figcaption>The same hedge in January, 12:00.</figcaption>
+</figure><figure class="pair">
+  <div><span>Main</span><img src="pot-before.jpg" alt="A shrub in a concrete tub, main" loading="lazy"></div>
+  <div><span>Now</span><img src="pot-after.jpg" alt="A shrub in a concrete tub, this branch" loading="lazy"></div>
+  <figcaption>A potted shrub, which was a faceted ball.</figcaption>
+</figure>
 <dl>
   <dt>Why</dt><dd>The 16 mapped hedges were faceted strips of bright green. On High bushes now grow along them; the strip stays as the dark inside. Medium and Low keep the strip, now a duller green and about 15 % lower and narrower.</dd>
   <dt>Tradeoff</dt><dd>About 1,200 more shrubs on High. In winter they are bare, and the strip turns to brown twigs one can see through; on Medium and Low it turns brown.</dd>
   <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
-  <dt>Where</dt><dd><code>viewer/src/map/ground/planting.ts</code>, <code>osmGround.ts</code>, <code>barriers/lines.ts</code></dd>
+  <dt>Where</dt><dd><code>viewer/src/map/ground/planting.ts</code>, <code>osmGround.ts</code>, <code>barriers/lines.ts</code>, <code>dressing.ts</code></dd>
 </dl>
 <h2 id="roads">Changed: asphalt is pale and fine</h2>
 <figure class="pair">
@@ -152,7 +161,7 @@
 <dl>
   <dt>Why</dt><dd>In January a whole spruce went white. Snow now lies in clumps and the rest stays dark green, near the eye and far off.</dd>
   <dt>Tradeoff</dt><dd>Right after a snowfall a real spruce holds more than this.</dd>
-  <dt>Performance</dt><dd>Not timed: the timing views are all in July.</dd>
+  <dt>Performance</dt><dd>Not timed alone; January views are under <a href="#speed">Speed</a>.</dd>
   <dt>Where</dt><dd><code>viewer/src/map/ground/grown/leafLook.ts</code>, <code>viewer/src/life/nature/trees.ts</code></dd>
 </dl>
 <h2 id="others">Other graphics levels</h2>
@@ -173,31 +182,40 @@
 </dl>
 
 <h2 id="speed">Speed</h2>
-<p>Intel Iris Xe, 1600 by 900, the camera turning, each view the median of 5 rounds (Medium 3), the two builds in turns (<code>viewer/scripts/frame-time.mjs</code>). In the later High rounds single samples rose to 78 ms, most likely as other programs ran; the medians hold.</p>
+<p>Intel Iris Xe, 1600 by 900, the camera turning, the two builds in turns (<code>viewer/scripts/frame-time.mjs</code>). High: final code, the median of 3 rounds in July and 5 in January. Medium: 3 rounds, before the last fixes to winter, light and walls.</p>
 <table>
 <thead><tr><th>View, ms a frame</th><th>High, main</th><th>High, now</th><th>Medium, main</th><th>Medium, now</th></tr></thead>
 <tbody>
-<tr><td>Plaza</td><td>40.2</td><td>39.9</td><td>17.0</td><td>17.9</td></tr>
-<tr><td>Path</td><td>39.6</td><td>39.5</td><td>15.7</td><td>17.1</td></tr>
-<tr><td>Road</td><td>35.0</td><td>34.0</td><td>15.9</td><td>17.1</td></tr>
-<tr><td>Crossing</td><td>42.7</td><td>43.2</td><td>18.4</td><td>17.4</td></tr>
-<tr><td>Lawn</td><td>34.1</td><td>34.6</td><td>17.2</td><td>17.1</td></tr>
-<tr><td>Glass</td><td>31.8</td><td>32.3</td><td>14.7</td><td>16.2</td></tr>
-<tr><td>Tree</td><td>40.1</td><td>40.5</td><td>17.5</td><td>18.4</td></tr>
-<tr><td>Kerb corner</td><td>31.4</td><td>31.6</td><td>15.2</td><td>15.2</td></tr>
-<tr><td>Kerb low</td><td>36.3</td><td>37.1</td><td>16.4</td><td>17.8</td></tr>
-<tr><td>Kerb red</td><td>36.5</td><td>36.9</td><td>16.5</td><td>18.4</td></tr>
-<tr><td>Kerb bus</td><td>38.3</td><td>38.9</td><td>15.3</td><td>16.1</td></tr>
-<tr><td>Kerb lamp</td><td>39.7</td><td>40.7</td><td>15.3</td><td>15.2</td></tr>
-<tr><td>Kerb sign</td><td>40.5</td><td>41.2</td><td>16.9</td><td>18.2</td></tr>
-<tr><td>Kerb tree</td><td>42.0</td><td>42.8</td><td>16.4</td><td>17.7</td></tr>
-<tr><td>Fork</td><td>40.9</td><td>41.5</td><td>16.6</td><td>16.7</td></tr>
-<tr><td>Cross</td><td>39.6</td><td>41.2</td><td>17.2</td><td>18.1</td></tr>
-<tr><td>Court</td><td>32.9</td><td>34.2</td><td>15.5</td><td>16.3</td></tr>
-<tr><td>Lot</td><td>38.0</td><td>38.4</td><td>14.6</td><td>14.4</td></tr>
-<tr><td><b>Mean</b></td><td>37.8</td><td>38.2</td><td>16.2</td><td>17.0</td></tr>
+<tr><td>Plaza</td><td>40.1</td><td>40.8</td><td>17.0</td><td>17.9</td></tr>
+<tr><td>Path</td><td>40.4</td><td>39.6</td><td>15.7</td><td>17.1</td></tr>
+<tr><td>Road</td><td>34.8</td><td>34.0</td><td>15.9</td><td>17.1</td></tr>
+<tr><td>Crossing</td><td>42.7</td><td>43.0</td><td>18.4</td><td>17.4</td></tr>
+<tr><td>Lawn</td><td>33.9</td><td>35.3</td><td>17.2</td><td>17.1</td></tr>
+<tr><td>Glass</td><td>32.0</td><td>32.0</td><td>14.7</td><td>16.2</td></tr>
+<tr><td>Tree</td><td>39.3</td><td>40.3</td><td>17.5</td><td>18.4</td></tr>
+<tr><td>Kerb corner</td><td>30.8</td><td>31.8</td><td>15.2</td><td>15.2</td></tr>
+<tr><td>Kerb low</td><td>35.7</td><td>35.8</td><td>16.4</td><td>17.8</td></tr>
+<tr><td>Kerb red</td><td>36.8</td><td>37.6</td><td>16.5</td><td>18.4</td></tr>
+<tr><td>Kerb bus</td><td>36.8</td><td>38.7</td><td>15.3</td><td>16.1</td></tr>
+<tr><td>Kerb lamp</td><td>40.9</td><td>40.8</td><td>15.3</td><td>15.2</td></tr>
+<tr><td>Kerb sign</td><td>41.1</td><td>41.3</td><td>16.9</td><td>18.2</td></tr>
+<tr><td>Kerb tree</td><td>41.9</td><td>42.8</td><td>16.4</td><td>17.7</td></tr>
+<tr><td>Fork</td><td>39.5</td><td>41.7</td><td>16.6</td><td>16.7</td></tr>
+<tr><td>Cross</td><td>39.7</td><td>40.7</td><td>17.2</td><td>18.1</td></tr>
+<tr><td>Court</td><td>32.8</td><td>33.8</td><td>15.5</td><td>16.3</td></tr>
+<tr><td>Lot</td><td>39.5</td><td>38.8</td><td>14.6</td><td>14.4</td></tr>
+<tr><td>Roofs</td><td>32.5</td><td>33.4</td><td></td><td></td></tr>
+<tr><td>Plaza, January</td><td>42.2</td><td>43.0</td><td></td><td></td></tr>
+<tr><td>Path, January</td><td>41.3</td><td>41.6</td><td></td><td></td></tr>
+<tr><td>Road, January</td><td>37.8</td><td>38.1</td><td></td><td></td></tr>
+<tr><td>Crossing, January</td><td>45.7</td><td>46.3</td><td></td><td></td></tr>
+<tr><td>Kerb low, January</td><td>39.6</td><td>40.2</td><td></td><td></td></tr>
+<tr><td>Lawn, January</td><td>33.6</td><td>36.0</td><td></td><td></td></tr>
+<tr><td>Glass, January</td><td>33.3</td><td>34.1</td><td></td><td></td></tr>
+<tr><td>Tree, January</td><td>38.6</td><td>40.2</td><td></td><td></td></tr>
+<tr><td><b>Mean, July</b></td><td>37.4</td><td>38.0</td><td>16.2</td><td>17.0</td></tr>
+<tr><td><b>Mean, January</b></td><td>39.0</td><td>39.9</td><td></td><td></td></tr>
 </tbody></table>
-<p>A view full of roofs (<code>eye-roofs-jul</code>, 9 rounds, High): 32.5 ms on main, 33.3 now.</p>
 
 <h2 id="tried">Tried and left out</h2>
 <ul>
@@ -209,7 +227,7 @@
 <ul>
   <li><b>Checked:</b> all 214 desktop views of <code>visual-cases.txt</code> on High, Medium and Low (the light was lifted a little after that, and five views looked at again). Every High shader keeps to 16 textures on the Intel chip. A reviewer read the code; its findings are fixed, but for the one below.</li>
   <li><b>CI:</b> builds, tests and the locked-door check run on every push of the branch; see its latest run on GitHub.</li>
-  <li><b>Left:</b> hedge bushes do not know of gates in a hedge. No mapped hedge has one today. Eight potted shrubs still have flat sides.</li>
+  <li><b>Left:</b> hedge bushes do not know of gates in a hedge. No mapped hedge has one today. In winter the potted shrubs still show a faceted ball inside their twigs, and on Medium and Low they are that ball all year.</li>
   <li><b>Not checked:</b> phones, and speed on Low or Very low.</li>
   <li><b>Risk:</b> looks only. No route, plan or place changes.</li>
   <li><b>Undo:</b> each change is its own commit. Hedges also need <code>node bake/ground.ts</code> in <code>viewer/</code>.</li>

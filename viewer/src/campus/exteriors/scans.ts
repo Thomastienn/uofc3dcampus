@@ -62,7 +62,7 @@ if (cfScanned > 0.5) {
     cfSlope += 1.6 * k * s.xy;
   }
   if (!roof && abs(cfFace.y) < 0.3 && cfScanKind.z > 0.0 && cfFront > 0.0) {
-    vec2 s = cfStains(vLifeW, cfFace, p, px) * cfScanKind.z * cfFront;
+    vec2 s = cfStains(vLifeW, cfFace, p, px) * cfScanKind.z * min(1.0, 6.0 * cfFront); // whole until the sun is so low that the map of heights gives way to the lamps
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.5, 0.5, 0.46), 0.8 * s.x) * mix(vec3(1.0), vec3(0.6, 0.54, 0.46), 0.85 * s.y);
   }
 }`;

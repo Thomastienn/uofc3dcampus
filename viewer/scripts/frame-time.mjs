@@ -1,4 +1,4 @@
-// What a change to the look costs: the time of a High frame at the eye-*-jul views of visual-cases.txt, on two builds in turns.
+// What a change to the look costs: the time of a High frame at the eye-*-jul views (MONTH=jan: the January ones) of visual-cases.txt, on two builds in turns.
 // usage: node viewer/scripts/frame-time.mjs before=<app url> after=<app url> [ROUNDS=5] [GPU=nvidia] [QUALITY=low] [ONLY=eye-road-jul,eye-lawn-jul] [W=1600 H=900]
 // On the Intel GPU unless GPU=nvidia, as desktop browsers use it. One sample is the median of 40 frames, the camera turning, each
 // waited for until the GPU is done with it; the builds alternate every round. Start each app first (dev-up.sh).
@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const puppeteer = createRequire(new URL("../../city/web/package.json", import.meta.url))("puppeteer-core");
 
-const { ROUNDS = 5, GPU = "intel", QUALITY = "high", ONLY, W = 1600, H = 900, FRAME_TIME_LOCKED } = process.env;
+const { ROUNDS = 5, GPU = "intel", QUALITY = "high", ONLY, W = 1600, H = 900, FRAME_TIME_LOCKED, MONTH = "jul" } = process.env;
 if (!FRAME_TIME_LOCKED) {
   const slot = (n) => `${process.env.XDG_RUNTIME_DIR ?? "/tmp"}/campusfinder-shot.${n}`;
   const { status } = spawnSync("flock", [slot(1), "flock", slot(2), process.execPath, fileURLToPath(import.meta.url), ...process.argv.slice(2)], { stdio: "inherit", env: { ...process.env, FRAME_TIME_LOCKED: "1" } });
@@ -17,7 +17,7 @@ if (!FRAME_TIME_LOCKED) {
 }
 const apps = process.argv.slice(2).map((a) => [a.slice(0, a.indexOf("=")), a.slice(a.indexOf("=") + 1)]);
 if (!apps.length || apps.some(([name]) => !name)) throw new Error("give before=<url> after=<url>");
-const cases = readFileSync(new URL("visual-cases.txt", import.meta.url), "utf8").split("\n").filter((l) => /^eye-\S+-jul /.test(l)).map((l) => l.split(" "))
+const cases = readFileSync(new URL("visual-cases.txt", import.meta.url), "utf8").split("\n").filter((l) => new RegExp(`^eye-\\S+-${MONTH} `).test(l)).map((l) => l.split(" "))
   .filter(([name]) => !ONLY || ONLY.split(",").includes(name)).map(([name, suffix]) => ({ name, page: suffix.split("#cam=")[0], cam: suffix.split("#cam=")[1] }));
 
 const median = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
