@@ -122,7 +122,7 @@ export function traffic(st: Stage) {
     await Promise.all([...by].map(async ([v, list]) => {
       // moving cars are seen in motion along the perimeter roads: the _md tier cuts ~200k triangles with identical look
       const [{ geo, mat }, far] = await Promise.all(["md", "lo"].map((t) => glbMesh(`/models/_vehicles/${v.kind}_${t}.glb`)));
-      const im = farTier(fleet(geo, glossy(paintOnly(mat), gloss), list.length), far.geo, FAR), size = (geo.computeBoundingBox(), geo.boundingBox!).getSize(new THREE.Vector3()), shape = shapeOf(geo);
+      const im = farTier(fleet(geo, glossy(paintOnly(mat), gloss), list.length), far.geo, FAR, st.camera), size = (geo.computeBoundingBox(), geo.boundingBox!).getSize(new THREE.Vector3()), shape = shapeOf(geo);
       // a hand's room at its ends; its mirrors stick out of the width; the axles where most vehicles have them
       const fit = { len: size.z + 0.6, half: size.x / 2 - 0.1, base: size.z * 0.6, nose: size.z * 0.3 };
       im.count = list.length;

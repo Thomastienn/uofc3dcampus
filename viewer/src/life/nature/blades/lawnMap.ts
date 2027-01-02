@@ -2,6 +2,7 @@
 // trunks over them. Drawn again when the eye has moved some metres or the ground has changed.
 import * as THREE from "three";
 import { MAP_KINDS } from "../../../map/ground/osmGround";
+import { built, type Look } from "../../../frame/ahead";
 import { onYear } from "../../../campus/years/past";
 import { mats } from "../../../mesh";
 import type { Stage } from "../../../stage";
@@ -109,8 +110,15 @@ export function lawnMap(st: Stage) {
     r.setRenderTarget(was.target);
     (scene.background = was.bg), (scene.overrideMaterial = was.over), (r.shadowMap.enabled = was.shadow), (r.autoClear = was.clear);
   }
+  /** Have its shaders built before the first drawing. */
+  function ahead() {
+    const looks: Look[] = [], dark = Object.assign(new THREE.Scene(), { fog: st.scene.fog }); // the lights are not on the layers below
+    st.ground.traverse((o) => o instanceof THREE.Mesh && (o.material === mats.ground ? looks.push([o, fills]) : o.name === "stone" && looks.push([o, stones])));
+    for (const o of st.scene.children) if (o.name === "exterior") looks.push([o, roofs]);
+    return Promise.all([built({ ...st, scene: dark }, looks, true), built({ ...st, scene: alone }, [[trunks, trunkDots]], true)]);
+  }
   return {
-    texture: rt.texture, box,
+    texture: rt.texture, box, ahead,
     /** Give its graphics memory back until the next follow(). */
     free: () => void (rt.width > 1 && (rt.setSize(1, 1), (stale = true))),
     /** Have the picture cover the ground round x, z, y its height there. */

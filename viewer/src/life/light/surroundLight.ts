@@ -1,5 +1,6 @@
 // Keeps lighting/around.ts's picture of the campus from above as the campus is: drawn again once it has stopped changing, lit anew when the sun moves.
 import type * as THREE from "three";
+import { moves } from "../../frame/over.ts";
 import { around, aroundCounts } from "../../lighting/around.ts";
 import type { Stage } from "../../stage.ts";
 import { ui } from "../../ui/store.ts";
@@ -10,10 +11,10 @@ import { mirrorU } from "./windows/mirror.ts";
 /** ms without a change before it is drawn: models come one by one while the map loads. */
 const SETTLE = 600;
 
-/** ?dev's path lines, which send no light. */
+/** What sends no light: ?dev's path lines, and cars, which would stay in it where they were at that moment. */
 function apart(scene: THREE.Scene) {
   const all: THREE.Object3D[] = [];
-  scene.traverse((o) => void (o.name === "nav" && all.push(o)));
+  scene.traverse((o) => void ((o.name === "nav" || moves(o)) && all.push(o)));
   return all;
 }
 

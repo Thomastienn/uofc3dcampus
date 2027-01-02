@@ -2,12 +2,13 @@
 // season curves. Each rule is here twice, TS and GLSL, so the tests check the GLSL's thresholds.
 import { MAP_KINDS } from "../../map/ground/osmGround.ts";
 import { PAVING, SURFACES } from "../../map/ground/outdoor.ts";
+import { BLUE, isWater, PALE } from "../../map/ground/fills/water.ts";
 import { TONES } from "../../map/ground/paint/paint.ts";
 
 type RGB = readonly [number, number, number];
 
 export const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const WATER = 0.15, PALE = 0.45, SOFT = 0.015, NEAR = 0.01;
+const SOFT = 0.015, NEAR = 0.01;
 const linear = (h: number) => [h >> 16, (h >> 8) & 255, h & 255].map((v) => toLinear(v / 255));
 /** Plain plaza fills, linear as Batch.fill stores them: the OSM plaza and its paving (outdoor.ts PAVING, SURFACES). */
 const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING), ...Object.values(SURFACES.plaza!)].map(linear);
@@ -41,7 +42,7 @@ export const isLoose = (c: RGB) => among(LOOSE, c);
  *  soft ground where snow lies (green over red and blue, but for green paint: grass, woods, pitches, the land), plaza (cleared in part in winter),
  *  else paved (plowed). */
 export function groundKind([r, g, b]: RGB) {
-  if (b - r > WATER && b >= g && g > PALE) return "water";
+  if (isWater(r, g, b)) return "water";
   if (g - Math.max(r, b) > SOFT && !among(GREEN, [r, g, b])) return "soft";
   return among(PLAZA, [r, g, b]) ? "plaza" : "paved";
 }
@@ -51,7 +52,7 @@ const amongGlsl = (name: string, fills: number[][]) => `float ${name}(vec3 c) {
   return p;
 }`;
 export const GROUND_GLSL = `
-float lifeIsWater(vec3 c) { return step(${WATER}, c.b - c.r) * step(c.g, c.b) * step(${PALE}, c.g); }
+float lifeIsWater(vec3 c) { return step(${BLUE}, c.b - c.r) * step(c.g, c.b) * step(${PALE}, c.g); }
 ${amongGlsl("lifeIsGreenPaint", GREEN)}
 float lifeIsSoft(vec3 c) { return (1.0 - lifeIsWater(c)) * step(${SOFT}, c.g - max(c.r, c.b)) * (1.0 - lifeIsGreenPaint(c)); }
 ${amongGlsl("lifeIsTurf", TURF)}
