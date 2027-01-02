@@ -125,5 +125,9 @@ export const DETAILS = {
   // small buildings (models/_details/details_huts.py)
   hut_gable: { from: "low", until: 500 },
   hut_flat: { from: "low", until: 500 },
+  // west, checked (models/_details/details_westside.py)
+  sign_wall: { from: "low", until: 300 },
+  sign_solar: { from: "low", until: 300 },
+  lot_gantry: { from: "low", until: 350 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

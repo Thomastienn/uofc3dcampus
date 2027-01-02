@@ -19,6 +19,15 @@ export function soccer(mid: Point, bearing: number, long: number, wide: number, 
   return put(lines.flatMap(line), mid, heading(bearing));
 }
 
+/** Hawkings Field as the City aerial of Sep 2026 shows it, world metres: the field hockey pitch and the strip for goal practice east of it. */
+export function hockey(): Point[][] {
+  const [n, s, w, e] = [60.2, 115.2, -752.3, -661.2], [z, a, b] = [87.7, -654.2, -634.2], turn = Math.PI / 2;
+  /** The shooting circle before a goal at p which looks along angle t: two quarters round its posts and the line between them. */
+  const ring = (p: Point, t: number, r: number): Point[] => [-1, 1].flatMap((k) => arc([p[0] - 1.83 * k * Math.sin(t), p[1] + 1.83 * k * Math.cos(t)], r, t + (k < 0 ? -turn : 0), t + (k < 0 ? 0 : turn), 6));
+  return [box(w, n, e, s), ...[-729.4, -706.7, -684.1].map((x): Point[] => [[x, n], [x, s]]), ring([w, z], 0, 14.63), ring([e, z], 2 * turn, 14.63),
+    box(a, n, b, s), ring([a, z], 0, 14.63), ring([(a + b) / 2, n], turn, 8.1), ring([(a + b) / 2, s], -turn, 8.1)].flatMap(line);
+}
+
 /** A doubles court, the net along z. */
 export const tennis = (mid: Point): Point[][] =>
   put([box(-11.89, -5.49, 11.89, 5.49), ...[-4.12, 4.12].map((y): Point[] => [[-11.89, y], [11.89, y]]), ...[-6.4, 6.4].map((x): Point[] => [[x, -4.12], [x, 4.12]]), [[-6.4, 0], [6.4, 0]] as Point[]].flatMap(line), mid, [0, -1]);

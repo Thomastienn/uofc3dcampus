@@ -1,7 +1,7 @@
 """SPT_FIELD_6: Hawkings Field (UCalgary Field 6), the lit artificial-turf field hockey pitch:
-perimeter chain-link fence on a low curb, two match goals, a practice goal east of a ball-stop net,
-six floodlight masts, two aluminium bleachers, the white scorer hut and the navy shed outside the north
-fence. Sources: refpack/REFS.md.
+perimeter chain-link fence on a low curb, two match goals, two practice goals east of a ball-stop net,
+six floodlight masts, two aluminium bleachers, the white scorer hut, two garden sheds and a flat white store outside
+the north fence. Sources: refpack/REFS.md.
 
 Run inside Blender (headless is fine), from any .blend:
     import runpy; ns = runpy.run_path("/abs/models/SPT_FIELD_6/build.py"); result = ns["main"]()
@@ -27,11 +27,13 @@ PITCH = sk.ring_latlon(OSM[("way", 189431065)])
 MASTS = [(OSM[("node", i)]["lat"], OSM[("node", i)]["lon"]) for i in range(10276622954, 10276622960)]
 # read off Esri World Imagery (view only), about 0.5 m
 FENCE = [(51.0775064, -114.1408534), (51.0775064, -114.1390416), (51.0769275, -114.1390416), (51.0769275, -114.1408534)]
-PRACTICE_GOAL = (51.0772115, -114.1393661)                  # west end of the east practice area, mouth east
+PRACTICE_GOALS = [((51.0774586, -114.1392214), -90.0), ((51.0769640, -114.1392214), 90.0)]    # both ends of the practice strip, mouths inwards [City aerial, Sep 2026]
 NET = [(51.0774550, -114.1394010), (51.0769696, -114.1394010)]
 # (centre, along x m, across y m, yaw deg CCW from east of the ridge, eave, ridge, wall tint, roof tint)
 SHEDS = [((51.0775245, -114.1402250), 3.6, 3.0, 0.0, 1.8, 2.3, (0.93, 0.93, 0.92), (0.88, 0.88, 0.87)),    # white scorer hut
-         ((51.0775785, -114.1395925), 3.6, 2.6, 90.0, 1.7, 2.2, (0.13, 0.17, 0.30), (0.55, 0.58, 0.55))]   # navy shed
+         ((51.0776034, -114.1395864), 2.2, 2.1, 0.0, 1.9, 2.4, (0.62, 0.64, 0.64), (0.42, 0.45, 0.48)),    # two garden sheds north of
+         ((51.0775809, -114.1395864), 2.5, 2.1, 0.0, 1.9, 2.4, (0.62, 0.64, 0.64), (0.42, 0.45, 0.48))]    # the walk [City aerial, Sep 2026]
+STORE = ((51.0775845, -114.1395477), 3.1, 3.0, 2.8)         # flat white store beside them: x, y, height [same aerial, height from its shadow]
 # Esri footprints; heights from LiDAR DSM ridges [seen]; eaves [inferred from Street View]
 BLEACHERS = [((51.0775089, -114.1405034), (51.0775089, -114.1403881)),   # front edges, seats rising north
              ((51.0775072, -114.1398463), (51.0775072, -114.1397578))]
@@ -70,7 +72,8 @@ def build():
     S.fence(fence, FENCE_H, step=6.0, rails=(1.0, 0.62))
     for (x, y), aim in sk.pitch_ends(S, PITCH):
         S.goal(x, y, aim, **HOCKEY)
-    S.goal(*S.xy(*PRACTICE_GOAL), 0.0, **HOCKEY)
+    for ll, aim in PRACTICE_GOALS:
+        S.goal(*S.xy(*ll), aim, **HOCKEY)
     S.fence([S.xy(*p) for p in NET], NET_H, step=6.0, closed=False, rails=(1.0, 0.5), tint=sk.DARK)
     for lat, lon in MASTS:
         x, y = S.xy(lat, lon)
@@ -79,6 +82,8 @@ def build():
         S.bleacher(S.xy(*a), S.xy(*b), rows=3)
     for ll, *dims in SHEDS:
         shed(S, S.xy(*ll), *dims)
+    (x, y), w, d, h = S.xy(*STORE[0]), *STORE[1:]
+    S.box((x, y, S.gz(x, y) + h / 2 - 0.1), (w, d, h + 0.2), 0.0, "white", (0.95, 0.95, 0.94))
     return S
 
 

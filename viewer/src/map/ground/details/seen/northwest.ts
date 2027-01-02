@@ -29,7 +29,7 @@ export const NORTHWEST_FURNITURE: Item[] = [
   // Path lamps west of Crowsnest Hall, by the exit of Lot 11, and at the 32 Avenue corner
   ...put("lamp", [-385.7, -156.8, 90], [-385.8, -144.6, 90], [-382.8, -122.7, 270], [-402.4, -151.8, 270], [-506.6, -362.6, 300]),
   // Pay stations of Lot 11 (east side) and Lot 10, the same glass shelter as the one south of them
-  ...put("pay_shelter", [-396.6, -253.1, 270], [-570.6, -127.2, 180]),
+  ...put("pay_shelter", [-396.6, -253.1, 270], [-570.6, -127.2, 180], [-661.2, -127.3, 180]),
   // Bins on the grass at path corners
   ...put("bin_single", [-504.4, -363.3, 330], [-387.9, -130.6, 180], [-500.9, -126.9, 180]),
   ...put("bin_twin", [-305.1, -347.8, 90]),
@@ -52,11 +52,19 @@ export const NORTHWEST: Spot[] = [
   // Collegiate Boulevard: orange banners on the median's lights, facing the traffic
   ...spots("banner_pair", [-526.1, -357.4, 180, 2.6], [-526.7, -311.5, 180, 2.6], [-526, -266.3, 180, 2.6], [-526, -220.2, 180, 2.6], [-524.6, -175.2, 180, 2.6], [-518.3, -130.3, 165, 2.6]),
   // white two-sided boards on the median and by the 32 Avenue corner
-  ...spots("sign_box", [-526, -205.5, 180], [-551.5, -363.4, 180]),
+  ...spots("sign_box", [-526, -205.5, 180], [-551.5, -363.4, 180], [-541.6, -173.5, 180]),
+  // Collegiate Boulevard, west side: the white wall on its paved corner, the solar-powered sign
+  ...spots("sign_wall", [-544, -289.4, 36]),
+  ...spots("sign_solar", [-541.2, -265.9, 0]),
+  // Lot 10: the frame over its entry, yellow blocks between the lanes in and out and along the end of the front rows
+  ...spots("lot_gantry", [-614.2, -106.5, 180]),
+  ...spots("curb_yellow", [-615, -124.5, 180], [-611.7, -124.5, 180], [-608.5, -124.5, 180], [-611.9, -121.2, 90], [-611.9, -117.9, 90], [-611.9, -114.6, 90]),
   // the university's name wall at 32 Avenue
   ...spots("sign_gate", [-597.7, -360.9, 313]),
   // North of CCIT: the long container in the fenced yard; west of Crowsnest Hall: the pale hut of a container's size beside the path
   ...spots("container_grey", [-295.7, -324.2, 90], [-390.5, -154, 180]),
+  // the grating of a shaft by the path north of CCIT
+  ...spots("air_shaft", [-273.5, -352.5, 15]),
   // Lot 12: the concrete tub at the end of the planted strip
   ...spots("tub_concrete", [-314.2, -282.7, 0]),
   // Flat square lids on the grass and the paving

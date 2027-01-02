@@ -99,6 +99,12 @@ export const SOUTHWEST: Spot[] = [
   { kind: "vent_vault", at: [-582.3, 225.9], dir: 0 },
   // Aurora Hall yard: the pale enclosure on its pad
   { kind: "plant_box", at: [-309.2, 347.2], dir: 163 },
+  // Heating plant, west yard: the generator in its long cream house and a smaller one beside it; its south-west corner: two pairs of coolers
+  { kind: "generator_box", at: [-627.9, 348.2], dir: 270 },
+  { kind: "plant_box", at: [-634.7, 348.2], dir: 270 },
+  { kind: "container_grey", at: [-628.6, 344.1], dir: 180 },
+  { kind: "chiller", at: [-624.2, 370.2], dir: 270 },
+  { kind: "chiller", at: [-617.7, 372.9], dir: 180 },
   // Dining Centre yard: the container in its pen; stacks along the wall of the dock
   { kind: "container_grey", at: [-177.8, 254.5], dir: 150 },
   { kind: "pallet_stack", at: [-206.7, 241.5], dir: 105 },

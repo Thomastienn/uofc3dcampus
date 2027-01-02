@@ -3,7 +3,7 @@ import type { Point } from "../../../../../schema/floorplan";
 import { heading, walk, type Lane, type RoadMarks } from "../roads.ts";
 import { hatchedKerbs, onLine, pathLine, redKerbs } from "./kerbs.ts";
 import { clearOf, lanePaint, LINE, type Band, type Way } from "./lanes.ts";
-import { hoop, soccer, tennis } from "./fields.ts";
+import { hockey, hoop, soccer, tennis } from "./fields.ts";
 import { accessible, hatch, marksOn, rowLines, stallLines, type Stall } from "./lots.ts";
 import type { Row } from "./rows.ts";
 import { ACCESSIBLE, ARROWS, GREEN, HATCHED, LINES } from "./seen.ts";
@@ -62,7 +62,7 @@ export function groundPaint({ ways, paths, crossings, lanes, stalls, spaces, row
     ...drawn("yellow", "yellow", LINE), ...drawn("yellowDash", "yellow", LINE, CAMPUS_DASH), ...drawn("bump", "yellow", STOP), ...drawn("red", "red", RED),
     ...WORDS.flatMap((w) => seen("yellow", put(word(w.text, 0.75, 0.1), w.at, heading(w.toward)))),
     ...seen("yellow", rows.flatMap(rowLines)),
-    ...marksOn("pitch", "chalk", FIELDS.filter((f) => surface(f[0]) === "pitch").flatMap((f) => soccer(...f))), ...seen("white", COURTS.flatMap(tennis)), ...seen("yellow", HOOPS.flatMap(([x, z, b]) => hoop([x, z], b))),
+    ...marksOn("pitch", "chalk", FIELDS.filter((f) => surface(f[0]) === "pitch").flatMap((f) => soccer(...f))), ...marksOn("pitch", "chalk", surface([-700, 90]) === "pitch" ? hockey() : []), ...seen("white", COURTS.flatMap(tennis)), ...seen("yellow", HOOPS.flatMap(([x, z, b]) => hoop([x, z], b))),
     ...lanePaint(ways, bands),
     ...marksOn("road", "white", LINES.filter((l) => road(l[0])).flatMap((l) => strip(l, [0, arcs(l).at(-1)!], LINE))),
     ...ARROWS.flatMap(([x, z, b, turn, color]) => seen(color, put(arrow(turn)!, [x, z], heading(b)))),
