@@ -125,7 +125,8 @@ export function leafMaterial(sheet: THREE.Texture) {
       if (twig) leaf = vec3(0.17, 0.135, 0.105) * mix(0.7, 1.1, vLeafAt.z), leafThrough = 0.0, normal = normalize(vNormal);
       if (lifeSnowy > 0.0) {
         float top = inverseTransformDirection(facing, viewMatrix).y; // over 0: the eye sees this spray from above
-        float lies = needle > 0.5 && !twig ? smoothstep(-0.6, 0.35, top) * smoothstep(0.12, 0.45, 0.45 * tone + 0.5 * vLeafAt.z + 1.3 * (n - 0.5)) : twig && needle < 0.5 ? 0.5 * smoothstep(0.35, 0.75, own + 0.5 * vLeafAt.z - 0.2) : 0.0;
+        // in clumps: the wind and its own weight clear the rest, and a spruce in January is more green than white
+        float lies = needle > 0.5 && !twig ? smoothstep(-0.6, 0.35, top) * 0.85 * smoothstep(0.42, 0.72, 0.45 * tone + 0.5 * vLeafAt.z + 1.6 * (n - 0.5)) : twig && needle < 0.5 ? 0.5 * smoothstep(0.35, 0.75, own + 0.5 * vLeafAt.z - 0.2) : 0.0;
         leaf = mix(leaf, ${SNOW} * mix(0.75, 1.0, tone), lifeSnowy * lies);
         leafThrough *= 1.0 - lies;
       }

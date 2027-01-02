@@ -60,7 +60,7 @@
   <li><b>Changed</b> <a href="#hedges">Hedges grow leaves</a></li>
   <li><b>Changed</b> <a href="#roads">Asphalt is pale and fine</a></li>
   <li><b>Changed</b> <a href="#light">Sun against shade, and haze</a></li>
-  <li><b>Fixed</b> <a href="#snow">Spruces are less white under snow</a></li>
+  <li><b>Fixed</b> <a href="#snow">Spruces are green under their snow</a></li>
 </ul>
 
 <h2 id="roofs">Added: flat roofs look used</h2>
@@ -103,7 +103,7 @@
 </figure>
 <dl>
   <dt>Why</dt><dd>The 16 mapped hedges were faceted strips of bright green. On High bushes now grow along them; the strip stays as the dark inside. Medium and Low keep the strip, now a duller green and about 15 % lower and narrower.</dd>
-  <dt>Tradeoff</dt><dd>About 1,200 more shrubs on High. In winter they are bare, so the strip shows again.</dd>
+  <dt>Tradeoff</dt><dd>About 1,200 more shrubs on High. In winter they are bare, and the strip turns to brown twigs one can see through; on Medium and Low it turns brown.</dd>
   <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
   <dt>Where</dt><dd><code>viewer/src/map/ground/planting.ts</code>, <code>osmGround.ts</code>, <code>barriers/lines.ts</code></dd>
 </dl>
@@ -143,17 +143,17 @@
   <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
   <dt>Where</dt><dd><code>viewer/src/life/light/sunSky.ts</code>, <code>grade.ts</code>, <code>viewer/src/frame/contrast.ts</code>, <code>passes.ts</code>, <code>viewer/src/life/nature/ground/turf.ts</code></dd>
 </dl>
-<h2 id="snow">Fixed: spruces are less white under snow</h2>
+<h2 id="snow">Fixed: spruces are green under their snow</h2>
 <figure class="pair">
   <div><span>Main</span><img src="snow-before.jpg" alt="Spruces in January, main" loading="lazy"></div>
   <div><span>Now</span><img src="snow-after.jpg" alt="Spruces in January, this branch" loading="lazy"></div>
   <figcaption>January, 12:00, with snow on the ground.</figcaption>
 </figure>
 <dl>
-  <dt>Why</dt><dd>In winter a whole spruce went white. Needles that hold no snow now stay dark. It shows on the trees further off; the nearest ones change little.</dd>
-  <dt>Tradeoff</dt><dd>The nearest spruces are still whiter than real ones.</dd>
-  <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
-  <dt>Where</dt><dd><code>viewer/src/life/nature/trees.ts</code></dd>
+  <dt>Why</dt><dd>In January a whole spruce went white. Snow now lies in clumps and the rest stays dark green, near the eye and far off.</dd>
+  <dt>Tradeoff</dt><dd>Right after a snowfall a real spruce holds more than this.</dd>
+  <dt>Performance</dt><dd>Not timed: the timing views are all in July.</dd>
+  <dt>Where</dt><dd><code>viewer/src/map/ground/grown/leafLook.ts</code>, <code>viewer/src/life/nature/trees.ts</code></dd>
 </dl>
 <h2 id="others">Other graphics levels</h2>
 <figure class="pair">

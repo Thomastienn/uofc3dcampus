@@ -153,6 +153,7 @@ eye-road-rain ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=12,rai
 eye-lot-jul ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=215,240,28,25,90 a car park: cracks filled with black sealer, tyre lanes, drips in the stalls; none may look like paint or a kerb
 eye-roofs-jul ?shot&quality=high&off=labels&time=14:00&date=07-15&weather=20#cam=-20,120,70,35,300 flat roofs from the map's usual height were clean grey planes; ponds that dried, mended sheets and dirt by the parapet, none of it on a pitched roof
 hedge-lot ?shot&quality=high&off=labels&time=14:00&date=07-15&weather=20#cam=-370,-230,40,14,300 the hedge between the cars was a faceted bright green strip; leaves on High, a dull green shape below it
+spruce-snow ?shot&quality=high&off=labels&time=12:00&date=01-13#cam=-370,-230,40,14,300 spruces in January were white all over and the bare hedge a solid block; clumps of snow on dark green, and twigs one sees through
 wall-rain ?shot&quality=high&off=labels&time=15:00&date=07-15&weather=20#cam=-120,150,26,8,220 walls were flat planes; grain of real concrete, rain runs that start at the roof's edge
 glass-dusk ?shot&quality=high&off=labels&time=16:40&date=01-13&weather=-5,clear#cam=348,168.9,12,8,45 all rooms lit up together: some are lit and some still mirror the sky
 glass-dusk-low ?shot&quality=low&off=labels&time=17:05&date=01-13&weather=-5,clear#cam=348,168.9,40,8,45 the same on Low: whole rooms, never half of one

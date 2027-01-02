@@ -11,6 +11,7 @@ import { SPRAY_GLSL, sprayTexture } from "../../map/ground/instancing/foliage";
 import { satUniforms } from "../../map/ground/satellite";
 import { autumn, LEAF_GLSL, TREE_GLSL } from "./kinds";
 import { SNOW } from "../winter/snow";
+import { mats } from "../../mesh";
 import { DITHER, GONE, grownU } from "../../map/ground/grown/band";
 
 /** Season edits on (1, not very low and a season to show) or off; sway on (1 once animated) or off; wind time, s. */
@@ -65,7 +66,23 @@ const PREFIX = "/models/_trees/";
 let forest: THREE.Object3D | undefined;
 const treeMats: THREE.Material[] = [];
 
+/** 1 on High, where bushes stand round a hedge's strip (map/ground/planting.ts hedgerow). */
+const twigsU = { value: 0 };
+/** A hedge loses its leaves with the trees: its strip goes the brown of twigs, and on High one sees through it. */
+const hedges = () => patch(mats.upright, "hedges", (s) => {
+  world(s);
+  Object.assign(s.uniforms, { lifeDrop: dropU, lifeTwigs: twigsU });
+  fragDecl(s, "uniform float lifeDrop, lifeTwigs;");
+  s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+    if (lifeDrop > 0.0 && vColor.g < 0.12 && vColor.g > 1.3 * vColor.r && vColor.g > 2.0 * vColor.b) {
+      vec3 cell = floor(vLifeW * vec3(23.0, 9.0, 23.0));
+      if (lifeTwigs > 0.5 && lifeTileHash(cell.xz + 7.0 * cell.y) < 0.6 * lifeDrop) discard;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.105, 0.085), lifeDrop);
+    }`);
+});
+
 export function trees(st: Stage) {
+  hedges();
   const set = () => {
     const d = lookDate(), fallen = autumn(bare(d));
     // spring's leaves come back pale and fill in steadily through May (bare() as is), gold only from July on (kinds.ts autumn
@@ -90,6 +107,7 @@ export function trees(st: Stage) {
     forest?.layers.set(onU.value && dropU.value > 0.5 ? NO_AO : 0);
     st.renderer.shadowMap.needsUpdate = true;
     swayU.value = 0;
+    twigsU.value = +st.graphics().lighting;
     st.redraw();
   };
   set();
@@ -204,7 +222,7 @@ export function trees(st: Stage) {
         }
         // conifers hold snow on their upper sides
         float up = inverseTransformDirection(normal, viewMatrix).y;
-        diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, needle * lifeSnowy * mix(smoothstep(0.15, 0.5, up) * smoothstep(0.35, 0.6, n), 0.8 * smoothstep(0.3, 0.85, up) * smoothstep(0.38, 0.62, n), lifeLit)); // on High a spruce stays dark under its snow
+        diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, needle * lifeSnowy * mix(smoothstep(0.15, 0.5, up) * smoothstep(0.35, 0.6, n), 0.7 * smoothstep(0.5, 0.95, up) * smoothstep(0.54, 0.68, n + 0.3 * (tone - 0.5)), lifeLit)); // on High a spruce stays dark under its snow: the wind leaves it in clumps
       }
       if (lifeLit > 0.5 && lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb *= vTreeNeedle > 0.5 ? vec3(1.2) : mix(vec3(1.15, 1.2, 0.9), vec3(1.0), lifeGold); // the light green leaves let through (life/light/grade.ts)
       if (off) diffuseColor.rgb = vec3(0.13, 0.105, 0.085), leafShade = mix(0.7, 1.1, vSpray.w);
