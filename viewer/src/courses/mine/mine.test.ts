@@ -4,7 +4,7 @@ import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Section, SubjectFile, Term } from "../courses.ts";
 import { classesIcs, icsEvents } from "./ics.ts";
-import { between, choices, dayOf, join, placed, placeSay, readMine, rowsOf, update, walkSay, weekWith, whenSay, without, type Row } from "./mine.ts";
+import { between, choices, dayOf, join, placed, placeSay, readMine, rowsOf, shownTerm, update, walkSay, weekWith, whenSay, without, type Row } from "./mine.ts";
 import { asksMine, fileSay, readPaste, readSchedule, subjectsIn, type Place } from "./paste.ts";
 
 const section = (subject: string, number: string, classNbr: string, name: string, component: string, days: string, start: string, end: string): Section => ({
@@ -183,6 +183,22 @@ test("a week as a timetable: from Monday, the weekend only with a class, days of
   const other = (nbr: string, days: string, start: string, end: string): Row => ({ m: { ...rows[0].m, nbr }, s: section("ACCT", "217", nbr, "09", "LEC", days, start, end) });
   assert.deepEqual(week("2027-01-16", [other("1", "Sa", "09:00", "12:00"), other("2", "Sa", "10:00", "11:00"), other("3", "Sa", "11:00", "12:30"), other("4", "Sa", "12:30", "13:00")]).at(-1),
     "01-16 ACCT 09:00 1/2, ACCT 10:00 2/2, ACCT 11:00 2/2, ACCT 12:30 1/1", "a free place is taken again, and a class after them has the whole width");
+});
+
+test("My classes shows one term, the next class's or the one picked, and counts its rows alone", () => {
+  const ahead: Section = { ...ACCT[1], classNbr: "50001", meetings: [{ days: "TuTh", start: "10:00", end: "11:50", from: "2027-05-04", to: "2027-06-17" }] };
+  const files = { ACCT: { ...FILES.ACCT, sections: { 217: { 2267: [ACCT[0]], 2271: ACCT, 2273: [ahead] } } } as unknown as SubjectFile };
+  const terms = [{ id: "2267", name: "Fall 2026", to: "2026-12-18" }, ...TERMS, { id: "2273", name: "Spring 2027", to: "2027-06-22" }, { id: "2277", name: "Fall 2027", to: "2027-12-20" }] as Term[];
+  const saved = [["2273", "50001"], ["2271", "10890"], ["2271", "10899"], ["2271", "99999"], ["2267", "10890"]].map(([term, nbr]) => ({ term, subject: "ACCT", number: "217", nbr }));
+  const show = (picked: string, today = "2027-01-12", list = saved) => {
+    const s = shownTerm(rowsOf(list, terms, files, today), terms, DATES, today, 0, picked), x = s.day?.list[s.day.next];
+    return [s.terms.map((t) => t.id).join(), s.term?.id, s.rows.length + s.gone.length, x && `${s.day!.date} ${x.m.nbr}`];
+  };
+  assert.deepEqual(show(""), ["2271,2273", "2271", 3, "2027-01-13 10890"], "the next class's term, whichever was saved first; neither the class of a term that is over nor the other term's counts");
+  assert.deepEqual(show("2273"), ["2271,2273", "2273", 1, "2027-05-04 50001"], "a term ahead opens on its first class");
+  assert.deepEqual(show("2273 2027-05-06 10:00 50001").slice(1, 3), ["2273", 1], "a class tapped in the week keeps its term");
+  assert.deepEqual(show("2271", "2027-05-01"), ["2273", "2273", 1, "2027-05-04 50001"], "a picked term that is over gives way");
+  assert.deepEqual([show("", "2027-01-12", saved.slice(4)), show("", "2027-01-12", saved.slice(3, 4))], [["", undefined, 0, undefined], ["2271", "2271", 1, undefined]]);
 });
 
 test("the time to walk is between two known buildings that differ", () => {
