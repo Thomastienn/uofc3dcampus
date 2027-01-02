@@ -26,8 +26,10 @@ KX, KY, SHIFT_Y = 1.0031533, 1.0004918, -33.289  # Ultra's metres to world metre
 TILE_M = 650.0
 SINK_M = 1.0  # walls go this much deeper: High's ground is up to 0.6 m lower than Ultra's under a few of them
 THIN_M = 1.6  # a facade box is thinner than this, a rooftop unit thicker
+CALM, ALIKE, MOVE_M = 25, 0.8, 1.2  # calm_roofs(): rounds; the cosine past which two faces are not of one plane; m a corner may move
 # city/web/build/w1_mesh.py MAT
 GLASS, WALLS, GRAVEL, ROOFS, BLOCK = 0, (1, 2, 3, 4), 5, (6, 7, 9), 8
+LIDAR_ROOF = 6
 
 
 def read_ultra():
@@ -76,6 +78,49 @@ def shown_faces(tri, pos, nrm):
     drop[i[box & (thick >= THIN_M)] + 5] = True
     keep[first:] = ~np.repeat(drop, 2)
     return keep
+
+
+def calm_roofs(pos, tri):
+    """Heights of pos with the lidar's noise out of the roofs laid from its points (city/pipeline/bigbuild.py's curved()): their flat parts
+    come out flat and keep their edges, where each triangle stood at its own angle like crumpled paper.
+
+    Each face takes the mean direction of those round it that face nearly its way, then the corners move up or down to fit
+    (Sun et al. 2007, "Fast and effective feature-preserving mesh denoising"). Whatever shares a corner, a wall, moves with it."""
+    _, spot = np.unique(np.round(pos * 50).astype(np.int64), axis=0, return_inverse=True)
+    spot = spot.ravel()
+    n_s = spot.max() + 1
+    xyz = np.zeros((n_s, 3))
+    xyz[spot] = pos
+    f = spot[tri]
+    f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+
+    def facing():
+        n = np.cross(xyz[f[:, 1]] - xyz[f[:, 0]], xyz[f[:, 2]] - xyz[f[:, 0]])
+        size = np.linalg.norm(n, axis=1)
+        n *= np.where(n[:, 2] < 0, -1, 1)[:, None] / np.maximum(size, 1e-9)[:, None]
+        return n, size / 2
+    n, size = facing()
+    f, n, size = (a[(n[:, 2] > 0.35) & (size > 1e-4)] for a in (f, n, size))  # a steeper one is a step between two levels
+    if not len(f):
+        return pos[:, 2]
+    # pairs of faces that share a corner
+    at = np.argsort(f.ravel(), kind="stable")
+    corner, face = f.ravel()[at], np.repeat(np.arange(len(f)), 3)[at]
+    first = np.searchsorted(corner, corner)
+    pairs = [np.c_[face[k:], face[:-k]][first[k:] <= np.arange(len(face) - k)] for k in range(1, 12) if k < len(face)]
+    a, b = np.concatenate(pairs).T
+    a, b = np.r_[a, b], np.r_[b, a]
+    for _ in range(CALM):
+        w = np.maximum((n[a] * n[b]).sum(1) - ALIKE, 0) ** 2 * size[b]
+        n = n * (size * (1 - ALIKE) ** 2)[:, None] + np.stack([np.bincount(a, w * n[b, k], len(f)) for k in range(3)], 1)
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+    was = xyz[:, 2].copy()
+    times = np.maximum(np.bincount(f.ravel(), minlength=n_s), 1)
+    for _ in range(CALM):
+        mid = xyz[f].mean(1)
+        lift = sum(np.bincount(f[:, k], ((mid - xyz[f[:, k]]) * n).sum(1) / n[:, 2], n_s) for k in range(3))
+        xyz[:, 2] = np.clip(xyz[:, 2] + lift / times, was - MOVE_M, was + MOVE_M)
+    return pos[:, 2] + (xyz[:, 2] - was)[spot]
 
 
 def make_mat(name, roughness, metallic=0.0):
@@ -141,6 +186,7 @@ def main():
         near = (u >= 0) & (v >= 0) & (u < foot.shape[1]) & (v < foot.shape[0])
         near[near] = foot[v[near], u[near]]
         mat, nrm = n[tri[:, 0], 3], n[:, :3] / 127
+        pos[:, 2] = calm_roofs(pos, tri[near & (mat == LIDAR_ROOF)])
         for i in WALLS:
             s = np.flatnonzero(mat == i)
             if len(s):
