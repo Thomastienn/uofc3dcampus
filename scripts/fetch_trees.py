@@ -3,6 +3,7 @@
 Usage: python3 scripts/fetch_trees.py           (needs rasterio and scipy)
        python3 scripts/fetch_trees.py --kinds   (no network: tests the conifer rule on the trees whose kind is known, then
                                                  guesses the others in data/trees.json again; needs data/ref/canopy.npy)
+       python3 scripts/fetch_trees.py --gaps    (no network: the survey and the trees between the tops again; needs data/ref/canopy.npy)
 
 Source: NRCan HRDEM 1 m mosaic, DSM minus bare-earth DTM (LiDAR "Calgary West", 2020), Open Government Licence -
 Canada; building outlines (masked out) from OpenStreetMap, (c) OpenStreetMap contributors, ODbL.
@@ -12,6 +13,8 @@ Canada; building outlines (masked out) from OpenStreetMap, (c) OpenStreetMap con
 - kind: "c" conifer when the canopy drops more than CONIFER m within 1 m of its top, as a spruce is a point and an ash a dome,
   else "b" broadleaf; data/tree_survey.json (Street View, 2026) overrides that per tree, drops false hits and adds trees
   planted since 2020
+- gaps: trees that grow into one canopy show one top between them, so where the crowns of the tops leave canopy bare there is another tree;
+  in the campus core only, where the aerial shows leaves and no building stands. They are the last rows, as many as "gaps" says
 - species: scripts/fetch_city_trees.py names the tops that a City of Calgary tree record stands on (5th item: its WAM_ID)
 The window is data/terrain.json's (main campus, Foothills and the Oval with their 450 m margin).
 """
@@ -28,6 +31,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 import build_layout  # lat/lon <-> world metres
+import build_shrubs
 import fetch_city_trees
 import predict
 from fetch_osm import overpass
@@ -46,6 +50,9 @@ PAD = 2  # m around building outlines: the LiDAR edge of a roof spills past the 
 CONIFER = 0.54  # m, set by --kinds, whose test it won over the rule before it (shoulder under 0.9)
 NOT_TREE = 0.0  # shoulder under this is a pole, wall or roof edge, not a crown; set from tree_survey.json
 SNAP = 3.0  # m, a survey point labels the nearest top within this
+CROWN = {"c": 0.2, "b": 0.36}  # crown radius / height, as models/_trees has them
+GAP_H = 3.0  # m, lowest canopy that is another tree where the aerial shows its leaves
+BARE = 2.5  # m, radius of the smallest patch no crown covers that is another tree
 BLOCK = 100  # m: trees planted together are of one kind, so --kinds tests whole blocks of ground
 
 
@@ -126,6 +133,60 @@ def tops(chm, dsm, roofs):
     return j[keep], i[keep]
 
 
+def gaps(canopy, crowns):
+    """Trees as (row, col, height) where a canopy grid (1 m cells, 0 where no leaves are) lies outside the crowns, (row, col, radius) each."""
+    bare = nd.gaussian_filter(canopy, 1.0) > GAP_H
+    j, i = np.ogrid[:canopy.shape[0], :canopy.shape[1]]
+
+    def cover(row, col, r):
+        box = slice(max(0, int(row - r)), int(row + r) + 2), slice(max(0, int(col - r)), int(col + r) + 2)
+        bare[box] &= np.hypot(j[box[0]] - row, i[:, box[1]] - col) > r
+
+    for c in crowns:
+        cover(*c)
+    out = []
+    while (room := nd.distance_transform_edt(bare)).max() >= BARE:
+        lab, n = nd.label(room >= BARE)
+        for row, col in nd.maximum_position(room, lab, np.arange(1, n + 1)):
+            if not bare[row, col]:  # a tree of this round has it
+                continue
+            h = float(np.percentile(canopy[max(0, row - 2):row + 3, max(0, col - 2):col + 3], 90))
+            out.append((int(row), int(col), h))
+            cover(row, col, max(BARE, CROWN["b"] * h))
+    return out
+
+
+def fill(trees):
+    """The rows gaps() adds to the trees of the campus core."""
+    t = json.loads((DATA / "terrain.json").read_text())
+    x0, z0, w, h = build_shrubs.CORE
+    j0, i0 = int(z0 - t["z0"]), int(x0 - t["x0"])
+    canopy = np.load(CANOPY)[j0:j0 + h, i0:i0 + w].astype(float)
+    photo = Image.open(DATA / "images" / "satellite_core.webp").convert("RGB").resize((w, h), Image.BOX)
+    roofs = Image.new("L", (w, h), 0)
+    draw, px = ImageDraw.Draw(roofs), lambda line: [(x - x0, z - z0) for x, z in build_layout.to_world(line)]
+    for e in json.loads((DATA / "osm_all.json").read_text())["elements"]:
+        if "building" in e["tags"]:
+            for part in [e, *e.get("members", [])]:
+                if part.get("line") and part.get("role") != "inner":
+                    draw.polygon(px(part["line"]), fill=1, outline=1)
+        elif e.get("line") and "highway" in e["tags"] and e["tags"].get("bridge", "no") != "no":
+            draw.line(px(e["line"]), fill=1, width=10)
+    r, g, b = np.moveaxis(nd.uniform_filter(np.asarray(photo, float), (3, 3, 1)), -1, 0)
+    leaves = (g > r) & (g > 1.05 * b)  # paler than a shrub may be: no lawn is this high
+    canopy[~leaves | (canopy > MAX_H) | nd.binary_dilation(np.array(roofs, bool), iterations=PAD)] = 0
+    dropped = json.loads((DATA / "tree_survey.json").read_text())["drop"]
+    at = build_layout.to_world([r[:2] for r in trees]) - (x0 + 0.5, z0 + 0.5)
+    conifer = lambda kind: kind == "c" or kind in fetch_city_trees.CONIFERS
+    radius = [max(1.8, CROWN["c" if conifer(r[3]) else "b"] * r[2]) for r in trees]
+    near = [(z, x, r) for (x, z), r in zip(at, radius) if -9 < x < w + 9 and -9 < z < h + 9]
+    new = gaps(canopy, near)
+    gone = build_layout.to_world(dropped) - (x0 + 0.5, z0 + 0.5)
+    new = [n for n in new if np.hypot(*(gone - (n[1], n[0])).T).min() > SNAP]
+    lat, lon = to_latlon(x0 + 0.5 + np.array([c for _, c, _ in new]), z0 + 0.5 + np.array([r for r, _, _ in new]))
+    return [[round(float(a), 6), round(float(o), 6), round(e, 1), "b"] for a, o, (_, _, e) in zip(lat, lon, new)]
+
+
 def survey(trees):
     """Apply data/tree_survey.json: per-tree kinds, drops and adds. trees: [[lat, lon, h, kind]] (changed in place)."""
     path = DATA / "tree_survey.json"
@@ -158,11 +219,12 @@ def main():
     trees = [[round(float(a), 6), round(float(o), 6), round(float(e), 1), "c" if d > CONIFER else "b"]
              for a, o, e, d, s in zip(lat, lon, chm[j, i], drop(chm, j, i), shoulder(chm, j, i)) if s >= not_tree]
     trees = fetch_city_trees.apply(survey(trees), fetch_city_trees.read())
+    new = fill(trees)
     doc = {"source": "NRCan HRDEM 1 m DSM - DTM (LiDAR Calgary West 2020), Open Government Licence - Canada; building mask "
                      "(c) OpenStreetMap contributors, ODbL; kinds checked in Google Street View (data/tree_survey.json)"
                      + fetch_city_trees.SOURCE_ADD,
            "fetched": date.today().isoformat(), "note": fetch_city_trees.NOTE,
-           "trees": trees}
+           "gaps": len(new), "trees": trees + new}
     (DATA / "trees.json").write_text(json.dumps(doc, separators=(",", ":")))
     print(f"wrote data/trees.json: {len(trees)} trees, {sum(t[3] == 'c' for t in trees)} conifers, "
           f"height median {np.median([t[2] for t in trees]):.1f} m")
@@ -212,5 +274,16 @@ def kinds():
     print(f"{sum(a != b for a, b in zip(trees, out))} of {len(trees)} trees change kind; conifers {count(trees)} before, {count(out)} now")
 
 
+def refill():
+    """The survey applied again and the trees in the gaps with it, the other tops as they are."""
+    doc = json.loads((DATA / "trees.json").read_text())
+    added = [t[:2] for t in json.loads((DATA / "tree_survey.json").read_text())["add"]]
+    tops = [t for t in doc["trees"][:len(doc["trees"]) - doc.get("gaps", 0)] if t[:2] not in added]
+    tops = fetch_city_trees.apply(survey(tops), fetch_city_trees.read())
+    new = fill(tops)
+    (DATA / "trees.json").write_text(json.dumps({**doc, "gaps": len(new), "trees": tops + new}, separators=(",", ":")))
+    print(f"{len(new)} trees in the gaps of {len(tops)}, height median {np.median([t[2] for t in new]):.1f} m")
+
+
 if __name__ == "__main__":
-    kinds() if "--kinds" in sys.argv else main()
+    kinds() if "--kinds" in sys.argv else refill() if "--gaps" in sys.argv else main()
