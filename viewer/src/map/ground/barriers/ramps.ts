@@ -15,7 +15,7 @@ const WALLS: { line: Point[]; h: number | null; w: number; color?: number }[] = 
   { h: null, w: 0.7, line: [[-204, -102], [-160.7, -102]] }, { h: null, w: 0.7, line: [[-204, -92.9], [-160.7, -92.9]] }, { h: null, w: 0.7, line: [[-161, -102.3], [-161, -92.6]] },
   { h: 2.2, w: 0.1, color: DARK, line: [[-161.4, -101], [-161.4, -94.2]] },
 ];
-const RAILS: Point[][] = [[[-278.4, -271.4], [-278.4, -287.6]], [[-271.9, -268.5], [-271.9, -287.6]], [[-202.6, -91.8], [-161.6, -91.8], [-161.6, -101.9]]];
+const RAILS: Point[][] = [[[-278.4, -271.4], [-278.4, -287.6]], [[-271.9, -268.5], [-271.9, -287.6]], [[-202.6, -91.8], [-158.9, -91.8], [-158.9, -101.9]]];
 
 export function rampBarriers(b: Batch, ground: Terrain) {
   for (const { line, h, w, color } of WALLS) wall(b, line, h, w, color ?? CONCRETE, ground, []);
