@@ -8,6 +8,7 @@ import { floorPlans } from "./campus/plan/plans";
 import { loadCampus } from "./campus/loadSequence";
 import { batchWarmer } from "./campus/plan/floorBatch";
 import { showCounts } from "./findings/countLayer.ts";
+import { buildAhead } from "./frame/ahead";
 import { framer } from "./camera/fit";
 import { campusFraming } from "./camera/framing";
 import { exploreView } from "./explore/explore";
@@ -393,6 +394,7 @@ void boot.gone.then(() => {
   beacon.dataset.cfBeacon = '{"token": "89bc353f6e16496cb2a46ef66e2d03b1"}'; // gitleaks:allow public beacon token, shipped in the page
   document.head.append(beacon);
 });
+void boot.gone.then(() => buildAhead(st));
 // for test runs (poll document.documentElement.dataset.ready): "1" loaded, "error" failed, once a frame shows it
 // and any ?b / ?place fly-in has ended
 loaded.then((r) => (r === "1" ? settled(st, cam) : st.rendered()).then(() => boot.gone).then(() => (document.documentElement.dataset.ready = r)));
