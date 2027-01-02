@@ -9,7 +9,7 @@ export const SEEN: Record<string, { centre?: Centre; red?: Red[]; plain?: boolea
   "way/4609300": { centre: "broken" }, // University Court
   "way/19149630": { centre: "broken" }, // the lane with two speed bumps, east side
   "way/26787070": { centre: "none" },
-  "way/605119735": { centre: "none", red: [{ side: "left" }] },
+  "way/605119735": { centre: "none", red: [{ side: "left", from: [-272.5, 160], to: [-302, 61] }] }, // University Court; round its turning circle: STROKES
   "way/458251444": { centre: "none" }, // Campus Drive past Campus Gate
   "way/4928396": { centre: "solid" }, // Campus Gate
   "way/458251441": { centre: "double" },
