@@ -5,7 +5,7 @@ import { inside } from "../../../geometry.ts";
 import { park } from "../osmGround.ts";
 import { accessible, clearCars, hatch, rowLines, rowStalls, stallLines, type Stall } from "./lots.ts";
 import { hatchedKerbs, onLine } from "./kerbs.ts";
-import { hockey, hoop, soccer, tennis } from "./fields.ts";
+import { cells, hockey, hoop, soccer, tennis } from "./fields.ts";
 import { ROWS } from "./rows.ts";
 import { WORDS } from "./strokes.ts";
 import { arrow, put, word } from "./symbols.ts";
@@ -107,4 +107,11 @@ test("groundPaint puts road, path and lot paint on its own fill", () => {
   assert.ok(at("path").every((p) => Math.abs(p[1] - 80) < 0.1) && at("path").length > 0);
   assert.ok(at("parking").every((p) => p[1] <= 40.01) && at("parking").length > 100);
   assert.ok(at("road").every((p) => Math.abs(p[1] - 60) < 0.5) && at("road").length === 4);
+});
+
+test("the cells of a box are 1 m at most and cover it once", () => {
+  const all = cells(-0.05, -2.18, -3, -6.65), size = (r: Point[]) => [0, 1].map((i) => Math.max(...r.map((p) => p[i])) - Math.min(...r.map((p) => p[i])));
+  assert.ok(all.every((r) => size(r).every((v) => v <= 1 + 1e-9)));
+  assert.ok(Math.abs(all.reduce((s, r) => s + size(r)[0] * size(r)[1], 0) - 2.95 * 4.47) < 1e-9);
+  assert.deepEqual(size(all.flat()).map((v) => Math.round(v * 100) / 100), [2.95, 4.47]);
 });

@@ -229,7 +229,7 @@ export function grass(st: Stage) {
           diffuseColor.rgb = mix(diffuseColor.rgb, satC, satK * lifeGrass);
         }
       }
-      if (asphalt < 0.5 && lifeIsPaint(lifeBase) + lifeIsBed(lifeBase) < 0.5) diffuseColor.rgb *= mix(1.0, lifeBands(vLifeW.xz, lifeDx, lifeDy), lifeGrass);
+      if (lifeIsSlab(lifeBase) > 0.5) diffuseColor.rgb *= mix(1.0, lifeBands(vLifeW.xz, lifeDx, lifeDy), lifeGrass);
       #ifdef LIT
       if (slab > 0.5) {
         diffuseColor.rgb *= laidTone;

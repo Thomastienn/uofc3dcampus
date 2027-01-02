@@ -36,9 +36,9 @@ export const tennis = (mid: Point): Point[][] =>
 export const hoop = (base: Point, bearing: number): Point[][] =>
   put([[[-3, 0], [-1.8, 5.8], [1.8, 5.8], [3, 0]] as Point[], arc([0, 5.8], 1.8, 0, Math.PI, 8), [[-6.2, 0], ...arc([0, 0.6], 6.25, 0, Math.PI, 14).reverse(), [6.2, 0]] as Point[]].flatMap(line), base, heading(bearing));
 
-/** A box as cells of 2 m at most: a big one would dip under the folds of the ground. */
-const cells = (x0: number, y0: number, x1: number, y1: number): Point[][] => {
-  const nx = Math.ceil(Math.abs(x1 - x0) / 2), ny = Math.ceil(Math.abs(y1 - y0) / 2), dx = (x1 - x0) / nx, dy = (y1 - y0) / ny;
+/** A box as cells of 1 m at most: a big one would dip under the folds of the ground. */
+export const cells = (x0: number, y0: number, x1: number, y1: number): Point[][] => {
+  const nx = Math.ceil(Math.abs(x1 - x0)), ny = Math.ceil(Math.abs(y1 - y0)), dx = (x1 - x0) / nx, dy = (y1 - y0) / ny;
   return Array.from({ length: nx * ny }, (_, i) => box(x0 + (i % nx) * dx, y0 + Math.floor(i / nx) * dy, x0 + ((i % nx) + 1) * dx, y0 + (Math.floor(i / nx) + 1) * dy));
 };
 /** A pickleball court, blue, the net across its middle: the lines, each side's kitchen and the line between its two boxes. */

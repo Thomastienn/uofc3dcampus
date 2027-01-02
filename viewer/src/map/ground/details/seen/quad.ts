@@ -19,8 +19,6 @@ export const QUAD_FURNITURE: Item[] = [
   ...put("planter_drum", [-154.3, -65.2, 0]),
   // two flat stones beside the walk north of the Student Centre
   ...put("boulder_pale", [-117.9, -85.8, 70], [-115.6, -86.3, 100]),
-  // two white blocks across the court behind MacEwan Hall
-  ...put("block_white", [-52.9, -89.7, 0], [-50.6, -90.4, 0]),
   // the second barrier at the builders' yard
   ...put("jersey_barrier", [-225.6, -108.3, 342]),
   // patio at the Student Centre's southwest corner: a lamp and a round rock
@@ -45,6 +43,7 @@ export const QUAD_FURNITURE: Item[] = [
 export const QUAD: Spot[] = [
   // on the ground
   ...spots("board_slate", [57.4, 200, 59]),   // lawn by the residences' drop-off, lengthwise along 150 degrees
+  ...spots("block_white", [-52.9, -89.7, 0], [-50.6, -90.4, 0]),   // across the court behind MacEwan Hall
   ...spots("bench_curved", [-116, -78, 95]),   // white arc on the lawn north of the Student Centre
   ...spots("curb_yellow", [-184.3, -71.2, 31], [-186.4, -72.5, 335], [-155.5, -80.3, 328], [-167.2, -75.9, 46]),   // ends of the painted islands, lot west of Mac Hall
   ...spots("sign_blank", [-180.9, -76.8, 130], [-171.1, -75.5, 180], [-168.9, -74.4, 180], [-166.2, -78, 180], [-186.6, -72.3, 300]),   // signs on the islands there; what they say is not known

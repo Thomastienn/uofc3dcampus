@@ -258,3 +258,4 @@ msc-way-down ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weat
 hunter-roof-ducts ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=65,0,60,70,0 the ducts under the steel grid were thin white sticks: as thick as on the aerial, down to the skylights
 bands-library ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-10,15,170,89.9,0 the squares were one plain tone; pale and dark bands in 8 m columns, turned 30 degrees, none on beds, plain walks or roads
 bands-swann ?shot&quality=medium&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-130,-155,195,89.9,0 the same from east to west here, plain on the walk across and the round pads
+court-MacHall ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-70,-92,25,22,60 the walk between MacEwan Hall and the Taylor Institute had a step along it and spikes in the court behind; even ground

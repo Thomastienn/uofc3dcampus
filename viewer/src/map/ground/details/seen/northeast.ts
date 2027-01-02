@@ -56,7 +56,7 @@ export const NORTHEAST: Spot[] = [
   // Roofs. The picture leans: each spot is moved back by what the roof's own edge is off.
   // EEEL: the cooling plant, the coolers of the walled yard to the east (drawn as a closed block), vents
   ...spots("roof_cooler", 90, [84.9, -330.2], [87.6, -330.2]),
-  ...[101, 108.5].map((x): Spot => ({ kind: "cooler_slat", at: [x, -366.8], dir: 0, up: 0.35 })), // on the pad of EEEL's open yard
+  ...[101, 108.5].map((x): Spot => ({ kind: "cooler_slat", at: [x, -366.8], dir: 180, up: 0.35 })), // on the pad of EEEL's open yard
   ...spots("roof_vent", 0, [64.2, -337.3], [66.1, -338.9], [83.6, -338.2], [91, -354.5], [91, -324.8]),
   // Science A: boxes along both greenhouses (moved to the foot of the drawn glass), units, fans and vents, the round duct of the plant room
   ...spots("roof_box", 150, [108.4, -130.3], [113.8, -133.4], [117.4, -135.4], [119, -136.2], [122, -138], [123.8, -139.1], [125.6, -140], [130.7, -143],
