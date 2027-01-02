@@ -19,6 +19,7 @@ import cv2
 import numpy as np
 from scipy.spatial import cKDTree
 
+import fetch_satellite
 from fetch_satellite import CORE_RECT, LAT0, LON0, MX, MY
 from terrain import ground
 
@@ -52,9 +53,9 @@ def edge_points(tris: np.ndarray, cx: float, cz: float):
 
 
 def main() -> None:
-    img = cv2.imread(str(DATA / "images" / "satellite_core.webp"))
+    img = np.asarray(fetch_satellite.core_photo())
     ph, pw = img.shape[:2]
-    grey = cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32), (0, 0), 1.0)
+    grey = cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_RGB2GRAY).astype(np.float32), (0, 0), 1.0)
     gx, gz = cv2.Sobel(grey, cv2.CV_32F, 1, 0), cv2.Sobel(grey, cv2.CV_32F, 0, 1)
     cap = float(np.percentile(np.hypot(gx, gz), 97))  # so one hard shadow edge cannot outvote a whole outline
 

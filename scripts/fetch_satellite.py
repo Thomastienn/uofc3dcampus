@@ -7,6 +7,7 @@ Usage: python3 scripts/fetch_satellite.py [core|far]
 
 Imagery credit: Esri, Maxar, Earthstar Geographics, and the GIS User Community (non-commercial personal use).
 The building sites of data/worksites_manual.json are painted over it, as the aerial is older than they are.
+The shadows are taken out (delight.py), but not from the far one: its dark spots are mostly spruce woods.
 Tiles are cached under local/sat_tiles/ (git-excluded) and resampled bilinearly into the exact equirectangular
 local-metre rectangle spanned by terrain.json's rendered mesh:
   x in [x0 + step/2, x0 + (nx - 0.5) * step]  (west -> east,  image col 0 -> W-1)
@@ -23,6 +24,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+
+from delight import delight
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -177,11 +180,17 @@ def paint_sites(img: Image.Image, x_min: float, z_min: float, w_m: float) -> Ima
     return img
 
 
-def main_core():
+def core_photo() -> Image.Image:
+    """The campus core as the camera saw it, for the scripts that measure from it: satellite_core.webp has lost its shadows."""
     x_min, z_min, w_m, h_m = CORE_RECT
     w, h = dimensions(w_m, h_m, HI_MAX_PX)
-    img = resample_mosaic(x_min, z_min, x_min + w_m, z_min + h_m, w, h, CORE_ZOOM)
-    img = paint_sites(img, x_min, z_min, w_m)
+    return paint_sites(resample_mosaic(x_min, z_min, x_min + w_m, z_min + h_m, w, h, CORE_ZOOM), x_min, z_min, w_m)
+
+
+def main_core():
+    x_min, z_min, w_m, h_m = CORE_RECT
+    img = delight(core_photo(), x_min, z_min, w_m)
+    w, h = img.size
     path = DATA / "images" / "satellite_core.webp"
     img.save(path, "WEBP", quality=82, method=4)
     md = path.with_name("satellite_core_md.webp")
@@ -206,7 +215,7 @@ def main():
     out_dir = DATA / "images"
     out_dir.mkdir(parents=True, exist_ok=True)
     hi_img = resample_mosaic(x_min, z_min, x_max, z_max, hi_w, hi_h)
-    hi_img = paint_sites(hi_img, x_min, z_min, w_m)
+    hi_img = delight(paint_sites(hi_img, x_min, z_min, w_m), x_min, z_min, w_m)
     hi_path = out_dir / "satellite_hi.webp"
     hi_img.save(hi_path, "WEBP", quality=82, method=4)
 

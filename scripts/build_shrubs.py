@@ -17,6 +17,7 @@ from PIL import Image
 from scipy import ndimage as nd
 
 import build_layout
+import fetch_satellite
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 CORE = (-850, -870, 1500, 1720)  # world x, z, width, height: CORE_RECT in fetch_satellite.py
@@ -52,7 +53,7 @@ def main():
     x0, z0, w, h = CORE
     j0, i0 = int(z0 - t["z0"]), int(x0 - t["x0"])
     canopy = np.load(DATA / "ref" / "canopy.npy")[j0:j0 + h, i0:i0 + w]
-    photo = Image.open(DATA / "images" / "satellite_core.webp").convert("RGB").resize((w, h), Image.BOX)
+    photo = fetch_satellite.core_photo().resize((w, h), Image.BOX)
     r, lat0 = build_layout.EARTH_R, np.radians(build_layout.LAT0)
     rows = [[round(float(build_layout.LAT0 - np.degrees((z0 + j + 0.5) / r)), 6),
              round(float(build_layout.LON0 + np.degrees((x0 + i + 0.5) / (r * np.cos(lat0)))), 6), round(float(canopy[j, i]), 1)]

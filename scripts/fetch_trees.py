@@ -34,6 +34,7 @@ from scipy import ndimage as nd
 import build_layout  # lat/lon <-> world metres
 import build_shrubs
 import fetch_city_trees
+import fetch_satellite
 import predict
 from fetch_osm import overpass
 from fetch_terrain import DTM
@@ -165,7 +166,7 @@ def fill(trees):
     x0, z0, w, h = build_shrubs.CORE
     j0, i0 = int(z0 - t["z0"]), int(x0 - t["x0"])
     canopy = np.load(CANOPY)[j0:j0 + h, i0:i0 + w].astype(float)
-    photo = Image.open(DATA / "images" / "satellite_core.webp").convert("RGB").resize((w, h), Image.BOX)
+    photo = fetch_satellite.core_photo().resize((w, h), Image.BOX)
     roofs = Image.new("L", (w, h), 0)
     draw, px = ImageDraw.Draw(roofs), lambda line: [(x - x0, z - z0) for x, z in build_layout.to_world(line)]
     for e in json.loads((DATA / "osm_all.json").read_text())["elements"]:
