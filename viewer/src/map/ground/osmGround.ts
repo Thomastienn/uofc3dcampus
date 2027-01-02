@@ -24,7 +24,7 @@ import { bakeFooting, footing } from "../../explore/footing.ts";
 export const MAP_KINDS = {
   grass: { label: "Grass", color: 0xc8d9b4, y: -0.25 },
   wood: { label: "Trees", color: 0xa8c495, y: -0.23 },
-  bed: { label: "Planting bed", color: 0xb5a38c, y: -0.22 }, // patches/beds.ts: mulch
+  bed: { label: "Planting bed", color: 0xa1978a, y: -0.22 }, // patches/beds.ts: mulch
   pitch: { label: "Sports field", color: 0xa9d18e, y: -0.21 },
   track: { label: "Running track", color: 0xd4a48a, y: -0.19 },
   water: { label: "Water", color: 0xaacbe3, y: -0.17 },
