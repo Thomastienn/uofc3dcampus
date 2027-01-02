@@ -52,12 +52,23 @@ export function walk(p: Point, dir: number | null, lanes: Lane[]) {
 export function crosswalk(p: Point, style: string, dir: number | null, lanes: Lane[]): Point[][] {
   const r = walk(p, dir, lanes);
   if (!r) return [];
-  const at = band(p, r.u, r.d), h = r.h - KERB, S = BAND / 2;
+  return ladder(band(p, r.u, r.d), style, r.h - KERB, BAND / 2);
+}
+
+/** The paint of a walk 2 S wide that reaches h m each way across the road, in the coordinates of band(). */
+function ladder(at: ReturnType<typeof band>, style: string, h: number, S: number): Point[][] {
   const out = style === "zebra" ? [] : [quad(at, -S, -S + LINE, -h, h), quad(at, S - LINE, S, -h, h)];
   if (style === "lines") return out;
   const s = style === "zebra" ? S : S - LINE, k = Math.floor((2 * h + GAP) / (BAR + GAP));
   for (let i = 0, b = -(k * (BAR + GAP) - GAP) / 2; i < k; i++, b += BAR + GAP) out.push(quad(at, -s, s, b, b + BAR));
   return out;
+}
+
+/** A crosswalk read off an aerial (paint/strokes.ts WALKS): style, width, and its two ends at the kerbs. */
+export function seenWalk([style, wide, a, b]: [string, number, Point, Point], lanes: Lane[]): Point[][] {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), d: Point = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], p: Point = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const u = under(p, lanes, right(d))?.u, n = u && right(u), across = n ? Math.abs(dot(n, d)) : 0;
+  return across > 0.7 ? ladder(band(p, u!, d), style, (l / 2) * across, wide / 2) : ladder(band(p, right(d), d), style, l / 2, wide / 2);
 }
 
 /** Stop bar at a signal's stop line (p, traffic going bearing dir): across the lanes on the right, or the whole road when one way. */
