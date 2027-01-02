@@ -228,6 +228,10 @@ export const DROPPED = new Set([
   "51.079654,-114.1226654",
   "51.0778779,-114.1275966", // stems of the Garden of Learning sculpture, taken for a lamp on the aerial
   "51.0749558,-114.1281317", // a south entrance flagpole, marked as a road light on the aerial
+  // south-west: no light stands there on the 2026 aerial (the first two), or its foot or arm is elsewhere (details/seen/southwest.ts)
+  "51.0756779,-114.1380626", "51.0755111,-114.1376509", "51.0759299,-114.1367188", "51.0759484,-114.1319861", "51.0758119,-114.1319793",
+  "51.0756729,-114.1318452", "51.0749592,-114.1353562", "51.0746668,-114.135548", "51.0752802,-114.1318426", "51.0751538,-114.1316494",
+  "51.074516,-114.1318184", "51.0745168,-114.1314711",
   // guideposts that are the gate pylons of models/STR_SIGNS
   "51.0748845,-114.127019", "51.07453,-114.1311392", "51.0745134,-114.1323752", "51.0745263,-114.1353891",
   "51.0745015,-114.138294", "51.0744957,-114.136249", "51.0745623,-114.1404577",
