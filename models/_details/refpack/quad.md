@@ -21,3 +21,8 @@ That is good to about 0.5 m, and to about 1.5 m where Kinesiology's roof edges t
 Left out: the painted seat steps under the benches (S: two to four steps, in the colours of the Progress Pride flag), as the terrain there has no drop and the colours need the owner's word.
 The blue play mat and the tents on the lawn at -78, 42 were an event.
 Two Kinesiology fans and one Student Centre fan of round 1 went from `centre.ts`: the models draw those.
+
+## Centre checker (2027-01-01)
+Walks, courts, yards and the residences' turning circle traced off the City aerial of Sep 2026 on a 5 m grid (paint/paving.ts), to about 0.5 m; edges under trees or in shade are a guess.
+`sign_blank`: posts in the pick-up lot seen from above only; their text is unknown. `util_cabinet` at (16.4, -180.7): two pale boxes in shade, their kind is unsure.
+Left out: blue object (54.5, -107.3), 3.5 m wide and raised, inside yellow works tape: temporary.

@@ -54,20 +54,28 @@ const ASPHALT: Point[][] = [
   // the service yard west of the engineering blocks
   [[-181, -360], [-160.5, -361], [-159.5, -353.5], [-157, -344], [-152.5, -335.5], [-155, -330], [-152, -324.5], [-150, -319], [-150, -304.5], [-173, -304.5],
     [-173, -296.5], [-180.5, -296.5], [-180.5, -316], [-175.5, -316], [-172, -312.5], [-168, -311], [-166.5, -315.5], [-164, -319.5], [-168, -323], [-176.5, -333], [-179, -337.5], [-181.5, -338.5]],
-  // round the residences' turning circle, out to its kerb; the island is cut out of it
-  [[-184.5, 372.5], [-182, 375], [-180, 377], [-180, 385], [-190, 386.5], [-207, 386.5], [-214, 385], [-219, 381.5], [-224, 376], [-216, 373.5], [-212.5, 370], [-203.5, 361.5], [-200.5, 357], [-199, 354], [-187, 356.5], [-189, 363], [-186, 366], [-184.5, 372.5],
-    [-191.6, 372.5], [-192.4, 375.4], [-194.5, 377.5], [-197.4, 378.3], [-200.3, 377.5], [-202.4, 375.4], [-203.2, 372.5], [-202.4, 369.6], [-200.3, 367.5], [-197.4, 366.7], [-194.5, 367.5], [-192.4, 369.6], [-191.6, 372.5]],
+  // the entrance road up from 24 Avenue, its two lanes out as wide as their arrows need
+  [[-108, 334], [-104.5, 345], [-100.3, 358], [-98, 368], [-95.8, 380], [-95.5, 388], [-84, 388], [-86, 378], [-89, 365], [-91.5, 352], [-93.5, 344], [-93, 336]],
+  // the bins' corner of the parkade's yard
+  [[-90, 296], [-84, 290.5], [-76, 290], [-70, 297], [-78, 303], [-88, 302]],
   // both lanes of the way down under MacEwan Student Centre, to the wall it ends at
   [[-228, -101.5], [-163.3, -101.5], [-163.3, -94.3], [-228, -94.3]],
   // the pick-up lot's painted islands, flush with its asphalt
   ...GREEN, [[-174.3, -80.5], [-172, -80.3], [-169.9, -79], [-167.9, -76.9], [-165.1, -73.9], [-167.6, -72.7], [-171.2, -76.2]], [[-199.5, -80], [-189, -84.2], [-186, -76], [-191, -73.5], [-199.5, -77.5]],
 ];
 
-const areas = (kind: "plaza" | "road", rings: Point[][]): OsmGround["areas"] => rings.map((r) => ({ kind, rings: [[...r, r[0]].map(([x, z]) => worldToLatLon(x, z))] }));
+/** The residences' turning circle out to its kerb, and the island in it. */
+const CIRCLE: Point[][] = [
+  [[-184.5, 372.5], [-182, 375], [-180, 377], [-180, 385], [-190, 386.5], [-207, 386.5], [-214, 385], [-219, 381.5], [-224, 376], [-216, 373.5], [-212.5, 370], [-203.5, 361.5], [-200.5, 357], [-199, 354], [-187, 356.5], [-189, 363], [-186, 366]],
+  [[-191.6, 372.5], [-192.4, 375.4], [-194.5, 377.5], [-197.4, 378.3], [-200.3, 377.5], [-202.4, 375.4], [-203.2, 372.5], [-202.4, 369.6], [-200.3, 367.5], [-197.4, 366.7], [-194.5, 367.5], [-192.4, 369.6]],
+];
+
+const ring = (r: Point[]) => [...r, r[0]].map(([x, z]) => worldToLatLon(x, z));
+const areas = (kind: "plaza" | "road", rings: Point[][]): OsmGround["areas"] => rings.map((r) => ({ kind, rings: [ring(r)] }));
 /** That way down: OSM has it one lane wide and 4 m too long. */
 const DOWN = { osm: "way/27442395", width: 7, end: worldToLatLon(-166.8, -97.5) };
 /** The map with its yards as they are, for the ground and the kerbs; the squares are paving, which no kerb runs round. */
-export const withYards = <D extends Pick<OsmGround, "areas" | "lines">>(osm: D): D => ({ ...osm, areas: [...osm.areas, ...areas("road", ASPHALT)],
+export const withYards = <D extends Pick<OsmGround, "areas" | "lines">>(osm: D): D => ({ ...osm, areas: [...osm.areas, ...areas("road", ASPHALT), { kind: "road", rings: CIRCLE.map(ring) }],
   lines: osm.lines.map((l) => (l.osm === DOWN.osm ? { ...l, width: DOWN.width, line: [...l.line.slice(0, -1), DOWN.end] } : l)) });
 /** Trees of the 2020 LiDAR that are gone: five along the residences' front, paving now. */
 export const FELLED: Site = { earth: [], felled: [[[-184, 200], [-150, 184], [-147, 191], [-182, 208]].map(([x, z]) => worldToLatLon(x, z))] };
