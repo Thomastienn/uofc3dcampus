@@ -1,4 +1,5 @@
 """The busy estimate's own arithmetic, on made-up classes: python3 -m pytest tests/test_build_busy.py"""
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -127,6 +128,33 @@ def test_weeks_are_a_share_of_the_term():
     assert (first, last) == ("2027-01-11", "2027-04-11")
     assert rows[0][1:] == ([(0, 600, 650), (2, 600, 650), (4, 600, 650)], 1)
     assert rows[2][1] == [(1, 540, 650)] and rows[2][2] == pytest.approx(1 / 13)
+
+
+def test_a_term_ahead_waits_until_half_its_seats_are_taken():
+    seats = lambda *of: [{"enrolled": n, "capacity": c} for n, c in of]
+    few, half, unknown = seats((10, 100), (30, 60)), seats((70, 100), (10, 60), (None, 500), (90, None)), seats((None, 30), (5, None))
+    ready = lambda sections, today="2027-03-02": b.ready("2027-05-03", sections, today)
+    assert [ready(s) for s in (few, half, unknown, [])] == [False, True, False, False]
+    assert ready(few, "2027-05-03")  # it has started
+
+
+def test_each_term_on_now_or_ahead_has_a_file(tmp_path, monkeypatch):
+    def term(id, first, last, taken, late=None):
+        meetings = [{"start": "10:00", "from": first, "to": last}]
+        sections = [{"enrolled": taken, "capacity": 100, "meetings": meetings}] * 2 + [{"enrolled": 1, "capacity": 1, "meetings": [{"from": first, "to": late or last}]}]
+        for folder in ("sections", "enrolment"):
+            (tmp_path / folder).mkdir(exist_ok=True)
+            (tmp_path / folder / f"{id}.json").write_text(json.dumps({"term": id, "termName": id, "fetchedAt": "", "sections": sections}))
+    term("2267", "2026-09-08", "2026-12-08", 90)
+    term("2271", "2027-01-11", "2027-04-13", 90, late="2027-05-21")
+    term("2273", "2027-05-03", "2027-06-15", 60)
+    term("2275", "2027-06-28", "2027-08-10", 20)
+    term("2277", "2027-09-07", "2027-12-08", 80)
+    (tmp_path / "enrolment/2277.json").unlink()
+    monkeypatch.setattr(b.data, "DATA", tmp_path)
+    assert b.shown("2027-03-02") == ["2271", "2273"]
+    assert b.shown("2027-05-21") == ["2271", "2273"]  # its last few classes
+    assert b.shown("2027-06-28") == ["2275"]
 
 
 def test_pieces_of_hall_join_until_the_people_change():

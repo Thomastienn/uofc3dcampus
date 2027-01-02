@@ -59,34 +59,55 @@ def test_the_page_links_one_schedule():
             fp.schedule(page)
 
 
+TERMS = [{"name": "Fall 2026", "exams": ["2026-12-08", "2026-12-18"]}, {"name": "Winter 2027", "exams": ["2027-04-16", "2027-04-27"]}]
+
+
+@pytest.mark.parametrize("held, new, today, left", [
+    (["Fall 2026"], "Winter 2027", "2026-12-01", ["Fall 2026", "Winter 2027"]),  # out mid-term: the current one stays
+    (["Fall 2026"], "Winter 2027", "2026-12-18", ["Fall 2026", "Winter 2027"]),
+    (["Fall 2026", "Winter 2027"], "Winter 2027", "2026-12-19", ["Winter 2027"]),
+    (["Winter 2027"], "Fall 2026", "2026-12-01", ["Fall 2026", "Winter 2027"]),
+    (["Fall 2026"], "Fall 2026", "2027-01-05", ["Fall 2026"]),  # over, but the newest there is
+    (["Fall 2025"], "Fall 2026", "2026-12-01", ["Fall 2026"]),  # a term the dates no longer have
+    ([], "Fall 2026", "2026-09-01", ["Fall 2026"])])
+def test_which_schedules_stay(held, new, today, left):
+    kept = fp.keep([{"term": t, "read": "before"} for t in held], {"term": new, "read": "now"}, TERMS, today)
+    assert kept == [{"term": t, "read": "now" if t == new else "before"} for t in left]
+
+
 def test_a_second_run_changes_only_the_day_until_the_page_links_a_new_schedule(tmp_path, monkeypatch, capsys):
     row = "CHEM 201      Monday      12:00 PM – 12:50 PM     SA 243"
     web = {"pdf": "F26", "text": HEAD + row + FOOT}
     built = []
     monkeypatch.setattr(fp, "OUT", tmp_path / "pass.json")
+    monkeypatch.setattr(fp, "DATES", tmp_path / "academic_dates.json")
+    fp.DATES.write_text(json.dumps({"terms": [{"name": "Fall 2026", "exams": ["", "9999-12-31"]}]}))  # Fall is never over
     monkeypatch.setattr(fp, "get", lambda url: f'<a href="/{web["pdf"]}.pdf">PASS Schedule</a>'.encode() if url == fp.URL else b"pdf")
     monkeypatch.setattr(fp, "poppler", lambda pdf, command, *_: web["text"] if command == "pdftotext" else "ModDate:        2026-09-08T10:00:00-06\n")
     monkeypatch.setattr(fp.time, "sleep", lambda s: None)
     monkeypatch.setattr(fp, "build_sources", lambda: built.append(1))
     fp.main()
     first = json.loads(fp.OUT.read_text())
-    fp.OUT.write_text(json.dumps({**first, "fetched": "2026-09-10"}))
+    fp.OUT.write_text(json.dumps({**first, "schedules": [{**first["schedules"][0], "fetched": "2026-09-10"}]}))
     capsys.readouterr()
     fp.main()
-    assert capsys.readouterr().out == "The page still links the Fall 2026 schedule we hold, read 2026-09-10: only the day changed\n"
+    assert capsys.readouterr().out == "held: Fall 2026\nThe page still links the Fall 2026 schedule we hold, read 2026-09-10: only the day changed\n"
     assert json.loads(fp.OUT.read_text()) == first and len(built) == 2
     web.update(pdf="W27", text=web["text"].replace("Fall 2026", "Winter 2027"))
     fp.main()
-    doc = json.loads(fp.OUT.read_text())
-    assert doc["term"] == "Winter 2027" and doc["pdf"].endswith("/W27.pdf") and len(built) == 3
+    now, ahead = json.loads(fp.OUT.read_text())["schedules"]
+    assert now == first["schedules"][0]
+    assert ahead["term"] == "Winter 2027" and ahead["pdf"].endswith("/W27.pdf") and len(built) == 3
 
 
 def test_the_committed_file():
-    doc = json.loads(fp.OUT.read_text())
+    schedules = json.loads(fp.OUT.read_text())["schedules"]
     courses = {(c["subject"], c["number"]) for c in json.loads((fp.OUT.parent / "courses.json").read_text())["courses"]}
-    assert doc["pdf"].endswith(".pdf") and doc["sessions"]
-    unknown = [r for r in doc["sessions"] if (r["subject"], r["number"]) not in courses]
-    assert len(unknown) <= len(doc["sessions"]) * 0.1, unknown  # the catalog is read on other days
-    for r in doc["sessions"]:
-        assert fp.read_row("   ".join(r["printed"])) == r  # nothing beside the four cells
-        assert (fp.OUT.parent / f"{r['building']}.json").exists(), r
+    assert schedules and len({doc["term"] for doc in schedules}) == len(schedules)
+    for doc in schedules:
+        assert doc["pdf"].endswith(".pdf") and doc["sessions"]
+        unknown = [r for r in doc["sessions"] if (r["subject"], r["number"]) not in courses]
+        assert len(unknown) <= len(doc["sessions"]) * 0.1, unknown  # the catalog is read on other days
+        for r in doc["sessions"]:
+            assert fp.read_row("   ".join(r["printed"])) == r  # nothing beside the four cells
+            assert (fp.OUT.parent / f"{r['building']}.json").exists(), r

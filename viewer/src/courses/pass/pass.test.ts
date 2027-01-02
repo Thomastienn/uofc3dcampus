@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { CourseIndex } from "../courses.ts";
-import { asksPass, oddTime, passDay, passDue, passToday, sessionsOf, sessionTime, type Pass, type Session } from "./pass.ts";
+import { asksPass, oddTime, passDay, passDue, passOn, passToday, sessionsOf, sessionTime, type Pass, type Session } from "./pass.ts";
 
 const s = (code: string, day: string, start: string, end: string, only: string | null = null): Session =>
   ({ subject: code.split(" ")[0], number: code.split(" ")[1], only, day, start, end, building: "SA", room: "243", printed: [code, day, `${start} as printed`, "SA 243"] });
@@ -15,6 +15,25 @@ const dates = JSON.parse(readFileSync(new URL("../../../../data/academic_dates.j
 const fall: AcademicDates = { ...dates, covers: ["2026-08-24", "2027-08-22"], closures: [{ from: "2026-11-11", name: "Remembrance Day" }], breaks: [{ from: "2026-11-08", to: "2026-11-14", name: "Term break" }],
   terms: [{ name: "Fall 2026", classes: ["2026-09-01", "2026-12-04"], exams: ["2026-12-08", "2026-12-18"] }, { name: "Winter 2027", classes: ["2027-01-11", "2027-04-13"], exams: ["2027-04-16", "2027-04-27"] }] };
 const ix = { subjects: { CHEM: [["201", "General Chemistry I"], ["203", "General Chemistry II"]], MATH: [["275", "Calculus"]] } } as unknown as CourseIndex;
+
+const winter: Pass = { ...pass, term: "Winter 2027", sessions: [s("CHEM 203", "Friday", "10:00", "10:50")] };
+
+test("by day, the schedule is that of the term on, else of the next to start, else the newest", () => {
+  const on = (d: string, a: AcademicDates | null = fall) => passOn([pass, winter], a, d).term;
+  for (const d of ["2026-08-20", "2026-11-09", "2026-11-16", "2026-12-18"]) assert.equal(on(d), "Fall 2026", d); // Winter's is out already
+  for (const d of ["2026-12-19", "2027-01-18", "2027-06-01"]) assert.equal(on(d), "Winter 2027", d);
+  assert.equal(on("2026-11-16", null), "Winter 2027");
+  assert.equal(passOn([pass], fall, "2027-01-18"), pass);
+});
+
+test("by term, the schedule is that term's also when it lacks the course, and today's when the term has none", () => {
+  const of = (d: string, term?: string) => passOn([pass, winter], fall, d, term);
+  assert.equal(of("2026-11-16", "Winter 2027"), winter);
+  assert.equal(passDay(winter, fall, "2026-11-16").kind, "early");
+  assert.equal(of("2027-01-18", "Fall 2026"), pass);
+  assert.deepEqual(sessionsOf(of("2026-11-16", "Winter 2027"), "CHEM", "201"), []); // Fall has some
+  for (const term of ["Spring 2027", undefined]) assert.equal(of("2026-11-16", term), pass);
+});
 
 test("sessions are on only on class days of their own term", () => {
   const kind = (d: string) => passDay(pass, fall, d).kind;

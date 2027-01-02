@@ -12,11 +12,11 @@ import { sceneDate } from "../../life/clock";
 import { day, loadCourses, type CourseIndex, type CourseRef } from "../courses";
 import { Disc } from "../../ui/card/Disc";
 import { size } from "../../ui/Header";
-import { asksPass, loadPass, passToday, type Pass } from "./pass";
+import { asksPass, loadPass, passOn, passToday, type Pass } from "./pass";
 
 export type PassToday = ReturnType<typeof passToday> & { fetched: string };
 const today = () => campusIso(sceneDate(location.search)).slice(0, 10);
-const load = (then: (d: [Pass | null, AcademicDates | null]) => void) => void Promise.all([loadPass(), loadAcademic()]).then(then);
+const load = (then: (d: [Pass | null, AcademicDates | null]) => void) => void Promise.all([loadPass(), loadAcademic()]).then(([all, a]) => then([all && passOn(all, a, today()), a]));
 const count = (n: number) => `${n} ${n === 1 ? "course" : "courses"}`;
 
 /** Today's courses when q asks for them; undefined when it does not, and until the files are in. */

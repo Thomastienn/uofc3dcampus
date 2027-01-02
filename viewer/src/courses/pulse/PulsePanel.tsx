@@ -19,30 +19,31 @@ import { Fold } from "../../ui/card/Fold";
 import { Guess } from "../../ui/card/Guess";
 import { Header, size } from "../../ui/Header";
 import { day, loadCourses, type CourseIndex, type CourseRef, type Section } from "../courses";
-import { guessWhy, loadBusy, shows, type Busy } from "./busy";
+import { guessWhy, lastBusy, loadBusy, otherTerm, shows, type Busy } from "./busy";
 import { COLORS, DayChart, OtherDay, useMinute } from "./DayChart";
 import { busy, timeText, type Time } from "./live";
-import { clock, dayName, daySlots, dayToShow, level, LEVELS, loadEnrolment, OPENS, outlook, termPeak, type Enrolment } from "./pulse";
+import { clock, dayName, daySlots, dayToShow, level, LEVELS, loadEnrolment, OPENS, outlook, termPeak, termsNear, type Enrolment } from "./pulse";
 
 const n = (x: number) => x.toLocaleString("en-CA");
 
 export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCourse: (c: CourseRef) => void }) {
   const [shown, setShown] = useState<{ file: Enrolment; dates: AcademicDates | null; next: Time; top: number } | "none" | "failed" | null>(null);
   const [ix, setIx] = useState<CourseIndex | null>(null), [guess, setGuess] = useState<Busy | null>(null);
+  const [other, setOther] = useState<{ id: string; file: Enrolment | null; top: number } | null>(null); // the term of a picked day, when it is not `shown`'s
   const time = useSyncExternalStore(busy.subscribe, busy.get).picked, picked = time?.slot;
   useMinute();
-  const at = sceneDate(location.search), today = campusIso(at).slice(0, 10);
+  const at = sceneDate(location.search), today = campusIso(at).slice(0, 10), date = time?.date ?? today;
   useEffect(() => {
     let live = true;
-    void Promise.all([loadCourses(), loadAcademic(), loadBusy()]).then(async ([ix, dates, guess]) => {
-      const terms = ix?.terms.filter((t) => t.enrolment && t.to >= today) ?? [];
+    void Promise.all([loadCourses(), loadAcademic(), loadBusy(today)]).then(async ([ix, dates, guess]) => {
+      const terms = termsNear(ix?.terms ?? [], today);
       const all = (await Promise.all(terms.map((t) => loadEnrolment(t.id)))).filter((f) => f !== null);
       if (!live) return;
-      // the term is the one with the next weekday of classes, today's included
+      // the term is the one with the next weekday of classes, today's included; the later one of two, as a few winter classes meet into May
       const days = all.flatMap((file) => { const date = dayToShow(file.sections, dates, today, true); return date ? [{ file, date }] : []; });
-      const next = days.sort((a, b) => a.date.localeCompare(b.date))[0];
+      const next = days.sort((a, b) => a.date.localeCompare(b.date) || b.file.term.localeCompare(a.file.term))[0];
       const { picked } = busy.get();
-      if (picked && !shows(picked.date, today, guess, next && { term: next.file.term, date: next.date })) busy.pick(null);
+      if (picked && !shows(picked.date, today, guess && ix ? lastBusy(ix.terms) : undefined, next?.date)) busy.pick(null);
       const slot = next && daySlots(next.file.sections, dates, next.date).reduce((a, b) => (b.students > a.students ? b : a)).slot;
       setIx(ix);
       setGuess(guess);
@@ -50,10 +51,22 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
     });
     return () => void (live = false);
   }, [today]);
-  if (!shown || typeof shown === "string")
-    return <Header title="How busy is campus?" sub={!shown ? "Loading…" : shown === "failed" ? "Could not load the class numbers. Check your connection." : "No classes coming up in the schedule"} share={cardQuery({ card: "list", id: "busy" })} onClose={onClose} />;
+  const near = typeof shown === "string" ? null : shown, id = near && ix ? otherTerm(ix.terms, date, near.file.term) : undefined;
+  useEffect(() => {
+    if (!id) return;
+    let live = true;
+    void loadEnrolment(id).then((file) => live && setOther({ id, file, top: file ? termPeak(file.sections, near!.dates) : 0 }));
+    return () => void (live = false);
+  }, [id]);
+  const there = !id ? near : other?.id === id ? other : null, file = there?.file;
+  const days = near && <OtherDay last={guess && ix ? lastBusy(ix.terms) : undefined} dates={near.dates} next={near.next} today={today} />;
+  if (!near || !there || !file)
+    return <VStack gap={3}>
+      <Header title="How busy is campus?" sub={shown === "none" ? "No classes coming up in the schedule" : shown === "failed" || there ? "Could not load the class numbers. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "busy" })} onClose={onClose} />
+      {/* the way back from a day whose term did not load */ days && <HStack gap={2} vAlign="center" wrap="wrap">{days}</HStack>}
+    </VStack>;
 
-  const { file, dates, next, top } = shown, date = time?.date ?? today, isToday = date === today, why = offSay(academicDay(dates, date));
+  const { dates } = near, { top } = there, isToday = date === today, why = offSay(academicDay(dates, date));
   const slots = daySlots(file.sections, dates, date), peak = Math.max(0, ...slots.map((s) => s.students));
   const half = Math.floor(campusClock(at).min / 30), now = isToday ? slots.find((x) => x.slot === half) : undefined;
   const s = slots.find((x) => x.slot === picked) ?? now ?? slots.find((x) => x.students === peak)!;
@@ -71,7 +84,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
           <Guess icon={Gauge} what="Quiet, steady and busy are our estimate" why="The student numbers are from the class search. Where quiet ends and busy starts is ours. On the map, each building and hall is guessed against its own busiest time.">
             <span className="pulse-keys" style={COLORS}>{LEVELS.map((x) => <span key={x}><i className="pulse-key" data-level={x} /><Text type="supporting">{x}</Text></span>)}</span>
           </Guess>
-          <OtherDay file={guess?.term === file.term ? guess : null} dates={dates} next={next} today={today} />
+          {days}
         </HStack>
       </VStack>
       <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>

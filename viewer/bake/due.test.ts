@@ -14,7 +14,7 @@ const FALL = term("2267", "Fall 2026", "2026-09-08", "2026-12-18", "2026-12-01T0
 /** A source of the table, with the ones in `beside`. */
 const of = (id: string, files: Record<string, unknown>, today: string, beside: string[] = []) =>
   states(SOURCES.filter((s) => s.id === id || beside.includes(s.id)), data({ "pass.json": PASS, "academic_dates.json": DATES, ...files }), today).find((s) => s.source.id === id)!;
-const PASS = { term: "Fall 2026", fetched: "2026-12-19" };
+const PASS = { schedules: [{ term: "Fall 2026", fetched: "2026-12-19" }] };
 const DATES = { terms: [{ name: "Fall 2026", classes: ["2026-09-08", "2026-12-08"], exams: ["2026-12-11", "2026-12-22"] }, { name: "Winter 2027", classes: ["2027-01-11", "2027-04-13"], exams: ["2027-04-16", "2027-04-27"] }] };
 
 test("a source is due once it is as old as its limit, and late at twice that or 10 days past it, whichever is longer; a daily one after 3 days", () => {
@@ -70,7 +70,7 @@ test("enrolment is copied every day for each open term, whether or not its secti
 test("PASS is asked for daily while the next term's schedule may be out", () => {
   assert.equal(of("pass", {}, "2026-12-30").why, undefined);
   assert.equal(of("pass", {}, "2027-01-04").why, "the Winter 2027 schedule may be out: read 16 days ago, limit 1");
-  assert.equal(of("pass", { "pass.json": { term: "Winter 2027", fetched: "2027-01-04" } }, "2027-01-10").why, undefined);
+  assert.equal(of("pass", { "pass.json": { schedules: [...PASS.schedules, { term: "Winter 2027", fetched: "2027-01-04" }] } }, "2027-01-10").why, undefined); // the newest held counts
 });
 
 test("the pages facts were copied from are read weekly, and one not confirmed for half a year is late by name", () => {
@@ -82,6 +82,16 @@ test("the pages facts were copied from are read weekly, and one not confirmed fo
 
 test("the dining list is a reminder", () => {
   assert.deepEqual(reminders(data({ "dining.json": { fetched: "2026-11-01" } }), "2026-12-28").map((r) => r.split(" was ")[0]), ["data/dining.json"]);
+});
+
+test("a guess of how busy campus is must be from its term's latest enrolment, and only a term ahead may have none", () => {
+  const SPRING = term("2273", "Spring 2027", "2027-05-03", "2027-06-15", "2027-03-01"), read = (day: string) => ({ from: `${day}T00:00` }), guess = (day: string) => ({ credits: [{ read: day }] });
+  const on = (today: string, more = {}) => reminders(data({ ...FALL, ...WINTER, ...SPRING, "enrolment/2271.json": read("2027-02-01"), "enrolment/2273.json": read("2027-03-01"), ...more }), today).map((r) => r.slice(0, 20));
+  const winter = { "busy/2271.json": guess("2027-02-01") };
+  assert.deepEqual(on("2027-03-02", winter), []);
+  assert.deepEqual(on("2027-03-02"), ["data/busy/2271.json "]);
+  assert.deepEqual(on("2027-03-02", { ...winter, "busy/2273.json": guess("2027-02-20") }), ["data/busy/2273.json "], "an older enrolment");
+  assert.deepEqual(on("2027-05-03", winter), ["data/busy/2273.json "], "it has started");
 });
 
 test("every public record is read again, or docs/auto-refresh.md says why not", () => {

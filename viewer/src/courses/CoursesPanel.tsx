@@ -42,7 +42,7 @@ export function CoursesPanel({ at, onAt, onCourse, onPrograms, onClose }: { at: 
         {!open && <TextInput size={size} width="100%" label="Search the courses" isLabelHidden type="search" startIcon="search" hasClear placeholder="Subject, title or CPSC 219" value={at.q} onChange={(v) => onAt({ q: v })} />}
       </VStack>
       <List density="balanced" edge="flush">
-        <CourseHits {...listed} pass={pass} q={q} onSearch={(to) => onAt({ q: to, back: here() })} onCourse={(c) => (onAt(here()), onCourse(c))} onPrograms={() => onPrograms(here())} peek />
+        <CourseHits {...listed} pass={pass} q={q} onSearch={(to) => onAt({ q: to, back: here() })} onTerm={(to) => onAt({ ...at, q: to, top: 0 })} onCourse={(c) => (onAt(here()), onCourse(c))} onPrograms={() => onPrograms(here())} peek />
       </List>
       {isFirst && (
         <>

@@ -5,6 +5,8 @@ Usage: python3 scripts/fetch_pass.py   Needs pdftotext and pdfinfo (poppler). On
 says the new schedule may be out. Safe to run again: while the page still has the schedule we hold, only the day it was read changes.
 Also renews data/sources.json.
 
+- schedules: one per term, oldest term first. The page swaps its PDF for the next term's before this one is over, so the one we
+  hold stays beside the new one until its term ends (keep)
 - sessions: a row per line of the table. only: the words in brackets after the course ("LEC 01", "non-Engineers"), null when
   every student of the course may come. start, end: as printed, odd ones too ("10:00 PM", or an end before its start).
   printed: the row's four cells
@@ -27,6 +29,7 @@ from fetch_outlines import links
 
 URL = "https://ucalgary.ca/student-services/student-success/learning-support/pass"
 OUT = Path(__file__).resolve().parent.parent / "data" / "pass.json"
+DATES = OUT.with_name("academic_dates.json")
 DAYS = "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday"
 TIME = r"(?:1[0-2]|0?[1-9]):[0-5]\d ?[AP]M"
 ROW = re.compile(rf"(([A-Z]{{3,4}}) (\d{{3}}[A-Z]?(?:\.\d+)?[A-Z]?)(?: \(([^()]+)\))?)\s+({DAYS})\s+(({TIME})\s*[-–—]\s*({TIME}))\s+(([A-Z]{{2,5}}) ([A-Z]?\d+[A-Z]?))")
@@ -77,6 +80,15 @@ def schedule(page):
     return found.pop()
 
 
+def keep(held, new, terms, today):
+    """The schedules to hold, oldest term first: `new` in place of the one of its term, beside the others. One that is not the newest
+    goes once its term's exams are over by the Registrar's `terms`, or they no longer have its term."""
+    ends = {t["name"]: t["exams"][1] for t in terms}
+    found = sorted([*(s for s in held if s["term"] != new["term"]), new],
+                   key=lambda s: (s["term"][-4:], ["Winter", "Spring", "Summer", "Fall"].index(s["term"][:-5])))
+    return [s for s in found if s is found[-1] or today <= ends.get(s["term"], "")]
+
+
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; PASS study sessions)"}), timeout=60).read()
 
@@ -98,12 +110,15 @@ def main():
     term, rows = read(poppler(pdf, "pdftotext", "-layout", "-", "-"))
     revised = re.search(r"^ModDate:\s+(\d{4}-\d\d-\d\d)", poppler(pdf, "pdfinfo", "-isodates", "-"), re.M)
     doc = {
-        "formatVersion": 1, "term": term, "fetched": datetime.date.today().isoformat(), "revised": revised and revised[1], "page": URL, "pdf": url,
+        "term": term, "fetched": datetime.date.today().isoformat(), "revised": revised and revised[1], "page": URL, "pdf": url,
         "examReviews": reviews and html.unescape(reviews[1]),
         "credits": [{"what": "PASS study sessions", "source": "University of Calgary Student Success Centre, Peer Assisted Study Sessions", "url": URL}],
         "sessions": rows}
-    old = json.loads(OUT.read_text()) if OUT.exists() else {}
-    OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    held = json.loads(OUT.read_text())["schedules"] if OUT.exists() else []
+    schedules = keep(held, doc, json.loads(DATES.read_text())["terms"], doc["fetched"])
+    OUT.write_text(json.dumps({"formatVersion": 2, "schedules": schedules}, indent=1, ensure_ascii=False) + "\n")
+    print(f"held: {', '.join(s['term'] for s in schedules)}")
+    old = next((s for s in held if s["term"] == term), {})
     if {**old, "fetched": doc["fetched"]} == doc:
         print(f"The page still links the {term} schedule we hold, read {old['fetched']}: only the day changed")
         return build_sources()

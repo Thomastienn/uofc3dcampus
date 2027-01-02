@@ -1,6 +1,6 @@
 // PASS study sessions (Peer Assisted Study Sessions): when and where each course's are, from the one schedule the
-// university posts per term (data/pass.json, scripts/fetch_pass.py). Study sessions, not classes: their room says nothing
-// of where the course is taught. They count as on now only by the registrar's dates of their term. Pure, but for loadPass.
+// university posts per term (data/pass.json, scripts/fetch_pass.py: this term's, and the next one's once it is out). Study
+// sessions, not classes: their room says nothing of where the course is taught. They count as on now only by the registrar's dates of their term. Pure, but for loadPass.
 import { academicDay, classesOff, offSay, type AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Credit } from "../../map/places/amenities.ts";
 import { addCredits } from "../../ui/store.ts";
@@ -8,7 +8,7 @@ import { day, mins, plusDays, termOrder, type CourseIndex, type CourseRef } from
 
 /** only: who it is for where the schedule says so ("LEC 01"), else null. day: "Monday". printed: course, day, time and room as printed. */
 export interface Session { subject: string; number: string; only: string | null; day: string; start: string; end: string; building: string; room: string; printed: string[] }
-/** revised: the day the PDF was last changed. examReviews: where the page lists the review sessions before finals. */
+/** One term's schedule. revised: the day the PDF was last changed. examReviews: where the page lists the review sessions before finals. */
 export interface Pass { term: string; fetched: string; revised: string | null; page: string; pdf: string; examReviews: string | null; credits: Credit[]; sessions: Session[] }
 
 const WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -36,7 +36,12 @@ export function passDay(p: Pass, a: AcademicDates | null, today: string): PassDa
   return { kind: classesOff(on) ? "off" : "exams", say: `${offSay(on) || `${p.term} classes are over`}. The schedule does not say whether sessions run now.` };
 }
 
-/** The term whose schedule may be out while `held`, the one in data/pass.json, is of an older term: from a week before its
+/** The schedule to show of `all`, oldest term first: that of `term` ("Winter 2027") when there is one, else that of the term on
+ *  `today`, else of the next to start, else the newest. */
+export const passOn = (all: Pass[], a: AcademicDates | null, today: string, term?: string) =>
+  all.find((p) => p.term === term) ?? all.find((p) => !["ended", "unknown"].includes(passDay(p, a, today).kind)) ?? all.at(-1)!;
+
+/** The term whose schedule may be out while `held`, the newest in data/pass.json, is of an older term: from a week before its
  *  classes to the end of its exams; undefined when none is. */
 export const passDue = (held: string, a: AcademicDates, today: string) =>
   a.terms.filter((t) => termOrder(t.name) > termOrder(held) && plusDays(t.classes[0], -7) <= today && today <= t.exams[1]).at(-1)?.name;
@@ -56,7 +61,7 @@ export function passToday(p: Pass, a: AcademicDates | null, ix: CourseIndex, tod
   return { courses: [...by].sort(([x], [y]) => x.localeCompare(y)).map(([, c]) => c), say: by.size ? "" : `The ${p.term} schedule has none on a ${weekday}.` };
 }
 
-let file: Promise<Pass | null> | undefined;
-/** Fetched once; null without it, and tried again on the next ask. */
+let file: Promise<Pass[] | null> | undefined;
+/** The schedules, oldest term first. Fetched once; null without them, and tried again on the next ask. */
 export const loadPass = () =>
-  (file ??= fetch("/pass.json").then((r) => r.json() as Promise<Pass>).then((p) => (addCredits(p.credits), p)).catch(() => ((file = undefined), null)));
+  (file ??= fetch("/pass.json").then((r) => r.json() as Promise<{ schedules: Pass[] }>).then(({ schedules }) => (addCredits(schedules.at(-1)!.credits), schedules)).catch(() => ((file = undefined), null)));
