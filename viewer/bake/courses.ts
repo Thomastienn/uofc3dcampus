@@ -28,14 +28,12 @@ for (const c of catalog.courses) {
 }
 
 let unlisted = 0;
-const starts: string[] = [];
 for (const f of readdirSync(DATA + "sections").filter((f) => f.endsWith(".json")).sort()) {
   const t: { term: string; termName: string; fetchedAt: string; credits: CourseIndex["credits"]; sections: Section[] } = read("sections/" + f);
   index.credits.push(...t.credits);
   const seats = new Map<unknown, SeatsRow>(existsSync(`${DATA}seats/${t.term}.json`) ? read(`seats/${t.term}.json`).sections.map((r: SeatsRow) => [r.classNbr, r]) : []);
   // a term is over after its last meeting
-  index.terms.push({ id: t.term, name: t.termName, to: t.sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "", fetched: t.fetchedAt.slice(0, 10), enrolment: existsSync(`${DATA}enrolment/${t.term}.json`), cleared: clearedOn(read("academic_dates.json").other, t.termName) });
-  starts.push(termStart(t.sections));
+  index.terms.push({ id: t.term, name: t.termName, from: termStart(t.sections), to: t.sections.flatMap((s) => s.meetings.map((m) => m.to ?? "")).sort().at(-1) ?? "", fetched: t.fetchedAt.slice(0, 10), enrolment: existsSync(`${DATA}enrolment/${t.term}.json`), cleared: clearedOn(read("academic_dates.json").other, t.termName) });
   addLoad(index.load, t.sections);
   for (const s of t.sections) {
     const file = files[s.subject], row = seats.get(s.classNbr);
@@ -106,7 +104,7 @@ for (const [code, kinds] of Object.entries(patterns.courses)) {
     [k, Object.fromEntries(Object.entries(by).map(([season, { guess, pct, terms, ties }]) => [season, { guess, pct, terms, ties }]))]));
 }
 
-const next = index.terms.find((_, i) => starts[i] > today) ?? index.terms.at(-1);
+const next = index.terms.find((t) => t.from > today) ?? index.terms.at(-1);
 if (next) {
   index.free = { term: next.name, subjects: {} };
   for (const c of catalog.courses)

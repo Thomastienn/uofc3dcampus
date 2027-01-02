@@ -112,7 +112,7 @@ test("every class of every term read is found from its portal event", () => {
         while (m && !m.days!.includes(DAYS[day.getUTCDay()])) day.setUTCDate(day.getUTCDate() + 1);
         return ["BEGIN:VEVENT", `DTSTART;TZID=ABT:${day.toISOString().slice(0, 10).replaceAll("-", "")}T${(m?.start ?? "00:00").replace(":", "")}00`, `UID:${idOf.get(`${s.subject} ${s.number}`)}${term}${s.session === "Regular" ? "1" : other}${s.section}-1@intrasee.studentSelfService`, "SUMMARY:Any", "END:VEVENT"];
       }));
-      const r = readSchedule(text, {}, ids, files, [{ id: term, name: "", to: "", fetched: "" }], []), found = new Set(r.found.map((m) => m.nbr));
+      const r = readSchedule(text, {}, ids, files, [{ id: term, name: "", from: "", to: "", fetched: "" }], []), found = new Set(r.found.map((m) => m.nbr));
       assert.deepEqual({ other, missed: r.missed, lost: listed.filter((s) => !found.has(String(s.classNbr))).map((s) => `${s.subject} ${s.number} ${s.section}`) }, { other, missed: [], lost: [] });
     }
   }

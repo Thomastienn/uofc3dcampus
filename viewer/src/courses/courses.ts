@@ -17,9 +17,9 @@ export interface Course {
 export interface Meeting { days?: string; start?: string; end?: string; time?: string; from?: string; to?: string }
 /** status: "Open" (seats left), "Wait List" (full, with a queue for a seat) or "Closed" (full or not taking students), on the day fetched. */
 export interface Section { subject: string; number: string; section: string; component: string; session: string; meetings: Meeting[]; location: string; status?: string; instructors?: string[]; seats?: Seats; [field: string]: unknown }
-/** to: the day of its last meeting; fetched: the day its sections were read from the class search; enrolment: data/enrolment/<id>.json is there (pulse.ts);
+/** from: termStart; to: the day of its last meeting; fetched: the day its sections were read from the class search; enrolment: data/enrolment/<id>.json is there (pulse.ts);
  *  cleared: the day its wait lists are (seats.ts). */
-export interface Term { id: string; name: string; to: string; fetched: string; enrolment?: boolean; cleared?: string }
+export interface Term { id: string; name: string; from: string; to: string; fetched: string; enrolment?: boolean; cleared?: string }
 /** data/course_index.json: every course's [number, title, classes] by subject code. classes: how many the terms read have of it, missing for none (bake/courses.ts). load: addLoad's counts by date ("2027-01-11").
  *  fetched: the day the catalog was read. names: each subject's name by code ("CPSC": "Computer Science"), as descriptions write it.
  *  free: the undergraduate courses of the next term that list no prerequisite and had a seat left when its sections were read.

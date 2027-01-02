@@ -5,7 +5,6 @@
 import { CollapsibleGroup } from "@astryxdesign/core/Collapsible";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -41,6 +40,7 @@ import { Requirement } from "./Requirement";
 import { needsHint, splitDescription } from "./requisites";
 import { asOf, seatsRead } from "./seats";
 import { guessed, KINDS, NAMES, Sections } from "./Sections";
+import { TermPick } from "./TermPick";
 import { loadWhere, named, odds, rest, usualTimes, whereSource, why, whyUsual, type Guess as Place, type Where } from "./where";
 
 /** The calendar, the class search for the term shown, and the past lists behind a guessed building.
@@ -136,11 +136,7 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
             {!term ? <VStack gap={3} data-peek="open"><Text weight="semibold">{`No sections in ${missing || "the coming terms"}.`}</Text>{runs}</VStack> : (
               <>
                 <VStack gap={2} hAlign="stretch">
-                  {offered.length > 1 && (
-                    <SegmentedControl label="Term" layout="fill" size={size} value={term.id} onChange={(term) => open({ ...course, term })}>
-                      {offered.map((t) => <SegmentedControlItem key={t.id} value={t.id} label={t.name} />)}
-                    </SegmentedControl>
-                  )}
+                  <TermPick terms={offered} value={term.id} onChange={(term) => open({ ...course, term })} />
                   {(offered.length < 2 || asked) && (
                     <HStack gap={2} vAlign="center" justify="between" wrap="wrap">
                       {offered.length < 2 && <Text type="label" color="secondary">{term.name}</Text>}
