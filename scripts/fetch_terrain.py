@@ -49,6 +49,12 @@ FILLS = {
     "HNSC": ((24, -8, 90, 44), -0.9),  # pit to -5.3; doors at grade -0.6..-1.0
     "MTH": ((326, 64, 406, 166), -2.3),  # pit to -4.9 (SH SE face, MTH; west edge at x 326-352 to -3.5); plaza = SH/MTH floor 01
 }
+# squares laid since the 2020 LiDAR: world outline -> finished grade in m above datumM, laid over the dig and over the levelling round the walls
+SQUARES = {
+    # east of Mathison Hall, up to its loop road: 3.8 m over floor 01 by the fitted photos (models/MTH/refpack/REFS.md E0), as is the loop road in the LiDAR (1.5)
+    "MTH": ([(386, 119), (375, 100), (383, 95.5), (395, 88.5), (402, 82), (408, 89), (413, 93), (410, 99), (409, 106), (413, 120), (420, 137), (424, 143), (424, 152), (419, 161),
+             (409, 161), (408, 158), (399, 143), (388, 122)], 1.5),
+}
 # the stations' level track (viewer/src/map/ground/rail/survey.ts STATIONS): a point on the platform, m from its ground up to the rail heads,
 # the track's ends. The LiDAR smears the platform over the rails beside it.
 STATIONS = [((487.8, -232.8), -0.01, (522.9, -160.7), (473.2, -261.1)), ((-146.6, -1020.0), -0.5, (-100.5, -980.4), (-209.8, -1074.1))]
@@ -103,6 +109,14 @@ def pads(lat, gx, gz, near, bases, measured):
         out[j0:j1, i0:i1] = np.where(d < dist[j0:j1, i0:i1], real + w * (y - real), out[j0:j1, i0:i1])
         dist[j0:j1, i0:i1] = np.minimum(d, dist[j0:j1, i0:i1])
     return out
+
+
+def squares(out, gx, gz):
+    """Lay SQUARES: the ground in each stands no lower than its grade. Changes `out`."""
+    X, Z = np.meshgrid(gx + np.arange(out.shape[1]) * LAT, gz + np.arange(out.shape[0]) * LAT)
+    for ring, y in SQUARES.values():
+        at = shapely.contains_xy(Polygon(ring), X, Z)
+        out[at] = np.maximum(out[at], y)
 
 
 def sills(out, lat, gx, gz, near, doors):
@@ -214,6 +228,7 @@ def build(h, x0, z0, nx, nz, near, layout):
     near = near | {k: Polygon(build_layout.to_world(s["roofs"][0])) for k, s in sites.items()}
     ground = pads(lat, gx, gz, near, bases | {k: s["floor"] for k, s in sites.items()}, measured)
     sills(ground, lat, gx, gz, near, doors)
+    squares(ground, gx, gz)
     rails = tracks()
     trench(ground, gx, gz, rails)
     n, v, t = tin(ground, tolerance(lat.shape, gx, gz, near, rails))
