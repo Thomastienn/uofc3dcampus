@@ -4,7 +4,9 @@
 import * as THREE from "three";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
+import { waterNear } from "../map/ground/fills/water.ts";
 import { grownU } from "../map/ground/grown/band.ts";
+import { treeChanges } from "../unchanged.ts";
 import { closedRoom } from "./closedRoom.ts";
 import { u as grade } from "../life/light/grade.ts";
 import { wetU } from "../life/nature/ground/wet.ts";
@@ -152,8 +154,13 @@ export function passes(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera
   // GTAO reads depth as a perspective camera's: none on the flat 2D map (camera/flat.ts)
   const shaded = () => able && camera.projectionMatrix.elements[11] === -1;
 
-  /** Something there may mirror the scene. */
-  const waters = () => wetU.lifeSoaked.value > 0 || frozenU.value < 1;
+  /** Something there may mirror the scene: wet ground anywhere, or water near the view. */
+  const waters = () => wetU.lifeSoaked.value > 0 || (frozenU.value < 1 && waterNear(pools(), camera));
+  let found: THREE.Object3D[] = [], tree = -1;
+  const pools = () => {
+    if (tree !== treeChanges()) (tree = treeChanges()), (found = []), scene.traverse((o) => void (o.userData.water && found.push(o)));
+    return found;
+  };
   let drawn = full; // the one the scene last went into
   /** The picture gets its contrast. */
   const spotted = () => shaded() && !exact();
