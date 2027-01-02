@@ -7,6 +7,12 @@ import { hash, scatter } from "../planting.ts";
 /** What covers it ("paved": mulch too, but where the map has paving, so over that), m between its shrubs (0: bare) and their height (m), and its outline.
  *  Walks, roads and squares lie over a bed, so an outline may run in under them. */
 type Bed = [cover: "mulch" | "gravel" | "paved", step: number, height: number, outline: Point[]];
+/** Strips from west to east: from, to, where, half as wide. */
+const STRIPS = [
+  [-485, -405.7, -325.1, 1.4], [-484, -405.7, -305.2, 1.4], [-484, -405.7, -283.8, 1.4], [-486, -405.7, -261.9, 1.4], [-486, -405.7, -240.4, 1.4], [-486, -405.7, -218.6, 1.4], [-486, -406, -196.8, 1.5],
+  [-486, -408.6, -174.1, 1.2], [-374.3, -336, -325.4, 1], [-374.3, -318, -304.7, 1.1], [-374.3, -313.8, -283.3, 1.1], [-374.3, -313.8, -261.7, 1.1], [-374.3, -313.8, -240, 1.1], [-374.3, -313.8, -218.3, 1.1],
+  [-374.3, -313.8, -196.7, 1.1],
+] as const;
 const BEDS: Bed[] = [
   // the fenced yard south of Science A
   ["mulch", 2.6, 0.8, [[55.7, -104.9], [63.1, -109.8], [77.4, -109.8], [89, -87.9], [93.5, -81.7], [100.6, -81], [100.6, -78.4], [91.7, -75.2], [83.2, -78.5], [76, -82.5], [68.5, -86.6], [61.9, -90.4], [62.2, -96.9], [63.1, -100.4]]],
@@ -140,6 +146,8 @@ const BEDS: Bed[] = [
   ["paved", 0.9, 1.1, [[-152.3, -65.2], [-152.6, -64.2], [-153.3, -63.5], [-154.3, -63.2], [-155.3, -63.5], [-156.0, -64.2], [-156.3, -65.2], [-156.0, -66.2], [-155.3, -66.9], [-154.3, -67.2], [-153.3, -66.9], [-152.6, -66.2]]],
   // the trees at the car park's corner by the residences
   ["mulch", 2.2, 0.6, [[-167.4, 240.2], [-157.1, 232.6], [-144.5, 226.3], [-144.1, 231.3], [-151.4, 236.1], [-155.4, 241.4], [-154.6, 252.7], [-159.8, 256.5], [-166.5, 245.5]]],
+  // the strips between the rows of Lots 11 and 12
+  ...STRIPS.map(([x0, x1, z, half]): Bed => ["paved", 2.3, 0.9, [[x0, z - half], [x1, z - half], [x1, z + half], [x0, z + half]]]),
 ];
 
 const at = ([x, z]: Point) => worldToLatLon(x, z);

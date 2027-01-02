@@ -28,6 +28,9 @@ export const CHECKED: Spot[] = [
   ...spots("sign_blank", [97.7, 291.9, 180], [256.9, 354.1, 180], [127.4, 188.5, 150], [-538.2, -145.7, 180]), // small signs known by their shadows only
   ...spots("light_well", [394.45, 106.2, 154]), // the square east of Mathison Hall
   ...spots("slab_upright", [-154.6, 26.1, 218]), // on the patio by MacEwan Student Centre
+  // seen from above only, their use not known (models/_details/refpack/plain.md)
+  ...spots("box_plain", [-412.6, -44.3, 0], [-270.4, 170, 0], [189.1, -244.2, 0]), ...spots("cover_green", [113.3, -148.1, 138]), ...spots("cover_red", [108.3, -146, 0]), ...spots("marker_white", [258.1, 352.1, 0]),
+  ...spots("sign_blank", [199.2, -245.4, 0]), ...spots("post_low", [198.4, -245.7, 0], [199.9, -245.7, 0], [201, -245.1, 0]), // before the accessible stalls
   // Lot 10: trailers along its north edge, one in the next row; the compound's container, carts and racks, the yellow kerbs round it
   ...spots("trailer_flat", [-654.5, -340.3, 180], [-647.5, -341.2, 180], [-644.1, -340.3, 180], [-640.5, -341.6, 180], [-635.9, -341.9, 180], [-658.7, -328.9, 0]),
   ...spots("container_grey", [-668.6, -308.3, 90]), ...spots("cart_blue", [-667.6, -317.3, 0], [-666.3, -317.5, 0]),

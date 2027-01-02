@@ -5,9 +5,11 @@ import { PICKLEBALL } from "../paint/strokes.ts";
 import type { Terrain } from "../terrain.ts";
 import { liftGate, type Opening } from "./gates.ts";
 import { fence, linear, wall } from "./lines.ts";
-import { bar, floor, post } from "./shapes.ts";
+import { bar, floor, post, stretches } from "./shapes.ts";
 
 const WHITE = 0xd6d2c8;
+/** Between the two rows of pickleball courts, a yellow pipe along its top. */
+const DIVIDER: Point[] = [[386, 397.4], [437.3, 372]];
 /** Low walls and solid boxes, w m thick. */
 const WALLS: { line: Point[]; h: number; w: number; color: number }[] = [
   // the white seat walls round the lawn between Education and Mathison Hall, and those between Mathison's plaza and the road
@@ -43,7 +45,7 @@ const RAILS: { line: Point[]; h: number; color: number }[] = [
   { h: 2.3, color: 0x7d838a, line: [[100.6, -363.6], [111.6, -363.6]] }, // before the coolers in EEEL's yard
   { h: 1.4, color: 0xc5c9cb, line: [[116.2, -205.3], [117.5, -203.3], [129.3, -201.8]] }, // the silver pipes at the chillers' heads, Biological Sciences
   // the pickleball courts on Foothills Athletic Park: the fence round them, the one between the two rows, and the nets
-  { h: 3, color: 0x3b3f40, line: [[378.5, 381.5], [430, 356], [444.5, 388], [393, 413.5], [378.5, 381.5]] }, { h: 1.2, color: 0x3b3f40, line: [[386, 397.4], [437.3, 372]] },
+  { h: 3, color: 0x3b3f40, line: [[378.5, 381.5], [430, 356], [444.5, 388], [393, 413.5], [378.5, 381.5]] }, { h: 1.2, color: 0x3b3f40, line: DIVIDER },
   ...PICKLEBALL.map(([x, z]) => ({ h: 0.9, color: 0x24282b, line: [[x - 3, z + 1.5], [x + 3, z - 1.5]] as Point[] })),
 ];
 /** Gates that swing: two arms open along their island, each on its post in the middle. Lot 1's entry. */
@@ -58,5 +60,6 @@ export function eastBarriers(b: Batch, ground: Terrain) {
   for (const r of RAILS) fence(b, r.line, r.h, r.color, ground, []);
   for (const w of WALLS) wall(b, w.line, w.h, w.w, w.color, ground, []);
   for (const o of BOOMS) liftGate(b, o, ground);
+  for (const [p, q] of stretches(DIVIDER, 2.5, [])) bar(b, [p[0], floor(ground, p) + 1.25, p[1]], [q[0], floor(ground, q) + 1.25, q[1]], 0.11, linear(0xd3ab3f));
   for (const g of SWUNG) swungGate(b, g, ground);
 }

@@ -69,11 +69,15 @@ const FLUSH = new Set(["way/1354271909", "way/1354271928"]);
 /** EEEL's west ramp: OpenStreetMap tags it as steps with a wheelchair ramp, and routes take it as one without steps. It is concrete all along, two legs joined at the
  *  north end (the LiDAR climbs evenly); the steps are beside its foot. */
 const RAMP = { osm: "way/270494998", width: 1.9, line: [[-283.4, -270.2], [-277.2, -270.2], [-277.2, -286.8], [-273.1, -286.8], [-273.1, -264.3]], steps: { width: 3.2, line: [[-278, -269.8], [-278, -267.2]] } };
+/** Lot 11's aisles: gravel between the asphalt lanes round the lot, and asphalt where they meet those; from east to west. */
+const AISLES = new Set([18, 19, 20, 21, 22, 23].map((n) => `way/2705099${n}`)), GRAVEL = [0.035, 0.945];
+const along = ([a, b]: number[][], t: number) => a.map((v, i) => v + (b[i] - v) * t);
 const at = (line: number[][]) => line.map(([x, z]) => worldToLatLon(x, z));
 export const mended = (lines: OsmGround["lines"]): OsmGround["lines"] => lines.flatMap((l) =>
   l.osm === YARD.osm ? [{ ...l, line: [...l.line.slice(0, -2), YARD.end] }]
   : l.osm === WORN.osm ? [{ ...l, width: WORN.width, tags: { ...l.tags, surface: "grass" }, line: l.line.slice(0, WORN.bare + 1) }, { ...l, width: WORN.width, line: l.line.slice(WORN.bare) }]
   : l.osm === RAMP.osm ? [{ ...l, highway: "footway", width: RAMP.width, line: at(RAMP.line) }, { ...l, width: RAMP.steps.width, line: at(RAMP.steps.line) }]
+  : AISLES.has(l.osm ?? "") && l.line.length === 2 ? [0, ...GRAVEL].map((t, i, all) => ({ ...l, tags: { ...l.tags, surface: i === 1 ? "gravel" : "asphalt" }, line: [along(l.line, t), along(l.line, all[i + 1] ?? 1)] }))
   : FLUSH.has(l.osm ?? "") ? [{ ...l, kind: "path" as const, width: 5 }]
   : STRIPS.has(l.osm ?? "") ? [{ ...l, width: 2.2, tags: { ...l.tags, surface: "asphalt" } }]
   : [l]);
