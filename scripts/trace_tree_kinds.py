@@ -2,9 +2,9 @@
 
 Needs scikit-learn and data/ref/canopy.npy. Reads data/trees.json and the City's aerial of Sep 2026 (scripts/count_parked.py: 9 cm a pixel;
 free to view, not to redistribute, so tiles stay in gitignored data/ref). Learns on the trees whose kind is known (City of Calgary records,
-data/tree_survey.json) from the colour of the crown in the photo and how the canopy falls away around it, then lists the others it has a
-firm view of: the LiDAR's tops past TOP either way, where that beats the rule of fetch_trees.py, and the conifers past GAP between them, as
-all of those were broadleaf. It prints how often it is right on blocks of ground it did not learn from.
+data/tree_survey.json) from the colour of the crown in the photo and how the canopy falls away around it, then lists the others it is sure
+the rule of fetch_trees.py has wrong: the LiDAR's tops past TOP either way, and the conifers past GAP between them, where that rule says
+broadleaf of all. It prints how often it is right on blocks of ground it did not learn from.
 Usage: python3 scripts/trace_tree_kinds.py
 """
 import json
@@ -13,10 +13,10 @@ from datetime import date
 
 import numpy as np
 from scipy import ndimage as nd
-from sklearn.ensemble import RandomForestClassifier
 
 import build_layout
 import fetch_city_trees
+import predict
 from build_shrubs import CORE
 from count_parked import metres_per_pixel, mosaic, pixel
 from fetch_satellite import DATA, to_latlon
@@ -57,7 +57,13 @@ def looks(trees):
     return out, xz
 
 
+def told(sure, guess, tops):
+    """The kind of each tree: True a conifer, False not, None as it was. sure: 0 to 1; guess: what the rule says; tops: False for a tree between them."""
+    return [None if (1 - TOP <= p <= TOP if top else p <= GAP) or (top and g == (p > TOP)) else bool(p > TOP) for p, g, top in zip(sure, guess, tops)]
+
+
 def main():
+    from sklearn.ensemble import RandomForestClassifier  # here, so look() is tested without it
     doc = json.loads((DATA / "trees.json").read_text())
     trees, tops = doc["trees"], len(doc["trees"]) - doc["gaps"]
     seen, xz = looks(trees)
@@ -71,20 +77,22 @@ def main():
     for f in range(FOLDS):
         p[fold == f] = sure(learn(rows[fold != f]), rows[fold == f])
     conifer, guess = np.array([said[k] == "c" for k in rows]), np.array([kind == "c" for kind in rule([trees[k] for k in rows])])
-    both = np.where(p > TOP, True, np.where(p < 1 - TOP, False, guess))
-    right = conifer[p > GAP].mean()
-    print(f"{len(rows)} trees of a known kind: the rule is right {np.mean(guess == conifer):.0%} of the time, with the photo {np.mean(both == conifer):.0%}; "
-          f"past {GAP} a conifer is one {right:.0%} of the time")
+    both = np.array([g if t is None else t for g, t in zip(guess, told(p, guess, [True] * len(rows)))])
+    city, blocks = np.array([len(trees[k]) > 4 for k in rows]), np.array(["{:.0f},{:.0f}".format(*xz[k] // BLOCK) for k in rows])
+    print(f"{len(rows)} trees of a known kind, in blocks it did not learn from:")
+    for what, m in (("all", city | True), ("on campus, by the survey", ~city), ("by city records", city)):
+        gain, low, high = predict.better(guess[m] != conifer[m], both[m] != conifer[m], blocks[m])
+        print(f"  {what} ({m.sum()} trees): right {np.mean(both[m] == conifer[m]):.1%}, the rule {np.mean(guess[m] == conifer[m]):.1%}, gain {gain:+.1%} "
+              f"({low:+.1%} to {high:+.1%}); past {GAP} {conifer[m & (p > GAP)].mean():.0%} of {(m & (p > GAP)).sum()} are conifers")
     rest = [k for k in seen if k not in said]
-    q = dict(zip(rest, sure(learn(rows), rest)))
-    conifers = [k for k in rest if q[k] > (TOP if k < tops else GAP)]
-    others = [k for k in rest if k < tops and q[k] < 1 - TOP]
-    print(f"of {len(rest)} others {len(conifers)} are conifers, {sum(k >= tops for k in conifers)} of them between the tops, and {len(others)} tops are not")
+    kinds = dict(zip(rest, told(sure(learn(rows), rest), [kind == "c" for kind in rule([trees[k] for k in rest])], [k < tops for k in rest])))
+    conifers, others = ([k for k in rest if kinds[k] is kind] for kind in (True, False))
+    print(f"of {len(rest)} others {len(conifers)} turn into conifers, {sum(k >= tops for k in conifers)} of them between the tops, and {len(others)} into broadleaf")
     (DATA / "tree_kinds.json").write_text(json.dumps({
         "source": "City of Calgary aerial (EagleView Pictometry), 16-18 September 2026, and the canopy of data/trees.json's LiDAR",
         "read": date.today().isoformat(),
-        "note": f"scripts/trace_tree_kinds.py: c conifers, b broadleaf: [lat, lon] of trees told by their looks from above, a guess. With it the kinds of the "
-                f"tops are right about {np.mean(both == conifer):.0%} of the time, and the conifers between the tops {right:.0%}",
+        "note": f"scripts/trace_tree_kinds.py: c conifers, b broadleaf: [lat, lon] of trees told by their looks from above, where the LiDAR's shape says otherwise: "
+                f"a guess. With it the kinds of the tops are right about {np.mean(both == conifer):.0%} of the time",
         "c": [trees[k][:2] for k in conifers], "b": [trees[k][:2] for k in others]}, separators=(",", ":")))
 
 

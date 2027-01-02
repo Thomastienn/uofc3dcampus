@@ -192,19 +192,19 @@ def fill(trees):
 
 def planted(tops):
     """The fields "added", "gaps" and "trees" of data/trees.json from the LiDAR's tops alone."""
-    city, added = fetch_city_trees.read(), len(json.loads((DATA / "tree_survey.json").read_text())["add"])
+    city, survey_doc = fetch_city_trees.read(), json.loads((DATA / "tree_survey.json").read_text())
     trees = fetch_city_trees.apply(survey(tops), city)
     new = fill(trees)
-    return {"added": added, "gaps": len(new), "trees": fetch_city_trees.apply(seen(trees + new), city)}
+    return {"added": len(survey_doc["add"]), "gaps": len(new), "trees": fetch_city_trees.apply(seen(trees + new, known(trees + new, survey_doc, city)), city)}
 
 
-def seen(trees):
-    """Gives the trees that data/tree_kinds.json lists their kind (changed in place). After fill(): the crowns that leave gaps go by the rule."""
+def seen(trees, said):
+    """Gives the trees that data/tree_kinds.json lists their kind (changed in place), but for the rows in said, whose kind a source states. After fill(): the crowns that leave gaps go by the rule."""
     doc, xz = json.loads((DATA / "tree_kinds.json").read_text()), build_layout.to_world([r[:2] for r in trees])
     for kind in "cb":
         for at in build_layout.to_world(doc[kind]) if doc[kind] else ():
             d = np.hypot(*(xz - at).T)
-            if d.min() < 0.3:
+            if d.min() < 0.3 and int(d.argmin()) not in said:
                 trees[d.argmin()][3] = kind
     return trees
 

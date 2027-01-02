@@ -28,8 +28,8 @@ Heights, forms and colours come from the references below and general botanical 
 | `snag` | egg: dead standing tree (wildlife snag), woodpecker hole | 10 | | 0.5 |
 | `plains_cottonwood` | egg: lone giant plains cottonwood, *Populus deltoides* (Bow / Elbow river valleys) | 24 | | 0.3 |
 
-Weights of the conifers follow the City's 490 records on and around campus (data/city_trees.json: 338 blue and 114 white spruces, 11 larches,
-21 pines). Those of the broadleaf trees follow Calgary's public tree inventory (green ash leads by a wide margin, poplars and aspen next) and
+Weights of the conifers follow the City's 485 records on and around campus (data/city_trees.json: 338 blue and 114 white spruces, 11 larches,
+21 pines, 1 cedar). Those of the broadleaf trees follow Calgary's public tree inventory (green ash leads by a wide margin, poplars and aspen next) and
 the campus' native aspen stands.
 
 ## Bark
