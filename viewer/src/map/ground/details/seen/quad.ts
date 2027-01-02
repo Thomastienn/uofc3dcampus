@@ -31,7 +31,7 @@ export const QUAD_FURNITURE: Item[] = [
   // north court of MacEwan Hall: bins in a row, a grit box, a smokers' post at the end of the low wall
   ...put("waste_basket", [-49.7, -85, 270], [-49.7, -86.1, 270]), ...put("grit_box", [-49.4, -88, 270]), ...put("ash_post", [-55.6, -92.4, 0]),
   // nook on the Student Centre's north side: picnic tables and a row of red chairs at the glass
-  ...put("picnic_table", [-111.2, -65.7, 60], [-109.6, -68, 60], [-108.1, -65.3, 150], [-106.9, -68.4, 60]),
+  ...put("picnic_table", [-111.1, -65.4, 60], [-111.4, -67.9, 60]),
   ...put("chair_adirondack", [-130.7, -64.4, 330], [-129.5, -65.1, 330], [-128.3, -65.8, 330], [-127.1, -66.5, 330]),
   // grit boxes by the walk south of the Student Centre and at Science B's north front, and the long bench there
   ...put("grit_box", [-110.7, 38.6, 105], [-16.1, -275.9, 0]), ...put("bench_slab", [-3.6, -279, 0]),

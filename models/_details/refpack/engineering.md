@@ -19,7 +19,7 @@ Source of all of it, viewed only: the City of Calgary's aerial Pictometry_Calgar
 | Waste containers | yellow frames full of rubble | the ones at -213.4, -315.6 and -230.4, -179.8 are 4 m long, the kind 5.7 m |
 | `shaft_tall`, `air_shaft` | width, open top; height from the shadow | the grille |
 | `intake_deck` at ICT and CCIT | slab 12.4 x 6.5 and 12.6 x 5.4 m, four dark gratings | that air goes in there; height 0.35 m |
-| `bed_green` (5), Science B court | outline and green | which plants; the beds are 2.5 to 6 m long, drawn as 3 m squares |
+| planted beds (patches/beds.ts), Science B court | outline and green | which plants; the beds are 2.5 to 6 m long |
 | Roof plant | each unit and its size class | the kind |
 
 ## Seen, not added

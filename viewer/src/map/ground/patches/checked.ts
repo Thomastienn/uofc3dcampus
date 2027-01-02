@@ -15,9 +15,9 @@ const PATCHES: (Pick<OsmGround["areas"][number], "kind" | "tags"> & { ring: Poin
     [-148.3, -83.6], [-143.6, -87.5], [-140.9, -92.5], [-140, -97.5], [-140.5, -101.8], [-143, -106], [-147.5, -110], [-153.3, -113], [-160, -114.5]] },
   // the west leg of the turning circle by Yamnuska Hall, out to its kerb
   { kind: "road", ring: [[-99.5, 129.3], [-97.1, 129.9], [-94.7, 130.9], [-92.6, 133.7], [-91.7, 137], [-90.8, 140], [-89.3, 143.5], [-87.1, 147.8], [-85, 151.7], [-82.5, 155], [-76, 155], [-82, 145], [-87, 135], [-91, 127.5], [-96, 124]] },
-  // two narrow grey paths crossing at the flat stone on the lawn south of Science A
-  { kind: "path", tags: { surface: "asphalt" }, ring: [[61.5, -82.8], [62.8, -81.7], [62.9, -57.5], [61.7, -57]] },
-  { kind: "path", tags: { surface: "asphalt" }, ring: [[53.2, -70.5], [61.6, -70.5], [61.6, -69.6], [53.2, -69.6]] }, { kind: "path", tags: { surface: "asphalt" }, ring: [[62.8, -70.6], [74.5, -70.6], [74, -69.7], [62.8, -69.7]] },
+  // two narrow gravel paths crossing at the flat stone on the lawn south of Science A
+  { kind: "path", tags: { surface: "fine_gravel" }, ring: [[61.5, -82.8], [62.8, -81.7], [62.9, -57.5], [61.7, -57]] },
+  { kind: "path", tags: { surface: "fine_gravel" }, ring: [[53.2, -70.5], [61.6, -70.5], [61.6, -69.6], [53.2, -69.6]] }, { kind: "path", tags: { surface: "fine_gravel" }, ring: [[62.8, -70.6], [74.5, -70.6], [74, -69.7], [62.8, -69.7]] },
   // the loading ramp at the engineering service yard: concrete, and the wedge beside it
   { kind: "path", ring: [[-163.5, -348.2], [-160, -352], [-153.5, -345.5], [-157, -341.8]] },
   { kind: "plaza", ring: [[-160, -352.5], [-159.4, -353.4], [-154.6, -348.8], [-155.4, -347.8]] },
@@ -37,8 +37,11 @@ const YARD = { osm: "way/1325586369", end: worldToLatLon(-467.5, 141.2) };
 const WORN = { osm: "way/973351900", bare: 6, width: 0.9 };
 /** The walks on Lot 22's strips between two rows: the asphalt of the lot, not pale concrete. */
 const STRIPS = new Set([...[783, 784, 785, 786, 787, 788, 789, 790, 791, 793].map((n) => `way/608719${n}`), ...[84, 85, 86, 87, 88, 89, 90, 91].map((n) => `way/13193610${n}`)]);
+/** The drive over the square west of the Taylor Institute: one paving with it, no kerbs. */
+const FLUSH = new Set(["way/1354271909", "way/1354271928"]);
 export const mended = (lines: OsmGround["lines"]): OsmGround["lines"] => lines.flatMap((l) =>
   l.osm === YARD.osm ? [{ ...l, line: [...l.line.slice(0, -2), YARD.end] }]
   : l.osm === WORN.osm ? [{ ...l, width: WORN.width, tags: { ...l.tags, surface: "grass" }, line: l.line.slice(0, WORN.bare + 1) }, { ...l, width: WORN.width, line: l.line.slice(WORN.bare) }]
+  : FLUSH.has(l.osm ?? "") ? [{ ...l, kind: "path" as const, width: 5 }]
   : STRIPS.has(l.osm ?? "") ? [{ ...l, width: 2.2, tags: { ...l.tags, surface: "asphalt" } }]
   : [l]);

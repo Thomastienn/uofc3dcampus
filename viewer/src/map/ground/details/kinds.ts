@@ -105,7 +105,6 @@ export const DETAILS = {
   // engineering (models/_details/details_engineering.py)
   intake_deck: { from: "low", until: 350 },
   shaft_tall: { from: "low", until: 300 },
-  bed_green: { from: "low", until: 200 },
   // northeast (models/_details/details_northeast.py)
   roof_cooler: { from: "low", until: 400 },
   roof_box: { from: "medium", until: 250 },

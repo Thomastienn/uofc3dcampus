@@ -26,3 +26,12 @@ Two Kinesiology fans and one Student Centre fan of round 1 went from `centre.ts`
 Walks, courts, yards and the residences' turning circle traced off the City aerial of Sep 2026 on a 5 m grid (paint/paving.ts), to about 0.5 m; edges under trees or in shade are a guess.
 `sign_blank`: posts in the pick-up lot seen from above only; their text is unknown. `util_cabinet` at (16.4, -180.7): two pale boxes in shade, their kind is unsure.
 Left out: blue object (54.5, -107.3), 3.5 m wide and raised, inside yellow works tape: temporary.
+
+## Second check (2027-01-02)
+A = City aerial, Sep 2026. Photos (Street View of May to Jul 2026, view only) by building: `models/<CODE>/refs/view_only/SHOTS.md`.
+- East end of the MacEwan Hall loop and the west leg of the turning circle by the Dining Centre: kerbs, hatch and red kerb stones traced off A, to 0.3 m.
+- Digital Library square: two benches by the small bed from A and TFDL `sv_W_main_zoom`; three before the hedge and two at the theatre wall from that photo by bearing, to about 1.5 m. The name post stands where A has it.
+- MacEwan Hall: `box_red` and the tall lamp from MH `sv_main_s` and A; its size (3 x 1.6 x 2.1 m) by the name post beside it, and that it is a utility cabinet is approximate. North court: bins, grit box and low wall from `sv_main_n`; the post and the wall's line from A.
+- Student Centre, north side: picnic tables and red chairs from MSC `sv26_N`; the photo has more tables than the two drawn, their spots are in the shade on A, to about 2 m. Grit box south of it: `sv26_SE` and A.
+- North front of ICT: grit box and bench, ICT `sv_N_door` and A.
+- Left out: a thin gate or crowd barrier across the service way at (-11, -41), A only; the black mesh fence round the south plaza's hedge (May 2026, gone on A).

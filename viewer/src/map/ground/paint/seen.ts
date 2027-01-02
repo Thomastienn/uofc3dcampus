@@ -32,11 +32,20 @@ export const SEEN: Record<string, { centre?: Centre; red?: Red[]; plain?: boolea
   "way/1270576381": { centre: "double" },
   "way/1270576382": { centre: "double" },
   "way/1270576383": { centre: "double" },
-  "way/272968564": { red: [{ side: "right", from: [-147, -74], to: [-222, -84] }, { side: "left", from: [-176.3, -111.7], to: [-156, -112.3] }] }, // MacEwan Hall loop; its wide east end: strokes.ts
+  "way/272968564": { red: [{ side: "right", from: [-147, -74], to: [-222, -84] }, { side: "left", from: [-176.3, -111.7], to: [-156, -112.3] }] }, // MacEwan Hall loop; its wide east end: RED_KERBS
   // University Drive and the loop north of the sciences: painted by strokes.ts
   "way/4970234": { plain: true }, "way/196471983": { plain: true }, "way/272968560": { plain: true }, "way/196471959": { plain: true }, "way/476594742": { plain: true }, "way/1323546552": { plain: true },
   "way/35961874": { centre: "none", red: [{ side: "right" }] }, // 500 Campus Place
 };
+
+/** Red kerbs where patches/checked.ts makes the road wider than its way: their stones alone wear the paint. */
+export const RED_KERBS: Point[][] = [
+  // the wide east end of the MacEwan Hall loop, outer and inner kerb
+  [[-149, -121.6], [-142.6, -118.8], [-136.1, -114.4], [-131.2, -108.9], [-127.5, -103.4], [-126.7, -98.5], [-127.4, -93.6], [-129.2, -88.1], [-132.6, -84.4], [-140.1, -77.9], [-146, -74.4]],
+  [[-156, -113.5], [-153.2, -113.2], [-147.4, -110.2], [-142.8, -106.1], [-140.3, -101.9], [-139.8, -97.5], [-140.7, -92.4], [-143.4, -87.3], [-148.2, -83.4], [-152.7, -81]],
+  // the turning circle by Yamnuska Hall
+  [[-91.5, 137], [-90.6, 140], [-89.1, 143.5], [-86.9, 147.8], [-84.8, 151.7]],
+];
 
 /** Arrows no turn:lanes tag gives: where, bearing traffic goes (degrees), OSM turn value, colour. */
 export const ARROWS: [x: number, z: number, bearing: number, turn: string, color: "white" | "yellow"][] = [
