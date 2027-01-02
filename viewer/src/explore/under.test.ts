@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { behind, low, under } from "./under.ts";
+import { behind, cellTop, low, under } from "./under.ts";
 
 type V = [number, number, number];
 const quad = (a: V, b: V, c: V, d: V) => [...a, ...b, ...c, ...a, ...c, ...d];
@@ -46,4 +46,10 @@ test("a terrace is as high as it stands over the ground there, and a wall, a roo
   const top = low([[...roof(0.6), ...wall(0, 0, 0, 10, 0, 0.6)], [...roof(0.3, 20, 0, 30, 10), ...roof(4, 20, 0, 25, 10)]], (x) => (x > 5 ? 0.2 : 0));
   assert.ok(Math.abs(top(2, 5)! - 0.6) < 1e-6 && Math.abs(top(8, 5)! - 0.4) < 1e-6 && Math.abs(top(28, 5)! - 0.1) < 1e-6);
   assert.deepEqual([top(22, 5), top(50, 5)], [null, null]);
+});
+
+test("a thin low wall fills its cell of the map, and the edge of a step does not", () => {
+  const strip = (h: number) => (x: number) => (x < 0.13 ? h : null);
+  assert.deepEqual([0.9, 0.3].map((h) => cellTop(strip(h), 0, 0, 0.5)), [0.9, 0]);
+  assert.deepEqual([cellTop(() => 0.3, 0, 0, 0.5), cellTop(() => null, 0, 0, 0.5)], [0.3, 0]);
 });

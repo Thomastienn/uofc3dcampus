@@ -1,6 +1,7 @@
 // Where one can walk under a building: an arcade, a passage, the ground under a bridge or a porch. The outdoor map (collision.ts) knows
 // roofs alone, so this ground is worked out from the models beforehand (bake/under.ts) and opened in it. Pure.
 import { readBin } from "../bin.ts";
+import { STEP as STEP_UP } from "./stairs/ground.ts";
 import type { Door } from "./doors";
 
 type P3 = [number, number, number];
@@ -104,7 +105,13 @@ export function behind(doors: Pick<Door, "at" | "out">[], indoors: (x: number, z
   return (x: number, z: number) => all.has(key(cell(x), cell(z)));
 }
 
-const LOW = 1.5; // m: below the eyes, so that one sees over what is too high to jump onto
+const LOW = 1.05; // m: a jump (motion.ts) and a step up (stairs/ground.ts). What is higher stays a wall, which keeps the eyes off it
+/** How high a cell of collision.ts stands, metres, from `top` (low) at 16 spots of it, null where there is nothing. A strip along its edge that one could step onto is
+ *  the ground beside it, a higher one is a thin wall and fills the cell. */
+export function cellTop(top: (x: number, z: number) => number | null, x: number, z: number, size: number) {
+  const at = Array.from({ length: 16 }, (_, k) => top(x + (k % 4 + 0.5) / 4 * size, z + ((k >> 2) + 0.5) / 4 * size)).filter((h) => h != null), most = Math.max(0, ...at);
+  return at.length < 8 && most <= STEP_UP ? 0 : most;
+}
 /** How high the models stand above the ground at x, z where that is LOW at most, with nothing over it: a step, a terrace, a planter. Null anywhere else. */
 export function low(models: Model[], ground: (x: number, z: number) => number) {
   const tops = models.map((m) => {

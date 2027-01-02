@@ -120,6 +120,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   let step: ReturnType<typeof glide> | null = null;
   /** The free floor being walked to from a stair that ends in a wall. */
   let landing: Point | null = null;
+  /** Off a stair, and maybe still in the air over the floor. */
+  let left = false;
   /** How the floors kept are finished, and the floor being built again as the graphics setting asks for another finish. */
   let finish = finishOf(st.graphics()), again: BuiltFloor | null = null;
   const mouse = mouseLook(labels.domElement, turn, sync);
@@ -266,7 +268,11 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       advance(p, space, keys, stick, dt, indoor, on);
       if (step && !step(p, space, on)) step = null;
       // off a stair that ends in or outside the outer wall of this floor's plan: on to the floor
-      if (inside && was && !p.y && !inside.nav.clear(p.x, p.z)) landing = onFloor(inside.stairs, inside.nav.clear, p);
+      left = !p.y && (left || !!was);
+      if (inside && left && !p.lift) {
+        left = false;
+        if (!inside.nav.clear(p.x, p.z)) landing = onFloor(inside.stairs, inside.nav.clear, p);
+      }
     }
     const moved = trip.climb(p);
     if (moved != null) {

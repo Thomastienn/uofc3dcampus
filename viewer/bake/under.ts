@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { collisions } from "../src/explore/collision.ts";
-import { behind, low, under } from "../src/explore/under.ts";
+import { behind, cellTop, low, under } from "../src/explore/under.ts";
 import { inside } from "../src/geometry.ts";
 import { exteriorKind } from "../src/ui/settings/models.ts";
 import type { Door } from "../src/explore/doors.ts";
@@ -31,10 +31,10 @@ const free = under(models.map((m) => m.tris), T.y);
 const doors: Door[] = existsSync(ROOT + "data/doors.json") ? read("data/doors.json") : []; // no graph yet: bake.ts writes none
 const shut = behind(doors.filter((d) => !d.to), (x, z) => free(x, z) && planned(x, z));
 const pairs = map.covered((x, z) => free(x, z) && !shut(x, z));
-const top = low(models.map((m) => m.tris), T.y), steps = map.covered((x, z) => top(x, z) != null), { w, x0, z0, step } = map.grid, SIXTEEN = [...Array(16).keys()];
+const top = low(models.map((m) => m.tris), T.y), steps = map.covered((x, z) => top(x, z) != null && !planned(x, z)), { w, x0, z0, step } = map.grid; // over a room a model only lacks its roof
 const lows = Array.from({ length: steps.length / 2 }, (_, n) => {
-  const cell = steps[2 * n], at = SIXTEEN.flatMap((k) => top(x0 + (cell % w + (k % 4 + 0.5) / 4) * step, z0 + (Math.floor(cell / w) + ((k >> 2) + 0.5) / 4) * step) ?? []);
-  return [cell, steps[2 * n + 1], at.length < 8 ? 0 : Math.round(100 * Math.max(...at))]; // a cell it covers less than half of is the ground beside it
+  const cell = steps[2 * n];
+  return [cell, steps[2 * n + 1], Math.round(100 * cellTop(top, x0 + cell % w * step, z0 + Math.floor(cell / w) * step, step))];
 }).flat();
 mkdirSync(ROOT + "data/bin", { recursive: true });
 function write(name: string, list: number[]) {
