@@ -263,5 +263,5 @@ lot-11-low ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-42
 lawn-gaps ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-285,-305,60,60,0 lawn stood in the junction and the yard; asphalt from kerb to kerb, no loose piece of kerb in it
 court-MacHall ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-70,-92,25,22,60 the walk between MacEwan Hall and the Taylor Institute had a step along it and spikes in the court behind; even ground
 grove ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=300,20,110,45,0 a few trees stood where the aerial has groves; crowns touch, walks and doors stay free
-grove-medium ?shot&quality=medium&off=labels&time=13:00&date=07-15&weather=20#cam=300,20,110,45,0 the same
-grove-low ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=300,20,110,45,0 the same, thinner
+grove-medium ?shot&quality=medium&off=labels&time=13:00&date=07-15&weather=20#cam=300,20,110,45,0 fewer of them than on High, spread evenly
+grove-low ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=300,20,110,45,0 fewer still
