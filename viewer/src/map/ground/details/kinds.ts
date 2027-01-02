@@ -102,5 +102,9 @@ export const DETAILS = {
   flood_mast: { from: "low", until: 700 },
   goal_soccer: { from: "low", until: 350 },
   fence_field: { from: "low", until: 250 },
+  // northwest (models/_details/details_northwest.py)
+  banner_pair: { from: "low", until: 300 },
+  sign_box: { from: "low", until: 250 },
+  sign_gate: { from: "low", until: 350 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

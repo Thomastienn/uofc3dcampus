@@ -233,6 +233,11 @@ export const DROPPED = new Set([
   // guideposts that are the gate pylons of models/STR_SIGNS
   "51.0748845,-114.127019", "51.07453,-114.1311392", "51.0745134,-114.1323752", "51.0745263,-114.1353891",
   "51.0745015,-114.138294", "51.0744957,-114.136249", "51.0745623,-114.1404577",
+  // Lots 11 and 12 and Collegiate Place: path lamps where the City's aerial has tall road lights, metres off (details/seen/northwest.ts has them)
+  "51.0807339,-114.1345691", "51.0807345,-114.1349486", "51.0803462,-114.1345436", "51.0803467,-114.1349499", "51.079961,-114.1345423",
+  "51.0799636,-114.1349486", "51.0807072,-114.1343587", "51.0799275,-114.134225", "51.0802323,-114.1342114", "51.0797096,-114.1342539",
+  "51.0807401,-114.1354367", "51.0804772,-114.1354461",
+  "51.0803904,-114.1374967", "51.0799759,-114.1374993", // Collegiate Boulevard median: two road lights marked 2 m off its middle
 ]);
 
 /** EEEL north plaza bollards are stainless posts, not the yellow default (Street View): [lat0, lat1, lon0, lon1]. */
