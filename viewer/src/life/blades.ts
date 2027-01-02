@@ -23,7 +23,7 @@ const FILLS = 6;
 const mask = new THREE.ShaderMaterial({
   side: THREE.DoubleSide, vertexColors: true, toneMapped: false,
   vertexShader: "varying vec3 vC; varying float vY; void main() { vC = color; vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }",
-  fragmentShader: `varying vec3 vC; varying float vY; ${GROUND_GLSL} void main() { gl_FragColor = vec4(max(lifeIsSoft(vC), step(dot(vC, vec3(1.0)), 0.001)), vY, 0.0, 1.0); }`,
+  fragmentShader: `varying vec3 vC; varying float vY; ${GROUND_GLSL} void main() { gl_FragColor = vec4(max(lifeIsSoft(vC) * (1.0 - lifeIsTurf(vC)), step(dot(vC, vec3(1.0)), 0.001)), vY, 0.0, 1.0); }`,
 });
 mask.defaultAttributeValues.color = [0, 0, 0];
 

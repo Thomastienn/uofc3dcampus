@@ -256,14 +256,14 @@ export const STEEL_BOLLARDS = [51.0807, 51.08075, -114.1302, -114.1296];
 const SETTS = 0xe4d8c6, TAR = 0xd9d8d6, EARTH = 0xd8c7a6, GRAVEL = 0xd9d3c4; // paths: paving stones, asphalt, dirt, gravel
 const LOOSE = 0xcdc6b5, BARE = 0xcbb994; // roads and lots: gravel, dirt
 /** Fill by kind and OSM surface tag, where that is not what the kind's own colour already stands for (asphalt roads, pale concrete
- *  paths and plazas, turf fields). Snow and leaves tell a surface by these colours (life/nature/kinds.ts, litter.ts). */
+ *  paths and plazas, grass fields). Snow and leaves tell a surface by these colours (life/nature/kinds.ts, litter.ts). */
 export const SURFACES: Partial<Record<MapKind, Record<string, number>>> = {
   road: { concrete: 0xcfcec9, paving_stones: 0xd0c6b8, gravel: LOOSE, fine_gravel: LOOSE, compacted: LOOSE, pebblestone: LOOSE, dirt: BARE, unpaved: BARE },
   parking: { gravel: LOOSE, compacted: LOOSE },
   path: { asphalt: TAR, "asphalt,flagstones": TAR, paving_stones: SETTS, gravel: GRAVEL, fine_gravel: GRAVEL, compacted: GRAVEL,
     dirt: EARTH, ground: EARTH, unpaved: EARTH, grass: 0xcfd9b8 },
   plaza: { paving_stones: 0xeadfcd },
-  pitch: { asphalt: 0xc9cbcf, sand: 0xe6d6b0, tartan: 0xd4a48a },
+  pitch: { artificial_turf: 0xb2c98a, asphalt: 0xc9cbcf, sand: 0xe6d6b0, tartan: 0xd4a48a },
   island: { grass: 0xc8d9b4, gravel: LOOSE },
 };
 

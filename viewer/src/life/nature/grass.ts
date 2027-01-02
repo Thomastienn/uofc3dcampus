@@ -97,7 +97,8 @@ export function grass(st: Stage) {
     #ifdef LIFE_SNOW
     if (lifeSnowK < 0.999 || cfSatOn > 0.5) {
     #endif
-    if (lifeGrass > 0.0 && lifeIsSoft(lifeBase) > 0.5) {
+    if (lifeGrass > 0.0 && lifeIsTurf(lifeBase) > 0.5) diffuseColor.rgb = cfSatLit(mix(diffuseColor.rgb, vec3(0.17, 0.215, 0.07), lifeGrass)); // one even green all year
+    else if (lifeGrass > 0.0 && lifeIsSoft(lifeBase) > 0.5) {
       vec2 p = vLifeW.xz;
       vec2 satUv = (p - cfSatBounds.xy) / cfSatBounds.zw;
       float satK = cfSatOn > 0.5 ? cfSatCover(p, satUv) : 0.0;

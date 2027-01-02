@@ -15,6 +15,8 @@ const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING), ...Object.values
 const PAINT = Object.values(TONES).map(linear);
 /** Painted ground that is greener than it is red or blue, as grass is, and yet hard. */
 const GREEN = [TONES.green].map(linear);
+/** Artificial turf: snow lies on it, and nothing grows there. */
+const TURF = [SURFACES.pitch!.artificial_turf].map(linear);
 /** Paint the tyres wear off the road (ground/asphalt.ts): by name, so a tone added for something else, such as a kerb, stays whole. */
 const WORN = [TONES.white, TONES.yellow, TONES.blue, TONES.red].map(linear);
 /** Small paving stones; with them and the plazas, what is laid in slabs (ground/paving.ts): concrete paths and platforms. */
@@ -26,6 +28,7 @@ const TAR = [MAP_KINDS.road.color, MAP_KINDS.parking.color, SURFACES.path!.aspha
 const LOOSE = [MAP_KINDS.rail.color, SURFACES.path!.gravel, SURFACES.path!.dirt, SURFACES.road!.gravel, SURFACES.road!.dirt, SURFACES.pitch!.sand].map(linear);
 const among = (fills: number[][], [r, g, b]: RGB) => fills.some((p) => Math.hypot(r - p[0], g - p[1], b - p[2]) < NEAR);
 export const isPaint = (c: RGB) => among(PAINT, c);
+export const isTurf = (c: RGB) => among(TURF, c);
 export const isSlab = (c: RGB) => among(SLABS, c);
 export const isTar = (c: RGB) => among(TAR, c);
 export const isLoose = (c: RGB) => among(LOOSE, c);
@@ -47,6 +50,7 @@ export const GROUND_GLSL = `
 float lifeIsWater(vec3 c) { return step(${WATER}, c.b - c.r) * step(c.g, c.b) * step(${PALE}, c.g); }
 ${amongGlsl("lifeIsGreenPaint", GREEN)}
 float lifeIsSoft(vec3 c) { return (1.0 - lifeIsWater(c)) * step(${SOFT}, c.g - max(c.r, c.b)) * (1.0 - lifeIsGreenPaint(c)); }
+${amongGlsl("lifeIsTurf", TURF)}
 ${amongGlsl("lifeIsPlaza", PLAZA)}
 ${amongGlsl("lifeIsPaint", PAINT)}`;
 /** Only the lit ground tells these apart (grass.ts). */
