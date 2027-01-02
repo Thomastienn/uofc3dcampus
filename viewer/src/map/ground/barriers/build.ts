@@ -37,6 +37,9 @@ export const FENCES: { line: number[][]; h: number; color: number }[] = [
   { h: 1.35, color: 0x8f959b, line: [[51.07859, -114.13759], [51.07825, -114.13887]] },
   // Child Care Centre yard, galvanised chain-link behind the shrubs (Street View): west side of the OSM grounds way/119065140
   { h: 1.5, color: 0x9aa0a6, line: [[51.07858, -114.12479], [51.07856, -114.12484], [51.07848, -114.12496], [51.07843, -114.12499], [51.07835, -114.12498], [51.07829, -114.12494], [51.07823, -114.12488]] },
+  // the compound in the north of Lot 10, and the heating plant's yard (City aerial, Sep 2026)
+  { h: 2, color: 0x6e737a, line: [[51.0810856, -114.1400487], [51.0810856, -114.1395234], [51.0807591, -114.1395234], [51.0807591, -114.1400487], [51.0810856, -114.1400487]] },
+  { h: 1.8, color: 0x6e737a, line: [[51.0752481, -114.13927], [51.0754118, -114.1392643], [51.0754118, -114.139124], [51.0753065, -114.139124]] },
   // west playground, green chain-link: OSM way/1552357218
   { h: 1.2, color: 0x3f6b4a, line: [[51.0782, -114.12433], [51.07814, -114.12427], [51.07807, -114.12446], [51.07813, -114.12451], [51.0782, -114.12433]] },
 ];
@@ -49,6 +52,12 @@ const WALLS: { line: number[][]; h: number; w: number; color: number }[] = [
   // orange timbers at the foot of the mesh round two air shafts north of it
   { h: 0.3, w: 0.35, color: 0xb0743f, line: [[51.0812097, -114.1331835], [51.0812313, -114.1331635], [51.0812313, -114.1331220], [51.0812034, -114.1331148], [51.0811827, -114.1331334], [51.0811827, -114.1331778], [51.0812097, -114.1331835]] },
   { h: 0.3, w: 0.35, color: 0xb0743f, line: [[51.0811935, -114.1321470], [51.0812196, -114.1321500], [51.0812196, -114.1320850], [51.0811935, -114.1320850]] },
+  // beside the loading ramp of that yard; round the pipes of the heating plant
+  { h: 1, w: 0.3, color: CONCRETE, line: [[51.0811314, -114.1323404], [51.0810739, -114.1322474]] },
+  { h: 1, w: 0.3, color: CONCRETE, line: [[51.0811674, -114.1322903], [51.081126, -114.1322216]] },
+  { h: 0.9, w: 0.3, color: CONCRETE, line: [[51.0751222, -114.1392142], [51.0750035, -114.1392142], [51.0750035, -114.1391068]] },
+  // the yellow bump across the way into the Art Parkade, both lanes; OpenStreetMap's two are in DROPPED
+  { h: 0.07, w: 0.8, color: TONES.yellow, line: [[51.0751959, -114.1311036], [51.0751285, -114.1310478]] },
 ];
 const BUMP = 0.9, BUMP_H = 0.07; // m: how far a speed bump runs along the road, and its height
 

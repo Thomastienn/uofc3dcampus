@@ -75,7 +75,6 @@ export const SOUTHWEST_FURNITURE: Item[] = [
   { kind: "grit_box", at: [51.0753812, -114.1352448], dir: 225 },
   // Aurora Hall yard: the open bin full of wood, and the one of rubble at the end of the drive
   { kind: "rolloff", at: [51.0749801, -114.1344332], dir: 172 },
-  { kind: "rolloff", at: [51.0749261, -114.1346350], dir: 188 },
   // Cabinet on its pad in the lawn west of Cascade Hall
   { kind: "util_cabinet", at: [51.0756141, -114.1382680], dir: 180 },
   // Lids and grates in the drives

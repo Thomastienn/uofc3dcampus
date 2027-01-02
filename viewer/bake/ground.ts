@@ -72,7 +72,9 @@ if (existsSync(DATA + "osm_ground.json")) {
     return glbMeshes(`${ROOT}${c}/${c}_lo.glb`).flatMap(({ pos, tris }) => tris.flatMap((_, i) => (i % 3 ? [] : [[0, 1, 2].flatMap((k) => [x + pos[3 * tris[i + k]], z + pos[3 * tris[i + k] + 2]])])));
   });
   const works = { bare, built: gridOf(outlines, models) };
-  const small = details(doc, land, map, gridReader(works.built), [...bare, ...(read("amenities.json").closed as { ring: [number, number][] }[]).map((a) => a.ring)]);
+  // the aerial shows the yards and squares added from it with all that stands there: nothing is guessed in them
+  const seen = patched({ areas: [], lines: [] }).areas.filter((a) => a.kind === "road" || a.kind === "plaza").map((a) => ringOf(a.rings[0].map(project)));
+  const small = details(doc, land, map, gridReader(works.built), [...bare, ...seen, ...(read("amenities.json").closed as { ring: [number, number][] }[]).map((a) => a.ring)]);
   const sizes = [
     zipped("walks", binWriter().pack({ paths: movers.paths ?? [] })),
     zipped("ground", encode(sq.filter((s) => far(s) < NEAR), GRID, false)),

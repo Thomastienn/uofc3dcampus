@@ -21,10 +21,9 @@ export const WEST_PAVED: Point[][] = [
   // the drive to Aurora Hall's yard, which OSM has as a footpath
   [[-358, 350], [-340, 345.2], [-326, 341], [-318, 342.5], [-316.5, 347.5], [-309, 346], [-306, 334], [-309, 331], [-317, 333], [-330, 337.5], [-345, 341.5], [-354, 344]],
   [[-319.2, 206.9], [-305.5, 201], [-302.1, 208.6], [-315.8, 214.5]], // under models/SPT_FITNESS_DC
-  // under the canoes behind the Kinesiology block, by the sign wall on Collegiate Boulevard, and the two yards of the heating plant
+  // under the canoes behind the Kinesiology block, by the sign wall on Collegiate Boulevard, and the heating plant's south yard
   [[-283, 118], [-276, 113], [-270, 117], [-263, 126], [-268, 131], [-277, 133], [-280, 127], [-285, 121]],
   [[-545.5, -290.8], [-542.4, -293.6], [-541.6, -291.5], [-540.2, -289.9], [-542.6, -288.6]],
-  [[-648, 287.5], [-638, 287.5], [-638, 303], [-648, 303]],
   [[-639, 341.5], [-622, 341.5], [-622, 351], [-639, 351]],
 ];
 
