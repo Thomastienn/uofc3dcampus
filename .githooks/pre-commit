@@ -2,8 +2,16 @@
 # Also installed as pre-push (symlink). A local core.hooksPath hides the global one, so run the global hook of the same name first.
 G=$(git config --global --type=path core.hooksPath || true)
 H=$(basename "$0")
+# git lists the pushed refs on stdin: keep them in a file, as the global hook reads them too.
+if [ "$H" = pre-push ]; then REFS=$(mktemp) || exit 1; trap 'rm -f "$REFS"' EXIT; cat >"$REFS"; exec <"$REFS"; fi
 if [ -n "$G" ] && [ -x "$G/$H" ]; then "$G/$H" "$@" || exit $?; fi
 # A merge into main that stopped on conflicts is finished by `git commit`, which skips pre-merge-commit: check it here.
 if [ "$H" = pre-commit ] && [ "$(git symbolic-ref --short -q HEAD)" = main ] && git rev-parse -q --verify MERGE_HEAD >/dev/null; then
   exec "$(dirname "$0")/verify-staged"
+fi
+# data/sources.json goes stale when a data file or a script changes, and only CI would notice. The test reads the working tree, so it runs only
+# when HEAD is what is pushed (not for a deleted or another branch). Without origin/main the diff fails with 128, and CI is left to check.
+if [ "$H" = pre-push ] && grep -q " $(git rev-parse HEAD) " "$REFS"; then
+  git diff --quiet origin/main...HEAD -- data scripts 2>/dev/null
+  if [ $? = 1 ]; then python3 -m pytest -q tests/test_build_sources.py || exit 1; fi
 fi
