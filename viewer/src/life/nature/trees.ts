@@ -204,7 +204,7 @@ export function trees(st: Stage) {
         }
         // conifers hold snow on their upper sides
         float up = inverseTransformDirection(normal, viewMatrix).y;
-        diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, needle * lifeSnowy * smoothstep(0.15, 0.5, up) * smoothstep(0.35, 0.6, n));
+        diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOW}, needle * lifeSnowy * mix(smoothstep(0.15, 0.5, up) * smoothstep(0.35, 0.6, n), 0.8 * smoothstep(0.3, 0.85, up) * smoothstep(0.38, 0.62, n), lifeLit)); // on High a spruce stays dark under its snow
       }
       if (lifeLit > 0.5 && lifeIsLeaf(lifeBase) > 0.5) diffuseColor.rgb *= vTreeNeedle > 0.5 ? vec3(1.2) : mix(vec3(1.15, 1.2, 0.9), vec3(1.0), lifeGold); // the light green leaves let through (life/light/grade.ts)
       if (off) diffuseColor.rgb = vec3(0.13, 0.105, 0.085), leafShade = mix(0.7, 1.1, vSpray.w);
@@ -232,7 +232,7 @@ export function trees(st: Stage) {
           * (vTreeNeedle > 0.5 ? 0.4 : 1.0) * (hull ? vSpray.x : 1.0) * (0.4 * clamp(0.4 - 0.6 * dot(normal, directLight.direction), 0.0, 1.0) + 0.45 * pow(saturate(-dot(geometryViewDir, directLight.direction)), 3.0));
       #endif`);
       // snow lies along a twig, it does not hide the card the twig is on (winter/snow.ts whitens what faces up)
-      s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n#ifdef TREE_GROWN\nif (off) diffuseColor.rgb = mix(bareTwig, diffuseColor.rgb, 0.3);\n#endif");
+      s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n#ifdef TREE_GROWN\nif (off) diffuseColor.rgb = mix(bareTwig, diffuseColor.rgb, 0.3);\nelse if (vTreeNeedle > 0.5) diffuseColor.rgb = mix(bareTwig, diffuseColor.rgb, 0.15); // its own snow lies on it already\n#endif");
     });
   });
 }
