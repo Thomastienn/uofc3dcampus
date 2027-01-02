@@ -1,5 +1,6 @@
 // Shader pieces the life/ effects share: one tiling noise texture and the world position of each fragment.
 import * as THREE from "three";
+import { bandTexels } from "./nature/ground/bands.ts";
 import { fbm, quantile } from "./noise.ts";
 
 type Shader = THREE.WebGLProgramParametersWithUniforms;
@@ -7,14 +8,16 @@ type Shader = THREE.WebGLProgramParametersWithUniforms;
 const N = 256;
 let red: Float32Array | undefined;
 const values = () => (red ??= fbm(N, 11));
-/** Tiling 2-channel fractal noise (noise.ts) in R and G; shaders read it as lifeNoise via lifeN(). One uniform for all of them. */
+/** Tiling 2-channel fractal noise (noise.ts) in R and G; shaders read it as lifeNoise via lifeN(). One uniform for all of them. B and A hold
+ *  the paving's bands (nature/ground/bands.ts), a texel a slab row. */
 const noiseU = { value: null as THREE.DataTexture | null };
 /** Make the noise: called by whatever draws with lifeN() or lifeTex(), as it takes a phone 0.1 s and the bare map reads none. */
 export function needNoise() {
   if (noiseU.value) return;
-  const r = values(), g = fbm(N, 37), data = new Uint8Array(N * N * 2);
-  for (let i = 0; i < N * N; i++) (data[i * 2] = r[i] * 255), (data[i * 2 + 1] = g[i] * 255);
-  const noise = (noiseU.value = new THREE.DataTexture(data, N, N, THREE.RGFormat));
+  const r = values(), g = fbm(N, 37), data = new Uint8Array(N * N * 4), rows = bandTexels();
+  for (let i = 0; i < N * N; i++) (data[i * 4] = r[i] * 255), (data[i * 4 + 1] = g[i] * 255);
+  for (let i = 0; i < rows.length; i++) data[(i >> 1) * 4 + 2 + (i & 1)] = rows[i];
+  const noise = (noiseU.value = new THREE.DataTexture(data, N, N));
   noise.wrapS = noise.wrapT = THREE.RepeatWrapping;
   noise.magFilter = THREE.LinearFilter;
   noise.minFilter = THREE.LinearMipmapLinearFilter;
