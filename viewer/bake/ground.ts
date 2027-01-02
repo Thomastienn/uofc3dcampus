@@ -15,6 +15,7 @@ import { moverLines } from "../src/life/movers/lines.ts";
 import { encode } from "../src/map/ground/fills/code.ts";
 import { GRID, laid, SIGN, squares, THIN } from "../src/map/ground/fills/shapes.ts";
 import { paved, splitter } from "../src/map/ground/kerb/paved.ts";
+import { BED_SHRUBS } from "../src/map/ground/patches/beds.ts";
 import { FELLED, patched } from "../src/map/ground/patches/patch.ts";
 import { BUS_LOOP, COURT_SLAB, STOP_MODELS } from "../src/map/ground/outdoor.ts";
 import { railway } from "../src/map/ground/rail/line.ts";
@@ -56,7 +57,7 @@ if (existsSync(DATA + "osm_ground.json")) {
   const doc = withSites({ ...osm, areas: [...osm.areas, COURT_SLAB, BUS_LOOP], props: [...(osm.props ?? []), ...(existsSync(DATA + "lamps.json") ? read("lamps.json").lamps : [])],
     homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring),
     lidar: existsSync(DATA + "trees.json") ? read("trees.json").trees : [],
-    shrubs: existsSync(DATA + "shrubs.json") ? read("shrubs.json").shrubs : [],
+    shrubs: existsSync(DATA + "shrubs.json") ? read("shrubs.json").shrubs : [], planted: BED_SHRUBS,
     spaces: all.filter((e) => e.line && e.tags?.parking_space === "disabled").map((e) => ({ ring: e.line!, n: Number(e.tags!.capacity) || 1 })) }, [...sites, FELLED]);
   const map = bakeOsmGround(doc, land, splitter(paved(doc))), { fills, mouths, paint, upright, heights, trees, treeKinds, cars, marks, props, propY } = map;
   const far = (s: { x: number; z: number }) => Math.hypot(s.x, s.z);

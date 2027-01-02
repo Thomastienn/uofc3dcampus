@@ -24,6 +24,7 @@ import { bakeFooting, footing } from "../../explore/footing.ts";
 export const MAP_KINDS = {
   grass: { label: "Grass", color: 0xc8d9b4, y: -0.25 },
   wood: { label: "Trees", color: 0xa8c495, y: -0.23 },
+  bed: { label: "Planting bed", color: 0xb5a38c, y: -0.22 }, // patches/beds.ts: mulch
   pitch: { label: "Sports field", color: 0xa9d18e, y: -0.21 },
   track: { label: "Running track", color: 0xd4a48a, y: -0.19 },
   water: { label: "Water", color: 0xaacbe3, y: -0.17 },
@@ -100,6 +101,8 @@ export interface OsmGround {
   lidar?: [number, number, number, string, string?][];
   /** Shrubs (data/shrubs.json from scripts/build_shrubs.py): [lat, lon, height m]. */
   shrubs?: [number, number, number][];
+  /** Shrubs of the planting beds (patches/beds.ts), the same way. */
+  planted?: [number, number, number][];
   /** Road marks on the main campus (scripts/osm_roads.py): painted crosswalks, traffic signals, stop / yield signs; dir in degrees or null. */
   crossings?: { at: number[]; style: string; signals: boolean; dir: number | null }[];
   signals?: { at: number[]; dir: number | null }[];
@@ -327,7 +330,14 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   }
   for (const [lat, lon, h] of doc.shrubs ?? []) { // only on what is grass: the laser saw a car or a rack elsewhere
     const [x, z] = project([lat, lon]);
-    if (footing(heights, x, z) <= MAP_KINDS.wood.y) trees.push(r1(x), r1(z), h, treeKinds.length);
+    if (footing(heights, x, z) <= MAP_KINDS.bed.y) trees.push(r1(x), r1(z), h, treeKinds.length);
+  }
+  for (const [lat, lon, h] of doc.planted ?? []) { // patches/beds.ts: none on the walks that lie over a bed, nor in a trunk or another shrub
+    const [x, z] = project([lat, lon]), y = footing(heights, x, z);
+    if (y !== MAP_KINDS.bed.y && y !== MAP_KINDS.island.y) continue;
+    let free = true;
+    for (let i = 0; free && i < trees.length; i += 4) free = Math.hypot(trees[i] - x, trees[i + 1] - z) > 1;
+    if (free) trees.push(r1(x), r1(z), h, treeKinds.length);
   }
   treeKinds.push(SHRUB);
   const placed: Record<string, number[]> = { ...props([...(doc.props ?? []), ...PLACED, ...FURNITURE, ...SIGNALS, ...SEEN_FURNITURE], [...segsOf("road"), ...segsOf("path")], project, settle),
