@@ -18,7 +18,7 @@ import { dataIn, DERIVED, inFiles, SOURCES, states, type Derived, type Source, t
 import { lost } from "./refresh_check.ts";
 import { failing } from "./refresh_tests.ts";
 
-/** age, limit: in days, of the data left in place; age null: never read. late: over twice the limit or 10 days past it, whichever is longer.
+/** age, limit: in days, of the data left in place; age null: never read. late: see lateAfter in viewer/bake/due.ts.
  *  notes: what its scripts print after "NOTE: ", such as a new name that a hand-made list does not know. */
 export interface Line { id: string; status: "refreshed" | "unchanged" | "failed"; why: string; age: number | null; limit: number; late: boolean; notes?: string[] }
 export interface Report { ran: string; group: string | null; sources: Line[] }
