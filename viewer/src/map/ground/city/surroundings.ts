@@ -27,9 +27,9 @@ const aerialRoof = (m: THREE.Material) => patch(m, "aerialRoof", (s) => {
     .replace("#include <project_vertex>", "#include <project_vertex>\nvAerial = uv * 1000.0;");
   const base = "vec3 lifeBase = diffuseColor.rgb;"; // world(): after it, so a green roof is not read as lawn
   s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vAerial;")
-    .replace(base, `${base}\nif (cfSatOn > 0.5) {
+    .replace(base, `${base}\nvec3 up = normalize(cross(dFdx(vLifeW), dFdy(vLifeW)));\nif (cfSatOn > 0.5) {
   vec2 at = (vAerial - cfSatBounds.xy) / cfSatBounds.zw;
-  vec3 photo = cfSatLit(texture2D(cfSatMap, at).rgb), up = normalize(cross(dFdx(vLifeW), dFdy(vLifeW)));
+  vec3 photo = cfSatLit(texture2D(cfSatMap, at).rgb);
   float stain = (1.0 - smoothstep(0.96, 0.99, abs(up.y))) * (1.0 - smoothstep(500.0, 1800.0, distance(cameraPosition, vLifeW)));
   if (stain > 0.0) {
     vec3 soft = textureLod(cfSatMap, at, 3.0).rgb;
@@ -42,8 +42,8 @@ const aerialRoof = (m: THREE.Material) => patch(m, "aerialRoof", (s) => {
     wide = mix(wide, grey, smoothstep(0.0, 0.02, wide.g - max(wide.r, wide.b)));
     photo = mix(photo, wide * clamp(dot(photo, vec3(0.333)) / max(dot(wide, vec3(0.333)), 0.02), 0.86, 1.16), close);
   }
-  diffuseColor.rgb = photo;${SHINGLES}
-}`);
+  diffuseColor.rgb = photo;
+}${SHINGLES}`);
 });
 
 interface Host {

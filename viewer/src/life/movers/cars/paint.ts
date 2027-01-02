@@ -25,7 +25,7 @@ if (cfGloss > 0.5) {
     roughnessFactor = 0.12;
   } else {
     float low = smoothstep(0.85, 0.2, vCar.y), back = smoothstep(-1.2, -2.3, vCar.z);
-    float dust = low * (0.35 + 0.35 * back) * smoothstep(0.25, 0.75, 0.55 * lifeN(vec2(vCar.z + 0.7 * vCar.x, 2.5 * vCar.y) / 3.1 + floor(vLifeW.xz / 9.0) * 0.17).r + 0.45 * low);
+    float dust = low * (0.35 + 0.35 * back) * smoothstep(0.25, 0.75, 0.55 * lifeN(vec2(vCar.z + 0.7 * vCar.x, 2.5 * vCar.y) / 3.1).r + 0.45 * low);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.15, 0.125), dust);
     roughnessFactor = mix(roughnessFactor, 0.9, dust);
   }
@@ -40,7 +40,7 @@ export function glossy<M extends THREE.Material>(m: M, on: { value: number }): M
       vCar = position;
       vTail = 0.0;
       #ifdef USE_COLOR
-        vTail = step(max(color.g, color.b), 0.05 * color.r); // the lamps' red (models/_vehicles/carkit.py TAIL), whatever shade is baked over it: no livery is as pure
+        vTail = step(max(color.g, color.b), 0.05 * color.r) * step(color.b, 1.9 * color.g); // the lamps' red (models/_vehicles/carkit.py TAIL), whatever shade is baked over it: a livery's has over twice as much blue as green
       #endif`);
     s.fragmentShader = s.fragmentShader.replace("void main() {", "uniform float cfGloss;\nvarying vec3 vCar;\nvarying float vTail;\nvoid main() {")
       .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>${USED}`).replace("#include <lights_fragment_end>", `#include <lights_fragment_end>

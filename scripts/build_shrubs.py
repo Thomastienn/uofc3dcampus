@@ -1,7 +1,7 @@
 """Shrubs and hedges of the campus core from LiDAR and the aerial -> data/shrubs.json (viewer/bake/ground.ts, on High).
 
-Usage: python3 scripts/build_shrubs.py   (offline; reads data/terrain.json, data/ref/canopy.npy, which scripts/fetch_trees.py keeps,
-                                          and data/images/satellite_core.webp)
+Usage: python3 scripts/build_shrubs.py   (reads data/terrain.json, data/ref/canopy.npy, which scripts/fetch_trees.py keeps,
+                                          and the aerial as it was taken: its tiles in local/sat_tiles, fetched if missing)
 
 A 1 m cell of the canopy (NRCan HRDEM, LiDAR 2020) LOW to HIGH m over the ground, with nothing taller than EDGE beside it (the rim of
 a tree or a roof), where the aerial shows dark green: not a car, a wall, a railing or a mown lawn. One shrub per SPACE m of them, the
@@ -59,7 +59,7 @@ def main():
              round(float(build_layout.LON0 + np.degrees((x0 + i + 0.5) / (r * np.cos(lat0)))), 6), round(float(canopy[j, i]), 1)]
             for j, i in shrubs(canopy, leafy(np.asarray(photo) / 255))]
     doc = {"source": "NRCan HRDEM 1 m DSM - DTM (LiDAR Calgary West 2020), Open Government Licence - Canada; told from cars and walls by "
-                     "their green in the aerial (data/images/satellite_core.webp)",
+                     "their green in the aerial (Esri World Imagery, before scripts/delight.py)",
            "built": date.today().isoformat(), "note": "shrubs: [lat, lon, height m]; found by a rule, not surveyed: some are missing or wrong",
            "shrubs": rows}
     (DATA / "shrubs.json").write_text(json.dumps(doc, separators=(",", ":")))

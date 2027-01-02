@@ -3,7 +3,8 @@
 Usage: python3 scripts/fetch_trees.py           (needs rasterio and scipy)
        python3 scripts/fetch_trees.py --kinds   (no network: tests the conifer rule on the trees whose kind is known, then
                                                  guesses the others in data/trees.json again; needs data/ref/canopy.npy)
-       python3 scripts/fetch_trees.py --gaps    (no network: the survey and the trees between the tops again; needs data/ref/canopy.npy)
+       python3 scripts/fetch_trees.py --gaps    (the survey and the trees between the tops again; needs data/ref/canopy.npy, and the
+                                                 aerial's tiles in local/sat_tiles, fetched if missing)
 
 Source: NRCan HRDEM 1 m mosaic, DSM minus bare-earth DTM (LiDAR "Calgary West", 2020), Open Government Licence -
 Canada; building outlines (masked out) from OpenStreetMap, (c) OpenStreetMap contributors, ODbL.

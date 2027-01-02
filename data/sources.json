@@ -2552,7 +2552,8 @@
    ],
    "script": "scripts/fetch_satellite.py",
    "licence": "Non-commercial personal use",
-   "fetched": null
+   "fetched": null,
+   "note": "Its shadows are taken out. What lay in them is filled in from the sunlit ground beside them: a guess, not seen."
   },
   {
    "name": "Esri World Imagery (Esri, Maxar, Earthstar Geographics, and the GIS User Community)",

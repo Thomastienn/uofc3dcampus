@@ -2,7 +2,7 @@
 
 Usage: (cd viewer && node bake/roofTris.ts) && python3 scripts/fit_roof_lean.py
 
-The aerial (data/images/satellite_core.webp) is not true-ortho: it is a mosaic of north-south flight strips, and a
+The aerial (as taken: fetch_satellite.py core_photo(), not the one without shadows that the viewer draws) is not true-ortho: it is a mosaic of north-south flight strips, and a
 roof h metres above the ground sits h * (x - strip_x) / flying_height east of its walls, plus a constant north-south
 lean per strip. Model roof edges (local/roof_tris.json) are slid over the photo's edges to fit the strips, pick each
 building's strip, and (tall buildings only, where the signal is strong) a small residual per building.

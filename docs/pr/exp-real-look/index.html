@@ -51,7 +51,7 @@
 <p>Buildings and roofs on High still looked like meshes, and the picture like a scale model. The goal is the look of Microsoft Flight Simulator from the air, and of real photos up close.</p>
 
 <dl>
-  <dt>Overall tradeoff</dt><dd><b>High takes about 0.6 ms more a frame in July and 0.9 in January, Medium about 0.7</b> on Intel graphics, where a High frame takes about 37 ms. The worst view is 2.4 ms slower on High and 1.9 on Medium. High downloads about 1.3 MB more. Noon pictures are a little darker.</dd>
+  <dt>Overall tradeoff</dt><dd><b>High takes about 0.6 ms more a frame in July (0.2 to 1.4 with the newest changes) and 0.9 in January, Medium about 0.7</b> on Intel graphics, where a High frame takes about 37 ms. The worst view is 2.4 ms slower on High and 1.9 on Medium. High downloads about 1.3 MB more. Noon pictures are a little darker.</dd>
 </dl>
 
 <ul class="changes">
@@ -82,7 +82,7 @@
   <figcaption>The whole campus.</figcaption>
 </figure><dl>
   <dt>Why</dt><dd>The ground is an aerial photo, and its shadows stayed in it at every hour. Flight simulators take them out before they light the ground. A script now does that: each shaded spot takes the colour of the nearest sunlit ground of its kind (soft, paved, roof). Pale roofs also got three times the contrast they have in the photo, which looked smeared; that is gone.</dd>
-  <dt>Tradeoff</dt><dd>What lay in deep shade in the photo is filled in, not seen: a path that is not on the map is lost there. Beside the tallest towers off campus the photo still shows their leaning roofs on the ground.</dd>
+  <dt>Tradeoff</dt><dd>What lay in deep shade in the photo is filled in, not seen: a path that is not on the map is lost there, and the credits say so. Medium and Low use the same photo, so they change too. Beside the tallest towers off campus the photo still shows their leaning roofs on the ground.</dd>
   <dt>Performance</dt><dd>None: the same number of pictures, a little smaller to download.</dd>
   <dt>Where</dt><dd><code>scripts/delight.py</code>, <code>scripts/fetch_satellite.py</code>, <code>viewer/src/map/ground/satellite.ts</code></dd>
 </dl>
@@ -91,8 +91,12 @@
   <div><span>Main</span><img src="tower-before.jpg" alt="A tower at half past five, main" loading="lazy"></div>
   <div><span>Now</span><img src="tower-after.jpg" alt="A tower at half past five, this branch" loading="lazy"></div>
   <figcaption>July, 17:30. The tower now throws its own shadow over the car park.</figcaption>
+</figure><figure class="pair">
+  <div><span>Main</span><img src="lot-before.jpg" alt="Trees and a car park toward downtown, main" loading="lazy"></div>
+  <div><span>Now</span><img src="lot-after.jpg" alt="Trees and a car park toward downtown, this branch" loading="lazy"></div>
+  <figcaption>This car park lies under a cloud: its trees and cars had no shadow.</figcaption>
 </figure><dl>
-  <dt>Why</dt><dd>On High a fair-weather cloud took all of the sun, so the quarter under it had no sun at all and looked flat. It now takes about half.</dd>
+  <dt>Why</dt><dd>On High a fair-weather cloud took all of the sun, so the quarter under it had no sun at all and looked flat. It now takes about a third.</dd>
   <dt>Tradeoff</dt><dd>Cloud shadows over the city are fainter from far up.</dd>
   <dt>Performance</dt><dd>None.</dd>
   <dt>Where</dt><dd><code>viewer/src/life/light/cloudShadows.ts</code></dd>
@@ -238,7 +242,7 @@
 </dl>
 
 <h2 id="speed">Speed</h2>
-<p id="newest-speed">The four newest changes are not in this table yet.</p>
+<p>The table is from before the four newest changes. With them, the whole branch was timed again in July on High. The laptop ran hot, so every frame was slower on both builds, and the mean difference was 1.4 ms. The four views that looked worst were timed again once it had cooled, 5 rounds each: 0.2 to 0.8 ms slower than main. Views of the houses were not timed.</p>
 <p>Intel Iris Xe, 1600 by 900, the camera turning, the two builds in turns (<code>viewer/scripts/frame-time.mjs</code>). High: final code, the median of 3 rounds in July and 5 in January. Medium: 3 rounds, before the last fixes to winter, light and walls.</p>
 <table>
 <thead><tr><th>View, ms a frame</th><th>High, main</th><th>High, now</th><th>Medium, main</th><th>Medium, now</th></tr></thead>
@@ -282,7 +286,7 @@
 
 <h2 id="checks">Checks</h2>
 <ul>
-  <li><b>Newest four changes:</b> 20 views on High, Medium and Low looked at, in summer, fall, winter and at night, before the last touch to the aerial; the touched tests pass.</li>
+  <li><b>Newest four changes:</b> 20 views on High, Medium and Low looked at, in summer, fall, winter and at night, before the last touches to the aerial and the clouds. A reviewer read the code: its findings are fixed (the Dinos car was drawn as one big tail lamp, and dust jumped on moving cars).</li>
   <li><b>Checked before those:</b> all 214 desktop views of <code>visual-cases.txt</code> on High, Medium and Low (the light was lifted a little after that, and five views looked at again). Every High shader keeps to 16 textures on the Intel chip. A reviewer read the code; its findings are fixed, but for the one below.</li>
   <li><b>CI:</b> builds, tests and the locked-door check run on every push of the branch; see its latest run on GitHub.</li>
   <li><b>Left:</b> hedge bushes do not know of gates in a hedge. No mapped hedge has one today. On Medium and Low the potted shrubs are still faceted, in a duller green.</li>
