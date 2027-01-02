@@ -32,8 +32,6 @@ export const OVAL_FURNITURE: Item[] = [
   ...put("road_lamp_black", [-474.7, -20.5, 65]),
   ...put("pay_kiosk", [-486, -24.1, 155], [-467.4, -16.9, 155]),
   ...put("bollard_steel", [-486.9, -24, 0], [-486.3, -22.7, 0], [-484.8, -23.4, 0], [-468.5, -17.1, 0], [-468.1, -15.7, 0], [-466.4, -16.2, 0]),
-  // pay stations at the lay-by north of the Oval and at the circle
-  ...put("pay_kiosk", [-412.7, -44.4, 350], [-270.7, 169.9, 90]),
   // parking north of Kinesiology B: its light, lamps of the walk, the posts at the two accessible stalls
   ...put("road_lamp_black", [-307.1, -23.3, 300]),
   ...put("lamp", [-291.5, -32.3, 300], [-296.2, -54.8, 60]),

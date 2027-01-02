@@ -86,17 +86,13 @@ export const DETAILS = {
   roof_skylight: { from: "low", until: 350 },
   transformer_box: { from: "low", until: 250 },
   garden_shed: { from: "low", until: 300 },
-  barrel_blue: { from: "medium", until: 120 },
-  tent_white: { from: "low", until: 350, summer: true },
   // streets and squares, seen (models/_details/details_street.py)
   board_slate: { from: "medium", until: 200 },
   panel_info: { from: "medium", until: 150 },
   lane_post: { from: "medium", until: 130 },
   guard_post_red: { from: "medium", until: 130 },
   tub_concrete: { from: "medium", until: 180 },
-  planter_long: { from: "low", until: 250 },
   bench_curved: { from: "low", until: 250 },
-  trellis: { from: "low", until: 300 },
   gravel_bed: { from: "low", until: 250 },
   // oval (models/_details/details_oval.py)
   flood_mast: { from: "low", until: 700 },

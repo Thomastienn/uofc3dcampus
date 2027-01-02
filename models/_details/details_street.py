@@ -15,7 +15,6 @@ from props_lamps import hexlook
 CONC, CONC_DK = ("concrete", (0.96, 0.96, 0.95)), ("concrete", (0.80, 0.79, 0.77))
 SLATE, SLATE_LT, CHALK = hexlook("34383C"), hexlook("4A5056"), hexlook("C9CCC8")
 POST_RED, POST_RED_DK, BAND = hexlook("B8272B"), hexlook("8E1C20"), hexlook("8FA3AE")
-TIMBER, TIMBER_DK = hexlook("A07A55"), hexlook("84623F")
 PALE, INK, SKY, FIELD = hexlook("E9E7DD"), hexlook("7C8284"), hexlook("9DBFD0"), hexlook("86A56C")
 GRASS = [hexlook(h) for h in ("B7A765", "9AA35A", "C9BA7C")]
 BUSH = [hexlook(h) for h in ("4F7A3A", "44692F", "5E8A45")]
@@ -132,31 +131,6 @@ def tub_concrete(P):
         bush(P.hi, x, y, 0.44, r, h, 7 if k else 10, 11 + k)
 
 
-def planter_long(P):
-    """Concrete planter 3 x 1 x 0.5 m: three shrubs with grasses and lavender between them."""
-    rect = lambda a, b: [(-a, -b), (a, -b), (a, b), (-a, b)]
-    for B in (P.lo_only, P.md):
-        ps.solid(B, [[(x, y, z) for x, y in rect(1.5, 0.5)] for z in (0, 0.5)], CONC, (False, False))
-    ps.face(P.lo_only, [(x, y, 0.495) for x, y in rect(1.5, 0.5)], SOIL, (0, 0, 1))
-    trough(P.md, rect(1.5, 0.5), rect(1.38, 0.38), 0.5, 0.43, CONC)
-    spots = ((-0.95, 0.03, 0.36, 0.5), (0.05, 0.05, 0.4, 0.62), (0.98, 0.0, 0.35, 0.46))
-    for k, (x, y, r, h) in enumerate(spots):
-        if k != 1:
-            bush(P.lo_only, x * 0.8, y, 0.48, 0.48, 0.58, 3, k)
-        bush(P.md_only, x, y, 0.42, r, h, 5, k)
-        bush(P.hi, x, y, 0.42, r, h, 9, k)
-    bush(P.hi, -0.62, -0.2, 0.42, 0.18, 0.28, 6, 8)
-    bush(P.hi, 0.62, -0.18, 0.42, 0.19, 0.3, 6, 9)
-    for k, x in enumerate((-1.28, -0.45, 0.45, 1.26)):
-        _tuft(P.md, x, 0.1, 0.43, 5, 0.5, 0.22, LEAF if k % 2 else GRASS, w=0.025, seed=k)
-        _tuft(P.hi, x, 0.1, 0.43, 4, 0.42, 0.26, GRASS if k % 2 else LEAF, seed=k + 5)
-        _tuft(P.hi, x + 0.1, -0.24, 0.43, 5, 0.3, 0.14, [LEAF[0], LAVENDER], seed=k)
-    for s in (-1, 1):
-        for x in (-0.5, 0.5):                                       # joints between the cast panels
-            q = front(-1.5, 1.5, 0, 0.5, -0.5) if s < 0 else [(1.5, 0.5, 0), (-1.5, 0.5, 0), (-1.5, 0.5, 0.5), (1.5, 0.5, 0.5)]
-            ps.patch(P.hi, q, 0.5 + x / 3 - 0.002, 0.5 + x / 3 + 0.002, 0, 1, CONC_DK)
-
-
 def bench_curved(P):
     """Backless bench on a 3 m arc of radius 3.5 m, 0.5 m deep, 0.45 m high: three bent wood slats on a concrete base.
     The hollow side is the front."""
@@ -181,35 +155,6 @@ def bench_curved(P):
         c, s = math.cos(t), math.sin(t)
         q = [(x * c + (y + R) * s, y0 + (y + R) * c - x * s) for x, y in ((-0.025, -0.22), (0.025, -0.22), (0.025, 0.22), (-0.025, 0.22))]
         ps.solid(P.hi, [[(*v, z) for v in q] for z in (0.35, 0.405)], BLACK, (True, False))
-
-
-def trellis(P):
-    """Timber pergola bay 3 x 2.4 m, 2.55 m high: four posts, a beam along each long side, rafters across."""
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            x, y = sx * 1.25, sy * 0.95
-            ps.box(P.md, x - 0.07, x + 0.07, y - 0.07, y + 0.07, 0, 2.22, TIMBER_DK)
-            ps.cyl(P.lo_only, x, y, [(0.1, 0), (0.1, 2.3)], TIMBER_DK, n=3, caps=(False, False))
-            ps.box(P.hi, x - 0.09, x + 0.09, y - 0.09, y + 0.09, 0, 0.1, BLACK_DK)
-            for s in (-1, 1):                                       # knee braces along the beam
-                if s != sx:
-                    bar(P.hi, (x + s * 0.05, y, 1.75), (x + s * 0.5, y, 2.22), 0.045, TIMBER_DK)
-    for sy in (-1, 1):
-        ps.box(P.md, -1.5, 1.5, sy * 0.95 - 0.045, sy * 0.95 + 0.045, 2.2, 2.4, TIMBER, bottom=True)
-    for k in range(3):                                              # lo: three wide flats stand for the rafters
-        x = -1.2 + 1.2 * k
-        ps.face(P.lo_only, [(x - 0.2, -1.2, 2.55), (x + 0.2, -1.2, 2.55), (x + 0.2, 1.2, 2.55), (x - 0.2, 1.2, 2.55)], TIMBER, (0, 0, 1))
-    for sy in (-1, 1):
-        y = sy * 0.95
-        for f in (-1, 1):
-            ps.face(P.lo_only, [(-1.5, y + f * 0.045, 2.3), (1.5, y + f * 0.045, 2.3), (1.5, y + f * 0.045, 2.5), (-1.5, y + f * 0.045, 2.5)], TIMBER, (0, f, 0))
-    for k in range(5):
-        x = -1.35 + 2.7 * k / 4
-        ps.box(P.md_only, x - 0.04, x + 0.04, -1.2, 1.2, 2.38, 2.55, TIMBER)
-    for k in range(9):                                              # hi: rafters with ends cut back below
-        x = -1.38 + 2.76 * k / 8
-        prof = [(-1.05, 2.39), (1.05, 2.39), (1.2, 2.47), (1.2, 2.55), (-1.2, 2.55), (-1.2, 2.47)]
-        ps.solid(P.hi, [[(xx, y, z) for y, z in prof] for xx in (x - 0.025, x + 0.025)], (TIMBER, TIMBER_DK)[k % 2], (True, True))
 
 
 def gravel_bed(P):
@@ -239,4 +184,4 @@ def gravel_bed(P):
 
 
 KINDS = {"board_slate": board_slate, "panel_info": panel_info, "lane_post": lane_post, "guard_post_red": guard_post_red,
-         "tub_concrete": tub_concrete, "planter_long": planter_long, "bench_curved": bench_curved, "trellis": trellis, "gravel_bed": gravel_bed}
+         "tub_concrete": tub_concrete, "bench_curved": bench_curved, "gravel_bed": gravel_bed}

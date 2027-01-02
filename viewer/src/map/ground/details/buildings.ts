@@ -72,6 +72,8 @@ export function onWalls(g: Space, walls: Wall[], fits: Fits): Spot[] {
   return out;
 }
 
+/** x0, x1, z0, z1 of the campus whose roofs were read off the City aerial of Sep 2026 (seen/): what is not there is not on them. */
+const READ = [-600, 420, -400, 400];
 const GRID = 13; // m between the middles the roofs' groups are thrown round
 /** Groups of vents, fans, hatches and pipes on the flat roofs, square to the building. */
 export function onRoofs(g: Space, walls: Wall[]): Spot[] {
@@ -84,6 +86,7 @@ export function onRoofs(g: Space, walls: Wall[]): Spot[] {
   };
   for (let i = BOX[0]; i < BOX[1]; i += GRID) for (let j = BOX[2]; j < BOX[3]; j += GRID) {
     const u = (k: number) => hash(i, j, k), p: Point = [i + GRID * u(1), j + GRID * u(2)];
+    if (p[0] > READ[0] && p[0] < READ[1] && p[1] > READ[2] && p[1] < READ[3]) continue;
     if (!g.level(...p, 1.5)) continue;
     let n: Point = [0, 1], best = Infinity; // of the longest wall near
     for (const w of walls) {

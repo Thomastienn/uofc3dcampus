@@ -1,5 +1,5 @@
 """Kinds of models/_details (build_details.py) for work yards and roofs: containers, a generator, a transformer, roof plant, a shed, a tent.
-Sizes read from the City aerial of Sep 2026 (generator_box, roof_duct, garden_shed, tent_white), else the usual ones of the trade.
+Sizes read from the City aerial of Sep 2026 (generator_box, roof_duct, garden_shed), else the usual ones of the trade.
 Each draw(P) as in models/_tools/PROPS.md."""
 
 import math
@@ -17,8 +17,6 @@ DUCT, DUCT_DK = hexlook("C3C8CC"), hexlook("949A9F")
 DOME, DOME_LT = hexlook("DDE8EA"), hexlook("F2F7F7")
 PAD_GREEN, PAD_GREEN_DK, PAD_GREEN_LT, LABEL = hexlook("3F6A4C"), hexlook("2F5139"), hexlook("4A7858"), hexlook("E3C52E")
 SHED, SHED_DK, SHED_ROOF, SHED_ROOF_LT = hexlook("CFC7B4"), hexlook("A89F8C"), hexlook("4D4F53"), hexlook("64676C")
-BARREL, BARREL_DK = hexlook("2F66AE"), hexlook("234E88")
-TENT, TENT_DK, TENT_IN = hexlook("FBFBF8"), hexlook("E6E7E4"), hexlook("C9CCCB")
 
 
 def side(s, x, y0, y1, z0, z1):
@@ -258,47 +256,6 @@ def garden_shed(P):
     ps.box(P.hi, -0.66, 0.66, -1.13, -1.02, 0, 0.03, CONC)
 
 
-def barrel_blue(P):
-    """Blue plastic drum 0.58 m across, 0.88 m high, two rolling hoops, two bungs."""
-    ps.cyl(P.lo_only, 0, 0, [(0.28, 0), (0.28, 0.88)], BARREL, n=7)
-    with smooth(P.md_only, P.hi):
-        ps.cyl(P.md_only, 0, 0, [(0.25, 0), (0.285, 0.07), (0.285, 0.8), (0.25, 0.88)], BARREL, n=12)
-        ps.cyl(P.hi, 0, 0, [(0.25, 0), (0.28, 0.05), (0.28, 0.27), (0.292, 0.29), (0.292, 0.32), (0.28, 0.34), (0.28, 0.56), (0.292, 0.58),
-                            (0.292, 0.61), (0.28, 0.63), (0.28, 0.81), (0.262, 0.84)], BARREL, n=18, caps=(False, False))
-    for z in (0.29, 0.57):
-        ps.cyl(P.md_only, 0, 0, [(0.292, z), (0.292, z + 0.04)], BARREL_DK, n=12, caps=(False, False))
-    ps.cyl(P.hi, 0, 0, [(0.27, 0.838), (0.27, 0.88)], BARREL_DK, n=18, caps=(False, False))
-    disc(P.hi, (0, 0, 0.872), 0.27, 18, BARREL, v=(0, 1, 0))
-    for s in (-1, 1):
-        ps.cyl(P.hi, s * 0.17, 0, [(0.035, 0.87), (0.035, 0.892)], BLACK_DK, n=8)
-
-
-def tent_white(P):
-    """Pop-up canopy 3.05 x 3.05 m: four white legs, a valance from 2.0 to 2.25 m, a peaked roof 3.1 m high."""
-    R, c = 1.525, (0, 0, 3.1)
-    ring = lambda r, z: top(-r, r, -r, r, z)
-    a, b, v = ring(R, 2.25), ring(0.55, 2.78), ring(R, 2.0)
-    for k in range(4):
-        m, look = (k + 1) % 4, TENT if k % 2 == 0 else TENT_DK
-        sheet(P.lo, [v[k], v[m], a[m], a[k]], look, back=TENT_IN)
-        sheet(P.lo_only, [a[k], a[m], c], look, back=TENT_IN)
-        sheet(P.md, [a[k], a[m], b[m], b[k]], look, back=TENT_IN)
-        sheet(P.md, [b[k], b[m], c], look, back=TENT_IN)
-        x, y = v[k][0] * 0.975, v[k][1] * 0.975
-        bar(P.md, (x, y, 0), (x, y, 2.24), 0.025, STEEL)
-        ps.box(P.hi, x - 0.055, x + 0.055, y - 0.055, y + 0.055, 0, 0.02, GRILLE)
-        ps.box(P.hi, x - 0.035, x + 0.035, y - 0.035, y + 0.035, 1.15, 1.24, GRILLE, bottom=True)
-        # scissor truss between two legs, under the valance
-        p, q = (x, y), (v[m][0] * 0.975, v[m][1] * 0.975)
-        at = lambda t, z: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, z)
-        for t in (0, 0.5):
-            bar(P.hi, at(t, 1.92), at(t + 0.5, 2.2), 0.012, STEEL)
-            bar(P.hi, at(t, 2.2), at(t + 0.5, 1.92), 0.017, GALV)
-        bar(P.hi, (x, y, 2.16), (x * 0.03, y * 0.03, 2.93), 0.015, STEEL)
-    for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):            # lo legs: flat slivers
-        sheet(P.lo_only, [(x * 1.49 - 0.04, y * 1.49, 0), (x * 1.49 + 0.04, y * 1.49, 0), (x * 1.49, y * 1.49, 2.1)], STEEL)
-
-
 KINDS = {"container_grey": container_grey, "container_blue": container_blue, "container_red": container_red, "generator_box": generator_box,
          "roof_unit": roof_unit, "roof_duct": roof_duct, "roof_skylight": roof_skylight, "transformer_box": transformer_box,
-         "garden_shed": garden_shed, "barrel_blue": barrel_blue, "tent_white": tent_white}
+         "garden_shed": garden_shed}

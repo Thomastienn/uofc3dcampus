@@ -6,7 +6,8 @@ Feet of poles are read where their shadow starts, to about 0.3 m. Roofs lean in 
 Kinesiology B: two of its louvred units are in its model already, so only the other five are placed.
 
 Sure: lamps, light masts, goals, fence, bins, grit box, compactors, long container, pay stations between posts, map boards, gravel islands, roof units.
-Read by size and shadow only: the pay stations at the lay-by and the circle, the cabinets, the cooling unit in its pen (drawn as the chiller, 1.7 m too long), the pallets at the yard gate, the faces of benches, signs and boards.
+Left out: two boxes with the shadow of a pay station at the lay-by (-412.7, -44.4) and the circle (-270.7, 169.9): nothing else there says that they are one.
+Read by size and shadow only: the cabinets, the cooling unit in its pen (drawn as the chiller, 1.7 m too long), the pallets at the yard gate, the faces of benches, signs and boards.
 Sizes: masts 18 m from shadows of 20 to 22 m where Field 4's 17 m poles throw 18.5 m; fence 1.8 m from 1.9 m shadows; goal 7.3 m.
 Goals, bins and tables are moved about: they stand as on the day of the flight.
 

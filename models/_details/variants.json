@@ -12,6 +12,30 @@
     "weight": 1
   },
   {
+    "kind": "gazebo_grey",
+    "weight": 1
+  },
+  {
+    "kind": "play_house",
+    "weight": 1
+  },
+  {
+    "kind": "tire",
+    "weight": 1
+  },
+  {
+    "kind": "intake_deck",
+    "weight": 1
+  },
+  {
+    "kind": "shaft_tall",
+    "weight": 1
+  },
+  {
+    "kind": "bed_green",
+    "weight": 1
+  },
+  {
     "kind": "lid_square",
     "weight": 1
   },
@@ -120,6 +144,78 @@
     "weight": 1
   },
   {
+    "kind": "roof_cooler",
+    "weight": 1
+  },
+  {
+    "kind": "roof_box",
+    "weight": 1
+  },
+  {
+    "kind": "banner_pair",
+    "weight": 1
+  },
+  {
+    "kind": "sign_box",
+    "weight": 1
+  },
+  {
+    "kind": "sign_gate",
+    "weight": 1
+  },
+  {
+    "kind": "flood_mast",
+    "weight": 1
+  },
+  {
+    "kind": "goal_soccer",
+    "weight": 1
+  },
+  {
+    "kind": "fence_field",
+    "weight": 1
+  },
+  {
+    "kind": "container_grey",
+    "weight": 1
+  },
+  {
+    "kind": "container_blue",
+    "weight": 1
+  },
+  {
+    "kind": "container_red",
+    "weight": 1
+  },
+  {
+    "kind": "generator_box",
+    "weight": 1
+  },
+  {
+    "kind": "roof_unit",
+    "weight": 1
+  },
+  {
+    "kind": "roof_duct",
+    "weight": 1
+  },
+  {
+    "kind": "roof_skylight",
+    "weight": 1
+  },
+  {
+    "kind": "transformer_box",
+    "weight": 1
+  },
+  {
+    "kind": "garden_shed",
+    "weight": 1
+  },
+  {
+    "kind": "curb_yellow",
+    "weight": 1
+  },
+  {
     "kind": "roof_vent",
     "weight": 1
   },
@@ -153,6 +249,54 @@
   },
   {
     "kind": "stone_bed",
+    "weight": 1
+  },
+  {
+    "kind": "roof_pipe_bank",
+    "weight": 1
+  },
+  {
+    "kind": "post_low",
+    "weight": 1
+  },
+  {
+    "kind": "sign_tall",
+    "weight": 1
+  },
+  {
+    "kind": "vent_vault",
+    "weight": 1
+  },
+  {
+    "kind": "plant_box",
+    "weight": 1
+  },
+  {
+    "kind": "board_slate",
+    "weight": 1
+  },
+  {
+    "kind": "panel_info",
+    "weight": 1
+  },
+  {
+    "kind": "lane_post",
+    "weight": 1
+  },
+  {
+    "kind": "guard_post_red",
+    "weight": 1
+  },
+  {
+    "kind": "tub_concrete",
+    "weight": 1
+  },
+  {
+    "kind": "bench_curved",
+    "weight": 1
+  },
+  {
+    "kind": "gravel_bed",
     "weight": 1
   },
   {
