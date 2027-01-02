@@ -67,6 +67,9 @@ export function whenAt(b: Busy, a: AcademicDates | null, now: Date, picked?: Tim
   return { date, slot, live: !picked, now: date === today.date ? today.slot : null, row: rowOf(b, a, date) };
 }
 
+/** The time to show with a guess loaded for `held.date`: what is picked on that day, or, while another day's guess is on its way, the time it was loaded with. */
+export const timeFor = (held: { date: string; time: Time | null }, date: string, picked: Time | null) => (held.date === date ? picked : held.time);
+
 /** The first weekday with classes from `today` on, at its busiest; null when the term has none left. */
 export function nextClasses(b: Busy, a: AcademicDates | null, today: string): Time | null {
   for (let d = today > b.from ? today : b.from; d <= b.to; d = plusDays(d, 1)) {

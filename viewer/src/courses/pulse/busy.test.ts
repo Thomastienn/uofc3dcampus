@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Term } from "../courses.ts";
-import { barsAt, busyTerm, countedLevel, guessWhy, lastBusy, levelAt, levelsAt, loadBusy, nextClasses, onDay, otherTerm, shows, whenAt, type Busy } from "./busy.ts";
+import { barsAt, busyTerm, countedLevel, guessWhy, lastBusy, levelAt, levelsAt, loadBusy, nextClasses, onDay, otherTerm, shows, timeFor, whenAt, type Busy } from "./busy.ts";
 import { HALVES, OPENS } from "./pulse.ts";
 
 /** The files as they are now, of whatever terms those are, and the first. */
@@ -103,6 +103,14 @@ test("a day in the next term loads that term's guess, one in this term still loa
   const ids = await Promise.all(["2027-03-02", "2027-05-04", "2027-04-13", "2027-06-15"].map(async (d) => (await loadBusy(d))?.term));
   assert.deepEqual(ids, ["2271", "2273", "2271", "2273"]);
   assert.deepEqual(asked, ["/course_index.json", "/busy/2273.json", "/busy/2271.json", "/busy/2273.json"]);
+});
+
+test("a building's card follows a time picked on the day it has, now too, and waits for another day's guess", () => {
+  const today = "2027-01-19", now = { date: today, time: null }, noon = { date: today, slot: 24 }, later = { date: "2027-05-10", slot: 20 };
+  assert.equal(timeFor(now, today, noon), noon);
+  assert.equal(timeFor({ date: today, time: noon }, today, null), null); // back to now
+  assert.equal(timeFor(now, later.date, later), null);
+  assert.equal(timeFor({ date: later.date, time: later }, later.date, later), later);
 });
 
 test("the library's own fresh count takes the place of a guess", () => {

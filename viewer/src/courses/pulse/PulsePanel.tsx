@@ -59,8 +59,12 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
     return () => void (live = false);
   }, [id]);
   const there = !id ? near : other?.id === id ? other : null, file = there?.file;
+  const days = near && <OtherDay last={guess && ix ? lastBusy(ix.terms) : undefined} dates={near.dates} next={near.next} today={today} />;
   if (!near || !there || !file)
-    return <Header title="How busy is campus?" sub={shown === "none" ? "No classes coming up in the schedule" : shown === "failed" || there ? "Could not load the class numbers. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "busy" })} onClose={onClose} />;
+    return <VStack gap={3}>
+      <Header title="How busy is campus?" sub={shown === "none" ? "No classes coming up in the schedule" : shown === "failed" || there ? "Could not load the class numbers. Check your connection." : "Loading…"} share={cardQuery({ card: "list", id: "busy" })} onClose={onClose} />
+      {/* the way back from a day whose term did not load */ days && <HStack gap={2} vAlign="center" wrap="wrap">{days}</HStack>}
+    </VStack>;
 
   const { dates, next } = near, { top } = there, isToday = date === today, why = offSay(academicDay(dates, date));
   const slots = daySlots(file.sections, dates, date), peak = Math.max(0, ...slots.map((s) => s.students));
@@ -80,7 +84,7 @@ export function PulsePanel({ onClose, onCourse }: { onClose: () => void; onCours
           <Guess icon={Gauge} what="Quiet, steady and busy are our estimate" why="The student numbers are from the class search. Where quiet ends and busy starts is ours. On the map, each building and hall is guessed against its own busiest time.">
             <span className="pulse-keys" style={COLORS}>{LEVELS.map((x) => <span key={x}><i className="pulse-key" data-level={x} /><Text type="supporting">{x}</Text></span>)}</span>
           </Guess>
-          <OtherDay last={guess && ix ? lastBusy(ix.terms) : undefined} dates={dates} next={next} today={today} />
+          {days}
         </HStack>
       </VStack>
       <CollapsibleGroup hasDividers density={size === "lg" ? "spacious" : "balanced"}>

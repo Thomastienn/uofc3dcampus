@@ -13,7 +13,7 @@ import { Guess } from "../../ui/card/Guess";
 import { occupancy } from "../../occupancy/live";
 import { ui } from "../../ui/store";
 import { day, loadCourses } from "../courses";
-import { barsAt, barsOf, countedLevel, guessWhy, lastBusy, levelOf, loadBusy, nextClasses, whenAt, type Busy, type When } from "./busy";
+import { barsAt, barsOf, countedLevel, guessWhy, lastBusy, levelOf, loadBusy, nextClasses, timeFor, whenAt, type Busy, type When } from "./busy";
 import { COLORS, DayChart, OtherDay, useMinute } from "./DayChart";
 import { busy, type Time } from "./live";
 import { clock, LEVELS, OPENS, outlook } from "./pulse";
@@ -21,22 +21,21 @@ import { clock, LEVELS, OPENS, outlook } from "./pulse";
 interface Here { id: string; file: Busy; last?: string; dates: AcademicDates | null; when: When; next: Time | null; today: string; days: string[]; odds: string[] }
 /** The guess for building `id`; null while it loads, where too few people come to make one, and on a day the timetable says nothing of with no class day to come. */
 export function useBusy(id: string): Here | null {
-  // file: the guess for the day of `time`, the one picked as it loaded; now: today's, which can be another term's
-  const [data, setData] = useState<{ file: Busy; now: Busy; last?: string; dates: AcademicDates | null; time: Time | null } | null>(null);
+  // file: the guess for `date`, and the time picked as it loaded; now: today's, which can be another term's
+  const [data, setData] = useState<{ file: Busy; now: Busy; last?: string; dates: AcademicDates | null; date: string; time: Time | null } | null>(null);
   const { picked } = useSyncExternalStore(busy.subscribe, busy.get);
   useMinute();
   const at = sceneDate(location.search), today = campusIso(at).slice(0, 10), date = picked?.date ?? today;
   useEffect(() => {
     let live = true;
     const time = busy.get().picked;
-    void Promise.all([loadBusy(date), loadBusy(today), loadAcademic(), loadCourses()]).then(([file, now, dates, ix]) => live && file && now && setData({ file, now, last: lastBusy(ix?.terms ?? []), dates, time }));
+    void Promise.all([loadBusy(date), loadBusy(today), loadAcademic(), loadCourses()]).then(([file, now, dates, ix]) => live && file && now && setData({ file, now, last: lastBusy(ix?.terms ?? []), dates, date, time }));
     return () => void (live = false);
   }, [date, today]);
   if (!data) return null;
-  const { file, now, last, dates, time } = data, here = file.buildings[id];
+  const { file, now, last, dates } = data, here = file.buildings[id];
   if (!here && !now.buildings[id]) return null;
-  // the time before stays until the picked day's guess is in
-  const when = whenAt(file, dates, at, picked?.date === time?.date ? picked : time), next = nextClasses(now, dates, today);
+  const when = whenAt(file, dates, at, timeFor(data, date, picked)), next = nextClasses(now, dates, today);
   // in a term with too few people here for a guess, the day can still be changed
   return when.row === undefined && !next ? null : { id, file, last, dates, when: here ? when : { ...when, row: undefined }, next, today, ...(here ?? { days: [], odds: [] }) };
 }
@@ -61,7 +60,7 @@ export function BusyFold({ here: { id, file, last, dates, when, next, today, day
   if (row === undefined)
     return (
       <Fold value="busy" icon={Gauge} title="How busy" hint="No guess for this day">
-        <HStack paddingBlock={2}><OtherDay last={last}dates={dates} next={next} today={today} /></HStack>
+        <HStack paddingBlock={2}><OtherDay last={last} dates={dates} next={next} today={today} /></HStack>
       </Fold>
     );
   return (
@@ -72,7 +71,7 @@ export function BusyFold({ here: { id, file, last, dates, when, next, today, day
       <VStack gap={3} paddingBlock={2}>
         <DayChart guess bars={bars.map((n, k) => ({ share: n / 9, level: words[k] }))} i={i} now={now} value={words[i]} text={words[i]} onPick={(slot) => busy.pick({ date, slot })} />
         <HStack gap={2} vAlign="center" wrap="wrap">{i === now && counted !== undefined ? <Text>{`${nowSay}, by the live count`}</Text>
-          : <Guess icon={Gauge} what="How busy it is here is our guess" why={guessWhy(file, id)}>{`${words[i]} at ${at}${sure ? `, ${sure}% sure` : ""}`}</Guess>}<OtherDay last={last}dates={dates} next={next} today={today} /></HStack>
+          : <Guess icon={Gauge} what="How busy it is here is our guess" why={guessWhy(file, id)}>{`${words[i]} at ${at}${sure ? `, ${sure}% sure` : ""}`}</Guess>}<OtherDay last={last} dates={dates} next={next} today={today} /></HStack>
         <Text type="supporting">Each bar is against this building’s own busiest time.</Text>
       </VStack>
     </Fold>
