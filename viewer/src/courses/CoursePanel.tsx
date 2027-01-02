@@ -170,7 +170,7 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
               </Fold>}
               {/* keyed by term too: which section's outline is picked is that term's */}
               <CourseOutlines key={`outlines ${term?.id}`} outlines={file!.outlines?.[number]} file={grading} subject={subject} number={number} term={term?.name} />
-              {leads && <LeadsTo leads={leads} term={terms.at(-1)} onOpen={onOpen} />}
+              {leads && <LeadsTo leads={leads} term={terms.find((t) => term && t.id > term.id) ?? terms.at(-1)} onOpen={onOpen} />}
               {studyNow && study}
               <Fold value="more" icon={Info} title={MORE} hint={fit(MORE, [`${min === max ? min : `${min} to ${max}`} units`, ...(anti.length ? ["antirequisites"] : []), ...(term && before ? ["past terms"] : []), ...groupsOf(inHand(found), code).map((g) => lower(g.title))])}>
                 <VStack gap={3}>

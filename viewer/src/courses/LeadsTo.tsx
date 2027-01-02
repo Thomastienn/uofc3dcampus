@@ -9,7 +9,7 @@ import { firstOf } from "../campus/facts/hints";
 import { Fold } from "../ui/card/Fold";
 import type { CourseRef, Lead, Term } from "./courses";
 
-/** term: the newest term not over, the one a student plans for. */
+/** term: the one after the term shown on the card, as this course comes first; the newest there is when none follows. */
 export function LeadsTo({ leads, term, onOpen }: { leads: Lead[]; term: Term | undefined; onOpen: (c: CourseRef) => void }) {
   const runs = (l: Lead) => !!term && l.terms.includes(term.id);
   const beside = leads.every((l) => l.co), what = beside ? "corequisites" : leads.some((l) => l.co) ? "pre- or corequisites" : "prerequisites";
