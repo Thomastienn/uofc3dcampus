@@ -30,7 +30,8 @@ test("bake/courses.ts: the index finds its courses, and each subject's file has 
   put("course_patterns.json", { fetched: "2098-12-01", credits: [], courses: {} });
   put("subjects/GONE.json", {});
 
-  execFileSync(process.execPath, [new URL("../../bake/courses.ts", import.meta.url).pathname, dir + "/"], { stdio: ["ignore", "ignore", "pipe"] });
+  const bake = () => execFileSync(process.execPath, [new URL("../../bake/courses.ts", import.meta.url).pathname, dir + "/"], { stdio: ["ignore", "ignore", "pipe"] });
+  bake();
 
   const read = (file: string) => JSON.parse(readFileSync(join(dir, file), "utf8"));
   const ix: CourseIndex = read("course_index.json"), file: SubjectFile = read("subjects/CPSC.json");
@@ -52,4 +53,10 @@ test("bake/courses.ts: the index finds its courses, and each subject's file has 
   assert.equal(grading.courses["217"]!.shown[0].outlines[0].said!.parts[0].due, "Bring it to [room]");
   assert.deepEqual(ix.noFinal, { term: "Winter 2099", subjects: { CPSC: [["217", "Intro"]] }, of: 1, read: "2098-12-02" });
   assert.deepEqual(findCourses(ix, "cpsc no final exam").hits, [{ subject: "CPSC", number: "217", title: "Intro" }]);
+
+  assert.equal(ix.terms[0].busy, undefined); // no busy folder
+  mkdirSync(join(dir, "busy"));
+  put("busy/2991.json", { to: "2099-01-11" });
+  bake();
+  assert.equal((read("course_index.json") as CourseIndex).terms[0].busy, "2099-01-11");
 });

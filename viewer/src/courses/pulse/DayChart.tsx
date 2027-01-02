@@ -2,10 +2,10 @@
 import { Button } from "@astryxdesign/core/Button";
 import type { ISODateString } from "@astryxdesign/core/Calendar";
 import { DateInput } from "@astryxdesign/core/DateInput";
-import { useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import type { AcademicDates } from "../../campus/facts/hours/academic";
 import { BUSY } from "../../campus/modes/mapModes";
-import { onDay, type Busy } from "./busy";
+import { loadBusy, onDay } from "./busy";
 import { busy, type Time } from "./live";
 import { clock, dayName, OPENS } from "./pulse";
 import "./pulse.css";
@@ -31,13 +31,18 @@ export function DayChart({ bars, i, now, value, text, guess, onPick }: { bars: {
   );
 }
 
-/** Any day from today to the last the guess is for; no `file`, no guess. Beside it, back from a picked time to now, or, on a day with
+/** Any day from today to `last`, the last one a guess is for; no `last`, no guess. Beside it, back from a picked time to now, or, on a day with
  *  no classes, on to the `next` that has some. */
-export function OtherDay({ file, dates, next, today }: { file: Busy | null; dates: AcademicDates | null; next: Time | null; today: string }) {
-  const { picked } = useSyncExternalStore(busy.subscribe, busy.get);
-  const pick = (date?: string) => busy.pick(file && date && date !== today ? onDay(file, dates, date, picked?.slot) : null);
+export function OtherDay({ last, dates, next, today }: { last?: string; dates: AcademicDates | null; next: Time | null; today: string }) {
+  const { picked } = useSyncExternalStore(busy.subscribe, busy.get), asked = useRef<string>(null);
+  useEffect(() => () => void (asked.current = null), []);
+  async function pick(date = today) {
+    asked.current = date;
+    const guess = date === today ? null : await loadBusy(date); // another term's has other busiest times, and may still be on its way
+    if (asked.current === date && (guess || date === today)) busy.pick(guess && onDay(guess, dates, date, picked?.slot));
+  }
   return <>
-    {file && file.to > today && <DateInput label="Day" isLabelHidden size="sm" format="date_weekday" value={(picked?.date ?? today) as ISODateString} min={today as ISODateString} max={file.to as ISODateString} onChange={pick} />}
+    {last && last > today && <DateInput label="Day" isLabelHidden size="sm" format="date_weekday" value={(picked?.date ?? today) as ISODateString} min={today as ISODateString} max={last as ISODateString} onChange={(date) => void pick(date)} />}
     <Shortcut next={next} today={today} picked={picked} />
   </>;
 }

@@ -4,7 +4,7 @@
 import { academicDay, classesOff, type AcademicDates } from "../../campus/facts/hours/academic.ts";
 import type { Credit } from "../../map/places/amenities.ts";
 import { addCredits } from "../../ui/store.ts";
-import { DAY_NO, mins, plusDays, termStart, type Section } from "../courses.ts";
+import { DAY_NO, mins, plusDays, termStart, type Section, type Term } from "../courses.ts";
 
 /** enrolled: null where the class search gives no number. capacity: null too for classes taught together, which share their seats. */
 export interface Enrolled extends Section { classNbr: string; enrolled: number | null; capacity: number | null }
@@ -72,6 +72,12 @@ export function outlook(levels: string[], i: number): string {
   if (turn >= 0) return `${now} now, ${rank(turn) > at ? "busier" : "quieter"} from ${clock(turn + OPENS)}`;
   // no classes now, a few later: it is the day that is quiet
   return `${levels.slice(Math.max(0, i)).find((l) => LEVELS.includes(l)) ?? now} for the rest of the day`;
+}
+
+/** The terms whose enrolment today needs, as each file is large: those on now and the next to start. */
+export function termsNear(terms: Term[], today: string): Term[] {
+  const open = terms.filter((t) => t.enrolment && t.to >= today), next = open.find((t) => t.from > today);
+  return open.filter((t) => t.from <= today || t === next);
 }
 
 const files = new Map<string, Promise<Enrolment | null>>();
