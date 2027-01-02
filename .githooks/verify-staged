@@ -24,7 +24,12 @@ if printf '%s\n' "$STAGED" | grep -v '\.md$' | grep -qE '^(viewer|city/web/src)/
   [ -d viewer/node_modules ] || { echo "pre-commit: viewer/node_modules missing, run 'npm ci' in viewer/ first" >&2; exit 1; }
   # viewer tests read gitignored baked data, also absent in a fresh worktree
   [ -d data/bin ] && [ -d data/graph ] && [ -f data/models.json ] || { echo "pre-commit: data/bin, data/graph or data/models.json missing, run 'npm run bake && npm run models' in viewer/ and 'python3 scripts/build_graph.py'" >&2; exit 1; }
-  (cd viewer && npm run --silent verify)
+  # That data is often older than the merged code, which fails a good merge: bake once and verify again. Bake and models write only gitignored files.
+  if ! (cd viewer && npm run --silent verify); then
+    echo "verify-staged: verify failed, maybe on old baked data: running 'npm run bake && npm run models' in viewer/, then verify once more" >&2
+    (cd viewer && npm run --silent bake && npm run --silent models)
+    (cd viewer && npm run --silent verify) || { echo "verify-staged: verify failed again. If the failures are about routes, data/graph may be old, which bake does not rebuild: python3 scripts/build_graph.py (about 5 min)" >&2; exit 1; }
+  fi
 fi
 
 if printf '%s\n' "$STAGED" | grep -v '\.md$' | grep -q '^city/web/'; then
