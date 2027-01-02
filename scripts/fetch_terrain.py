@@ -66,8 +66,8 @@ MEETS = {
 }
 SEAM = 6.0
 # ways down between two walls, which the lattice makes a gutter with banks: world box (x0, z0, x1, z1) between the walls, and the LiDAR's grade
-# along x in m above datumM, [x, y] at its bends
-DOWN = [((-208, -103, -162, -93), [(-208, 2.7), (-200, 2.3), (-164, 0.4)])]
+# along x in m above datumM, [x, y] at its bends. Over the tunnel mouth, (-162, -97) in the routing graph, it has the grade too
+DOWN = [((-208, -103, -161, -93), [(-208, 2.7), (-200, 2.3), (-164, 0.4)])]
 # the stations' level track (viewer/src/map/ground/rail/survey.ts STATIONS): a point on the platform, m from its ground up to the rail heads,
 # the track's ends. The LiDAR smears the platform over the rails beside it.
 STATIONS = [((487.8, -232.8), -0.01, (522.9, -160.7), (473.2, -261.1)), ((-146.6, -1020.0), -0.5, (-100.5, -980.4), (-209.8, -1074.1))]

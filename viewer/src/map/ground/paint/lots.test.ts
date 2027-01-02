@@ -77,6 +77,12 @@ test("symbols face the way traffic goes", () => {
   assert.equal(word("BUS ZONE", 1).length, "BUSZONE".split("").reduce((n, c) => n + word(c, 1).length, 0));
 });
 
+test("the bars of a hatched box leave the words in it free", () => {
+  const box: Point[] = [[0, 0], [20, 0], [20, 4], [0, 4]], far = (bars: Point[][]) => Math.min(...bars.slice(4).map((q) => Math.abs((q[0][0] + q[2][0]) / 2 - 10)));
+  const all = hatch(box, 0), some = hatch(box, 0, [[10, 2]]);
+  assert.ok(far(all) < 1 && far(some) >= 3 && some.length > 10);
+});
+
 test("the terminal's kerb is hatched on its side", () => {
   const w = { id: "way/4609305", cls: "tertiary", pts: [[180, 0], [180, 300]] as Point[], h: 4, one: true, tags: {} };
   const at = hatchedKerbs([w]).map((r) => r[0][0]);

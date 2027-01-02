@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -53,6 +54,12 @@ def test_level_paving_where_two_walls_meet_blends_into_the_ground_round_it():
     finally:
         ft.MEETS = old
     assert np.allclose(out, [[0, 0, 1 / 6, 0.5, 5 / 6, 1]])
+
+
+def test_the_way_down_under_macewan_student_centre_keeps_its_grade_to_the_tunnel_the_routes_go_through():
+    t = json.loads((ft.DATA / "terrain.json").read_text())["tin"]
+    y = {(t["x0"] + 2 * i, t["z0"] + 2 * j): h / 10 for i, j, h in zip(*[iter(t["v"])] * 3)}
+    assert y[-161, -100] == y[-161, -96] == 0.4
 
 
 def test_a_way_down_has_its_grade_between_the_walls_and_the_ground_stays_outside():

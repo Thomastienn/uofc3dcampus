@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { bakeOsmGround, MAP_KINDS, type OsmGround } from "../osmGround.ts";
 import { worldToLatLon } from "../../../campus/model.ts";
-import { UNPAINTED } from "../paint/strokes.ts";
+import { UNPAINTED, WALKS } from "../paint/strokes.ts";
 import { patched } from "./patch.ts";
 
 const osm: OsmGround = JSON.parse(readFileSync(new URL("../../../../../data/osm_ground.json", import.meta.url), "utf8"));
@@ -29,4 +29,11 @@ test("a crosswalk of OSM that the aerial shows bare is not painted, the next one
     crossings: [0, 25].map((d) => ({ at: at(d), style: "zebra", dir: null })) } as never);
   const painted = (d: number) => fills.fillPos.some((y, i, p) => i % 3 === 1 && Math.abs(y - MAP_KINDS.road.y - 0.01) < 1e-6 && Math.hypot(p[i - 1] - x, p[i + 1] - z - d) < 8);
   assert.deepEqual([painted(0), painted(25)], [false, true]);
+});
+
+test("a crosswalk read off the aerial is painted on a walk mapped over the road too, and on no lawn", () => {
+  const [, , a, b] = WALKS[0], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], along = (k: number) => worldToLatLon(m[0] + k * (b[0] - a[0]), m[1] + k * (b[1] - a[1]));
+  const white = (kind: string) => bakeOsmGround({ areas: [], lines: [{ kind, highway: kind === "path" ? "footway" : "residential", width: 12, line: [along(-2), along(2)] }], trees: [], stops: [], stations: [], trainStops: [], lots: [], props: [] } as never)
+    .fills.fillPos.some((y, i, p) => i % 3 === 1 && Math.abs(y - MAP_KINDS.road.y - 0.01) < 1e-6 && Math.hypot(p[i - 1] - m[0], p[i + 1] - m[1]) < 8);
+  assert.deepEqual([white("road"), white("path"), white("rail")], [true, true, false]);
 });
