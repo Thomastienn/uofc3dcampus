@@ -52,8 +52,9 @@ FILLS = {
 # squares laid since the 2020 LiDAR: world outline -> finished grade in m above datumM, laid over the dig and over the levelling round the walls
 SQUARES = {
     # east of Mathison Hall, up to its loop road: 3.8 m over floor 01 by the fitted photos (models/MTH/refpack/REFS.md E0), as is the loop road in the LiDAR (1.5)
-    "MTH": ([(386, 119), (375, 100), (383, 95.5), (395, 88.5), (402, 82), (408, 89), (413, 93), (410, 99), (409, 106), (413, 120), (420, 137), (424, 143), (424, 152), (419, 161),
-             (409, 161), (408, 158), (399, 143), (388, 122)], 1.5),
+    # Runs under the colonnade to the glass and a step into Scurfield Hall, so the steps of the lattice lie behind walls
+    "MTH": ([(383.3, 120.4), (372, 101.5), (374.5, 98.4), (381.8, 94), (392.5, 88), (388.3, 81.8), (407.2, 70.8), (410.5, 74), (412, 84), (413, 93), (410, 99), (409, 106), (413, 120),
+             (420, 137), (424, 143), (424, 152), (419, 161), (409, 161), (405.4, 159.4), (396.3, 144.4)], 1.5),
 }
 # the stations' level track (viewer/src/map/ground/rail/survey.ts STATIONS): a point on the platform, m from its ground up to the rail heads,
 # the track's ends. The LiDAR smears the platform over the rails beside it.

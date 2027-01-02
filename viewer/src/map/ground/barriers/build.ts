@@ -56,8 +56,6 @@ const WALLS: { line: number[][]; h: number; w: number; color: number }[] = [
   { h: 1, w: 0.3, color: CONCRETE, line: [[51.0811314, -114.1323404], [51.0810739, -114.1322474]] },
   { h: 1, w: 0.3, color: CONCRETE, line: [[51.0811674, -114.1322903], [51.081126, -114.1322216]] },
   { h: 0.9, w: 0.3, color: CONCRETE, line: [[51.0751222, -114.1392142], [51.0750035, -114.1392142], [51.0750035, -114.1391068]] },
-  // the yellow bump across the way into the Art Parkade, both lanes; OpenStreetMap's two are in DROPPED
-  { h: 0.07, w: 0.8, color: TONES.yellow, line: [[51.0751959, -114.1311036], [51.0751285, -114.1310478]] },
 ];
 const BUMP = 0.9, BUMP_H = 0.07; // m: how far a speed bump runs along the road, and its height
 
