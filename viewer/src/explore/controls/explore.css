@@ -190,22 +190,22 @@
 [data-pace] > .stick-marks {
   opacity: 0;
 }
-/* an arc of the rim the way pushed, which closes into a ring on a run; in degrees */
+/* an arc of the rim the way pushed, which closes into a ring on a run: of the 295.3 round it */
 .stick-way {
   fill: none;
   stroke: var(--color-accent);
   stroke-width: 3;
   stroke-linecap: round;
-  stroke-dasharray: 50 310;
-  stroke-dashoffset: 25;
+  stroke-dasharray: 41 254.3;
+  stroke-dashoffset: 20.5;
   opacity: 0;
 }
 [data-pace] > .stick-way {
   opacity: 1;
 }
 [data-pace="run"] > .stick-way {
-  stroke-dasharray: 360 0;
-  stroke-dashoffset: 180;
+  stroke-dasharray: 295.3 0;
+  stroke-dashoffset: 147.65;
 }
 .stick-knob {
   fill: var(--color-background-card);

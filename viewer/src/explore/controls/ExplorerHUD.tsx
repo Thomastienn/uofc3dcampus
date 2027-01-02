@@ -61,7 +61,7 @@ function Joystick({ game }: { game: Explorer }) {
     </radialGradient>
     <circle r="48" fill="var(--color-background-card)" fillOpacity=".6" stroke="var(--color-border-emphasized)" />
     <path className="stick-marks" d="M-3.5 -32L0 -36L3.5 -32Z M-3.5 32L0 36L3.5 32Z M32 -3.5L36 0L32 3.5Z M-32 -3.5L-36 0L-32 3.5Z" />
-    <circle className="stick-way" r="47" pathLength="360" />
+    <circle className="stick-way" r="47" />
     <g className="stick-knob">
       <circle cy="1.5" r="23" fill="url(#stick-shade)" stroke="none" />
       <circle r="18" />
