@@ -144,5 +144,10 @@ export const DETAILS = {
   // the middle and east, checked again (models/_details/details_mid.py)
   dock_lifts: { from: "low", until: 250 },
   bin_orange: { from: "low", until: 200 },
+  // things whose use is not known (models/_details/details_plain.py)
+  box_plain: { from: "medium", until: 200 },
+  cover_green: { from: "low", until: 250 },
+  cover_red: { from: "low", until: 250 },
+  marker_white: { from: "medium", until: 130 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;
