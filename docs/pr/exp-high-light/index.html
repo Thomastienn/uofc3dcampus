@@ -51,7 +51,7 @@
 <p>High looked like a toy: smooth surfaces, colours no camera would record, and rooms where chairs looked pasted on. This branch changes the light, the ground, the trees, the snow and the rooms. It also takes out the blinking, the late shadows and the blur.</p>
 
 <dl>
-  <dt>Overall tradeoff</dt><dd><b>About 15 % slower than <code>main</code> on Intel graphics at 2560 by 1440</b>: 73 ms a frame instead of 63 on average, in a test browser that adds about 12 ms of its own. This pays for a picture that is sharp and does not blink. High now draws 2.1 million pixels, where <code>main</code> draws 1.2 million and this branch drew 1.05 million before. Rain costs more, 5 to 6 ms in the older test. Rooms with no window in view take about half the time. High downloads about 5.7 MB more on a computer (<a href="#speed">all numbers</a>).</dd>
+  <dt>Overall tradeoff</dt><dd><b>About 15 % slower than <code>main</code> on Intel graphics at 2560 by 1440</b>: 73 ms a frame instead of 63 on average, in a test browser that adds about 12 ms of its own. This pays for a picture that is sharp and does not blink. High now draws 2.1 million pixels, where <code>main</code> draws 1.2 million and this branch drew 1.05 million before. <b>Rain is the worst case, about 28 % slower</b> (78 ms instead of 61), as the wet ground mirrors lamps, trees and walls. Medium takes about 1 to 2 ms more, which its limit of 30 frames a second hides on that laptop, and Low takes no longer. Rooms with no window in view take about half the time. High downloads about 5.7 MB more on a computer (<a href="#speed">all numbers</a>).</dd>
 </dl>
 
 <ul class="changes">
@@ -105,7 +105,7 @@
 <h2 id="late">Fixed: shadows keep up with the view</h2>
 <dl>
   <dt>Why</dt><dd>The shadow picture was fitted to the view only after the camera stopped, so shade came late and then jumped. It now follows while the camera moves.</dd>
-  <dt>Tradeoff</dt><dd>After a turn, shadows may stay up to 1.4 times coarser than when you arrive there directly.</dd>
+  <dt>Tradeoff</dt><dd>After a turn, shadows may be drawn a little coarser than when you arrive there directly. Side by side in three views, no difference could be seen.</dd>
   <dt>Performance</dt><dd>Part of the totals above. Not timed alone.</dd>
   <dt>Where</dt><dd><code>viewer/src/lighting/shadows.ts</code></dd>
 </dl>
@@ -309,7 +309,7 @@
   <figcaption>From 700 m, 15 October, 19:05. View: <code>?shot&amp;quality=high&amp;off=labels&amp;time=19:05&amp;date=10-15&amp;weather=8#cam=0,50,700,12,150</code></figcaption>
 </figure>
 <dl>
-  <dt>Why</dt><dd>Night was the day picture, darker and blue. The lights are the 105,857 street lights in the City of Calgary&rsquo;s open data.</dd>
+  <dt>Why</dt><dd>Night was the day picture, darker and blue. The lights are the 105,857 street lights in the City of Calgary&rsquo;s open data. Those near the horizon are dimmed, as roofs and trees would hide them; at full strength they add up to a white bar.</dd>
   <dt>Tradeoff</dt><dd>A 423 KB file, loaded on High only. Places between lamps are darker than on <code>main</code>. The data does not say which lamps are orange, so that is a guess.</dd>
   <dt>Performance</dt><dd>Not timed alone. All changes together, dry night, Intel: 35.4 to 38.7 ms towards Downtown.</dd>
   <dt>Where</dt><dd><code>viewer/src/life/light/cityLights.ts</code>, <code>viewer/src/life/light/night.ts</code></dd>
@@ -478,6 +478,9 @@
   <tbody>
     <tr><td><b>Campus from 450 m, 2560 by 1440, Intel, as it is now</b></td><td>64 to 73 ms</td><td>72 to 75 ms</td></tr>
     <tr><td><b>Close to a building, 2560 by 1440, Intel, as it is now</b></td><td>54 to 63 ms</td><td>72 to 74 ms</td></tr>
+    <tr><td><b>Campus from 450 m in the rain, 2560 by 1440, Intel, as it is now</b></td><td>60 to 68 ms</td><td>77 to 85 ms</td></tr>
+    <tr><td><b>Close to a building in the rain, 2560 by 1440, Intel, as it is now</b></td><td>55 to 59 ms</td><td>71 to 74 ms</td></tr>
+    <tr><td><b>The same two dry views on Low</b></td><td>20 to 26 ms</td><td>19 to 26 ms</td></tr>
     <tr><td>Campus from 1300 m, July, Intel</td><td>42.1 ms</td><td>38.4 ms</td></tr>
     <tr><td>Campus from 600 m, July, Intel</td><td>35.6 ms</td><td>37.4 ms</td></tr>
     <tr><td>Campus from 330 m, July, Intel</td><td>34.5 ms</td><td>37.0 ms</td></tr>
@@ -496,15 +499,15 @@
     <tr><td>Mathematical Sciences 205, facing the windows, Intel</td><td>23 to 24 ms</td><td>20 ms</td></tr>
   </tbody>
 </table>
-<p class="meta"><b>Only the first two rows are the branch as it is now</b>: two runs each, in turn with <code>main</code>. The rows below them were taken while High drew 1.05 million pixels. At 1600 by 900 it now draws all 1.44 million, so expect about 5 ms more outdoors than they say (estimated, not measured).</p>
+<p class="meta"><b>Only the bold rows are the branch as it is now</b>: two or three runs each, in turn with <code>main</code>. The rows below them were taken while High drew 1.05 million pixels. At 1600 by 900 it now draws all 1.44 million, so expect about 5 ms more outdoors than they say (estimated, not measured).</p>
 <p class="meta">Outdoors on Intel: the median of 40 frames with the camera turning, 1600 by 900, 5 rounds, run twice with main first and then second, and the two averaged, as the page opened second reads about 1 ms slower. The last change to the colour of paths and lawns came after these runs. What is left of the error is about 0.5 ms, up to 1.5 ms in some views. The Performance lines with a cost of one change compare the commits before and after it the same way. NVIDIA and the rooms are older, with 3 rounds.</p>
 <p>High draws the scene at 2.1 million pixels at most, where <code>main</code> takes 1.2 million, and blends the frames before into the full picture. Games call this <a href="https://gpuopen.com/fidelityfx-superresolution-2/">temporal upscaling</a>. While the camera moves on a slow computer it draws 0.7 times the width and height.</p>
 <p>The first load took about 21.8 s instead of 20.9 s on the development server. It has not been measured again since the last speed changes.</p>
 
 <h2>Checks, risk and undo</h2>
 <dl>
-  <dt>Checked</dt><dd>187 test views were drawn and read after the fixes, before the last two small ones (night light and the mark of moving cars); the night views and every picture on this page again after them. Blinking was measured in nine views, and smears were looked for behind moving cars. Medium and Low were compared with <code>main</code> in eight views. No shader of High reads more than 16 textures, the most Windows, Mac and iPhone browsers allow, and GitHub checks that on every push.</dd>
-  <dt>Not checked</dt><dd>Speed on Low and Medium and in the rain since the fixes, a real phone, Windows or Mac. A lost graphics context leaves the map broken until a reload, as on <code>main</code>.</dd>
+  <dt>Checked</dt><dd>All 212 test views were drawn and read after the fixes. Reading them showed one more fault, a white bar of far street lights on the evening horizon; after that fix the evening and night views were drawn and read again. Blinking was measured in nine views, and smears were looked for behind moving cars. Medium and Low were compared with <code>main</code> in eight views. No shader of High reads more than 16 textures, the most Windows, Mac and iPhone browsers allow, and GitHub checks that on every push.</dd>
+  <dt>Not checked</dt><dd>A real phone, Windows or Mac. A lost graphics context leaves the map broken until a reload, as on <code>main</code>.</dd>
   <dt>Risk</dt><dd>Medium. On a slow turn in a room, a thin strip at the edge of a window could miss the outdoors for a frame or two. It has not been seen.</dd>
   <dt>Undo</dt><dd>Each change is its own commit, so one can be reverted alone.</dd>
 </dl>
