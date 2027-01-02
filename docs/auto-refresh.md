@@ -4,7 +4,7 @@ Nobody has to do anything. What changes by the hour goes to the site without a b
 
 | What | How often | Read by |
 |---|---|---|
-| seats, wait lists and enrolment of each class | every 6 hours from 21 days before a term starts to 14 after, else daily (`NEAR`, `USUAL` in `scripts/fetch_seats.py`) | `seats.yml`, to the branch `data/seats`, one file a subject; the site's server hands it on, 10 minutes old at most |
+| seats, wait lists and enrolment of each class | each run of the job, every 5 to 8 hours, from 21 days before a term starts to 14 after, else daily (`NEAR`, `USUAL` in `scripts/fetch_seats.py`) | `seats.yml`, to the branch `data/seats`, one file a subject; the site's server hands it on, 10 minutes old at most |
 | building hours, announcements, clubs | every hour | `notices.yml`, to the branch `data/notices` |
 | events, university dates, library hours and rooms, recreation, warnings, closed areas | minutes to hours | the site's server |
 
@@ -16,7 +16,7 @@ The rest is built in. `.github/workflows/refresh.yml` runs three groups, each on
 |---|---|---|
 | `daily` | every day, tried twice | terms, courses, course outlines and what Science's say, the seats the branch has (for the map's numbers, and for when the server has none), bookable rooms, building hours, transit, the busy map |
 | `map` | Tuesdays, tried again on Fridays | the pages people copied facts out of (below), OpenStreetMap, the university's map layers, the Students' Union's lockers, places, parking, the event centre's rooms and the Teaching Excellence Awards (both every 3 months), the City's trees and lamps, and the public records (`data/records/`, `data/awards.json`): permits and building projects monthly; safety lists, licences, traffic, weather, air and statistics every 3 months; research money and hard ground twice a year; satellite greenness, made from summer pictures, once a year |
-| `slow` | the 3rd of the month, tried again on the 13th and 23rd | staff, student awards |
+| `slow` | the 3rd of the month, tried again on the 13th and 23rd | student awards monthly; staff, their offices and the building pages every 3 months |
 
 `viewer/bake/due.ts` is the list of sources: how old each may get and how it is read. A run:
 

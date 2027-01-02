@@ -16,10 +16,10 @@ from pathlib import Path
 import fetch_enrolment as E
 import fetch_sections as F
 
-NEAR, USUAL = 6, 20  # hours: while people still change classes, and the rest of the year (under a day, so a late run still makes each day)
+NEAR, USUAL = 4, 20  # hours: while people still change classes, and the rest of the year. GitHub really starts an hourly job every 5 to 8 hours: a limit over that would skip every other run
 BEFORE, AFTER = 21, 14  # days around a term's first day that count as near: its last day to add or swap is in the second week
 DOWN = 10  # failures in a row that mean the site is down. In all would not do: subjects that always fail are the oldest, so they come first
-MINUTES = 90  # no subject is started after this, so that what was read is committed. A whole term takes about 40
+MINUTES = 90  # no subject is started after this, so that what was read is committed. A whole term took 62 (Jan 2027)
 
 
 def hours(sections, today):

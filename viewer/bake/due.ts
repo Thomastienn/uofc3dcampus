@@ -136,7 +136,8 @@ export const SOURCES: Source[] = [
   { id: "landsat", group: "map", files: ["records/landsat_greenness.json"], days: 365, run: ["python3 scripts/fetch_landsat.py"], minutes: 100 },
 
   { id: "facilities", group: "slow", files: ["facilities.json"], days: 90, run: ["python3 scripts/fetch_facilities.py"], minutes: 15 },
-  { id: "student_awards", group: "slow", files: ["student_awards.json"], days: 90, run: ["python3 scripts/fetch_student_awards.py"], minutes: 120 },
+  // their deadlines close through the year
+  { id: "student_awards", group: "slow", files: ["student_awards.json"], days: 30, run: ["python3 scripts/fetch_student_awards.py"], minutes: 120 },
   { id: "instructor_offices", group: "slow", files: ["instructor_offices.json"], days: 90, run: (_, today) => [`python3 scripts/fetch_instructor_offices.py ${people(today)}`], minutes: 90,
     reads: (d) => [{ read: Object.values<{ read: string }>(d.read("instructor_offices.json")).map((o) => o.read).sort()[0] }] },
   { id: "staff", group: "slow", files: ["staff.json"], days: 90, run: (_, today) => [`python3 scripts/fetch_staff.py ${people(today)}`], minutes: 270,
