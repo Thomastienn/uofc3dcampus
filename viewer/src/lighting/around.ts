@@ -36,6 +36,11 @@ export const aroundSun = (e: number) => {
 export const AROUND = `
 uniform float cfFront;
 uniform sampler2D cfFarLamp;
+/** m up of what stands at p, seen from above; far down where the map has none. */
+float cfTall(vec2 p) {
+  vec2 uv = (p - vec2(${RECT[0]}.0, ${RECT[1]}.0)) / vec2(${RECT[2]}.0, ${RECT[3]}.0);
+  return uv == clamp(uv, 0.0, 1.0) ? textureLod(cfFarLamp, uv, 0.0).a : -1e3;
+}
 vec3 cfAround(vec3 p, vec3 n) {
   float up = 0.5 + 0.5 * n.y;
   vec3 even = mix(cfBounceE, cfSkyE, up * up); // squared: what stands round a wall hides half its sky

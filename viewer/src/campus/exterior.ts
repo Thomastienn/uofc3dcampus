@@ -20,13 +20,13 @@ import { CUT, cuttable, GROW, grownShadow } from "./plan/cut";
 
 const PLAIN = "plain";
 /** What a .glb exterior needs and the plain city does not, once one is asked for. */
-let glb: { load(url: string): Promise<THREE.Object3D>; done(): void; look(root: THREE.Object3D, textures: boolean): void; footing(code: string): THREE.Mesh | undefined; high(root: THREE.Object3D, on: boolean): Promise<void>; largestFirst: typeof largestFirst; seen: typeof seen } | undefined;
+let glb: { load(url: string): Promise<THREE.Object3D>; done(): void; look(root: THREE.Object3D, textures: boolean): void; footing(code: string): THREE.Mesh | undefined; high(root: THREE.Object3D, on: boolean, redraw: () => void): Promise<void>; largestFirst: typeof largestFirst; seen: typeof seen } | undefined;
 const glbs = async () => {
   if (glb) return glb;
-  const [{ load, doneLoading }, { prep, setTextures }, { sharpU }, { readFootings }, { windows }, parts] = await Promise.all([import("./exteriors/glb"), import("./exteriors/modelLook"), import("./exteriors/wear"), import("./exteriors/footings"), import("../life/light/windows/cut"), import("./exteriors/parts")]);
+  const [{ load, doneLoading }, { prep, setTextures }, { sharpU }, { readFootings }, { windows }, parts, { loadScans }] = await Promise.all([import("./exteriors/glb"), import("./exteriors/modelLook"), import("./exteriors/wear"), import("./exteriors/footings"), import("../life/light/windows/cut"), import("./exteriors/parts"), import("./exteriors/scans")]);
   const feet = await readFootings().catch((e) => (console.warn("no feet.bin: run npm run models", e), () => undefined));
   const footing = (code: string) => { const foot = feet(code); return foot && prep(foot.material as THREE.Material), foot; };
-  return (glb ??= { load, done: doneLoading, look: setTextures, footing, high: (o, on) => ((sharpU.value = +on), windows(o, on)), largestFirst: parts.largestFirst, seen: parts.seen });
+  return (glb ??= { load, done: doneLoading, look: setTextures, footing, high: (o, on, redraw) => ((sharpU.value = +on), on && loadScans(redraw), windows(o, on)), largestFirst: parts.largestFirst, seen: parts.seen });
 };
 
 /** Load a .glb that is not a building (the train, interior props). */
@@ -85,7 +85,7 @@ export function campusExteriors({ scene, baseY, graphics, level, onLevel, setExt
   async function model(code: string, url: string): Promise<THREE.Object3D> {
     const g = await glbs(), o = await g.load(url), foot = g.footing(code);
     g.look(o, textures());
-    await g.high(o, level() === "high");
+    await g.high(o, level() === "high", redraw);
     if (foot) o.add(foot);
     return o;
   }

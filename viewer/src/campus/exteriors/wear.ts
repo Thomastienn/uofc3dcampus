@@ -1,9 +1,10 @@
 // Fake depth on High: a wall or roof is one flat face, so its grain, stains and joints are bent into the normal the light meets.
 // World-space noise wears every opaque material; the trim sheet, which ships no normal map, has its relief read off its own colours.
 import * as THREE from "three";
-import { afterNormal, needNoise, world } from "../../life/glsl";
+import { afterNormal, fragDecl, needNoise, world } from "../../life/glsl";
 import { patch } from "../../life/hooks";
 import { GLASS } from "../../life/light/windows/panes";
+import { SCAN, SCAN_GLSL, scanOf, scanU } from "./scans";
 
 /** 1 on High (exterior.ts), a uniform because the levels' models share their materials. */
 export const sharpU = { value: 0 };
@@ -29,6 +30,7 @@ if (cfSharp > 0.5) {
     cfSlope = 0.03 * mid + 0.25 * grain;
   }
   diffuseColor.rgb *= clamp(tone, 0.55, 1.3);
+  ${SCAN}
   roughnessFactor = clamp(roughnessFactor - 0.5 * mid.g, 0.05, 1.0);
 }`;
 /** A tile's own broad stains come back with every copy of it, and a wall shows them as a pattern: they are taken out, and the courses,
@@ -65,10 +67,14 @@ export function wear(m: THREE.Material, tiled = false) {
   const trim = m.name === "facade_trim";
   patch(m, trim ? "wearTrim" : tiled ? "wearTiled" : "wear", (s) => {
     world(s), needNoise();
-    s.uniforms.cfSharp = sharpU;
+    Object.assign(s.uniforms, scanU, { cfSharp: sharpU, cfScanKind: { value: new THREE.Vector3(...scanOf(m.name)) } });
+    fragDecl(s, SCAN_GLSL);
     if (!s.fragmentShader.includes("uniform float cfSharp")) s.fragmentShader = `uniform float cfSharp;\n${s.fragmentShader}`;
     afterNormal(s, trim ? BEND + TRIM_BEND : BEND);
     s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_maps>", `${tiled ? EVEN : ""}${WEAR}\n#include <normal_fragment_maps>`);
+    // glTF keeps both in one picture, which three.js reads through two of a shader's 16 textures: once is enough
+    if (m.metalnessMap && m.metalnessMap === m.roughnessMap) s.fragmentShader = s.fragmentShader.replace("#include <metalnessmap_fragment>",
+      THREE.ShaderChunk.metalnessmap_fragment.replace("texture2D( metalnessMap, vMetalnessMapUv )", "texelRoughness"));
   });
   return m;
 }
