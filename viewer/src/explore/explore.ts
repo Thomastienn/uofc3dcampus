@@ -15,7 +15,7 @@ import { rise, storeys } from "./links/passage";
 import { advance, clamp, jump, player, stride, type Point } from "./motion";
 import { collisions, onCampus } from "./collision";
 import { spawn } from "./spawn";
-import { readUnder } from "./under";
+import { readLow, readUnder } from "./under";
 import { createMinimap, type NorthMap } from "./minimap";
 import { createPlan } from "./indoor/plan";
 import { aim, along, glide } from "./step";
@@ -137,6 +137,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     sync,
     beside: redrawn,
   }, readUnder().then(world.uncover, () => {})); // older or partial caches
+  readLow().then(world.lower, () => {}); // as above
   readFooting().then((v) => { if (live) { samples = v; dirty = true; } }, () => {});
 
   function sight(x: number, z: number, dx: number, dz: number, far: number) {
@@ -154,12 +155,12 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function crossed(by: Crossing) {
     const { start } = trip;
     if (trip.failed) return changePlace();
-    p.y = 0;
     if (by === "door") {
       ({ x: p.x, z: p.z } = start);
       y = NaN;
       step = null;
     }
+    p.y = trip.floor ? 0 : world.top(p.x, p.z);
     changePlace();
   }
 
@@ -192,6 +193,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     clear();
     p = player(trip.start);
     if (trip.floor) Object.assign(p, onFloor(trip.floor.stairs, trip.floor.nav.clear, p));
+    else p.y = world.top(p.x, p.z);
     fov = (trip.floor || camera.aspect < 0.8 ? 70 : 59) * VIEW_SCALE[ui.get().comfort.view];
     p.pitch = trip.floor ? -0.055 : 0.075;
     y = NaN;
@@ -228,7 +230,6 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
   function turn(dx: number, dy: number) {
     const k = LOOK_SCALE[ui.get().comfort.look];
     p.yaw -= dx * 0.58 * k;
-    p.hand += Math.abs(dx * 0.58 * k);
     p.pitch = clamp(p.pitch - dy * 0.48 * k, -1.22, 1.2);
     dirty = true;
   }
@@ -247,7 +248,7 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
     const indoor = !!inside;
     if (night !== sky()) { night = sky(); dirty = true; } // it got dark or light, or clouded over
     // inside walls, doors and furniture let the walker through; a building's outer walls do not: the doors are the only ways in and out
-    const space = inside?.nav.hull ?? world;
+    const space = inside?.nav.hull ?? world, on = inside?.stairs ?? world;
     const moving = !!(keys.size || stick.x || stick.z || p.vx || p.vz || p.vy || p.lift || step);
     if (moving || dirty) {
       st.cameraMoved();
@@ -262,8 +263,8 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       if (stride(p, landing, dt)) landing = null;
     } else if (trip.crossing !== "door") {
       const was = p.y;
-      advance(p, space, keys, stick, dt, indoor, inside?.stairs);
-      if (step && !step(p, space, inside?.stairs)) step = null;
+      advance(p, space, keys, stick, dt, indoor, on);
+      if (step && !step(p, space, on)) step = null;
       // off a stair that ends in or outside the outer wall of this floor's plan: on to the floor
       if (inside && was && !p.y && !inside.nav.clear(p.x, p.z)) landing = onFloor(inside.stairs, inside.nav.clear, p);
     }
@@ -277,7 +278,9 @@ function explore(st: Stage, deps: Deps, drop?: Drop): ModeHandler {
       trip.door(p, pushing ? p.vx : p.x - x, pushing ? p.vz : p.z - z);
       if (trip.floor !== inside) return frame(0); // seen from there at once: no frame is missed
     }
-    const floor = trip.floor ? campus.y(trip.floor.f) + p.y + rise(trip.floor.ways.map((w) => w.way), p) : st.y(p.x, p.z) + underfoot(samples, p.x, p.z);
+    const floor = trip.floor ? campus.y(trip.floor.f) + p.y + rise(trip.floor.ways.map((w) => w.way), p) : st.y(p.x, p.z) + (p.y || underfoot(samples, p.x, p.z));
+    y += p.shift;
+    p.shift = 0;
     y = Number.isNaN(y) ? floor : floor + (y - floor) * Math.exp(-(trip.floor ? 16 : 10) * dt);
     camera.position.set(p.x, y + EYE + p.lift, p.z);
     camera.rotation.set(p.pitch, p.yaw, 0, "YXZ");

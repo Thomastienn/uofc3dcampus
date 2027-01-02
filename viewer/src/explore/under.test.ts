@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { behind, under } from "./under.ts";
+import { behind, low, under } from "./under.ts";
 
 type V = [number, number, number];
 const quad = (a: V, b: V, c: V, d: V) => [...a, ...b, ...c, ...a, ...c, ...d];
@@ -40,4 +40,10 @@ test("a floor plan shuts open ground only behind an outside door, and only its f
   assert.ok(!shut(5, 3), "no door leads into the passage");
   assert.ok(shut(105, 1) && shut(103, 1) && !shut(105, -1));
   assert.ok(!shut(115, 3), "far from the door it is open ground");
+});
+
+test("a terrace is as high as it stands over the ground there, and a wall, a roof or what stands under one is none", () => {
+  const top = low([[...roof(0.6), ...wall(0, 0, 0, 10, 0, 0.6)], [...roof(0.3, 20, 0, 30, 10), ...roof(4, 20, 0, 25, 10)]], (x) => (x > 5 ? 0.2 : 0));
+  assert.ok(Math.abs(top(2, 5)! - 0.6) < 1e-6 && Math.abs(top(8, 5)! - 0.4) < 1e-6 && Math.abs(top(28, 5)! - 0.1) < 1e-6);
+  assert.deepEqual([top(22, 5), top(50, 5)], [null, null]);
 });

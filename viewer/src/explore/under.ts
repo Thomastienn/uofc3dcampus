@@ -104,8 +104,40 @@ export function behind(doors: Pick<Door, "at" | "out">[], indoors: (x: number, z
   return (x: number, z: number) => all.has(key(cell(x), cell(z)));
 }
 
+const LOW = 1.5; // m: below the eyes, so that one sees over what is too high to jump onto
+/** How high the models stand above the ground at x, z where that is LOW at most, with nothing over it: a step, a terrace, a planter. Null anywhere else. */
+export function low(models: Model[], ground: (x: number, z: number) => number) {
+  const tops = models.map((m) => {
+    const b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < m.length; i += 3) b[0] = Math.min(b[0], m[i]), b[1] = Math.min(b[1], m[i + 2]), b[2] = Math.max(b[2], m[i]), b[3] = Math.max(b[3], m[i + 2]);
+    const [l, t] = b, w = Math.ceil((b[2] - l) / CELL), h = Math.ceil((b[3] - t) / CELL), top = new Float32Array(w * h).fill(-Infinity);
+    for (let i = 0; i < m.length; i += 9) {
+      const [a, b, c] = [0, 3, 6].map((k): P3 => [(m[i + k] - l) / CELL, (m[i + k + 2] - t) / CELL, m[i + k + 1]]);
+      const flat = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      each(a, b, c, w, h, (k, x, z) => {
+        const u = ((x - a[0]) * (c[1] - a[1]) - (z - a[1]) * (c[0] - a[0])) / flat, v = ((b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0])) / flat;
+        top[k] = Math.max(top[k], a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2]));
+      });
+    }
+    return { l, t, w, h, top };
+  });
+  return (x: number, z: number) => {
+    let y = -Infinity;
+    for (const { l, t, w, h, top } of tops) {
+      const i = Math.floor((x - l) / CELL), j = Math.floor((z - t) / CELL);
+      if (i >= 0 && j >= 0 && i < w && j < h) y = Math.max(y, top[j * w + i]);
+    }
+    return y > -Infinity && y - ground(x, z) <= LOW ? Math.max(0, y - ground(x, z)) : null;
+  };
+}
+
 /** Pairs for collision.ts `uncover`: a cell of its map, and the spots of it that are free, a bit each. */
 export async function readUnder() {
   const { buf, body } = await readBin("/bin/under.bin");
+  return new Uint32Array(buf, body);
+}
+/** Triples for collision.ts `lower`: a cell of its map, its spots that are low, a bit each, and how high it stands, cm. */
+export async function readLow() {
+  const { buf, body } = await readBin("/bin/low.bin");
   return new Uint32Array(buf, body);
 }

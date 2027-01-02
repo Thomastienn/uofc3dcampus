@@ -5,9 +5,8 @@ import { levels, stairWalk } from "../../interior/stair.ts";
 
 /** A box one walks on: +z climbs from `foot` to `head`; a landing has both the same. */
 export interface Slope { x: number; z: number; rot: number; w: number; d: number; foot: number; head: number }
-/** `line`: the way up as [x, height, z], from the floor before the first flight to the floor after the last. `at`: metres along it at each point.
- * `holes`: convex outlines. */
-export interface Well { prop: BoxProp; from: string; to: string; rise: number; slopes: Slope[]; line: [number, number, number][]; at: number[]; holes: Point[][] }
+/** `line`: the way up as [x, height, z], from the floor before the first flight to the floor after the last. `holes`: convex outlines. */
+export interface Well { prop: BoxProp; from: string; to: string; rise: number; slopes: Slope[]; line: [number, number, number][]; holes: Point[][] }
 
 const LEAST = 3.4, STOREY = 4; // m: a storey lower than the walls and ceiling drawn (3.2 m) is walked as a usual one
 /** Metres a storey is drawn and climbed as. A mezzanine, or a building whose storeys layout.json fits lower, would stand in the corridor below. */
@@ -103,9 +102,7 @@ export function well(prop: BoxProp, from: string, to: string, rise: number): Wel
   // the floor it comes out on also goes on over a low landing there, one of three flights: the next stair up starts from it
   const last = runs.at(-1), past = (p: Slope) => last && (p.x - last.x) * Math.sin(last.rot) + (p.z - last.z) * Math.cos(last.rot) > last.d / 2;
   const top = pads.filter((p) => p.head >= rise - 0.01 || p.head <= UNDER && past(p)).map((p) => corners(p, 0.02));
-  const at = [0];
-  for (let i = 1; i < line.length; i++) at.push(at[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][2] - line[i - 1][2]));
-  return { prop, from, to, rise, slopes, line, at, holes: without(slopes.map((s) => corners(s, 0.02)), top) };
+  return { prop, from, to, rise, slopes, line, holes: without(slopes.map((s) => corners(s, 0.02)), top) };
 }
 
 /** Whether (x, z) lies in the box of a stair, `more` metres larger. */
