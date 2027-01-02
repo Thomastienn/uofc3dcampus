@@ -62,6 +62,8 @@ The build also reads `data/dining.json`, `local/astra/rooms.json` and `local/ref
 npx wrangler kv key put --remote --namespace-id b70203230b874e24b6e7e2ab16d60d4c local/astra/rooms.json --path ../local/astra/rooms.json
 ```
 
+`local/past_enrolment.tar.zst` is there too: the final enrolment of each class from Fall 2024 to Fall 2026, kept for later models (`docs/research/class-schedule.md`). No job reads it or adds to it.
+
 `scripts/fetch_outline_facts.py` also keeps the outlines' PDFs (`local/outlines/`) and their full wording (`local/outline_text.json`) on the PC that runs it. They may not be published either, and nothing needs them: the daily run starts without them and loses no fact.
 
 ## Not read again by itself
