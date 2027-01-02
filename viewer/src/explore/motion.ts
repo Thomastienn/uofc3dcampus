@@ -32,6 +32,8 @@ export interface Terrain { ground: Ground; lead(p: Player, ux: number, uz: numbe
 
 /** Metres per second, walking and sprinting. */
 export const PACE = { indoors: [4.5, 8], outdoors: [6, 16], stairs: [3, 5] };
+/** How far the stick is pushed, of 1, for the walker to run. */
+export const RUN = 0.88;
 const SLICE = 1 / 120; // s, the longest step worked out at once
 const START = 12, STOP = 16; // per second: how fast the walker takes up a speed, and loses it
 const HAND = 0.2, TURN = 4; // radians by hand that stop the turning on a stair, and how fast it turns at most
@@ -49,7 +51,7 @@ function slice(p: Player, world: World, keys: Set<string>, stick: Point, dt: num
   p.hand += Math.abs(turned);
   const a = key("KeyD") - key("KeyA") + stick.x;
   const f = key("KeyW") + key("ArrowUp") - key("KeyS") - key("ArrowDown") - stick.z;
-  const rush = key("ShiftLeft") || key("ShiftRight") || Math.hypot(stick.x, stick.z) > 0.88, size = Math.hypot(a, f);
+  const rush = key("ShiftLeft") || key("ShiftRight") || Math.hypot(stick.x, stick.z) > RUN, size = Math.hypot(a, f);
   const s = Math.sin(p.yaw), c = Math.cos(p.yaw), k = 1 / Math.max(1, size);
   let ux = (a * c - f * s) * k, uz = (-a * s - f * c) * k;
   p.hand *= Math.exp(-3 * dt);
