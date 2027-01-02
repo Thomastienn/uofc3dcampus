@@ -35,6 +35,10 @@ def test_a_step_between_two_walls_is_evened_out_and_the_ground_at_the_walls_stay
     kept = np.zeros(lat.shape, bool)
     kept[7, 7] = True  # a door's ground
     assert ft.evened(pads, lat, 0, 0, near, kept)[7, 7] == 3
+    # level paving over the edge of a dig the LiDAR still has: no edge comes back
+    lat[:, 7:] = -3.0
+    level = np.zeros(lat.shape)
+    assert (ft.evened(level, lat, 0, 0, near, np.zeros(lat.shape, bool)) == level).all()
 
 
 def test_fill_raises_only_the_pit():

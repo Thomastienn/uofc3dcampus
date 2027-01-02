@@ -9,7 +9,7 @@ Only the campus window of the 186 GB cloud-optimised GeoTIFF is read, over HTTP 
   1 m data: small triangles where the ground bends, at most TOL m off it (tighter near the buildings)
 - buildings: y of each building's ground floor (models and floors stand on it): measured in data/floor_levels.json,
   else from the 1 m data; the ground within FLAT of a footprint is levelled to it, so the slope does not cut through
-  its ground-floor plan; the doors listed in data/floor_levels.json get the real ground back
+  its ground-floor plan, and the steps this leaves between two walls are evened out; the doors listed in data/floor_levels.json get the real ground back
 Footprints farther than NEAR from the origin (Spy Hill, downtown, the observatory) are not covered: flat at y = 0.
 """
 
@@ -43,6 +43,7 @@ FLAT, RAMP = 4.0, 8.0  # m around a footprint levelled to its base, then m back 
 # 0.75 vs 1.0 at 12 m: 1 m DTM float samples +9, buried samples -422 (local/ground/padexp.py metric)
 DROP = 0.75
 WALL, EVEN = 2.9, 12  # m from a footprint the levelled ground stays as it is; rounds its steps farther off are evened out in
+KINK = (0.25, 0.15, 7.0)  # m a lattice point lies off the line between its neighbours that makes a kink, and that the real ground may there; m round it evened out
 SILL = (3.0, 8.0)  # m from a listed door (floor_levels.json) level with its floor, then where the real ground is met
 # built over since the 2020 LiDAR: world box (x0, z0, x1, z1) -> finished grade in m above datumM; the DTM there is
 # the dig. shortcut: hand-drawn boxes from the dtm1m pit outline and 2026 Street View, redo with a newer DTM
@@ -126,12 +127,21 @@ def pads(lat, gx, gz, near, bases, measured):
 
 
 def evened(out, lat, gx, gz, near, keep):
-    """Take the steps and spikes out of the ground between walls, which pads() leaves where two bases meet and where it stops at low ground: what it
-    added to the real ground (lat) is spread among the points round about. The ground within WALL m of a footprint and where `keep` is stays. Returns a copy."""
+    """Take the steps and spikes out of the ground between walls, which pads() leaves where two bases meet and where it stops at low ground. Within
+    KINK[2] m of a bend the real ground (lat) lacks, what pads() added to it is spread among the points round about. The ground within WALL m of a
+    footprint and where `keep` is stays. Returns a copy."""
     from rasterio import features
     from rasterio.transform import from_origin
+
+    def bend(a):
+        p = np.pad(a, 1, mode="edge")
+        return np.maximum(abs(a - (p[:-2, 1:-1] + p[2:, 1:-1]) / 2), abs(a - (p[1:-1, :-2] + p[1:-1, 2:]) / 2))
+
     at = from_origin(gx - LAT / 2, gz - LAT / 2, LAT, -LAT)
     still = (features.rasterize([r.buffer(WALL) for r in near.values()], out_shape=lat.shape, transform=at) > 0) | keep
+    kinks = (bend(out) > KINK[0]) & (bend(lat) < KINK[1])
+    still |= ndimage.distance_transform_edt(~kinks) * LAT > KINK[2]
+    still |= ndimage.maximum_filter(bend(lat), 7) > KINK[0]  # by a bank or a dig of 2020 the sum of the two would bend as the real ground does
     add = out - lat
     for _ in range(EVEN):
         add = np.where(still, add, ndimage.uniform_filter(add, 3, mode="nearest"))
