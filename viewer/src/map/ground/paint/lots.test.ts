@@ -3,8 +3,11 @@ import { test } from "node:test";
 import type { Point } from "../../../../../schema/floorplan";
 import { inside } from "../../../geometry.ts";
 import { park } from "../osmGround.ts";
-import { accessible, clearCars, hatch, stallLines, type Stall } from "./lots.ts";
+import { accessible, clearCars, hatch, rowLines, rowStalls, stallLines, type Stall } from "./lots.ts";
 import { hatchedKerbs, onLine } from "./kerbs.ts";
+import { soccer } from "./fields.ts";
+import { ROWS } from "./rows.ts";
+import { WORDS } from "./strokes.ts";
 import { arrow, put, word } from "./symbols.ts";
 import { lay } from "./coat.ts";
 import { groundPaint } from "./paint.ts";
@@ -23,6 +26,26 @@ test("stall lines stand on both sides of every parked car, in the lot", () => {
   // two stalls head to head share one line of 11 m
   assert.ok(lines.some((l) => near(Math.abs(l[2][1] - l[0][1]), 11)));
   assert.equal(new Set(lines.map((l) => l.join())).size, lines.length);
+});
+
+test("a row read off the aerial: stalls right of its head line, or on both sides, none on an island, cars in every lot by its rows", () => {
+  const one = rowStalls([0, 0, 26, 0, 10], 0), two = rowStalls([0, 0, 26, 0, 10, 0, 5.3, true, [4]], 3);
+  assert.deepEqual([one.length, two.length], [10, 18]);
+  assert.ok(one.every((s) => near(s.p[1], 2.65)) && two.filter((s) => s.row === 6).every((s) => near(s.p[1], -2.65)));
+  assert.equal(rowLines([0, 0, 26, 0, 10]).length, 11);
+  const lean = rowLines([0, 0, 26, 0, 10, 45, 5])[0];
+  assert.ok(near(Math.max(...lean.map((p) => p[0])), 5 + 0.046) && Math.max(...lean.map((p) => p[1])) > 4.9);
+  const stalls: Stall[] = [], cars = park([rect(26, 30)], [], undefined, stalls, [[0, 0, 26, 0, 10]]);
+  assert.equal(stalls.length, 10);
+  assert.ok(cars.length > 0 && cars.every((v, i) => i % 3 !== 1 || near(v, 2.65) || near(v, 2.7)));
+  for (const r of ROWS) assert.ok(r[4] > 1 && Math.abs(Math.hypot(r[2] - r[0], r[3] - r[1]) / r[4] - ((r[6] ?? 5.3) < 4 ? 6.4 : 2.6)) < 1, r.join());
+});
+
+test("a soccer field's lines stay in its outline; every word has letters", () => {
+  const f = soccer([0, 0], 90, 100, 60, 40.3, true).flat();
+  assert.ok(near(Math.max(...f.map((p) => p[0])), 50) || Math.max(...f.map((p) => p[0])) < 50.1);
+  assert.ok(Math.max(...f.map((p) => Math.abs(p[1]))) < 30.1);
+  for (const { text } of WORDS) for (const c of text.replaceAll(" ", "")) assert.ok(word(c, 1).length, c);
 });
 
 test("accessible spaces: one symbol for each car, inside the outline; hatched boxes hold no car", () => {

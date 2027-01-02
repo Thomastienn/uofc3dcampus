@@ -12,7 +12,7 @@ import { COURTS, FIELDS, HOOPS, STROKES, WORDS } from "./strokes.ts";
 import { arrow, put, square, wheelchair, word } from "./symbols.ts";
 
 /** The paint's colours (sRGB hex), worn and dusty; the blue no paler, or the ground shader takes it for water (life/nature/kinds.ts). */
-export const TONES = { white: 0xd9d8d2, yellow: 0xd8ae4a, blue: 0x5a9ad6, red: 0xa85548 };
+export const TONES = { white: 0xd9d8d2, yellow: 0xd8ae4a, blue: 0x5a9ad6, red: 0xa85548, chalk: 0xd0dcc0 };
 const BOX = [51.066, 51.0885, -114.1425, -114.114]; // [lat0, lat1, lon0, lon1]: the main campus, the roads round it and Brentwood station
 /** Whether paint is drawn at [lat, lon]. */
 export const painted = ([lat, lon]: number[]) => lat > BOX[0] && lat < BOX[1] && lon > BOX[2] && lon < BOX[3];
@@ -61,7 +61,7 @@ export function groundPaint({ ways, paths, crossings, lanes, stalls, spaces, row
     ...drawn("yellow", "yellow", LINE), ...drawn("yellowDash", "yellow", LINE, CAMPUS_DASH), ...drawn("bump", "yellow", STOP), ...drawn("red", "red", RED),
     ...WORDS.flatMap((w) => seen("yellow", put(word(w.text, 0.75, 0.1), w.at, heading(w.toward)))),
     ...seen("yellow", rows.flatMap(rowLines)),
-    ...seen("white", [...FIELDS.flatMap((f) => soccer(...f)), ...COURTS.flatMap(tennis)]), ...seen("yellow", HOOPS.flatMap(([x, z, b]) => hoop([x, z], b))),
+    ...marksOn("pitch", "chalk", FIELDS.filter((f) => surface(f[0]) === "pitch").flatMap((f) => soccer(...f))), ...seen("white", COURTS.flatMap(tennis)), ...seen("yellow", HOOPS.flatMap(([x, z, b]) => hoop([x, z], b))),
     ...lanePaint(ways, bands),
     ...marksOn("road", "white", LINES.filter((l) => road(l[0])).flatMap((l) => strip(l, [0, arcs(l).at(-1)!], LINE))),
     ...ARROWS.flatMap(([x, z, b, turn, color]) => seen(color, put(arrow(turn)!, [x, z], heading(b)))),

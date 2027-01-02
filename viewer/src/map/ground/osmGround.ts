@@ -207,16 +207,16 @@ export function park(rings: Point[][], roads: Seg[] = [], plugs?: number[], stal
   return out;
 }
 
-/** The rows read off the aerial whose middle stall lies in a car park. */
-const seenRows = (ring: Point[]) => ROWS.filter((r) => { const on = rowStalls(r, 0); return inside(on[on.length >> 2].p, ring); });
+/** The rows read off the aerial that lie in a car park: a third of their stalls do, for islands cut holes in its outline. */
+const seenRows = (rings: Point[][]) => ROWS.filter((r) => { const all = rowStalls(r, 0), on = all.filter((s) => rings.filter((ring) => inside(s.p, ring)).length % 2); return on.length > all.length / 3; });
 /** park() for a car park whose rows were read off the aerial. */
 function parkSeen(rows: Row[], plugs?: number[], stalls?: Stall[]): number[] {
-  const out: number[] = [], posts: Point[] = [];
+  const out: number[] = [];
   rows.forEach((row, k) => {
-    for (const { p, u, v, row: j, i, head: q } of rowStalls(row, k)) {
+    for (const { p, u, v, row: j, i, side, head: q } of rowStalls(row, k)) {
       const along = (row[6] ?? STALL_D) < 4, [x, z] = along ? u : v; // along: one behind the other at a kerb
       stalls?.push({ p, u, row: j, i });
-      if (plugs && !along && i % 2 && !posts.some((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) < 2)) posts.push(q), plugs.push(r1(q[0]), r1(q[1]), r2(Math.atan2(-u[1], u[0])));
+      if (plugs && row[7] && side > 0 && i % 2) plugs.push(r1(q[0]), r1(q[1]), r2(Math.atan2(-u[1], u[0])));
       if (hash(i + row[0], j + row[1]) > CAR_FILL) continue;
       out.push(r1(p[0]), r1(p[1]), r2(Math.atan2(-z, x) + (hash(j + row[1], i + row[0]) < 0.5 ? Math.PI : 0)));
     }
@@ -260,7 +260,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
     if (a.kind === "wood") wood.push(...scatter(rs));
     const [lat, lon] = a.rings[0][0], [la0, la1, lo0, lo1] = PLUG_BOX;
     if (a.kind !== "parking") continue;
-    const seen = seenRows(rs[0]), own: Stall[] = [];
+    const seen = seenRows(rs), own: Stall[] = [];
     cars.push(...park(rs, segs, lat > la0 && lat < la1 && lon > lo0 && lon < lo1 ? plugs : undefined, own, seen));
     if (painted([lat, lon])) stalls.push(own), seen.length ? seenLots.push(...seen) : guessed.push(own);
   }

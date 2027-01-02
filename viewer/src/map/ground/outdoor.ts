@@ -194,6 +194,9 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "bike_rack", at: [51.079153, -114.135395], dir: 90 },
 ];
 
+/** The asphalt under the four tennis and six half basketball courts behind the residences, off the same aerial: OSM has the tennis courts only. */
+export const COURT_SLAB: { kind: MapKind; rings: number[][][]; tags: Record<string, string> } = { kind: "pitch", tags: { surface: "asphalt" }, rings: [[
+  [51.076908, -114.137741], [51.076908, -114.137177], [51.076372, -114.137172], [51.076372, -114.13774], [51.076908, -114.137741]]] };
 /** Brentwood station's bus loop, kerb to kerb, off the City aerial of Sep 2026: OSM has only its centre lines, so the asphalt between
  *  them and the platforms was bare ground. Its platforms, shelters and lamps: models/STR_BRENTWOOD_BUS. */
 export const BUS_LOOP: { kind: MapKind; rings: number[][][] } = { kind: "road", rings: [[
