@@ -2,10 +2,11 @@
 // lazy-loaded once on high when Settings, Graphics, Scenery, Surrounding buildings is enabled.
 import * as THREE from "three";
 import type { Level } from "../../../quality.ts";
-import { fragDecl, world } from "../../../life/glsl.ts";
+import { fragDecl, needNoise, world } from "../../../life/glsl.ts";
 import { patch } from "../../../life/hooks.ts";
 import { painted } from "../../../life/light/horizon.ts";
 import { NO_AO } from "../../../frame/layers.ts";
+import { CLAD_GLSL, cladWalls, SHINGLES } from "./cladding.ts";
 import { hills, loadCityGround } from "./land.ts";
 import { SAT_GLSL, satUniforms } from "../satellite.ts";
 
@@ -15,11 +16,13 @@ export const SURROUNDINGS_URL = "/models/_surroundings/surroundings.glb";
 export const shouldShowSurroundings = (l: Level, enabled: boolean) => l === "high" && enabled;
 
 /** Roofs take their colour from the aerial at their baked place on it (uv: world km), as the photo leans; their own until it is in. On a
- *  pitched one the photo's tree shade reads as stains up close: there only its colour over ~6 m shows, greyed where trees tint it, half and half with the roof's own. */
+ *  pitched one the photo's tree shade reads as stains up close: there only its colour over ~6 m shows, greyed where trees tint it, half and half with the roof's own.
+ *  A flat one keeps the photo's light and dark up close no more than a roof has by itself: at 0.8 m a pixel it is a smear there. */
 const aerialRoof = (m: THREE.Material) => patch(m, "aerialRoof", (s) => {
-  world(s);
+  world(s), needNoise();
   Object.assign(s.uniforms, satUniforms);
   fragDecl(s, SAT_GLSL);
+  fragDecl(s, CLAD_GLSL);
   s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vAerial;")
     .replace("#include <project_vertex>", "#include <project_vertex>\nvAerial = uv * 1000.0;");
   const base = "vec3 lifeBase = diffuseColor.rgb;"; // world(): after it, so a green roof is not read as lawn
@@ -33,7 +36,13 @@ const aerialRoof = (m: THREE.Material) => patch(m, "aerialRoof", (s) => {
     soft = cfSatLit(mix(soft, vec3(dot(soft, vec3(0.2126, 0.7152, 0.0722))), smoothstep(0.0, 0.02, soft.g - max(soft.r, soft.b))));
     photo = mix(photo, mix(diffuseColor.rgb, soft, 0.5), stain);
   }
-  diffuseColor.rgb = photo;
+  float close = (1.0 - smoothstep(150.0, 450.0, distance(cameraPosition, vLifeW))) * smoothstep(0.96, 0.99, abs(up.y));
+  if (close > 0.0) {
+    vec3 wide = cfSatLit(textureLod(cfSatMap, at, 4.0).rgb), grey = vec3(dot(wide, vec3(0.2126, 0.7152, 0.0722)));
+    wide = mix(wide, grey, smoothstep(0.0, 0.02, wide.g - max(wide.r, wide.b)));
+    photo = mix(photo, wide * clamp(dot(photo, vec3(0.333)) / max(dot(wide, vec3(0.333)), 0.02), 0.86, 1.16), close);
+  }
+  diffuseColor.rgb = photo;${SHINGLES}
 }`);
 });
 
@@ -82,15 +91,17 @@ export function surroundings(st: Host, loadGlb: (url: string) => Promise<THREE.O
     if (!show || loaded || loading) return void st.redraw();
     loading = loadGlb(SURROUNDINGS_URL)
       .then((scene) => {
-        const roofs = new Set<THREE.Material>();
+        const roofs = new Set<THREE.Material>(), walls = new Set<THREE.Material>();
         scene.traverse((o) => {
           if ((o as THREE.Mesh).isMesh) {
             const m = (o as THREE.Mesh).material as THREE.Material;
             if (m.name === "surroundings_roof") roofs.add(m);
+            if (m.name === "surroundings_wall") walls.add(m);
             o.castShadow = o.receiveShadow = true;
           }
         });
         roofs.forEach(aerialRoof);
+        walls.forEach(cladWalls);
         loaded = scene;
         group.add(scene);
         group.visible = shouldShowSurroundings(st.level(), enabled);

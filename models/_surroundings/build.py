@@ -107,7 +107,7 @@ def to_object(name, pos, col, uv, tri, mat, coll):
     layer = mesh.color_attributes.new(name="Color", type="BYTE_COLOR", domain="CORNER")
     layer.data.foreach_set("color", np.c_[col[use], np.ones(len(use))][loops].astype(np.float32).ravel())
     if uv is not None:
-        mesh.uv_layers.new(name="aerial").data.foreach_set("uv", uv[use][loops].astype(np.float32).ravel())
+        mesh.uv_layers.new(name="place").data.foreach_set("uv", uv[use][loops].astype(np.float32).ravel())
     mesh.materials.append(mat)
     obj = bpy.data.objects.new(name, mesh)
     coll.objects.link(obj)
@@ -134,6 +134,8 @@ def main():
         pos = np.stack([p[:, 0] / KX, (p[:, 1] - SHIFT_Y) / KY, p[:, 2] + rise], 1)
         # where a roof lies on the aerial, in world km east and south (the photo leans, so not right below it); glTF turns v over
         uv = np.stack([t[:, 0] / KX / 1000, 1 - (SHIFT_Y - t[:, 1]) / KY / 1000], 1)
+        # a wall has there what it is made of (WALLS, BLOCK) and its height over the building's foot, for viewer/src/map/ground/city/cladding.ts
+        clad = np.stack([n[:, 3], 1 - t[:, 1]], 1)
         c = pos[tri].mean(1)
         u, v = np.floor(c[:, 0] - FOOT_X0).astype(int), np.floor(-c[:, 1] - FOOT_Z0).astype(int)
         near = (u >= 0) & (v >= 0) & (u < foot.shape[1]) & (v < foot.shape[0])
@@ -145,11 +147,13 @@ def main():
                 near[s] &= shown_faces(tri[s], pos, nrm)
         z = pos[tri][:, :, 2]
         tall = (abs(nrm[tri[:, 0], 2]) < 0.2) & (np.ptp(z, axis=1) > 1.5)
-        pos[np.unique(tri[tall][z[tall] < z[tall].min(1, keepdims=True) + 0.01]), 2] -= SINK_M
+        low = np.unique(tri[tall][z[tall] < z[tall].min(1, keepdims=True) + 0.01])
+        pos[low, 2] -= SINK_M
+        clad[low, 1] += SINK_M
         for kind, ids in (("wall", (*WALLS, BLOCK)), ("glass", (GLASS,)), ("roof", (GRAVEL, *ROOFS))):
             s = near & np.isin(mat, ids)
             if s.any():
-                out[kind].append((pos, col, uv, tri[s]))
+                out[kind].append((pos, col, uv if kind == "roof" else clad, tri[s]))
 
     coll = bpy.data.collections.new("Surroundings")
     bpy.context.scene.collection.children.link(coll)
@@ -163,7 +167,7 @@ def main():
         tile = np.floor(pos[tri].mean(1)[:, :2] / TILE_M).astype(int)
         for x, y in np.unique(tile, axis=0):
             s = (tile == (x, y)).all(1)
-            total += to_object(f"surroundings_{kind}_{x}_{y}", pos, col, uv if kind == "roof" else None, tri[s], mats[kind], coll)
+            total += to_object(f"surroundings_{kind}_{x}_{y}", pos, col, None if kind == "glass" else uv, tri[s], mats[kind], coll)
         print(kind, f"{len(tri):,} tris")
 
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT_DIR / "surroundings.blend"), compress=True)

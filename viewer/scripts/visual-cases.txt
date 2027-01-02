@@ -269,3 +269,5 @@ court-MacHall ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&wea
 grove ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=300,20,110,45,0 a few trees stood where the aerial has groves; crowns touch, walks and doors stay free
 grove-medium ?shot&quality=medium&off=labels&time=13:00&date=07-15&weather=20#cam=300,20,110,45,0 fewer of them than on High, spread evenly
 grove-low ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=300,20,110,45,0 fewer still
+houses-near ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-360,680,45,22,60 houses were flat coloured boxes under smeared photo roofs: siding, shingles and a concrete foot show
+tower-shade ?shot&quality=high&off=labels&time=17:30&date=07-15&weather=20#cam=-150,850,300,60,0 the photo had its own tower shadow on the field, and the cloud over this quarter took all of the sun: one shadow, where the sun puts it
