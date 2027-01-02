@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { leafMap, pileSpots, WIND } from "./leafmap.ts";
+import { leafMap, pileSpots, stacked, WIND } from "./leafmap.ts";
 import { drifts, fill } from "./shelter.ts";
 
 test("leaf map: thickest just downwind of a lone tree, fading out over tens of metres, none far off", () => {
@@ -69,4 +69,18 @@ test("piles: windrows in a wall's lee, along it, none in the building", () => {
     if (k === 1 && z > 50 && z < 150) assert.ok(Math.abs(Math.cos(yaw)) < 0.5, "windrow runs north-south along the wall");
   }
   assert.ok(a.filter(([x]) => x > 90).length > a.filter(([x]) => x < 80).length, "more in the lee than windward");
+});
+
+test("two maps in one texture: each is found whole where its place says, and a missing one takes no room", () => {
+  const a = { w: 3, h: 2, data: Uint8Array.from([1, 2, 3, 4, 5, 6]) }, b = { w: 5, h: 1, data: Uint8Array.from([7, 8, 9, 10, 11]) };
+  for (const maps of [[a, b], [undefined, b], [a, undefined]]) {
+    const s = stacked(maps);
+    maps.forEach((m, k) => {
+      const [x, y, w, h] = s.places[k];
+      if (!m) return assert.deepEqual([x, y, w, h], [0, 0, 0, 0]);
+      assert.deepEqual([Math.round(w * s.w), Math.round(h * s.h)], [m.w, m.h]);
+      m.data.forEach((v, i) => assert.equal(s.data[(Math.round(y * s.h) + Math.floor(i / m.w)) * s.w + Math.round(x * s.w) + (i % m.w)], v));
+    });
+  }
+  assert.equal(stacked([undefined, undefined]).data.length, 1);
 });

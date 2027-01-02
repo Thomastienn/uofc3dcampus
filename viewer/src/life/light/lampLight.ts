@@ -40,22 +40,24 @@ let shown = () => true;
 /** The map, or no light while the lamps are switched off (Street furniture in Settings). */
 export const lampU = { cfLampMap: { get value() { return shown() ? map : unlit; } } };
 
-/** Adds url's lamps to the map, once: the tier swap moves no lamp. */
-export function lampLight(st: Stage) {
+/** Adds url's lamps to the map, once: the tier swap moves no lamp. heads: told where each lens is (x, y, z). */
+export function lampLight(st: Stage, heads: (at: number[]) => void) {
   shown = () => st.part("furniture").visible;
   const done = new Set<string>();
   const m = new THREE.Matrix4(), p = new THREE.Vector3();
   return (url: string, ims: (THREE.InstancedMesh | THREE.BatchedMesh)[]) => {
     if (done.has(url) || !ims.length) return;
     done.add(url);
-    const at = lensOf(ims[0].geometry);
+    const at = lensOf(ims[0].geometry), all: number[] = [];
     for (const im of ims)
       for (let j = 0, n = im instanceof THREE.BatchedMesh ? im.instanceCount : im.count; j < n; j++) {
         im.getMatrixAt(j, m);
         p.copy(at).applyMatrix4(m);
+        all.push(p.x, p.y, p.z);
         shine(map.image.data as Uint8Array, p.x, p.z, p.y, Math.max(p.y - st.y(p.x, p.z), 2));
       }
     map.needsUpdate = true;
+    heads(all);
     st.redraw();
   };
 }

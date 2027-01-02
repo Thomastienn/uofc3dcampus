@@ -2514,6 +2514,38 @@
    "fetched": "2026-12-29"
   },
   {
+   "name": "City of Calgary Open Data, Streetlight Poles",
+   "url": "https://data.calgary.ca/d/vt3t-jpfj",
+   "gives": [
+    "The city's street lights seen from afar at night"
+   ],
+   "script": "scripts/fetch_city_lights.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2026-12-31"
+  },
+  {
+   "name": "City of Calgary Open Data, 3D Buildings - Citywide",
+   "url": "https://data.calgary.ca/d/cchr-krqg",
+   "gives": [
+    "The city's buildings past campus: places, sizes, heights and roof pitches"
+   ],
+   "script": "scripts/fetch_city_buildings.py",
+   "licence": "Open Government Licence - City of Calgary",
+   "fetched": "2027-01-01",
+   "note": "From aerial LiDAR of 2018 and 2020. The colours of their walls and their lit windows are made up."
+  },
+  {
+   "name": "Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
+   "url": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
+   "gives": [
+    "Hills and trees of the city past campus"
+   ],
+   "script": "scripts/fetch_city_land.py",
+   "licence": "Open Government Licence - Canada",
+   "fetched": "2027-01-01",
+   "note": "Which of those trees are conifers is a guess from the shape of the crown, right for about three in four."
+  },
+  {
    "name": "Esri World Imagery (Esri, Maxar, Earthstar Geographics, and the GIS User Community)",
    "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
    "gives": [

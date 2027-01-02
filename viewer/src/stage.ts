@@ -120,6 +120,7 @@ export function stage(app: HTMLElement) {
   /** Ground heights (data/terrain.json from scripts/fetch_terrain.py, baked to bin/terrain.bin), set by setTerrain; flat until then or without the file. */
   let ground3d = terrain();
   const { ground, land, hillsMat, shadowCatcher, catchOnTerrain, flatten: flattenLand } = bareLand(renderer, scene, () => frame.invalidate());
+  ground.userData.outdoors = true; // a closed room leaves it out (frame/closedRoom.ts)
   /** A group per model kind the Settings switches hide (ui/settings/models.ts): on the ground, hidden with it, but for indoor furniture. */
   const parts = new Map<ModelKind, THREE.Group>();
   const part = (k: ModelKind) => parts.get(k) ?? (parts.set(k, new THREE.Group()), (k === "indoor" ? scene : ground).add(parts.get(k)!), parts.get(k)!);
@@ -186,6 +187,8 @@ export function stage(app: HTMLElement) {
     get clouds() { return clouds(); },
     /** Run f every frame on levels that move, else before each rendered frame with time held (see motion). */
     animate: (f: (t: number, dt: number) => void) => void motion.push(f),
+    /** The scene draws itself as it moves, so a change shows without asking for a frame (not in a room that shows nothing of the outdoors). */
+    moving: () => moving() && (ground.visible || !ui.get().explore?.indoor),
     /** Map fills, building ground patches and map dressing; hidden with the ground layer. */
     ground,
     /** The group a model kind's meshes go in, so its Settings switch can hide them. */
@@ -198,6 +201,8 @@ export function stage(app: HTMLElement) {
     invalidateAO: () => frame.invalidate(),
     /** Resolves once the next frame has rendered (asks for one). */
     rendered: () => new Promise<void>((done) => (waiting.push(done), redraw())),
+    /** What the bare land is drawn with. */
+    hillsMat,
     /** Ground height at x, z. */
     y: (x: number, z: number) => ground3d.y(x, z),
     /** Ground-floor y of a building: measured, else the ground at its centre (buildings past the terrain grid, stations). */
@@ -269,6 +274,7 @@ export function stage(app: HTMLElement) {
         const real = graphics.now.ultra && graphics.now.scenery && graphics.now.sky && !indoor && ui.get().year === null && !!city?.ready() && campusAt(eye.x, eye.z, campuses) === MAIN;
         if (real !== wasReal) (wasReal = real), frame.invalidate(), redraw();
         if (out && !drawnFlat.value && shade(now)) redraw();
+        if (indoor && frame.opened()) redraw();
         const asked = dirty; // asked: a change beyond the scene's own motion, the only kind that moves a tag on screen
         const live = out && moving(), moves = live && (asked || now - lastMotion >= ambientMs(graphics.now.fps)), dt = now - lastMotion;
         if (moves) {

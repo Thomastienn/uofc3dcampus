@@ -3,15 +3,19 @@
 // texture stand on its outside. One material and draw call, as before.
 import * as THREE from "three";
 import type { Level } from "../../../quality";
+import { flecks } from "../grown/flecks.ts";
 
 type Rgb = [number, number, number];
-/** A crown per tier (very low: the farthest trees of every level, dressing.ts TREE_UNTIL). cards: how many, times NEEDLE on a conifer;
- *  cover: their area over the hull's, which frame time follows; rings, sides: the hull's; hull: its size over the crown's. */
-const CROWN: Record<Level, { cards: number; cover: number; rings: number; sides: number; hull: number }> = {
+/** The levels' tiers, and one for trees a few pixels high. */
+export type CrownTier = Level | "speck";
+/** A crown per tier (very low and speck: the farthest trees of every level, dressing.ts TREE_UNTIL). cards: how many, times NEEDLE on a
+ *  conifer; cover: their area over the hull's, which frame time follows; rings, sides: the hull's; hull: its size over the crown's. */
+const CROWN: Record<CrownTier, { cards: number; cover: number; rings: number; sides: number; hull: number }> = {
   high: { cards: 900, cover: 3.2, rings: 6, sides: 10, hull: 0.45 },
   medium: { cards: 320, cover: 2.5, rings: 5, sides: 8, hull: 0.58 },
   low: { cards: 130, cover: 1.9, rings: 4, sides: 7, hull: 0.78 },
   verylow: { cards: 44, cover: 1.4, rings: 4, sides: 6, hull: 0.86 },
+  speck: { cards: 10, cover: 1.2, rings: 3, sides: 5, hull: 0.9 },
 };
 /** A conifer's boughs are finer than a leafy twig, so it gets more: with fewer the far tier's crown breaks into clumps. */
 const NEEDLE = 2;
@@ -51,7 +55,7 @@ export function reachOf(spots: number[][], y0: number, span: number) {
 
 /** geo (a tree model) with the faces whose vertex colour `leaf` gives a size (a leaf's 1, less for fruit, 0 for bark) swapped for a
  *  hull and cards of that size. Adds lifeSpray, bytes 0..1: the place on the spray texture (on the hull: how much light gets to it, 0), 1 on a card and 0.5 on the hull, and how open to the sky it is there (0 deep in the crown). */
-export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean, seed: number, leaf: (c: Rgb) => number) {
+export function foliage(geo: THREE.BufferGeometry, tier: CrownTier, needle: boolean, seed: number, leaf: (c: Rgb) => number) {
   const at = geo.attributes, idx = geo.index!, names = ["position", "normal", "uv", "color"] as const;
   const keep: number[] = [], faces: number[] = [], areas: number[] = [];
   const v = [0, 1, 2].map(() => new THREE.Vector3()), n = new THREE.Vector3(), e = new THREE.Vector3();
@@ -105,7 +109,7 @@ export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean,
   // the hull first, so what it hides is not shaded
   if (H) {
     let skin = 0;
-    const lit = 0.38 + 0.62 * ((hull - CROWN.high.hull) / (CROWN.verylow.hull - CROWN.high.hull)); // deep in the crown it is dark, near the outside as light as the cards
+    const lit = Math.min(1, 0.38 + 0.62 * ((hull - CROWN.high.hull) / (CROWN.verylow.hull - CROWN.high.hull))); // deep in the crown it is dark, near the outside as light as the cards
     const at0 = idx.getX(faces.find((f) => grown(idx.getX(f)) === 1) ?? faces[0]), ring = (j: number, i: number) => bark + j * sides + (i % sides);
     for (let k = 0; k < H; k++) {
       const j = Math.floor(k / sides), t = k < rings * sides ? (j + 0.5) / rings : k > rings * sides ? 1 : 0.4 / rings, a = ((k % sides) + 0.5 * (j % 2)) * (6.2832 / sides);
@@ -181,10 +185,12 @@ export function foliage(geo: THREE.BufferGeometry, tier: Level, needle: boolean,
 export const SPRAY_GLSL = `
 uniform sampler2D lifeSprays;
 varying vec4 vSpray;
+float lifeLod = 0.0; // how many times halved the spray was read there
 vec3 lifeCut(vec2 uv, float grain) {
   vec4 t = texture2D(lifeSprays, uv);
   vec2 dx = dFdx(uv) * vec2(512.0, 256.0), dy = dFdy(uv) * vec2(512.0, 256.0);
   float lod = max(0.0, 0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-6)));
+  lifeLod = lod;
   return vec3(t.r * (1.0 + 0.18 * lod), t.g / max(t.r, 0.05), t.a * (1.0 + 0.15 * lod) + grain * clamp(0.35 * (lod - 0.5), 0.0, 0.8));
 }
 /** The leaves on the hull at p, a spot on the tree (m): their lightness, laid on along the axis the face looks down. */
@@ -202,6 +208,7 @@ export function leafShadow() {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSpray = lifeSpray;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${SPRAY_GLSL}`)
       .replace("#include <map_fragment>", "#include <map_fragment>\nif (vSpray.z > 0.75 && lifeCut(vSpray.xy, 0.0).x < 0.5) discard;");
+    flecks(s);
   };
   return m;
 }

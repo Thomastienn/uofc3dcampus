@@ -1,11 +1,14 @@
-// The sun's shadow fit: one square over the whole campus, or (high quality) the ground in view once the camera rests,
-// which puts the same shadow map texels on a much smaller area so shadows are sharp up close.
+// The sun's shadow fit: one square over the whole campus, or (high quality) the ground in view, which puts the same shadow map texels on a much
+// smaller area so shadows are sharp up close.
 import * as THREE from "three";
 import { pixelRay } from "../camera/flat.ts";
 import type { nearShadow } from "./nearShadow.ts";
 
-/** ms the camera must rest before the shadows are refit to the view, so a pan or zoom renders the shadow map once, not every frame. */
+/** ms the camera must rest before the shadows are fitted closely to the view. */
 const REST = 250;
+/** In motion the square is this much larger than the view, so a pan draws the shadow map once in a while, not every frame; drawn again once it
+ *  is `loose` times too large (zooming in), and at most every `ms`. Waiting for the camera to rest showed: all shadows turned coarse as it moved off and sharp a moment after it stopped. */
+const MOTION = { room: 1.35, loose: 2.7, ms: 120 };
 /** m added round the seen ground: roofs at the view's edges stand off it, and the view's own shadows come from just outside it. */
 const MARGIN = 40;
 /** m a shadow's edge is blurred over, whatever the zoom, so a refit does not change how soft shadows look; in texels, what five taps can hide. */
@@ -51,7 +54,7 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
   axes();
   let whole: Fit = { x: 0, y: 0, z: 0, r: 1000 }, cur: Fit = { ...whole, r: 0 };
   const seen = new THREE.Matrix4(), vp = new THREE.Matrix4();
-  let moved = 0, fine = false, size = 0, resting = false;
+  let moved = 0, drawn = 0, fine = false, size = 0, resting = false;
   const { bias, radius } = sun.shadow, look = new THREE.Vector3();
   /** The finer square round a walker, once finer() has it. */
   let by: ReturnType<typeof nearShadow> | undefined;
@@ -70,10 +73,10 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
     renderer.shadowMap.needsUpdate = true;
     return true;
   }
-  /** The view's snapped fit, or null where only the campus fit covers the view. */
-  function view() {
+  /** The view's snapped fit with `room` round it, or null where only the campus fit covers the view. */
+  function view(room = 1) {
     const f = viewFit(camera, groundY(camera.position.x, camera.position.z));
-    const s = f && snapFit(f, u, v, sun.shadow.mapSize.x);
+    const s = f && snapFit({ ...f, r: f.r * room }, u, v, sun.shadow.mapSize.x);
     return s && s.r < whole.r ? s : null;
   }
   /** The square for an eye near the ground, or null. */
@@ -96,7 +99,9 @@ export function sunShadows(renderer: THREE.WebGLRenderer, sun: THREE.Directional
     // keep the fit while it still covers the view: moving, whatever its size, and at rest unless a new one is clearly sharper
     const covered = Math.hypot(want.x - cur.x, want.z - cur.z) + want.r <= cur.r;
     if (now - moved >= REST) return !(covered && cur.r < want.r * 1.9) && apply(want);
-    return !covered && apply(whole); // the whole campus until the camera rests
+    if (cur.r && (now - drawn < MOTION.ms || (covered && cur.r < want.r * MOTION.loose))) return false; // no r: the sun turned, or the map has another size
+    drawn = now;
+    return apply((sharp && view(MOTION.room)) || whole);
   }
   return {
     /** Fit a square of half-size r round the origin: the campus. */

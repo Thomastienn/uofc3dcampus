@@ -24,7 +24,7 @@ const STEP = 5;
 
 /** Every copy (the trees, or the parked cars) in one BatchedMesh: one draw call, culled per copy, each at the tier its camera
  *  distance picks. geos[k][t]: kind k at tier steps[t], fewer for a kind that is gone before the later ones (models share one texture atlas, so one material draws them all). */
-export function tierBatch(geos: THREE.BufferGeometry[][], mat: THREE.Material, trees: Copy[], steps: Level[], until: Record<Level, number> = TIER_UNTIL) {
+export function tierBatch<T extends string>(geos: THREE.BufferGeometry[][], mat: THREE.Material, trees: Copy[], steps: T[], until: Record<T, number>) {
   const all = geos.flat();
   const b = new THREE.BatchedMesh(trees.length, all.reduce((s, g) => s + g.attributes.position.count, 0),
     all.reduce((s, g) => s + (g.index?.count ?? 0), 0), mat);

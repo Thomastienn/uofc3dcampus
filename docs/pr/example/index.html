@@ -51,6 +51,10 @@
 <p class="meta">Example report, made from commit <code>4b9d34442</code> and compared with the commit before it.</p>
 <p>Some buildings hung in the air: their walls stopped more than 0.5 m above the ground in 24 places. This change brings the walls down in 18 of them. The other 6 stay: 4 are real gaps, and 2 are on the Foothills campus.</p>
 
+<dl>
+  <dt>Overall tradeoff</dt><dd>18 of 24 gaps are closed for 928 more triangles (0.14%) and 0.02 MB more to download. Each building has its own fix, which is more code to keep. The time to draw a frame was not measured, as so few triangles were added.</dd>
+</dl>
+
 <ul class="changes">
   <li><b>Added</b> <a href="#storeys">Lower storeys where the ground drops away</a></li>
   <li><b>Changed</b> <a href="#footing">Walls and piers follow sloping ground</a></li>
@@ -66,6 +70,7 @@
 <dl>
   <dt>Why</dt><dd>LiDAR shows the ground along this wall falling from 1 m to 4.3 m below the main floor, so the basement storey is exposed. The model ended the wall at 1 m.</dd>
   <dt>Tradeoff</dt><dd>Each building gets its own fix instead of one generic foundation under all of them. That looks right, but it is more code to keep. MacKimmie Tower's lowest glazing is a guess, because no photo shows it.</dd>
+  <dt>Performance</dt><dd>Not measured for this change alone. <a href="#numbers">Numbers</a> has the cost of all three.</dd>
   <dt>Where</dt><dd><code>models/ES/build.py</code>, and the same kind of fix in <code>CDC</code>, <code>HNSC</code>, <code>MT</code> and <code>MSC</code></dd>
 </dl>
 
@@ -78,6 +83,7 @@
 <dl>
   <dt>Why</dt><dd>These buildings stand on slopes, but their walls had a flat bottom edge. That left a gap on the downhill side.</dd>
   <dt>Tradeoff</dt><dd>The wall reads the ground height every 3 m (4.5 m on Yamnuska Hall, to stay in its triangle budget). A dip narrower than that can still show a gap.</dd>
+  <dt>Performance</dt><dd>Not measured for this change alone. <a href="#numbers">Numbers</a> has the cost of all three.</dd>
   <dt>Where</dt><dd><code>models/_tools/footing.py</code> (new), used by <code>OL</code>, <code>YA</code>, <code>CR</code> and <code>STN_BRENTWOOD</code></dd>
 </dl>
 
@@ -90,10 +96,11 @@
 <dl>
   <dt>Why</dt><dd>The 2020 LiDAR caught the dig for Mathison Hall. The building is finished, so the pit is gone in real life.</dd>
   <dt>Tradeoff</dt><dd>The filled area is a box drawn by hand. It has to be redone when newer LiDAR comes out.</dd>
+  <dt>Performance</dt><dd>Not measured for this change alone. <a href="#numbers">Numbers</a> has the cost of all three.</dd>
   <dt>Where</dt><dd><code>scripts/fetch_terrain.py</code>, <code>data/terrain.json</code></dd>
 </dl>
 
-<h2>Numbers</h2>
+<h2 id="numbers">Numbers</h2>
 <figure class="bars" style="--max: 24">
   <figcaption>Places where a wall ends more than 0.5 m above the ground</figcaption>
   <div>Before <i style="--n: 24">24</i></div>

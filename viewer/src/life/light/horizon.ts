@@ -33,6 +33,8 @@ const TOWER = sight(51.0444, -114.0631); // the Calgary Tower, 191 m
 function rng(seed: number) {
   return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 }
+/** 1 while this strip stands for downtown, 0 while the real one is drawn (map/ground/city/surroundings.ts): both would show it twice. */
+export const painted = { value: 1 };
 /** The strip's texels, RGBA bytes, row 0 at e0: downtown. */
 export function paintHorizon() {
   const { b0, b1, e0, e1, w, h } = STRIP;

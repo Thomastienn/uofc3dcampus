@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { CLOUD_GLSL, cloudU } from "../../lighting/clouds";
 import { u as grade } from "./grade";
-import { paintHorizon, STRIP } from "./horizon";
+import { painted, paintHorizon, STRIP } from "./horizon";
 
 /** data/horizon.png's window (scripts/fetch_horizon.py, update both together): bearings b0..b1, elevations e0..e1 degrees. */
 export const ROCKIES = { b0: 195, b1: 305, e0: -0.5, e1: 2 };
@@ -27,6 +27,7 @@ void main() {
 const fragmentShader = /* glsl */ `
 #include <common>
 uniform sampler2D sky, horizon, rockies;
+uniform float painted;
 uniform vec3 tintH, tintTop, glow, sunDir, cfAir;
 uniform float stars, snowLine, lift;
 varying vec3 vDir;
@@ -48,25 +49,29 @@ void main() {
   // the canvas is the haze colour at the horizon, so tintH turns it into the fog colour there
   vec3 tint = mix(tintH, tintTop, smoothstep(0.0, 0.31, d.y));
   c *= tint;
+  float clear = min(1.0, 7.2 * (1.0 - cfAir.r)); // a high sun in a clear sky: its blue is deep from some ten degrees up, or white clouds do not stand out
+  c *= mix(vec3(1.0), vec3(0.34, 0.6, 0.95), clear * smoothstep(0.0, 0.22, d.y));
   float toward = max(dot(normalize(d.xz + 1e-6), normalize(sunDir.xz + 1e-6)), 0.0);
   float low = exp(-max(d.y, 0.0) * 9.0);
   c += glow * pow(toward, 4.0) * low * 0.8;
+  vec3 city = stars * stars * vec3(0.05, 0.032, 0.015); // the glow over a city of a hundred thousand lamps (cityLights.ts), on the clouds too
+  c += city * exp(-max(d.y, 0.0) * 14.0);
   // clouds under the same light, their sunlit sides warm at golden hour
   vec4 cloud = cfClouds(d);
-  c = c * (1.0 - cloud.a) + cloud.rgb * (tint + glow * (0.15 + 0.6 * toward * toward));
+  c = c * (1.0 - cloud.a) + cloud.rgb * (tint + glow * (0.15 + 0.6 * toward * toward) + city * 0.8);
   // from high up the horizon hazes over, as a map's horizon fog does: the fogged land's edge, the sky just over it and (below)
   // the Rockies melt into the haze, so nothing floats over the gap past the map; none below 150 m
   float far = smoothstep(150.0, 500.0, lift);
-  c = mix(c, pow(vec3(0.933, 0.945, 0.957), vec3(2.2)) * tintH, far * smoothstep(0.02 + 0.06 * far, 0.0, d.y));
+  c = mix(c, pow(vec3(0.933, 0.945, 0.957), vec3(2.2)) * tintH, far * smoothstep(0.02 + 0.06 * far * (1.0 - 0.7 * clear), 0.0, d.y));
   // the horizon: bearing clockwise from north (world x east, z south) and elevation, in degrees
   vec2 be = vec2(mod(degrees(atan(d.x, -d.z)), 360.0), degrees(asin(clamp(d.y, -1.0, 1.0))));
   // by a high sun the far clouds sink into the same haze as the land's edge, or they are a white bank before the Rockies
-  c = mix(c, pow(vec3(0.933, 0.945, 0.957), vec3(2.2)) * tintH, min(1.0, 7.2 * (1.0 - cfAir.r)) * smoothstep(2.5, 0.3, be.y));
+  c = mix(c, pow(vec3(0.933, 0.945, 0.957), vec3(2.2)) * tintH, clear * smoothstep(1.6, 0.2, be.y));
   // the land from the map's edge to the Rockies' feet, hazed, white in winter
   vec3 plain = mix(vec3(0.34, 0.43, 0.48), vec3(0.62, 0.68, 0.76), smoothstep(0.65, 0.4, snowLine)) * tintH * (1.0 - 0.45 * stars);
   c = mix(c, plain, 0.8 * smoothstep(60.0, 15.0, lift) * smoothstep(0.75, 0.25, be.y)); // from higher up the map's land ends under it, and it would be a stripe in the sky
   // both are painted for an eye on campus ground. From lift m up the Rockies dip atan(lift / D) lower; downtown, 6 km off, would
-  // sink under the map's land plane, which hides most of it even from 60 m, so it fades out instead by 200 m, before it floats
+  // sink under the map's land plane, which hides most of it even from 60 m, so it fades out instead by 120 m, before it floats
   vec2 rb = be + vec2(0.0, degrees(atan(lift / ${ROCKIES_M.toFixed(1)})));
   vec2 ru = (rb - vec2(${ROCKIES.b0}.0, ${ROCKIES.e0})) / vec2(${ROCKIES.b1 - ROCKIES.b0}.0, ${ROCKIES.e1 - ROCKIES.e0});
   if (ru == clamp(ru, 0.0, 1.0)) {
@@ -80,7 +85,7 @@ void main() {
     // a few lit windows at night, ~0.1 x 0.05 degree cells
     vec2 w = floor(be / vec2(0.09, 0.05));
     o += stars * step(0.85, hash13(vec3(w, 3.0))) * hash13(vec3(w, 9.0)) * vec3(0.3, 0.22, 0.1);
-    c = mix(c, o, h.a * smoothstep(200.0, 80.0, lift));
+    c = mix(c, o, h.a * painted * smoothstep(120.0, 50.0, lift));
   }
   c *= mix(pow(cfAir, vec3(2.2)), vec3(1.0), smoothstep(0.0, 5.0, be.y));
   gl_FragColor = vec4(c, 1.0);
@@ -108,6 +113,7 @@ export function skyDome(sky: THREE.Texture) {
     /** How dark it is, 0..1. */
     stars: { value: 0 },
     horizon: { value: horizonTexture() },
+    painted,
     /** The Rockies (data/horizon.png), empty till it loads. */
     rockies: { value: new THREE.Texture() },
     /** The snow strip's altitude (horizon.ts g) where snow starts: high in summer, low in winter. */

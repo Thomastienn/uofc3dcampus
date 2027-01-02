@@ -30,6 +30,7 @@ function mesh(s: Solid, shadow: boolean) {
 
 export function constructionSites(st: Stage, campus: CampusScene, { grow, triangles }: ReturnType<typeof campusExteriors>, named: () => void) {
   const group = Object.assign(new THREE.Group(), { name: "sites" });
+  group.userData.outdoors = true;
   st.scene.add(group);
   const mast = box(1.8, 1, 1.8, 0, 0.5, 0), arm = [box(1, 1.2, 1.3, 0.5, 0, 0), box(1, 2.2, 2.2, -0.5, 0, 0)];
   /** One building's site, in steps short enough for a frame each; null for one with no model on the map. */

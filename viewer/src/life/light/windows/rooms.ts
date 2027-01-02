@@ -21,7 +21,7 @@ void cfRoom(vec2 f, vec2 S, vec3 r, vec3 s, vec2 id, float px, vec3 sky, float n
   float deep = 4.5 + 4.0 * a, top = S.y - 0.45;
   // most of a storey goes together at night; by day half the lights are on, and hardly show
   float busy = smoothstep(0.25, 0.75, id.y), on = a < mix(0.45, 0.95, busy) ? mix(0.62, 0.85, busy) + 0.15 * b : a > 0.96 ? 0.08 : 0.3;
-  vec3 lamp = mix(vec3(1.0, 0.6, 0.26), vec3(1.0, 0.76, 0.46), 0.3 + 0.7 * b) * on * 1.9 * cfRoomLit(id, night) + vec3(1.0, 0.93, 0.8) * step(0.45, c) * 0.16 * (1.0 - night);
+  vec3 lamp = mix(vec3(1.0, 0.54, 0.2), vec3(1.0, 0.72, 0.4), 0.3 + 0.7 * b) * on * 3.0 * cfRoomLit(id, night) + vec3(1.0, 0.93, 0.8) * step(0.45, c) * 0.16 * (1.0 - night);
   r.z = max(r.z, 0.04);
   vec3 inv = 1.0 / max(abs(r), 1e-4);
   vec3 far = vec3(r.x > 0.0 ? S.x - f.x : f.x, r.y > 0.0 ? max(top - f.y, 0.0) : max(f.y - 0.1, 0.0), deep) * inv;

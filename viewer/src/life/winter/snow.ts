@@ -14,12 +14,15 @@ export const snowU = { value: 0 }, frozenU = { value: 0 };
 export const pavedSnowU = { value: 0 };
 /** Horizontal unit vector toward the sun (world XZ) for wind-drift crest/trough shading; falls back to noon sun at night. */
 const snowSunU = { value: new THREE.Vector2(-0.83, 0.55) };
+/** 1 on High. */
+const highU = { value: 0 };
 /** Snow's colour, linear: a little blue in the white. */
 export const SNOW = "vec3(0.86, 0.9, 0.97)";
 
 export function snow(st: Stage) {
   const set = () => {
     const d = lookDate();
+    highU.value = +st.graphics().lighting;
     snowU.value = snowCover(d);
     pavedSnowU.value = snowOnPaving();
     frozenU.value = frozen(winter(d)); // ice builds over the season: by the calendar, whatever today's weather
@@ -37,8 +40,8 @@ export function snow(st: Stage) {
 
 const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
   world(s);
-  Object.assign(s.uniforms, { lifeSnow: snowU, lifeSnowPaved: pavedSnowU, lifeFrozen: frozenU, lifeSnowSun: snowSunU });
-  fragDecl(s, "#define LIFE_SNOW", "uniform float lifeSnow, lifeSnowPaved;", "uniform float lifeFrozen;", GROUND_GLSL, SNOW_DEPTH_GLSL);
+  Object.assign(s.uniforms, { lifeSnow: snowU, lifeSnowPaved: pavedSnowU, lifeFrozen: frozenU, lifeSnowSun: snowSunU, lifeSnowHigh: highU });
+  fragDecl(s, "#define LIFE_SNOW", "uniform float lifeSnow, lifeSnowPaved, lifeSnowHigh;", "uniform float lifeFrozen;", GROUND_GLSL, SNOW_DEPTH_GLSL);
   // compute snow cover k BEFORE grass.ts so full-snow vector pixels skip grass's 4 noise fetches; apply SNOW after grass/trees before litter
   afterNormal(s, `float lifeSnowK = 0.0;
   vec3 lifeSnowWN = vec3(0.0, 1.0, 0.0);
@@ -48,10 +51,12 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
     float up = lifeSnowWN.y;
     #ifdef GROUND
       float isW = lifeIsWater(lifeBase);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.8, 0.86), isW * lifeFrozen);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.8, 0.86), isW * lifeFrozen * (1.0 - lifeSnowHigh)); // on High water.ts has the ice
       float soft = lifeIsSoft(lifeBase);
       // paving: one even film (patches read as dirt), thin where plowed; new snow still lets the roads be told from the lawns
       lifeSnowK = smoothstep(0.65, 0.85, up) * a * (1.0 - soft) * (1.0 - isW) * mix(mix(0.1, 0.4, lifeIsPlaza(lifeBase)), 0.65, lifeSnowPaved);
+      // on the ice it lies where the wind left it
+      if (isW * lifeFrozen * lifeSnowHigh > 0.0) lifeSnowK = lifeFrozen * a * smoothstep(0.4, 0.52, 0.7 * lifeN(vLifeW.xz / 23.0).g + 0.3 * lifeN(vLifeW.zx / 5.1).r);
       a *= soft * (1.0 - isW);
     #endif
     if (a > 0.0 && up > 0.65) {
@@ -81,7 +86,8 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
       }
     }
   }`);
-  s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#ifdef GROUND
+  s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `float lifeSnowy1 = lifeSnowK;
+  #ifdef GROUND
     if (lifeSnow > 0.0 && lifeIsSoft(lifeBase) > 0.5 && lifeSnowWN.y > 0.65) {
       float slopeSun, drift = lifeSnowDrift(vLifeW.xz, slopeSun);
       float upFade = smoothstep(0.65, 0.85, lifeSnowWN.y);
@@ -97,6 +103,7 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
       vec3 vecSnow = satK < 0.999 ? mix(diffuseColor.rgb, lifeSnowTint(lifeSnowK, 0.14, slopeSun, 0.0), lifeSnowK) : satSnow;
       diffuseColor.rgb = satK >= 0.999 ? satSnow : satK <= 0.0 ? vecSnow : mix(vecSnow, satSnow, satK);
       float effDepth = satK >= 0.999 ? satDepth : satK <= 0.0 ? lifeSnowK : mix(lifeSnowK, satDepth, satK);
+      lifeSnowy1 = effDepth;
       #ifdef LIT
         vec3 dN = vec3(-lifeSnowSun.x * slopeSun, 0.0, -lifeSnowSun.y * slopeSun);
         normal = normalize(normal + (viewMatrix * vec4(dN, 0.0)).xyz * 0.18 * smoothstep(0.25, 0.95, effDepth));
@@ -113,5 +120,19 @@ const edit = (m: THREE.Material) => patch(m, "snow", (s) => {
       #endif
     }
   #endif
+  if (lifeSnowHigh > 0.5 && lifeSnowy1 > 0.02) {
+    // lit whole, snow is past the film curve's end and all of it one white: less light back, and lumps of a stride and of a boot
+    // (each less what is broad in it, which would show the noise's repeat)
+    vec2 p = vLifeW.xz, u = mat2(0.8, 0.6, -0.6, 0.8) * p / 13.7, v = mat2(0.28, -0.96, 0.96, 0.28) * p / 3.7;
+    vec2 lump = lifeN(p / 47.0).rg - 0.5 + 1.2 * (lifeN(u).rg - textureLod(lifeNoise, u, 6.0).rg), boot = 1.2 * (lifeN(v).rg - textureLod(lifeNoise, v, 5.0).rg);
+    float px = sqrt(length(dFdx(p)) * length(dFdy(p))), white = 0.7;
+    vec2 hand = vec2(0.0);
+    if (px < 0.08) hand = (lifeTex(lifeNoise, p.yx / 0.83).rg - 0.5) * smoothstep(0.08, 0.02, px); // near the eye: crumbs
+    #ifdef GROUND
+      if (lifeIsSoft(lifeBase) + lifeIsWater(lifeBase) < 0.5) white = 0.52; // trodden
+    #endif
+    normal = normalize(normal + mat3(viewMatrix) * vec3(lump.x + 0.7 * boot.x + hand.x, 0.0, lump.y + 0.7 * boot.y + hand.y) * 0.5 * lifeSnowy1);
+    diffuseColor.rgb *= mix(1.0, white * (1.0 + 0.45 * lump.x + 0.3 * boot.y + 0.5 * hand.x + 0.14 * lifeSpeck(p, px)), lifeSnowy1);
+  }
   #include <emissivemap_fragment>`);
 });

@@ -3,10 +3,12 @@
 import * as THREE from "three";
 import { afterNormal, fragDecl, INSTANCE, world } from "../../../life/glsl.ts";
 import { patch, surface } from "../../../life/hooks.ts";
+import { LEAF_GLSL } from "../../../life/nature/kinds.ts";
 import { PHOTO, photoU, seasonU } from "../../../life/nature/trees.ts";
 import { SNOW } from "../../../life/winter/snow.ts";
 import { LEAF_VERTEX, VERTEX_DECL, vertexUniforms } from "./glsl.ts";
 import { DITHER, grownU } from "./band.ts";
+import { flecks } from "./flecks.ts";
 import { SIDE } from "./sheet.ts";
 import { REACH } from "./skin.ts";
 
@@ -43,6 +45,7 @@ export function leafShadows(sheet: THREE.Texture) {
     Object.assign(s.uniforms, { grownSheet: { value: sheet }, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom });
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${DECL}`)
       .replace("#include <map_fragment>", "#include <map_fragment>\nvec4 cut = grownCut();\nif (cut.x < 0.5 && cut.y < 0.3) discard;");
+    flecks(s);
   };
   return m;
 }
@@ -55,7 +58,7 @@ export function leafMaterial(sheet: THREE.Texture) {
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${PHOTO}`)
       .replace("vBloom = bloom;", `vBloom = bloom;\n{ ${INSTANCE}\n  vPhoto = lifePhoto((modelMatrix * lifeI[3]).xz); }`);
     Object.assign(s.uniforms, photoU, grownU, { grownSheet: { value: sheet }, lifeTreeOn, lifeGold, lifeDrop, lifeSnowy, lifeFresh, lifeBlossom });
-    fragDecl(s, DECL, DITHER, "varying vec3 vPhoto;");
+    fragDecl(s, DECL, DITHER, LEAF_GLSL, "varying vec3 vPhoto;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <shadowmap_pars_fragment>", `#include <shadowmap_pars_fragment>
       #define lifeSnow 0.0 // these have a snow of their own (life/winter/snow.ts whitens whatever faces up)
@@ -89,17 +92,18 @@ export function leafMaterial(sheet: THREE.Texture) {
       normal = normalize(normal + (needle > 0.5 ? 0.3 : 0.55) * vec3(cos(own * 6.283), sin(own * 6.283), 0.0));
       vec3 leaf = vTint.rgb * vTint.rgb;
       if (leaf.r > leaf.g && fruit < 0.5) leaf = leaf * vec3(1.2, 1.35, 1.4) + 0.008;
+      leaf = lifeTrueLeaf(leaf, needle);
       float g = dot(leaf, vec3(0.2126, 0.7152, 0.0722));
-      leaf = mix(vec3(g), leaf, needle > 0.5 ? 0.65 : 0.6) * (needle > 0.5 ? 0.98 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.12, 1.05, 0.9), vTreeSeed);
-      if (vTint.g >= vTint.r) leaf *= vPhoto;
-      leaf *= mix(vec3(0.92, 0.97, 1.0), vec3(1.12, 1.04, 0.8), own); // no two leaves the same green
+      leaf = mix(vec3(g), leaf, needle > 0.5 ? 0.65 : 0.6) * (needle > 0.5 ? 0.98 : 1.0) * mix(vec3(0.9, 0.95, 0.92), vec3(1.04, 1.04, 0.9), vTreeSeed);
+      if (vTint.g >= vTint.r) leaf *= needle > 0.5 ? vPhoto.ggg : vPhoto;
+      leaf *= mix(vec3(0.92, 0.97, 1.0), vec3(1.06, 1.03, 0.8), own); // no two leaves the same green
       float n = lifeN(vLifeW.xz * 0.12 + vLifeW.y * 0.05).r;
       if (lifeTreeOn > 0.0) {
         float late = fract(vTreeSeed * 13.7), drop = clamp(lifeDrop * 1.4 - 0.4 * late, 0.0, 1.0), lum = dot(leaf, vec3(0.3, 0.59, 0.11));
         float gold = clamp(lifeGold * 1.7 - 0.45 * late - 0.25 * own, 0.0, 1.0) * (1.0 - needle) * (1.0 - fruit);
         vec3 fall = vTreeSeed > 0.9 ? vec3(0.58, 0.1, 0.025) : mix(vec3(0.8, 0.55, 0.03), vec3(0.75, 0.38, 0.03), vTreeSeed * vTreeSeed);
         fall = mix(fall * clamp(lum * 3.5, 0.8, 1.2), vec3(0.33, 0.12, 0.03), 0.5 * drop);
-        leaf = mix(leaf, fall * 0.8, gold);
+        leaf = mix(leaf, fall * 0.62, gold); // as bright as a turned aspen leaf measures (kinds.ts LEAF_GLSL)
         leaf = mix(leaf, vec3(0.43, 0.62, 0.08) * clamp(lum * 3.5, 0.85, 1.2), lifeFresh * 0.8 * (1.0 - needle) * (1.0 - fruit));
         if (lifeBlossom > 0.0 && vBloom > 0.5) {
           float b = own + 0.6 * (n - 0.5), f = max(fruit, smoothstep(0.0, 0.1, b - mix(1.1, 0.3, lifeBlossom)));
@@ -116,8 +120,8 @@ export function leafMaterial(sheet: THREE.Texture) {
       vec2 ux = dFdx(vLeafAt.xy), uy = dFdy(vLeafAt.xy);
       vec3 across = (ay * ux.y - ax * uy.y) * sign(ux.x * uy.y - uy.x * ux.y); // the way the picture's width runs over the card
       normal = normalize(normal + 1.1 * spot.x * normalize(across + 1e-9));
-      leaf *= mix(0.45, 1.55, tone) * deep * mix(0.8 + 0.5 * vLeafAt.w, 1.05, 0.7 * grownFar); // a spray in and one out of the light, one crown from afar
-      leafThrough = (needle > 0.5 ? 0.6 : 2.0) * (0.42 + 1.1 * tone) * (1.0 - fruit);
+      leaf *= mix(0.45, 1.3, tone) * deep * mix(0.8 + 0.5 * vLeafAt.w, 1.05, 0.7 * grownFar); // a spray in and one out of the light, one crown from afar
+      leafThrough = (needle > 0.5 ? 0.6 : 1.8) * (0.42 + 0.9 * tone) * (1.0 - fruit);
       if (twig) leaf = vec3(0.17, 0.135, 0.105) * mix(0.7, 1.1, vLeafAt.z), leafThrough = 0.0, normal = normalize(vNormal);
       if (lifeSnowy > 0.0) {
         float top = inverseTransformDirection(facing, viewMatrix).y; // over 0: the eye sees this spray from above
