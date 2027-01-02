@@ -21,7 +21,7 @@ True place = place in A + height over the ground x (east, south) below. West of 
 | Heating Plant | -0.30, 0.05, then 1 m west | stacks and big boxes drawn by the model; the hoods and boxes along the walls are not. Guessed gear west of x -600 gives way to them | 17 roof_box, 2 roof_fan, roof_unit, roof_gooseneck, 3 roof_vent |
 | Education tower | 0.08, -0.07 | penthouse, its box and the open plant well drawn by the model; anchors and stubs left out | nothing |
 | Education classroom block | 0.08, -0.07 | penthouse, hood and stubs drawn by the model | nothing |
-| Hunter Student Commons | 0.17, -0.03 | steel grid and oval skylights drawn by the model; white round ducts under the grid, really about 2 m thick, drawn as the 0.65 m duct | 4 roof_duct |
+| Hunter Student Commons | 0.17, -0.03 | steel grid and oval skylights and the white ducts under the grid (round ones about 2 m thick) drawn by the model | nothing |
 | Kinesiology A | -0.27, 0.08 | units and vents in `quad.ts`, ducts and the gym's vents drawn by the model | nothing new |
 | Kinesiology B | -0.20, 0.08 | units, fans and vents in `quad.ts` and `oval.ts`, lanterns and hoods drawn by the model | nothing new |
 | Taylor Family Kinesiology Building (-250, -150) | -0.27, 0.03 | units in the well and seven tall vents drawn by the model; a fan and three more vents | roof_fan, 3 roof_vent |

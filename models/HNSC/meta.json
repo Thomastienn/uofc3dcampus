@@ -5,9 +5,9 @@
     -114.1291821
   ],
   "height_m": 23.5,
-  "triangles": 12547,
-  "bytes": 219912,
-  "bytes_with_texture": 238236,
+  "triangles": 13169,
+  "bytes": 232940,
+  "bytes_with_texture": 251264,
   "draw_calls": 7,
   "materials": [
     "cf_concrete_grey",
@@ -21,9 +21,9 @@
   "lods": {
     "md": {
       "file": "HNSC_md.glb",
-      "triangles": 7051,
-      "bytes": 135036,
-      "bytes_with_texture": 153360,
+      "triangles": 7229,
+      "bytes": 138256,
+      "bytes_with_texture": 156580,
       "draw_calls": 7,
       "materials": [
         "cf_concrete_grey",

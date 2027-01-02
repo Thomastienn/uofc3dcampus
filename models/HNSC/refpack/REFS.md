@@ -64,6 +64,7 @@ least-squares camera fit on 037 (camera 4 m up) fits best with the wall top at 2
 | A-frame | cut from 6.5 m along each face at 4.1 m up to 11.5 m on the corner edge; flat glazed portal between the cut ends, two 0.55 m legs, ribbed hood | [seen] sv_aframe, sv_aframe_b 2026-07 |
 | Roof trellis | 86.6 x 32.2 m, edge beam top 21.7 m (WSW) to 23.5 m (ENE), ladder 2.4 m wide all round, cross beams ~8 m, closer purlins over the roof boxes | [seen] 037, aerial; heights by proportion; the real grid is finer |
 | Roof | two low boxes under the trellis ends, three oval skylights with white rims, grating strips behind the parapet | plan [seen] aerial 2026-09 (moved back 4.2 m W-E by its lean); heights [inferred] |
+| Roof ducts | three round ones 1.95 m thick from under the trellis down to the skylights, a square L-shaped one 1.65 m wide at the wing | plan [seen] aerial 2026-09, moved back (3.5, -0.6) m; that they lie on the roof [inferred], the round ones' shadows agree |
 | White portal at the main door | two columns (0.8 and 0.6 m) and two beams around the TFDL bridge, which is part of `models/TFDL` (its own cream piers, `PIER_X`, stand 2 m W of this portal and are not in the photos) | [seen] sv_wsw, sv_wing_from_s 2026-09; place from the aerial |
 | Basement | none exposed; the well at MacKimmie Tower keeps its LiDAR depth (PIT in build.py) | [lidar] |
 
@@ -101,7 +102,7 @@ The OSM node at (-32.4, -41.1), level=1, is 21 m outside the footprint: not mode
 
 The name "Hunter Student Commons & MacKimmie Tower" with its red bar is on the wing ENE face by the door [seen TFDL sv_E_far, Jul 2026].
 
-Other wall signs, steps and rails at the main door (they lead down from the forecourt; the model ground is flat), roof ducts and the
+Other wall signs, steps and rails at the main door (they lead down from the forecourt; the model ground is flat), the fan unit beside the square roof duct and the
 finer half of the trellis grid.
 
 ## Camera check
