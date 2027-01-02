@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoother High graphics: before and now</title>
+<style>
+  /* Colours and sizes from DESIGN.md */
+  :root { --accent: #c2410c; --accent-text: #a02f00; --ink: #000; --ink-2: #474747; --fill: #f1f1f1; --line: #00000024; }
+  * { box-sizing: border-box; }
+  ::selection { background: #ebcdc3; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 1rem/1.55 Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+  main { max-width: 72rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+  h1, h2, h3 { line-height: 1.25; text-wrap: balance; margin: 0; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.375rem; margin-top: 4rem; }
+  p, ul, dl, table { max-width: 70ch; }
+  p { margin: .75rem 0 0; }
+  a { color: var(--accent-text); text-underline-offset: .2em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code { font-size: .875em; overflow-wrap: anywhere; }
+  .meta { color: var(--ink-2); }
+  .changes { list-style: none; padding: 0; margin: 1.5rem 0 0; border-top: 1px solid var(--line); }
+  .changes li { display: grid; grid-template-columns: 7rem 1fr; padding: .625rem 0; border-bottom: 1px solid var(--line); }
+  .changes b { font-weight: 600; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .75rem; margin: 1.25rem 0 0; }
+  .pair img { display: block; width: 100%; height: auto; border-radius: .75rem; background: var(--fill); }
+  .pair span { display: block; margin-bottom: .375rem; font-weight: 600; }
+  .pair figcaption { grid-column: 1 / -1; color: var(--ink-2); font-size: .875rem; }
+  dl { margin: 1.25rem 0 0; display: grid; grid-template-columns: 7rem 1fr; row-gap: .75rem; }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+  .bars { margin: 1.25rem 0 0; max-width: 44rem; }
+  .bars div { display: grid; grid-template-columns: 4rem 1fr; align-items: center; margin-top: .5rem; }
+  .bars i { display: flex; align-items: center; height: 2rem; font-style: normal; font-weight: 600; }
+  .bars i::before { content: ""; width: calc(var(--n) / var(--max) * 90%); height: 100%; margin-right: .5rem; border-radius: .375rem; background: #8a8a8a; }
+  .bars .after i::before { background: var(--accent); }
+  .bars figcaption { font-weight: 600; }
+  table { border-collapse: collapse; margin-top: 2rem; width: 100%; }
+  th, td { text-align: right; padding: .5rem 0 .5rem 1rem; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; font-weight: 400; }
+  thead th, thead th:first-child { font-weight: 600; }
+  @media (max-width: 40rem) { .pair { grid-template-columns: 1fr; } .changes li, dl { grid-template-columns: 1fr; } dl { row-gap: .25rem; } dd { margin-bottom: .75rem; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Smoother High graphics: before and now</h1>
+<p class="meta">Branch <code>exp/smooth</code> against <code>main</code> at <code>e72fefad0</code>. An experiment, not merged.</p>
+<p>The map should run smoother and look the same. Four ideas from games passed that test. The picture, moving and still, stays as it was.</p>
+
+<dl>
+  <dt>Overall tradeoff</dt><dd><b>The first zoom to the street no longer freezes for half a second on Intel graphics</b>: the longest stop fell from between 350 and 650 ms to between 67 and 250 ms. <b>The rest is a small gain</b>: each moving frame takes 4 % less graphics time on Intel (1.7 ms of about 42) and frame rates are 3 to 4 % higher on NVIDIA. Intel still runs High at about 21 to 24 frames a second at 2560 by 1440, so this does not make it fluid there. The price is some work in the quiet seconds after the map opens, and about 200 more lines of code. No change in the picture was found (<a href="#looks">how that was checked</a>).</dd>
+</dl>
+
+<ul class="changes">
+  <li><b>New</b> <a href="#ahead">Shaders are built before they are needed</a></li>
+  <li><b>Changed</b> <a href="#contrast">Contrast and glow come from a small grid</a></li>
+  <li><b>Changed</b> <a href="#water">The mirror picture is made only near water</a></li>
+  <li><b>Changed</b> <a href="#movers">Cars, buses and trains behind you are not drawn</a></li>
+</ul>
+
+<h2 id="ahead">New: shaders are built before they are needed</h2>
+<figure class="bars"><figcaption>Longest freeze in the first zoom to the street, Intel, worst of 7 fresh loads</figcaption>
+  <div style="--n:650;--max:650"><span>Before</span><i>650 ms</i></div>
+  <div class="after" style="--n:250;--max:650"><span>Now</span><i>250 ms</i></div>
+</figure>
+<dl>
+  <dt>Why</dt><dd>The graphics card needs a small program for each kind of surface. The map built those of grass, leaves and close walls in the middle of the first zoom. Unreal, Godot and Unity games build them while loading, and now the map does so right after it opens.</dd>
+  <dt>Tradeoff</dt><dd>No cost in a running frame. The same programs are built, only earlier, a few at a time. Frames of 150 to 250 ms still come later in some first walks, as new ground is loaded. In the last three runs the longest was 117 ms, and 483 ms before. On NVIDIA there was no long freeze to begin with.</dd>
+</dl>
+
+<h2 id="contrast">Changed: contrast and glow come from a small grid</h2>
+<dl>
+  <dt>Why</dt><dd>To set local contrast, every pixel read 13 blurred copies of the picture. Ghost of Tsushima reads a small grid of brightness instead, as local contrast has no fine detail. The map now does the same.</dd>
+  <dt>Tradeoff</dt><dd>This is most of the 1.7 ms a frame on Intel. Nothing in exchange: the grid gives the same light to within a rounding step.</dd>
+</dl>
+<figure class="pair">
+  <div><span>Before</span><img src="night-before.jpg" alt="Plaza by lamplight in autumn, before" loading="lazy" width="1280" height="720"></div>
+  <div><span>Now</span><img src="night-after.jpg" alt="Plaza by lamplight in autumn, now" loading="lazy" width="1280" height="720"></div>
+  <div><span>Difference, 8 times brighter</span><img src="night-diff.jpg" alt="Difference of the two, nearly black" loading="lazy" width="1280" height="720"></div>
+  <figcaption>Night, walking. Lamps and their glow are where an error in this step would show.</figcaption>
+</figure>
+
+<h2 id="water">Changed: the mirror picture is made only near water</h2>
+<dl>
+  <dt>Why</dt><dd>Water and wet ground mirror the frame before. That frame was copied every time, also with no water or rain in sight.</dd>
+  <dt>Tradeoff</dt><dd>Saves one full-screen copy in most views, and nothing in rain or beside the pool. The copy starts again before water enters the view: the test looks half as wide again as the screen. Past 4 km water is not mirrored; the one place that far, the reservoir, lies in haze.</dd>
+</dl>
+<figure class="pair">
+  <div><span>Before</span><img src="water-before.jpg" alt="Pond with trees mirrored in it, before" loading="lazy" width="1280" height="720"></div>
+  <div><span>Now</span><img src="water-after.jpg" alt="Pond with trees mirrored in it, now" loading="lazy" width="1280" height="720"></div>
+  <div><span>Difference, 8 times brighter</span><img src="water-diff.jpg" alt="Difference of the two, nearly black" loading="lazy" width="1280" height="720"></div>
+  <figcaption>Turning beside the pond. A fast spin that brings it into view from behind was compared at every frame, by day, in rain and by night, and the mirrored trees are there from the first one.</figcaption>
+</figure>
+
+<h2 id="movers">Changed: cars, buses and trains behind you are not drawn</h2>
+<dl>
+  <dt>Why</dt><dd>One car in view made the card draw every car on campus. Each is now tested against the view by itself.</dd>
+  <dt>Tradeoff</dt><dd>Draw calls for movers fall from 124 to 31, and all calls in a frame from 2,900 to 2,554. Moving cars throw no long shadows on this map, before or now, so none can go missing. It costs a small test for each car, which did not show in the page's own time.</dd>
+</dl>
+<figure class="pair">
+  <div><span>Before</span><img src="cars-before.jpg" alt="Campus from above with traffic, before" loading="lazy" width="1280" height="720"></div>
+  <div><span>Now</span><img src="cars-after.jpg" alt="Campus from above with traffic, now" loading="lazy" width="1280" height="720"></div>
+  <div><span>Difference, 8 times brighter</span><img src="cars-diff.jpg" alt="Difference of the two, nearly black" loading="lazy" width="1280" height="720"></div>
+  <figcaption>Zooming in. The white specks are two buses in motion: two runs of the old version differ there as well.</figcaption>
+</figure>
+
+<h2 id="speed">All numbers</h2>
+<table>
+  <thead><tr><th>Graphics time of a moving frame, Intel, 2560 by 1440</th><th>Before</th><th>Now</th></tr></thead>
+  <tbody>
+    <tr><td>Campus from far</td><td>44.9 ms</td><td>43.2 ms</td></tr>
+    <tr><td>Campus from mid height</td><td>39.4 ms</td><td>37.7 ms</td></tr>
+    <tr><td>Low over the roofs</td><td>44.1 ms</td><td>41.4 ms</td></tr>
+    <tr><td>Street</td><td>44.0 ms</td><td>42.7 ms</td></tr>
+    <tr><td>Road</td><td>37.8 ms</td><td>36.3 ms</td></tr>
+  </tbody>
+</table>
+<p class="meta">Eight rounds each, both versions in turn, nothing else on the card. NVIDIA in real play: 109 to 131 frames a second before, 112 to 136 now.</p>
+
+<h2 id="looks">How the looks were checked</h2>
+<p>Still pictures hide errors in what moves, so both versions flew the same camera moves with the same clock, wind, cars and trains, and their frames were compared. The moves are circling, a fast spin, walking, turning at eye height, zooming in, sliding, rising, looking straight down, and turning to water. They ran by day, in the evening, at night, in rain, in snow, in a bare winter and in autumn.</p>
+<dl>
+  <dt>Films</dt><dd>54 moves with the final version. On average a pixel is off by 0.1 to 0.6 of 255 steps. In the worst frame of nearly every move, fewer than 0.35 % of pixels are off by more than 8 steps. The largest is 0.74 %, walking in the rain. Two runs of the old version against each other give 0.40 % there, in the same leaves.</dd>
+  <dt>Still views</dt><dd>All 244 saved views outside Ultra, rooms and phone layouts included, were taken in both versions. The pairs that differ most were looked at by eye. What differs is leaves in the wind, and the old version differs from itself there just as much.</dd>
+  <dt>One thing changed</dt><dd>The old version could leave a faint patch of a passing car's light on a wall, about 3 of 255 steps. Cars are now kept out of that light.</dd>
+</dl><figure class="pair">
+  <div><span>Before</span><img src="snow-before.jpg" alt="Plaza under snow, before" loading="lazy" width="1280" height="720"></div>
+  <div><span>Now</span><img src="snow-after.jpg" alt="Plaza under snow, now" loading="lazy" width="1280" height="720"></div>
+  <div><span>Difference, 8 times brighter</span><img src="snow-diff.jpg" alt="Difference of the two, nearly black" loading="lazy" width="1280" height="720"></div>
+  <figcaption>Snow, walking.</figcaption>
+</figure>
+<figure class="pair">
+  <div><span>Before</span><img src="fall-before.jpg" alt="Plaza in autumn, before" loading="lazy" width="1280" height="720"></div>
+  <div><span>Now</span><img src="fall-after.jpg" alt="Plaza in autumn, now" loading="lazy" width="1280" height="720"></div>
+  <div><span>Difference, 8 times brighter</span><img src="fall-diff.jpg" alt="Difference of the two, nearly black" loading="lazy" width="1280" height="720"></div>
+  <figcaption>Autumn, walking.</figcaption>
+</figure>
+<figure class="pair">
+  <div><span>Before</span><img src="evening-before.jpg" alt="Campus roofs in the evening, before" loading="lazy" width="1280" height="720"></div>
+  <div><span>Now</span><img src="evening-after.jpg" alt="Campus roofs in the evening, now" loading="lazy" width="1280" height="720"></div>
+  <div><span>Difference, 8 times brighter</span><img src="evening-diff.jpg" alt="Difference of the two, nearly black" loading="lazy" width="1280" height="720"></div>
+  <figcaption>Evening, circling.</figcaption>
+</figure>
+<figure class="pair">
+  <div><span>Before</span><img src="rain-before.jpg" alt="Wet plaza with shrubs mirrored in it, before" loading="lazy" width="1280" height="720"></div>
+  <div><span>Now</span><img src="rain-after.jpg" alt="Wet plaza with shrubs mirrored in it, now" loading="lazy" width="1280" height="720"></div>
+  <div><span>Difference, 8 times brighter</span><img src="rain-diff.jpg" alt="Difference of the two, nearly black" loading="lazy" width="1280" height="720"></div>
+  <figcaption>Rain, walking: the largest difference of all films. Two runs of the old version differ in the same leaves.</figcaption>
+</figure>
+
+<h2 id="dropped">Tried or weighed, and left out</h2>
+<dl>
+  <dt>Depth first</dt><dd>Drawing buildings once for depth, then for colour, saved 0.5 ms at best and put cut-open buildings at risk. For leaves it costs as much as it saves.</dd>
+  <dt>Hidden things</dt><dd>Skipping what stands behind a building can make things pop in as the camera turns.</dd>
+  <dt>Draw order</dt><dd>Sorting walls, glass and crowns in other ways gave nothing that could be measured, or changed which of two flush faces shows.</dd>
+  <dt>Lower sharpness</dt><dd>Fewer pixels would give Intel much more speed. It can be seen, so it is not here.</dd>
+</dl>
+
+<h2 id="sources">Sources</h2>
+<ul>
+  <li><a href="https://bartwronski.com/2022/02/28/exposure-fusion-local-tonemapping-for-real-time-rendering/">Bart Wronski on local contrast in games, with the grid of Ghost of Tsushima</a></li>
+  <li><a href="https://www.unrealengine.com/en-US/tech-blog/game-engines-and-shader-stuttering-unreal-engines-solution-to-the-problem">Unreal Engine on shader stutter</a>, <a href="https://docs.godotengine.org/en/4.5/tutorials/performance/pipeline_compilations.html">Godot</a> and <a href="https://docs.unity3d.com/Manual/shader-prevent-stutter.html">Unity</a> on the same</li>
+  <li><a href="https://therealmjp.github.io/posts/to-earlyz-or-not-to-earlyz">MJP on drawing depth first</a></li>
+  <li><a href="https://history.siggraph.org/learning/shadows-optimizations-in-cyberpunk-2077-by-dybisz-and-witanowski">Shadows in Cyberpunk 2077</a> and <a href="https://advances.realtimerendering.com/s2012/insomniac/Acton-CSM_Scrolling(Siggraph2012).pdf">Insomniac's scrolling shadow maps</a></li>
+</ul>
+
+</main>
+</body>
+</html>
