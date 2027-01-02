@@ -62,11 +62,12 @@ float lifeUsed(LifeClaim s, vec2 p, vec2 dx, vec2 dy) {
   float seam = at < 0.1 || at > lanes - 0.1 ? 1.0 : min(at - lane, lane + 1.0 - at) * wide + 0.02 * mid.r;
   return tone * (1.0 - 0.3 * mine * clamp((0.009 + 0.5 * px - seam) / px, 0.0, 1.0) * min(1.0, 0.018 / px));
 }
-// c as asphalt at p, t the ground's slope; k 1 near the eye to 0 far off
+// c as asphalt at p, px: m a pixel, t the ground's slope; k 1 near the eye to 0 far off
 vec4 lifeStones(vec2 p) { return texture(lifeRelief, vec3(mat2(0.96, 0.28, -0.28, 0.96) * p / ${TILE.stones.toFixed(1)}, 0.0)); }
-void lifeTarmac(vec2 p, float k, inout vec3 c, inout vec2 t) {
+void lifeTarmac(vec2 p, float px, float k, inout vec3 c, inout vec2 t) {
   vec4 s = lifeStones(p);
-  c *= mix(1.0, max(0.25, 1.0 + 1.15 * (s.a - 0.5) + 0.8 * (s.b - 0.5)), k);
+  k *= mix(0.3, 1.0, smoothstep(0.012, 0.003, px)); // a stone is 12 mm: where a pixel holds several, their grain reads as pebbles, and the road as a toy's
+  c *= mix(1.0, max(0.25, 1.0 + 0.9 * (s.a - 0.5) + 0.6 * (s.b - 0.5)), k);
   t += k * (mat2(0.96, -0.28, 0.28, 0.96) * (s.xy - 0.5)) * lifeSteep * 0.8;
 }
 // c as loose gravel or packed earth: bigger stones, all of them proud, no binder

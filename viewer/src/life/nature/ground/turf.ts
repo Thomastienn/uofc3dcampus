@@ -13,7 +13,7 @@ float lifeNoLawn(vec3 raw) {
 vec3 lifeSward(vec2 p, float green) {
   float big = 0.6 * lifeN(mat2(0.8, 0.6, -0.6, 0.8) * p / 43.0).r + 0.4 * lifeN(mat2(0.28, -0.96, 0.96, 0.28) * p / 17.0).g;
   // a lawn measures (0.06, 0.08, 0.028) (USGS splib05a): with less blue than that it goes mustard under a low sun
-  vec3 c = mix(vec3(0.06, 0.108, 0.033), vec3(0.113, 0.146, 0.052), smoothstep(0.3, 0.75, big));
+  vec3 c = mix(vec3(0.066, 0.096, 0.033), vec3(0.116, 0.138, 0.055), smoothstep(0.3, 0.75, big)); // by that ratio of red to green, or it is lime
   return mix(c, vec3(0.38, 0.33, 0.17), pow(1.0 - green, 1.3 - 0.6 * big));
 }
 // c with leaves and swells at p, t the ground's slope; k 1 near the eye to 0 far off, px: m a pixel

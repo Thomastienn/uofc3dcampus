@@ -231,9 +231,9 @@ export function grass(st: Stage) {
       if (slab > 0.5) {
         diffuseColor.rgb *= laidTone;
       } else if (tar > 0.5) {
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.01, 1.0, 0.97), 0.6 * close); // aged binder is grey
+        diffuseColor.rgb = mix(diffuseColor.rgb, 1.45 * vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.985, 1.0, 1.0), 0.35 + 0.55 * close); // old asphalt is a pale grey, a little warm in the sun: #948c7f on the city's aerial
         diffuseColor.rgb *= laidTone;
-        if (lifeFar < 80.0) lifeTarmac(p, 1.0 - smoothstep(45.0, 80.0, lifeFar), diffuseColor.rgb, lifeSlope);
+        if (lifeFar < 80.0) lifeTarmac(p, lifePx, 1.0 - smoothstep(45.0, 80.0, lifeFar), diffuseColor.rgb, lifeSlope);
       } else if (paint > 0.5) {
         if (lifeIsWorn(lifeBase) > 0.5 && lifeFar < 80.0) lifeWornPaint(p, 1.0 - smoothstep(45.0, 80.0, lifeFar), diffuseColor.rgb, lifeSlope);
       } else if (lifeIsLoose(lifeBase) > 0.5) {
