@@ -78,3 +78,9 @@ test("a thing on the bank stands as high as it, one on the lawn or the road is l
   assert.deepEqual(Object.keys(up), [standKey(20.3, 4.4), standKey(20.3, 4.08)]);
   assert.ok(up[standKey(20.3, 4.4)] > -0.12 && up[standKey(20.3, 4.4)] < 0.03, "on the slope behind the stone, by its low side");
 });
+
+test("a lot's hole is no asphalt in whatever order its rings come, and bike parking is none at all", () => {
+  const sq = (r: number) => ([[-r, -r], [r, -r], [r, r], [-r, r], [-r, -r]] as Point[]).map(ll), lot = (rings: number[][][], tags = {}) => on(paved({ ...doc([]), areas: [{ kind: "parking", rings, tags }] }));
+  for (const rings of [[sq(20), sq(5)], [sq(5), sq(20)]]) { const is = lot(rings); assert.deepEqual([is([12, 1]), is([1, 0.5])], [true, false]); }
+  assert.equal(lot([sq(20)], { amenity: "bicycle_parking" })([12, 1]), false);
+});

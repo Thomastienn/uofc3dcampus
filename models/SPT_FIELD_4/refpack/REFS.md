@@ -5,7 +5,7 @@
 | Item | Value | Mark |
 |---|---|---|
 | Pitch outline | way/189431069 (Field 4) | [osm] |
-| Goals | two full-size portable goals (7.32 x 2.44 m, 2 m deep at the ground, top stays to 0.8 m), both with the mouth to the west (crossbar shadow on their west side). East: on the midpoint of the OSM east edge. West: lat 51.0765214 lon -114.1390696, on the painted penalty line ~17 m inside the OSM west edge | [aerial] |
+| Goals | one full-size portable goal (7.32 x 2.44 m, 2 m deep at the ground, top stays to 0.8 m) on the halfway line of the field as it is painted now, lat 51.0765215 lon -114.1385357, mouth west; the east one is a map detail (viewer/src/map/ground/details/seen/oval.ts) | [aerial] City of Calgary aerial, Sep 2026 (0.09 m) |
 | Goal size | frames on the aerial measure ~7.5 m wide = full-size goals | [aerial] |
 | Frame | white square tubes, no net | [inferred] |
 

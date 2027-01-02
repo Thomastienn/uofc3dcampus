@@ -13,15 +13,15 @@ team photos (view only), all at pitch level. No photo shows the masts or the nor
 | Curb | low concrete curb under the fence, 0.3 m | [seen] |
 | Posts | every 6 m in the model (real spacing ~3 m) | [inferred] |
 | Match goals | field hockey, 3.66 x 2.14 m, 1.2 m deep, white frame, 0.46 m dark back and side boards; on the OSM short-edge midpoints | [seen] frame [osm] position |
-| Practice goal | same goal on the west line of the east practice area, mouth east | [aerial] |
+| Practice goals | two of the same goal, one at each end of the practice strip east of the net, mouths inwards | [aerial] City of Calgary aerial, Sep 2026 (0.09 m) |
 | Ball-stop net | 54 m long north-south between the main pitch and the practice area, posts and two cables; 4 m tall from the width of its shadow | [aerial] height [inferred] |
 | Floodlight masts | 6, OSM node/10276622954-959 (man_made=mast, tower:type=lighting): 3 on the north fence, 3 just south of the south fence | [osm] |
 | Mast height | 18 m | [inferred] |
 | Mast heads | 4 floodlights on a cross arm, aimed at the pitch; the aerial shows a ~2.8 m wide white head at each mast top | [aerial] |
 | Bleachers | 2 aluminium, 3 rows, outside the north fence facing south (8 m and 6 m long, ~2.8 m deep on the aerial); a 2026 photo shows aluminium bleachers behind the fence | [aerial] [seen] |
 
-| White scorer hut | gabled, ridge east-west, 3.6 x 3.0 m, 0.5 m north of the north fence; ridge 2.3 m (LiDAR DSM), eave 1.8 m | [aerial] [seen] ridge [lidar] eave [inferred] |
-| Navy shed | dark navy walls, grey gable roof, gable end to the north; 2.6 x 3.6 m; ridge 2.2 m (LiDAR 2.1 m over its pad), eave 1.7 m | [aerial] [seen] ridge [lidar] eave [inferred] |
+| Scorer hut | white, flat roof, 3.1 x 3.1 m, 2.6 m high from its shadow | [aerial] City of Calgary aerial, Sep 2026 (0.09 m), height [inferred] |
+| Store | white, flat roof, 3.1 x 3.0 m, 2.8 m high from its shadow; the navy shed of older pictures is gone, two garden sheds beside it are map details (details/seen/oval.ts) | [aerial] City of Calgary aerial, Sep 2026 (0.09 m), height [inferred] |
 
 Not modelled: the flat grey area east of the white hut (the audit's "annex") is a pad, not a
 building (LiDAR 0.1 m, nothing on Street View); the shed's pad and the 1.8 m chain-link fence around

@@ -84,12 +84,13 @@ test("a number the plan prints that no labelled space has is kept; the building'
 
 test("a floor with traced walls is drawn from its image, and keeps the buildings around it only where the page is a drawing", () => {
   const path = (id: string, r: Point[], fill: number[]) => ({ id, kind: "path", fill, bbox: [r[0][0], r[0][1], r[2][0], r[2][1]], commands: [["M", ...r[0]], ...r.slice(1).map((p) => ["L", ...p]), ["Z"]] });
-  const bake = (features: object[]) => bakeBuilding({ id: "A", floors: [{ id: "A/F01", level: "1", order: 1, annotations: { title: {} }, pageSize: [100, 100], walls: [[[1, 1], [9, 1]]], furniture: [],
+  const bake = (features: object[], stands?: () => boolean) => bakeBuilding({ id: "A", floors: [{ id: "A/F01", level: "1", order: 1, annotations: { title: {} }, pageSize: [100, 100], walls: [[[1, 1], [9, 1]]], furniture: [],
     features: [{ id: "n", kind: "neighbour_building", shapeIds: ["next"], bbox: [60, 60, 80, 80] }, ...features],
     primitives: [path("plate", sq(0, 0, 20, 12), [1, 1, 1]), path("next", sq(60, 60, 80, 80), [0.8, 0.8, 0.8])],
     spaces: [{ id: "s0", kind: "room", label: "101", polygon: sq(1, 1, 9, 9), centroid: [5, 5], shapeIds: [] }] }] } as never,
-  { floors: { "A/F01": { y: 0, mpp: 1, origin: [0, 0] } } } as never, { placedIds: new Set(["A"]), placedBoxes: [], blockKeys: new Set() });
-  const drawing = bake([{ id: "o", kind: "floor_outline", shapeIds: ["plate"], bbox: [0, 0, 20, 12] }]), scan = bake([]);
+  { floors: { "A/F01": { y: 0, mpp: 1, origin: [0, 0] } } } as never, { placedIds: new Set(["A"]), placedBoxes: [], blockKeys: new Set(), stands });
+  const outline = { id: "o", kind: "floor_outline", shapeIds: ["plate"], bbox: [0, 0, 20, 12] }, drawing = bake([outline]), scan = bake([]);
   assert.deepEqual([drawing.floors[0].raster, drawing.floors[0].cut, !!drawing.blocks], [true, null, true]);
   assert.deepEqual([scan.floors[0].raster, !!scan.blocks], [true, false]);
+  assert.deepEqual([true, false].map((stands) => bake([outline], () => stands).blocks!.fillPos.length > 0), [true, false], "a neighbour that is gone today");
 });
