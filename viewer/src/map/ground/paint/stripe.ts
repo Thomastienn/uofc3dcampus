@@ -3,7 +3,7 @@ import type { Point } from "../../../../../schema/floorplan";
 
 /** One painted shape: its outline in world metres, its colour, the fill it lies on (osmGround.ts MAP_KINDS). */
 export interface Mark { ring: Point[]; color: Tone; on: "road" | "parking" | "path" | "pitch" }
-export type Tone = "white" | "yellow" | "blue" | "red" | "chalk" | "green" | "band";
+export type Tone = "white" | "yellow" | "blue" | "red" | "chalk" | "green";
 
 const sub = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]];
 export const unit = (a: Point, b: Point): Point => { const d = sub(b, a), l = Math.hypot(...d) || 1; return [d[0] / l, d[1] / l]; };
