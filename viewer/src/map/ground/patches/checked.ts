@@ -72,5 +72,5 @@ export const mended = (lines: OsmGround["lines"]): OsmGround["lines"] => lines.f
 /** The dome of Foothills Athletic Park is gone since 2024: pickleball courts on its west part, lawn on the rest. */
 const DOME = { osm: "way/23457908", courts: [[378.5, 381.5], [430, 356], [444.5, 388], [393, 413.5], [378.5, 381.5]].map(([x, z]) => worldToLatLon(x, z)) };
 export const undomed = (areas: OsmGround["areas"]): OsmGround["areas"] => areas.map((a) => (a.osm === DOME.osm ? { ...a, tags: { leisure: "pitch", surface: "acrylic" }, rings: [DOME.courts] } : a));
-/** No shrub of the 2020 LiDAR stands there now: the round lawn, the pen with pumps. */
-export const CHECKED_FELLED: Point[][] = [arc(15.5, 0, 1).concat(arc(15.5, Math.PI, 1)), [[142.5, -200.5], [145.6, -200.5], [145.6, -190], [142.5, -190]]];
+/** No tree or shrub of the 2020 LiDAR stands there: the way down under MacEwan Student Centre, the round lawn, the pen with pumps. */
+export const CHECKED_FELLED: Point[][] = [[[-205, -101.8], [-161, -101.8], [-161, -93.1], [-205, -93.1]], arc(15.5, 0, 1).concat(arc(15.5, Math.PI, 1)), [[142.5, -200.5], [145.6, -200.5], [145.6, -190], [142.5, -190]]];
