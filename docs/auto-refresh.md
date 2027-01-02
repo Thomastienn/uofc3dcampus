@@ -44,6 +44,8 @@ The scripts that read the hand-made files take the new values and days from `pag
 
 ## When something breaks
 
+New data is merged only when the tests pass, so a test that holds only until some day stops every update from then on. `clock.yml` runs them each month with the clock 100 days ahead: when it is red, fix the test before that day comes.
+
 One issue a group, "Data refresh needs a look: `<group>`", opens when a step failed or a source is far past its limit: 3 days for what is read daily, else twice the limit or 10 days past it. The run is red then, so GitHub sends an email. The first run that deploys closes it. Until then the site keeps its last good data.
 
 To run a group now: `gh workflow run refresh.yml -f group=daily`. To deploy `main` now: `gh workflow run deploy.yml`. To stop it all: `gh workflow disable refresh.yml`.
