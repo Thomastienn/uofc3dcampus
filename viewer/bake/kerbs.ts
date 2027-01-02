@@ -33,7 +33,7 @@ const ways = lines.filter((l) => l.kind === "road").map((l) => ({ id: l.osm ?? "
 kerbMesh(runs, land.y, kerbPaint(ways), tile("stone"), tile("bank"));
 
 // the asphalt between the drawn roads and the rounded corners
-const drawn = unionD([...segsOf(lines.filter((l) => l.kind === "road")).flatMap(([a, b, h]) => ribbon([a, b], 2 * h)), ...doc.areas.filter((a) => a.kind === "parking" || a.kind === "road").filter((a) => a.rings[0].some(painted)).map((a) => a.rings[0].map(project))]
+const drawn = unionD([...segsOf(lines.filter((l) => l.kind === "road")).flatMap(([a, b, h]) => ribbon([a, b], 2 * h)), ...doc.areas.filter((a) => a.kind === "parking" || a.kind === "road").filter((a) => a.rings[0].some(painted)).flatMap((a) => a.rings.map((r) => r.map(project)))]
   .map(toD).map((r) => (r.reduce((s, p, i) => s + p.x * r[(i + 1) % r.length].y - r[(i + 1) % r.length].x * p.y, 0) < 0 ? r.reverse() : r)), FillRule.NonZero, 3);
 const corner = new Batch({ mpp: 1, origin: [0, 0] });
 const thin = (ps: PathsD, by: number) => inflatePathsD(ps, by, JoinType.Miter, EndType.Polygon, 2, 3);

@@ -19,8 +19,8 @@ export const toD = (ring: Point[]) => ring.map(([x, y]) => ({ x, y }));
 export const toRing = (ps: PathsD) => ps.map((p) => p.map(({ x, y }): Point => [x, y]));
 const grow = (ps: PathsD, by: number) => inflatePathsD(ps, by, JoinType.Round, EndType.Polygon, 2, P, 0.006);
 const join = (ps: PathsD) => unionD(ps, FillRule.NonZero, P);
-/** Outer rings one way, holes the other, however they were mapped. */
-const area = (rings: Point[][]) => rings.map((r, i) => { const d = toD(r); return areaD(d) > 0 === (i === 0) ? d : d.reverse(); });
+/** Outer rings one way, holes the other, however and in whatever order they were mapped. */
+const area = (rings: Point[][]) => unionD(rings.map(toD), FillRule.EvenOdd, P);
 
 /** Lookup of things by the squares their box covers. */
 export function cells<T>(items: T[], box: (t: T) => number[], size = 20) {
