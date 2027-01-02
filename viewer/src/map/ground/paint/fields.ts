@@ -35,3 +35,9 @@ export const tennis = (mid: Point): Point[][] =>
 /** Half a basketball court from its baseline: the key, its half circle and the three-point line. */
 export const hoop = (base: Point, bearing: number): Point[][] =>
   put([[[-3, 0], [-1.8, 5.8], [1.8, 5.8], [3, 0]] as Point[], arc([0, 5.8], 1.8, 0, Math.PI, 8), [[-6.2, 0], ...arc([0, 0.6], 6.25, 0, Math.PI, 14).reverse(), [6.2, 0]] as Point[]].flatMap(line), base, heading(bearing));
+
+/** A pickleball court, blue, the net across its middle: the lines, each side's kitchen and the line between its two boxes. */
+export const pickleball = (mid: Point, u: Point): { color: "court" | "white"; rings: Point[][] }[] => [
+  { color: "court", rings: put([box(-3.05, -6.7, 3.05, 6.7).slice(0, 4)], mid, u) },
+  { color: "white", rings: put([box(-3.05, -6.7, 3.05, 6.7), ...[-1, 1].flatMap((s): Point[][] => [[[-3.05, s * 2.13], [3.05, s * 2.13]], [[0, s * 2.13], [0, s * 6.7]]])].flatMap(line), mid, u) },
+];

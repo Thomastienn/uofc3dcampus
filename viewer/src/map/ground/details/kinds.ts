@@ -134,5 +134,9 @@ export const DETAILS = {
   light_well: { from: "low", until: 300 },
   trailer_flat: { from: "low", until: 300 },
   slab_upright: { from: "medium", until: 200 },
+  // the middle and east, checked again (models/_details/details_mid.py)
+  shaft_round: { from: "low", until: 400 },
+  dock_lifts: { from: "low", until: 250 },
+  bin_orange: { from: "low", until: 200 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

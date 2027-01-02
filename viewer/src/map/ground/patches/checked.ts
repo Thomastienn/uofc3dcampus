@@ -3,6 +3,8 @@ import type { Point } from "../../../../../schema/floorplan";
 import { worldToLatLon } from "../../../campus/model.ts";
 import type { OsmGround } from "../osmGround.ts";
 
+/** Half the circle of radius r round that lawn, from an angle on, one way (1) or the other (-1). */
+const arc = (r: number, from: number, way: 1 | -1): Point[] => Array.from({ length: 25 }, (_, i) => [305.4 + r * Math.cos(from + (way * i * Math.PI) / 24), 189.6 + r * Math.sin(from + (way * i * Math.PI) / 24)]);
 const PATCHES: (Pick<OsmGround["areas"][number], "kind" | "tags"> & { ring: Point[] })[] = [
   // the drop-off lane before the residences, from the apron's kerb to the island's
   { kind: "road", ring: [[-183, 228], [-185.2, 223], [-187.4, 220.7], [-186.9, 217.5], [-185.2, 212.6], [-181.2, 207.9], [-176.3, 204.2], [-168.4, 199.2], [-157, 193.3], [-151.3, 189.6], [-150, 185.4],
@@ -20,6 +22,18 @@ const PATCHES: (Pick<OsmGround["areas"][number], "kind" | "tags"> & { ring: Poin
   // gravel over the whole of Collegiate Boulevard's median by the Oval
   { kind: "island", tags: { surface: "gravel" }, ring: [[-499.7, -91], [-492.2, -83.4], [-479, -75], [-468.3, -69.5], [-459.3, -65.5], [-446.5, -62.1], [-444.5, -59], [-444.7, -57.3], [-460.7, -61.2], [-470.2, -65.5],
     [-481, -71.1], [-494.5, -79.6], [-501.4, -89.3]] },
+  // the concrete ring round the lawn between Education and Mathison Hall, in two halves
+  ...[0, Math.PI].map((from) => ({ kind: "path" as const, tags: { surface: "concrete" }, ring: [...arc(16.3, from, 1), ...arc(15.7, from + Math.PI, -1)] })),
+  // the delivery drive north of Mathison Hall, as wide as the walk above it leaves
+  { kind: "road", tags: { surface: "concrete" }, ring: [[316, 107.3], [322.5, 104], [324.3, 99.5], [326.5, 97.6], [331.5, 96.3], [336.5, 104], [333.4, 106.4], [319.6, 113.7]] },
+  // the plant yard between Biological Sciences and Science B: stones, and the slabs the machines stand on
+  { kind: "bed", tags: { surface: "gravel" }, ring: [[113.5, -205.8], [115.2, -194.8], [130.5, -192.6], [142.7, -190.8], [145.5, -190.4], [145.5, -206]] },
+  { kind: "plaza", ring: [[116.4, -202.4], [142.6, -200], [142.6, -191], [130.5, -192.8], [116, -194.9]] },
+  // the mouth of the lane east of Campus Drive, and the lanes of Collegiate Boulevard before 24 Avenue
+  { kind: "road", ring: [[474.5, 83], [477.5, 84.5], [480, 84.8], [484, 86], [489.5, 89], [494, 92], [488, 95.5], [483.5, 98], [481, 100], [478.5, 100.5], [476.5, 101.5], [472.5, 106], [471, 95]] },
+  { kind: "road", ring: [[441.5, 262], [444.3, 272], [445.7, 282], [446, 292], [445, 296], [442, 299.5], [451, 300], [452, 285], [449, 262]] },
+  // what is left of the dome on Foothills Athletic Park: its slab
+  { kind: "plaza", ring: [[431.5, 355.4], [450.5, 345], [456.5, 352.5], [441, 360], [434, 364]] },
 ];
 export const CHECKED: OsmGround["areas"] = PATCHES.map(({ ring, ...a }) => ({ ...a, rings: [[...ring, ring[0]].map(([x, z]) => worldToLatLon(x, z))] }));
 
@@ -34,3 +48,7 @@ export const mended = (lines: OsmGround["lines"]): OsmGround["lines"] => lines.f
   : l.osm === WORN.osm ? [{ ...l, width: WORN.width, tags: { ...l.tags, surface: "grass" }, line: l.line.slice(0, WORN.bare + 1) }, { ...l, width: WORN.width, line: l.line.slice(WORN.bare) }]
   : STRIPS.has(l.osm ?? "") ? [{ ...l, width: 2.2, tags: { ...l.tags, surface: "asphalt" } }]
   : [l]);
+
+/** The dome of Foothills Athletic Park is gone since 2024: pickleball courts on its west part, lawn on the rest. */
+const DOME = { osm: "way/23457908", courts: [[378.5, 381.5], [430, 356], [444.5, 388], [393, 413.5], [378.5, 381.5]].map(([x, z]) => worldToLatLon(x, z)) };
+export const undomed = (areas: OsmGround["areas"]): OsmGround["areas"] => areas.map((a) => (a.osm === DOME.osm ? { ...a, tags: { leisure: "pitch" }, rings: [DOME.courts] } : a));

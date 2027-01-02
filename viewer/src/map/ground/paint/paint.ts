@@ -3,16 +3,16 @@ import type { Point } from "../../../../../schema/floorplan";
 import { heading, walk, type Lane, type RoadMarks } from "../roads.ts";
 import { hatchedKerbs, onLine, pathLine, redKerbs } from "./kerbs.ts";
 import { clearOf, lanePaint, LINE, type Band, type Way } from "./lanes.ts";
-import { hockey, hoop, soccer, tennis } from "./fields.ts";
+import { hockey, hoop, pickleball, soccer, tennis } from "./fields.ts";
 import { accessible, hatch, marksOn, rowLines, stallLines, type Stall } from "./lots.ts";
 import type { Row } from "./rows.ts";
 import { ACCESSIBLE, ARROWS, GREEN, HATCHED, LINES } from "./seen.ts";
 import { arcs, dashes, strip, type Mark, type Tone } from "./stripe.ts";
-import { COURTS, FIELDS, HOOPS, STROKES, WORDS } from "./strokes.ts";
+import { COURTS, FIELDS, HOOPS, PICKLEBALL, PICKLEBALL_BEARING, STROKES, WORDS } from "./strokes.ts";
 import { arrow, put, square, wheelchair, word } from "./symbols.ts";
 
 /** The paint's colours (sRGB hex), worn and dusty; the blue no paler, or the ground shader takes it for water (life/nature/kinds.ts). */
-export const TONES = { white: 0xd9d8d2, yellow: 0xd8ae4a, blue: 0x5a9ad6, red: 0xa85548, chalk: 0xd2d2bd, green: 0x9db88a };
+export const TONES = { white: 0xd9d8d2, yellow: 0xd8ae4a, blue: 0x5a9ad6, red: 0xa85548, chalk: 0xd2d2bd, green: 0x9db88a, court: 0x5b6c9c };
 const BOX = [51.066, 51.0885, -114.1425, -114.114]; // [lat0, lat1, lon0, lon1]: the main campus, the roads round it and Brentwood station
 /** Whether paint is drawn at [lat, lon]. */
 export const painted = ([lat, lon]: number[]) => lat > BOX[0] && lat < BOX[1] && lon > BOX[2] && lon < BOX[3];
@@ -63,6 +63,7 @@ export function groundPaint({ ways, paths, crossings, lanes, stalls, spaces, row
     ...WORDS.flatMap((w) => seen("yellow", put(word(w.text, 0.75, 0.1), w.at, heading(w.toward)))),
     ...seen("yellow", rows.flatMap(rowLines)),
     ...marksOn("pitch", "chalk", FIELDS.filter((f) => surface(f[0]) === "pitch").flatMap((f) => soccer(...f))), ...marksOn("pitch", "chalk", surface([-700, 90]) === "pitch" ? hockey() : []), ...seen("white", COURTS.flatMap(tennis)), ...seen("yellow", HOOPS.flatMap(([x, z, b]) => hoop([x, z], b))),
+    ...PICKLEBALL.filter((p) => surface(p) === "pitch").flatMap((p) => pickleball(p, heading(PICKLEBALL_BEARING)).flatMap(({ color, rings }) => marksOn("pitch", color, rings))),
     ...lanePaint(ways, bands),
     ...marksOn("road", "white", LINES.filter((l) => road(l[0])).flatMap((l) => strip(l, [0, arcs(l).at(-1)!], LINE))),
     ...ARROWS.flatMap(([x, z, b, turn, color]) => seen(color, put(arrow(turn)!, [x, z], heading(b)))),

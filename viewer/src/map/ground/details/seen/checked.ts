@@ -12,11 +12,17 @@ const row = (kind: DetailKind, dir: number, [x, z]: number[], [dx, dz]: number[]
 
 /** Kinds of models/_props, [lat, lon], drawn at every level with scenery. */
 export const CHECKED_FURNITURE: Item[] = [
+  ...put("boulder_pale", [231.6, 203.1, 20], [233.8, 205.2, 80], [232, 206.3, 130]), // in the lawn south of Education
+  ...put("bollard_steel", [266.6, 49.7, 57], [267.8, 51.5, 57], [268.9, 53.3, 57]), // before the round shaft by Professional Faculties
   // the compound in the north of Lot 10: bent pipes and timber kept along its fence
   ...put("pipe_stack", [-667.6, -326.2, 90]), ...put("lumber_stack", [-669.5, -341.9, 0]),
   ...put("pipe_stack", [-641.3, 323.5, 90], [-639.3, 323.5, 90], [-640.3, 329.5, 90]), // the heating plant's yard, south of the stack
 ];
 export const CHECKED: Spot[] = [
+  ...spots("shaft_round", [266.2, 52.2, 57]), // by Professional Faculties' service door
+  // EEEL's yard: the dock with its two lifts and steps, orange bins along its walls
+  ...spots("dock_lifts", [107.1, -358.4, 180]), ...row("bin_orange", 90, [99.55, -363.1], [0, 0.97], 5), ...spots("bin_orange", [111.5, -361.6, 270]),
+  ...spots("sign_blank", [97.7, 291.9, 180], [256.9, 354.1, 180], [127.4, 188.5, 150]), // small signs known by their shadows only
   ...spots("light_well", [394.45, 106.2, 154]), // the square east of Mathison Hall
   ...spots("slab_upright", [-154.6, 26.1, 218]), // on the patio by MacEwan Student Centre
   // Lot 10: trailers along its north edge, one in the next row; the compound's container, carts and racks, the yellow kerbs round it
