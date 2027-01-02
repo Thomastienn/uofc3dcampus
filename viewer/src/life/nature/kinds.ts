@@ -14,7 +14,9 @@ const PLAZA = [MAP_KINDS.plaza.color, ...Object.values(PAVING), ...Object.values
 /** Paint on roads, paths and car parks. */
 const PAINT = Object.values(TONES).map(linear);
 /** Painted ground that is greener than it is red or blue, as grass is, and yet hard. */
-const GREEN = [TONES.green].map(linear);
+const GREEN = [TONES.green, SURFACES.pitch!.acrylic].map(linear);
+/** The blue of pickleball courts: a coat on asphalt that keeps its colour. */
+const COURT = [TONES.court].map(linear);
 /** Artificial turf: snow lies on it, and nothing grows there. */
 const TURF = [SURFACES.pitch!.artificial_turf].map(linear);
 /** Paint the tyres wear off the road (ground/asphalt.ts): by name, so a tone added for something else, such as a kerb, stays whole. */
@@ -59,6 +61,7 @@ ${amongGlsl("lifeIsPaint", PAINT)}`;
 /** Only the lit ground tells these apart (grass.ts). */
 export const PAVED_GLSL = `
 ${amongGlsl("lifeIsWorn", WORN)}
+${amongGlsl("lifeIsCourt", COURT)}
 ${amongGlsl("lifeIsStones", STONES)}
 ${amongGlsl("lifeIsSlab", SLABS)}
 ${amongGlsl("lifeIsTar", TAR)}

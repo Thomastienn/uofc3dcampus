@@ -63,7 +63,9 @@ test("accessible spaces: one symbol for each car, inside the outline; hatched bo
   assert.equal(one.length, 2);
   for (const m of one) assert.ok(m.ring.every((p) => inside(p, box)));
   assert.deepEqual(clearCars([1, 1, 0, 9, 9, 3], [box]), [9, 9, 3]);
-  assert.ok(hatch(box).length > 6);
+  const bars = hatch(box, 45).slice(box.length);
+  assert.ok(bars.length > 6);
+  for (const [a, b] of bars) assert.ok(near(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) && (a[0] - b[0]) * (a[1] - b[1]) < 0, "a bar runs south-west to north-east");
 });
 
 test("symbols face the way traffic goes", () => {
@@ -73,6 +75,12 @@ test("symbols face the way traffic goes", () => {
   for (const [, , , turn] of ARROWS) assert.ok(arrow(turn));
   assert.deepEqual(put([[[1, 0]]], [0, 0], [0, -1]), [[[1, 0]]]); // going north, the right is east
   assert.equal(word("BUS ZONE", 1).length, "BUSZONE".split("").reduce((n, c) => n + word(c, 1).length, 0));
+});
+
+test("the bars of a hatched box leave the words in it free", () => {
+  const box: Point[] = [[0, 0], [20, 0], [20, 4], [0, 4]], far = (bars: Point[][]) => Math.min(...bars.slice(4).map((q) => Math.abs((q[0][0] + q[2][0]) / 2 - 10)));
+  const all = hatch(box, 0), some = hatch(box, 0, [[10, 2]]);
+  assert.ok(far(all) < 1 && far(some) >= 3 && some.length > 10);
 });
 
 test("the terminal's kerb is hatched on its side", () => {

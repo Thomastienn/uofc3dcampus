@@ -32,10 +32,6 @@
     "weight": 1
   },
   {
-    "kind": "bed_green",
-    "weight": 1
-  },
-  {
     "kind": "lid_square",
     "weight": 1
   },
@@ -108,6 +104,26 @@
     "weight": 1
   },
   {
+    "kind": "box_red",
+    "weight": 1
+  },
+  {
+    "kind": "log_ring",
+    "weight": 1
+  },
+  {
+    "kind": "cover_blue",
+    "weight": 1
+  },
+  {
+    "kind": "sign_posts",
+    "weight": 1
+  },
+  {
+    "kind": "lane_signal",
+    "weight": 1
+  },
+  {
     "kind": "bike_upright",
     "weight": 1
   },
@@ -149,6 +165,14 @@
   },
   {
     "kind": "aframe_blank",
+    "weight": 1
+  },
+  {
+    "kind": "dock_lifts",
+    "weight": 1
+  },
+  {
+    "kind": "bin_orange",
     "weight": 1
   },
   {

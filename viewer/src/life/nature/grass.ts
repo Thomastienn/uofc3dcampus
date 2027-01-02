@@ -194,6 +194,7 @@ export function grass(st: Stage) {
       #ifdef LIT
       float paint = lifeIsPaint(lifeBase), tar = slab > 0.5 ? 0.0 : lifeIsTar(lifeBase);
       if (slab > 0.5) paving = mix(paving, vec3(dot(paving, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.86, 0.86, 0.83), 0.6 * close); // poured concrete is grey
+      if (lifeIsCourt(lifeBase) > 0.5) paving = diffuseColor.rgb * vec3(0.45, 0.5, 0.62);
       if (tar > asphalt) (asphalt = 1.0, paving = diffuseColor.rgb * vec3(0.31, 0.3, 0.29)); // the paths' asphalt, a paler fill than the roads'
       #endif
       diffuseColor.rgb = mix(diffuseColor.rgb, paving, lifeGrass);

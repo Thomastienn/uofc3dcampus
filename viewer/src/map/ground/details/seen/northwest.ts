@@ -47,12 +47,16 @@ export const NORTHWEST: Spot[] = [
     [-462.7, -134, 70], [-461, -134.5, 70], [-459.3, -135.2, 70], [-457.6, -135.8, 70], [-455.9, -136.3, 70], [-454.2, -136.8, 70], [-452.4, -137.4, 70],
     [-450.7, -138, 70], [-449.3, -137.6, 70], [-447.4, -138.1, 70], [-446.2, -138.6, 80], [-445.6, -138.7, 80], [-443.3, -139.6, 85], [-441.1, -139.7, 90],
     [-439, -139.8, 90], [-437, -139.9, 90], [-434.9, -140, 90], [-432.7, -140.1, 90], [-430.5, -140.4, 80], [-428.6, -140.7, 80], [-426.5, -141.2, 80]),
+  // the signal at the head of that row
+  ...spots("lane_signal", [-446.7, -138.7, 80]),
   // and the sign on the concrete pad beside them
   ...spots("panel_info", [-451, -144.1, 160]),
   // Collegiate Boulevard: orange banners on the median's lights, facing the traffic
   ...spots("banner_pair", [-526.1, -357.4, 180, 2.6], [-526.7, -311.5, 180, 2.6], [-526, -266.3, 180, 2.6], [-526, -220.2, 180, 2.6], [-524.6, -175.2, 180, 2.6], [-518.3, -130.3, 165, 2.6]),
   // white two-sided boards on the median and by the 32 Avenue corner
   ...spots("sign_box", [-526, -205.5, 180], [-551.5, -363.4, 180], [-541.6, -173.5, 180]),
+  // Collegiate Boulevard, west side: the road sign on two posts
+  ...spots("sign_posts", [-541.3, -213.9, 0]),
   // Collegiate Boulevard, west side: the white wall on its paved corner, the solar-powered sign
   ...spots("sign_wall", [-544, -289.4, 36]),
   ...spots("sign_solar", [-541.2, -265.9, 0]),
