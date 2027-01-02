@@ -34,6 +34,22 @@ export const SOUTHEAST_FURNITURE: Item[] = [
   { kind: "jersey_barrier", at: [51.0746410, -114.1250343], dir: 336 },
   { kind: "jersey_barrier", at: [51.0746186, -114.1251016], dir: 336 },
   { kind: "jersey_barrier", at: [51.0745934, -114.1251946], dir: 336 },
+  // the same row further west, and the yellow ones at its lane
+  { kind: "jersey_barrier", at: [51.0745061, -114.1260721], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0744882, -114.1261294], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0744477, -114.1262425], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0744297, -114.1263040], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0744045, -114.1263713], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0744189, -114.1257314], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0744369, -114.1256670], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0744594, -114.1255983], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0744837, -114.1255368], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0745061, -114.1254609], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0745286, -114.1253865], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0745511, -114.1253149], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0745718, -114.1252462], dir: 334 },
+  { kind: "jersey_barrier", at: [51.0745619, -114.1258059], dir: 66 },
+  { kind: "jersey_barrier", at: [51.0744207, -114.1257801], dir: 66 },
   // The larger of the two cabinets on the lawn south of 24 Avenue
   { kind: "util_cabinet", at: [51.0746689, -114.1264042], dir: 340 },
   // Lids and drains in the roads and lots

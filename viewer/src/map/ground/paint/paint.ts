@@ -70,7 +70,8 @@ export function groundPaint({ ways, paths, crossings, lanes, stalls, spaces, row
     ...marksOn("road", "red", redKerbs(ways, clearOf(ways, bands))),
     ...marksOn("path", "yellow", paths.flatMap(pathLine)),
     ...marksOn("parking", "yellow", lots),
-    ...seen("yellow", HATCHED.flatMap((b) => hatch(b))),
+    // a bar under a footway mapped across the car park is on the asphalt all the same
+    ...HATCHED.flatMap((b) => hatch(b).flatMap((r) => { const m = seen("yellow", [r]); return m.length || !lot(b[0]) ? m : marksOn("parking", "yellow", [r]); })),
     ...spaces.flatMap((s) => accessible(s.ring, s.n)).map((m): Mark => ({ ...m, on: "parking" })),
     ...ACCESSIBLE.filter(([x, z]) => lot([x, z])).flatMap(([x, z, b]) => [...seen("blue", put([square], [x, z], heading(b))), ...seen("white", put(wheelchair, [x, z], heading(b)))]),
   ];

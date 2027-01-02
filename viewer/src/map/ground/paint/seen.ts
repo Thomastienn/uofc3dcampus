@@ -72,9 +72,12 @@ export const LINES: Point[][] = [
   ...[0, 1, 2, 3, 4, 5, 6].map((i): Point[] => [[-199.6 + 5.97 * i, -114 - 0.94 * i], [-199.2 + 5.97 * i, -111.6 - 0.94 * i]]),
 ];
 
-/** Hatched kerbs, on the side of the way that a and b are on: the bus terminal's no-parking strip and its lettering. */
-export const KERBS: { way: string; a: Point; b: Point; wide: number; words: { at: Point; text: string }[] }[] = [
-  { way: "way/4609305", a: [180.5, 229.5], b: [204, 169.5], wide: 2.6, words: [{ at: [190.5, 223.8], text: "BUS ZONE" }, { at: [213, 205], text: "BUS ZONE" }] },
+/** Hatched kerbs, on the side of the way that a and b are on: the bus terminal's no-parking strip and its lettering. kerb: its line,
+ *  the road on its left, where the road is wider there than along the rest of the way. */
+export const KERBS: { kerb?: Point[]; way: string; a: Point; b: Point; wide: number; words: { at: Point; text: string }[] }[] = [
+  { way: "way/4609305", a: [180.5, 229.5], b: [203, 214], wide: 2.6, words: [{ at: [190.5, 223.8], text: "BUS ZONE" }] },
+  { way: "way/4609305", a: [207, 212.5], b: [202.3, 163.5], wide: 2.3, words: [{ at: [208.5, 174.5], text: "BUS ZONE" }],
+    kerb: [[207, 212.5], [208.8, 211.5], [211.9, 208.5], [215, 204.2], [216.8, 199.2], [217.3, 193.8], [216.5, 189.6], [215, 185.4], [212.3, 180], [209.2, 175.4], [205.8, 169.2], [202.3, 163.5]] },
 ];
 
 /** Green boxes no car may stand in: the lot in the MacEwan Hall loop. */

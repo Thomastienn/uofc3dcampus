@@ -67,7 +67,7 @@ test("fire equipment stands only where a photo shows it", () => {
 test("bikes stand at the racks, and what is on a roof is over the ground", () => {
   const racks = at("bike_rack", props);
   for (const { p } of guessed(["bike_upright", "bike_drop"])) assert.ok(racks.some((r) => Math.hypot(r[0] - p[0], r[1] - p[1]) < 2.1), `${p}`);
-  for (const k of Object.keys(details).filter((k) => k.startsWith("roof_"))) assert.ok(detailY[k].every((y) => y > 2.5), k);
+  for (const k of Object.keys(details).filter((k) => k.startsWith("roof_"))) assert.ok(detailY[k].every((y, i) => y > 2.5 || (k === "roof_cooler" && Math.hypot(details[k][3 * i] - 105, details[k][3 * i + 1] + 366.7) < 5)), k); // two coolers stand in EEEL's open yard
 });
 
 test("a guess gives way to the same thing seen beside it, and a spot's front faces its bearing", () => {

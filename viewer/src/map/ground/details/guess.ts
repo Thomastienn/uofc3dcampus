@@ -86,7 +86,7 @@ export function guess(g: Space, a: Anchors): Spot[] {
       if (hash(x + i, z, 1) > share || out.filter((o) => o.kind === kind && Math.hypot(o.at[0] - x, o.at[1] - z) < 9).length > (kind === "gas_cage" ? 0 : 1)) return;
       for (let k = 0; k < 24; k++) {
         const turn = 6.283 * hash(x + i, z + k, 2), d = 1.9 + 0.13 * k;
-        if (lay(kind, [x + d * Math.cos(turn), z + d * Math.sin(turn)], r, 360 * hash(x, z, 3) + 90 * Math.floor(4 * hash(x, z + i, 4)))) break;
+        if (lay(kind, [x + d * Math.cos(turn), z + d * Math.sin(turn)], r, 360 * hash(x, z, 3) + 90 * Math.floor(4 * hash(x, z + i, 4)), (px, pz) => lawn(x, z) || !lawn(px, pz))) break; // not on the grass beside a paved yard
       }
     });
   }

@@ -324,6 +324,18 @@
     "weight": 1
   },
   {
+    "kind": "sign_wall",
+    "weight": 1
+  },
+  {
+    "kind": "sign_solar",
+    "weight": 1
+  },
+  {
+    "kind": "lot_gantry",
+    "weight": 1
+  },
+  {
     "kind": "traffic_cone",
     "weight": 1
   },
