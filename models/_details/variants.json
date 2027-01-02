@@ -108,6 +108,14 @@
     "weight": 1
   },
   {
+    "kind": "dock_lifts",
+    "weight": 1
+  },
+  {
+    "kind": "bin_orange",
+    "weight": 1
+  },
+  {
     "kind": "bike_upright",
     "weight": 1
   },

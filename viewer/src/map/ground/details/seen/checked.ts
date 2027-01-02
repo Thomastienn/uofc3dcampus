@@ -16,6 +16,7 @@ const FLOOR = 0.58;
 /** Kinds of models/_props, [lat, lon], drawn at every level with scenery. */
 export const CHECKED_FURNITURE: Item[] = [
   ...put("boulder_pale", [231.6, 203.1, 20], [233.8, 205.2, 80], [232, 206.3, 130]), // in the lawn south of Education
+  ...put("bike_rack", [328.8, 110.8, 329.5]), // the row of hoops north of Mathison Hall goes on west of the mapped rack
   ...put("bollard_steel", [266.6, 49.7, 57], [267.8, 51.5, 57], [268.9, 53.3, 57]), // before the round service box of Professional Faculties, which its model draws
   // the compound in the north of Lot 10: bent pipes and timber kept along its fence
   ...put("pipe_stack", [-667.6, -326.2, 90]), ...put("lumber_stack", [-669.5, -341.9, 0]),
