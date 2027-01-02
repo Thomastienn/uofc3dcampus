@@ -12,7 +12,7 @@ import { COURTS, FIELDS, HOOPS, PICKLEBALL, PICKLEBALL_BEARING, STROKES, WORDS }
 import { arrow, put, square, wheelchair, word } from "./symbols.ts";
 
 /** The paint's colours (sRGB hex), worn and dusty; the blue no paler, or the ground shader takes it for water (life/nature/kinds.ts). */
-export const TONES = { white: 0xd9d8d2, yellow: 0xd8ae4a, blue: 0x5a9ad6, red: 0xa85548, chalk: 0xd2d2bd, green: 0x9db88a, court: 0x5b6c9c };
+export const TONES = { white: 0xd9d8d2, yellow: 0xd8ae4a, blue: 0x5a9ad6, red: 0xa85548, chalk: 0xd2d2bd, green: 0x9db88a, court: 0x90a4d8 };
 const BOX = [51.066, 51.0885, -114.1425, -114.114]; // [lat0, lat1, lon0, lon1]: the main campus, the roads round it and Brentwood station
 /** Whether paint is drawn at [lat, lon]. */
 export const painted = ([lat, lon]: number[]) => lat > BOX[0] && lat < BOX[1] && lon > BOX[2] && lon < BOX[3];

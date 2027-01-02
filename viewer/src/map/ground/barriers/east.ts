@@ -36,7 +36,7 @@ const RAILS: { line: Point[]; h: number; color: number }[] = [
   { h: 0.8, color: 0x2f3236, line: [[290.2, 380.5], [304, 374.6], [330, 359.4], [348, 350.8], [358.8, 345.8], [371.3, 340], [376.3, 338.3], [381.3, 337.5], [394.7, 337.1]] },
   { h: 0.8, color: 0x9c6b3c, line: [[211.6, -352.9], [213.4, -353.3]] }, { h: 0.8, color: 0x9c6b3c, line: [[215.2, -353.8], [217.1, -353.6]] },
   { h: 1.05, color: 0x2f3236, line: [[319.6, 113.9], [326.4, 110.3], [333.4, 106.6]] }, // over the drop beside Mathison Hall's north drive
-  { h: 1.8, color: 0x7d838a, line: [[100.6, -363.6], [111.6, -363.6]] }, // before the coolers in EEEL's yard
+  { h: 2.3, color: 0x7d838a, line: [[100.6, -363.6], [111.6, -363.6]] }, // before the coolers in EEEL's yard
   { h: 1.4, color: 0xc5c9cb, line: [[116.2, -205.3], [117.5, -203.3], [129.3, -201.8]] }, // the silver pipes at the chillers' heads, Biological Sciences
   // the pickleball courts on Foothills Athletic Park: the fence round them, the one between the two rows, and the nets
   { h: 3, color: 0x3b3f40, line: [[378.5, 381.5], [430, 356], [444.5, 388], [393, 413.5], [378.5, 381.5]] }, { h: 1.2, color: 0x3b3f40, line: [[386, 397.4], [437.3, 372]] },

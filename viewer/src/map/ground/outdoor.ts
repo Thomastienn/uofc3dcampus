@@ -264,7 +264,7 @@ export const SURFACES: Partial<Record<MapKind, Record<string, number>>> = {
   path: { asphalt: TAR, "asphalt,flagstones": TAR, paving_stones: SETTS, gravel: GRAVEL, fine_gravel: GRAVEL, compacted: GRAVEL,
     dirt: EARTH, ground: EARTH, unpaved: EARTH, grass: 0xcfd9b8 },
   plaza: { paving_stones: 0xeadfcd },
-  pitch: { artificial_turf: 0xb2c98a, asphalt: 0xc9cbcf, sand: 0xe6d6b0, tartan: 0xd4a48a },
+  pitch: { artificial_turf: 0xb2c98a, asphalt: 0xc9cbcf, sand: 0xe6d6b0, tartan: 0xd4a48a, acrylic: 0x9db88a }, // acrylic: the green of ./paint/paint.ts, hard ground that is not grass
   island: { grass: 0xc8d9b4, gravel: LOOSE, mulch: 0xa1978a },
   bed: { gravel: LOOSE },
 };

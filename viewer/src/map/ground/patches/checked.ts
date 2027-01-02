@@ -30,7 +30,9 @@ const PATCHES: (Pick<OsmGround["areas"][number], "kind" | "tags"> & { ring: Poin
   { kind: "bed", tags: { surface: "gravel" }, ring: [[113.5, -205.8], [115.2, -194.8], [130.5, -192.6], [142.7, -190.8], [145.5, -190.4], [145.5, -206]] },
   { kind: "plaza", ring: [[116.4, -202.4], [142.6, -200], [142.6, -191], [130.5, -192.8], [116, -194.9]] },
   // the mouth of the lane east of Campus Drive, and the lanes of Collegiate Boulevard before 24 Avenue
-  { kind: "road", ring: [[474.5, 83], [477.5, 84.5], [480, 84.8], [484, 86], [489.5, 89], [494, 92], [488, 95.5], [483.5, 98], [481, 100], [478.5, 100.5], [476.5, 101.5], [472.5, 106], [471, 95]] },
+  { kind: "road", ring: [[474.5, 83], [477.5, 84.5], [480, 84.8], [484, 86], [489.5, 89], [494, 92], [488, 95.5], [483.5, 98], [481, 100], [476, 104.5], [472.3, 108.5], [469, 108], [471, 95]] },
+  // the mouth of the loop east of Mathison Hall
+  { kind: "road", ring: [[424, 139], [430.2, 134.5], [432, 137.5], [435, 139.2], [439.5, 139.2], [443.5, 136.5], [446, 139], [441, 153], [433, 161], [430, 157.5], [430.2, 152], [428.8, 148], [425, 143]] },
   { kind: "road", ring: [[441.5, 262], [444.3, 272], [445.7, 282], [446, 292], [445, 296], [442, 299.5], [451, 300], [452, 285], [449, 262]] },
   // what is left of the dome on Foothills Athletic Park: its slab
   { kind: "plaza", ring: [[431.5, 355.4], [450.5, 345], [456.5, 352.5], [441, 360], [434, 364]] },
@@ -51,4 +53,6 @@ export const mended = (lines: OsmGround["lines"]): OsmGround["lines"] => lines.f
 
 /** The dome of Foothills Athletic Park is gone since 2024: pickleball courts on its west part, lawn on the rest. */
 const DOME = { osm: "way/23457908", courts: [[378.5, 381.5], [430, 356], [444.5, 388], [393, 413.5], [378.5, 381.5]].map(([x, z]) => worldToLatLon(x, z)) };
-export const undomed = (areas: OsmGround["areas"]): OsmGround["areas"] => areas.map((a) => (a.osm === DOME.osm ? { ...a, tags: { leisure: "pitch" }, rings: [DOME.courts] } : a));
+export const undomed = (areas: OsmGround["areas"]): OsmGround["areas"] => areas.map((a) => (a.osm === DOME.osm ? { ...a, tags: { leisure: "pitch", surface: "acrylic" }, rings: [DOME.courts] } : a));
+/** No shrub of the 2020 LiDAR stands there now: the round lawn, the pen with pumps. */
+export const CHECKED_FELLED: Point[][] = [arc(15.5, 0, 1).concat(arc(15.5, Math.PI, 1)), [[142.5, -200.5], [145.6, -200.5], [145.6, -190], [142.5, -190]]];

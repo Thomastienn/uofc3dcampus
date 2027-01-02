@@ -38,6 +38,7 @@ export const hoop = (base: Point, bearing: number): Point[][] =>
 
 /** A pickleball court, blue, the net across its middle: the lines, each side's kitchen and the line between its two boxes. */
 export const pickleball = (mid: Point, u: Point): { color: "court" | "white"; rings: Point[][] }[] => [
-  { color: "court", rings: put([box(-3.05, -6.7, 3.05, 6.7).slice(0, 4)], mid, u) },
+  // the blue leaves the lines open: two coats at one height would fight
+  { color: "court", rings: put([box(-3, -2.08, 3, 2.08), ...[-1, 1].flatMap((s) => [-1, 1].map((k) => box(k * 0.05, s * 2.18, k * 3, s * 6.65)))].map((r) => r.slice(0, 4)), mid, u) },
   { color: "white", rings: put([box(-3.05, -6.7, 3.05, 6.7), ...[-1, 1].flatMap((s): Point[][] => [[[-3.05, s * 2.13], [3.05, s * 2.13]], [[0, s * 2.13], [0, s * 6.7]]])].flatMap(line), mid, u) },
 ];
