@@ -210,7 +210,7 @@ lawns-bare ?shot&quality=high&off=labels&time=13:00&date=01-15&weather=-5#cam=0,
 lawns-july ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,0,330,28,60 each tree had two shadows, one of them the photo's: one
 streets-far ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,50,1300,35,40 streets and paths were lost under photographed trees: they show
 walls-shade ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=0,0,260,16,180 walls in the shade were mustard: lit by the sky and by what the sun lights before them
-stone-near ?shot&quality=high&off=labels&time=13:00&date=11-10&weather=5#cam=40,-60,60,6,200 the stone wall had the same dark blots in each copy of its texture: even courses
+stone-near ?shot&quality=high&off=labels&time=13:00&date=11-10&weather=5#cam=15,-65,36,6,165 the stone wall had the same dark blots in each copy of its texture: even courses
 shrubs-far ?shot&quality=high&off=labels&time=15:00&date=07-15&weather=20#cam=0,50,450,22,40 shrubs and far trees were black dots and the crowns neon green (instancing/foliage.ts, a byte ran over); green shrubs, leaves as dull as real ones, no outlined blobs on the lawns
 snow-cracks ?shot&quality=high&off=labels&time=13:00&date=01-15&weather=-10,snow#cam=215.5,208.7,30,12,0 blue cracks ran over the snow; soft lumps only
 night-trees ?shot&quality=high&off=labels&time=22:30&date=07-15&weather=12#cam=215.5,208.7,30,12,0 trees and parked cars were black holes by night and the lamps' grass acid yellow; dim but there
