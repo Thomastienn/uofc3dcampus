@@ -77,7 +77,7 @@ export const mended = (lines: OsmGround["lines"]): OsmGround["lines"] => lines.f
   l.osm === YARD.osm ? [{ ...l, line: [...l.line.slice(0, -2), YARD.end] }]
   : l.osm === WORN.osm ? [{ ...l, width: WORN.width, tags: { ...l.tags, surface: "grass" }, line: l.line.slice(0, WORN.bare + 1) }, { ...l, width: WORN.width, line: l.line.slice(WORN.bare) }]
   : l.osm === RAMP.osm ? [{ ...l, highway: "footway", width: RAMP.width, line: at(RAMP.line) }, { ...l, width: RAMP.steps.width, line: at(RAMP.steps.line) }]
-  : AISLES.has(l.osm ?? "") && l.line.length === 2 ? [0, ...GRAVEL].map((t, i, all) => ({ ...l, tags: { ...l.tags, surface: i === 1 ? "gravel" : "asphalt" }, line: [along(l.line, t), along(l.line, all[i + 1] ?? 1)] }))
+  : AISLES.has(l.osm ?? "") && l.line.length === 2 ? [0, ...GRAVEL].map((t, i, all) => ({ ...l, tags: { ...l.tags, surface: i === 1 ? "packed" : "asphalt" }, line: [along(l.line, t), along(l.line, all[i + 1] ?? 1)] }))
   : FLUSH.has(l.osm ?? "") ? [{ ...l, kind: "path" as const, width: 5 }]
   : STRIPS.has(l.osm ?? "") ? [{ ...l, width: 2.2, tags: { ...l.tags, surface: "asphalt" } }]
   : [l]);

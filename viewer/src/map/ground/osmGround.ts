@@ -297,7 +297,7 @@ export function bakeOsmGround(doc: OsmGround, ground: Terrain = terrain(), split
   for (const q of [...road.paint, ...walks]) fills.fill([q], MAP_KINDS.road.y + 0.01, rgb(TONES.white));
   const paint = new Batch(identity); // lies on the ground already, the fills not (fills/shapes.ts lays them there)
   const near = lines.filter((l) => l.line.some(painted));
-  const loose = doc.areas.filter((a) => a.kind === "road" && a.tags?.surface === "gravel").map((a) => a.rings[0].map(project)); // takes no paint
+  const loose = doc.areas.filter((a) => a.kind === "road" && a.tags?.surface === "packed").map((a) => a.rings[0].map(project)); // takes no paint
   const inPaint = seenLots.filter(([x0, z0, x1, z1]) => !loose.some((r) => inside([(x0 + x1) / 2, (z0 + z1) / 2], r)));
   for (const { ring, color, on } of groundPaint({ lanes, rows: inPaint, surface, stalls: guessed, stall: [STALL_W, STALL_D],
     ways: near.filter((l) => l.kind === "road").map((l) => ({ id: l.osm ?? "", cls: l.highway ?? "", pts: l.pts, h: l.w / 2, one: !!l.oneway, tags: l.tags ?? {} })),

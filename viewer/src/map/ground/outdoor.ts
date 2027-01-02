@@ -258,11 +258,11 @@ export const DROPPED = new Set([
 export const STEEL_BOLLARDS = [51.0807, 51.08075, -114.1302, -114.1296];
 
 const SETTS = 0xe4d8c6, TAR = 0xd9d8d6, EARTH = 0xd8c7a6, GRAVEL = 0xd9d3c4; // paths: paving stones, asphalt, dirt, gravel
-const LOOSE = 0xcdc6b5, PACKED = 0x9a9484, BARE = 0xcbb994; // roads and lots: gravel, gravel driven hard and dark (Lot 11), dirt
+const LOOSE = 0xcdc6b5, PACKED = 0x9a9484, BARE = 0xcbb994; // roads and lots: gravel, gravel driven hard and dark (Lot 11, our own tag), dirt
 /** Fill by kind and OSM surface tag, where that is not what the kind's own colour already stands for (asphalt roads, pale concrete
  *  paths and plazas, grass fields). Snow and leaves tell a surface by these colours (life/nature/kinds.ts, litter.ts). */
 export const SURFACES: Partial<Record<MapKind, Record<string, number>>> = {
-  road: { concrete: 0xcfcec9, paving_stones: 0xd0c6b8, gravel: PACKED, fine_gravel: LOOSE, compacted: LOOSE, pebblestone: LOOSE, dirt: BARE, unpaved: BARE },
+  road: { concrete: 0xcfcec9, paving_stones: 0xd0c6b8, gravel: LOOSE, packed: PACKED, fine_gravel: LOOSE, compacted: LOOSE, pebblestone: LOOSE, dirt: BARE, unpaved: BARE },
   parking: { gravel: LOOSE, compacted: LOOSE },
   path: { asphalt: TAR, "asphalt,flagstones": TAR, paving_stones: SETTS, gravel: GRAVEL, fine_gravel: GRAVEL, compacted: GRAVEL,
     dirt: EARTH, ground: EARTH, unpaved: EARTH, grass: 0xcfd9b8 },

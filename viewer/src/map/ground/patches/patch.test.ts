@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { bakeOsmGround, MAP_KINDS, type OsmGround } from "../osmGround.ts";
-import { worldToLatLon } from "../../../campus/model.ts";
+import { latLonToWorld, worldToLatLon } from "../../../campus/model.ts";
 import { UNPAINTED, WALKS } from "../paint/strokes.ts";
 import { patched } from "./patch.ts";
 
@@ -36,4 +36,16 @@ test("a crosswalk read off the aerial is painted on a walk mapped over the road 
   const white = (kind: string) => bakeOsmGround({ areas: [], lines: [{ kind, highway: kind === "path" ? "footway" : "residential", width: 12, line: [along(-2), along(2)] }], trees: [], stops: [], stations: [], trainStops: [], lots: [], props: [] } as never)
     .fills.fillPos.some((y, i, p) => i % 3 === 1 && Math.abs(y - MAP_KINDS.road.y - 0.01) < 1e-6 && Math.hypot(p[i - 1] - m[0], p[i + 1] - m[1]) < 8);
   assert.deepEqual([white("road"), white("path"), white("rail")], [true, true, false]);
+});
+
+test("Lot 11's six aisles are packed gravel between asphalt ends, and no stall line is painted on the gravel", () => {
+  const now = patched(osm), lot = now.areas.find((a) => a.tags?.surface === "packed")!.rings[0].map(([lat, lon]) => latLonToWorld(lat, lon)), xs = lot.map((p) => p[0]), zs = lot.map((p) => p[1]);
+  for (const n of [18, 19, 20, 21, 22, 23]) {
+    const parts = now.lines.filter((l) => l.osm === `way/2705099${n}`);
+    assert.deepEqual(parts.map((l) => l.tags?.surface), ["asphalt", "packed", "asphalt"]);
+    assert.deepEqual([parts[0].line.at(-1), parts[1].line.at(-1)], [parts[1].line[0], parts[2].line[0]]);
+  }
+  const paintPos = bakeOsmGround(now).paint.fillPos, on = (m: number) => paintPos.filter((x, i, p) => i % 3 === 0 && x > Math.min(...xs) + m && x < Math.max(...xs) - m && p[i + 2] > Math.min(...zs) + m && p[i + 2] < Math.max(...zs) - m).length;
+  assert.ok(paintPos.length > 1000);
+  assert.equal(on(3), 0);
 });

@@ -37,7 +37,7 @@ test("a paved fill is slabs, asphalt or loose stone up close, never two of them,
   const is = (hex: number) => [isSlab, isTar, isLoose].map((f) => f(linHex(hex))).map(Number).join("");
   for (const c of [MAP_KINDS.path.color, MAP_KINDS.plaza.color, SURFACES.path!.paving_stones, SURFACES.plaza!.paving_stones, SURFACES.road!.concrete, ...Object.values(PAVING)]) assert.equal(is(c), "100", c.toString(16));
   for (const c of [MAP_KINDS.road.color, MAP_KINDS.parking.color, SURFACES.path!.asphalt]) assert.equal(is(c), "010", c.toString(16));
-  for (const c of [SURFACES.path!.gravel, SURFACES.path!.dirt, SURFACES.road!.gravel, SURFACES.road!.dirt]) assert.equal(is(c), "001", c.toString(16));
+  for (const c of [SURFACES.path!.gravel, SURFACES.path!.dirt, SURFACES.road!.gravel, SURFACES.road!.packed, SURFACES.road!.dirt]) assert.equal(is(c), "001", c.toString(16));
   for (const c of [...Object.values(TONES), MAP_KINDS.track.color, MAP_KINDS.grass.color, MAP_KINDS.water.color]) assert.equal(is(c), "000", c.toString(16));
 });
 

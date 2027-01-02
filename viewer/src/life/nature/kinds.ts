@@ -27,7 +27,7 @@ const SLABS = [...PLAZA, ...STONES, ...[MAP_KINDS.path.color, MAP_KINDS.platform
 /** Black top: roads and lots (the kinds' own colours) and the paths and courts tagged so. */
 const TAR = [MAP_KINDS.road.color, MAP_KINDS.parking.color, SURFACES.path!.asphalt, SURFACES.pitch!.asphalt].map(linear);
 /** Loose stone and packed earth, the bed of the rails with them. */
-const LOOSE = [MAP_KINDS.bed.color, MAP_KINDS.rail.color, SURFACES.path!.gravel, SURFACES.path!.dirt, SURFACES.road!.gravel, SURFACES.island!.gravel, SURFACES.road!.dirt, SURFACES.pitch!.sand].map(linear);
+const LOOSE = [MAP_KINDS.bed.color, MAP_KINDS.rail.color, SURFACES.path!.gravel, SURFACES.path!.dirt, SURFACES.road!.gravel, SURFACES.road!.packed, SURFACES.island!.gravel, SURFACES.road!.dirt, SURFACES.pitch!.sand].map(linear);
 /** Planting beds: as snowy as the lawn round them. */
 const BEDS = [MAP_KINDS.bed.color].map(linear);
 const among = (fills: number[][], [r, g, b]: RGB) => fills.some((p) => Math.hypot(r - p[0], g - p[1], b - p[2]) < NEAR);

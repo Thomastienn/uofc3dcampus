@@ -12,7 +12,7 @@ import { WEST, WEST_FELLED, WEST_PAVED } from "./west.ts";
 
 const ring = (r: Point[]) => [...r, r[0]].map(([x, z]) => worldToLatLon(x, z));
 /** The middle of Lot 11 is gravel: no lines are painted there, and the lot runs round it in asphalt. */
-const LOT_11: OsmGround["areas"][number] = { kind: "road", tags: { surface: "gravel" }, rings: [ring([[-485, -325], [-405.7, -325], [-405.7, -190.2], [-486, -190.2]])] };
+const LOT_11: OsmGround["areas"][number] = { kind: "road", tags: { surface: "packed" }, rings: [ring([[-485, -325], [-405.7, -325], [-405.7, -190.2], [-486, -190.2]])] };
 /** The map with what each strip adds. Squares are paving, which no kerb runs round. */
 export const patched = <D extends Pick<OsmGround, "areas" | "lines">>(osm: D): D => ({ ...osm, lines: mended(resurfaced(overCourt(wayDown(osm.lines)))),
   areas: [...undomed(osm.areas), ...BED_AREAS, ...CENTRE, ...WEST, ...EAST, ...CHECKED,
