@@ -2,6 +2,7 @@
 import { fill, grid } from "../campus/modes/territory.ts";
 import type { Built } from "../campus/scene";
 import { exteriorKind } from "../ui/settings/models.ts";
+import { STEP } from "./stairs/ground.ts";
 
 type Triangles = (visit: (code: string, ax: number, az: number, bx: number, bz: number, cx: number, cz: number) => void) => void;
 type Building = { id: string; entry: Pick<Built["entry"], "center" | "size" | "status"> };
@@ -143,5 +144,21 @@ export function collisions(triangles: Triangles, buildings: Iterable<Building> =
     for (let i = 0; i < pairs.length; i += 2) cover[pairs[i]] &= ~pairs[i + 1];
   }
 
-  return { grid: { ...g, x0, z0, step, codes }, clear, move, boom, open, covered, uncover };
+  const tops = new Map<number, number>();
+  /** Let the walker onto the parts of buildings too low to be walls (under.ts `readLow`): a cell, its spots, and how high it stands, cm. */
+  function lower(list: ArrayLike<number>) {
+    for (let i = 0; i < list.length; i += 3) {
+      cover[list[i]] &= ~list[i + 1];
+      if (list[i + 2]) tops.set(list[i], list[i + 2] / 100);
+    }
+  }
+  /** How high above the ground one stands at x, z: 0 but on a terrace, a plinth, a low wall. */
+  const top = (x: number, z: number) => tops.get(Math.floor(iz(z)) * w + Math.floor(ix(x))) ?? 0;
+  /** The same for a walker with feet at y (motion.ts Terrain): null where it is too high to step up to. Down one goes from any height. */
+  function ground(x: number, z: number, y: number) {
+    const h = top(x, z);
+    return h - y > STEP ? null : h;
+  }
+
+  return { grid: { ...g, x0, z0, step, codes }, clear, move, boom, open, covered, uncover, lower, top, ground, walled: true };
 }

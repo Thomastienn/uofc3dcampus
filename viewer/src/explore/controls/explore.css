@@ -24,7 +24,7 @@
 .explore-tools, .explore-help {
   right: var(--edge);
 }
-.explore-map, .explore-atlas {
+.explore-map, .explore-atlas, .explore-stick {
   bottom: max(var(--edge), env(safe-area-inset-bottom));
 }
 .explore-nav {
@@ -174,15 +174,23 @@
   max-width: 90vw;
   white-space: normal;
 }
+/* as tall as the small map across from it */
 .explore-stick {
+  display: grid;
+  place-items: center;
   width: 7rem;
   height: 7rem;
-  bottom: max(var(--spacing-5), env(safe-area-inset-bottom));
-  left: var(--spacing-5);
-  filter: drop-shadow(0 0.2rem 0.6rem color-mix(in srgb, var(--color-on-light) 18%, transparent));
-}
-svg.explore-stick {
+  left: var(--edge);
+  border-radius: var(--radius-full);
+  background: var(--color-background-card);
+  box-shadow: var(--shadow-med);
   touch-action: none;
+}
+.explore-stick > div {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
 }
 @media (max-width: 640px), (pointer: coarse) {
   .overlay [class*="explore-"] {
@@ -201,11 +209,6 @@ svg.explore-stick {
   }
   .explore-enter {
     bottom: max(18dvh, calc(max(var(--edge), env(safe-area-inset-bottom)) + 8rem)); /* clear of the small map */
-  }
-  .explore-stick {
-    width: 6rem;
-    height: 6rem;
-    left: var(--spacing-3);
   }
 }
 @media (max-width: 1080px) {
@@ -226,6 +229,5 @@ svg.explore-stick {
 }
 @media (max-height: 460px) {
   .explore-atlas canvas { aspect-ratio: auto; height: calc(100dvh - 7rem); }
-  .explore-stick { bottom: var(--edge); }
   .explore-levels, .explore-near { top: 4rem; max-height: calc(100dvh - 5rem); }
 }
