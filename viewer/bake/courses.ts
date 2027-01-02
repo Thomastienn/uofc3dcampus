@@ -7,7 +7,7 @@
 // data/seats/<term>.json (same script) joins each section by its class number.
 // Run: node bake/courses.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { addLoad, outlinesByTerm, seatsLeft, subjectsByFaculty, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile, type Topics, type Usual } from "../src/courses/courses.ts";
+import { addLoad, openTerms, outlinesByTerm, seatsLeft, subjectsByFaculty, termStart, type Course, type CourseIndex, type Outlines, type Section, type SubjectFile, type Topics, type Usual } from "../src/courses/courses.ts";
 import { listsNone, namedBy } from "../src/courses/requisites.ts";
 import { clearedOn, seatsOf, type SeatsRow } from "../src/courses/seats.ts";
 import { words } from "../src/map/places/query/match.ts";
@@ -104,18 +104,20 @@ for (const [code, kinds] of Object.entries(patterns.courses)) {
     [k, Object.fromEntries(Object.entries(by).map(([season, { guess, pct, terms, ties }]) => [season, { guess, pct, terms, ties }]))]));
 }
 
-const next = index.terms.find((t) => t.from > today) ?? index.terms.at(-1);
-if (next) {
-  index.free = { term: next.name, subjects: {} };
-  for (const c of catalog.courses)
-    if (c.career.startsWith("Undergraduate") && listsNone(c.description) && seatsLeft(files[c.subject].sections[c.number]?.[next.id] ?? []))
-      (index.free.subjects[c.subject] ??= []).push([c.number, c.title]);
-  index.noFinal = { term: next.name, subjects: {}, of: 0, read: facts.fetched };
+index.next = (index.terms.find((t) => t.from > today) ?? index.terms.at(-1))?.id;
+index.free = {}, index.noFinal = {};
+for (const t of openTerms(index.terms, today)) {
+  const free: CourseIndex["subjects"] = {}, without: CourseIndex["subjects"] = {};
+  let of = 0;
   for (const c of catalog.courses) {
-    const none = files[c.subject].sections[c.number]?.[next.id] && noFinal(posted.filter((r) => r.term === next.name && r.subject === c.subject && r.number === c.number), facts.outlines);
-    if (none !== undefined) index.noFinal.of++;
-    if (none) (index.noFinal.subjects[c.subject] ??= []).push([c.number, c.title]);
+    const sections = files[c.subject].sections[c.number]?.[t.id];
+    if (!sections) continue;
+    if (c.career.startsWith("Undergraduate") && listsNone(c.description) && seatsLeft(sections)) (free[c.subject] ??= []).push([c.number, c.title]);
+    const none = noFinal(posted.filter((r) => r.term === t.name && r.subject === c.subject && r.number === c.number), facts.outlines);
+    if (none !== undefined) of++;
+    if (none) (without[c.subject] ??= []).push([c.number, c.title]);
   }
+  index.free[t.id] = { subjects: free }, index.noFinal[t.id] = { subjects: without, of, read: facts.fetched };
 }
 
 // The folder stays: a running dev server can lose its watch on a folder removed and remade, then serves no subject.
