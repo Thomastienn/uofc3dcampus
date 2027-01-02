@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { exactSpot } from "../poi.ts";
 import { placeRef, whatWhere, type Places } from "../places.ts";
 import { chipText } from "../shown.ts";
 import { sidePrice, spotSay, type Printers } from "./printers.ts";
@@ -14,6 +15,7 @@ test("a card says where in the building it is, or that it is not known, and noth
   assert.equal(spotSay({ ...spot, near: "Lobby" }), "Lobby");
   assert.equal(spotSay(spot), "Somewhere on this floor");
   assert.equal(spotSay({ ...spot, floorId: null }), "Not listed");
+  assert.equal(spotSay({ ...spot, guess: "why" }), "Likely on this floor");
   assert.equal(spotSay({ ...spot, room: "254" }), undefined);
 });
 
@@ -23,6 +25,7 @@ test("every printer of data/printers.json is a place, and goes by where it is", 
   for (const s of spots.filter((x) => !x.why)) {
     const p = placeRef(places.get(s.id)!);
     assert.equal(p.kind, "printer");
+    assert.equal(exactSpot(p), !!s.room, `${s.name}: only who is in its room can say they stand at it`);
     assert.equal(p.floorId, s.floorId ?? undefined, s.name);
     assert.deepEqual(chipText(p), [whatWhere(p)![1]], s.name);
   }

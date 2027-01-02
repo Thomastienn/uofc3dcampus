@@ -12637,8 +12637,8 @@
    "note": "Lobby"
   },
   {
-   "id": "printer-dc-basement",
-   "name": "Printer (DC, basement)",
+   "id": "printer-dining-centre-02",
+   "name": "Printer (Dining Centre 02)",
    "kind": "printer",
    "b": "DC",
    "floorId": "DC/FB1",
@@ -12793,8 +12793,8 @@
    "note": "Professional Faculties"
   },
   {
-   "id": "printer-sh-floor-1",
-   "name": "Printer (SH, floor 1)",
+   "id": "printer-sh-basement",
+   "name": "Printer (SH, basement)",
    "kind": "printer",
    "b": "SH",
    "floorId": "SH/F01",

@@ -54,7 +54,9 @@
  "guest": [
   "Only in TFDL. Book a library computer first.",
   "Buy a guest card for $1, cash only and no change, at the red machine on floor 1, and add money to it.",
-  "Get a guest login at the service desk."
+  "Get a guest login at the service desk.",
+  "This works only in the hours on the booking page.",
+  "To copy: swipe the guest card, press Login, then Copier."
  ],
  "spots": [
   {
@@ -82,16 +84,16 @@
    "precision": "building"
   },
   {
-   "id": "printer-dc-basement",
+   "id": "printer-dining-centre-02",
    "name": "Dining Centre 02",
-   "title": "Printer (DC, basement)",
+   "title": "Printer (Dining Centre 02)",
    "b": "DC",
    "floorId": "DC/FB1",
    "room": null,
-   "near": "Listed as “Dining Centre 02”",
    "x": -237.6,
    "z": 237.1,
-   "precision": "building"
+   "precision": "building",
+   "guess": "The list says only “Dining Centre 02”. The rooms numbered 02 are in the basement."
   },
   {
    "id": "printer-dtc-floor-2",
@@ -216,16 +218,17 @@
    "precision": "room"
   },
   {
-   "id": "printer-sh-floor-1",
+   "id": "printer-sh-basement",
    "name": "SH Basement (outside computer labs)",
-   "title": "Printer (SH, floor 1)",
+   "title": "Printer (SH, basement)",
    "b": "SH",
    "floorId": "SH/F01",
    "room": null,
-   "near": "Basement, outside computer labs",
+   "near": "Outside computer labs",
    "x": 364.1,
    "z": 70.0,
-   "precision": "building"
+   "precision": "building",
+   "guess": "The list says “Basement”. Floor 01 is the lowest on our plans."
   },
   {
    "id": "printer-ss-18",

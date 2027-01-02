@@ -2,13 +2,14 @@
 
 Usage: python3 scripts/fetch_printers.py   (then fetch_places.py, which makes each spot a place of data/places.json)
 
-Reads the IT help article that lists them, whose site's robots.txt bars programs (owner's decision, 2027-01-02: one request a week), and
+Reads the IT help article that lists them, whose site's robots.txt bars programs (owner's decision, 2027-01-02: one request a run, at most two a week), and
 three answers of the library.
 - blackWhite, colour: dollars a printed side; email, setup: where to send a file, and where to add the printer to a phone; account: where to
   add money; book: where a visitor books a library computer.
 - send, collect, copy, load, guest: how to, in our words (SAYS), each only while its page still says it.
 - spots: name as the article prints it, title ours; b, floorId, room: ours, or null; near: the article's words on where in it; x, z: world
-  metres; precision as in fetch_places.py; why: what kept it off the map, and then no x, z.
+  metres; precision as in fetch_places.py; guess: why we think it is on that floor, where the article does not say
+  which; why: what kept it off the map, and then no x, z.
 A page that is worded anew stops the script, so the last good file stays. A new line of the list that we cannot place is kept, with `why`.
 """
 
@@ -46,7 +47,7 @@ SAYS = {
         ("Tap the card again to log out.", PRINT, [r"Tap card again or select LOGOUT"]),
     ],
     "copy": [
-        ("Tap your Unicard, choose Copier, put the page on the glass or in the feeder, and press Start. Log out when done.", COPY, [r"Select Copier option", r"document feeder or open lid", r"Hit START", r"touch LOGOUT"]),
+        ("Tap your Unicard, choose Copier, put the page on the glass or in the feeder, and press Start. Log out when done.", COPY, [r"Select Copier option", r"document feeder or open lid", r"Hit START", r"touch LOGOUT", r"\.08 for B/W and ?\.20 for colour"]),
     ],
     "load": [
         ("Online, by credit card, under My Account.", LOAD, [r"using a credit card by visiting the Unicard Homepage and selecting My Account"]),
@@ -57,14 +58,16 @@ SAYS = {
         ("Only in TFDL. Book a library computer first.", PRINT, [r"Other users may also print in the TFDL", r"must reserve a computer workstation"]),
         ("Buy a guest card for $1, cash only and no change, at the red machine on floor 1, and add money to it.", PRINT, [r"Guest cards cost \$1 and", r"Only cash", r"first floor of the TFDL", r"does not provide change"]),
         ("Get a guest login at the service desk.", PRINT, [r"Obtain a Guest Login from the service desk"]),
+        ("This works only in the hours on the booking page.", PRINT, [r"limits other users.{1,3}access to printing to the hours set forth on the above-linked booking page"]),
+        ("To copy: swipe the guest card, press Login, then Copier.", COPY, [r"with a Guest Unicard", r"Swipe Guest Unicard on the Ricoh printer", r"Press login"]),
     ],
 }
-# A line that names no room, without its brackets -> our building and floor. Read by hand on 2027-01-02.
+# A line that names no room, without its brackets -> our building, its floor, what we call it, and why where the floor is a guess. Read by hand on 2027-01-02.
 FLOORS = {
-    "Dining Centre 02": ("DC", "B1"),  # rooms 02M to 02Z are in its basement, and the list writes a floor out: "2nd floor"
-    "Downtown Campus - 2nd floor": ("DTC", "02"),
-    "SH Basement": ("SH", "01"),  # its lowest floor; Haskayne's guide for students had its computer labs there in 2025 (SH 105 and SH 183)
-    "TFDL": ("TFDL", "01"),  # one place for its every floor, where LOAD has the Printer Stations area
+    "Dining Centre 02": ("DC", "B1", "Printer (Dining Centre 02)", "The list says only “Dining Centre 02”. The rooms numbered 02 are in the basement."),
+    "Downtown Campus - 2nd floor": ("DTC", "02", "Printer (DTC, floor 2)", None),
+    "SH Basement": ("SH", "01", "Printer (SH, basement)", "The list says “Basement”. Floor 01 is the lowest on our plans."),
+    "TFDL": ("TFDL", "01", "Printers (TFDL, every floor)", None),  # one place for its every floor, where LOAD has the Printer Stations area
 }
 
 
@@ -102,8 +105,6 @@ def place_line(line, campus, towers):
     """A line of the list -> its spot, without an id."""
     from build_layout import to_world
     what, near = re.fullmatch(r"(.+?)(?: \((.+)\))?", line).groups()
-    if what.endswith("Basement"):
-        near = ", ".join(filter(None, ["basement", near]))  # our plans call it floor 01
     near = near and near[0].upper() + near[1:]
 
     def spot(title, b=None, floor=None, room=None, at=None, precision="building", near=near, **more):
@@ -111,11 +112,8 @@ def place_line(line, campus, towers):
                 **({"x": round(float(at[0]), 1), "z": round(float(at[1]), 1), "precision": precision} if at is not None else {}), **more}
 
     if what in FLOORS:
-        b, level = FLOORS[what]
-        at = {"at": campus.layout[b]["center"], "floor": campus.floor(b, level)}
-        if b == "TFDL":
-            return spot("Printers (TFDL, every floor)", b, near="By the Printer Station signs", **at)
-        return spot(f"Printer ({b}, {'basement' if level[0] == 'B' else f'floor {int(level)}'})", b, near=near or (f"Listed as “{what}”" if what[-1].isdigit() else None), **at)
+        b, level, title, guess = FLOORS[what]
+        return spot(title, b, campus.floor(b, level), at=campus.layout[b]["center"], near="By the Printer Station signs" if b == "TFDL" else near, **({"guess": guess} if guess else {}))
     if m := re.fullmatch(r"([A-Z]{2,5}) (\w*\d\w*)( hallway)?", what, re.I):
         b, number, hall = m.groups()
         number = number.lstrip("0")
@@ -173,7 +171,7 @@ def main():
     OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     for s in spots:
         if s.get("why"):
-            print(f"not placed: {s['name']}: {s['why']}")
+            print(f"NOTE: a printer not on the map, {s['name']}: {s['why']}")
     print(f"{len(spots)} printers listed; {use['blackWhite']} and {use['colour']} dollars a side")
 
 

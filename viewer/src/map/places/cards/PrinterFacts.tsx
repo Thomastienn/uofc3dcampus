@@ -20,6 +20,9 @@ export function usePrinters(place: Spot): Printers | null {
 const Lines = ({ of, steps }: { of: string[]; steps?: boolean }) => <List listStyle={steps ? "decimal" : "disc"} density="compact">{of.map((x) => <ListItem key={x} label={<Text>{x}</Text>} />)}</List>;
 const Page = ({ label, href }: { label: string; href: string }) => <Button size={size} variant="secondary" label={label} href={href} target="_blank" rel="noreferrer" />;
 
+/** IT says only to walk up to a printer, so how one works is from the library. */
+const LIBRARY = <Text type="supporting" color="secondary">These steps are the library’s, for its own printers.</Text>;
+
 /** A line each for where it is, what a side costs, and how to print, copy, add money and print without a Unicard, among the card's closed sections. */
 export function PrinterLines({ place }: { place: Spot }) {
   const file = usePrinters(place), spot = file?.spots.find((s) => "kind" in place && s.id === place.placeId);
@@ -35,9 +38,10 @@ export function PrinterLines({ place }: { place: Spot }) {
         <Page label="Printer setup page" href={file.setup} />
         <Text weight="medium">Then, at any of these printers</Text>
         <Lines of={file.collect} steps />
+        {LIBRARY}
       </VStack>
     </Fold>
-    <Fold value="copy" icon={Copy} title="Copying" hint="Same price"><Lines of={file.copy} /></Fold>
+    <Fold value="copy" icon={Copy} title="Copying" hint="Same price"><VStack gap={2}><Lines of={file.copy} />{LIBRARY}</VStack></Fold>
     <Fold value="load" icon={Wallet} title="Add money" hint="Online, cash or card">
       <VStack gap={2}><Lines of={file.load} /><Page label="My Account" href={file.account} /></VStack>
     </Fold>
