@@ -174,58 +174,23 @@
   max-width: 90vw;
   white-space: normal;
 }
+/* as tall as the small map across from it */
 .explore-stick {
-  width: 7.5rem;
-  height: 7.5rem;
-  left: var(--spacing-3);
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  left: var(--edge);
+  border-radius: var(--radius-full);
+  background: var(--color-background-card);
+  box-shadow: var(--shadow-med);
   touch-action: none;
-  filter: drop-shadow(0 0.2rem 0.6rem color-mix(in srgb, var(--color-on-light) 18%, transparent));
 }
-.stick-marks {
-  fill: var(--color-text-secondary);
-  stroke: var(--color-text-secondary);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-[data-pace] > .stick-marks {
-  opacity: 0;
-}
-/* an arc of the rim the way pushed, which closes into a ring on a run: of the 295.3 round it */
-.stick-way {
-  fill: none;
-  stroke: var(--color-accent);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 41 254.3;
-  stroke-dashoffset: 20.5;
-  opacity: 0;
-}
-[data-pace] > .stick-way {
-  opacity: 1;
-}
-[data-pace="run"] > .stick-way {
-  stroke-dasharray: 295.3 0;
-  stroke-dashoffset: 147.65;
-}
-.stick-knob {
-  fill: var(--color-background-card);
-  stroke: var(--color-border-emphasized);
-  color: var(--color-text-primary);
-}
-[data-pace] > .stick-knob {
-  fill: var(--color-accent);
-  stroke: var(--color-accent);
-  color: var(--color-on-accent);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .stick-marks, .stick-way, .stick-knob {
-    transition: 120ms;
-    transition-property: opacity, stroke-dasharray, stroke-dashoffset, fill, stroke, color;
-  }
-  /* only once let go: held, it stays under the thumb */
-  :not([data-pace]) > .stick-knob {
-    transition: fill 120ms, stroke 120ms, color 120ms, transform 180ms ease-out;
-  }
+.explore-stick > div {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
 }
 @media (max-width: 640px), (pointer: coarse) {
   .overlay [class*="explore-"] {

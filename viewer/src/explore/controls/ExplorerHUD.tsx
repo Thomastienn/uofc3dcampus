@@ -6,12 +6,11 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Kbd } from "@astryxdesign/core/Kbd";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowLeft, CircleQuestionMark, DoorOpen, Footprints, Maximize, Minimize, Search, X } from "lucide-react";
+import { ArrowLeft, CircleQuestionMark, DoorOpen, Maximize, Minimize, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { actions } from "../../ui/store";
 import { size, touch } from "../../ui/Header";
 import type { Explorer } from "../explore";
-import { RUN } from "../motion";
 import { Arrival } from "./Arrival";
 import { Help } from "./Help";
 import { Navigator, type Panel } from "./Navigator";
@@ -20,26 +19,22 @@ import { secondFinger } from "./secondFinger";
 import { Teleport } from "./Teleport";
 import { Nearest, Where } from "./Where";
 
-/** How far the knob goes from the middle, in hundredths of the dish: it stays clear of the rim. */
-const REACH = 26;
+/** How far the knob goes from the middle, as a part of the dish's width: to just inside its edge. */
+const REACH = 0.27;
 
 function Joystick({ game }: { game: Explorer }) {
   const id = useRef<number | null>(null), { stick } = game;
   useEffect(() => () => stick(0, 0), []); // hidden while held: nobody is left to let go
-  function move(e: React.PointerEvent<SVGSVGElement>) {
+  function move(e: React.PointerEvent<HTMLDivElement>) {
     if (e.pointerId !== id.current) return;
-    const svg = e.currentTarget, r = svg.getBoundingClientRect();
-    const x = (e.clientX - r.left - r.width / 2) / (r.width * REACH / 100);
-    const z = (e.clientY - r.top - r.height / 2) / (r.height * REACH / 100);
-    const n = Math.max(1, Math.hypot(x, z)), push = Math.hypot(x / n, z / n);
+    const r = e.currentTarget.getBoundingClientRect(), reach = r.width * REACH;
+    const x = (e.clientX - r.left - r.width / 2) / reach;
+    const z = (e.clientY - r.top - r.height / 2) / reach;
+    const n = Math.max(1, Math.hypot(x, z));
     game.stick(x / n, z / n);
-    svg.dataset.pace = push > RUN ? "run" : "walk";
-    const [way, knob] = [...svg.children].slice(-2) as SVGElement[];
-    way.style.transform = `rotate(${Math.atan2(z, x)}rad)`;
-    way.style.strokeOpacity = `${Math.min(1, 4 * push)}`; // a thumb resting in the middle points nowhere
-    knob.style.transform = `translate(${REACH * x / n}px, ${REACH * z / n}px)`;
+    (e.currentTarget.firstElementChild as HTMLElement).style.translate = `${reach * x / n}px ${reach * z / n}px`;
   }
-  return <svg role="img" aria-label="Move joystick, push to the edge to run" className="explore-stick" viewBox="-50 -50 100 100"
+  return <div role="img" aria-label="Move joystick, push to the edge to run" className="explore-stick"
     onPointerDown={(e) => {
       if (id.current !== null) return;
       id.current = e.pointerId;
@@ -51,23 +46,10 @@ function Joystick({ game }: { game: Explorer }) {
       if (e.pointerId !== id.current) return;
       id.current = null;
       game.stick(0, 0);
-      delete e.currentTarget.dataset.pace;
-      (e.currentTarget.lastElementChild as SVGElement).style.transform = "";
+      (e.currentTarget.firstElementChild as HTMLElement).style.translate = "";
     }}>
-    {/* a gradient, as Safari draws no CSS shadow on a part of an SVG */}
-    <radialGradient id="stick-shade">
-      <stop offset=".72" stopColor="var(--color-on-light)" stopOpacity=".3" />
-      <stop offset="1" stopColor="var(--color-on-light)" stopOpacity="0" />
-    </radialGradient>
-    <circle r="48" fill="var(--color-background-card)" fillOpacity=".6" stroke="var(--color-border-emphasized)" />
-    <path className="stick-marks" d="M-3.5 -32L0 -36L3.5 -32Z M-3.5 32L0 36L3.5 32Z M32 -3.5L36 0L32 3.5Z M-32 -3.5L-36 0L-32 3.5Z" />
-    <circle className="stick-way" r="47" />
-    <g className="stick-knob">
-      <circle cy="1.5" r="23" fill="url(#stick-shade)" stroke="none" />
-      <circle r="18" />
-      <Footprints x="-8.5" y="-8.5" size={17} />
-    </g>
-  </svg>;
+    <div />
+  </div>;
 }
 
 export function ExplorerHUD({ game, narrow }: { game: Explorer; narrow: boolean }) {
