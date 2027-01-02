@@ -2,7 +2,8 @@
 // kerbs.ts lay it.
 import type { Point } from "../../../../../schema/floorplan";
 import { worldToLatLon } from "../../../campus/model.ts";
-import type { OsmGround } from "../osmGround.ts";
+import type { OsmGround, Site } from "../osmGround.ts";
+import { GREEN } from "./seen.ts";
 
 /** Paving the map had as lawn. It runs on under the roads and walks, which lie over it. */
 const PAVED: Point[][] = [
@@ -35,28 +36,36 @@ const PAVED: Point[][] = [
   [[-57.5, -185.5], [-54, -192], [-51.7, -199], [-51.7, -225], [-52.5, -229], [-55, -234], [-58, -238], [-49, -238], [-49.5, -226], [-45.8, -221.5], [-45.8, -201], [-47, -197], [-51.3, -187],
     [-50.5, -185.6]],
   // between the two engineering blocks by the loop: the court, the walk across to the loop, and the one south along the wall
-  [[-107, -327.5], [-89, -327.5], [-88, -324.5], [-85.5, -322], [-80, -321.8], [-78, -323.5], [-75.5, -327], [-72, -325], [-73.5, -323.5], [-71, -321.8], [-56, -321.5], [-56, -315.5], [-68, -316],
+  [[-107, -327.5], [-89, -327.5], [-88, -324.5], [-85.5, -322], [-80, -321.8], [-79.5, -325.5], [-73.3, -326.2], [-72.7, -323.2], [-71, -321.8], [-53, -321.5], [-53, -315.5], [-68, -316],
     [-73, -315], [-75, -312.5], [-75.5, -309], [-75.5, -300], [-76, -290], [-77.5, -289], [-78.3, -293], [-78, -312], [-79, -315], [-81, -315], [-82.3, -313], [-82, -308], [-80.2, -300],
     [-81, -294.5], [-86.5, -294.5], [-86, -311], [-90, -313], [-107, -313]],
   [[-160, 20.5], [-157.5, 19.5], [-151.5, 20], [-146, 27], [-149.5, 29.5], [-151, 31]], // brown pavers at the Student Centre's southwest corner
   [[-124, 49.5], [-121.5, 48.5], [-120.5, 51.5], [-122, 53.5], [-124.5, 54]], // a small pad under the trees south of it
   [[-107, 19.5], [-101.5, 19.5], [-101, 25], [-107, 25]], // round the raised bed of its south plaza
   // the apron along the residences' front, kerb to wall
-  [[-190, 207], [-184, 202.5], [-178.5, 200], [-163.5, 192], [-155, 187.5], [-152.5, 184], [-151.8, 180], [-150.3, 184.5], [-150.5, 188.5], [-152.5, 190.5], [-160, 194.5], [-174, 201.5], [-180, 206],
-    [-184.5, 211], [-186.5, 216], [-187, 222], [-190, 222]],
+  [[-190, 207], [-184, 202.5], [-178.5, 200], [-163.5, 192], [-155, 187.5], [-152.5, 184], [-151.8, 180], [-150.3, 184.5], [-149, 188], [-149.5, 193], [-152, 197], [-160, 199], [-174, 205], [-180, 209],
+    [-183, 214], [-184, 222], [-190, 222]],
   [[-7.5, -183], [-6, -185.5], [-2, -187], [0, -184.5], [1.5, -180], [2.5, -175.5], [-7, -175.5]], // the corner pad north of the science block
   [[-82, -157.4], [-82.3, -158.1], [-83, -158.4], [-83.7, -158.1], [-84, -157.4], [-83.7, -156.7], [-83, -156.4], [-82.3, -156.7]], // a round slab in the lawn
-  [[-160, -353.5], [-163, -349], [-157, -341], [-153.5, -345], [-153.5, -347]], // the concrete slope in the yard below
 ];
 
 /** Asphalt the map had as lawn. */
 const ASPHALT: Point[][] = [
   // the service yard west of the engineering blocks
-  [[-181, -360], [-160.5, -361], [-159.5, -353.5], [-163, -349], [-157, -341], [-152.5, -335.5], [-157, -330], [-152.5, -324.5], [-157.5, -319], [-152, -313], [-152, -307.5], [-173, -307.5],
-    [-173, -296.5], [-180.5, -296.5], [-180.5, -316], [-175.5, -316], [-172, -312.5], [-168, -311], [-166.5, -315.5], [-164, -319.5], [-168, -323], [-176.5, -333], [-178, -339], [-181, -342]],
+  [[-181, -360], [-160.5, -361], [-159.5, -353.5], [-157, -344], [-152.5, -335.5], [-155, -330], [-152, -324.5], [-150, -319], [-150, -304.5], [-173, -304.5],
+    [-173, -296.5], [-180.5, -296.5], [-180.5, -316], [-175.5, -316], [-172, -312.5], [-168, -311], [-166.5, -315.5], [-164, -319.5], [-168, -323], [-176.5, -333], [-179, -337.5], [-181.5, -338.5]],
   // both lanes of the way down under MacEwan Student Centre, to the wall it ends at
-  [[-211, -101.5], [-163.3, -101.5], [-163.3, -92.8], [-211, -92.8]],
+  [[-228, -101.5], [-163.3, -101.5], [-163.3, -94.3], [-228, -94.3]],
+  // the pick-up lot's painted islands, flush with its asphalt
+  ...GREEN, [[-174.3, -80.5], [-172, -80.3], [-169.9, -79], [-167.9, -76.9], [-165.1, -73.9], [-167.6, -72.7], [-171.2, -76.2]], [[-199.5, -80], [-189, -84.2], [-186, -76], [-191, -73.5], [-199.5, -77.5]],
 ];
 
 const areas = (kind: "plaza" | "road", rings: Point[][]): OsmGround["areas"] => rings.map((r) => ({ kind, rings: [[...r, r[0]].map(([x, z]) => worldToLatLon(x, z))] }));
-export const SQUARES = areas("plaza", PAVED), YARDS = areas("road", ASPHALT);
+/** That way down: OSM has it one lane wide and 4 m too long. */
+const DOWN = { osm: "way/27442395", width: 7, end: worldToLatLon(-166.8, -97.5) };
+/** The map with its yards as they are, for the ground and the kerbs; the squares are paving, which no kerb runs round. */
+export const withYards = <D extends Pick<OsmGround, "areas" | "lines">>(osm: D): D => ({ ...osm, areas: [...osm.areas, ...areas("road", ASPHALT)],
+  lines: osm.lines.map((l) => (l.osm === DOWN.osm ? { ...l, width: DOWN.width, line: [...l.line.slice(0, -1), DOWN.end] } : l)) });
+/** Trees of the 2020 LiDAR that are gone: five along the residences' front, paving now. */
+export const FELLED: Site = { earth: [], felled: [[[-184, 200], [-150, 184], [-147, 191], [-182, 208]].map(([x, z]) => worldToLatLon(x, z))] };
+export const SQUARES = areas("plaza", PAVED);

@@ -32,7 +32,7 @@ export const FENCES: { line: number[][]; h: number; color: number }[] = [
   { h: 1.8, color: 0x5d6468, line: [[51.0795504, -114.1303722], [51.0796098, -114.1303722], [51.0796098, -114.1303106], [51.0795504, -114.1303106], [51.0795504, -114.1303722]] },
   { h: 1.8, color: 0x5d6468, line: [[51.0811935, -114.1321470], [51.0812196, -114.1321500], [51.0812196, -114.1320850], [51.0811935, -114.1320850], [51.0811935, -114.1321470]] },
   // rail over the way down under MacEwan Student Centre: its south side and the end wall
-  { h: 1.1, color: 0x6e737a, line: [[51.0788285, -114.1327], [51.0788285, -114.1323289], [51.0789146, -114.1323289]] },
+  { h: 1.1, color: 0x6e737a, line: [[51.0788453, -114.1329], [51.0788453, -114.1323317], [51.0789146, -114.1323317]] },
   // Field 1, grey chain-link: only the road (north) side of the OSM pitch ring way/189431061 was seen
   { h: 1.35, color: 0x8f959b, line: [[51.07859, -114.13759], [51.07825, -114.13887]] },
   // Child Care Centre yard, galvanised chain-link behind the shrubs (Street View): west side of the OSM grounds way/119065140
