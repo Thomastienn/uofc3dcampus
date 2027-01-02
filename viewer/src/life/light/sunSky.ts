@@ -14,9 +14,9 @@ const SNOW = 0.4;
 /** How much more of the sun a camera shows than the city's bake: what it lights must stand out from the shade, or a clear day looks grey.
  *  All of it from a mid-morning sun; less by a high one, which pale paving takes flat on, and on snow; none on the evening, which is gold already. */
 const KEY = 0.65;
-/** Shade under a clear high sun: the sky gives open ground a fifth of the sun's light, not the third the bake has, and a camera set for the sun
- *  shows that shade dark (the city's aerial of campus, September 2026: shade at L* 5, lawns at 41). */
-const FILL = 0.76, STOP = 0.86;
+/** Under a clear high sun a camera stops down a little, and its shade a little more. Much more matches the city's aerial, but at eye level
+ *  the shade of a wall or a tree goes black. */
+const FILL = 0.95, STOP = 0.92;
 const rise = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** What `cool` adds to the sky's light: under a low sun only the sunlit side goes gold, the shade is lit by the blue overhead. */

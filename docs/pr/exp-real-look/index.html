@@ -138,8 +138,8 @@
   <figcaption>October, 14:00.</figcaption>
 </figure>
 <dl>
-  <dt>Why</dt><dd>A filter drew an outline round every edge, which is what makes a picture look like a scale model. The filter is now half as strong and the sharpening 40 % weaker. In its place the high sun stands out more from its shade, and far things fade a little more. Lawns take the ratio of red to green measured on real grass.</dd>
-  <dt>Tradeoff</dt><dd>Pictures are a little darker around noon and softer at the edges.</dd>
+  <dt>Why</dt><dd>A filter drew an outline round every edge, which is what makes a picture look like a scale model. The filter is now a quarter weaker and the sharpening 40 % weaker. The high sun stands out a little more from its shade, and far things fade a little more. Lawns take the ratio of red to green measured on real grass.</dd>
+  <dt>Tradeoff</dt><dd>Pictures are a little darker around noon and softer at the edges. A stronger version came closer to the aerial, but lawns in the shade of a wall went black at eye level, so it was taken back.</dd>
   <dt>Performance</dt><dd>Not timed alone; it is in the total under <a href="#speed">Speed</a>.</dd>
   <dt>Where</dt><dd><code>viewer/src/life/light/sunSky.ts</code>, <code>grade.ts</code>, <code>viewer/src/frame/contrast.ts</code>, <code>passes.ts</code>, <code>viewer/src/life/nature/ground/turf.ts</code></dd>
 </dl>
@@ -206,7 +206,14 @@
 </ul>
 
 <h2 id="checks">Checks</h2>
-CHECKS
+<ul>
+  <li><b>Checked:</b> all 214 desktop views of <code>visual-cases.txt</code> on High, Medium and Low (the light was lifted a little after that, and five views looked at again). Every High shader keeps to 16 textures on the Intel chip. A reviewer read the code; its findings are fixed, but for the one below.</li>
+  <li><b>CI:</b> builds, tests and the locked-door check run on every push of the branch; see its latest run on GitHub.</li>
+  <li><b>Left:</b> hedge bushes do not know of gates in a hedge. No mapped hedge has one today. Eight potted shrubs still have flat sides.</li>
+  <li><b>Not checked:</b> phones, and speed on Low or Very low.</li>
+  <li><b>Risk:</b> looks only. No route, plan or place changes.</li>
+  <li><b>Undo:</b> each change is its own commit. Hedges also need <code>node bake/ground.ts</code> in <code>viewer/</code>.</li>
+</ul>
 </main>
 </body>
 </html>
