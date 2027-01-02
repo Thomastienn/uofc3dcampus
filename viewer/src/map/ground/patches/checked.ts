@@ -30,6 +30,13 @@ const PATCHES: (Pick<OsmGround["areas"][number], "kind" | "tags"> & { ring: Poin
   // gravel over the whole of Collegiate Boulevard's median by the Oval
   { kind: "island", tags: { surface: "gravel" }, ring: [[-499.7, -91], [-492.2, -83.4], [-479, -75], [-468.3, -69.5], [-459.3, -65.5], [-446.5, -62.1], [-444.5, -59], [-444.7, -57.3], [-460.7, -61.2], [-470.2, -65.5],
     [-481, -71.1], [-494.5, -79.6], [-501.4, -89.3]] },
+  // the carriageway beside it, as wide as the gravel leaves it
+  { kind: "road", ring: [[-500.2, -91.5], [-492.2, -83.7], [-479, -75.3], [-468.3, -69.8], [-459.3, -65.8], [-446.5, -62.4], [-438, -61.9], [-438, -65], [-446, -66.5], [-458.2, -69.5], [-467, -73.4], [-477.4, -78.8], [-490.2, -87.2], [-497.5, -93]] },
+  // the same gravel on the island by Kinesiology's car park
+  { kind: "island", tags: { surface: "gravel" }, ring: [[-317.7, -79.2], [-317, -80.3], [-315.4, -80.9], [-307.3, -84.4], [-299, -87.6], [-297, -87.5], [-296, -86], [-297, -83.5], [-304.6, -80.8], [-314.3, -78], [-316.8, -78]] },
+  // University Drive up to the kerb of the square by Education, with the row of stalls west of it
+  { kind: "road", ring: [[118, 170], [121.6, 165.9], [122.9, 165.2], [124.2, 161.6], [141.5, 151.8], [144.9, 150], [150, 149.5], [152, 149.1], [157.4, 147.5], [162.2, 146.6], [167.4, 146.2], [172.3, 146.3], [177.2, 147.2],
+    [182.4, 148.9], [186.7, 150.9], [189.4, 152.1], [192, 156], [183, 156], [174.8, 153], [167, 152.5], [158, 154], [148, 158.5], [124, 172]] },
   // the paved corner at the foot of EEEL's west ramp, its steps and the stair beside it
   { kind: "plaza", ring: [[-282.4, -271.2], [-276.4, -271.2], [-276.4, -267.4], [-277, -267.4], [-277.2, -259.5], [-281, -259.5], [-282.4, -262]] },
   // the concrete ring round the lawn between Education and Mathison Hall, in two halves

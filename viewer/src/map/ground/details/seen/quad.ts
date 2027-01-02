@@ -20,7 +20,7 @@ export const QUAD_FURNITURE: Item[] = [
   // two flat stones beside the walk north of the Student Centre
   ...put("boulder_pale", [-117.9, -85.8, 70], [-115.6, -86.3, 100]),
   // two white blocks across the court behind MacEwan Hall
-  ...put("stone_block", [-53.1, -89.6, 90], [-50.8, -90.3, 90]),
+  ...put("block_white", [-52.9, -89.7, 0], [-50.6, -90.4, 0]),
   // the second barrier at the builders' yard
   ...put("jersey_barrier", [-225.6, -108.3, 342]),
   // patio at the Student Centre's southwest corner: a lamp and a round rock

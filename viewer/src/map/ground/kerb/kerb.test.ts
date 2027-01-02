@@ -35,6 +35,13 @@ test("the kerb is whole along a lawn, faces away from the asphalt, and comes dow
   assert.equal(near(runs, [30, -4]).full, 1); // the path ends in the road, so the far side has its kerb
 });
 
+test("the bank behind a kerb is paving where a square in two parts lies, whichever part is mapped first", () => {
+  const sq = (x: number, z: number, x1: number, z1: number) => ([[x, z], [x1, z], [x1, z1], [x, z1], [x, z]] as Point[]).map(ll), small = sq(200, 200, 205, 205), big = sq(-60, 3, 60, 40);
+  const at = (rings: number[][][]) => { const d = { ...doc([cross[0]]), areas: [{ kind: "plaza", rings }] as OsmGround["areas"] }; return near(kerbLines(d, paved(d)), [0, 4]).behind.color; };
+  assert.equal(at([small, big]), at([big]));
+  assert.notEqual(at([big]), at([small]));
+});
+
 test("a kerb the map calls raised stands before the path", () => {
   const at = ll([30, 4]);
   assert.equal(near(kerb(doc([...cross, way("path", [[30, 0], [30, 40]])], [{ at, tags: { barrier: "kerb", kerb: "raised" } }])), [30, 4]).full, 1);

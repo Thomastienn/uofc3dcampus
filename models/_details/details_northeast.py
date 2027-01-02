@@ -1,4 +1,4 @@
-"""Kinds of models/_details (build_details.py) for the roofs of EEEL and Science A: roof_cooler, roof_box. Sizes read from the City aerial of
+"""Kinds of models/_details (build_details.py) for the roofs of EEEL and Science A: roof_cooler, roof_box; for EEEL's yard: cooler_slat; behind MacEwan Hall: block_white. Sizes read from the City aerial of
 Sep 2026, refpack/northeast.md. Each draw(P) as in models/_tools/PROPS.md."""
 
 import propshapes as ps
@@ -7,6 +7,7 @@ from props_lamps import hexlook
 
 CASE, CASE_DK, DARK, FAN = hexlook("A3A8AA"), hexlook("7D8385"), hexlook("3A3E40"), hexlook("C4C9CB")
 PALE, PALE_DK, LID = hexlook("CFCCC0"), hexlook("A9A69B"), hexlook("DEDCD3")
+WHITE = hexlook("ECEBE6")
 
 
 def roof_cooler(P):
@@ -45,5 +46,31 @@ def roof_box(P):
         ps.patch(P.hi, q, 0.13, 0.87, 0.26 + k * 0.12, 0.31 + k * 0.12, PALE_DK, off=0.008)
 
 
-KINDS = {"roof_cooler": roof_cooler, "roof_box": roof_box}
+def cooler_slat(P):
+    """Cooler 3.1 x 3.7 x 1.5 m: pale slats over its west half (-X), two fans 1.5 m across on the east half, one behind the other along Y."""
+    ps.box(P.lo, -1.55, 1.55, -1.85, 1.85, 0, 1.25, CASE)
+    for x0, x1 in ((-1.55, -1.45), (-0.05, 0.05), (1.45, 1.55)):
+        ps.box(P.hi, x0, x1, -1.85, 1.85, 1.25, 1.5, CASE_DK)
+    for B in (P.lo_only, P.md_only):
+        ps.box(B, -1.5, -0.05, -1.8, 1.8, 1.25, 1.45, FAN)
+    for k in range(5):
+        ps.box(P.hi, -1.4 + k * 0.27, -1.28 + k * 0.27, -1.85, 1.85, 1.25, 1.46, FAN)
+    for y in (-0.82, 0.82):
+        disc(P.lo_only, (0.75, y, 1.3), 0.72, 8, DARK, v=(0, 1, 0))
+        ps.cyl(P.md_only, 0.75, y, [(0.78, 1.25), (0.74, 1.5)], FAN, n=12, caps=(False, False))
+        disc(P.md, (0.75, y, 1.3), 0.74, 12, DARK, v=(0, 1, 0))
+        with smooth(P.hi):
+            ps.cyl(P.hi, 0.75, y, [(0.78, 1.25), (0.74, 1.5)], FAN, n=20, caps=(False, False))
+        for dx, dy in ((0.72, 0.05), (0.05, 0.72)):
+            ps.box(P.hi, 0.75 - dx, 0.75 + dx, y - dy, y + dy, 1.42, 1.46, GALV)
+        disc(P.hi, (0.75, y, 1.48), 0.16, 10, CASE, v=(0, 1, 0))
+
+
+def block_white(P):
+    """Upright block of white concrete 0.62 x 0.36 x 1.05 m on a foot that stands out a little: it keeps vans off the court."""
+    ps.box(P.lo, -0.31, 0.31, -0.18, 0.18, 0, 1.05, WHITE)
+    ps.box(P.md, -0.35, 0.35, -0.22, 0.22, 0, 0.12, PALE)
+
+
+KINDS = {"roof_cooler": roof_cooler, "roof_box": roof_box, "cooler_slat": cooler_slat, "block_white": block_white}
 PIVOTS = ()

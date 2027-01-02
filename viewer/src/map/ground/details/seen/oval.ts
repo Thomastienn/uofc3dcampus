@@ -83,9 +83,9 @@ export const OVAL: Spot[] = [
   ...along("gravel_bed", 4, [-319.5, -67.7], [-311.5, -70.3]), // and the worn corner by a crosswalk
   // the fenced yard north of CCIT
   ...along("fence_field", 3, [-297.3, -327.8], [-289, -327.6], [-286.6, -324.4], [-286.6, -312.6], [-296.6, -312.4], [-297.3, -327.8]),
-  ...along("gravel_bed", 4, [-317.5, -79.6], [-310, -81.7]),
-  ...along("gravel_bed", 4, [-310.3, -82.7], [-300.3, -85.6]),
-  ...along("gravel_bed", 4, [-309.7, -80.7], [-299.7, -83.6]),
+  // and on the island by Kinesiology's car park, one bed wide at its tips
+  ...along("gravel_bed", 4, [-314.3, -80.3], [-298.3, -86.4]),
+  ...along("gravel_bed", 4, [-309.3, -80.6], [-297.9, -84.2]),
   // west lawn of the Oval: the grille over its air well; the cooling unit in the pen by the service building, the pile at the yard's gate
   ...spots("mat_grille", [-482.1, 96.5, 150]),
   ...spots("chiller", [-443.6, 161.8, 240]),

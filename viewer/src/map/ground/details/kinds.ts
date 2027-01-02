@@ -108,6 +108,7 @@ export const DETAILS = {
   // northeast (models/_details/details_northeast.py)
   roof_cooler: { from: "low", until: 400 },
   roof_box: { from: "medium", until: 250 },
+  cooler_slat: { from: "low", until: 300 }, block_white: { from: "medium", until: 120 },
   // quad (models/_details/details_quad.py)
   curb_yellow: { from: "medium", until: 180 },
   sign_blank: { from: "medium", until: 130 },
