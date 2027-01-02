@@ -95,7 +95,7 @@ test("a card's headings come in one order, whatever the topics' order, and its s
   const rows = foundSources(st, ["ST"]), guess = rows.filter((r) => r.kind === "guess");
   assert.deepEqual(guess.map((r) => [r.what, r.source]), [["Energy per m²", "Made-up register"], ["Energy per m²", "Made-up survey"]]);
   assert.equal(methodSay(guess[0].method!), "The made-up total divided by the floor area; not tested; wrong if the floor area changed since.");
-  assert.match(guess[0].date, /^2023\/24 · read .*2026 · Example Licence$/);
+  assert.match(guess[0].date, /^2023\/24 · read .*2026( \(.* ago\))? · Example Licence$/);
   assert.deepEqual(rows.filter((r) => r.kind === "signal").map((r) => r.what), ["Classroom seats"]);
   assert.equal(rows.find((r) => r.kind === "unknown")!.note, "This source does not say.");
 });

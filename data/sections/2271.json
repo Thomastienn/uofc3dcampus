@@ -1,6 +1,6 @@
 {
  "formatVersion": 1,
- "fetchedAt": "2026-12-19T14:58:13+00:00",
+ "fetchedAt": "2027-01-02T04:57:48+00:00",
  "term": "2271",
  "termName": "Winter 2027",
  "credits": [
@@ -59,7 +59,7 @@
     "Lindsey Marofke"
    ],
    "sectionGroup": "2",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -209,7 +209,7 @@
     "To be Announced"
    ],
    "sectionGroup": "2",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -384,7 +384,7 @@
     "Cheryl Ashby"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -535,7 +535,7 @@
     "To be Announced"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -860,7 +860,7 @@
     "Luminita Enache"
    ],
    "sectionGroup": "3",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -935,7 +935,7 @@
     "Luminita Enache"
    ],
    "sectionGroup": "3",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -1135,7 +1135,7 @@
     "Naomi Paisley"
    ],
    "sectionGroup": "2",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -1185,7 +1185,7 @@
     "Naomi Paisley"
    ],
    "sectionGroup": "2",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -1210,7 +1210,7 @@
     "Hussein A Warsame"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -1285,7 +1285,7 @@
     "Hussein A Warsame"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -1635,7 +1635,7 @@
     "Ron Azeredo"
    ],
    "sectionGroup": "2",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -2252,6 +2252,167 @@
    "restrictions": ""
   },
   {
+   "subject": "ACWR",
+   "number": "303",
+   "title": "Discipline-based Academic Writing",
+   "classNbr": "10593",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Web Based Course",
+   "instructors": [
+    "Chaseten Shynne Remillard"
+   ],
+   "sectionGroup": "1",
+   "status": "Wait List",
+   "restrictions": ""
+  },
+  {
+   "subject": "ACWR",
+   "number": "303",
+   "title": "Discipline-based Academic Writing",
+   "classNbr": "10947",
+   "section": "02",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Web Based Course",
+   "instructors": [
+    "Chaseten Shynne Remillard"
+   ],
+   "sectionGroup": "2",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "ACWR",
+   "number": "303",
+   "title": "Discipline-based Academic Writing",
+   "classNbr": "11985",
+   "section": "04",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Web Based Course",
+   "instructors": [
+    "Chaseten Shynne Remillard"
+   ],
+   "sectionGroup": "4",
+   "status": "Wait List",
+   "restrictions": ""
+  },
+  {
+   "subject": "ACWR",
+   "number": "303",
+   "title": "Discipline-based Academic Writing",
+   "classNbr": "13640",
+   "section": "05",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Web Based Course",
+   "instructors": [
+    "Andrea R Hanslip"
+   ],
+   "sectionGroup": "5",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "ACWR",
+   "number": "303",
+   "title": "Discipline-based Academic Writing",
+   "classNbr": "13704",
+   "section": "06",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Web Based Course",
+   "instructors": [
+    "Andrea R Hanslip"
+   ],
+   "sectionGroup": "6",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "ACWR",
+   "number": "303",
+   "title": "Discipline-based Academic Writing",
+   "classNbr": "15029",
+   "section": "07",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Web Based Course",
+   "instructors": [
+    "Briana Korren Fleckenstein"
+   ],
+   "sectionGroup": "7",
+   "status": "Wait List",
+   "restrictions": ""
+  },
+  {
+   "subject": "ACWR",
+   "number": "303",
+   "title": "Discipline-based Academic Writing",
+   "classNbr": "15030",
+   "section": "08",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Web Based Course",
+   "instructors": [
+    "Briana Korren Fleckenstein"
+   ],
+   "sectionGroup": "8",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
    "subject": "AFST",
    "number": "201",
    "title": "Introduction to African Studies",
@@ -2273,7 +2434,7 @@
     "Rowland Caesar Apentiik"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -2323,7 +2484,7 @@
     "Motilola Olufenwa Akinfemisoye-Adejare"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -2568,7 +2729,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Daniel Ortiz Gallego"
    ],
    "sectionGroup": "2",
    "status": "Open",
@@ -2596,7 +2757,7 @@
     "Matthew Daniel Walls"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -2646,7 +2807,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -2746,7 +2907,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -3318,6 +3479,52 @@
   },
   {
    "subject": "ANTH",
+   "number": "603",
+   "title": "Thesis Development",
+   "classNbr": "16199",
+   "section": "S01",
+   "component": "SEM",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Sabrina Peric"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "ANTH",
+   "number": "603",
+   "title": "Thesis Development",
+   "classNbr": "16201",
+   "section": "S03",
+   "component": "SEM",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Lindsay May Amundsen-Meyer"
+   ],
+   "sectionGroup": "3",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "ANTH",
    "number": "611",
    "title": "Ethnographic Research",
    "classNbr": "13979",
@@ -3543,106 +3750,6 @@
   },
   {
    "subject": "ARCH",
-   "number": "201",
-   "title": "Architecture and the Future of Cities",
-   "classNbr": "12242",
-   "section": "T05",
-   "component": "TUT",
-   "session": "Regular",
-   "meetings": [
-    {
-     "days": "Th",
-     "start": "11:00",
-     "end": "11:50",
-     "from": "2027-01-11",
-     "to": "2027-04-13"
-    }
-   ],
-   "location": "Main UofC Campus",
-   "instructors": [
-    "To be Announced"
-   ],
-   "sectionGroup": "2",
-   "status": "Open",
-   "restrictions": ""
-  },
-  {
-   "subject": "ARCH",
-   "number": "201",
-   "title": "Architecture and the Future of Cities",
-   "classNbr": "12243",
-   "section": "T06",
-   "component": "TUT",
-   "session": "Regular",
-   "meetings": [
-    {
-     "days": "Th",
-     "start": "11:00",
-     "end": "11:50",
-     "from": "2027-01-11",
-     "to": "2027-04-13"
-    }
-   ],
-   "location": "Main UofC Campus",
-   "instructors": [
-    "To be Announced"
-   ],
-   "sectionGroup": "2",
-   "status": "Open",
-   "restrictions": ""
-  },
-  {
-   "subject": "ARCH",
-   "number": "201",
-   "title": "Architecture and the Future of Cities",
-   "classNbr": "12412",
-   "section": "T07",
-   "component": "TUT",
-   "session": "Regular",
-   "meetings": [
-    {
-     "days": "Th",
-     "start": "11:00",
-     "end": "11:50",
-     "from": "2027-01-11",
-     "to": "2027-04-13"
-    }
-   ],
-   "location": "Main UofC Campus",
-   "instructors": [
-    "To be Announced"
-   ],
-   "sectionGroup": "2",
-   "status": "Open",
-   "restrictions": ""
-  },
-  {
-   "subject": "ARCH",
-   "number": "201",
-   "title": "Architecture and the Future of Cities",
-   "classNbr": "12973",
-   "section": "T08",
-   "component": "TUT",
-   "session": "Regular",
-   "meetings": [
-    {
-     "days": "Th",
-     "start": "11:00",
-     "end": "11:50",
-     "from": "2027-01-11",
-     "to": "2027-04-13"
-    }
-   ],
-   "location": "Main UofC Campus",
-   "instructors": [
-    "To be Announced"
-   ],
-   "sectionGroup": "2",
-   "status": "Open",
-   "restrictions": ""
-  },
-  {
-   "subject": "ARCH",
    "number": "400",
    "title": "Introduction to Architecture, Planning and Landscape Architecture",
    "classNbr": "12222",
@@ -3686,7 +3793,7 @@
     "Thomas Patrick Keenan"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -4484,7 +4591,7 @@
     "Alicia Nahmad Vazquez"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -5106,7 +5213,7 @@
     "Joshua Michael Taron"
    ],
    "sectionGroup": "3",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -5375,7 +5482,7 @@
     "Kaarina-Nancy Bauer"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -5400,7 +5507,7 @@
     "Kaarina-Nancy Bauer"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -5500,7 +5607,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -5525,7 +5632,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -5575,7 +5682,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -5974,6 +6081,52 @@
   },
   {
    "subject": "ARKY",
+   "number": "597",
+   "title": "Independent Study",
+   "classNbr": "16221",
+   "section": "B01",
+   "component": "LAB",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Elizabeth Hudson Paris"
+   ],
+   "sectionGroup": "1",
+   "status": "Closed",
+   "restrictions": ""
+  },
+  {
+   "subject": "ARKY",
+   "number": "603",
+   "title": "Seminar on Special Topics",
+   "classNbr": "16202",
+   "section": "S01",
+   "component": "SEM",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Lindsay May Amundsen-Meyer"
+   ],
+   "sectionGroup": "1",
+   "status": "Closed",
+   "restrictions": ""
+  },
+  {
+   "subject": "ARKY",
    "number": "615",
    "title": "Topics in Archaeological Theory & Method",
    "classNbr": "11202",
@@ -6044,7 +6197,7 @@
     "Suk Kyoung Choi"
    ],
    "sectionGroup": "2",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -6094,7 +6247,7 @@
     "Suk Kyoung Choi"
    ],
    "sectionGroup": "2",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -6483,7 +6636,7 @@
     "Razieh Alba"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -6508,7 +6661,7 @@
     "Razieh Alba"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -6765,7 +6918,7 @@
     "Razieh Alba"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -6790,7 +6943,7 @@
     "Razieh Alba"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -6953,7 +7106,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Judy Anderson"
+    "Nicholas Daniel Rooney"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -7347,7 +7500,7 @@
     "Adriana Zardini Buzatto"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -7477,7 +7630,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -8503,7 +8656,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -8568,7 +8721,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -9088,7 +9241,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -9283,7 +9436,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -9413,7 +9566,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -9543,7 +9696,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -10224,7 +10377,7 @@
     "Jeremy Fox"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -10451,7 +10604,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -10551,7 +10704,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -11376,7 +11529,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -11804,7 +11957,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -11904,7 +12057,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -11929,7 +12082,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -12429,7 +12582,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -12531,7 +12684,7 @@
     "Willem Carel Wildering"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -12706,7 +12859,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -13545,7 +13698,7 @@
     "Connor Riley Fitzpatrick"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -13760,6 +13913,152 @@
     "Benjamin Daniel Barst"
    ],
    "sectionGroup": "5",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "BIOL",
+   "number": "607",
+   "title": "Independent Study",
+   "classNbr": "16239",
+   "section": "B06",
+   "component": "LAB",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Kathreen E Ruckstuhl"
+   ],
+   "sectionGroup": "6",
+   "status": "Closed",
+   "restrictions": ""
+  },
+  {
+   "subject": "BIOL",
+   "number": "607",
+   "title": "Independent Study",
+   "classNbr": "16240",
+   "section": "B07",
+   "component": "LAB",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Connor Riley Fitzpatrick"
+   ],
+   "sectionGroup": "7",
+   "status": "Closed",
+   "restrictions": ""
+  },
+  {
+   "subject": "BIST",
+   "number": "600",
+   "title": "Research Seminar",
+   "classNbr": "14689",
+   "section": "S01",
+   "component": "SEM",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "Tu",
+     "start": "16:00",
+     "end": "17:15",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Rob Deardon"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "BIST",
+   "number": "601",
+   "title": "Biostatistical Consulting",
+   "classNbr": "13619",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "TuTh",
+     "start": "11:00",
+     "end": "12:15",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Hua Shen"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "BIST",
+   "number": "610",
+   "title": "Fundamentals of Biostatistics and Epidemiology",
+   "classNbr": "13620",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "TuTh",
+     "start": "14:00",
+     "end": "15:15",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Hua Shen"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "BIST",
+   "number": "611",
+   "title": "Infectious Disease Modelling",
+   "classNbr": "15405",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "MoWeFr",
+     "start": "13:00",
+     "end": "13:50",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Rob Deardon"
+   ],
+   "sectionGroup": "1",
    "status": "Open",
    "restrictions": ""
   },
@@ -14495,36 +14794,29 @@
      "days": "WeFr",
      "start": "11:00",
      "end": "12:15",
-     "from": "2027-01-18",
-     "to": "2027-01-24"
+     "from": "2027-01-25",
+     "to": "2027-01-31"
     },
     {
      "days": "WeFr",
      "start": "11:00",
      "end": "12:15",
-     "from": "2027-02-01",
-     "to": "2027-02-07"
+     "from": "2027-02-08",
+     "to": "2027-02-14"
     },
     {
      "days": "WeFr",
      "start": "11:00",
      "end": "12:15",
-     "from": "2027-02-22",
-     "to": "2027-02-28"
+     "from": "2027-03-01",
+     "to": "2027-03-07"
     },
     {
      "days": "WeFr",
      "start": "11:00",
      "end": "12:15",
-     "from": "2027-03-08",
-     "to": "2027-03-14"
-    },
-    {
-     "days": "WeFr",
-     "start": "11:00",
-     "end": "12:15",
-     "from": "2027-03-22",
-     "to": "2027-03-28"
+     "from": "2027-03-15",
+     "to": "2027-03-21"
     },
     {
      "days": "WeFr",
@@ -14537,7 +14829,6 @@
    "location": "Main UofC Campus",
    "instructors": [
     "Richa Pandey",
-    "To be Announced",
     "To be Announced",
     "To be Announced",
     "To be Announced",
@@ -15450,7 +15741,7 @@
     "Ethan MacDonald"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -15602,7 +15893,7 @@
     "Michael Saar"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -15752,7 +16043,7 @@
     "To be Announced"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -16253,7 +16544,7 @@
     "Jennifer Ann Love"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -16474,7 +16765,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -16539,7 +16830,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -16864,7 +17155,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -16929,7 +17220,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -17124,7 +17415,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -17774,7 +18065,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -18229,7 +18520,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -18424,7 +18715,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -18554,7 +18845,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -18749,7 +19040,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -18904,7 +19195,7 @@
     "Max Anikovskiy"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -19020,7 +19311,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -19150,7 +19441,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -19995,7 +20286,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -20450,7 +20741,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -21230,7 +21521,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -21295,7 +21586,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -21360,7 +21651,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -21425,7 +21716,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -21490,7 +21781,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -21815,7 +22106,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -22335,7 +22626,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -22530,7 +22821,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -22595,7 +22886,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -22995,7 +23286,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -23120,7 +23411,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -23295,7 +23586,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -23495,7 +23786,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -23545,7 +23836,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -23570,7 +23861,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -23595,7 +23886,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -23943,7 +24234,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -24018,7 +24309,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -24043,7 +24334,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -24068,7 +24359,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -24168,7 +24459,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -24243,7 +24534,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -24268,7 +24559,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -24493,7 +24784,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -24593,7 +24884,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -24818,7 +25109,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -24893,7 +25184,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -24918,7 +25209,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -25018,7 +25309,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -25043,7 +25334,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -25119,7 +25410,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -25290,7 +25581,7 @@
     "Warren Edward Piers"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -25315,7 +25606,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -25415,7 +25706,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -25515,7 +25806,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -25690,7 +25981,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -25937,7 +26228,7 @@
     "Darren Jason Derksen"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -26582,7 +26873,7 @@
     "Arti Modgill"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -26607,7 +26898,7 @@
     "Arti Modgill"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -26707,7 +26998,7 @@
     "Arti Modgill"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -26981,7 +27272,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -27056,7 +27347,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -27081,7 +27372,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -27301,8 +27592,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Kyla Martine Flanagan,",
-    "Arjan Banerjee"
+    "Arjan Banerjee,",
+    "Kyla Martine Flanagan"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -27354,7 +27645,7 @@
     "Constance Finney"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -27387,7 +27678,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -27525,7 +27816,7 @@
     "Casey Russell James Hubert"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -27650,7 +27941,7 @@
     "Julia Sze Hang Chan"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -27700,7 +27991,7 @@
     "Julia Sze Hang Chan"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -27725,7 +28016,7 @@
     "Julia Sze Hang Chan"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -27800,7 +28091,7 @@
     "Julia Sze Hang Chan"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -28100,7 +28391,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -28371,7 +28662,7 @@
     "Annie Rudd"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -28546,7 +28837,7 @@
     "Gregory AK Taylor"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -28596,7 +28887,7 @@
     "David William Janzen"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -29036,7 +29327,7 @@
     "Tiffany Nicole Boulton"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -29086,7 +29377,7 @@
     "Tiffany Nicole Boulton"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -29136,7 +29427,7 @@
     "Alan Martino"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -30021,7 +30312,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -30071,7 +30362,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -30471,7 +30762,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -30771,7 +31062,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -30921,7 +31212,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -30996,7 +31287,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -31021,7 +31312,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -31346,7 +31637,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -31546,7 +31837,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -31746,7 +32037,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -31821,7 +32112,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -32515,7 +32806,7 @@
     "Parsa Rahmati"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -32538,7 +32829,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -33187,7 +33478,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -33395,7 +33686,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -33696,7 +33987,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -33996,7 +34287,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -34196,7 +34487,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -34246,7 +34537,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -34296,7 +34587,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -35058,7 +35349,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Ehud Sharlin"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -35104,7 +35395,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Ehud Sharlin"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -35182,7 +35473,7 @@
     "Pavol Federl"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -36308,6 +36599,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
+    "Michael John Jacobson Jr.,",
     "Renate Scheidler"
    ],
    "sectionGroup": "5",
@@ -36426,7 +36718,7 @@
     "Sara Rouhani"
    ],
    "sectionGroup": "10",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -36454,6 +36746,29 @@
   },
   {
    "subject": "CPSC",
+   "number": "682",
+   "title": "Independent Research Project",
+   "classNbr": "16245",
+   "section": "B12",
+   "component": "LAB",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Adam Drew Runions"
+   ],
+   "sectionGroup": "12",
+   "status": "Closed",
+   "restrictions": ""
+  },
+  {
+   "subject": "CPSC",
    "number": "683",
    "title": "Information Visualization: Theory and Practice",
    "classNbr": "15792",
@@ -36474,7 +36789,7 @@
     "Fateme Rajabiyazdi"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -36524,7 +36839,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -36549,7 +36864,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -37174,7 +37489,7 @@
     "Bingrui Cindy Sun"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -37199,7 +37514,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -38302,7 +38617,7 @@
     "Rowland Caesar Apentiik"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -38327,7 +38642,7 @@
     "Andrea Elizabeth Downie"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -38352,7 +38667,7 @@
     "Andrea Elizabeth Downie"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -39521,7 +39836,7 @@
     "Patrick James Finn"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -39546,7 +39861,7 @@
     "Jacqueline Jean Russell"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -39571,7 +39886,7 @@
     "Jacqueline Jean Russell"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -39621,7 +39936,7 @@
     "Jacqueline Jean Russell"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -39646,7 +39961,7 @@
     "Jacqueline Jean Russell"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -39704,7 +40019,7 @@
     "John Scott Reid"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -40191,7 +40506,7 @@
     "Patrick James Finn"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -40216,7 +40531,7 @@
     "Patrick James Finn"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -40388,6 +40703,29 @@
    ],
    "sectionGroup": "1",
    "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "DRAM",
+   "number": "571",
+   "title": "Directed Studies I",
+   "classNbr": "16268",
+   "section": "B01",
+   "component": "LAB",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Christine Joanne Brubaker"
+   ],
+   "sectionGroup": "1",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -41154,6 +41492,31 @@
   },
   {
    "subject": "DSGN",
+   "number": "500",
+   "title": "Experiential Learning in Design and City Innovation",
+   "classNbr": "16267",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "Mo",
+     "start": "14:00",
+     "end": "17:00",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Univ Calgary Downtown Campus 1",
+   "instructors": [
+    "To be Announced"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "DSGN",
    "number": "503",
    "title": "Capstone Design Studio",
    "classNbr": "15597",
@@ -41887,7 +42250,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -42660,7 +43023,7 @@
     "Lucia Vojtassak"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -43185,7 +43548,7 @@
     "Stephan Staubli Muehlenbachs"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -43482,7 +43845,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Jean-William Laliberte"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -44027,7 +44390,7 @@
    ],
    "location": "Web Based Course",
    "instructors": [
-    "Bibek Dahal"
+    "Cara Violini"
    ],
    "sectionGroup": "9",
    "status": "Open",
@@ -45733,7 +46096,7 @@
     "Sam Ross"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -45828,7 +46191,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Katy Lowe"
    ],
    "sectionGroup": "1",
    "status": "Closed",
@@ -45853,7 +46216,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Katy Lowe"
    ],
    "sectionGroup": "1",
    "status": "Closed",
@@ -47352,7 +47715,7 @@
     "Carolyn McLeod"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -47477,7 +47840,7 @@
     "Alisha Brignall"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -47552,7 +47915,7 @@
     "Carolyn McLeod"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -47702,7 +48065,7 @@
     "Sharon L Friesen"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -47752,7 +48115,7 @@
     "Theodora Kapoyannis"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -47952,7 +48315,7 @@
     "Addie Mosca-Corah"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -47974,7 +48337,7 @@
    ],
    "location": "Web Based Course",
    "instructors": [
-    "To be Announced"
+    "Dianne Dodsworth"
    ],
    "sectionGroup": "2",
    "status": "Open",
@@ -48100,7 +48463,7 @@
     "Maren Songmy Aukerman"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -48125,7 +48488,7 @@
     "Julie (Jo) Margaret Towers"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -48150,7 +48513,7 @@
     "Julie (Jo) Margaret Towers"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -48197,7 +48560,7 @@
    ],
    "location": "Web Based Course",
    "instructors": [
-    "To be Announced"
+    "Kimberley Anne Smaniotto - Holmes"
    ],
    "sectionGroup": "1",
    "status": "Closed",
@@ -48375,7 +48738,7 @@
     "Umit Boz"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -48730,7 +49093,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -49321,7 +49684,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -50447,7 +50810,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Kerry Black"
+    "Kerry Black,",
+    "Ishpreet Kapoor"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -50472,7 +50836,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Kerry Black"
+    "Kerry Black,",
+    "Ishpreet Kapoor"
    ],
    "sectionGroup": "1",
    "status": "Wait List",
@@ -51964,7 +52329,6 @@
    "location": "Main UofC Campus",
    "instructors": [
     "Joseph Akpan,",
-    "Seiran Heshami,",
     "Seiran Heshami"
    ],
    "sectionGroup": "1",
@@ -52344,7 +52708,7 @@
     "Denis Onen"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -52369,7 +52733,7 @@
     "Denis Onen"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -52394,7 +52758,7 @@
     "Denis Onen"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -52419,7 +52783,7 @@
     "Denis Onen"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -54625,7 +54989,7 @@
     "Mohamed Helaoui"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -54935,7 +55299,7 @@
     "Mohamed Helaoui"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -55025,7 +55389,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -56144,7 +56508,7 @@
     "Emily Marasco"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -56167,7 +56531,7 @@
     "Kangsoo Kim"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -56305,7 +56669,7 @@
     "Kangsoo Kim"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -56780,7 +57144,7 @@
     "Eric John Limacher"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -56881,7 +57245,7 @@
     "Qingye Gemma Lu"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -57109,6 +57473,129 @@
    "location": "Main UofC Campus",
    "instructors": [
     "Amin Komeili"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "ENFD",
+   "number": "111",
+   "title": "Physics",
+   "classNbr": "12966",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "MoWeFr",
+     "start": "11:00",
+     "end": "11:50",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Jessica Thyme Bekker"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "ENFD",
+   "number": "111",
+   "title": "Physics",
+   "classNbr": "12967",
+   "section": "B01",
+   "component": "LAB",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "Th",
+     "start": "11:00",
+     "end": "13:45",
+     "from": "2027-01-11",
+     "to": "2027-01-17"
+    },
+    {
+     "days": "Th",
+     "start": "11:00",
+     "end": "13:45",
+     "from": "2027-01-25",
+     "to": "2027-01-31"
+    },
+    {
+     "days": "Th",
+     "start": "11:00",
+     "end": "13:45",
+     "from": "2027-02-08",
+     "to": "2027-02-14"
+    },
+    {
+     "days": "Th",
+     "start": "11:00",
+     "end": "13:45",
+     "from": "2027-02-22",
+     "to": "2027-02-28"
+    },
+    {
+     "days": "Th",
+     "start": "11:00",
+     "end": "13:45",
+     "from": "2027-03-08",
+     "to": "2027-03-14"
+    },
+    {
+     "days": "Th",
+     "start": "11:00",
+     "end": "13:45",
+     "from": "2027-03-22",
+     "to": "2027-03-28"
+    },
+    {
+     "days": "Th",
+     "start": "11:00",
+     "end": "13:45",
+     "from": "2027-04-05",
+     "to": "2027-04-11"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Jessica Thyme Bekker",
+    "To be Announced",
+    "To be Announced",
+    "To be Announced",
+    "To be Announced",
+    "To be Announced",
+    "To be Announced"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "ENFD",
+   "number": "111",
+   "title": "Physics",
+   "classNbr": "12968",
+   "section": "T01",
+   "component": "TUT",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "Tu",
+     "start": "12:30",
+     "end": "13:45",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Jessica Thyme Bekker"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -57886,7 +58373,7 @@
     "Heidi Esau"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -57911,7 +58398,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -59256,7 +59743,7 @@
     "Elham Ashrafi"
    ],
    "sectionGroup": "3",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -59616,7 +60103,7 @@
     "Marjan Jose Eggermont"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -60091,7 +60578,7 @@
     "Hannah Anderson"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -60191,7 +60678,7 @@
     "Stephen Bauhart"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -60241,7 +60728,7 @@
     "Michael Tavel Clarke"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -60419,7 +60906,7 @@
     "Iheoma Joakin-Uzomba"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -60797,7 +61284,7 @@
     "Matthew James Weigel"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -60897,7 +61384,7 @@
     "Clara A.B. Joseph"
    ],
    "sectionGroup": "3",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -60972,7 +61459,7 @@
     "Bart H Beaty"
    ],
    "sectionGroup": "2",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -60997,7 +61484,7 @@
     "Bart H Beaty"
    ],
    "sectionGroup": "2",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -61205,7 +61692,7 @@
     "Ivan Denislavov Detchev"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -61238,7 +61725,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -61263,7 +61750,7 @@
     "Ivan Denislavov Detchev"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -61371,20 +61858,12 @@
      "end": "10:45",
      "from": "2027-01-11",
      "to": "2027-04-13"
-    },
-    {
-     "days": "Th",
-     "start": "08:00",
-     "end": "10:45",
-     "from": "2027-01-11",
-     "to": "2027-04-13"
     }
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced",
-    "To be Announced",
-    "Ivan Denislavov Detchev"
+    "Ivan Denislavov Detchev",
+    "To be Announced"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -61880,11 +62359,19 @@
      "end": "10:45",
      "from": "2027-01-11",
      "to": "2027-04-13"
+    },
+    {
+     "days": "Th",
+     "start": "08:00",
+     "end": "10:45",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
     }
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Ivan Denislavov Detchev"
+    "Ivan Denislavov Detchev",
+    "To be Announced"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -62442,7 +62929,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -62507,7 +62994,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -62637,7 +63124,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -63837,7 +64324,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -63887,7 +64374,7 @@
     "Nsuhoridem Isaac Jackson"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -64152,7 +64639,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -64477,7 +64964,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -64607,7 +65094,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -64672,7 +65159,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -64867,7 +65354,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -65460,7 +65947,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -65525,7 +66012,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -66095,7 +66582,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -66160,7 +66647,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -67477,7 +67964,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Premchand Chandramouly Premakumari"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -69093,7 +69580,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -69114,7 +69601,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -69901,7 +70388,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Annapurna B"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -70524,7 +71011,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -71426,7 +71913,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Annapurna B"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -71674,6 +72161,96 @@
   },
   {
    "subject": "ENME",
+   "number": "693",
+   "title": "Design and Manufacturing of Lightweight Structures",
+   "classNbr": "15720",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "TuTh",
+     "start": "12:30",
+     "end": "13:45",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Joanna Wong"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "ENME",
+   "number": "693",
+   "title": "Design and Manufacturing of Lightweight Structures",
+   "classNbr": "15722",
+   "section": "B02",
+   "component": "LAB",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "Fr",
+     "start": "17:00",
+     "end": "19:45",
+     "from": "2027-01-11",
+     "to": "2027-01-17"
+    },
+    {
+     "days": "Fr",
+     "start": "17:00",
+     "end": "19:45",
+     "from": "2027-01-25",
+     "to": "2027-01-31"
+    },
+    {
+     "days": "Fr",
+     "start": "17:00",
+     "end": "19:45",
+     "from": "2027-02-08",
+     "to": "2027-02-14"
+    },
+    {
+     "days": "Fr",
+     "start": "17:00",
+     "end": "19:45",
+     "from": "2027-03-01",
+     "to": "2027-03-07"
+    },
+    {
+     "days": "Fr",
+     "start": "17:00",
+     "end": "19:45",
+     "from": "2027-03-15",
+     "to": "2027-03-21"
+    },
+    {
+     "days": "Fr",
+     "start": "17:00",
+     "end": "19:45",
+     "from": "2027-03-29",
+     "to": "2027-04-04"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Joanna Wong",
+    "To be Announced",
+    "To be Announced",
+    "To be Announced",
+    "To be Announced",
+    "To be Announced"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "ENME",
    "number": "708",
    "title": "Turbulence",
    "classNbr": "14488",
@@ -71741,7 +72318,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Muhammad Shehryar Khan"
+    "Asim Iltaf"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -72287,7 +72864,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -75250,7 +75827,7 @@
     "Justin Matthew Knibbe"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -75325,7 +75902,7 @@
     "Kasey Michaela Dunn"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -75475,7 +76052,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -76315,7 +76892,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -76412,7 +76989,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Naimeh Riazi"
    ],
    "sectionGroup": "1",
    "status": "Wait List",
@@ -76440,7 +77017,7 @@
     "Sytle Medicia Antao"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -76515,7 +77092,7 @@
     "Marius Georgescu"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -76540,7 +77117,7 @@
     "Marius Georgescu"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -76756,7 +77333,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -76789,7 +77366,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -76822,7 +77399,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -77013,7 +77590,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -77110,7 +77687,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Naimeh Riazi"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -77388,7 +77965,7 @@
     "Chance Baylor Ronemus"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -77454,7 +78031,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -77778,7 +78355,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -78389,7 +78966,7 @@
     "Chima Justin Ezekiel"
    ],
    "sectionGroup": "3",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -78527,7 +79104,7 @@
     "Eva Enkelmann"
    ],
    "sectionGroup": "9",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -79193,7 +79770,7 @@
     "Michael Cannon"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -79218,7 +79795,7 @@
     "Michael Cannon"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -79468,7 +80045,7 @@
     "Mahamadi Ouoba"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -79568,7 +80145,7 @@
     "Mahamadi Ouoba"
    ],
    "sectionGroup": "5",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -79643,7 +80220,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -79743,7 +80320,7 @@
     "To be Announced"
    ],
    "sectionGroup": "5",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -79843,7 +80420,7 @@
     "Silvio Johannes Enrico Roland Petriconi"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -79915,10 +80492,10 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Mostafa Mardan"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -79940,7 +80517,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Mostafa Mardan"
    ],
    "sectionGroup": "2",
    "status": "Open",
@@ -80093,7 +80670,7 @@
     "Thomas A Holloway"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -81032,10 +81609,11 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Miao Li,",
+    "Siobhan Kelly"
    ],
    "sectionGroup": "9999",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -81057,7 +81635,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Miao Li,",
+    "Lea Beugras"
    ],
    "sectionGroup": "9999",
    "status": "Wait List",
@@ -81082,7 +81661,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Harriet Kabunga Haggerty,",
+    "Siobhan Kelly"
    ],
    "sectionGroup": "9999",
    "status": "Wait List",
@@ -81107,7 +81687,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Harriet Kabunga Haggerty,",
+    "Lea Beugras"
    ],
    "sectionGroup": "9999",
    "status": "Wait List",
@@ -81232,10 +81813,11 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Rita Enyonam Ahodetor,",
+    "Lea Beugras"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -81257,7 +81839,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Harriet Kabunga Haggerty,",
+    "Maedeh Moghadam"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -81282,7 +81865,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Rita Enyonam Ahodetor,",
+    "Lea Beugras"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -81307,7 +81891,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Harriet Kabunga Haggerty,",
+    "Maedeh Moghadam"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -81332,7 +81917,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Charlotte Beinpuo,",
+    "Lea Beugras"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -81357,10 +81943,11 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Charlotte Beinpuo,",
+    "Lea Beugras"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -81382,10 +81969,11 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Elsa Stokes,",
+    "Lea Beugras"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -81407,7 +81995,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Elsa Stokes,",
+    "Lea Beugras"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -81482,10 +82071,11 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Harriet Kabunga Haggerty,",
+    "Lea Beugras"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -81507,7 +82097,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Harriet Kabunga Haggerty,",
+    "Xavier AHODETOR"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -81532,10 +82123,11 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Miao Li,",
+    "Lea Beugras"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -81557,7 +82149,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Miao Li,",
+    "Xavier AHODETOR"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -81607,7 +82200,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Devika Vijayan,",
+    "Lea Beugras"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -81632,7 +82226,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Devika Vijayan,",
+    "Alowou Hoèkpoto SOWOU"
    ],
    "sectionGroup": "1",
    "status": "Wait List",
@@ -81657,7 +82252,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Sahar Dezfoulizadeh"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -81682,7 +82277,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Sahar Dezfoulizadeh,",
+    "Lea Beugras"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -82201,7 +82797,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -82491,7 +83087,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -82616,7 +83212,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -82641,7 +83237,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -83731,7 +84327,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Cornelia Monika B Burian"
+    "Cornelia Monika B Burian,",
+    "Lucie Margarete Weller"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -83756,7 +84353,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Cornelia Monika B Burian"
+    "Cornelia Monika B Burian,",
+    "Lucie Margarete Weller"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -84172,7 +84770,7 @@
     "Marica Cassis"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -84372,7 +84970,7 @@
     "Marina Fischer"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -84989,7 +85587,7 @@
     "Catherine Fitzgerald Boyle"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -85397,7 +85995,7 @@
     "Petra Dolata"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -85497,7 +86095,7 @@
     "Alexander A Hill"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -86014,7 +86612,7 @@
     "David Brian Marshall"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -86114,7 +86712,7 @@
     "Amelia Kiddle"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -86164,6 +86762,29 @@
     "Sarath Sasidharan Pillai"
    ],
    "sectionGroup": "2",
+   "status": "Closed",
+   "restrictions": ""
+  },
+  {
+   "subject": "HTST",
+   "number": "691",
+   "title": "Conference Course in Special Topics",
+   "classNbr": "16257",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Marica Cassis"
+   ],
+   "sectionGroup": "1",
    "status": "Closed",
    "restrictions": ""
   },
@@ -86358,7 +86979,7 @@
     "Faye Morning Bull"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -86744,7 +87365,7 @@
     "Elizabeth Good"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -87021,7 +87642,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Peter P"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -87046,7 +87667,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Peter P"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -87096,7 +87717,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Eleonora Buonocore,",
+    "Federico Firoozi"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -87124,7 +87746,7 @@
     "Francesca Zambolin"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -87147,7 +87769,7 @@
     "Ben Whaley"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -87505,7 +88127,7 @@
     "Richard J Hesketh"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -87795,10 +88417,18 @@
      "end": "10:30",
      "from": "2027-01-11",
      "to": "2027-04-13"
+    },
+    {
+     "days": "Tu",
+     "start": "09:15",
+     "end": "10:30",
+     "from": "2027-01-19",
+     "to": "2027-01-19"
     }
    ],
    "location": "Main UofC Campus",
    "instructors": [
+    "Kathryn Wytsma-Fisher",
     "Kathryn Wytsma-Fisher"
    ],
    "sectionGroup": "2",
@@ -87820,14 +88450,22 @@
      "end": "12:00",
      "from": "2027-01-11",
      "to": "2027-04-13"
+    },
+    {
+     "days": "Tu",
+     "start": "10:45",
+     "end": "12:00",
+     "from": "2027-01-19",
+     "to": "2027-01-19"
     }
    ],
    "location": "Main UofC Campus",
    "instructors": [
+    "Kathryn Wytsma-Fisher",
     "Kathryn Wytsma-Fisher"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -87845,10 +88483,18 @@
      "end": "15:45",
      "from": "2027-01-11",
      "to": "2027-04-13"
+    },
+    {
+     "days": "Tu",
+     "start": "14:30",
+     "end": "15:45",
+     "from": "2027-01-19",
+     "to": "2027-01-19"
     }
    ],
    "location": "Main UofC Campus",
    "instructors": [
+    "Kathryn Wytsma-Fisher",
     "Kathryn Wytsma-Fisher"
    ],
    "sectionGroup": "2",
@@ -88378,7 +89024,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -88579,7 +89225,7 @@
     "Kristina M. Marrelli"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -88804,7 +89450,7 @@
     "Kristina M. Marrelli"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -88904,7 +89550,7 @@
     "Thilo Pfau"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -88954,7 +89600,7 @@
     "Thilo Pfau"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -90376,7 +91022,7 @@
     "Matt Neill"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -90556,7 +91202,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -91271,31 +91917,6 @@
    "location": "Univ Calgary Downtown Campus 1",
    "instructors": [
     "To be Announced",
-    "To be Announced"
-   ],
-   "sectionGroup": "1",
-   "status": "Open",
-   "restrictions": ""
-  },
-  {
-   "subject": "LAND",
-   "number": "672",
-   "title": "Experiential Learning in Landscape Architecture",
-   "classNbr": "13298",
-   "section": "01",
-   "component": "LEC",
-   "session": "Block Wk",
-   "meetings": [
-    {
-     "days": "WeThFr",
-     "start": "09:00",
-     "end": "16:00",
-     "from": "2027-01-06",
-     "to": "2027-01-08"
-    }
-   ],
-   "location": "Olds",
-   "instructors": [
     "To be Announced"
    ],
    "sectionGroup": "1",
@@ -94043,7 +94664,7 @@
     "Kamaal Raza Zaidi"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -94907,7 +95528,7 @@
     "Lucy Victoria Harry"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -95230,7 +95851,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -95991,7 +96612,7 @@
     "Jerrod Manford Smith"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -96016,7 +96637,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -96691,7 +97312,7 @@
     "Clifton Lawrence Reesor Cunningham"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -97282,6 +97903,31 @@
    "subject": "MDCH",
    "number": "700",
    "title": "Community Health Directed Study",
+   "classNbr": "16242",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "We",
+     "start": "12:00",
+     "end": "15:00",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Web Based Course",
+   "instructors": [
+    "May Yee Choi"
+   ],
+   "sectionGroup": "1",
+   "status": "Closed",
+   "restrictions": ""
+  },
+  {
+   "subject": "MDCH",
+   "number": "700",
+   "title": "Community Health Directed Study",
    "classNbr": "16244",
    "section": "02",
    "component": "LEC",
@@ -97332,12 +97978,12 @@
    ],
    "location": "Foothills Campus",
    "instructors": [
-    "To be Announced",
-    "To be Announced",
     "Elizabeth Oddone Paolucci",
-    "To be Announced",
-    "To be Announced",
-    "To be Announced"
+    "Elizabeth Oddone Paolucci",
+    "Elizabeth Oddone Paolucci",
+    "Elizabeth Oddone Paolucci",
+    "Elizabeth Oddone Paolucci",
+    "Elizabeth Oddone Paolucci"
    ],
    "sectionGroup": "2",
    "status": "Open",
@@ -98240,6 +98886,31 @@
    "restrictions": ""
   },
   {
+   "subject": "MDGE",
+   "number": "755",
+   "title": "Directed Studies",
+   "classNbr": "16243",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "Tu",
+     "start": "14:00",
+     "end": "15:00",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Foothills Campus",
+   "instructors": [
+    "Nathan Colin Peters"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
    "subject": "MDPA",
    "number": "630.04",
    "title": "Surgical Pathology Practicum IV",
@@ -98281,6 +98952,29 @@
    "location": "Foothills Campus",
    "instructors": [
     "Amy Bromley"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "MDPA",
+   "number": "640",
+   "title": "Pediatric Pathology Practicum",
+   "classNbr": "14880",
+   "section": "B01",
+   "component": "LAB",
+   "session": "Non-Standa",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-04-05",
+     "to": "2027-04-30"
+    }
+   ],
+   "location": "Foothills Campus",
+   "instructors": [
+    "Christopher Lee Horn"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -98731,25 +99425,25 @@
      "to": "2027-01-08"
     },
     {
-     "days": "Fr",
+     "days": "Mo",
      "start": "11:00",
      "end": "13:00",
-     "from": "2027-01-22",
-     "to": "2027-01-22"
+     "from": "2027-01-18",
+     "to": "2027-01-18"
     },
     {
-     "days": "Fr",
+     "days": "Mo",
      "start": "11:00",
      "end": "13:00",
-     "from": "2027-02-05",
-     "to": "2027-02-05"
+     "from": "2027-02-01",
+     "to": "2027-02-01"
     },
     {
-     "days": "Fr",
+     "days": "Mo",
      "start": "11:00",
      "end": "13:00",
-     "from": "2027-02-19",
-     "to": "2027-02-19"
+     "from": "2027-02-22",
+     "to": "2027-02-22"
     }
    ],
    "location": "Web Based Course",
@@ -100202,7 +100896,7 @@
     "To be Announced"
    ],
    "sectionGroup": "4",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -100985,7 +101679,7 @@
     "Jillian Sakina Parboosingh"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -101140,31 +101834,6 @@
   },
   {
    "subject": "MDSC",
-   "number": "609.02",
-   "title": "Genes and Development",
-   "classNbr": "15558",
-   "section": "01",
-   "component": "LEC",
-   "session": "Regular",
-   "meetings": [
-    {
-     "days": "Tu",
-     "start": "09:00",
-     "end": "12:00",
-     "from": "2027-01-11",
-     "to": "2027-04-13"
-    }
-   ],
-   "location": "Foothills Campus",
-   "instructors": [
-    "Peng Huang"
-   ],
-   "sectionGroup": "1",
-   "status": "Open",
-   "restrictions": ""
-  },
-  {
-   "subject": "MDSC",
    "number": "619.02",
    "title": "Systems Neuroscience and Neuropathology",
    "classNbr": "11163",
@@ -101233,6 +101902,32 @@
    "location": "Foothills Campus",
    "instructors": [
     "Wilten Nicola"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "MDSC",
+   "number": "632",
+   "title": "Evolution and Development",
+   "classNbr": "16259",
+   "section": "S01",
+   "component": "SEM",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "Th",
+     "start": "09:00",
+     "end": "12:00",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Foothills Campus",
+   "instructors": [
+    "Benedikt Hallgrimsson,",
+    "H. Artee Luchman"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -101490,6 +102185,29 @@
    "restrictions": ""
   },
   {
+   "subject": "MDSC",
+   "number": "755",
+   "title": "Directed Study",
+   "classNbr": "16265",
+   "section": "04",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Foothills Campus",
+   "instructors": [
+    "Jennifer A. Thompson"
+   ],
+   "sectionGroup": "4",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
    "subject": "MGST",
    "number": "217",
    "title": "Introduction to Business Analytics",
@@ -101586,7 +102304,7 @@
     "Angela Duta"
    ],
    "sectionGroup": "4",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -102159,7 +102877,7 @@
     "Kanwal Bokhari"
    ],
    "sectionGroup": "5",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -102209,7 +102927,7 @@
     "Tina Marie Petrick"
    ],
    "sectionGroup": "7",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -102359,7 +103077,7 @@
     "Maliheh Mansouri"
    ],
    "sectionGroup": "5",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -102483,6 +103201,29 @@
    ],
    "sectionGroup": "1",
    "status": "Wait List",
+   "restrictions": ""
+  },
+  {
+   "subject": "MGST",
+   "number": "597",
+   "title": "Directed Study in Management Studies",
+   "classNbr": "16256",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Robert Adolph Schulz"
+   ],
+   "sectionGroup": "1",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -102763,6 +103504,52 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "MGST",
+   "number": "667",
+   "title": "Directed Masters Study in Management Studies",
+   "classNbr": "15988",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Robert Adolph Schulz"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "MGST",
+   "number": "667",
+   "title": "Directed Masters Study in Management Studies",
+   "classNbr": "16255",
+   "section": "02",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Justin Matthew Knibbe"
+   ],
+   "sectionGroup": "2",
    "status": "Open",
    "restrictions": ""
   },
@@ -103221,7 +104008,7 @@
     "Jack Nickel"
    ],
    "sectionGroup": "2",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -103371,7 +104158,7 @@
     "David Peter Loria"
    ],
    "sectionGroup": "8",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -103421,7 +104208,7 @@
     "Emily Mustard"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -103621,7 +104408,7 @@
     "Charan Kamal Bagga"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -104965,7 +105752,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -104986,7 +105773,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -105013,7 +105800,7 @@
     "Phillip J.K. Addis"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -105040,7 +105827,7 @@
     "Rodney T Squance"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -105280,7 +106067,8 @@
    ],
    "location": "Foothills Campus",
    "instructors": [
-    "Karolina Skibicka"
+    "Karolina Skibicka,",
+    "Gordon Campbell Teskey"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -105580,7 +106368,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -105705,7 +106493,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -105755,7 +106543,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -105916,8 +106704,7 @@
     },
     {
      "days": "ThFr",
-     "start": "00:00",
-     "end": "00:00",
+     "time": "TBA",
      "from": "2027-01-11",
      "to": "2027-02-12"
     }
@@ -105949,8 +106736,7 @@
     },
     {
      "days": "ThFr",
-     "start": "00:00",
-     "end": "00:00",
+     "time": "TBA",
      "from": "2027-01-11",
      "to": "2027-02-12"
     }
@@ -105982,8 +106768,7 @@
     },
     {
      "days": "ThFr",
-     "start": "00:00",
-     "end": "00:00",
+     "time": "TBA",
      "from": "2027-01-11",
      "to": "2027-02-12"
     }
@@ -106015,8 +106800,7 @@
     },
     {
      "days": "ThFr",
-     "start": "00:00",
-     "end": "00:00",
+     "time": "TBA",
      "from": "2027-01-11",
      "to": "2027-02-12"
     }
@@ -106050,62 +106834,6 @@
     "To be Announced"
    ],
    "sectionGroup": "2",
-   "status": "Open",
-   "restrictions": ""
-  },
-  {
-   "subject": "NRSG",
-   "number": "554",
-   "title": "Acute and Community Care in Rural Communities II",
-   "classNbr": "15934",
-   "section": "B01",
-   "component": "LAB",
-   "session": "Regular",
-   "meetings": [
-    {
-     "days": "MoTu",
-     "start": "00:00",
-     "end": "00:00",
-     "from": "2027-01-11",
-     "to": "2027-04-13"
-    },
-    {
-     "days": "We",
-     "start": "13:30",
-     "end": "16:20",
-     "from": "2027-01-11",
-     "to": "2027-04-13"
-    }
-   ],
-   "location": "Main UofC Campus",
-   "instructors": [
-    "To be Announced",
-    "To be Announced"
-   ],
-   "sectionGroup": "1",
-   "status": "Open",
-   "restrictions": ""
-  },
-  {
-   "subject": "NRSG",
-   "number": "554",
-   "title": "Acute and Community Care in Rural Communities II",
-   "classNbr": "15935",
-   "section": "B90",
-   "component": "LAB",
-   "session": "Regular",
-   "meetings": [
-    {
-     "time": "TBA",
-     "from": "2027-01-11",
-     "to": "2027-04-13"
-    }
-   ],
-   "location": "Main UofC Campus",
-   "instructors": [
-    "To be Announced"
-   ],
-   "sectionGroup": "90",
    "status": "Open",
    "restrictions": ""
   },
@@ -106469,7 +107197,7 @@
     "Peggy Flanigan"
    ],
    "sectionGroup": "2",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -106594,7 +107322,7 @@
     "Farzam Khalilinejad"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -107226,7 +107954,7 @@
     "Niha Shujaat"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -108211,7 +108939,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Ann Victoria Levey"
+    "Brandon Eric Beasley"
    ],
    "sectionGroup": "2",
    "status": "Wait List",
@@ -108439,7 +109167,7 @@
     "Brandon Eric Beasley"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -108489,7 +109217,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -108714,7 +109442,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -109060,7 +109788,7 @@
     "Thomas Patrick Keenan"
    ],
    "sectionGroup": "2",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -109260,7 +109988,7 @@
     "Caleb Shawn Hill Lee"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -109285,7 +110013,7 @@
     "David Liebesman"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -109433,7 +110161,7 @@
     "David Liebesman"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -109503,7 +110231,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Megan Catherine Delehanty"
+    "Gillman Glyn Payette"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -109529,7 +110257,7 @@
     "Elizabeth Mary Rohlman"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -109554,7 +110282,7 @@
     "Federica Bocchi"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -110032,7 +110760,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -110207,7 +110935,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -110282,7 +111010,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -110307,7 +111035,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -110457,7 +111185,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -110532,7 +111260,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -111143,7 +111871,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -111993,7 +112721,7 @@
     "Joseli Macedo"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -112660,7 +113388,7 @@
     "Ricardo Vernet"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -112685,7 +113413,7 @@
     "Christopher Wagar John Roberts"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -112910,7 +113638,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -112985,7 +113713,7 @@
     "Pablo Policzer"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -113085,7 +113813,7 @@
     "Mostafa Majidi"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -113135,7 +113863,7 @@
     "Mark Maclennan Baron"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -113185,7 +113913,7 @@
     "Kim-Lee G. Tuxhorn"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -113210,7 +113938,7 @@
     "Terry Richard Terriff"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -113235,7 +113963,7 @@
     "Richard F Sigurdson"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -114233,7 +114961,7 @@
     "To be Announced"
    ],
    "sectionGroup": "2",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -114458,7 +115186,7 @@
     "Julia W. Y. Kam"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -114558,7 +115286,7 @@
     "Sarah McGreer"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -114858,7 +115586,7 @@
     "Melanie Elizabeth Noel"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -114883,7 +115611,7 @@
     "Kristin M von Ranson"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -115008,7 +115736,7 @@
     "Jenney Zhu"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -116339,7 +117067,7 @@
     "Justin Anthony Castelino"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -116576,7 +117304,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Harjeet Grewal"
+    "To be Announced"
    ],
    "sectionGroup": "1",
    "status": "Wait List",
@@ -116601,7 +117329,7 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Harjeet Grewal"
+    "To be Announced"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -117004,6 +117732,56 @@
    "restrictions": ""
   },
   {
+   "subject": "ROST",
+   "number": "341",
+   "title": "Ital Literature Of Renaissance",
+   "classNbr": "14678",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "TuTh",
+     "start": "11:00",
+     "end": "12:15",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Jessica Ruffolo"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "ROST",
+   "number": "399",
+   "title": "Topics in Romance Languages",
+   "classNbr": "16099",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "MoWe",
+     "start": "12:30",
+     "end": "13:45",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Nayibe Inocencia Bermudez-Barrios"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
    "subject": "RUSS",
    "number": "209",
    "title": "Introductory Russian II",
@@ -117047,7 +117825,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Mark Conliffe,",
+    "Oksana Vladimirovna Kirichkova"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -117125,7 +117904,30 @@
     "Mark Conliffe"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
+   "restrictions": ""
+  },
+  {
+   "subject": "RUSS",
+   "number": "551",
+   "title": "Independent Study",
+   "classNbr": "16266",
+   "section": "B01",
+   "component": "LAB",
+   "session": "Regular",
+   "meetings": [
+    {
+     "time": "TBA",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Elena Bratishenko"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -117194,7 +117996,7 @@
     "Raj Balkaran"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -117294,7 +118096,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -117369,7 +118171,7 @@
     "Yuen-ying Carpenter"
    ],
    "sectionGroup": "2",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -117391,7 +118193,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "Jennifer Dawn Adams"
+    "Jennifer Dawn Adams,",
+    "Kristal Turner"
    ],
    "sectionGroup": "3",
    "status": "Wait List",
@@ -117965,6 +118768,83 @@
    "restrictions": ""
   },
   {
+   "subject": "SCPA",
+   "number": "499",
+   "title": "Approaching Interdisciplinarity",
+   "classNbr": "11894",
+   "section": "01",
+   "component": "LEC",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "TuTh",
+     "start": "09:30",
+     "end": "10:45",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Heather Elizabeth Emily Ware,",
+    "Rebecca Alice Bruton,",
+    "Mark Christopher Hopkins"
+   ],
+   "sectionGroup": "1",
+   "status": "Wait List",
+   "restrictions": ""
+  },
+  {
+   "subject": "SCPA",
+   "number": "609",
+   "title": "Interdisciplinary Processes",
+   "classNbr": "12869",
+   "section": "B01",
+   "component": "LAB",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "Mo",
+     "start": "14:30",
+     "end": "15:20",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Peter Richard Balkwill"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
+   "subject": "SCPA",
+   "number": "609",
+   "title": "Interdisciplinary Processes",
+   "classNbr": "12868",
+   "section": "S01",
+   "component": "SEM",
+   "session": "Regular",
+   "meetings": [
+    {
+     "days": "Mo",
+     "start": "13:00",
+     "end": "14:20",
+     "from": "2027-01-11",
+     "to": "2027-04-13"
+    }
+   ],
+   "location": "Main UofC Campus",
+   "instructors": [
+    "Peter Richard Balkwill"
+   ],
+   "sectionGroup": "1",
+   "status": "Open",
+   "restrictions": ""
+  },
+  {
    "subject": "SEDV",
    "number": "603",
    "title": "Energy Systems II",
@@ -118270,7 +119150,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -118520,7 +119400,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -118620,7 +119500,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -119170,7 +120050,7 @@
     "Evguenia Iskra"
    ],
    "sectionGroup": "4",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -119293,7 +120173,7 @@
     "Ayesha Malhotra"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -119468,7 +120348,7 @@
     "Cheng Li"
    ],
    "sectionGroup": "5",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -119718,7 +120598,7 @@
     "James Richard Dewald"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -120024,7 +120904,7 @@
     "Stephen Fred Dumas"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -120424,7 +121304,7 @@
     "Amber Rae Holmes"
    ],
    "sectionGroup": "2",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -120774,7 +121654,7 @@
     "Eda Acara"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -120874,7 +121754,7 @@
     "Stephen Fred Dumas"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -122102,7 +122982,7 @@
     "Jane Slessor"
    ],
    "sectionGroup": "2",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -122152,7 +123032,7 @@
     "Francis Kahihu Kamau"
    ],
    "sectionGroup": "2",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -122202,7 +123082,7 @@
     "Judy Caroline Shine"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -122252,7 +123132,7 @@
     "Yeonjung Lee"
    ],
    "sectionGroup": "1",
-   "status": "Closed",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -122328,7 +123208,7 @@
     "Krista Anne Osborne"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -122353,7 +123233,7 @@
     "Yahya El-Lahib"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -122403,7 +123283,7 @@
     "Liza Ann Karen Lorenzetti"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -122478,7 +123358,7 @@
     "Leeann Hilsen"
    ],
    "sectionGroup": "3",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -122726,7 +123606,7 @@
     "Leeann Hilsen"
    ],
    "sectionGroup": "3",
-   "status": "Closed",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -123230,8 +124110,7 @@
    "meetings": [
     {
      "days": "TuWeThFr",
-     "start": "00:00",
-     "end": "00:00",
+     "time": "TBA",
      "from": "2027-01-11",
      "to": "2027-04-13"
     }
@@ -123255,8 +124134,7 @@
    "meetings": [
     {
      "days": "TuWeThFr",
-     "start": "00:00",
-     "end": "00:00",
+     "time": "TBA",
      "from": "2027-01-11",
      "to": "2027-04-13"
     }
@@ -124403,7 +125281,7 @@
     "Kathy Sitter"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Closed",
    "restrictions": ""
   },
   {
@@ -124525,7 +125403,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Isabel Cristina Lara Arboleda,",
+    "Natàlia Orensanz"
    ],
    "sectionGroup": "9999",
    "status": "Wait List",
@@ -124550,7 +125429,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Isabel Cristina Lara Arboleda,",
+    "Frida Flores Ruiz"
    ],
    "sectionGroup": "9999",
    "status": "Wait List",
@@ -124575,7 +125455,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Nayibe Inocencia Bermudez-Barrios,",
+    "Natàlia Orensanz"
    ],
    "sectionGroup": "9999",
    "status": "Wait List",
@@ -124600,7 +125481,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Erika Zapata,",
+    "Frida Flores Ruiz"
    ],
    "sectionGroup": "9999",
    "status": "Open",
@@ -124675,7 +125557,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Elizabeth Montes Garces,",
+    "Natàlia Orensanz"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -124700,7 +125583,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Elizabeth Montes Garces,",
+    "Natàlia Orensanz"
    ],
    "sectionGroup": "1",
    "status": "Open",
@@ -124725,7 +125609,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Elizabeth Montes Garces,",
+    "Frida Flores Ruiz"
    ],
    "sectionGroup": "2",
    "status": "Open",
@@ -124750,7 +125635,8 @@
    ],
    "location": "Main UofC Campus",
    "instructors": [
-    "To be Announced"
+    "Elizabeth Montes Garces,",
+    "Frida Flores Ruiz"
    ],
    "sectionGroup": "2",
    "status": "Open",
@@ -125053,7 +125939,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Wait List",
+   "status": "Open",
    "restrictions": ""
   },
   {
@@ -125403,7 +126289,7 @@
     "To be Announced"
    ],
    "sectionGroup": "9999",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -129187,7 +130073,7 @@
     "Jackie Lebenzon"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -129262,7 +130148,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
@@ -130028,7 +130914,7 @@
     "To be Announced"
    ],
    "sectionGroup": "1",
-   "status": "Open",
+   "status": "Wait List",
    "restrictions": ""
   },
   {
