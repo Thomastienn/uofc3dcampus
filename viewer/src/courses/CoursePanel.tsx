@@ -73,7 +73,7 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
   useLooked(courseCard(course));
   const { subject, number, title, term: termId, from } = course;
   // one opened from the course it came from is the way back to it
-  const onOpen = (c: CourseRef) => open(from && c.subject === from.subject && c.number === from.number ? from : { ...c, term: termId, from: course });
+  const onOpen = (c: CourseRef) => open(from && c.subject === from.subject && c.number === from.number ? from : { ...c, term: c.term ?? termId, from: course });
   /** undefined: loading; null: the fetch failed. */
   const [file, setFile] = useState<SubjectFile | null>();
   const [ix, setIx] = useState<CourseIndex | null>(null);

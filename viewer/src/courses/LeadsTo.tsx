@@ -21,7 +21,7 @@ export function LeadsTo({ leads, term, onOpen }: { leads: Lead[]; term: Term | u
         <List density="compact" edge="flush">
           {sorted.map((l) => (
             <ListItem key={`${l.subject} ${l.number}`} label={`${l.subject} ${l.number}`} description={l.co ? `${l.title} · as a corequisite` : l.title}
-              endContent={runs(l) && <Text type="supporting">{term!.name}</Text>} onClick={() => onOpen({ subject: l.subject, number: l.number, title: l.title })} />
+              endContent={runs(l) && <Text type="supporting">{term!.name}</Text>} onClick={() => onOpen({ subject: l.subject, number: l.number, title: l.title, term: runs(l) ? term!.id : undefined })} />
           ))}
         </List>
       </VStack>
