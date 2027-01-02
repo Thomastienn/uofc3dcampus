@@ -17,6 +17,12 @@ test("the map is mended in a copy: ways a court covers are gone, the way down un
   assert.equal(JSON.stringify(osm), was);
 });
 
+test("EEEL's west ramp, steps to OpenStreetMap, is drawn as the ramp it is, its steps only at the foot", () => {
+  const [ramp, steps] = patched(osm).lines.filter((l) => l.osm === "way/270494998");
+  assert.deepEqual([ramp.highway, steps.highway], ["footway", "steps"]);
+  assert.ok(ramp.line.length > 4 && steps.line.every(([lat]) => lat < 51.0805)); // south of z -277
+});
+
 test("a crosswalk of OSM that the aerial shows bare is not painted, the next one is", () => {
   const [x, z] = UNPAINTED[0], at = (d: number) => worldToLatLon(x, z + d);
   const { fills } = bakeOsmGround({ areas: [], lines: [{ kind: "road", highway: "residential", line: [at(-30), at(60)] }], trees: [], stops: [], stations: [], trainStops: [], lots: [], props: [],
