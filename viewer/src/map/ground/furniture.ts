@@ -24,6 +24,7 @@ export const RESTYLE: Record<string, string> = {
   "51.0808309,-114.1295331": "bench_slab", // EEEL: weathered boards on precast ends (Street View Jul 2026)
   "51.080636,-114.1299143": "lamp_arc_red", // EEEL: arc pole with a red banner
   "51.0806375,-114.1301989": "lamp_arc_campaign", // the next one west, amber (Street View Jul 2026)
+  "51.0806366,-114.1296359": "lamp_arc_red", // the last one east: as tall and with an arm on the aerial of Sep 2026; its banner's colour approximate
   "51.0791932,-114.1259819": "lamp_banner_om", // Social Sciences east, across the drive (Street View Jul 2026)
   // Dining Centre: OSM names the east pair; the university's flag on the west pair (news photo Sep 2022), the other pole bare (Look Around)
   "51.0767512,-114.1315686": "flag_alberta",
