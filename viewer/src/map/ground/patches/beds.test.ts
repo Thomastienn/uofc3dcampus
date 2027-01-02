@@ -4,7 +4,7 @@ import test from "node:test";
 import { bakeOsmGround, colorOf, MAP_KINDS, project, type OsmGround } from "../osmGround.ts";
 import { SHRUB } from "../planting.ts";
 import { BED_AREAS, BED_SHRUBS } from "./beds.ts";
-import { patched } from "./patch.ts";
+import { resurfaced } from "./surfaces.ts";
 
 const doc: OsmGround = JSON.parse(readFileSync(new URL("../../../../../data/osm_ground.json", import.meta.url), "utf8"));
 test("the beds lie under every walk and road, and their shrubs stand on the bed alone", () => {
@@ -22,5 +22,5 @@ const near = (x: number, z: number, [a, b]: number[], [c, d]: number[]) => {
 
 test("every walk with a surface read off the aerial is in the map's data", () => {
   const before = new Map(doc.lines.map((l) => [l.osm, colorOf(l)]));
-  assert.equal(patched(doc).lines.filter((l) => l.kind === "path" && before.get(l.osm) !== colorOf(l)).length, 6);
+  assert.equal(resurfaced(doc.lines).filter((l) => l.kind === "path" && before.get(l.osm) !== colorOf(l)).length, 3);
 });

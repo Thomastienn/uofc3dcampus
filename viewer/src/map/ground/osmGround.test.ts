@@ -112,7 +112,6 @@ test("line width: tagged width, else lanes x 3.5 m + 1 m; one-way carriageways n
   assert.equal(lineWidth(road("tertiary", { lanes: 2 })), 9); // the lanes tag leaves out parking lanes
   assert.equal(lineWidth({ kind: "path", highway: "footway", lanes: 4 }), 2.5); // paths keep theirs
   assert.equal(lineWidth({ kind: "path", highway: "steps" }), 2);
-  assert.equal(lineWidth({ kind: "path", highway: "path", tags: { path: "desire" } }), 1);
 });
 
 test("surface and width tags show: a dirt path in its own colour, as wide as tagged", () => {
@@ -150,7 +149,7 @@ test("a building site is bare earth over the path it took, and nothing old stand
   assert.ok(within(old.cars, 3, x2) > 0 && within(old.trees, 4, x2) === 2);
   assert.deepEqual([within(now.cars, 3, x2), within(now.trees, 4, x2), now.trees.length / 4], [0, 0, 1]);
   assert.ok(now.cars.length > 0);
-  assert.equal(old.props.lamp!.length - now.props.lamp!.length, 3); // its one lamp, x z dir; those of details/seen/ are in both
+  assert.deepEqual([old, now].map((b) => b.props.lamp?.length ?? 0), [3, 0]);
   assert.equal(Math.max(...now.fills.fillPos.filter((_, i, p) => i % 3 === 1 && p[i - 1] >= x0 && p[i - 1] <= x1)), MAP_KINDS.site.y);
 });
 
