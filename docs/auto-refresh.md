@@ -1,10 +1,20 @@
 # How the data stays current
 
-Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, each on its own so that one that fails does not hold up another:
+Nobody has to do anything. What changes by the hour goes to the site without a build:
+
+| What | How often | Read by |
+|---|---|---|
+| seats, wait lists and enrolment of each class | every 6 hours from 21 days before a term starts to 14 after, else daily (`NEAR`, `USUAL` in `scripts/fetch_seats.py`) | `seats.yml`, to the branch `data/seats`, one file a subject; the site's server hands it on, 10 minutes old at most |
+| building hours, announcements, clubs | every hour | `notices.yml`, to the branch `data/notices` |
+| events, university dates, library hours and rooms, recreation, warnings, closed areas | minutes to hours | the site's server |
+
+GitHub runs only some of its scheduled jobs on time: expect a few hours between two. To read the seats now: `gh workflow run seats.yml`.
+
+The rest is built in. `.github/workflows/refresh.yml` runs three groups, each on its own so that one that fails does not hold up another:
 
 | Group | When | What |
 |---|---|---|
-| `daily` | every day, tried twice | terms, courses, course outlines and what Science's say, seats, bookable rooms, building hours, transit, the busy map |
+| `daily` | every day, tried twice | terms, courses, course outlines and what Science's say, the seats the branch has (for the map's numbers, and for when the server has none), bookable rooms, building hours, transit, the busy map |
 | `map` | Tuesdays, tried again on Fridays | the pages people copied facts out of (below), OpenStreetMap, the university's map layers, the Students' Union's lockers, places, parking, the event centre's rooms and the Teaching Excellence Awards (both every 3 months), the City's trees and lamps, and the public records (`data/records/`, `data/awards.json`): permits and building projects monthly; safety lists, licences, traffic, weather, air and statistics every 3 months; research money and hard ground twice a year; satellite greenness, made from summer pictures, once a year |
 | `slow` | the 3rd of the month, tried again on the 13th and 23rd | staff, student awards |
 
@@ -16,8 +26,6 @@ Nobody has to do anything. `.github/workflows/refresh.yml` runs three groups, ea
 4. deploys it (`deploy.yml`, whose commit is at `uofcmap.com/commit.txt`), opens the live site in a browser, and goes back to the version before when that fails.
 
 A push to `main` that passes CI is deployed the same way. `origin/main` moves on its own: run `git pull` before you merge or push.
-
-The site's server reads the rest by itself: events, university dates, library hours and rooms, recreation, warnings, closed areas. `notices.yml` reads hours, announcements and clubs every hour. GitHub runs only some of these on time: expect a few hours between two.
 
 ## Facts a person copied off a page
 
@@ -36,7 +44,7 @@ The scripts that read the hand-made files take the new values and days from `pag
 
 ## When something breaks
 
-One issue a group, "Data refresh needs a look: `<group>`", opens when a step failed or a source is far past its limit. The first run that deploys closes it. Until then the site keeps its last good data.
+One issue a group, "Data refresh needs a look: `<group>`", opens when a step failed or a source is far past its limit: 3 days for what is read daily, else twice the limit or 10 days past it. The run is red then, so GitHub sends an email. The first run that deploys closes it. Until then the site keeps its last good data.
 
 To run a group now: `gh workflow run refresh.yml -f group=daily`. To deploy `main` now: `gh workflow run deploy.yml`. To stop it all: `gh workflow disable refresh.yml`.
 

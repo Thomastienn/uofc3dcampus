@@ -3,7 +3,7 @@
 
 Usage: python3 scripts/fetch_seats.py DIR [SUBJECT ...]   (.github/workflows/seats.yml: DIR is a checkout of the branch data/seats; subjects: for a trial)
 
-Each file is fetch_enrolment.py's public(): the app's server hands `seats` to the course cards (viewer/src/courses/live.ts), and
+Each file is fetch_enrolment.py's public(): the app's server hands `seats` to the course cards (viewer/src/courses/seats.ts), and
 build_enrolment.py makes data/enrolment and data/seats from all of them. A subject is read once it is due (HOURS below), the oldest
 first. One that fails keeps its last file, and the next run asks again. Terms come from data/sections (fetch_sections.py); a term that
 is over, or a subject it no longer has, goes.
