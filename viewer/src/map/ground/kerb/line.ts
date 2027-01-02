@@ -24,7 +24,7 @@ const HARD = new Set(["path", "plaza", "platform", "island", "parking", "road"])
 /** The topmost fill at a point, asphalt left out (it ends at the kerb). */
 function fills(doc: Pick<OsmGround, "areas">, lines: Line[]) {
   const areas = doc.areas.filter((a) => a.kind !== "parking" && a.kind !== "road").map((a) => ({ a, rings: a.rings.map((r) => r.map(project)), y: MAP_KINDS[a.kind].y, color: PAVING[a.osm ?? ""] ?? colorOf(a) }));
-  const areaAt = cells(areas, ({ rings: [r] }) => [Math.min(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[0])), Math.max(...r.map((p) => p[1]))]);
+  const areaAt = cells(areas, ({ rings }) => { const r = rings.flat(); return [Math.min(...r.map((p) => p[0])), Math.min(...r.map((p) => p[1])), Math.max(...r.map((p) => p[0])), Math.max(...r.map((p) => p[1]))]; }); // all rings: a square in parts may have a small one first
   const paths = lines.filter((l) => l.kind === "path").flatMap((l) => segsOf([l]).map((s) => ({ s, y: l.crossing ? MAP_KINDS.road.y - 0.01 : MAP_KINDS.path.y, color: colorOf(l) })));
   const pathAt = cells(paths, ({ s }) => segBox(s));
   return (p: Point) => {

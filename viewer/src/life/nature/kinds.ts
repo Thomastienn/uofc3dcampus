@@ -57,13 +57,13 @@ float lifeIsSoft(vec3 c) { return (1.0 - lifeIsWater(c)) * step(${SOFT}, c.g - m
 ${amongGlsl("lifeIsTurf", TURF)}
 ${amongGlsl("lifeIsPlaza", PLAZA)}
 ${amongGlsl("lifeIsBed", BEDS)}
-${amongGlsl("lifeIsPaint", PAINT)}`;
+${amongGlsl("lifeIsPaint", PAINT)}
+${amongGlsl("lifeIsSlab", SLABS)}`;
 /** Only the lit ground tells these apart (grass.ts). */
 export const PAVED_GLSL = `
 ${amongGlsl("lifeIsWorn", WORN)}
 ${amongGlsl("lifeIsCourt", COURT)}
 ${amongGlsl("lifeIsStones", STONES)}
-${amongGlsl("lifeIsSlab", SLABS)}
 ${amongGlsl("lifeIsTar", TAR)}
 ${amongGlsl("lifeIsLoose", LOOSE)}`;
 

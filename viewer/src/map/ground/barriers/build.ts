@@ -50,6 +50,8 @@ const WALLS: { line: number[][]; h: number; w: number; color: number }[] = [
   // orange timbers at the foot of the mesh round two air shafts north of it
   { h: 0.3, w: 0.35, color: 0xb0743f, line: [[51.0812097, -114.1331835], [51.0812313, -114.1331635], [51.0812313, -114.1331220], [51.0812034, -114.1331148], [51.0811827, -114.1331334], [51.0811827, -114.1331778], [51.0812097, -114.1331835]] },
   { h: 0.3, w: 0.35, color: 0xb0743f, line: [[51.0811935, -114.1321470], [51.0812196, -114.1321500], [51.0812196, -114.1320850], [51.0811935, -114.1320850]] },
+  // the pale log beside the ring of logs east of the Olympic Oval
+  { h: 0.25, w: 0.25, color: 0xc9bda6, line: [[51.0770359, -114.1346164], [51.0770018, -114.1345964]] },
   // beside the loading ramp of that yard; round the pipes of the heating plant
   { h: 1, w: 0.3, color: CONCRETE, line: [[51.0811314, -114.1323404], [51.0810739, -114.1322474]] },
   { h: 1, w: 0.3, color: CONCRETE, line: [[51.0811674, -114.1322903], [51.081126, -114.1322216]] },

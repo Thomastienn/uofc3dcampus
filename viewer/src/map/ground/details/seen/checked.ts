@@ -25,7 +25,7 @@ export const CHECKED_FURNITURE: Item[] = [
 export const CHECKED: Spot[] = [
   // EEEL's yard: the dock with its two lifts and steps, orange bins along its walls
   ...spots("dock_lifts", [107.1, -358.4, 180, FLOOR]), ...spots("bin_orange", ...[0, 1, 2, 3, 4].map((i): [number, number, number, number] => [99.55, -363.1 + 0.97 * i, 90, FLOOR]), [111.5, -361.6, 270, FLOOR]),
-  ...spots("sign_blank", [97.7, 291.9, 180], [256.9, 354.1, 180], [127.4, 188.5, 150]), // small signs known by their shadows only
+  ...spots("sign_blank", [97.7, 291.9, 180], [256.9, 354.1, 180], [127.4, 188.5, 150], [-538.2, -145.7, 180]), // small signs known by their shadows only
   ...spots("light_well", [394.45, 106.2, 154]), // the square east of Mathison Hall
   ...spots("slab_upright", [-154.6, 26.1, 218]), // on the patio by MacEwan Student Centre
   // Lot 10: trailers along its north edge, one in the next row; the compound's container, carts and racks, the yellow kerbs round it

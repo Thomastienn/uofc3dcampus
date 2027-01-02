@@ -11,7 +11,7 @@ import { gridReader } from "../../works/built.ts";
 import { lineWidth, MAP_KINDS, project, type OsmGround } from "../osmGround.ts";
 import { segDist, type Seg } from "../placing.ts";
 import { DETAILS, type DetailKind } from "./kinds.ts";
-import { SEEN } from "./seen.ts";
+import { SEEN, SEEN_FURNITURE } from "./seen.ts";
 import { baked, isOut, kindsAt, seenFirst } from "./shown.ts";
 
 const ROOT = new URL("../../../../../", import.meta.url).pathname;
@@ -64,10 +64,14 @@ test("fire equipment stands only where a photo shows it", () => {
   assert.deepEqual(guessed(["hose_connection"]), []);
 });
 
+test("furniture seen has its model in models/_props: a kind of the details there would load nothing", () => {
+  assert.deepEqual([...new Set(SEEN_FURNITURE.map((f) => f.kind))].filter((k) => !existsSync(`${ROOT}models/_props/${k}.glb`)), []);
+});
+
 test("bikes stand at the racks, and what is on a roof is over the ground", () => {
   const racks = at("bike_rack", props);
   for (const { p } of guessed(["bike_upright", "bike_drop"])) assert.ok(racks.some((r) => Math.hypot(r[0] - p[0], r[1] - p[1]) < 2.1), `${p}`);
-  for (const k of Object.keys(details).filter((k) => k.startsWith("roof_"))) assert.ok(detailY[k].every((y, i) => y > 2.5 || (k === "roof_cooler" && Math.hypot(details[k][3 * i] - 105, details[k][3 * i + 1] + 366.7) < 5)), k); // two coolers stand in EEEL's open yard
+  for (const k of Object.keys(details).filter((k) => k.startsWith("roof_"))) assert.ok(detailY[k].every((y) => y > 2.5), k);
 });
 
 test("a guess gives way to the same thing seen beside it, and a spot's front faces its bearing", () => {
