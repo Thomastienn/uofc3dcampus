@@ -114,3 +114,15 @@ clear = `curtain_clear`; any odd colour = `neutral` x vertex colour.
 - Brick courses are about 1 px; up close brick reads as fine horizontal grain plus colour.
 - Planar roofs stretch V over the whole roof, so roof noise turns into faint streaks along Y.
 - Tints only darken: buff brick cannot be lightened, `neutral` (236) is the lightest base.
+
+## Scans
+
+On High, `viewer/src/campus/exteriors/scans.ts` lays photographed grain over these tiles and hangs rain stains from each wall's top edge.
+`scans.py` downloads the pictures and packs them. All are CC0:
+
+| Layer | Source | Author |
+|---|---|---|
+| smooth concrete | Poly Haven `concrete_wall_008` | Charlotte Baglioni, Dario Barresi |
+| pebbled concrete | Poly Haven `gravel_concrete_02` | Charlotte Baglioni, Dario Barresi |
+| gravel | Poly Haven `gravel_floor_02` | Dimitrios Savva, Jenelle van Heerden |
+| stains | ambientCG `Leaking004`, `Leaking001`, `Leaking008` | ambientCG |

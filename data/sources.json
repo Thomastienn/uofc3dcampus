@@ -2596,6 +2596,27 @@
    "fetched": "2026-12-25"
   },
   {
+   "name": "Poly Haven, Concrete Wall 008, Gravel Concrete 02, Gravel Floor 02 (Charlotte Baglioni, Dario Barresi, Dimitrios Savva, Jenelle van Heerden)",
+   "url": "https://polyhaven.com/textures",
+   "gives": [
+    "The grain of concrete, pebbled and gravelled walls and roofs"
+   ],
+   "script": "models/_shared/scans.py",
+   "licence": "CC0",
+   "fetched": "2027-01-02"
+  },
+  {
+   "name": "ambientCG, Leaking 001, 004 and 008",
+   "url": "https://ambientcg.com/list?q=leaking",
+   "gives": [
+    "Rain stains on walls"
+   ],
+   "script": "models/_shared/scans.py",
+   "licence": "CC0",
+   "fetched": "2027-01-02",
+   "note": "Which stretch of a wall is stained is made up."
+  },
+  {
    "name": "City of Calgary Open Data, Calgary Transit Scheduling Data",
    "url": "https://data.calgary.ca/d/npk7-z3bj",
    "gives": [
