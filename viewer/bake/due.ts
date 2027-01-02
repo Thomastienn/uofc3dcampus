@@ -69,8 +69,8 @@ export const SOURCES: Source[] = [
   { id: "academic_dates", group: "daily", files: ["academic_dates.json"], days: 14, run: ["node scripts/fetch_academic_dates.ts"], minutes: 5,
     mayShrink: ["other"] }, // a new school year's page starts short
   { id: "pass", group: "daily", files: ["pass.json"], days: 14, run: ["python3 scripts/fetch_pass.py"], minutes: 5,
-    reads: (d, today) => { const p = d.read("pass.json"), next = passDue(p.term, d.read("academic_dates.json"), today); return [{ of: next && `the ${next} schedule may be out`, read: p.fetched, days: next ? 1 : undefined }]; },
-    mayShrink: ["sessions"] }, // spring has a few of winter's courses
+    reads: (d, today) => { const p = d.read("pass.json").schedules.at(-1), next = passDue(p.term, d.read("academic_dates.json"), today); return [{ of: next && `the ${next} schedule may be out`, read: p.fetched, days: next ? 1 : undefined }]; },
+    mayShrink: ["sessions", "printed"] }, // a term that is over goes, and spring has a few of winter's courses; printed: in each session
   { id: "hours", group: "daily", files: ["hours.json"], days: 7, run: ["python3 scripts/fetch_hours.py"], minutes: 5 },
   { id: "clubs", group: "daily", files: ["clubs.json"], days: 30, run: ["python3 scripts/fetch_clubs.py"], minutes: 10,
     reads: (d) => [{ read: d.read("clubs.json").read }], mayEmpty: ["tables"] }, // a Clubs Week that is over

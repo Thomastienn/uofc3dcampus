@@ -35,7 +35,7 @@ import { deadlineSay } from "./deadlines";
 import { LeadsTo } from "./LeadsTo";
 import { CourseOutlines, outlineSources, useGrading } from "./outline/CourseOutlines";
 import { PassCard, passSource } from "./pass/PassCard";
-import { loadPass, passDay, sessionsOf, type Pass } from "./pass/pass";
+import { loadPass, passDay, passOn, sessionsOf, type Pass } from "./pass/pass";
 import { Requirement } from "./Requirement";
 import { needsHint, splitDescription } from "./requisites";
 import { asOf, seatsRead } from "./seats";
@@ -79,7 +79,7 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
   const [ix, setIx] = useState<CourseIndex | null>(null);
   const [where, setWhere] = useState<Where | null>(null);
   const [dates, setDates] = useState<AcademicDates | null>(null);
-  const [pass, setPass] = useState<Pass | null>(null);
+  const [passes, setPasses] = useState<Pass[] | null>(null);
   useEffect(() => {
     let live = true; // a slow subject must not land on the course opened after it
     setFile(undefined);
@@ -87,7 +87,7 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
     loadCourses().then(setIx);
     loadWhere().then(setWhere);
     // together: without the dates the schedule's term would show as unknown for a moment
-    Promise.all([loadPass(), loadAcademic()]).then(([p, d]) => (setDates(d), setPass(p)));
+    Promise.all([loadPass(), loadAcademic()]).then(([p, d]) => (setDates(d), setPasses(p)));
     return () => void (live = false);
   }, [subject]);
   const today = campusIso(sceneDate(location.search)).slice(0, 10);
@@ -101,6 +101,7 @@ export function CoursePanel({ course, onBack, onClose, onOpen: open, onPerson }:
   const { about, reqs } = splitDescription(c?.description ?? "");
   const offered = terms.filter((t) => file?.sections[number]?.[t.id]?.length);
   const term = offered.find((t) => t.id === termId) ?? offered[0];
+  const pass = passes && passOn(passes, dates, today, term?.name);
   const sessions = useMemo(() => sessionsOf(pass, subject, number), [pass, subject, number]);
   const study = sessions.length > 0 && <PassCard pass={pass!} sessions={sessions} dates={dates} today={today} />;
   // out of its term it is no answer to anyone, so it goes under More

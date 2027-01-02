@@ -14,7 +14,7 @@ const FALL = term("2267", "Fall 2026", "2026-09-08", "2026-12-18", "2026-12-01T0
 /** A source of the table, with the ones in `beside`. */
 const of = (id: string, files: Record<string, unknown>, today: string, beside: string[] = []) =>
   states(SOURCES.filter((s) => s.id === id || beside.includes(s.id)), data({ "pass.json": PASS, "academic_dates.json": DATES, ...files }), today).find((s) => s.source.id === id)!;
-const PASS = { term: "Fall 2026", fetched: "2026-12-19" };
+const PASS = { schedules: [{ term: "Fall 2026", fetched: "2026-12-19" }] };
 const DATES = { terms: [{ name: "Fall 2026", classes: ["2026-09-08", "2026-12-08"], exams: ["2026-12-11", "2026-12-22"] }, { name: "Winter 2027", classes: ["2027-01-11", "2027-04-13"], exams: ["2027-04-16", "2027-04-27"] }] };
 
 test("a source is due once it is as old as its limit, and late at twice that or 10 days past it, whichever is longer", () => {
@@ -70,7 +70,7 @@ test("enrolment is asked for the open terms that are due, and only after their s
 test("PASS is asked for daily while the next term's schedule may be out", () => {
   assert.equal(of("pass", {}, "2026-12-30").why, undefined);
   assert.equal(of("pass", {}, "2027-01-04").why, "the Winter 2027 schedule may be out: read 16 days ago, limit 1");
-  assert.equal(of("pass", { "pass.json": { term: "Winter 2027", fetched: "2027-01-04" } }, "2027-01-10").why, undefined);
+  assert.equal(of("pass", { "pass.json": { schedules: [...PASS.schedules, { term: "Winter 2027", fetched: "2027-01-04" }] } }, "2027-01-10").why, undefined); // the newest held counts
 });
 
 test("the pages facts were copied from are read weekly, and one not confirmed for half a year is late by name", () => {
