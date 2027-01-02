@@ -37,7 +37,6 @@ export function movers(st: Stage, kind: ModelKind, step: (t: number, dt: number,
     if (!g.visible) return;
     if (dt || !now) now = Date.now() + shift;
     step(t, dt, now);
-    for (const o of g.children) o.userData.sort?.(st.camera.position); // farTier.ts
   });
   st.onLevel(() => set(false));
   return g;

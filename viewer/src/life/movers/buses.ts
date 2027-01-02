@@ -125,7 +125,7 @@ export function buses(st: Stage) {
     const ms = await models(), far = await Promise.all(kinds.map((k) => glbMesh(`${DIR}${k}_md.glb`))), mat = signMaterial(bus.map((l) => signText(l.ref, l.to)));
     // any kind may take every bus on the road
     signs = kinds.map((k) => busSigns(c.kinds[k].signs, mat, Math.max(1, cap)));
-    ims = ms.map(({ geo, mat }, k) => farTier(fleet(geo, mat, Math.max(1, cap)), far[k].geo, FAR));
+    ims = ms.map(({ geo, mat }, k) => farTier(fleet(geo, mat, Math.max(1, cap)), far[k].geo, FAR, st.camera));
     shapes = ms.map(({ geo }) => shapeOf(geo));
     shade = shades(st, 2 * Math.max(1, cap), (x, z) => st.y(x, z) + MAP_KINDS.road.y + 0.05); // an artic is two
     g.add(...ims, ...signs.map((s) => s.mesh), shade.mesh);
