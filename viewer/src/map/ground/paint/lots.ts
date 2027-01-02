@@ -1,6 +1,7 @@
 // Paint in the car parks: stall lines where park() (osmGround.ts) puts its stalls, accessible spaces, hatching. Pure.
 import type { Point } from "../../../../../schema/floorplan";
 import { inside } from "../../../geometry.ts";
+import type { Row } from "./rows.ts";
 import { unit, type Mark, type Tone } from "./stripe.ts";
 import { put, square, wheelchair } from "./symbols.ts";
 
@@ -54,3 +55,22 @@ export function accessible(outline: Point[], n: number): { color: Tone; ring: Po
 export const clearCars = (cars: number[], boxes: Point[][]) =>
   cars.filter((_, i) => !boxes.some((b) => inside([cars[i - (i % 3)], cars[i - (i % 3) + 1]], b)));
 export const marksOn = (on: Mark["on"], color: Tone, rings: Point[][]): Mark[] => rings.map((ring) => ({ ring, color, on }));
+
+/** The stalls of a row read off the aerial (rows.ts), numbered as park()'s are, and how they stand: v along the stall, head the middle of its end. */
+export function rowStalls([x0, z0, x1, z1, n, lean = 0, deep = 5.3, both = false, gaps = []]: Row, k: number): (Stall & { side: 1 | -1; v: Point; head: Point })[] {
+  const a: Point = [x0, z0], u = unit(a, [x1, z1]), w = Math.hypot(x1 - x0, z1 - z0) / n, q = Math.tan(lean * Math.PI / 180), v: Point = [q * u[0] - u[1], q * u[1] + u[0]];
+  return (both ? [1, -1] as const : [1] as const).flatMap((side) => Array.from({ length: n }, (_, i) => i).filter((i) => !gaps.includes(i))
+    .map((i) => ({ i, head: [x0 + u[0] * w * (i + 0.5), z0 + u[1] * w * (i + 0.5)] as Point }))
+    .map(({ i, head }) => ({ p: [head[0] + v[0] * side * deep / 2, head[1] + v[1] * side * deep / 2] as Point, u, row: 2 * k + (side > 0 ? 1 : 0), i, side, v, head })));
+}
+
+/** The lines of a row read off the aerial: one each side of a stall, and along the heads of two rows that meet. */
+export function rowLines(row: Row): Point[][] {
+  const [x0, z0, x1, z1, n, , deep = 5.3, both] = row, w = Math.hypot(x1 - x0, z1 - z0) / n, ends = new Map<number, Point[]>();
+  for (const { head, u, i, v } of rowStalls(row, 0)) for (const s of [0, 1]) {
+    const foot = (d: number): Point => [head[0] + (s - 0.5) * w * u[0] + d * v[0], head[1] + (s - 0.5) * w * u[1] + d * v[1]];
+    ends.set(i + s, [foot(0), foot(deep), ...(both ? [foot(-deep)] : [])]);
+  }
+  // two rows that meet: a line for each, as an island may lie between them
+  return [...[...ends.values()].flatMap(([a, ...feet]) => feet.map((b) => bar(a, b, WIDE))), ...(both ? [bar([x0, z0], [x1, z1], WIDE)] : [])];
+}

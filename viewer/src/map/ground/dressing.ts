@@ -54,8 +54,8 @@ interface At { x: number; z: number; turn: number; size?: number; color?: THREE.
 const thin = (a: { x: number; z: number }) => hash(a.x, a.z, 3);
 /** Tree kinds life/nature/trees.ts flowers in spring, as lifeBloom 1, 2. */
 const BLOOM = ["crabapple", "schubert_chokecherry"];
-/** Tree kinds whose crowns stand in for shrubs, and the share of such a tree's height that is crown. */
-const BUSHY = ["amur_maple", "littleleaf_linden"], CROWN = 0.7;
+/** The tree kind whose crowns stand in for shrubs (many stems: one trunk is a stub in the winter snow), and the share of its height that is crown. */
+const BUSHY = "amur_maple", CROWN = 0.7;
 
 /** What stands and moves on the map (fills/load.ts): its trees, parked cars, bus stops, trains and street furniture, instanced per map
  *  square, and the lines life/ moves along. Loaded once, when Scenery is first on. The stops, stations and car parks are searched and tagged apart (map/places/sources.ts).
@@ -259,8 +259,8 @@ export async function loadScenery(st: Stage, mouths: THREE.Object3D, stopsIn: ()
     if (level() === "high" && !graphics().ultra) treeMat.defines = { ...treeMat.defines, TREE_GROWN: "" }; // High's crowns look the same before and after the grown trees stand
     const copies = shown.map(({ x, z, h, want }): Copy => {
       if (want === SHRUB) { // a dense crown whose trunk and round underside are in the ground
-        const kind = kinds.findIndex((v) => v.kind === BUSHY[+(hash(x, z) < 0.5)]), size = (1.3 * h) / (CROWN * kinds[kind].h!);
-        return { kind, off: 4, wide: 1.15 + 0.35 * hash(x, z, 4), x, y: st.y(x, z) + over(x, z, MAP_KINDS.grass.y) - (kinds[kind].h! * size - h), z, turn: hash(x, z, 1) * 6.28, size };
+        const kind = kinds.findIndex((v) => v.kind === BUSHY), size = (1.3 * h) / (CROWN * kinds[kind].h!);
+        return { kind, off: 4, wide: 0.95 + 0.35 * hash(x, z, 4), x, y: st.y(x, z) + over(x, z, MAP_KINDS.grass.y) - (kinds[kind].h! * size - h), z, turn: hash(x, z, 1) * 6.28, size };
       }
       const v = pickTree(kinds, x, z, want);
       const { scale: [lo, hi] = [1, 1], h: H = 0 } = v;

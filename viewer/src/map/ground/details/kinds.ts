@@ -76,5 +76,63 @@ export const DETAILS = {
   news_box: { from: "medium", until: 130 },
   bollard_light: { from: "medium", until: 110 },
   stone_bed: { from: "low", until: 250 },
+  // yards and roofs, seen (models/_details/details_plant.py)
+  container_grey: { from: "low", until: 400 },
+  container_blue: { from: "low", until: 400 },
+  container_red: { from: "low", until: 400 },
+  generator_box: { from: "low", until: 400 },
+  roof_unit: { from: "low", until: 400 },
+  roof_duct: { from: "low", until: 350 },
+  roof_skylight: { from: "low", until: 350 },
+  transformer_box: { from: "low", until: 250 },
+  garden_shed: { from: "low", until: 300 },
+  // streets and squares, seen (models/_details/details_street.py)
+  board_slate: { from: "medium", until: 200 },
+  panel_info: { from: "medium", until: 150 },
+  lane_post: { from: "medium", until: 130 },
+  guard_post_red: { from: "medium", until: 130 },
+  tub_concrete: { from: "medium", until: 180 },
+  bench_curved: { from: "low", until: 250 },
+  gravel_bed: { from: "low", until: 250 },
+  // oval (models/_details/details_oval.py)
+  flood_mast: { from: "low", until: 700 },
+  goal_soccer: { from: "low", until: 350 },
+  fence_field: { from: "low", until: 250 },
+  // northwest (models/_details/details_northwest.py)
+  banner_pair: { from: "low", until: 300 },
+  sign_box: { from: "low", until: 250 },
+  sign_gate: { from: "low", until: 350 },
+  // engineering (models/_details/details_engineering.py)
+  intake_deck: { from: "low", until: 350 },
+  shaft_tall: { from: "low", until: 300 },
+  bed_green: { from: "low", until: 200 },
+  // northeast (models/_details/details_northeast.py)
+  roof_cooler: { from: "low", until: 400 },
+  roof_box: { from: "medium", until: 250 },
+  // quad (models/_details/details_quad.py)
+  curb_yellow: { from: "medium", until: 180 },
+  sign_blank: { from: "medium", until: 130 },
+  // east (models/_details/details_east.py)
+  gazebo_grey: { from: "low", until: 350 },
+  play_house: { from: "medium", until: 180 },
+  tire: { from: "medium", until: 120 },
+  // southwest (models/_details/details_southwest.py)
+  vent_vault: { from: "low", until: 350 },
+  plant_box: { from: "low", until: 350 },
+  // southeast
+  roof_pipe_bank: { from: "low", until: 400 },
+  post_low: { from: "medium", until: 150 },
+  sign_tall: { from: "low", until: 400 },
+  // small buildings (models/_details/details_huts.py)
+  hut_gable: { from: "low", until: 500 },
+  hut_flat: { from: "low", until: 500 },
+  // west, checked (models/_details/details_westside.py)
+  sign_wall: { from: "low", until: 300 },
+  sign_solar: { from: "low", until: 300 },
+  lot_gantry: { from: "low", until: 350 },
+  // the last check (models/_details/details_last.py)
+  light_well: { from: "low", until: 300 },
+  trailer_flat: { from: "low", until: 300 },
+  slab_upright: { from: "medium", until: 200 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

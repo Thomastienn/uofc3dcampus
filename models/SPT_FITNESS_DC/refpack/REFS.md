@@ -9,9 +9,9 @@ and its 2026 photo shows them all on one rig. So one rig is modelled, at node/60
 
 | Item | Value | Mark |
 |---|---|---|
-| Pad | dark rubber top on a grey block curb (0.3 m), 5 x 6.7 m, short axis 23 deg CCW from east, raised 3 risers (0.45 m) | [aerial] [seen] |
-| Steps | two block steps on the west long edge | [seen] |
-| Rig | 4 yellow A-frames (legs spread across the rig) under a yellow top beam at 2.7 m, along the pad | [seen] count, [aerial] ends, [inferred] spacing and height |
+| Pad | dark rubber top on a grey block curb (0.35 m), 14.9 x 8.3 m, long axis 23.3 deg CCW from east, raised 3 risers (0.45 m); an older, coarser aerial had it at a third of its size | [aerial] City of Calgary aerial, Sep 2026 (0.09 m), [seen] |
+| Steps | two block steps on the south long edge, where the paved stub meets it | [seen] [aerial] |
+| Rig | 2 yellow end frames (legs spread across the rig) under a yellow top beam at 2.7 m, along the pad | [seen] count, [aerial] ends, [inferred] spacing and height |
 | Monkey bars | red ladder under the beam, 0.6 m wide, 9 rungs | [seen] |
 | Wall | grey duck-under wall between the middle frames, square hole | [seen] |
 | Step-ups | three red bars at 0.3, 0.55, 0.8 m; four white step-up platforms in a row | [seen] |

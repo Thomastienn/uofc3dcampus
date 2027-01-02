@@ -27,18 +27,15 @@ Street View has no photosphere for most of these courts, so what an item looks l
 | Silver tanks between Earth Sciences and Science B | tank_silver 2 | AER | silver domes 2.9 m across | height, foot, pipe, ladder |
 | Cooling yard south of Mathematical Sciences | chiller 3 | AER | two rows of fans on a deck 2.3 by 6.2 m | height |
 | Air shafts in the lawns | air_shaft 3 | AER | pale square frame 1.6 m wide, open and dark | height, side louvres; a fence round each is not drawn |
-| Roofs of CCIT, ICT, Social Sciences, Engineering C and F, Mathematical Sciences | roof_fan 16, roof_vent 20, roof_hatch 5, roof_gooseneck 3 | AER | the unit and its size class | the kind; spot within about 1.5 m, as the picture leans and was moved back by the roof's own offset |
+| Roofs of CCIT, ICT, Social Sciences, Engineering C, Mathematical Sciences | roof_fan 11, roof_vent 20, roof_hatch 1, roof_gooseneck 3 | AER | the unit and its size class | the kind; spot within about 1.5 m, as the picture leans and was moved back by the roof's own offset. On Mathematical Sciences two fans and a hatch were read, and taken out of `north.ts` again: the building's own model draws them |
 
 ## Seen, not added
 
 | What | x, z | Why |
 |---|---|---|
-| Open waste containers (rolloff) | -179.3, -358.4; -213.3, -315.7; 110.6, -166.5 | the map draws lawn or a drive there |
-| Shipping containers, two beside the trees and a red one in the dock of Engineering C; a blue one north of CCIT | -172, -330; -167, -324; -156, -326; -212, -300 | no kind |
+| Open waste container (rolloff) | 110.6, -166.5 | the map draws lawn or a drive there |
 | Two white generator boxes beside the chillers | 133.5, -196; 138.2, -195.4 | no kind |
-| Concrete shaft 2.8 m wide and taller than a person, by Taylor Institute | -122.6, -142.6 | larger than air_shaft |
 | Pale round disc 2 m across, north of Taylor Institute | -83, -157.5 | unknown |
 | Two pale boxes on the lawn north of Science B | 16.6, -180.7; 18.7, -180.6 | in deep shade, unknown |
-| Five lids in the banded paving west of Taylor Institute | -129.6, -134.2; -135.2, -130.8; -133.4, -129.9; -125.8, -111; -128.9, -109.5 | the map draws lawn there |
 | Green boats and an orange tarpaulin behind the Science A greenhouses | 113, -148 | in shade, unsure |
 | Building yard by CCIT and the solar house | -290..-200, -200..-155 | temporary |

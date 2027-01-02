@@ -24,25 +24,64 @@ export const RESTYLE: Record<string, string> = {
   "51.0808309,-114.1295331": "bench_slab", // EEEL: weathered boards on precast ends (Street View Jul 2026)
   "51.080636,-114.1299143": "lamp_arc_red", // EEEL: arc pole with a red banner
   "51.0806375,-114.1301989": "lamp_arc_campaign", // the next one west, amber (Street View Jul 2026)
+  "51.0806366,-114.1296359": "lamp_arc_red", // the last one east: as tall and with an arm on the aerial of Sep 2026; its banner's colour approximate
   "51.0791932,-114.1259819": "lamp_banner_om", // Social Sciences east, across the drive (Street View Jul 2026)
   // Dining Centre: OSM names the east pair; the university's flag on the west pair (news photo Sep 2022), the other pole bare (Look Around)
   "51.0767512,-114.1315686": "flag_alberta",
   "51.0767689,-114.1315164": "flag_canada",
   "51.0765812,-114.1320422": "flag_ucalgary",
   "51.0808309,-114.1299998": "seat_arch", // EEEL: the mapped backless bench is the pair of stone arch seats
+  // Southeast (City aerial Sep 2026): a path light with two banners, two path lights taken for road lights, an arc pole with banners
+  "51.0760891,-114.1274759": "lamp_banner_oy",
+  "51.074907,-114.1283919": "lamp",
+  "51.0746938,-114.1277803": "lamp",
+  "51.0755077,-114.1274317": "lamp_arc_campaign",
 };
 
-/** OSM props mapped metres off, by "lat,lon" of data/osm_ground.json: where the Esri aerial shows their foot. */
+/** OSM props, bus stops and surveyed lamps mapped metres off, by "lat,lon" of data/osm_ground.json and lamps.json: where an aerial shows their foot. */
 export const MOVED: Record<string, number[]> = {
   "51.0767512,-114.1315686": [51.0767464, -114.131518], // Alberta flag by Dining Centre: 3.6 m E, off the walk
+  "51.0810198,-114.132493": [51.0810271, -114.1325709], // engineering yard's double light: on the island's tip, 5 m W
+  // two of the three picnic tables on the Oval's terrace (City aerial, Sep 2026)
+  "51.0774479,-114.1352775": [51.077447, -114.1353], "51.0773586,-114.1351921": [51.0774352, -114.1352632],
+  "51.0754429,-114.1317661": [51.0754594, -114.1318165], // Lot 3 south walk light: 3.9 m W (City aerial 2026)
+  "51.0745446,-114.1331112": [51.074543, -114.1331349], // Rundle drive light: 1.7 m W (City aerial 2026)
+  "51.0761234,-114.1269156": [51.0760080, -114.1271013], // bus loop stop: its glass shelter stands 18 m SW (City aerial Sep 2026)
+  // Street lights of the southeast: the foot of their shadow in the City aerial of Sep 2026; those in the car parks were 9 m off
+  "51.0744781,-114.1309815": [51.0744837, -114.1309991],
+  "51.0758237,-114.1290839": [51.0758191, -114.1291182],
+  "51.074705,-114.1290423": [51.0747121, -114.1290595],
+  "51.0755431,-114.1288948": [51.0755395, -114.1288591],
+  "51.074907,-114.1283919": [51.0749063, -114.1284197],
+  "51.0747929,-114.1282886": [51.0747993, -114.1283066],
+  "51.074746,-114.1282082": [51.0747427, -114.1281692],
+  "51.0756451,-114.1278823": [51.0756429, -114.1279029],
+  "51.0746938,-114.1277803": [51.0746905, -114.1278070],
+  "51.0745207,-114.1276218": [51.0745250, -114.1276381],
+  "51.0747494,-114.1274692": [51.0747472, -114.1274978],
+  "51.0759965,-114.1274518": [51.0759945, -114.1274964],
+  "51.0760891,-114.1274759": [51.0760853, -114.1275064],
+  "51.0761161,-114.1272479": [51.0761123, -114.1272803],
+  "51.0746053,-114.1271746": [51.0746132, -114.1271901],
+  "51.0747327,-114.1267146": [51.0747400, -114.1267306],
+  "51.0748462,-114.1262851": [51.0748524, -114.1263012],
+  "51.0753856,-114.1259283": [51.0753749, -114.1259018],
+  "51.0749534,-114.1258166": [51.0749594, -114.1258331],
+  "51.0755566,-114.1255447": [51.0755512, -114.1254237],
+  "51.0750512,-114.1253408": [51.0750583, -114.1253550],
+  "51.0759324,-114.1252215": [51.0759316, -114.1251946],
+  "51.0757344,-114.1250673": [51.0757400, -114.1249155],
+  "51.0751188,-114.1248572": [51.0751231, -114.1248726],
+  "51.0758987,-114.1245939": [51.0759046, -114.1244575],
+  "51.0751552,-114.1243668": [51.0751617, -114.1243830],
 };
 
 export const FURNITURE: Item[] = [
-  // South entrance, behind the name wall, west to east (Look Around; feet from the Esri aerial). The fourth, white and black, read as Treaty 7
-  { kind: "flag_canada", at: [51.0749546, -114.128244], dir: 180 },
-  { kind: "flag_alberta", at: [51.0749546, -114.1282068], dir: 180 },
-  { kind: "flag_ucalgary", at: [51.0749546, -114.1281693], dir: 180 },
-  { kind: "flag_treaty7", at: [51.0749546, -114.1281311], dir: 180 },
+  // South entrance, behind the name wall, west to east (Look Around; feet from the City aerial of Sep 2026). The fourth, white and black, read as Treaty 7
+  { kind: "flag_canada", at: [51.0749540, -114.1282966], dir: 180 },
+  { kind: "flag_alberta", at: [51.0749540, -114.1282579], dir: 180 },
+  { kind: "flag_ucalgary", at: [51.0749540, -114.1282207], dir: 180 },
+  { kind: "flag_treaty7", at: [51.0749540, -114.1281835], dir: 180 },
   { kind: "signal_cabinet", at: [51.074324, -114.127913], dir: 315 }, // SE corner of University Drive and 24 Avenue (Look Around, +-4 m)
   // EEEL shared street
   { kind: "stone_block", at: [51.08073, -114.1303], dir: 180 }, // west end of the kerb run, 3.5 m W of the survey pin onto the block in Esri

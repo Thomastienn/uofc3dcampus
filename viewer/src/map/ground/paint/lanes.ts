@@ -83,6 +83,7 @@ export function lanePaint(ways: Way[], bands: Band[]): Mark[] {
   const out: Mark[] = [], clear = clearOf(ways, bands);
   const add = (color: Tone, rings: Point[][]) => { for (const ring of rings) out.push({ ring, color, on: "road" }); };
   for (const w of ways) {
+    if (SEEN[w.id]?.plain) continue;
     const { centre, lines, lanes, side } = layout(w), keep = (p: Point, u: Point) => clear(w, p, u);
     const paint = (off: number, color: Tone, wide: number, dash?: [number, number]) => {
       const l = shift(w.pts, off);

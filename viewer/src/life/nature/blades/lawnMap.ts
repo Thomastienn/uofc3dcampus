@@ -25,7 +25,7 @@ const fills = new THREE.ShaderMaterial({
   fragmentShader: `varying vec3 vC; varying float vY; ${GROUND_GLSL}
     void main() {
       float bare = step(dot(vC, vec3(1.0)), 0.001);
-      gl_FragColor = vec4(max(bare, lifeIsSoft(vC) * step(0.01, distance(vC, vec3(${lin(MAP_KINDS.pitch.color)})))), vY, mix(vC.g / 0.69, 1.0, bare), 0.0);
+      gl_FragColor = vec4(max(bare, lifeIsSoft(vC) * (1.0 - lifeIsTurf(vC)) * step(0.01, distance(vC, vec3(${lin(MAP_KINDS.pitch.color)})))), vY, mix(vC.g / 0.69, 1.0, bare), 0.0);
     }`,
 });
 fills.defaultAttributeValues.color = [0, 0, 0];

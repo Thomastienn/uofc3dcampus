@@ -1,13 +1,13 @@
 {
   "building": "STR_SIGNS",
   "centroid_latlon": [
-    51.0759869,
-    -114.1322847
+    51.0759807,
+    -114.1323138
   ],
-  "height_m": 6.19,
-  "triangles": 18903,
-  "bytes": 162104,
-  "bytes_with_texture": 187428,
+  "height_m": 6.21,
+  "triangles": 19004,
+  "bytes": 161804,
+  "bytes_with_texture": 187128,
   "draw_calls": 4,
   "materials": [
     "cf_concrete_grey",
@@ -18,9 +18,9 @@
   "lods": {
     "md": {
       "file": "STR_SIGNS_md.glb",
-      "triangles": 1985,
-      "bytes": 30292,
-      "bytes_with_texture": 55616,
+      "triangles": 2067,
+      "bytes": 31112,
+      "bytes_with_texture": 56436,
       "draw_calls": 4,
       "materials": [
         "cf_concrete_grey",
@@ -32,8 +32,8 @@
     "lo": {
       "file": "STR_SIGNS_lo.glb",
       "triangles": 446,
-      "bytes": 8804,
-      "bytes_with_texture": 19450,
+      "bytes": 8844,
+      "bytes_with_texture": 19490,
       "draw_calls": 2,
       "materials": [
         "cf_concrete_grey",
@@ -46,8 +46,8 @@
   "osm": null,
   "sites": {
     "main_entrance": [
-      51.074929,
-      -114.12821
+      51.0749306,
+      -114.1282379
     ],
     "avenue_wall": [
       51.08174,
@@ -58,8 +58,8 @@
       -114.12317
     ],
     "gate_2": [
-      51.0748845,
-      -114.127019
+      51.0747903,
+      -114.1274263
     ],
     "gate_3": [
       51.07453,

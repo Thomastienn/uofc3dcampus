@@ -35,6 +35,16 @@ def test_fill_raises_only_the_pit():
     assert out[55, 55] == 99.0 and out[70, 70] == 105.0 and out[10, 10] == 100.0 and h[55, 55] == 95.0
 
 
+def test_squares_lie_over_the_dig_and_keep_higher_ground():
+    out, old = np.array([[-4.0, -4.0, 3.0, -4.0]]), ft.SQUARES
+    ft.SQUARES = {"X": ([(1, -1), (5, -1), (5, 1), (1, 1)], 1.5)}
+    try:
+        ft.squares(out, 0, 0)
+    finally:
+        ft.SQUARES = old
+    assert out[0].tolist() == [-4.0, 1.5, 3.0, -4.0]
+
+
 def test_sills_bring_the_ground_back_to_a_door():
     # building over x 0..10 (base 0, levelled); the real ground is 3 up everywhere, the door on its west wall at x 0 on a floor at 3.2
     lat, out, near = np.full((1, 31), 3.0), np.zeros((1, 31)), {"A": box(0, -1, 10, 1)}

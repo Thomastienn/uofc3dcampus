@@ -89,6 +89,8 @@ test("paint: the last on top comes first; what stands upright keeps its heights 
   assert.equal(d.pos.length / 3, 8);
   assert.equal(d.index.length, 12); // each a rectangle again, as two triangles
   assert.deepEqual([...d.col.slice(0, 3)], [0, 0, 255]);
+  const line = [...laid(soup([[1, 1, 1.2, 4], 0.01, RED], [[1, 4, 1.2, 9], 0.01, RED]), terrain(), false).values()];
+  assert.equal(line[0].pieces.length, 2); // a line cut where the ground bends stays cut
   const wall = { fillPos: [1, 0, 1, 2, 0, 1, 2, 1.5, 1], fillCol: Array(3).fill(RED).flat() }, [w] = read(encode([...laid(wall, hill, true).values()], THIN, true), hill.y);
   assert.deepEqual([1, 4, 7].map((i) => Math.round((w.y + w.pos[i] * RISE) * 100) / 100), [0, 0, 1.5]);
 });

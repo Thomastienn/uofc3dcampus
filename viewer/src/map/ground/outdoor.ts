@@ -25,7 +25,7 @@ const UC_RACKS = [
 
 /** Street furniture OSM does not have (kinds and dir as in OsmGround.props). */
 export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
-  { kind: "flag_canada", at: [51.07765, -114.12804], dir: 180 }, // Swann Mall, in the triangular planter (Street View)
+  { kind: "flag_canada", at: [51.077666, -114.128026], dir: 180 }, // Swann Mall, in the triangular planter (Street View)
   { kind: "help_phone", at: [51.076558, -114.123038], dir: 128 }, // Lot 32, at the pay shelter's SW end (Street View)
   { kind: "bike_rack", at: [51.079318, -114.130757], dir: null }, // Taylor Institute east entrance (UC ArcGIS), on the racks in the Esri aerial
   // Scurfield Hall east patio (Street View, Esri aerial): two long tables with benches, four loungers on the NW edge
@@ -66,7 +66,7 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "picnic_grey", at: [51.0808958, -114.1285371], dir: 180 },
   { kind: "bench_slab", at: [51.0808877, -114.1284984], dir: 180 },
   { kind: "waste_basket", at: [51.0809003, -114.1286043], dir: 90 },
-  { kind: "bench_grey", at: [51.0806503, -114.1284769], dir: 180 },
+  { kind: "bench_grey", at: [51.0806446, -114.1284777], dir: 180 },
   // Science B court: loungers, tables and a bin (Street View Jul 2026), and the electrical cabinets behind the trees
   { kind: "lounger", at: [51.0791484, -114.1294031], dir: 165 },
   { kind: "lounger", at: [51.0791457, -114.1293730], dir: 165 },
@@ -84,7 +84,7 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "dumpster", at: [51.0798679, -114.1264787], dir: 210 },
   { kind: "dumpster", at: [51.0798004, -114.1262439], dir: 215 },
   { kind: "dumpster", at: [51.0798166, -114.1262067], dir: 215 },
-  { kind: "dumpster", at: [51.0764370, -114.1262897], dir: 240 },
+  { kind: "dumpster", at: [51.0764415, -114.1262755], dir: 152 },
   // Social Sciences walk, Swann Mall, Scurfield and the child care path: benches, chairs and boulders
   { kind: "bench_backless", at: [51.0787365, -114.1282207], dir: 0 },
   { kind: "bench_backless", at: [51.0787320, -114.1281821], dir: 0 },
@@ -194,6 +194,9 @@ export const PLACED: { kind: string; at: number[]; dir: number | null }[] = [
   { kind: "bike_rack", at: [51.079153, -114.135395], dir: 90 },
 ];
 
+/** The asphalt under the four tennis and six half basketball courts behind the residences, off the same aerial: OSM has the tennis courts only. */
+export const COURT_SLAB: { kind: MapKind; rings: number[][][]; tags: Record<string, string> } = { kind: "pitch", tags: { surface: "asphalt" }, rings: [[
+  [51.076908, -114.137741], [51.076908, -114.137177], [51.076372, -114.137172], [51.076372, -114.13774], [51.076908, -114.137741]]] };
 /** Brentwood station's bus loop, kerb to kerb, off the City aerial of Sep 2026: OSM has only its centre lines, so the asphalt between
  *  them and the platforms was bare ground. Its platforms, shelters and lamps: models/STR_BRENTWOOD_BUS. */
 export const BUS_LOOP: { kind: MapKind; rings: number[][][] } = { kind: "road", rings: [[
@@ -219,6 +222,8 @@ export const POSTS: { dir: number; y: number; at: Record<string, number[]> } = {
 
 /** OSM props, gates and barriers (by their first point) and surveyed lamps left out, as "lat,lon". */
 export const DROPPED = new Set([
+  "51.075136,-114.1310526", "51.0751654,-114.1310774", // two bumps into the Art Parkade: one bar right across (paint/strokes.ts bump)
+  "51.0795732,-114.1244142", // no lamp but the board by Campus Drive (details/seen/northeast.ts)
   "51.078166,-114.1311025", "51.078149,-114.1310887", // MSC picnic tables: indoor food-court seating (Street View 2018)
   "51.0767708,-114.1315113", "51.0767464,-114.131518", // the Dining Centre flagpoles, marked as lamps on the aerial
   "51.0778097,-114.1282591", "51.0779555,-114.1283932", // Swann Mall banner lamps (furniture.ts)
@@ -226,11 +231,24 @@ export const DROPPED = new Set([
   "51.0803366,-114.1231944", "51.0803263,-114.1232282", "51.0803163,-114.1232612",
   "51.0803204,-114.1232476", "51.0803243,-114.1232348", "51.0803287,-114.1232205", "51.0803341,-114.1232025",
   "51.079654,-114.1226654",
+  // light masts of Fields 2 and 4, taken for street lights on the aerial (details/seen/oval.ts, models/SPT_FIELD_4)
+  "51.0771297,-114.1380492", "51.0767952,-114.1383617", "51.0762669,-114.1383684", "51.0762644,-114.137895",
   "51.0778779,-114.1275966", // stems of the Garden of Learning sculpture, taken for a lamp on the aerial
+  "51.0776698,-114.1279534", "51.0774036,-114.1261375", // shadows of two fingerposts, taken for a road light and a lamp
+  "51.0762695,-114.1281411", // a low post at the entry of lot 10, taken for a road light
   "51.0749558,-114.1281317", // a south entrance flagpole, marked as a road light on the aerial
+  // south-west: no light stands there on the 2026 aerial (the first two), or its foot or arm is elsewhere (details/seen/southwest.ts)
+  "51.0756779,-114.1380626", "51.0755111,-114.1376509", "51.0759299,-114.1367188", "51.0759484,-114.1319861", "51.0758119,-114.1319793",
+  "51.0756729,-114.1318452", "51.0749592,-114.1353562", "51.0746668,-114.135548", "51.0752802,-114.1318426", "51.0751538,-114.1316494",
+  "51.074516,-114.1318184", "51.0745168,-114.1314711",
   // guideposts that are the gate pylons of models/STR_SIGNS
   "51.0748845,-114.127019", "51.07453,-114.1311392", "51.0745134,-114.1323752", "51.0745263,-114.1353891",
   "51.0745015,-114.138294", "51.0744957,-114.136249", "51.0745623,-114.1404577",
+  // Lots 11 and 12 and Collegiate Place: path lamps where the City's aerial has tall road lights, metres off (details/seen/northwest.ts has them)
+  "51.0807339,-114.1345691", "51.0807345,-114.1349486", "51.0803462,-114.1345436", "51.0803467,-114.1349499", "51.079961,-114.1345423",
+  "51.0799636,-114.1349486", "51.0807072,-114.1343587", "51.0799275,-114.134225", "51.0802323,-114.1342114", "51.0797096,-114.1342539",
+  "51.0807401,-114.1354367", "51.0804772,-114.1354461",
+  "51.0803904,-114.1374967", "51.0799759,-114.1374993", // Collegiate Boulevard median: two road lights marked 2 m off its middle
 ]);
 
 /** EEEL north plaza bollards are stainless posts, not the yellow default (Street View): [lat0, lat1, lon0, lon1]. */
@@ -239,15 +257,16 @@ export const STEEL_BOLLARDS = [51.0807, 51.08075, -114.1302, -114.1296];
 const SETTS = 0xe4d8c6, TAR = 0xd9d8d6, EARTH = 0xd8c7a6, GRAVEL = 0xd9d3c4; // paths: paving stones, asphalt, dirt, gravel
 const LOOSE = 0xcdc6b5, BARE = 0xcbb994; // roads and lots: gravel, dirt
 /** Fill by kind and OSM surface tag, where that is not what the kind's own colour already stands for (asphalt roads, pale concrete
- *  paths and plazas, turf fields). Snow and leaves tell a surface by these colours (life/nature/kinds.ts, litter.ts). */
+ *  paths and plazas, grass fields). Snow and leaves tell a surface by these colours (life/nature/kinds.ts, litter.ts). */
 export const SURFACES: Partial<Record<MapKind, Record<string, number>>> = {
   road: { concrete: 0xcfcec9, paving_stones: 0xd0c6b8, gravel: LOOSE, fine_gravel: LOOSE, compacted: LOOSE, pebblestone: LOOSE, dirt: BARE, unpaved: BARE },
   parking: { gravel: LOOSE, compacted: LOOSE },
   path: { asphalt: TAR, "asphalt,flagstones": TAR, paving_stones: SETTS, gravel: GRAVEL, fine_gravel: GRAVEL, compacted: GRAVEL,
     dirt: EARTH, ground: EARTH, unpaved: EARTH, grass: 0xcfd9b8 },
   plaza: { paving_stones: 0xeadfcd },
-  pitch: { asphalt: 0xc9cbcf, sand: 0xe6d6b0, tartan: 0xd4a48a },
-  island: { grass: 0xc8d9b4 },
+  pitch: { artificial_turf: 0xb2c98a, asphalt: 0xc9cbcf, sand: 0xe6d6b0, tartan: 0xd4a48a },
+  island: { grass: 0xc8d9b4, gravel: LOOSE, mulch: 0xa1978a },
+  bed: { gravel: LOOSE },
 };
 
 /** OSM plaza areas paved buff: a plain fill (bands were guessed, not seen, and read as crosswalks from above). */

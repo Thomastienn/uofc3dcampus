@@ -11,6 +11,7 @@ import { kerbLines } from "../src/map/ground/kerb/line.ts";
 import { nearLines, paved, segsOf, toD, toRing } from "../src/map/ground/kerb/paved.ts";
 import { kerbMesh, type Mesh } from "../src/map/ground/kerb/shape.ts";
 import { stands } from "../src/map/ground/kerb/stand.ts";
+import { patched } from "../src/map/ground/patches/patch.ts";
 import { MAP_KINDS, project, ribbon, sitesNow, withSites, type OsmGround } from "../src/map/ground/osmGround.ts";
 import { BUS_LOOP } from "../src/map/ground/outdoor.ts";
 import { kerbPaint } from "../src/map/ground/paint/kerbs.ts";
@@ -19,7 +20,7 @@ import { terrain } from "../src/map/ground/terrain.ts";
 
 const SQUARE = 200;
 const DATA = new URL("../../data/", import.meta.url).pathname, read = (f: string) => JSON.parse(readFileSync(DATA + f, "utf8"));
-const osm: OsmGround = read("osm_ground.json");
+const osm: OsmGround = patched(read("osm_ground.json"));
 const doc = withSites({ ...osm, areas: [...osm.areas, BUS_LOOP], homes: Object.values(read("osm.json").buildings as Record<string, { ring: number[][] }>).map((b) => b.ring) }, sitesNow(read("worksites_manual.json").sites, read("amenities.json").closed));
 const land = terrain(existsSync(DATA + "terrain.json") ? read("terrain.json") : null);
 
@@ -33,7 +34,7 @@ const ways = lines.filter((l) => l.kind === "road").map((l) => ({ id: l.osm ?? "
 kerbMesh(runs, land.y, kerbPaint(ways), tile("stone"), tile("bank"));
 
 // the asphalt between the drawn roads and the rounded corners
-const drawn = unionD([...segsOf(lines.filter((l) => l.kind === "road")).flatMap(([a, b, h]) => ribbon([a, b], 2 * h)), ...doc.areas.filter((a) => a.kind === "parking" || a.kind === "road").filter((a) => a.rings[0].some(painted)).map((a) => a.rings[0].map(project))]
+const drawn = unionD([...segsOf(lines.filter((l) => l.kind === "road")).flatMap(([a, b, h]) => ribbon([a, b], 2 * h)), ...doc.areas.filter((a) => a.kind === "parking" || a.kind === "road").filter((a) => a.rings[0].some(painted)).flatMap((a) => a.rings.map((r) => r.map(project)))]
   .map(toD).map((r) => (r.reduce((s, p, i) => s + p.x * r[(i + 1) % r.length].y - r[(i + 1) % r.length].x * p.y, 0) < 0 ? r.reverse() : r)), FillRule.NonZero, 3);
 const corner = new Batch({ mpp: 1, origin: [0, 0] });
 const thin = (ps: PathsD, by: number) => inflatePathsD(ps, by, JoinType.Miter, EndType.Polygon, 2, 3);

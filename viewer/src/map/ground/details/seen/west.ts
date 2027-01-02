@@ -37,9 +37,6 @@ export const WEST_FURNITURE: Item[] = [
   { kind: "grit_box", at: [51.077590, -114.139496], dir: 90 },
   // The gravel strip south of Hawkings Field
   { kind: "picnic_grey", at: [51.076830, -114.140215], dir: 30 },
-  // Field 2: short stands at the north-east corner (drawn as benches)
-  { kind: "bench_grey_long", at: [51.077889, -114.137794], dir: 160 },
-  { kind: "bench_grey_long", at: [51.077896, -114.137733], dir: 170 },
   // Olympic Oval service yard: two bins in the walled pens, three at the wall of the hut
   { kind: "dumpster_grey", at: [51.076815, -114.136802], dir: 150 },
   { kind: "dumpster_grey", at: [51.076793, -114.136779], dir: 150 },

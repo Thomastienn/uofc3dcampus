@@ -1,4 +1,4 @@
-"""SPT_FIELD_2: Field 2 (grass soccer pitch). A full-size goal on each end of the drawn pitch. Sources: refpack/REFS.md.
+"""SPT_FIELD_2: Field 2 (grass soccer pitch). A full-size goal on the west end of the drawn pitch. Sources: refpack/REFS.md.
 
 Run inside Blender (headless is fine), from any .blend:
     import runpy; ns = runpy.run_path("/abs/models/SPT_FIELD_2/build.py"); result = ns["main"]()
@@ -25,8 +25,9 @@ SOCCER = dict(width=7.32, height=2.44, depth=2.0)      # full-size portable goal
 
 def build():
     S = sk.Site(*sk.centroid(PITCH))
-    for (x, y), aim in sk.pitch_ends(S, PITCH):      # goals on the drawn pitch ends [inferred]
-        S.goal(x, y, aim, **SOCCER)
+    for (x, y), aim in sk.pitch_ends(S, PITCH):      # a goal on the west end only [City aerial, Sep 2026]
+        if x < 0:
+            S.goal(x, y, aim, **SOCCER)
     return S
 
 

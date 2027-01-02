@@ -130,6 +130,8 @@ export interface Campus {
   placedIds: Set<string>;
   placedBoxes: BBox[];
   blockKeys: Set<string>;
+  /** Whether a building stands there today; a plan can be older than what it shows next door. */
+  stands?: (x: number, z: number) => boolean;
 }
 
 function addGround(floor: Floor, x: Xform, c: Campus, blocks: Batch) {
@@ -142,6 +144,7 @@ function addGround(floor: Floor, x: Xform, c: Campus, blocks: Batch) {
     if (f.refBuildingId && c.placedIds.has(f.refBuildingId)) continue;
     const [cx, cz] = toWorld(x, (p.bbox[0] + p.bbox[2]) / 2, (p.bbox[1] + p.bbox[3]) / 2);
     if (c.placedBoxes.some((b) => cx > b[0] && cx < b[2] && cz > b[1] && cz < b[3])) continue;
+    if (c.stands && !c.stands(cx, cz)) continue;
     const key = `${Math.round(cx / 4)},${Math.round(cz / 4)}`; // same block seen from several pages
     if (c.blockKeys.has(key) || !p.fill) continue;
     c.blockKeys.add(key);

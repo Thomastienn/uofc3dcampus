@@ -5,10 +5,7 @@ import type { Point } from "../../schema/floorplan";
 import { latLonToWorld } from "../src/campus/model.ts";
 import { footing } from "../src/explore/footing.ts";
 import { guess } from "../src/map/ground/details/guess.ts";
-import { CENTRE } from "../src/map/ground/details/seen/centre.ts";
-import { NORTH } from "../src/map/ground/details/seen/north.ts";
-import { SOUTH } from "../src/map/ground/details/seen/south.ts";
-import { WEST } from "../src/map/ground/details/seen/west.ts";
+import { SEEN } from "../src/map/ground/details/seen.ts";
 import { baked, seenFirst } from "../src/map/ground/details/shown.ts";
 import { cells, onCampus, space, type Door, type Shells } from "../src/map/ground/details/space.ts";
 import { fitter, runs, wallsOf } from "../src/map/ground/details/walls.ts";
@@ -88,13 +85,12 @@ export function details(doc: OsmGround, land: Terrain, { heights, props, trees, 
   const g = space({ y: land.y, surface, roads: [...segs(lines.filter((l) => l.kind === "road")), ...segs(lines.filter((l) => l.kind === "rail"), 3)], paths: segs(lines.filter((l) => l.kind === "path")),
     doors: doorsOf(walls), built, shut, things: [...stops, ...fences, ...planted.map((t): [number, number, number] => [t.x, t.z, t.shrub ? 0.8 : 0.35]),
       ...Object.entries(props).flatMap(([k, v]) => Array.from({ length: v.length / 3 }, (_, i): [number, number, number] => [v[3 * i], v[3 * i + 1], WIDE[k] ?? 0.5]))] }, cells(all, land.y));
-  const seen = [...NORTH, ...CENTRE, ...SOUTH, ...WEST];
-  for (const { kind, at } of seen) if (!kind.startsWith("roof_")) g.put(...at, 0.4);
+  for (const { kind, at } of SEEN) if (!kind.startsWith("roof_")) g.put(...at, 0.4);
   const tops = new Map<string, ReturnType<typeof glbMeshes>>();
   const spots = guess(g, { props, stalls, walls: runs(walls), fits: fitter(all, (x, z) => land.y(x, z) + surface(x, z)),
     trees: planted.filter((t) => !t.shrub).map((t) => [t.x, t.z, t.h]), walks: lines.filter((l) => l.kind === "path" && !l.crossing && l.highway !== "steps" && !lifted(l)),
     top: (kind, u, w) => topAt(tops.get(kind) ?? tops.set(kind, glbMeshes(`${ROOT}models/_props/${kind}.glb`)).get(kind)!, u, w) });
-  return baked(seenFirst(seen, spots), surface, (x, z) => { const y = g.roof(x, z); return y === undefined ? y : y - land.y(x, z); });
+  return baked(seenFirst(SEEN, spots), surface, (x, z) => { const y = g.roof(x, z); return y === undefined ? y : y - land.y(x, z); });
 }
 /** m a prop reaches from its middle, where that is not half a metre. */
 const WIDE: Record<string, number> = { bike_rack: 2, picnic_table: 1.2, picnic_grey: 1.3, patio_table: 2.6, table_red: 1.2, bench: 1, bench_backless: 1, bench_slab: 1.2, bench_grey: 1.2, bench_grey_long: 2, dumpster: 1.3,

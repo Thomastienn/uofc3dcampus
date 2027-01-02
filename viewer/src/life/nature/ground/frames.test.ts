@@ -73,3 +73,8 @@ test("frames: roads have lanes of their own, in metres, apart from the slabs bes
   near(road.u, 25), near(road.v, 5);
   assert.equal(at(f, 25, 5)!.c, PALE), assert.equal(at(f, 25, 5, ROAD), undefined);
 });
+
+test("frames: a square with a far corner claims nothing of the ground between its arms", () => {
+  const f = lay({ squares: [{ c: 0xeadfcd, under: 0.08, rings: [[10, 10, 40, 10, 40, 13, 13, 13, 13, 40, 10, 40, 10, 10]] }] });
+  assert.ok(at(f, 11.5, 30)), assert.equal(at(f, 30, 30), undefined);
+});
