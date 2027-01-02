@@ -32,7 +32,7 @@ export const SEEN: Record<string, { centre?: Centre; red?: Red[]; plain?: boolea
   "way/1270576381": { centre: "double" },
   "way/1270576382": { centre: "double" },
   "way/1270576383": { centre: "double" },
-  "way/272968564": { red: [{ side: "right", from: [-146.9, -122], to: [-222, -84] }, { side: "left", from: [-176.3, -111.7], to: [-153.7, -80.9] }] }, // MacEwan Hall loop
+  "way/272968564": { red: [{ side: "right", from: [-147, -74], to: [-222, -84] }, { side: "left", from: [-176.3, -111.7], to: [-156, -112.3] }] }, // MacEwan Hall loop; its wide east end: strokes.ts
   // University Drive and the loop north of the sciences: painted by strokes.ts
   "way/4970234": { plain: true }, "way/196471983": { plain: true }, "way/272968560": { plain: true }, "way/196471959": { plain: true }, "way/476594742": { plain: true }, "way/1323546552": { plain: true },
   "way/35961874": { centre: "none", red: [{ side: "right" }] }, // 500 Campus Place

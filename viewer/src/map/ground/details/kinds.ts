@@ -134,5 +134,7 @@ export const DETAILS = {
   light_well: { from: "low", until: 300 },
   trailer_flat: { from: "low", until: 300 },
   slab_upright: { from: "medium", until: 200 },
+  // quad, second check
+  box_red: { from: "low", until: 300 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;

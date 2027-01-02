@@ -26,6 +26,17 @@ export const QUAD_FURNITURE: Item[] = [
   // patio at the Student Centre's southwest corner: a lamp and a round rock
   ...put("lamp", [-155.5, 24.7, 0]),
   ...put("boulder", [-156.5, 21.5, 0]),
+  // the Digital Library's west square: slab benches by the small bed, before the hedge and along the theatre wall
+  ...put("bench_slab", [-24.7, 60.7, 180], [-22.4, 60.7, 180], [-36.5, 52.9, 193], [-33.5, 53.7, 193], [-30, 54.6, 193], [-23.6, 78.3, 326], [-25.7, 79.7, 326]),
+  // north court of MacEwan Hall: bins in a row, a grit box, a smokers' post at the end of the low wall
+  ...put("waste_basket", [-49.7, -85, 270], [-49.7, -86.1, 270]), ...put("grit_box", [-49.4, -88, 270]), ...put("ash_post", [-55.6, -92.4, 0]),
+  // nook on the Student Centre's north side: picnic tables and a row of red chairs at the glass
+  ...put("picnic_table", [-111.2, -65.7, 60], [-109.6, -68, 60], [-108.1, -65.3, 150], [-106.9, -68.4, 60]),
+  ...put("chair_adirondack", [-130.7, -64.4, 330], [-129.5, -65.1, 330], [-128.3, -65.8, 330], [-127.1, -66.5, 330]),
+  // grit boxes by the walk south of the Student Centre and at Science B's north front, and the long bench there
+  ...put("grit_box", [-110.7, 38.6, 105], [-16.1, -275.9, 0]), ...put("bench_slab", [-3.6, -279, 0]),
+  // the tall lamp over the service way to MacEwan Hall
+  ...put("road_lamp_black", [-16.9, -45.4, 130]),
   // a second red chair on the lawn east of the Dining Centre
   ...put("chair_adirondack", [-32.5, 190, 205]),
 ];
@@ -41,6 +52,8 @@ export const QUAD: Spot[] = [
   ...spots("pallet_stack", [-38.5, -30.6, 330]),   // boards by the wall there
   ...spots("tree_grate", [32.7, 146.2, 60], [34.2, 148.8, 60], [33, 151.5, 60], [36.6, 150.3, 60], [35, 155.8, 60]),   // tree squares in the paving
   ...spots("tub_concrete", [49, 169.9, 0], [50.1, 169.9, 0]),   // pair of tubs at the door behind it
+
+  ...spots("box_red", [-20.1, -35.8, 115]),   // the red utility box among the trees by MacEwan Hall's service way
 
   // two small buildings no map has: in the Physical Plant yard and among the trees north of 24 Avenue
   ...spots("hut_gable", [-222, -178.5, 186]),

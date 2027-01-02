@@ -1,4 +1,4 @@
-// Walls, rails and booms in the east of the campus that OpenStreetMap lacks, off the City aerial of September 2026. World metres. Pure.
+// Walls, rails and booms in the east and the middle of the campus that OpenStreetMap lacks, off the City aerial of September 2026. World metres. Pure.
 import type { Point } from "../../../../../schema/floorplan";
 import type { Batch } from "../../../geometry.ts";
 import type { Terrain } from "../terrain.ts";
@@ -14,6 +14,10 @@ const WALLS: { line: Point[]; h: number; w: number; color: number }[] = [
   { h: 0.5, w: 0.4, color: WHITE, line: [[349.6, 179.3], [352.9, 180], [356.7, 182.9], [361.7, 187.9], [363.5, 189]] },
   { h: 0.5, w: 0.4, color: WHITE, line: [[351.9, 182.9], [355.8, 183.8], [360, 187.5], [363.3, 190]] },
   { h: 0.5, w: 0.3, color: WHITE, line: [[356.7, 190.8], [361.7, 192.5], [365, 192.9], [367.7, 191.4]] },
+  // pale kerb wall round the bed before Kinesiology's east entrance
+  { h: 0.45, w: 0.25, color: WHITE, line: [[-165.6, 57], [-165.6, 53.6], [-164.7, 52.7], [-161.8, 52.6], [-160.8, 53.5], [-157.3, 59.2], [-157.5, 60.3], [-158.5, 60.9]] },
+  // low wall in the court north of MacEwan Hall
+  { h: 0.5, w: 0.3, color: 0xa9a59a, line: [[-58.6, -91.8], [-54.7, -91.8], [-54.7, -86]] },
   // the Child Care Centre's play yard: the teal cover over the sand pit, and the store by the gate
   { h: 0.45, w: 3, color: 0x3f7a70, line: [[409.6, -33.4], [413.2, -34.2]] },
   { h: 2.5, w: 1.8, color: 0xa9a7a0, line: [[406.9, -24.5], [410.4, -23.9]] },

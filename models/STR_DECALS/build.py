@@ -48,7 +48,7 @@ SITES = {
     "aurora": (51.074991, -114.133722, 305, monolith([(["Aurora Hall"], "AU", True)])),                 # name [inferred]
     "scurfield": (51.077753, -114.12445, 140, monolith([(["Scurfield Hall"], "SH", True)])),
     "mathison": (51.076404, -114.124754, 271, monolith([(["Mathison Hall"], "MTH", True, ["Haskayne School", "of Business"])])),
-    "tfdl": (51.0775, -114.130288, 246, monolith([(["Taylor Family", "Digital Library"], "TFDL", True)])),
+    "tfdl": (51.0774748, -114.1303536, 246, monolith([(["Taylor Family", "Digital Library"], "TFDL", True)])),
     "administration": (51.078386, -114.127768, 312, monolith([(["Administration", "Building"], "AD", True)])),
     "craigie": (51.076572, -114.128759, 144, monolith([(["Craigie Hall C"], "CH", True, ["Faculty of Arts"])])),
     "earth_sciences": (51.080342, -114.129573, 329, monolith([(["Earth Sciences"], "ES", True)])),

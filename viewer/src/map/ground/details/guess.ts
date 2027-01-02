@@ -80,7 +80,7 @@ export function guess(g: Space, a: Anchors): Spot[] {
 
   // at the waste bins: what a yard has, in the open round them
   for (const [x, z] of ["dumpster", "dumpster_grey", "rolloff"].flatMap((k) => threes(a.props[k]))) {
-    if (!onCampus(x, z)) continue;
+    if (!onCampus(x, z) || Math.hypot(x - 28, z - 119) < 12) continue; // the walk south of the Digital Library is clear on the aerial of Sep 2026
     const yard: [DetailKind, number, number][] = [["pallet_stack", 0.75, 0.8], ["cart_blue", 0.6, 0.6], ["cart_blue", 0.45, 0.6], ["traffic_cone", 0.25, 0.7], ["traffic_cone", 0.25, 0.5], ["gas_cage", 0.9, 0.25]];
     yard.forEach(([kind, r, share], i) => {
       if (hash(x + i, z, 1) > share || out.filter((o) => o.kind === kind && Math.hypot(o.at[0] - x, o.at[1] - z) < 9).length > (kind === "gas_cage" ? 0 : 1)) return;
