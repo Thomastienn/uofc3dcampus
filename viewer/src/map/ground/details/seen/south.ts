@@ -15,8 +15,8 @@ export const SOUTH_FURNITURE: Item[] = [
   { kind: "lamp_banner_om", at: [51.076409, -114.126912], dir: 245 },
   { kind: "lamp_banner_oy", at: [51.075955, -114.127216], dir: 330 },
   // Education Block dock (Street View and aerial): the other two bins and the hydrant by the stone wall
-  { kind: "dumpster", at: [51.076411, -114.126293], dir: 65 },
-  { kind: "dumpster", at: [51.076387, -114.126283], dir: 65 },
+  { kind: "dumpster", at: [51.076416, -114.126297], dir: 65 },
+  { kind: "dumpster", at: [51.07639, -114.12628], dir: 65 },
   { kind: "hydrant", at: [51.076367, -114.126280], dir: 90 },
   // Craigie Hall: grit box and waste station at the south door, two picnic tables on the lawn pad (Street View); second rack by the Murray Fraser gate; stones on the lawn (aerial)
   { kind: "grit_box", at: [51.076464, -114.129293], dir: 60 },

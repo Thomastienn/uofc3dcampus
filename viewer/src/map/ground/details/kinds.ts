@@ -115,5 +115,9 @@ export const DETAILS = {
   roof_box: { from: "medium", until: 250 },
   // quad (models/_details/details_quad.py)
   curb_yellow: { from: "medium", until: 180 },
+  // east (models/_details/details_east.py)
+  gazebo_grey: { from: "low", until: 350 },
+  play_house: { from: "medium", until: 180 },
+  tire: { from: "medium", until: 120 },
 } satisfies Record<string, Detail>;
 export type DetailKind = keyof typeof DETAILS;
