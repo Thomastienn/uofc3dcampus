@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build_enrolment as be  # noqa: E402
 import fetch_seats as fs  # noqa: E402
@@ -59,3 +61,23 @@ def test_a_subject_that_fails_keeps_its_last_file_and_the_others_are_read(tmp_pa
     assert (busy["from"], busy["subjects"], busy["subjectsOf"]) == (AGO(48), 2, 2)
     assert [(s["classNbr"], s["seatsLeft"]) for s in seats["sections"]] == [("1", 7), ("2", 7)]
     assert "seatsLeft" not in busy["sections"][0]
+
+    (out / "2271/CHEM.json").unlink()
+    with pytest.raises(AssertionError, match="1 of the 2 subjects of 2271: CHEM"):
+        be.build("2271", out)
+
+
+def test_subjects_that_always_fail_do_not_hold_back_the_rest(tmp_path, monkeypatch):
+    bad = [f"A{c}" for c in "BCDEF"]
+    rows = [section(s, s) for s in [*bad, *(f"Z{c}" for c in "ABCDEFGHIJKL")]]
+
+    def fetch(subject, term):
+        assert subject not in bad
+        return [section(subject, subject)]
+    monkeypatch.setattr(E, "fetch", fetch)
+    fs.read_term(tmp_path / "2271", "2271", rows, (), NOW, fs.time.monotonic() + 60)
+    assert len(list((tmp_path / "2271").glob("*.json"))) == 12
+    monkeypatch.setattr(E, "fetch", lambda subject, term: asked.append(subject))  # the site is down: no rows
+    asked = []
+    fs.read_term(tmp_path / "2273", "2273", rows, (), NOW, fs.time.monotonic() + 60)
+    assert fs.DOWN <= len(asked) < fs.DOWN + E.Pace.MOST

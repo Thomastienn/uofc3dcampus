@@ -18,6 +18,7 @@ import fetch_sections as F
 
 NEAR, USUAL = 6, 20  # hours: while people still change classes, and the rest of the year (under a day, so a late run still makes each day)
 BEFORE, AFTER = 21, 14  # days around a term's first day that count as near: its last day to add or swap is in the second week
+DOWN = 10  # failures in a row that mean the site is down. In all would not do: subjects that always fail are the oldest, so they come first
 MINUTES = 90  # no subject is started after this, so that what was read is committed. A whole term takes about 40
 
 
@@ -44,16 +45,20 @@ def read_term(folder, term, sections, only, now, stop):
             path.unlink()
     held = {p.stem: json.loads(p.read_text())["fetchedAt"] for p in folder.glob("*.json")}
     ask, failed = [s for s in due(held, want, now, hours(sections, now.date())) if not only or s in only], []
+    row = 0  # failures since the last subject that worked
 
     def one(subject):
-        if len(failed) >= 5 or time.monotonic() > stop:  # the site is down or changed, or the time is up
+        nonlocal row
+        if row >= DOWN or time.monotonic() > stop:
             return failed.append(subject)
         try:
             rows = E.fetch(subject, term)
             assert rows, f"none of its {want[subject]} sections came back"
         except Exception as e:  # one bad page must not end the run
             failed.append(subject)
+            row += 1
             return print(f"{E.now()} {term} {subject} FAILED: {e!r}", flush=True)
+        row = 0
         part = folder / f"{subject}.part"  # a stop halfway must not leave half a file
         part.write_text(json.dumps(E.public({"subject": subject, "fetchedAt": E.now(), "sections": rows}), ensure_ascii=False) + "\n")
         os.replace(part, folder / f"{subject}.json")
