@@ -258,6 +258,8 @@ msc-way-down ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weat
 hunter-roof-ducts ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=65,0,60,70,0 the ducts under the steel grid were thin white sticks: as thick as on the aerial, down to the skylights
 bands-library ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-10,15,170,89.9,0 the squares were one plain tone; pale and dark bands in 8 m columns, turned 30 degrees, none on beds, plain walks or roads
 bands-swann ?shot&quality=medium&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-130,-155,195,89.9,0 the same from east to west here, plain on the walk across and the round pads
+bands-eye ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=60,-40,38,35,30 the bands were made up past the first column: each column has the rows the City's aerial of 2026 shows, slab for slab
+grove-kinds ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-330,60,70,25,0 the trees between the tops were broadleaf in spruce groves too
 lot-11 ?shot&quality=high&off=labels&time=13:00&date=07-15&weather=20#cam=-420,-250,150,50,0 the aisles were cream stripes and the planted strips thin hedges; one dark gravel without lines, kerbed beds of shrubs
 lot-11-low ?shot&quality=low&off=labels&time=13:00&date=07-15&weather=20#cam=-420,-250,150,50,0 the same, no lighter or darker than its lot by much
 lawn-gaps ?shot&quality=high&off=labels,trees,cars&time=13:00&date=07-15&weather=20#cam=-285,-305,60,60,0 lawn stood in the junction and the yard; asphalt from kerb to kerb, no loose piece of kerb in it

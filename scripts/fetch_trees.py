@@ -14,7 +14,7 @@ Canada; building outlines (masked out) from OpenStreetMap, (c) OpenStreetMap con
   else "b" broadleaf; data/tree_survey.json (Street View, 2026) overrides that per tree, drops false hits and adds trees
   planted since 2020
 - gaps: trees that grow into one canopy show one top between them, so where the crowns of the tops leave canopy bare there is another tree;
-  in the campus core only, where the aerial shows leaves and no building stands. They are the last rows, as many as "gaps" says,
+  in the campus core only, where the aerial shows leaves and no building stands; conifers as data/tree_conifers.json says. They are the last rows, as many as "gaps" says,
   after the trees of the survey, as many as "added" says
 - species: scripts/fetch_city_trees.py names the tops that a City of Calgary tree record stands on (5th item: its WAM_ID)
 The window is data/terrain.json's (main campus, Foothills and the Oval with their 450 m margin).
@@ -195,6 +195,10 @@ def planted(tops):
     city, added = fetch_city_trees.read(), len(json.loads((DATA / "tree_survey.json").read_text())["add"])
     trees = fetch_city_trees.apply(survey(tops), city)
     new = fill(trees)
+    conifers = build_layout.to_world(json.loads((DATA / "tree_conifers.json").read_text())["conifers"])
+    for row, at in zip(new, build_layout.to_world([r[:2] for r in new])):
+        if np.hypot(*(conifers - at).T).min() < 1:
+            row[3] = "c"
     return {"added": added, "gaps": len(new), "trees": fetch_city_trees.apply(trees + new, city)}
 
 

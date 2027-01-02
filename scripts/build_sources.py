@@ -23,6 +23,8 @@ DATA = ROOT / "data"
 OSM = "https://www.openstreetmap.org/copyright"
 ODBL, OGL_CANADA, OGL_CALGARY = "ODbL 1.0", "Open Government Licence - Canada", "Open Government Licence - City of Calgary"
 VIEW_ONLY = "Free to view, not to redistribute"
+AERIAL = ("The City of Calgary, EagleView (Pictometry)",
+          "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Pictometry_Calgary_Web_2026/MapServer")
 HRDEM = ("Natural Resources Canada, HRDEM 1 m mosaic (LiDAR Calgary West 2020)",
          "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b")
 ESRI = ("Esri World Imagery (Esri, Maxar, Earthstar Geographics, and the GIS User Community)",
@@ -228,8 +230,11 @@ def other():
         row(*HRDEM, ["Roof heights of campus buildings"], "models/_tools/lidar_heights.py", OGL_CANADA),
         row("City of Calgary Open Data, 3D Buildings - Citywide", "https://data.calgary.ca/d/cchr-krqg",
             ["Building heights"], None, OGL_CALGARY, note="Looked up by hand for single models (their refs/SOURCES.md)."),
-        row("The City of Calgary, EagleView (Pictometry)", "https://tiles.arcgis.com/tiles/AVP60cs0Q9PEA8rH/arcgis/rest/services/Pictometry_Calgary_Web_2026/MapServer",
-            ["Building sites as they stood in September 2026"], None, "Free to view, not to redistribute", note="Drawn off by eye: data/worksites_manual.json."),
+        row(*AERIAL, ["Building sites as they stood in September 2026"], None, VIEW_ONLY, note="Drawn off by eye: data/worksites_manual.json."),
+        row(*AERIAL, ["The pale and dark slabs of campus's squares"], "scripts/trace_bands.py", VIEW_ONLY, day("paving_bands.json", "read"),
+            note="Rows of slabs under a tree or a roof are a guess."),
+        row(*AERIAL, ["Which trees in the groves are conifers"], "scripts/trace_tree_kinds.py", VIEW_ONLY, day("tree_conifers.json", "read"),
+            note="A guess from the colour and shape of their crowns."),
         row("City of Calgary Open Data, Streetlight Poles", "https://data.calgary.ca/d/vt3t-jpfj", ["Street lights on public roads"],
             "scripts/fetch_lamps.py", OGL_CALGARY, day("lamps.json")),
         row("City of Calgary Open Data, Streetlight Poles", "https://data.calgary.ca/d/vt3t-jpfj", ["The city's street lights seen from afar at night"],

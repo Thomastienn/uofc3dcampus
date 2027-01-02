@@ -47,11 +47,13 @@ def test_a_crown_the_tops_leave_bare_is_a_tree_and_its_rim_is_none():
 def test_the_tops_of_the_file_give_its_survey_trees_and_gaps_again(tmp_path, monkeypatch):
     monkeypatch.setattr(ft, "DATA", tmp_path)
     monkeypatch.setattr(ft.fetch_city_trees, "read", lambda: [])
-    monkeypatch.setattr(ft, "fill", lambda trees: [[51.08, -114.13, 9.0, "b"]] * len(trees))
+    monkeypatch.setattr(ft, "fill", lambda trees: [[51.08 + k / 1000, -114.13, 9.0, "b"] for k in range(len(trees))])
     (tmp_path / "tree_survey.json").write_text(json.dumps({"kinds": [], "drop": [[51.0782, -114.13]], "add": [[51.079, -114.131, 6, "c"]]}))
+    (tmp_path / "tree_conifers.json").write_text(json.dumps({"conifers": [[51.081, -114.13]]}))
     (tmp_path / "trees.json").write_text(json.dumps({"trees": [[51.078, -114.13, 12.0, "b"], [51.0782, -114.13, 7.0, "b"]]}))
     ft.refill()
     once = json.loads((tmp_path / "trees.json").read_text())
     assert (once["added"], once["gaps"], len(once["trees"])) == (1, 2, 4)
+    assert [t[3] for t in once["trees"][-2:]] == ["b", "c"]
     ft.refill()
     assert json.loads((tmp_path / "trees.json").read_text()) == once
